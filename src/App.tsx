@@ -3,10 +3,15 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { ArrowDown, Mail, Facebook, Github, Sun, Moon, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Mail, Facebook, Github, Sun, Moon, X, Figma, Code, Smartphone, PenTool, Layout, Layers, MonitorSmartphone } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import Matter from 'matter-js';
 import { motion, AnimatePresence } from 'motion/react';
+
+interface Technology {
+  name: string;
+  icon: React.ReactNode;
+}
 
 interface Project {
   id: number;
@@ -15,7 +20,7 @@ interface Project {
   category: string;
   image: string;
   description: string;
-  technologies: string[];
+  technologies: Technology[];
 }
 
 const PROJECTS: Project[] = [
@@ -26,7 +31,11 @@ const PROJECTS: Project[] = [
     category: 'Product Design',
     image: 'https://picsum.photos/seed/work1/1200/800',
     description: 'A complete overhaul of a major e-commerce platform, focusing on improving the checkout conversion rate and creating a more intuitive product discovery experience. The new design resulted in a 24% increase in sales within the first quarter.',
-    technologies: ['Figma', 'Protopie', 'User Testing']
+    technologies: [
+      { name: 'Figma', icon: <Figma size={16} /> },
+      { name: 'Protopie', icon: <Layers size={16} /> },
+      { name: 'User Testing', icon: <MonitorSmartphone size={16} /> }
+    ]
   },
   {
     id: 2,
@@ -35,7 +44,11 @@ const PROJECTS: Project[] = [
     category: 'UX/UI Design',
     image: 'https://picsum.photos/seed/work2/1200/800',
     description: 'Designed a comprehensive dashboard for a fintech startup that allows users to track their investments, analyze spending habits, and set financial goals. The interface simplifies complex data into easily digestible visualizations.',
-    technologies: ['Figma', 'React', 'D3.js']
+    technologies: [
+      { name: 'Figma', icon: <Figma size={16} /> },
+      { name: 'React', icon: <Code size={16} /> },
+      { name: 'D3.js', icon: <Layout size={16} /> }
+    ]
   },
   {
     id: 3,
@@ -44,7 +57,11 @@ const PROJECTS: Project[] = [
     category: 'Mobile Design',
     image: 'https://picsum.photos/seed/work3/1200/800',
     description: 'Created a patient-centric mobile application that streamlines appointment scheduling, prescription refills, and telemedicine consultations. The design prioritizes accessibility and ease of use for elderly patients.',
-    technologies: ['Figma', 'Framer', 'iOS Guidelines']
+    technologies: [
+      { name: 'Figma', icon: <Figma size={16} /> },
+      { name: 'Framer', icon: <Layers size={16} /> },
+      { name: 'iOS Guidelines', icon: <Smartphone size={16} /> }
+    ]
   },
   {
     id: 4,
@@ -53,7 +70,11 @@ const PROJECTS: Project[] = [
     category: 'Visual Design',
     image: 'https://picsum.photos/seed/work4/1200/800',
     description: 'Developed a cohesive brand identity system for a sustainable energy company, including logo design, typography, color palette, and marketing materials. The new identity reflects their commitment to a greener future.',
-    technologies: ['Illustrator', 'Photoshop', 'InDesign']
+    technologies: [
+      { name: 'Illustrator', icon: <PenTool size={16} /> },
+      { name: 'Photoshop', icon: <Layers size={16} /> },
+      { name: 'InDesign', icon: <Layout size={16} /> }
+    ]
   }
 ];
 
@@ -270,6 +291,10 @@ export default function App() {
     }
   };
 
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <div className={`min-h-screen font-sans transition-colors duration-500 ${isDarkMode ? 'bg-zinc-950 text-zinc-100' : 'bg-zinc-50 text-zinc-900'}`}>
       <div className="fixed top-0 left-0 right-0 z-50 flex justify-center px-6 pointer-events-none">
@@ -283,6 +308,9 @@ export default function App() {
             <span className="hidden sm:inline">RAFAEL@EXAMPLE.COM</span>
           </div>
           <nav className="flex items-center gap-8 text-sm font-medium">
+          <a href="#about" onClick={(e) => scrollToSection(e, 'about')} className={`transition-colors duration-500 ${isDarkMode ? 'text-zinc-400 hover:text-zinc-100' : 'text-zinc-500 hover:text-zinc-900'}`}>
+            ABOUT
+          </a>
           <a href="#works" onClick={(e) => scrollToSection(e, 'works')} className={`transition-colors duration-500 ${isDarkMode ? 'text-zinc-400 hover:text-zinc-100' : 'text-zinc-500 hover:text-zinc-900'}`}>
             WORKS
           </a>
@@ -307,7 +335,18 @@ export default function App() {
           <div ref={label1Ref} className={`absolute top-0 left-0 border rounded-full px-4 py-1 text-sm cursor-grab active:cursor-grabbing z-20 select-none transition-colors duration-500 ${isDarkMode ? 'border-zinc-700 bg-zinc-950' : 'border-zinc-300 bg-white'}`}>product designer</div>
           <div ref={label2Ref} className={`absolute top-0 left-0 border rounded-full px-4 py-1 text-sm cursor-grab active:cursor-grabbing z-20 select-none transition-colors duration-500 ${isDarkMode ? 'border-zinc-700 bg-zinc-950' : 'border-zinc-300 bg-white'}`}>visual designer</div>
           <div ref={photoRef} className={`absolute top-0 left-0 w-48 h-48 rounded-lg overflow-hidden cursor-grab active:cursor-grabbing z-20 select-none transition-colors duration-500 ${isDarkMode ? 'bg-zinc-800' : 'bg-zinc-200'}`}>
-            <img src="/profile.jpg" alt="Rafael" className="w-full h-full object-cover pointer-events-none" referrerPolicy="no-referrer" />
+            <img 
+              src="/profile-white.png" 
+              alt="Rafael" 
+              className={`absolute inset-0 w-full h-full object-cover pointer-events-none transition-opacity duration-500 ${isDarkMode ? 'opacity-100' : 'opacity-0'}`} 
+              referrerPolicy="no-referrer" 
+            />
+            <img 
+              src="/profile.jpg" 
+              alt="Rafael" 
+              className={`absolute inset-0 w-full h-full object-cover pointer-events-none transition-opacity duration-500 ${isDarkMode ? 'opacity-0' : 'opacity-100'}`} 
+              referrerPolicy="no-referrer" 
+            />
           </div>
           <div ref={arrowRef} className={`absolute top-0 left-0 p-3 rounded-full border cursor-grab active:cursor-grabbing z-20 select-none transition-colors duration-500 ${isDarkMode ? 'border-zinc-700 bg-zinc-950' : 'border-zinc-300 bg-white'}`}>
             <ArrowDown size={24} className="pointer-events-none" />
@@ -330,11 +369,57 @@ export default function App() {
           <h1 ref={nameRef} className="text-[30vw] font-display font-light tracking-tighter leading-none italic z-10 mt-[35vh]">rafael</h1>
         </section>
 
+        <section id="about" className="mb-24 pt-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
+            <div className="md:col-span-1">
+              <motion.h2 
+                className="text-2xl font-semibold"
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-100px" }}
+                transition={{ duration: 0.5 }}
+              >
+                About Me
+              </motion.h2>
+            </div>
+            <motion.div 
+              className={`md:col-span-2 text-lg leading-relaxed transition-colors duration-500 ${isDarkMode ? 'text-zinc-300' : 'text-zinc-600'}`}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-100px" }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+            >
+              <p className="mb-6">
+                I'm a multidisciplinary designer focused on creating intuitive, engaging, and visually striking digital experiences. With a background blending product design and visual arts, I bridge the gap between aesthetic form and functional user interfaces.
+              </p>
+              <p>
+                Currently, I'm exploring the intersections of motion, interaction, and typography to build products that not only solve problems but also delight users. When I'm not designing, you can find me experimenting with creative coding or exploring the outdoors.
+              </p>
+            </motion.div>
+          </div>
+        </section>
+
         <section id="works" className="mb-24 pt-12">
-          <h2 className="text-2xl font-semibold mb-12">Selected Works</h2>
+          <motion.h2 
+            className="text-2xl font-semibold mb-12"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.5 }}
+          >
+            Selected Works
+          </motion.h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-            {PROJECTS.map((project) => (
-              <div key={project.id} className="group cursor-pointer" onClick={() => setSelectedProject(project)}>
+            {PROJECTS.map((project, index) => (
+              <motion.div 
+                key={project.id} 
+                className="group cursor-pointer" 
+                onClick={() => setSelectedProject(project)}
+                initial={{ opacity: 0, y: 50 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-100px" }}
+                transition={{ duration: 0.6, delay: index * 0.1, ease: "easeOut" }}
+              >
                 <div className={`aspect-video rounded-lg mb-4 overflow-hidden transition-colors duration-500 ${isDarkMode ? 'bg-zinc-900' : 'bg-zinc-200'}`}>
                   <img src={project.image} alt={project.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" referrerPolicy="no-referrer" />
                 </div>
@@ -342,31 +427,63 @@ export default function App() {
                   <h3 className="text-lg font-medium">{project.title}</h3>
                   <span className="text-sm text-zinc-500">{project.year}</span>
                 </div>
-                <p className={`text-sm transition-colors duration-500 ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>{project.category}</p>
-              </div>
+                <p className={`text-sm mb-3 transition-colors duration-500 ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>{project.category}</p>
+                <div className="flex flex-wrap gap-2">
+                  {project.technologies.map((tech) => (
+                    <div 
+                      key={tech.name} 
+                      className={`flex items-center justify-center w-8 h-8 rounded-md transition-colors duration-500 ${isDarkMode ? 'bg-zinc-800 text-zinc-300' : 'bg-zinc-100 text-zinc-600'}`}
+                      title={tech.name}
+                    >
+                      {tech.icon}
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
             ))}
           </div>
         </section>
 
         <section id="experiences" className="mb-24 pt-12">
-          <h2 className="text-2xl font-semibold mb-12">Experiences</h2>
+          <motion.h2 
+            className="text-2xl font-semibold mb-12"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.5 }}
+          >
+            Experiences
+          </motion.h2>
           <div className="space-y-8">
             {[
               { year: '2025', role: 'Senior Product Designer', company: 'Tech Corp' },
               { year: '2022', role: 'Product Designer', company: 'Design Studio' },
               { year: '2021', role: 'UX/UI Designer', company: 'Agency' },
             ].map((exp, i) => (
-              <div key={i} className={`grid grid-cols-4 gap-4 border-b pb-4 transition-colors duration-500 ${isDarkMode ? 'border-zinc-800' : 'border-zinc-200'}`}>
+              <motion.div 
+                key={i} 
+                className={`grid grid-cols-4 gap-4 border-b pb-4 transition-colors duration-500 ${isDarkMode ? 'border-zinc-800' : 'border-zinc-200'}`}
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, margin: "-50px" }}
+                transition={{ duration: 0.5, delay: i * 0.1 }}
+              >
                 <div className="text-zinc-500">{exp.year}</div>
                 <div className="col-span-2 font-medium">{exp.role}</div>
                 <div className={`transition-colors duration-500 ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>{exp.company}</div>
-              </div>
+              </motion.div>
             ))}
           </div>
         </section>
       </main>
 
-      <footer className={`max-w-7xl mx-auto px-6 py-12 border-t transition-colors duration-500 ${isDarkMode ? 'border-zinc-800' : 'border-zinc-200'}`}>
+      <motion.footer 
+        className={`max-w-7xl mx-auto px-6 py-12 border-t transition-colors duration-500 ${isDarkMode ? 'border-zinc-800' : 'border-zinc-200'}`}
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.8 }}
+      >
         <div className="flex justify-between items-center">
           <h2 className="text-2xl font-semibold">LET'S GET IN TOUCH</h2>
           <div className="flex gap-4">
@@ -381,7 +498,7 @@ export default function App() {
             ))}
           </div>
         </div>
-      </footer>
+      </motion.footer>
 
       <AnimatePresence>
         {selectedProject && (
@@ -432,18 +549,34 @@ export default function App() {
                   <h4 className="text-sm font-semibold mb-3 uppercase tracking-wider">Technologies</h4>
                   <div className="flex flex-wrap gap-2">
                     {selectedProject.technologies.map((tech) => (
-                      <span 
-                        key={tech} 
-                        className={`px-3 py-1 text-sm rounded-full ${isDarkMode ? 'bg-zinc-800 text-zinc-300' : 'bg-zinc-100 text-zinc-700'}`}
+                      <div 
+                        key={tech.name} 
+                        className={`flex items-center gap-2 px-3 py-1.5 text-sm rounded-full ${isDarkMode ? 'bg-zinc-800 text-zinc-300' : 'bg-zinc-100 text-zinc-700'}`}
                       >
-                        {tech}
-                      </span>
+                        {tech.icon}
+                        <span>{tech.name}</span>
+                      </div>
                     ))}
                   </div>
                 </div>
               </div>
             </motion.div>
           </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {isScrolled && (
+          <motion.button
+            initial={{ opacity: 0, scale: 0.8, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.8, y: 20 }}
+            onClick={scrollToTop}
+            className={`fixed bottom-8 right-8 z-50 p-3 rounded-full shadow-lg backdrop-blur-md transition-colors duration-300 ${isDarkMode ? 'bg-zinc-800/80 hover:bg-zinc-700 text-white' : 'bg-white/80 hover:bg-zinc-100 text-black border border-zinc-200'}`}
+            aria-label="Scroll to top"
+          >
+            <ArrowUp size={24} />
+          </motion.button>
         )}
       </AnimatePresence>
     </div>
