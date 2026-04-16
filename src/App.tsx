@@ -46,7 +46,7 @@ export default function App() {
     const bodies = {
       label1: Bodies.rectangle(sceneRect.width * (0.2 + Math.random() * 0.6), -50 - Math.random() * 100, 150, 40, { restitution: 0.6, friction: 0.5, angle: (Math.random() - 0.5) * 0.5 }),
       label2: Bodies.rectangle(sceneRect.width * (0.2 + Math.random() * 0.6), -150 - Math.random() * 100, 150, 40, { restitution: 0.6, friction: 0.5, angle: (Math.random() - 0.5) * 0.5 }),
-      photo: Bodies.rectangle(sceneRect.width * (0.2 + Math.random() * 0.6), -250 - Math.random() * 100, 200, 130, { restitution: 0.6, friction: 0.5, angle: (Math.random() - 0.5) * 0.5 }),
+      photo: Bodies.rectangle(sceneRect.width * (0.2 + Math.random() * 0.6), -250 - Math.random() * 100, 192, 192, { restitution: 0.6, friction: 0.5, angle: (Math.random() - 0.5) * 0.5 }),
       arrow: Bodies.circle(sceneRect.width * (0.2 + Math.random() * 0.6), -350 - Math.random() * 100, 30, { restitution: 0.6, friction: 0.5, angle: (Math.random() - 0.5) * 0.5 }),
       x: Bodies.rectangle(sceneRect.width * (0.2 + Math.random() * 0.6), -400 - Math.random() * 100, 60, 60, { restitution: 0.7, friction: 0.4, angle: (Math.random() - 0.5) * 0.5 }),
       facebook: Bodies.rectangle(sceneRect.width * (0.2 + Math.random() * 0.6), -450 - Math.random() * 100, 60, 60, { restitution: 0.7, friction: 0.4, angle: (Math.random() - 0.5) * 0.5 }),
@@ -149,7 +149,7 @@ export default function App() {
           let offsetX = 0;
           let offsetY = 0;
           
-          if (key === 'photo') { offsetX = 100; offsetY = 65; }
+          if (key === 'photo') { offsetX = 96; offsetY = 96; }
           else if (key === 'label1' || key === 'label2') { offsetX = 75; offsetY = 20; }
           else if (key === 'arrow') { offsetX = 24; offsetY = 24; }
           else if (key === 'x' || key === 'facebook') { offsetX = 30; offsetY = 30; }
@@ -192,8 +192,8 @@ export default function App() {
           
           <div ref={label1Ref} className={`absolute top-0 left-0 border rounded-full px-4 py-1 text-sm cursor-grab active:cursor-grabbing z-20 select-none transition-colors duration-500 ${isDarkMode ? 'border-zinc-700 bg-zinc-950' : 'border-zinc-300 bg-white'}`}>product designer</div>
           <div ref={label2Ref} className={`absolute top-0 left-0 border rounded-full px-4 py-1 text-sm cursor-grab active:cursor-grabbing z-20 select-none transition-colors duration-500 ${isDarkMode ? 'border-zinc-700 bg-zinc-950' : 'border-zinc-300 bg-white'}`}>visual designer</div>
-          <div ref={photoRef} className={`absolute top-0 left-0 w-48 h-32 rounded-lg overflow-hidden cursor-grab active:cursor-grabbing z-20 select-none transition-colors duration-500 ${isDarkMode ? 'bg-zinc-800' : 'bg-zinc-200'}`}>
-            <img src="https://picsum.photos/seed/rafael/400/300" alt="Rafael" className="w-full h-full object-cover pointer-events-none" referrerPolicy="no-referrer" />
+          <div ref={photoRef} className={`absolute top-0 left-0 w-48 h-48 rounded-lg overflow-hidden cursor-grab active:cursor-grabbing z-20 select-none transition-colors duration-500 ${isDarkMode ? 'bg-zinc-800' : 'bg-zinc-200'}`}>
+            <img src="/profile.jpg" alt="Rafael" className="w-full h-full object-cover pointer-events-none" referrerPolicy="no-referrer" />
           </div>
           <div ref={arrowRef} className={`absolute top-0 left-0 p-3 rounded-full border cursor-grab active:cursor-grabbing z-20 select-none transition-colors duration-500 ${isDarkMode ? 'border-zinc-700 bg-zinc-950' : 'border-zinc-300 bg-white'}`}>
             <ArrowDown size={24} className="pointer-events-none" />
