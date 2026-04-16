@@ -4,7 +4,7 @@
  */
 
 import { ArrowDown, Mail, Facebook, Github } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import Matter from 'matter-js';
 
 export default function App() {
@@ -17,6 +17,13 @@ export default function App() {
   const xRef = useRef<HTMLAnchorElement>(null);
   const facebookRef = useRef<HTMLAnchorElement>(null);
   const githubRef = useRef<HTMLAnchorElement>(null);
+  const isDragging = useRef(false);
+
+  const handleLinkClick = (e: React.MouseEvent) => {
+    if (isDragging.current) {
+      e.preventDefault();
+    }
+  };
 
   useEffect(() => {
     if (!sceneRef.current || !nameRef.current) return;
@@ -66,6 +73,17 @@ export default function App() {
       constraint: { stiffness: 0.2, render: { visible: false } } 
     });
     Composite.add(engine.world, mouseConstraint);
+
+    Events.on(mouseConstraint, 'startdrag', () => {
+      isDragging.current = true;
+    });
+
+    Events.on(mouseConstraint, 'enddrag', () => {
+      // Small delay to ensure the click event fires before we reset the flag
+      setTimeout(() => {
+        isDragging.current = false;
+      }, 50);
+    });
 
     Events.on(engine, 'afterUpdate', () => {
       Object.entries(bodies).forEach(([key, body]) => {
@@ -124,17 +142,17 @@ export default function App() {
             <ArrowDown size={24} className="pointer-events-none" />
           </div>
           
-          <a ref={xRef} href="https://twitter.com" target="_blank" rel="noopener noreferrer" draggable={false} className="absolute top-0 left-0 w-[60px] h-[60px] flex items-center justify-center rounded-xl bg-black text-white cursor-grab active:cursor-grabbing z-20 select-none hover:bg-zinc-900 transition-colors border border-zinc-700">
+          <a ref={xRef} href="https://twitter.com" target="_blank" rel="noopener noreferrer" draggable={false} onClick={handleLinkClick} className="absolute top-0 left-0 w-[60px] h-[60px] flex items-center justify-center rounded-xl bg-black text-white cursor-grab active:cursor-grabbing z-20 select-none hover:bg-zinc-900 transition-colors border border-zinc-700">
             <svg viewBox="0 0 24 24" className="w-7 h-7 fill-current pointer-events-none">
               <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 22.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
             </svg>
           </a>
           
-          <a ref={facebookRef} href="https://facebook.com" target="_blank" rel="noopener noreferrer" draggable={false} className="absolute top-0 left-0 w-[60px] h-[60px] flex items-center justify-center rounded-xl bg-[#1877F2] text-white cursor-grab active:cursor-grabbing z-20 select-none hover:bg-[#166FE5] transition-colors">
+          <a ref={facebookRef} href="https://facebook.com" target="_blank" rel="noopener noreferrer" draggable={false} onClick={handleLinkClick} className="absolute top-0 left-0 w-[60px] h-[60px] flex items-center justify-center rounded-xl bg-[#1877F2] text-white cursor-grab active:cursor-grabbing z-20 select-none hover:bg-[#166FE5] transition-colors">
             <Facebook size={32} className="pointer-events-none" fill="currentColor" strokeWidth={0} />
           </a>
           
-          <a ref={githubRef} href="https://github.com" target="_blank" rel="noopener noreferrer" draggable={false} className="absolute top-0 left-0 w-[60px] h-[60px] flex items-center justify-center rounded-full bg-zinc-800 text-white cursor-grab active:cursor-grabbing z-20 select-none hover:bg-zinc-700 transition-colors border border-zinc-600">
+          <a ref={githubRef} href="https://github.com" target="_blank" rel="noopener noreferrer" draggable={false} onClick={handleLinkClick} className="absolute top-0 left-0 w-[60px] h-[60px] flex items-center justify-center rounded-full bg-zinc-800 text-white cursor-grab active:cursor-grabbing z-20 select-none hover:bg-zinc-700 transition-colors border border-zinc-600">
             <Github size={32} className="pointer-events-none" />
           </a>
 
