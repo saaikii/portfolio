@@ -63,7 +63,9 @@ export default function App() {
       Object.entries(bodies).forEach(([key, body]) => {
         const ref = key === 'label1' ? label1Ref : key === 'label2' ? label2Ref : key === 'photo' ? photoRef : arrowRef;
         if (ref.current) {
-          ref.current.style.transform = `translate(${body.position.x - (key === 'photo' ? 100 : 75)}px, ${body.position.y - (key === 'photo' ? 65 : 20)}px) rotate(${body.angle}rad)`;
+          const offsetX = key === 'photo' ? 100 : key === 'arrow' ? 24 : 75;
+          const offsetY = key === 'photo' ? 65 : key === 'arrow' ? 24 : 20;
+          ref.current.style.transform = `translate(${body.position.x - offsetX}px, ${body.position.y - offsetY}px) rotate(${body.angle}rad)`;
         }
       });
     });
