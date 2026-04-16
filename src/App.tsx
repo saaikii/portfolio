@@ -3,13 +3,91 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { ArrowDown, Mail, Facebook, Github, Sun, Moon } from 'lucide-react';
+import { ArrowDown, Mail, Facebook, Github, Sun, Moon, X } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import Matter from 'matter-js';
+import { motion, AnimatePresence } from 'motion/react';
+
+interface Project {
+  id: number;
+  title: string;
+  year: string;
+  category: string;
+  image: string;
+  description: string;
+  technologies: string[];
+}
+
+const PROJECTS: Project[] = [
+  {
+    id: 1,
+    title: 'E-commerce Redesign',
+    year: '2025',
+    category: 'Product Design',
+    image: 'https://picsum.photos/seed/work1/1200/800',
+    description: 'A complete overhaul of a major e-commerce platform, focusing on improving the checkout conversion rate and creating a more intuitive product discovery experience. The new design resulted in a 24% increase in sales within the first quarter.',
+    technologies: ['Figma', 'Protopie', 'User Testing']
+  },
+  {
+    id: 2,
+    title: 'Fintech Dashboard',
+    year: '2024',
+    category: 'UX/UI Design',
+    image: 'https://picsum.photos/seed/work2/1200/800',
+    description: 'Designed a comprehensive dashboard for a fintech startup that allows users to track their investments, analyze spending habits, and set financial goals. The interface simplifies complex data into easily digestible visualizations.',
+    technologies: ['Figma', 'React', 'D3.js']
+  },
+  {
+    id: 3,
+    title: 'Healthcare App',
+    year: '2024',
+    category: 'Mobile Design',
+    image: 'https://picsum.photos/seed/work3/1200/800',
+    description: 'Created a patient-centric mobile application that streamlines appointment scheduling, prescription refills, and telemedicine consultations. The design prioritizes accessibility and ease of use for elderly patients.',
+    technologies: ['Figma', 'Framer', 'iOS Guidelines']
+  },
+  {
+    id: 4,
+    title: 'Brand Identity System',
+    year: '2023',
+    category: 'Visual Design',
+    image: 'https://picsum.photos/seed/work4/1200/800',
+    description: 'Developed a cohesive brand identity system for a sustainable energy company, including logo design, typography, color palette, and marketing materials. The new identity reflects their commitment to a greener future.',
+    technologies: ['Illustrator', 'Photoshop', 'InDesign']
+  }
+];
 
 export default function App() {
   const [isDarkMode, setIsDarkMode] = useState(true);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // Prevent browser from restoring scroll position on reload
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    
+    // Remove hash from URL if present to prevent browser from jumping to it
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+
+    // Force scroll to top instantly (overriding CSS smooth scroll if necessary)
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    
+    // A slight delay ensures it runs after initial render and layout
+    setTimeout(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    }, 50);
+
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 50);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
   const nameRef = useRef<HTMLHeadingElement>(null);
   const label1Ref = useRef<HTMLDivElement>(null);
   const label2Ref = useRef<HTMLDivElement>(null);
@@ -118,6 +196,12 @@ export default function App() {
     const mouse = Mouse.create(sceneRef.current);
     // Ensure mouse offset is correct for the scene container
     mouse.pixelRatio = window.devicePixelRatio || 1;
+    
+    // Allow page scrolling by removing matter.js scroll capture
+    mouse.element.removeEventListener('mousewheel', (mouse as any).mousewheel);
+    mouse.element.removeEventListener('DOMMouseScroll', (mouse as any).mousewheel);
+    mouse.element.removeEventListener('wheel', (mouse as any).mousewheel);
+    
     const mouseConstraint = MouseConstraint.create(engine, { 
       mouse: mouse, 
       constraint: { stiffness: 0.2, render: { visible: false } } 
@@ -167,16 +251,45 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    if (selectedProject) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [selectedProject]);
+
+  const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    e.preventDefault();
+    const element = document.getElementById(id);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
-    <div className={`min-h-screen font-sans overflow-hidden transition-colors duration-500 ${isDarkMode ? 'bg-zinc-950 text-zinc-100' : 'bg-zinc-50 text-zinc-900'}`}>
-      <header className="max-w-7xl mx-auto px-6 py-8 flex justify-between items-center">
-        <div className={`text-sm flex items-center gap-2 transition-colors duration-500 ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
-          <Mail size={16} />
-          RAFAEL@EXAMPLE.COM
-        </div>
-        <div className={`text-sm transition-colors duration-500 ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
-          PRODUCT DESIGNER BASED IN BRAZIL
-        </div>
+    <div className={`min-h-screen font-sans transition-colors duration-500 ${isDarkMode ? 'bg-zinc-950 text-zinc-100' : 'bg-zinc-50 text-zinc-900'}`}>
+      <div className="fixed top-0 left-0 right-0 z-50 flex justify-center px-6 pointer-events-none">
+        <header className={`pointer-events-auto flex justify-between items-center w-full transition-all duration-500 ${
+          isScrolled 
+            ? `max-w-3xl py-3 px-6 mt-6 rounded-full shadow-lg backdrop-blur-md border ${isDarkMode ? 'bg-zinc-900/80 border-zinc-800 shadow-black/50' : 'bg-white/80 border-zinc-200 shadow-zinc-200/50'}`
+            : 'max-w-7xl py-8 px-0 bg-transparent border-transparent'
+        }`}>
+          <div className={`text-sm flex items-center gap-2 transition-colors duration-500 ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
+            <Mail size={16} />
+            <span className="hidden sm:inline">RAFAEL@EXAMPLE.COM</span>
+          </div>
+          <nav className="flex items-center gap-8 text-sm font-medium">
+          <a href="#works" onClick={(e) => scrollToSection(e, 'works')} className={`transition-colors duration-500 ${isDarkMode ? 'text-zinc-400 hover:text-zinc-100' : 'text-zinc-500 hover:text-zinc-900'}`}>
+            WORKS
+          </a>
+          <a href="#experiences" onClick={(e) => scrollToSection(e, 'experiences')} className={`transition-colors duration-500 ${isDarkMode ? 'text-zinc-400 hover:text-zinc-100' : 'text-zinc-500 hover:text-zinc-900'}`}>
+            EXPERIENCES
+          </a>
+        </nav>
         <button 
           onClick={() => setIsDarkMode(!isDarkMode)}
           className={`relative w-8 h-8 flex items-center justify-center rounded-full transition-colors duration-500 ${isDarkMode ? 'hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100' : 'hover:bg-zinc-200 text-zinc-500 hover:text-zinc-900'}`}
@@ -185,7 +298,8 @@ export default function App() {
           <Sun className={`absolute transition-all duration-500 ${isDarkMode ? 'rotate-90 scale-0 opacity-0' : 'rotate-0 scale-100 opacity-100'}`} size={18} />
           <Moon className={`absolute transition-all duration-500 ${isDarkMode ? 'rotate-0 scale-100 opacity-100' : '-rotate-90 scale-0 opacity-0'}`} size={18} />
         </button>
-      </header>
+        </header>
+      </div>
 
       <main className="max-w-7xl mx-auto px-6 py-12">
         <section ref={sceneRef} className="relative h-screen flex flex-col items-center justify-center overflow-hidden">
@@ -199,42 +313,42 @@ export default function App() {
             <ArrowDown size={24} className="pointer-events-none" />
           </div>
           
-          <a ref={xRef} href="https://twitter.com" target="_blank" rel="noopener noreferrer" draggable={false} onClick={handleLinkClick} className={`absolute top-0 left-0 w-[60px] h-[60px] flex items-center justify-center rounded-xl cursor-grab active:cursor-grabbing z-20 select-none transition-colors border duration-500 ${isDarkMode ? 'bg-black text-white hover:bg-zinc-900 border-zinc-700' : 'bg-white text-black hover:bg-zinc-100 border-zinc-300'}`}>
-            <svg viewBox="0 0 24 24" className="w-7 h-7 fill-current pointer-events-none">
+          <a ref={xRef} href="https://twitter.com" target="_blank" rel="noopener noreferrer" draggable={false} onClick={handleLinkClick} className={`group absolute top-0 left-0 w-[60px] h-[60px] flex items-center justify-center rounded-xl cursor-grab active:cursor-grabbing z-20 select-none transition-colors border duration-500 ${isDarkMode ? 'bg-black text-white hover:bg-zinc-900 border-zinc-700' : 'bg-white text-black hover:bg-zinc-100 border-zinc-300'}`}>
+            <svg viewBox="0 0 24 24" className="w-7 h-7 fill-current pointer-events-none transition-transform duration-300 group-hover:scale-110">
               <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 22.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
             </svg>
           </a>
           
-          <a ref={facebookRef} href="https://facebook.com" target="_blank" rel="noopener noreferrer" draggable={false} onClick={handleLinkClick} className="absolute top-0 left-0 w-[60px] h-[60px] flex items-center justify-center rounded-xl bg-[#1877F2] text-white cursor-grab active:cursor-grabbing z-20 select-none hover:bg-[#166FE5] transition-colors">
-            <Facebook size={32} className="pointer-events-none" fill="currentColor" strokeWidth={0} />
+          <a ref={facebookRef} href="https://facebook.com" target="_blank" rel="noopener noreferrer" draggable={false} onClick={handleLinkClick} className="group absolute top-0 left-0 w-[60px] h-[60px] flex items-center justify-center rounded-xl bg-[#1877F2] text-white cursor-grab active:cursor-grabbing z-20 select-none hover:bg-[#166FE5] transition-colors">
+            <Facebook size={32} className="pointer-events-none transition-transform duration-300 group-hover:scale-110" fill="currentColor" strokeWidth={0} />
           </a>
           
-          <a ref={githubRef} href="https://github.com" target="_blank" rel="noopener noreferrer" draggable={false} onClick={handleLinkClick} className={`absolute top-0 left-0 w-[60px] h-[60px] flex items-center justify-center rounded-full cursor-grab active:cursor-grabbing z-20 select-none transition-colors border duration-500 ${isDarkMode ? 'bg-zinc-800 text-white hover:bg-zinc-700 border-zinc-600' : 'bg-white text-black hover:bg-zinc-100 border-zinc-300'}`}>
-            <Github size={32} className="pointer-events-none" />
+          <a ref={githubRef} href="https://github.com" target="_blank" rel="noopener noreferrer" draggable={false} onClick={handleLinkClick} className={`group absolute top-0 left-0 w-[60px] h-[60px] flex items-center justify-center rounded-full cursor-grab active:cursor-grabbing z-20 select-none transition-colors border duration-500 ${isDarkMode ? 'bg-zinc-800 text-white hover:bg-zinc-700 border-zinc-600' : 'bg-white text-black hover:bg-zinc-100 border-zinc-300'}`}>
+            <Github size={32} className="pointer-events-none transition-transform duration-300 group-hover:scale-110" />
           </a>
 
-          <h1 ref={nameRef} className="text-[30vw] font-display font-light tracking-tighter leading-none italic z-10">rafael</h1>
+          <h1 ref={nameRef} className="text-[30vw] font-display font-light tracking-tighter leading-none italic z-10 mt-[35vh]">rafael</h1>
         </section>
 
-        <section className="mb-24">
+        <section id="works" className="mb-24 pt-12">
           <h2 className="text-2xl font-semibold mb-12">Selected Works</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="group cursor-pointer">
+            {PROJECTS.map((project) => (
+              <div key={project.id} className="group cursor-pointer" onClick={() => setSelectedProject(project)}>
                 <div className={`aspect-video rounded-lg mb-4 overflow-hidden transition-colors duration-500 ${isDarkMode ? 'bg-zinc-900' : 'bg-zinc-200'}`}>
-                  <img src={`https://picsum.photos/seed/work${i}/800/450`} alt={`Work ${i}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" referrerPolicy="no-referrer" />
+                  <img src={project.image} alt={project.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" referrerPolicy="no-referrer" />
                 </div>
                 <div className="flex justify-between items-center">
-                  <h3 className="text-lg font-medium">Project Title {i}</h3>
-                  <span className="text-sm text-zinc-500">2025</span>
+                  <h3 className="text-lg font-medium">{project.title}</h3>
+                  <span className="text-sm text-zinc-500">{project.year}</span>
                 </div>
-                <p className={`text-sm transition-colors duration-500 ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>Product Design</p>
+                <p className={`text-sm transition-colors duration-500 ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>{project.category}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="mb-24">
+        <section id="experiences" className="mb-24 pt-12">
           <h2 className="text-2xl font-semibold mb-12">Experiences</h2>
           <div className="space-y-8">
             {[
@@ -256,14 +370,82 @@ export default function App() {
         <div className="flex justify-between items-center">
           <h2 className="text-2xl font-semibold">LET'S GET IN TOUCH</h2>
           <div className="flex gap-4">
-            {['Instagram', 'Behance', 'LinkedIn'].map((social) => (
-              <a key={social} href="#" className={`flex items-center gap-1 text-sm transition-colors duration-500 ${isDarkMode ? 'text-zinc-400 hover:text-white' : 'text-zinc-500 hover:text-black'}`}>
-                {social} <ArrowDown size={14} />
+            {[
+              { name: 'X', url: 'https://twitter.com' },
+              { name: 'Facebook', url: 'https://facebook.com' },
+              { name: 'GitHub', url: 'https://github.com' }
+            ].map((social) => (
+              <a key={social.name} href={social.url} target="_blank" rel="noopener noreferrer" className={`group flex items-center gap-1 text-sm transition-colors duration-500 ${isDarkMode ? 'text-zinc-400 hover:text-white' : 'text-zinc-500 hover:text-black'}`}>
+                {social.name} <ArrowDown size={14} className="transition-transform duration-300 group-hover:-rotate-45" />
               </a>
             ))}
           </div>
         </div>
       </footer>
+
+      <AnimatePresence>
+        {selectedProject && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 md:p-12 bg-black/80 backdrop-blur-sm"
+            onClick={() => setSelectedProject(null)}
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 20, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 20, scale: 0.95 }}
+              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+              className={`relative w-full max-w-5xl max-h-full overflow-y-auto rounded-2xl shadow-2xl flex flex-col md:flex-row ${isDarkMode ? 'bg-zinc-900 text-zinc-100' : 'bg-white text-zinc-900'}`}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                onClick={() => setSelectedProject(null)}
+                className={`absolute top-4 right-4 z-10 p-2 rounded-full backdrop-blur-md transition-colors ${isDarkMode ? 'bg-black/50 hover:bg-black/80 text-white' : 'bg-white/50 hover:bg-white/80 text-black'}`}
+              >
+                <X size={20} />
+              </button>
+              
+              <div className="w-full md:w-3/5 h-64 md:h-auto min-h-[300px] md:min-h-[500px]">
+                <img 
+                  src={selectedProject.image} 
+                  alt={selectedProject.title} 
+                  className="w-full h-full object-cover"
+                  referrerPolicy="no-referrer"
+                />
+              </div>
+              
+              <div className="w-full md:w-2/5 p-8 md:p-12 flex flex-col justify-center">
+                <div className="mb-2 flex items-center justify-between">
+                  <span className={`text-sm font-medium ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>{selectedProject.category}</span>
+                  <span className={`text-sm ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>{selectedProject.year}</span>
+                </div>
+                
+                <h3 className="text-3xl font-semibold mb-6">{selectedProject.title}</h3>
+                
+                <p className={`text-base leading-relaxed mb-8 ${isDarkMode ? 'text-zinc-300' : 'text-zinc-600'}`}>
+                  {selectedProject.description}
+                </p>
+                
+                <div>
+                  <h4 className="text-sm font-semibold mb-3 uppercase tracking-wider">Technologies</h4>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedProject.technologies.map((tech) => (
+                      <span 
+                        key={tech} 
+                        className={`px-3 py-1 text-sm rounded-full ${isDarkMode ? 'bg-zinc-800 text-zinc-300' : 'bg-zinc-100 text-zinc-700'}`}
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
