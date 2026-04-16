@@ -32,12 +32,12 @@ export default function App() {
     const nameRect = nameRef.current.getBoundingClientRect();
     const sceneRect = sceneRef.current.getBoundingClientRect();
     
-    // Position ground slightly above the name's top edge
+    // Position ground slightly above the name's top edge and make it thicker
     const ground = Bodies.rectangle(
       sceneRect.width / 2, 
-      nameRect.top - sceneRect.top + (nameRect.height * 0.2), 
+      nameRect.top - sceneRect.top + 50, 
       sceneRect.width, 
-      20, 
+      100, 
       { isStatic: true, render: { visible: false } }
     );
     
@@ -48,7 +48,22 @@ export default function App() {
       arrow: Bodies.circle(sceneRect.width * (0.2 + Math.random() * 0.6), -350 - Math.random() * 100, 30, { restitution: 0.1, friction: 0.8, angle: (Math.random() - 0.5) * 0.5 }),
     };
 
-    Composite.add(engine.world, [ground, ...Object.values(bodies)]);
+    // Create multiple smaller bodies to approximate the text shape
+    const barrierParts = [];
+    const numParts = 10;
+    for (let i = 0; i < numParts; i++) {
+      barrierParts.push(
+        Bodies.rectangle(
+          nameRect.left - sceneRect.left + (nameRect.width / numParts) * (i + 0.5),
+          nameRect.top - sceneRect.top + nameRect.height * 0.5,
+          nameRect.width / numParts,
+          nameRect.height * 0.5,
+          { isStatic: true, render: { visible: false } }
+        )
+      );
+    }
+
+    Composite.add(engine.world, [...barrierParts, ...Object.values(bodies)]);
 
     const mouse = Mouse.create(sceneRef.current);
     // Ensure mouse offset is correct for the scene container
