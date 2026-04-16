@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { ArrowDown, Mail } from 'lucide-react';
+import { ArrowDown, Mail, Facebook, Github } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import Matter from 'matter-js';
 
@@ -14,6 +14,9 @@ export default function App() {
   const label2Ref = useRef<HTMLDivElement>(null);
   const photoRef = useRef<HTMLDivElement>(null);
   const arrowRef = useRef<HTMLDivElement>(null);
+  const xRef = useRef<HTMLAnchorElement>(null);
+  const facebookRef = useRef<HTMLAnchorElement>(null);
+  const githubRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
     if (!sceneRef.current || !nameRef.current) return;
@@ -32,38 +35,28 @@ export default function App() {
     const nameRect = nameRef.current.getBoundingClientRect();
     const sceneRect = sceneRef.current.getBoundingClientRect();
     
-    // Position ground slightly above the name's top edge and make it thicker
-    const ground = Bodies.rectangle(
-      sceneRect.width / 2, 
-      nameRect.top - sceneRect.top + 50, 
-      sceneRect.width, 
-      100, 
-      { isStatic: true, render: { visible: false } }
-    );
-    
     const bodies = {
       label1: Bodies.rectangle(sceneRect.width * (0.2 + Math.random() * 0.6), -50 - Math.random() * 100, 150, 40, { restitution: 0.6, friction: 0.5, angle: (Math.random() - 0.5) * 0.5 }),
       label2: Bodies.rectangle(sceneRect.width * (0.2 + Math.random() * 0.6), -150 - Math.random() * 100, 150, 40, { restitution: 0.6, friction: 0.5, angle: (Math.random() - 0.5) * 0.5 }),
       photo: Bodies.rectangle(sceneRect.width * (0.2 + Math.random() * 0.6), -250 - Math.random() * 100, 200, 130, { restitution: 0.6, friction: 0.5, angle: (Math.random() - 0.5) * 0.5 }),
       arrow: Bodies.circle(sceneRect.width * (0.2 + Math.random() * 0.6), -350 - Math.random() * 100, 30, { restitution: 0.6, friction: 0.5, angle: (Math.random() - 0.5) * 0.5 }),
+      x: Bodies.rectangle(sceneRect.width * (0.2 + Math.random() * 0.6), -400 - Math.random() * 100, 60, 60, { restitution: 0.7, friction: 0.4, angle: (Math.random() - 0.5) * 0.5 }),
+      facebook: Bodies.rectangle(sceneRect.width * (0.2 + Math.random() * 0.6), -450 - Math.random() * 100, 60, 60, { restitution: 0.7, friction: 0.4, angle: (Math.random() - 0.5) * 0.5 }),
+      github: Bodies.circle(sceneRect.width * (0.2 + Math.random() * 0.6), -500 - Math.random() * 100, 30, { restitution: 0.7, friction: 0.4, angle: (Math.random() - 0.5) * 0.5 }),
     };
 
-    // Create multiple smaller bodies to approximate the text shape
-    const barrierParts = [];
-    const numParts = 10;
-    for (let i = 0; i < numParts; i++) {
-      barrierParts.push(
-        Bodies.rectangle(
-          nameRect.left - sceneRect.left + (nameRect.width / numParts) * (i + 0.5),
-          nameRect.top - sceneRect.top + 10,
-          nameRect.width / numParts,
-          20,
-          { isStatic: true, restitution: 0.8, friction: 0.5, render: { visible: false } }
-        )
-      );
-    }
+    // Create ground and walls to keep bodies in view
+    const ground = Bodies.rectangle(
+      sceneRect.width / 2,
+      nameRect.top - sceneRect.top + 10,
+      sceneRect.width,
+      20,
+      { isStatic: true, restitution: 0.8, friction: 0.5, render: { visible: false } }
+    );
+    const leftWall = Bodies.rectangle(-25, sceneRect.height / 2, 50, sceneRect.height * 2, { isStatic: true, render: { visible: false } });
+    const rightWall = Bodies.rectangle(sceneRect.width + 25, sceneRect.height / 2, 50, sceneRect.height * 2, { isStatic: true, render: { visible: false } });
 
-    Composite.add(engine.world, [...barrierParts, ...Object.values(bodies)]);
+    Composite.add(engine.world, [ground, leftWall, rightWall, ...Object.values(bodies)]);
 
     const mouse = Mouse.create(sceneRef.current);
     // Ensure mouse offset is correct for the scene container
@@ -76,10 +69,24 @@ export default function App() {
 
     Events.on(engine, 'afterUpdate', () => {
       Object.entries(bodies).forEach(([key, body]) => {
-        const ref = key === 'label1' ? label1Ref : key === 'label2' ? label2Ref : key === 'photo' ? photoRef : arrowRef;
+        const ref = key === 'label1' ? label1Ref : 
+                    key === 'label2' ? label2Ref : 
+                    key === 'photo' ? photoRef : 
+                    key === 'arrow' ? arrowRef : 
+                    key === 'x' ? xRef :
+                    key === 'facebook' ? facebookRef :
+                    githubRef;
+                    
         if (ref.current) {
-          const offsetX = key === 'photo' ? 100 : key === 'arrow' ? 24 : 75;
-          const offsetY = key === 'photo' ? 65 : key === 'arrow' ? 24 : 20;
+          let offsetX = 0;
+          let offsetY = 0;
+          
+          if (key === 'photo') { offsetX = 100; offsetY = 65; }
+          else if (key === 'label1' || key === 'label2') { offsetX = 75; offsetY = 20; }
+          else if (key === 'arrow') { offsetX = 24; offsetY = 24; }
+          else if (key === 'x' || key === 'facebook') { offsetX = 30; offsetY = 30; }
+          else if (key === 'github') { offsetX = 30; offsetY = 30; }
+
           ref.current.style.transform = `translate(${body.position.x - offsetX}px, ${body.position.y - offsetY}px) rotate(${body.angle}rad)`;
         }
       });
@@ -116,6 +123,20 @@ export default function App() {
           <div ref={arrowRef} className="absolute top-0 left-0 p-3 rounded-full border border-zinc-700 cursor-grab active:cursor-grabbing bg-zinc-950 z-20 select-none">
             <ArrowDown size={24} className="pointer-events-none" />
           </div>
+          
+          <a ref={xRef} href="https://twitter.com" target="_blank" rel="noopener noreferrer" draggable={false} className="absolute top-0 left-0 w-[60px] h-[60px] flex items-center justify-center rounded-xl bg-black text-white cursor-grab active:cursor-grabbing z-20 select-none hover:bg-zinc-900 transition-colors border border-zinc-700">
+            <svg viewBox="0 0 24 24" className="w-7 h-7 fill-current pointer-events-none">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 22.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+            </svg>
+          </a>
+          
+          <a ref={facebookRef} href="https://facebook.com" target="_blank" rel="noopener noreferrer" draggable={false} className="absolute top-0 left-0 w-[60px] h-[60px] flex items-center justify-center rounded-xl bg-[#1877F2] text-white cursor-grab active:cursor-grabbing z-20 select-none hover:bg-[#166FE5] transition-colors">
+            <Facebook size={32} className="pointer-events-none" fill="currentColor" strokeWidth={0} />
+          </a>
+          
+          <a ref={githubRef} href="https://github.com" target="_blank" rel="noopener noreferrer" draggable={false} className="absolute top-0 left-0 w-[60px] h-[60px] flex items-center justify-center rounded-full bg-zinc-800 text-white cursor-grab active:cursor-grabbing z-20 select-none hover:bg-zinc-700 transition-colors border border-zinc-600">
+            <Github size={32} className="pointer-events-none" />
+          </a>
 
           <h1 ref={nameRef} className="text-[30vw] font-display font-light tracking-tighter leading-none italic z-10">rafael</h1>
         </section>
