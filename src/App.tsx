@@ -42,10 +42,10 @@ export default function App() {
     );
     
     const bodies = {
-      label1: Bodies.rectangle(sceneRect.width * (0.2 + Math.random() * 0.6), -50 - Math.random() * 100, 150, 40, { restitution: 0.1, friction: 0.8, angle: (Math.random() - 0.5) * 0.5 }),
-      label2: Bodies.rectangle(sceneRect.width * (0.2 + Math.random() * 0.6), -150 - Math.random() * 100, 150, 40, { restitution: 0.1, friction: 0.8, angle: (Math.random() - 0.5) * 0.5 }),
-      photo: Bodies.rectangle(sceneRect.width * (0.2 + Math.random() * 0.6), -250 - Math.random() * 100, 200, 130, { restitution: 0.1, friction: 0.8, angle: (Math.random() - 0.5) * 0.5 }),
-      arrow: Bodies.circle(sceneRect.width * (0.2 + Math.random() * 0.6), -350 - Math.random() * 100, 30, { restitution: 0.1, friction: 0.8, angle: (Math.random() - 0.5) * 0.5 }),
+      label1: Bodies.rectangle(sceneRect.width * (0.2 + Math.random() * 0.6), -50 - Math.random() * 100, 150, 40, { restitution: 0.6, friction: 0.5, angle: (Math.random() - 0.5) * 0.5 }),
+      label2: Bodies.rectangle(sceneRect.width * (0.2 + Math.random() * 0.6), -150 - Math.random() * 100, 150, 40, { restitution: 0.6, friction: 0.5, angle: (Math.random() - 0.5) * 0.5 }),
+      photo: Bodies.rectangle(sceneRect.width * (0.2 + Math.random() * 0.6), -250 - Math.random() * 100, 200, 130, { restitution: 0.6, friction: 0.5, angle: (Math.random() - 0.5) * 0.5 }),
+      arrow: Bodies.circle(sceneRect.width * (0.2 + Math.random() * 0.6), -350 - Math.random() * 100, 30, { restitution: 0.6, friction: 0.5, angle: (Math.random() - 0.5) * 0.5 }),
     };
 
     // Create multiple smaller bodies to approximate the text shape
@@ -55,10 +55,10 @@ export default function App() {
       barrierParts.push(
         Bodies.rectangle(
           nameRect.left - sceneRect.left + (nameRect.width / numParts) * (i + 0.5),
-          nameRect.top - sceneRect.top + nameRect.height * 0.5,
+          nameRect.top - sceneRect.top + 10,
           nameRect.width / numParts,
-          nameRect.height * 0.5,
-          { isStatic: true, render: { visible: false } }
+          20,
+          { isStatic: true, restitution: 0.8, friction: 0.5, render: { visible: false } }
         )
       );
     }
