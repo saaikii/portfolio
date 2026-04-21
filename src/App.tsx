@@ -6,7 +6,7 @@
 import { ArrowDown, ArrowUp, Mail, Facebook, Github, Sun, Moon, X, Figma, Code, Smartphone, PenTool, Layout, Layers, MonitorSmartphone, ExternalLink, FileText, Palette, Type, Box, ArrowUpRight, Copy, Check } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import Matter from 'matter-js';
-import { motion, AnimatePresence, useScroll, useTransform } from 'motion/react';
+import { motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionValue } from 'motion/react';
 import MouseTrail from './components/MouseTrail';
 
 interface Technology {
@@ -151,7 +151,28 @@ export default function App() {
     target: worksRef,
     offset: ["start start", "end end"]
   });
-  const x = useTransform(scrollYProgress, [0, 1], ["0%", "-80%"]);
+  // Using an explicit function guarantees proper CSS calc interpolation for Framer Motion
+  // The padding offset ensures the final slide matches the right margin perfectly.
+  const x = useTransform(scrollYProgress, (pos) => `calc(-${pos * 100}% + ${pos * 100}vw)`);
+  
+  const { scrollYProgress: globalScroll } = useScroll();
+  const scaleX = useSpring(globalScroll, {
+    stiffness: 100,
+    damping: 30,
+    restDelta: 0.001
+  });
+
+  // Subtle Dynamic Background
+  const mouseBgX = useMotionValue(0);
+  const mouseBgY = useMotionValue(0);
+  // Reduced stiffness/damping for slower, more floaty interpolation
+  const parallaxX = useSpring(mouseBgX, { stiffness: 20, damping: 10 });
+  const parallaxY = useSpring(mouseBgY, { stiffness: 20, damping: 10 });
+  
+  // Parallax layers
+  const reverseParallaxX = useTransform(parallaxX, v => -v * 0.5);
+  const reverseParallaxY = useTransform(parallaxY, v => -v * 0.5);
+
   const isDragging = useRef(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
@@ -365,8 +386,55 @@ export default function App() {
     requestAnimationFrame(animateScroll);
   };
 
+  const handlePointerMove = (e: React.PointerEvent) => {
+    // Increased multiplier so it travels a wide distance across the screen
+    const xOffset = ((e.clientX / window.innerWidth) - 0.5) * 1200; 
+    const yOffset = ((e.clientY / window.innerHeight) - 0.5) * 1200;
+    mouseBgX.set(xOffset);
+    mouseBgY.set(yOffset);
+  };
+
   return (
-    <div className={`min-h-screen font-sans transition-colors duration-500 ${isDarkMode ? 'bg-zinc-950 text-zinc-100' : 'bg-zinc-50 text-zinc-900'}`}>
+    <div 
+      onPointerMove={handlePointerMove}
+      className={`relative min-h-screen font-sans transition-colors duration-500 overflow-clip ${isDarkMode ? 'bg-zinc-950 text-zinc-100' : 'bg-zinc-50 text-zinc-900'}`}
+    >
+      
+      {/* Subtle Dynamic Geometric Global Background */}
+      <div className="fixed inset-0 z-0 pointer-events-none flex items-center justify-center">
+        <motion.div 
+          className={`absolute w-[80vw] h-[80vw] md:w-[50vw] md:h-[50vw] rounded-full blur-[80px] md:blur-[120px] transition-colors duration-1000 ${isDarkMode ? 'bg-indigo-600/30' : 'bg-indigo-400/20'}`}
+          style={{ x: parallaxX, y: parallaxY }}
+          animate={{
+            scale: [1, 1.05, 1],
+            opacity: [0.7, 1, 0.7],
+          }}
+          transition={{
+            duration: 8,
+            repeat: Infinity,
+            ease: "easeInOut"
+          }}
+        />
+        <motion.div 
+          className={`absolute w-[70vw] h-[70vw] md:w-[40vw] md:h-[40vw] rounded-full blur-[80px] md:blur-[120px] transition-colors duration-1000 ml-[25vw] mb-[15vw] ${isDarkMode ? 'bg-violet-600/30' : 'bg-violet-400/20'}`}
+          style={{ x: reverseParallaxX, y: reverseParallaxY }}
+          animate={{
+            scale: [1, 1.1, 1],
+            opacity: [0.6, 0.9, 0.6],
+          }}
+          transition={{
+            duration: 10,
+            repeat: Infinity,
+            ease: "easeInOut",
+            delay: 2
+          }}
+        />
+      </div>
+
+      <motion.div 
+        className={`fixed top-0 left-0 right-0 h-1.5 origin-left z-[100] ${isDarkMode ? 'bg-zinc-100' : 'bg-black'}`}
+        style={{ scaleX }}
+      />
       <MouseTrail />
       <div className="fixed top-0 left-0 right-0 z-50 flex justify-center px-6 pointer-events-none">
         <header className={`pointer-events-auto flex justify-between items-center w-full transition-all duration-500 relative ${
@@ -482,7 +550,7 @@ export default function App() {
         </header>
       </div>
 
-      <main className="w-full">
+      <main className="relative z-10 w-full">
         <section ref={sceneRef} className="relative w-full h-screen flex flex-col items-center justify-center overflow-hidden">
           
           <div ref={photoRef} className={`absolute top-0 left-0 w-48 h-48 cursor-grab active:cursor-grabbing z-20 select-none opacity-0`} style={{ transition: 'opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s' }}>
@@ -657,10 +725,10 @@ export default function App() {
           </motion.div>
         </section>
 
-        <section ref={worksRef} id="works" className="h-[300vh]">
-          <div className="sticky top-0 h-screen flex flex-col justify-center overflow-hidden px-6 md:px-12 lg:px-24">
-            <h2 className="text-4xl font-semibold mb-16">Selected Works</h2>
-            <motion.div style={{ x }} className="flex flex-row gap-16 w-full cursor-grab active:cursor-grabbing">
+        <section ref={worksRef} id="works" className="h-[400vh]">
+          <div className="sticky top-0 h-screen flex flex-col justify-center overflow-hidden">
+            <h2 className="text-4xl font-semibold mb-16 px-6 md:px-12 lg:px-24">Selected Works</h2>
+            <motion.div style={{ x }} className="flex flex-row gap-8 md:gap-16 w-max px-6 md:px-12 lg:px-24 cursor-grab active:cursor-grabbing">
               {PROJECTS.map((project, index) => (
                 <motion.div 
                   layoutId={`project-${project.id}`}
