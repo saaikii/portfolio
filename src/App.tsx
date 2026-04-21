@@ -181,9 +181,10 @@ export default function App() {
   // The padding offset ensures the final slide matches the right margin perfectly.
   const x = useTransform(scrollYProgress, (pos) => `calc(-${pos * 85}% + ${pos * 60}vw)`);
   
-  const scale = useTransform(heroScroll, [0, 0.8], [1, 2.5]);
-  const opacity = useTransform(heroScroll, [0, 0.8], [1, 0]);
-  const blur = useTransform(heroScroll, [0, 0.8], ["blur(0px)", "blur(10px)"]);
+  const scale = useTransform(heroScroll, [0, 0.4, 0.7, 0.85, 1], [1, 2.5, 10, 40, 150]);
+  const opacity = useTransform(heroScroll, [0, 0.8, 0.95, 1], [1, 1, 0, 0]);
+  const blur = useTransform(heroScroll, [0, 0.6, 0.8, 1], ["blur(0px)", "blur(0px)", "blur(8px)", "blur(20px)"]);
+  const physicsOpacity = useTransform(heroScroll, [0, 0.15], [1, 0]);
   
   const { scrollYProgress: globalScroll } = useScroll();
   const scaleX = useSpring(globalScroll, {
@@ -301,51 +302,19 @@ export default function App() {
 
     // Delay the physics runner to start after the name entrance animation (1.2s).
     setTimeout(() => {
-        // Create contoured terrain to follow the final text shape and extend to the sides
-        const finalNameRect = nameRef.current!.getBoundingClientRect();
         const finalSceneRect = sceneRef.current!.getBoundingClientRect();
-        const textLeft = finalNameRect.left - finalSceneRect.left;
-        const textTop = (finalNameRect.top - finalSceneRect.top) + (finalNameRect.height * 0.33); 
-        const textWidth = finalNameRect.width;
-        const textHeight = finalNameRect.height;
-    
-        const contourData = [
-          { x: 0.00, y: 0.45 }, { x: 0.07, y: 0.35 }, { x: 0.14, y: 0.50 }, { x: 0.21, y: 0.55 },
-          { x: 0.28, y: 0.45 }, { x: 0.35, y: 0.50 }, { x: 0.42, y: 0.20 }, { x: 0.49, y: 0.00 },
-          { x: 0.56, y: 0.30 }, { x: 0.63, y: 0.55 }, { x: 0.70, y: 0.45 }, { x: 0.77, y: 0.55 },
-          { x: 0.84, y: 0.45 }, { x: 0.91, y: 0.20 }, { x: 1.00, y: 0.10 }
-        ];
-    
-        const terrain = [];
-        const terrainOptions = { isStatic: true, restitution: 0.6, friction: 0.5, render: { visible: false } };
-    
-        const firstPoint = { x: textLeft + contourData[0].x * textWidth, y: textTop + contourData[0].y * textHeight };
-        if (firstPoint.x > 0) {
-          terrain.push(Bodies.rectangle(firstPoint.x / 2, firstPoint.y, firstPoint.x, 6, terrainOptions));
-        }
-    
-        for (let i = 0; i < contourData.length - 1; i++) {
-          const p1 = { x: textLeft + contourData[i].x * textWidth, y: textTop + contourData[i].y * textHeight };
-          const p2 = { x: textLeft + contourData[i+1].x * textWidth, y: textTop + contourData[i+1].y * textHeight };
-          const cx = (p1.x + p2.x) / 2;
-          const cy = (p1.y + p2.y) / 2;
-          const length = Math.hypot(p2.x - p1.x, p2.y - p1.y);
-          const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
-          
-          terrain.push(Bodies.rectangle(cx, cy, length + 8, 6, { ...terrainOptions, angle: angle }));
-          terrain.push(Bodies.circle(p1.x, p1.y, 3, terrainOptions));
-        }
         
-        const lastData = contourData[contourData.length - 1];
-        const lastPoint = { x: textLeft + lastData.x * textWidth, y: textTop + lastData.y * textHeight };
-        terrain.push(Bodies.circle(lastPoint.x, lastPoint.y, 3, terrainOptions));
+        // Create a flat floor at the bottom of the scene
+        const floor = Bodies.rectangle(
+          finalSceneRect.width / 2, 
+          finalSceneRect.height + 20, // Lowered so blocks rest very close to the bottom edge 
+          finalSceneRect.width * 2, 
+          100, 
+          { isStatic: true, restitution: 0.6, friction: 0.5, render: { visible: false } }
+        );
         
-        if (lastPoint.x < finalSceneRect.width) {
-          const rightWidth = finalSceneRect.width - lastPoint.x;
-          terrain.push(Bodies.rectangle(lastPoint.x + rightWidth / 2, lastPoint.y, rightWidth, 6, terrainOptions));
-        }
-    
-        Composite.add(engine.world, terrain);
+        // Add floor constraint
+        Composite.add(engine.world, floor);
         Runner.run(Runner.create(), engine);
     }, 1200);
 
@@ -551,10 +520,11 @@ export default function App() {
       </div>
 
       <main className="relative z-10 w-full">
-        <section ref={heroContainerRef} id="home" className="h-[200vh] relative">
-          <div className="sticky top-0 h-screen w-full flex flex-col items-center justify-center overflow-hidden">
+        <section ref={heroContainerRef} id="home" className="h-[400vh] relative z-20">
+          <div className="sticky top-0 h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-transparent">
             <div ref={sceneRef} className="absolute inset-0 z-0 w-full h-screen">
-              <div ref={photoRef} className={`absolute top-0 left-0 w-32 h-32 md:w-48 md:h-48 cursor-grab active:cursor-grabbing z-20 select-none opacity-0`} style={{ transition: 'opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s' }}>
+              <motion.div style={{ opacity: physicsOpacity }} className="absolute inset-0 z-0 w-full h-screen">
+                <div ref={photoRef} className={`absolute top-0 left-0 w-32 h-32 md:w-48 md:h-48 cursor-grab active:cursor-grabbing z-20 select-none opacity-0`} style={{ transition: 'opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s' }}>
                 <motion.div 
                   initial={{ opacity: 0, scale: 0, y: 10 }}
                   animate={isHiVisible ? { opacity: 1, scale: 1, y: 0 } : { opacity: 0, scale: 0, y: 10 }}
@@ -597,6 +567,7 @@ export default function App() {
               <a ref={githubRef} href="https://github.com" target="_blank" rel="noopener noreferrer" draggable={false} onClick={handleLinkClick} className={`group absolute top-0 left-0 w-[36px] h-[36px] md:w-[60px] md:h-[60px] flex items-center justify-center rounded-full cursor-grab active:cursor-grabbing z-20 select-none opacity-0 border ${isDarkMode ? 'bg-zinc-800 text-white hover:bg-zinc-700 border-zinc-600' : 'bg-white text-black hover:bg-zinc-100 border-zinc-300'} ${isContactAlert ? (isDarkMode ? 'anim-glow-dark' : 'anim-glow-light') : ''}`} style={{ transition: 'opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s' }}>
                 <Github size={18} className={`md:size-[32px] pointer-events-none transition-transform duration-300 ${isContactAlert ? 'anim-wiggle' : 'group-hover:scale-110'}`} />
               </a>
+              </motion.div>
             </div>
 
             <motion.h1 
@@ -627,47 +598,52 @@ export default function App() {
           </div>
         </section>
 
-        <div className="max-w-[1600px] mx-auto px-6 md:px-12 lg:px-24">
-        <section id="about" className="min-h-screen flex flex-col justify-center py-20 px-6 md:px-12 lg:px-24">
+        <div className="max-w-[1600px] mx-auto px-6 md:px-12 lg:px-24 relative z-10 -mt-[100vh]">
+        <section id="about" className="min-h-screen flex flex-col justify-center py-32 md:py-48 pointer-events-auto">
           <motion.div
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: "-100px" }}
             variants={{
-              hidden: { opacity: 0, y: 80 },
+              hidden: { opacity: 0, y: 120 },
               visible: { opacity: 1, y: 0 }
             }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+            className="w-full relative z-10"
           >
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
-            <div className="md:col-span-1">
-              <h2 className="text-4xl font-semibold mb-6">About Me</h2>
-            </div>
-            <div className="md:col-span-2 space-y-12">
-              <div className={`text-2xl font-light leading-snug tracking-tight transition-colors duration-500 ${isDarkMode ? 'text-zinc-200' : 'text-zinc-800'}`}>
-                <p>
-                  I'm a multidisciplinary designer focused on creating intuitive, engaging, and visually striking digital experiences. With a background blending product design and visual arts, I bridge the gap between aesthetic form and functional user interfaces.
-                </p>
-                <p className="mt-8">
-                  Currently, I'm exploring the intersections of motion, interaction, and typography to build products that not only solve problems but also delight users.
-                </p>
-              </div>
+            <div className="w-full space-y-24 md:space-y-32">
+              <h2 className={`text-4xl md:text-5xl lg:text-[5.5rem] font-light leading-[1.05] tracking-tighter ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'} max-w-[95%] mix-blend-difference`}>
+                I build digital experiences that combine <em className="font-display italic text-zinc-500">aesthetic purity</em> with rigorous functional engineering.
+              </h2>
               
-              {/* Minimalist Stats */}
-              <div className="flex flex-wrap gap-x-12 gap-y-6 pt-8 border-t border-zinc-500/20">
-                {[
-                  { label: "Experience", value: "5+ Years" },
-                  { label: "Projects", value: "50+" },
-                  { label: "Clients", value: "30+" },
-                ].map((stat, i) => (
-                  <div key={i} className="flex flex-col">
-                    <div className="text-4xl font-medium mb-1">{stat.value}</div>
-                    <div className={`uppercase tracking-widest text-[10px] ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>{stat.label}</div>
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-8 items-start">
+                <div className="md:col-span-4 flex flex-col space-y-8 md:space-y-12">
+                  <div className={`border-t ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pt-6 flex justify-between items-baseline mix-blend-difference`}>
+                    <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Experience</span>
+                    <span className={`font-display text-4xl font-light ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'}`}>5+</span>
                   </div>
-                ))}
+                  <div className={`border-t ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pt-6 flex justify-between items-baseline mix-blend-difference`}>
+                    <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Projects</span>
+                    <span className={`font-display text-4xl font-light ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'}`}>50+</span>
+                  </div>
+                  <div className={`border-t ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pt-6 flex justify-between items-baseline mix-blend-difference`}>
+                    <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Clients</span>
+                    <span className={`font-display text-4xl font-light ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'}`}>30+</span>
+                  </div>
+                </div>
+
+                <div className="md:col-span-2 hidden md:block" />
+
+                <div className={`md:col-span-6 text-xl md:text-3xl font-light leading-snug tracking-tight ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'} pt-6 mix-blend-difference`}>
+                  <p>
+                    Focused on the intersections of motion design, typographic systems, and advanced interaction models to craft products that do more than just solve problems—they leave a lasting impression.
+                  </p>
+                  <p className="mt-8 md:mt-12">
+                    My approach systematically strips away the unessential, bringing extreme focus to the human-centric mechanics and underlying visual rhythms of every interface I build.
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
           </motion.div>
         </section>
 
