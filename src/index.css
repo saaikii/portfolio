@@ -8,3 +8,32 @@ html {
 @theme {
   --font-display: "Playfair Display", serif;
 }
+
+@keyframes highlight-wiggle {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(15deg) scale(1.15); }
+  50% { transform: rotate(-15deg) scale(1.15); }
+  75% { transform: rotate(15deg) scale(1.15); }
+}
+
+@keyframes highlight-glow-dark {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+  50% { box-shadow: 0 0 20px 8px rgba(255, 255, 255, 0.6); }
+}
+
+@keyframes highlight-glow-light {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0); }
+  50% { box-shadow: 0 0 20px 8px rgba(0, 0, 0, 0.4); }
+}
+
+.anim-wiggle {
+  animation: highlight-wiggle 0.5s ease-in-out infinite;
+}
+
+.anim-glow-dark {
+  animation: highlight-glow-dark 0.8s ease-in-out infinite;
+}
+
+.anim-glow-light {
+  animation: highlight-glow-light 0.8s ease-in-out infinite;
+}
