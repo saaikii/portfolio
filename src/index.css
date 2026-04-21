@@ -26,6 +26,11 @@ html {
   50% { box-shadow: 0 0 20px 8px rgba(0, 0, 0, 0.4); }
 }
 
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
 .anim-wiggle {
   animation: highlight-wiggle 0.5s ease-in-out infinite;
 }
@@ -36,4 +41,8 @@ html {
 
 .anim-glow-light {
   animation: highlight-glow-light 0.8s ease-in-out infinite;
+}
+
+.animate-marquee {
+  animation: marquee 30s linear infinite;
 }
