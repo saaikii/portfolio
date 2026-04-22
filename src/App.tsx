@@ -318,9 +318,8 @@ export default function App() {
     }
   });
 
-  // Using an explicit function guarantees proper CSS calc interpolation for Framer Motion
-  // The padding offset ensures the final slide matches the right margin perfectly.
-  const x = useTransform(scrollYProgress, (pos) => `calc(-${pos * 85}% + ${pos * 60}vw)`);
+  // Horizontal scroll mapping for the works section
+  const x = useTransform(scrollYProgress, [0, 1], ["0%", "-75%"]);
   
   // Parallax transform for project images (slow panning effect)
   const worksImageX = useTransform(scrollYProgress, [0, 1], ["-15%", "15%"]);
@@ -970,10 +969,10 @@ export default function App() {
               {PROJECTS.map((project, index) => (
                 <motion.div
                   key={project.id}
-                  initial={{ opacity: 0, scale: 0.95, filter: "blur(10px)" }}
-                  whileInView={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-                  viewport={{ once: false, amount: 0.4 }}
-                  transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+                  initial={{ opacity: 0 }}
+                  whileInView={{ opacity: 1 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.8, ease: "easeOut" }}
                 >
                   <motion.div 
                     layoutId={`project-${project.id}`}
