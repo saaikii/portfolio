@@ -99,8 +99,11 @@ export default function App() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
   // --- Hero Glitch Animation ---
-  const [displayLetters, setDisplayLetters] = useState("rafael".split(""));
-  const [isGlitching, setIsGlitching] = useState(false);
+  interface GlitchChar {
+    original: string;
+    current: string;
+  }
+  const [glitchChars, setGlitchChars] = useState<GlitchChar[]>("rafael".split("").map(c => ({ original: c, current: c })));
 
   useEffect(() => {
     const triggerGlitch = async () => {
@@ -110,24 +113,26 @@ export default function App() {
       const asianChars = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん漢字日本語韓国語中国語";
       
       while (true) {
-        setIsGlitching(true);
         const scrambles = 10;
         
-        // Scramble each letter individually with a staggered timeout
-        const originalLetters = "rafael".split("");
-        
-        for (let i = 0; i < scrambles; i++) {
-          const nextLetters = originalLetters.map(char => 
-            Math.random() > 0.5 
-              ? asianChars.charAt(Math.floor(Math.random() * asianChars.length)) 
-              : char
-          );
-          setDisplayLetters(nextLetters);
-          await new Promise(resolve => setTimeout(resolve, 250));
+        // Loop through each character position sequentially
+        for (let i = 0; i < "rafael".length; i++) {
+            // Inner loop to scramble this specific character
+            for (let j = 0; j < scrambles; j++) {
+                setGlitchChars(prev => prev.map((char, index) => {
+                    if (index === i) {
+                        return { ...char, current: Math.random() > 0.5 
+                            ? asianChars.charAt(Math.floor(Math.random() * asianChars.length)) 
+                            : char.original };
+                    }
+                    return char;
+                }));
+                await new Promise(resolve => setTimeout(resolve, 150));
+            }
+            // Reset this specific character
+            setGlitchChars(prev => prev.map((char, index) => index === i ? { ...char, current: char.original } : char));
         }
         
-        setDisplayLetters(originalLetters);
-        setIsGlitching(false);
         // Wait 5 seconds before next loop
         await new Promise(resolve => setTimeout(resolve, 5000));
       }
@@ -781,23 +786,22 @@ export default function App() {
               initial="hidden"
               animate="visible"
               variants={{
-                visible: { opacity: 1, transition: { staggerChildren: 0.08, delayChildren: 0.2 } },
+                visible: { opacity: 1, transition: { duration: 0.8 } },
                 hidden: { opacity: 0 }
               }}
             >
-              {displayLetters.map((letter, index) => (
-                <motion.span
-                  key={index}
-                  variants={{
-                    visible: { opacity: 1, y: 0, filter: "blur(0px)", color: isDarkMode ? "#f4f4f5" : "#18181b" },
-                    hidden: { opacity: 0, y: 20, filter: "blur(10px)", color: isDarkMode ? "#f4f4f5" : "#18181b" }
-                  }}
-                  transition={{ duration: 0.8, ease: [0.2, 0.65, 0.3, 0.9] }}
-                  className="inline-block"
-                >
-                  {letter}
-                </motion.span>
-              ))}
+              <motion.span
+                variants={{
+                  visible: { opacity: 1, filter: "blur(0px)", color: isDarkMode ? "#f4f4f5" : "#18181b" },
+                  hidden: { opacity: 0, filter: "blur(10px)", color: isDarkMode ? "#f4f4f5" : "#18181b" }
+                }}
+                transition={{ duration: 0.8, ease: [0.2, 0.65, 0.3, 0.9] }}
+                className="inline-block"
+              >
+                {glitchChars.map((c, index) => (
+                  <span key={index} className="inline-block">{c.current}</span>
+                ))}
+              </motion.span>
             </motion.h1>
           </div>
         </section>
