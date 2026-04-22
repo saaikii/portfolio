@@ -101,9 +101,9 @@ export default function App() {
   // --- Hero Glitch Animation ---
   interface GlitchChar {
     original: string;
-    current: string;
+    fontClass: string;
   }
-  const [glitchChars, setGlitchChars] = useState<GlitchChar[]>("rafael".split("").map(c => ({ original: c, current: c })));
+  const [glitchChars, setGlitchChars] = useState<GlitchChar[]>("rafael".split("").map(c => ({ original: c, fontClass: 'font-display italic' })));
   const [isGlitching, setIsGlitching] = useState(false);
 
   useEffect(() => {
@@ -111,34 +111,31 @@ export default function App() {
       // Entrance animation finishes around ~2s, so we delay a bit
       await new Promise(resolve => setTimeout(resolve, 7000));
       
-      const asianChars = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん漢字日本語韓国語中国語";
-      
       while (true) {
         
-        // Loop through each character position sequentially
-        for (let i = 0; i < "rafael".length; i++) {
-            setIsGlitching(true);
-            
-            const chars = "abcdefghijklmnopqrstuvwxyz";
-            
-            // Inner loop to scramble this specific character: cycle through random chars, then settle on the correct one
-            for (let j = 0; j < 6; j++) {
-                setGlitchChars(prev => prev.map((char, index) => {
-                    if (index === i) {
-                        return { ...char, current: j === 5 ? char.original : chars.charAt(Math.floor(Math.random() * chars.length)) };
-                    }
-                    return char;
-                }));
-                await new Promise(resolve => setTimeout(resolve, 150));
-            }
+        setIsGlitching(true);
+        const fontClasses = ['font-display italic', 'font-sans', 'font-serif', 'font-mono', 'font-bold'];
+        const iterations = 10;
+        
+        // Scramble all characters at the same time using font styles
+        for (let j = 0; j < iterations; j++) {
+            setGlitchChars(prev => prev.map((char) => ({
+                ...char, 
+                fontClass: j === iterations - 1 
+                    ? 'font-display italic' 
+                    : fontClasses[Math.floor(Math.random() * fontClasses.length)]
+            })));
+            // Slow scramble speed
+            await new Promise(resolve => setTimeout(resolve, 300));
         }
+
         
         // Pause for 2 seconds after completion
         await new Promise(resolve => setTimeout(resolve, 2000));
         
         setIsGlitching(false);
-        // Reset to original state
-        setGlitchChars(prev => prev.map(c => ({ ...c, current: c.original })));
+        // Reset to original font state
+        setGlitchChars(prev => prev.map(c => ({ ...c, fontClass: 'font-display italic' })));
         
         // Wait 5 seconds before next loop
         await new Promise(resolve => setTimeout(resolve, 5000));
@@ -805,7 +802,7 @@ export default function App() {
                 className="inline-block"
               >
                 {glitchChars.map((c, index) => (
-                  <span key={index} className="inline-block italic font-display">{c.current}</span>
+                  <span key={index} className={`inline-block ${c.fontClass}`}>{c.original}</span>
                 ))}
               </motion.span>
             </motion.h1>
