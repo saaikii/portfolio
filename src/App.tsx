@@ -104,6 +104,7 @@ export default function App() {
     current: string;
   }
   const [glitchChars, setGlitchChars] = useState<GlitchChar[]>("rafael".split("").map(c => ({ original: c, current: c })));
+  const [isGlitching, setIsGlitching] = useState(false);
 
   useEffect(() => {
     const triggerGlitch = async () => {
@@ -113,25 +114,35 @@ export default function App() {
       const asianChars = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん漢字日本語韓国語中国語";
       
       while (true) {
-        const scrambles = 10;
         
         // Loop through each character position sequentially
         for (let i = 0; i < "rafael".length; i++) {
+            setIsGlitching(true);
+            
+            // Standard ASCII character pool
+            const asciiBlock = "!@#$%^&*()_+-=[]{}|;:,.<>?/";
+
             // Inner loop to scramble this specific character
-            for (let j = 0; j < scrambles; j++) {
+            for (let j = 0; j < 10; j++) {
                 setGlitchChars(prev => prev.map((char, index) => {
                     if (index === i) {
-                        return { ...char, current: Math.random() > 0.5 
-                            ? asianChars.charAt(Math.floor(Math.random() * asianChars.length)) 
+                        return { ...char, current: Math.random() > 0.1 
+                            ? asciiBlock.charAt(Math.floor(Math.random() * asciiBlock.length)) 
                             : char.original };
                     }
+                    // If we've already scrambled preceding letters, keep them in ASCII
                     return char;
                 }));
-                await new Promise(resolve => setTimeout(resolve, 150));
+                await new Promise(resolve => setTimeout(resolve, 500));
             }
-            // Reset this specific character
-            setGlitchChars(prev => prev.map((char, index) => index === i ? { ...char, current: char.original } : char));
         }
+        
+        // Pause for 2 seconds after completion
+        await new Promise(resolve => setTimeout(resolve, 2000));
+
+        setIsGlitching(false);
+        // Reset the entire name to its original state
+        setGlitchChars(prev => prev.map(c => ({ ...c, current: c.original })));
         
         // Wait 5 seconds before next loop
         await new Promise(resolve => setTimeout(resolve, 5000));
