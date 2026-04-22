@@ -185,6 +185,23 @@ export default function App() {
   const opacity = useTransform(heroScroll, [0, 0.8, 0.95, 1], [1, 1, 0, 0]);
   const blur = useTransform(heroScroll, [0, 0.6, 0.8, 1], ["blur(0px)", "blur(0px)", "blur(8px)", "blur(20px)"]);
   const physicsOpacity = useTransform(heroScroll, [0, 0.15], [1, 0]);
+
+  // About Section synchronized zoom-out scroll transition
+  // An exponential easing curve for scale provides a much silkier deceleration than linear
+  const aboutScale = useTransform(heroScroll, [0.75, 0.8, 0.85, 0.9, 0.95, 1], [6, 3.5, 2, 1.3, 1.05, 1]);
+  const aboutOpacity = useTransform(heroScroll, [0.75, 0.9, 1], [0, 0.8, 1]);
+  const aboutY = useTransform(heroScroll, [0.75, 1], [150, 0]); // Adds a slight settling motion
+  const aboutBlur = useTransform(heroScroll, [0.75, 0.85, 1], ["blur(30px)", "blur(10px)", "blur(0px)"]);
+  
+  const aboutScrollRef = useRef<HTMLElement>(null);
+  const { scrollYProgress: aboutScrollProgress } = useScroll({
+    target: aboutScrollRef,
+    offset: ["start start", "end end"]
+  });
+  const aboutX = useTransform(aboutScrollProgress, (pos) => `-${pos * 100}vw`);
+  
+  const skillsOpacity = useTransform(aboutScrollProgress, [0.2, 0.8], [0, 1]);
+  const skillsY = useTransform(aboutScrollProgress, [0.2, 0.8], [120, 0]);
   
   const { scrollYProgress: globalScroll } = useScroll();
   const scaleX = useSpring(globalScroll, {
@@ -598,19 +615,16 @@ export default function App() {
           </div>
         </section>
 
-        <div className="max-w-[1600px] mx-auto px-6 md:px-12 lg:px-24 relative z-10 -mt-[100vh]">
-        <section id="about" className="min-h-screen flex flex-col justify-center py-32 md:py-48 pointer-events-auto">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            variants={{
-              hidden: { opacity: 0, y: 120 },
-              visible: { opacity: 1, y: 0 }
-            }}
-            transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full relative z-10"
-          >
+        <section ref={aboutScrollRef} className="h-[300vh] relative z-20 -mt-[100vh]">
+          <div className="sticky top-0 h-screen w-full flex items-center overflow-hidden pointer-events-auto">
+            <motion.div style={{ x: aboutX }} className="flex flex-row w-max">
+              
+              {/* slide 1: About */}
+              <div id="about" className="w-screen h-screen flex flex-col justify-center px-6 md:px-12 lg:px-24 flex-shrink-0">
+                <motion.div
+                  style={{ scale: aboutScale, opacity: aboutOpacity, y: aboutY, filter: aboutBlur, willChange: 'transform, opacity, filter' }}
+                  className="w-full max-w-[1600px] mx-auto relative z-10 origin-center"
+                >
             <div className="w-full space-y-24 md:space-y-32">
               <h2 className={`text-4xl md:text-5xl lg:text-[5.5rem] font-light leading-[1.05] tracking-tighter ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'} max-w-[95%] mix-blend-difference`}>
                 I build digital experiences that combine <em className="font-display italic text-zinc-500">aesthetic purity</em> with rigorous functional engineering.
@@ -645,63 +659,104 @@ export default function App() {
               </div>
             </div>
           </motion.div>
-        </section>
+        </div>
 
-        <section id="skills" className="min-h-screen flex flex-col justify-center py-20 px-6 md:px-12 lg:px-24">
+        {/* slide 2: Skills */}
+        <div id="skills" className="w-screen h-screen flex flex-col justify-center px-6 md:px-12 lg:px-24 flex-shrink-0">
           <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            variants={{
-              hidden: { opacity: 0, x: 100 },
-              visible: { opacity: 1, x: 0 }
-            }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
+            style={{ opacity: skillsOpacity, y: skillsY }}
+            className="w-full max-w-[1600px] mx-auto relative z-10"
           >
-          <h2 className="text-4xl font-semibold mb-16">Capabilities</h2>
-          <div className="relative overflow-hidden py-10">
-            <div 
-              className="flex items-center gap-16 animate-marquee hover:[animation-play-state:paused]"
-            >
-              {[
-                  { name: 'UI/UX Design', icon: <Layout size={32} /> },
-                  { name: 'Interaction Design', icon: <MonitorSmartphone size={32} /> },
-                  { name: 'Wireframing', icon: <Box size={32} /> },
-                  { name: 'Prototyping', icon: <Layers size={32} /> },
-                  { name: 'Visual Design', icon: <Palette size={32} /> },
-                  { name: 'Typography', icon: <Type size={32} /> },
-                  { name: 'Figma', icon: <Figma size={32} /> },
-                  { name: 'HTML/CSS', icon: <Code size={32} /> },
-                  { name: 'React', icon: <Code size={32} /> },
-                  { name: 'Framer', icon: <Layers size={32} /> },
-                  { name: 'Adobe CC', icon: <PenTool size={32} /> },
-                  { name: 'UI/UX Design', icon: <Layout size={32} /> },
-                  { name: 'Interaction Design', icon: <MonitorSmartphone size={32} /> },
-                  { name: 'Wireframing', icon: <Box size={32} /> },
-                  { name: 'Prototyping', icon: <Layers size={32} /> },
-                  { name: 'Visual Design', icon: <Palette size={32} /> },
-                  { name: 'Typography', icon: <Type size={32} /> },
-                  { name: 'Figma', icon: <Figma size={32} /> },
-                  { name: 'HTML/CSS', icon: <Code size={32} /> },
-                  { name: 'React', icon: <Code size={32} /> },
-                  { name: 'Framer', icon: <Layers size={32} /> },
-                  { name: 'Adobe CC', icon: <PenTool size={32} /> },
-                ].map((skill, index) => (
-                  <motion.div 
-                    key={index} 
-                    className="flex flex-col items-center gap-4 flex-shrink-0 w-24 cursor-pointer relative"
-                    whileHover={{ scale: 1.15, y: -10, zIndex: 50 }}
-                    transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                  >
-                    <div className={`p-4 rounded-xl transition-colors duration-500 ${isDarkMode ? 'bg-zinc-900 border border-zinc-800' : 'bg-white border border-zinc-200'}`}>
-                      {skill.icon}
-                    </div>
-                    <span className="text-xs font-medium text-white text-center">{skill.name}</span>
-                  </motion.div>
-                ))}
+            <div className="w-full space-y-24 md:space-y-32">
+              <h2 className={`text-4xl md:text-5xl lg:text-[5.5rem] font-light leading-[1.05] tracking-tighter ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'} max-w-[95%] mix-blend-difference`}>
+                Mastery across <em className="font-display italic text-zinc-500">core disciplines</em> and emerging tech.
+              </h2>
+              
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-16 md:gap-8 items-start">
+                {/* Column 1 */}
+                <div className="md:col-span-4 flex flex-col space-y-8 md:space-y-12">
+                  <div className="flex items-center gap-4 mix-blend-difference">
+                    <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>01</span>
+                    <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Design</span>
+                  </div>
+                  <ul className={`text-2xl md:text-4xl font-light tracking-tight ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'} mix-blend-difference space-y-6 md:space-y-8`}>
+                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
+                       <span>Interaction Design</span>
+                       <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
+                    </li>
+                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
+                       <span>User Interfaces</span>
+                       <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
+                    </li>
+                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
+                       <span>Typography Systems</span>
+                       <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
+                    </li>
+                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
+                       <span>Design Systems</span>
+                       <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
+                    </li>
+                  </ul>
+                </div>
+
+                {/* Column 2 */}
+                <div className="md:col-span-4 flex flex-col space-y-8 md:space-y-12">
+                  <div className="flex items-center gap-4 mix-blend-difference">
+                    <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>02</span>
+                    <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Engineering</span>
+                  </div>
+                  <ul className={`text-2xl md:text-4xl font-light tracking-tight ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'} mix-blend-difference space-y-6 md:space-y-8`}>
+                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
+                       <span>React / Next.js</span>
+                       <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
+                    </li>
+                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
+                       <span>TypeScript</span>
+                       <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
+                    </li>
+                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
+                       <span>Creative Dev</span>
+                       <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
+                    </li>
+                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
+                       <span> GSAP / Motion</span>
+                       <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
+                    </li>
+                  </ul>
+                </div>
+
+                {/* Column 3 */}
+                <div className="md:col-span-4 flex flex-col space-y-8 md:space-y-12">
+                  <div className="flex items-center gap-4 mix-blend-difference">
+                    <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>03</span>
+                    <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Tooling</span>
+                  </div>
+                  <ul className={`text-2xl md:text-4xl font-light tracking-tight ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'} mix-blend-difference space-y-6 md:space-y-8`}>
+                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
+                       <span>Figma</span>
+                       <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
+                    </li>
+                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
+                       <span>Framer</span>
+                       <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
+                    </li>
+                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
+                       <span>Adobe CC</span>
+                       <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
+                    </li>
+                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
+                       <span>Spline / 3D</span>
+                       <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
             </div>
-          </div>
           </motion.div>
+        </div>
+
+            </motion.div>
+          </div>
         </section>
 
         <section ref={worksRef} id="works" className="h-[400vh]">
@@ -792,7 +847,6 @@ export default function App() {
           </div>
           </motion.div>
         </section>
-        </div>
       </main>
 
       <footer 
