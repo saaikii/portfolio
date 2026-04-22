@@ -119,29 +119,25 @@ export default function App() {
         for (let i = 0; i < "rafael".length; i++) {
             setIsGlitching(true);
             
-            // Standard ASCII character pool
-            const asciiBlock = "!@#$%^&*()_+-=[]{}|;:,.<>?/";
-
-            // Inner loop to scramble this specific character
-            for (let j = 0; j < 10; j++) {
+            const chars = "abcdefghijklmnopqrstuvwxyz";
+            
+            // Inner loop to scramble this specific character: cycle through random chars, then settle on the correct one
+            for (let j = 0; j < 6; j++) {
                 setGlitchChars(prev => prev.map((char, index) => {
                     if (index === i) {
-                        return { ...char, current: Math.random() > 0.1 
-                            ? asciiBlock.charAt(Math.floor(Math.random() * asciiBlock.length)) 
-                            : char.original };
+                        return { ...char, current: j === 5 ? char.original : chars.charAt(Math.floor(Math.random() * chars.length)) };
                     }
-                    // If we've already scrambled preceding letters, keep them in ASCII
                     return char;
                 }));
-                await new Promise(resolve => setTimeout(resolve, 500));
+                await new Promise(resolve => setTimeout(resolve, 150));
             }
         }
         
         // Pause for 2 seconds after completion
         await new Promise(resolve => setTimeout(resolve, 2000));
-
+        
         setIsGlitching(false);
-        // Reset the entire name to its original state
+        // Reset to original state
         setGlitchChars(prev => prev.map(c => ({ ...c, current: c.original })));
         
         // Wait 5 seconds before next loop
@@ -809,7 +805,7 @@ export default function App() {
                 className="inline-block"
               >
                 {glitchChars.map((c, index) => (
-                  <span key={index} className="inline-block">{c.current}</span>
+                  <span key={index} className="inline-block italic font-display">{c.current}</span>
                 ))}
               </motion.span>
             </motion.h1>
