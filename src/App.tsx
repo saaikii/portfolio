@@ -146,19 +146,55 @@ export default function App() {
         window.requestAnimationFrame(() => {
           setIsScrolled(window.scrollY > 50);
 
-          // Track active section efficiently (checking bounding rect causes layout thrashing so we batch it)
-          const sections = ['home', 'about', 'skills', 'works', 'experiences'];
+          // Track active section efficiently
+          // Reverse order ensures deeper sections (like nested or overlapping ones) get priority
+          const sections = ['experiences', 'works', 'skills', 'about', 'home'];
+          const viewportCenterY = window.innerHeight / 2;
+          const viewportCenterX = window.innerWidth / 2;
+          
           for (const sectionId of sections) {
             const element = document.getElementById(sectionId);
-            if (element) {
-              const rect = element.getBoundingClientRect();
-              if (rect.top <= 200 && rect.bottom >= 200) {
-                // React automatically ignores identical state updates, so we can just call it
-                setActiveSection(sectionId);
-                break;
+            if (!element) continue;
+
+            // Handle special horizontal scroll section checking accurately based on physical scroll position
+            if (sectionId === 'about' || sectionId === 'skills') {
+              const aboutContainer = document.getElementById('about-wrapper');
+              if (aboutContainer) {
+                const rect = aboutContainer.getBoundingClientRect();
+                // Check if the overall horizontal section is in view
+                if (rect.top <= viewportCenterY && rect.bottom >= viewportCenterY) {
+                  // Inside the container, are we in the first half or second half?
+                  const progress = -rect.top / (rect.height - window.innerHeight);
+                  if (sectionId === 'skills' && progress >= 0.5) {
+                    setActiveSection('skills');
+                    break;
+                  } else if (sectionId === 'about' && progress < 0.5) {
+                    setActiveSection('about');
+                    break;
+                  }
+                }
+                continue;
               }
             }
+
+            const rect = element.getBoundingClientRect();
+            
+            // 2D bounding box check handles both vertical sections and horizontal sliders correctly
+            const isVerticallyInView = rect.top <= viewportCenterY && rect.bottom >= viewportCenterY;
+            const isHorizontallyInView = rect.left <= viewportCenterX && rect.right >= viewportCenterX;
+            
+            if (isVerticallyInView && isHorizontallyInView) {
+              // React automatically ignores identical state updates, so we can just call it
+              setActiveSection(sectionId);
+              break;
+            }
           }
+          
+          // Edge case: check if we've completely bottomed out the page
+          if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 20) {
+            setActiveSection('experiences');
+          }
+          
           isTicking = false;
         });
         isTicking = true;
@@ -245,10 +281,6 @@ export default function App() {
   // Map mouse positions to 3D rotations and translations
   const footerRotateY = useTransform(footerSmoothX, [0, 1], [-5, 5]);
   const footerRotateX = useTransform(footerSmoothY, [0, 1], [5, -5]);
-  
-  // Spotlight Glow Tracking (amplified because the glow layer is pushed back in Z-space)
-  const footerSpotlightX = useTransform(footerSmoothX, [0, 1], ["-80vw", "80vw"]);
-  const footerSpotlightY = useTransform(footerSmoothY, [0, 1], ["-40vh", "40vh"]);
   
   const footerLogoX = useTransform(footerSmoothX, [0, 1], ["-5%", "5%"]);
   const footerLogoY = useTransform(footerSmoothY, [0, 1], ["-5%", "5%"]);
@@ -416,11 +448,26 @@ export default function App() {
 
   const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
-    const element = document.getElementById(id);
-    if (!element) return;
+
+    let targetY = 0;
+
+    if (id === 'skills' || id === 'about') {
+      const aboutEl = document.getElementById('about-wrapper');
+      if (aboutEl) {
+        if (id === 'skills') {
+          targetY = aboutEl.getBoundingClientRect().bottom + window.scrollY - window.innerHeight;
+        } else {
+          // about
+          targetY = aboutEl.getBoundingClientRect().top + window.scrollY;
+        }
+      }
+    } else {
+      const element = document.getElementById(id);
+      if (!element) return;
+      targetY = element.getBoundingClientRect().top + window.scrollY;
+    }
 
     const startY = window.scrollY;
-    const targetY = element.getBoundingClientRect().top + window.scrollY;
     const distance = targetY - startY;
     const duration = 800; // ms
     const startTime = performance.now();
@@ -610,13 +657,13 @@ export default function App() {
                 <div className={`w-full h-full rounded-xl md:rounded-2xl overflow-hidden p-0.5 md:p-1 border-2 ${isDarkMode ? 'border-zinc-700 bg-zinc-800' : 'border-zinc-200 bg-zinc-200'} transition-all duration-500`}>
                   <div className="w-full h-full rounded-lg md:rounded-xl overflow-hidden relative">
                     <img 
-                      src="profile-white.png" 
+                      src="/profile-white.png" 
                       alt="Rafael" 
                       className={`absolute inset-0 w-full h-full object-cover pointer-events-none transition-opacity duration-500 ${isDarkMode ? 'opacity-100' : 'opacity-0'}`} 
                       referrerPolicy="no-referrer" 
                     />
                     <img 
-                      src="profile.jpg" 
+                      src="/profile.jpg" 
                       alt="Rafael" 
                       className={`absolute inset-0 w-full h-full object-cover pointer-events-none transition-opacity duration-500 ${isDarkMode ? 'opacity-0' : 'opacity-100'}`} 
                       referrerPolicy="no-referrer" 
@@ -669,7 +716,7 @@ export default function App() {
           </div>
         </section>
 
-        <section ref={aboutScrollRef} className="h-[300vh] relative z-20 -mt-[100vh]">
+        <section id="about-wrapper" ref={aboutScrollRef} className="h-[300vh] relative z-20 -mt-[100vh]">
           <div className="sticky top-0 h-screen w-full flex items-center overflow-hidden pointer-events-auto">
             <motion.div style={{ x: aboutX }} className="flex flex-row w-max">
               
@@ -679,22 +726,22 @@ export default function App() {
                   style={{ scale: aboutScale, opacity: aboutOpacity, y: aboutY, filter: aboutBlur, willChange: 'transform, opacity, filter' }}
                   className="w-full max-w-[1600px] mx-auto relative z-10 origin-center"
                 >
-            <div className="w-full space-y-24 md:space-y-32">
-              <h2 className={`text-4xl md:text-5xl lg:text-[5.5rem] font-light leading-[1.05] tracking-tighter ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'} max-w-[95%] mix-blend-difference`}>
+            <div className="w-full space-y-16 md:space-y-20 mt-12 md:mt-16">
+              <h2 className={`text-3xl md:text-5xl lg:text-[4.5rem] font-light leading-[1.05] tracking-tighter ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'} max-w-[95%]`}>
                 I build digital experiences that combine <em className="font-display italic text-zinc-500">aesthetic purity</em> with rigorous functional engineering.
               </h2>
               
               <div className="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-8 items-start">
                 <div className="md:col-span-4 flex flex-col space-y-8 md:space-y-12">
-                  <div className={`border-t ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pt-6 flex justify-between items-baseline mix-blend-difference`}>
+                  <div className={`border-t ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pt-6 flex justify-between items-baseline`}>
                     <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Experience</span>
                     <span className={`font-display text-4xl font-light ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'}`}>5+</span>
                   </div>
-                  <div className={`border-t ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pt-6 flex justify-between items-baseline mix-blend-difference`}>
+                  <div className={`border-t ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pt-6 flex justify-between items-baseline`}>
                     <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Projects</span>
                     <span className={`font-display text-4xl font-light ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'}`}>50+</span>
                   </div>
-                  <div className={`border-t ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pt-6 flex justify-between items-baseline mix-blend-difference`}>
+                  <div className={`border-t ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pt-6 flex justify-between items-baseline`}>
                     <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Clients</span>
                     <span className={`font-display text-4xl font-light ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'}`}>30+</span>
                   </div>
@@ -702,7 +749,7 @@ export default function App() {
 
                 <div className="md:col-span-2 hidden md:block" />
 
-                <div className={`md:col-span-6 text-xl md:text-3xl font-light leading-snug tracking-tight ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'} pt-6 mix-blend-difference`}>
+                <div className={`md:col-span-6 text-lg md:text-2xl font-light leading-snug tracking-tight ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'} pt-6`}>
                   <p>
                     Focused on the intersections of motion design, typographic systems, and advanced interaction models to craft products that do more than just solve problems—they leave a lasting impression.
                   </p>
@@ -721,19 +768,19 @@ export default function App() {
             style={{ opacity: skillsOpacity, y: skillsY }}
             className="w-full max-w-[1600px] mx-auto relative z-10"
           >
-            <div className="w-full space-y-24 md:space-y-32">
-              <h2 className={`text-4xl md:text-5xl lg:text-[5.5rem] font-light leading-[1.05] tracking-tighter ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'} max-w-[95%] mix-blend-difference`}>
+            <div className="w-full space-y-16 md:space-y-20 mt-12 md:mt-16">
+              <h2 className={`text-3xl md:text-5xl lg:text-[4.5rem] font-light leading-[1.05] tracking-tighter ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'} max-w-[95%]`}>
                 Mastery across <em className="font-display italic text-zinc-500">core disciplines</em> and emerging tech.
               </h2>
               
               <div className="grid grid-cols-1 md:grid-cols-12 gap-16 md:gap-8 items-start">
                 {/* Column 1 */}
                 <div className="md:col-span-4 flex flex-col space-y-8 md:space-y-12">
-                  <div className="flex items-center gap-4 mix-blend-difference">
+                  <div className="flex items-center gap-4">
                     <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>01</span>
                     <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Design</span>
                   </div>
-                  <ul className={`text-2xl md:text-4xl font-light tracking-tight ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'} mix-blend-difference space-y-6 md:space-y-8`}>
+                  <ul className={`text-xl md:text-3xl font-light tracking-tight ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'} space-y-4 md:space-y-6`}>
                     <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
                        <span>Interaction Design</span>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
@@ -755,11 +802,11 @@ export default function App() {
 
                 {/* Column 2 */}
                 <div className="md:col-span-4 flex flex-col space-y-8 md:space-y-12">
-                  <div className="flex items-center gap-4 mix-blend-difference">
+                  <div className="flex items-center gap-4">
                     <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>02</span>
                     <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Engineering</span>
                   </div>
-                  <ul className={`text-2xl md:text-4xl font-light tracking-tight ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'} mix-blend-difference space-y-6 md:space-y-8`}>
+                  <ul className={`text-xl md:text-3xl font-light tracking-tight ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'} space-y-4 md:space-y-6`}>
                     <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
                        <span>React / Next.js</span>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
@@ -781,11 +828,11 @@ export default function App() {
 
                 {/* Column 3 */}
                 <div className="md:col-span-4 flex flex-col space-y-8 md:space-y-12">
-                  <div className="flex items-center gap-4 mix-blend-difference">
+                  <div className="flex items-center gap-4">
                     <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>03</span>
                     <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Tooling</span>
                   </div>
-                  <ul className={`text-2xl md:text-4xl font-light tracking-tight ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'} mix-blend-difference space-y-6 md:space-y-8`}>
+                  <ul className={`text-xl md:text-3xl font-light tracking-tight ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'} space-y-4 md:space-y-6`}>
                     <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
                        <span>Figma</span>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
@@ -815,7 +862,7 @@ export default function App() {
 
         <section ref={worksRef} id="works" className="h-[400vh]">
           <div className="sticky top-0 h-screen flex flex-col justify-center overflow-hidden pointer-events-auto">
-            <h2 className={`absolute top-24 left-6 md:left-12 lg:left-24 text-3xl md:text-5xl font-light tracking-tighter ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'} mix-blend-difference z-30`}>
+            <h2 className={`absolute top-24 left-6 md:left-12 lg:left-24 text-2xl md:text-4xl font-light tracking-tighter ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'} z-30`}>
               Selected <em className="font-display italic text-zinc-500">Works</em>
             </h2>
             <motion.div style={{ x }} className="flex flex-row items-center gap-16 md:gap-32 w-max px-6 md:px-12 lg:px-24 mt-24">
@@ -856,7 +903,7 @@ export default function App() {
                             <span className={`h-px w-8 ${isDarkMode ? 'bg-zinc-700' : 'bg-zinc-300'}`} />
                             <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>{project.year}</span>
                           </div>
-                          <h3 className={`text-4xl md:text-5xl lg:text-7xl font-light tracking-tighter transition-colors group-hover:text-zinc-500 ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>
+                          <h3 className={`text-3xl md:text-4xl lg:text-5xl font-light tracking-tighter transition-colors group-hover:text-zinc-500 ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>
                             {project.title}
                           </h3>
                         </div>
@@ -885,7 +932,7 @@ export default function App() {
           </div>
         </section>
 
-        <section id="experiences" className="min-h-screen py-32 md:py-48 px-6 md:px-12 lg:px-24">
+        <section id="experiences" className="min-h-screen py-24 md:py-32 px-6 md:px-12 lg:px-24">
           <div className="max-w-[1600px] mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 50 }}
@@ -894,16 +941,16 @@ export default function App() {
               transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
             >
               <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-16 md:mb-32 gap-8">
-                <h2 className={`text-4xl md:text-6xl lg:text-7xl font-light tracking-tighter mix-blend-difference ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>
+                <h2 className={`text-4xl md:text-5xl lg:text-[4.5rem] leading-[1.05] font-light tracking-tighter ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>
                   Professional <br className="hidden md:block" />
                   <em className="font-display italic text-zinc-500">Timeline</em>
                 </h2>
-                <p className={`max-w-md text-lg lg:text-xl font-light mix-blend-difference ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                <p className={`max-w-md text-lg lg:text-xl font-light ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
                   A chronological overview of my structural roles, combining deep product thinking with high-craft execution.
                 </p>
               </div>
 
-              <div className={`flex flex-col border-t ${isDarkMode ? 'border-zinc-800' : 'border-zinc-200'} mix-blend-difference`}>
+              <div className={`flex flex-col border-t ${isDarkMode ? 'border-zinc-800' : 'border-zinc-200'}`}>
                 {[
                   { year: '2023 — PRES', role: 'Senior Product Designer', company: 'Tech Corp' },
                   { year: '2021 — 2023', role: 'Product Designer', company: 'Design Studio' },
@@ -915,13 +962,13 @@ export default function App() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, margin: "-50px" }}
                     transition={{ duration: 0.8, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
-                    className={`group flex flex-col md:flex-row justify-between items-start md:items-center py-12 md:py-16 border-b transition-colors duration-500 cursor-pointer ${isDarkMode ? 'border-zinc-800 hover:bg-zinc-900/30' : 'border-zinc-200 hover:bg-zinc-50/50'}`}
+                    className={`group flex flex-col md:flex-row justify-between items-start md:items-center py-8 md:py-10 border-b transition-colors duration-500 cursor-pointer ${isDarkMode ? 'border-zinc-800 hover:bg-zinc-900/30' : 'border-zinc-200 hover:bg-zinc-50/50'}`}
                   >
                     <div className="flex flex-col md:flex-row md:items-center gap-6 md:gap-16 w-full">
                       <span className={`w-32 font-mono text-xs uppercase tracking-widest shrink-0 transition-colors ${isDarkMode ? 'text-zinc-500 group-hover:text-zinc-400' : 'text-zinc-400 group-hover:text-zinc-500'}`}>
                         {exp.year}
                       </span>
-                      <h3 className={`text-3xl md:text-5xl lg:text-6xl font-light tracking-tighter transition-all duration-700 ease-[0.16,1,0.3,1] md:group-hover:translate-x-6 ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>
+                      <h3 className={`text-2xl md:text-4xl lg:text-5xl font-light tracking-tighter transition-all duration-700 ease-[0.16,1,0.3,1] md:group-hover:translate-x-6 ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>
                         {exp.role}
                       </h3>
                     </div>
@@ -952,42 +999,34 @@ export default function App() {
         <div className="absolute inset-0 pointer-events-none" />
 
         <motion.div
-          className="w-full h-full flex items-center justify-center pointer-events-auto"
+          className="w-full h-full flex items-center justify-center pointer-events-none"
           style={{ rotateX: footerRotateX, rotateY: footerRotateY, transformStyle: 'preserve-3d' }}
         >
           {/* Deepest Layer: Background Volumetric Glow / Room Depth */}
           <div
-            className={`absolute inset-[-50%] overflow-hidden pointer-events-none ${isDarkMode ? 'bg-[#09090b]' : 'bg-zinc-200'}`}
+            className={`absolute inset-[-50%] overflow-hidden pointer-events-none ${isDarkMode ? 'bg-[#09090b]' : 'bg-zinc-100'}`}
             style={{ transform: 'translateZ(-800px)' }}
-          >
-            <motion.div
-              className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[40vw] h-[40vw] md:w-[35vw] md:h-[35vw] rounded-full blur-[100px] md:blur-[140px] pointer-events-none ${isDarkMode ? 'bg-zinc-500 mix-blend-screen opacity-50' : 'bg-white mix-blend-normal opacity-100'}`}
-              style={{
-                x: footerSpotlightX,
-                y: footerSpotlightY
-              }}
-            />
-          </div>
+          />
 
           {/* Deep Floating Text Layer */}
           <motion.div 
-              className="absolute inset-x-0 bottom-0 flex justify-center pb-8 overflow-hidden pointer-events-none" 
+              className="absolute inset-x-0 bottom-0 flex justify-center pb-8 overflow-hidden pointer-events-auto" 
               style={{ transform: 'translateZ(-300px)', x: footerLogoX, y: footerLogoY }}
           >
-              <h2 className={`text-[28vw] md:text-[22vw] font-bold tracking-tighter leading-none opacity-20 transition-colors duration-500 ${isDarkMode ? 'text-zinc-600' : 'text-zinc-400'}`}>
+              <h2 className={`text-[28vw] md:text-[22vw] font-bold tracking-tighter leading-none opacity-20 transition-colors duration-500 cursor-pointer hover:opacity-40 hover:text-zinc-500 ${isDarkMode ? 'text-zinc-600' : 'text-zinc-400'}`}>
                   RAFAEL
               </h2>
           </motion.div>
 
           {/* Primary Front Content Layer */}
           <div
-            className="absolute inset-0 flex flex-col items-center justify-center px-6 md:px-12 lg:px-24"
+            className="absolute inset-0 flex flex-col items-center justify-center px-6 md:px-12 lg:px-24 pointer-events-none"
             style={{ transform: 'translateZ(100px)' }}
           >
-            <div className="w-full max-w-[1600px] flex flex-col md:flex-row justify-between items-start md:items-center gap-16 md:gap-32 z-10 mix-blend-difference pointer-events-auto">
+            <div className="w-full max-w-[1600px] flex flex-col md:flex-row justify-between items-start md:items-center gap-16 md:gap-32 z-10 pointer-events-none">
               
               {/* Left Column */}
-              <div className="flex flex-col gap-6 md:gap-8 max-w-xl">
+              <div className="flex flex-col gap-6 md:gap-8 max-w-xl pointer-events-auto">
                 <h2 className={`text-4xl md:text-6xl lg:text-7xl font-light tracking-tighter leading-[1.1] ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>
                   Let's build <br className="hidden md:block" />
                   <em className="font-display italic text-zinc-500">extraordinary</em>.
@@ -995,25 +1034,25 @@ export default function App() {
               </div>
 
               {/* Right Column */}
-              <div className="flex flex-col md:flex-row gap-12 md:gap-24 md:items-center">
+              <div className="flex flex-col md:flex-row gap-12 md:gap-24 md:items-center pointer-events-auto">
                 <div className="flex flex-row md:flex-col gap-4 mt-2 md:mt-0">
-                  <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" aria-label="X" className={`w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110 ${isDarkMode ? 'bg-zinc-100 text-zinc-900 hover:bg-white' : 'bg-zinc-900 text-zinc-100 hover:bg-black'}`}>
-                    <svg viewBox="0 0 24 24" className="w-5 h-5 md:w-6 md:h-6 fill-current pointer-events-none transition-transform duration-300">
+                  <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" aria-label="X" className={`group w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-xl border ${isDarkMode ? 'bg-black text-white hover:bg-zinc-900 border-zinc-700' : 'bg-white text-black hover:bg-zinc-100 border-zinc-300'} transition-all duration-300`}>
+                    <svg viewBox="0 0 24 24" className="w-5 h-5 md:w-6 md:h-6 fill-current pointer-events-none transition-transform duration-300 group-hover:scale-110">
                       <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 22.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                     </svg>
                   </a>
-                  <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className={`w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110 ${isDarkMode ? 'bg-zinc-100 text-zinc-900 hover:bg-white' : 'bg-zinc-900 text-zinc-100 hover:bg-black'}`}>
-                    <Facebook size={20} className="md:w-6 md:h-6 pointer-events-none" fill="currentColor" strokeWidth={0} />
+                  <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className={`group w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-xl bg-[#1877F2] text-white hover:bg-[#166FE5] transition-all duration-300`}>
+                    <Facebook size={20} className="md:w-6 md:h-6 pointer-events-none transition-transform duration-300 group-hover:scale-110" fill="currentColor" strokeWidth={0} />
                   </a>
-                  <a href="https://github.com" target="_blank" rel="noopener noreferrer" aria-label="GitHub" className={`w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110 ${isDarkMode ? 'bg-zinc-100 text-zinc-900 hover:bg-white' : 'bg-zinc-900 text-zinc-100 hover:bg-black'}`}>
-                    <Github size={20} className="md:w-6 md:h-6 pointer-events-none" />
+                  <a href="https://github.com" target="_blank" rel="noopener noreferrer" aria-label="GitHub" className={`group w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-full border ${isDarkMode ? 'bg-zinc-800 text-white hover:bg-zinc-700 border-zinc-600' : 'bg-white text-black hover:bg-zinc-100 border-zinc-300'} transition-all duration-300`}>
+                    <Github size={20} className="md:w-6 md:h-6 pointer-events-none transition-transform duration-300 group-hover:scale-110" />
                   </a>
                 </div>
               </div>
             </div>
             
             {/* Copyright */}
-            <div className={`absolute bottom-6 md:bottom-12 left-6 md:left-12 lg:left-24 text-[10px] md:text-xs font-mono tracking-widest uppercase mix-blend-difference opacity-50 ${isDarkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
+            <div className={`absolute bottom-6 md:bottom-12 left-6 md:left-12 lg:left-24 text-[10px] md:text-xs font-mono tracking-widest uppercase opacity-50 ${isDarkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
               © 2026 Rafael. All Rights Reserved.
             </div>
           </div>
@@ -1216,11 +1255,6 @@ export default function App() {
                  <p className={`text-lg md:text-2xl font-light max-w-md mt-6 sm:mt-10 leading-relaxed ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
                    Skip the formalities.<br />Tell me what you're building, what's broken, or what you want to achieve.
                  </p>
-                 
-                 <div className="mt-auto pt-16 flex flex-col gap-4">
-                   <p className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Direct Contact</p>
-                   <a href="mailto:alyanarafael@gmail.com" className="text-xl md:text-3xl font-light tracking-tight hover:italic transition-all w-max border-b border-transparent hover:border-current pb-1">alyanarafael@gmail.com</a>
-                 </div>
                </div>
 
                <div className="flex-1 w-full lg:max-w-xl pb-24 lg:pb-0">
@@ -1263,67 +1297,62 @@ export default function App() {
                   }}
                   className="flex flex-col gap-12 sm:gap-16 pt-4"
                 >
-                  <div className="group relative">
-                    <label htmlFor="name" className={`absolute -top-6 left-0 font-mono text-[10px] tracking-widest uppercase transition-colors ${isDarkMode ? 'text-zinc-500 group-focus-within:text-zinc-300' : 'text-zinc-400 group-focus-within:text-zinc-600'}`}>01. What's your name?</label>
+                  <div className="flex flex-col gap-2 relative">
+                    <label htmlFor="name" className={`font-mono text-[10px] tracking-widest uppercase ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Name</label>
                     <input 
                       type="text" 
                       id="name" 
                       name="name" 
-                      className={`w-full bg-transparent border-0 border-b-2 py-4 md:py-6 text-2xl md:text-4xl font-light outline-none transition-all duration-300 rounded-none placeholder:opacity-20 ${
+                      className={`w-full bg-transparent border py-4 px-5 text-lg font-light outline-none transition-all duration-300 rounded placeholder:opacity-30 ${
                         contactFormErrors.name 
-                          ? 'border-red-500 text-red-500' 
-                          : (isDarkMode ? 'border-zinc-800 text-white focus:border-white placeholder:text-white' : 'border-zinc-300 text-black focus:border-black placeholder:text-black')
+                          ? 'border-red-500 text-red-500 focus:border-red-500' 
+                          : (isDarkMode ? 'border-zinc-800 text-white focus:border-zinc-500' : 'border-zinc-300 text-black focus:border-zinc-400')
                       }`}
                       placeholder="John Doe"
                     />
                     <AnimatePresence>
                       {contactFormErrors.name && (
-                        <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="text-red-500 text-sm mt-3">{contactFormErrors.name}</motion.p>
+                        <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="text-red-500 text-sm mt-2">{contactFormErrors.name}</motion.p>
                       )}
                     </AnimatePresence>
                   </div>
                   
-                  <div className="group relative">
-                    <label htmlFor="email" className={`absolute -top-6 left-0 font-mono text-[10px] tracking-widest uppercase transition-colors ${isDarkMode ? 'text-zinc-500 group-focus-within:text-zinc-300' : 'text-zinc-400 group-focus-within:text-zinc-600'}`}>02. What's your email?</label>
+                  <div className="flex flex-col gap-2 relative">
+                    <label htmlFor="email" className={`font-mono text-[10px] tracking-widest uppercase ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Email</label>
                     <input 
                       type="text" 
                       id="email" 
                       name="email" 
-                      className={`w-full bg-transparent border-0 border-b-2 py-4 md:py-6 text-2xl md:text-4xl font-light outline-none transition-all duration-300 rounded-none placeholder:opacity-20 ${
+                      className={`w-full bg-transparent border py-4 px-5 text-lg font-light outline-none transition-all duration-300 rounded placeholder:opacity-30 ${
                         contactFormErrors.email 
-                          ? 'border-red-500 text-red-500' 
-                          : (isDarkMode ? 'border-zinc-800 text-white focus:border-white placeholder:text-white' : 'border-zinc-300 text-black focus:border-black placeholder:text-black')
+                          ? 'border-red-500 text-red-500 focus:border-red-500' 
+                          : (isDarkMode ? 'border-zinc-800 text-white focus:border-zinc-500' : 'border-zinc-300 text-black focus:border-zinc-400')
                       }`}
-                      placeholder="hello@world.com"
+                      placeholder="hello@example.com"
                     />
                     <AnimatePresence>
                       {contactFormErrors.email && (
-                        <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="text-red-500 text-sm mt-3">{contactFormErrors.email}</motion.p>
+                        <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="text-red-500 text-sm mt-2">{contactFormErrors.email}</motion.p>
                       )}
                     </AnimatePresence>
                   </div>
                   
-                  <div className="group relative">
-                    <label htmlFor="message" className={`absolute -top-6 left-0 font-mono text-[10px] tracking-widest uppercase transition-colors ${isDarkMode ? 'text-zinc-500 group-focus-within:text-zinc-300' : 'text-zinc-400 group-focus-within:text-zinc-600'}`}>03. Tell me about your project</label>
+                  <div className="flex flex-col gap-2 relative">
+                    <label htmlFor="message" className={`font-mono text-[10px] tracking-widest uppercase ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Message</label>
                     <textarea 
                       id="message" 
                       name="message" 
-                      rows={1}
-                      className={`w-full bg-transparent border-0 border-b-2 py-4 md:py-6 text-2xl md:text-4xl font-light outline-none transition-all duration-300 resize-none rounded-none placeholder:opacity-20 overflow-hidden min-h-[80px] ${
+                      rows={5}
+                      className={`w-full bg-transparent border py-4 px-5 text-lg font-light outline-none transition-all duration-300 rounded resize-none placeholder:opacity-30 ${
                         contactFormErrors.message 
-                          ? 'border-red-500 text-red-500' 
-                          : (isDarkMode ? 'border-zinc-800 text-white focus:border-white placeholder:text-white' : 'border-zinc-300 text-black focus:border-black placeholder:text-black')
+                          ? 'border-red-500 text-red-500 focus:border-red-500' 
+                          : (isDarkMode ? 'border-zinc-800 text-white focus:border-zinc-500' : 'border-zinc-300 text-black focus:border-zinc-400')
                       }`}
-                      placeholder="I'm looking to build..."
-                      onInput={(e) => {
-                        const target = e.target as HTMLTextAreaElement;
-                        target.style.height = 'auto';
-                        target.style.height = target.scrollHeight + 'px';
-                      }}
+                      placeholder="Tell me about your project..."
                     />
                     <AnimatePresence>
                       {contactFormErrors.message && (
-                        <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="text-red-500 text-sm mt-3">{contactFormErrors.message}</motion.p>
+                        <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="text-red-500 text-sm mt-2">{contactFormErrors.message}</motion.p>
                       )}
                     </AnimatePresence>
                   </div>
@@ -1331,10 +1360,9 @@ export default function App() {
                   <button 
                     type="submit"
                     onClick={() => setContactFormErrors({})}
-                    className={`group w-full py-6 md:py-8 mt-4 rounded-full font-medium text-lg tracking-wide flex items-center justify-between px-8 md:px-12 transition-all duration-300 ${isDarkMode ? 'bg-white text-black hover:bg-zinc-200' : 'bg-black text-white hover:bg-zinc-800'}`}
+                    className={`font-mono text-sm tracking-widest uppercase py-5 mt-2 rounded transition-all duration-300 ${isDarkMode ? 'bg-white text-black hover:bg-zinc-200' : 'bg-black text-white hover:bg-zinc-800'}`}
                   >
-                    <span>Send transmission</span>
-                    <ArrowUpRight size={24} className="group-hover:translate-x-2 group-hover:-translate-y-2 transition-transform duration-300" />
+                    Submit
                   </button>
                 </form>
                </div>
