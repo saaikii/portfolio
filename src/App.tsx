@@ -610,13 +610,13 @@ export default function App() {
                 <div className={`w-full h-full rounded-xl md:rounded-2xl overflow-hidden p-0.5 md:p-1 border-2 ${isDarkMode ? 'border-zinc-700 bg-zinc-800' : 'border-zinc-200 bg-zinc-200'} transition-all duration-500`}>
                   <div className="w-full h-full rounded-lg md:rounded-xl overflow-hidden relative">
                     <img 
-                      src="/profile-white.png" 
+                      src="profile-white.png" 
                       alt="Rafael" 
                       className={`absolute inset-0 w-full h-full object-cover pointer-events-none transition-opacity duration-500 ${isDarkMode ? 'opacity-100' : 'opacity-0'}`} 
                       referrerPolicy="no-referrer" 
                     />
                     <img 
-                      src="/profile.jpg" 
+                      src="profile.jpg" 
                       alt="Rafael" 
                       className={`absolute inset-0 w-full h-full object-cover pointer-events-none transition-opacity duration-500 ${isDarkMode ? 'opacity-0' : 'opacity-100'}`} 
                       referrerPolicy="no-referrer" 
