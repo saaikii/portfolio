@@ -105,22 +105,28 @@ export default function App() {
   useEffect(() => {
     const triggerGlitch = async () => {
       // Entrance animation finishes around ~2s, so we delay a bit
-      await new Promise(resolve => setTimeout(resolve, 3000));
+      await new Promise(resolve => setTimeout(resolve, 7000));
       
       const asianChars = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん漢字日本語韓国語中国語";
       
       while (true) {
         setIsGlitching(true);
         const scrambles = 10;
+        
+        // Scramble each letter individually with a staggered timeout
+        const originalLetters = "rafael".split("");
+        
         for (let i = 0; i < scrambles; i++) {
-          setDisplayLetters("rafael".split("").map(char => 
+          const nextLetters = originalLetters.map(char => 
             Math.random() > 0.5 
               ? asianChars.charAt(Math.floor(Math.random() * asianChars.length)) 
               : char
-          ));
-          await new Promise(resolve => setTimeout(resolve, 80));
+          );
+          setDisplayLetters(nextLetters);
+          await new Promise(resolve => setTimeout(resolve, 250));
         }
-        setDisplayLetters("rafael".split(""));
+        
+        setDisplayLetters(originalLetters);
         setIsGlitching(false);
         // Wait 5 seconds before next loop
         await new Promise(resolve => setTimeout(resolve, 5000));
