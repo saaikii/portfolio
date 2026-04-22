@@ -10,6 +10,7 @@ import { motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionV
 import MouseTrail from './components/MouseTrail';
 import { Tooltip } from './components/Tooltip';
 import { FluidCanvas } from 'react-webgl-fluid-canvas';
+import { ExperienceAccordionItem } from './components/ExperienceAccordionItem';
 
 interface Technology {
   name: string;
@@ -298,10 +299,19 @@ export default function App() {
   };
 
   const isDragging = useRef(false);
+  const dragStartPos = useRef({ x: 0, y: 0 });
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
+  const handleMouseDown = (e: React.MouseEvent) => {
+    dragStartPos.current = { x: e.clientX, y: e.clientY };
+  };
+
   const handleLinkClick = (e: React.MouseEvent) => {
-    if (isDragging.current) {
+    const dx = e.clientX - dragStartPos.current.x;
+    const dy = e.clientY - dragStartPos.current.y;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+    
+    if (distance > 5) {
       e.preventDefault();
     }
   };
@@ -369,14 +379,24 @@ export default function App() {
     Composite.add(engine.world, mouseConstraint);
 
     Events.on(mouseConstraint, 'startdrag', () => {
+      dragStartPos.current = { x: mouse.position.x, y: mouse.position.y };
       isDragging.current = true;
     });
 
     Events.on(mouseConstraint, 'enddrag', () => {
-      // Small delay to ensure the click event fires before we reset the flag
-      setTimeout(() => {
+      const dx = mouse.position.x - dragStartPos.current.x;
+      const dy = mouse.position.y - dragStartPos.current.y;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+
+      if (distance < 5) {
+        // Just a click, do not block
         isDragging.current = false;
-      }, 50);
+      } else {
+        // Actual drag, block the link click momentarily
+        setTimeout(() => {
+          isDragging.current = false;
+        }, 50);
+      }
     });
 
     Events.on(engine, 'afterUpdate', () => {
@@ -672,17 +692,17 @@ export default function App() {
                 </div>
               </div>
               
-              <a ref={xRef} href="https://twitter.com" target="_blank" rel="noopener noreferrer" draggable={false} onClick={handleLinkClick} className={`group absolute top-0 left-0 w-[36px] h-[36px] md:w-[60px] md:h-[60px] flex items-center justify-center rounded-xl cursor-grab active:cursor-grabbing z-20 select-none opacity-0 border ${isDarkMode ? 'bg-black text-white hover:bg-zinc-900 border-zinc-700' : 'bg-white text-black hover:bg-zinc-100 border-zinc-300'} ${isContactAlert ? (isDarkMode ? 'anim-glow-dark' : 'anim-glow-light') : ''}`} style={{ transition: 'opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s' }}>
+              <a ref={xRef} href="https://x.com/saitokki13" target="_blank" rel="noopener noreferrer" draggable={false} onMouseDown={handleMouseDown} onClick={handleLinkClick} className={`group absolute top-0 left-0 w-[36px] h-[36px] md:w-[60px] md:h-[60px] flex items-center justify-center rounded-xl cursor-grab active:cursor-grabbing z-20 select-none opacity-0 border ${isDarkMode ? 'bg-black text-white hover:bg-zinc-900 border-zinc-700' : 'bg-white text-black hover:bg-zinc-100 border-zinc-300'} ${isContactAlert ? (isDarkMode ? 'anim-glow-dark' : 'anim-glow-light') : ''}`} style={{ transition: 'opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s' }}>
                 <svg viewBox="0 0 24 24" className={`w-4 h-4 md:w-7 md:h-7 fill-current pointer-events-none transition-transform duration-300 ${isContactAlert ? 'anim-wiggle' : 'group-hover:scale-110'}`}>
                   <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 22.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                 </svg>
               </a>
               
-              <a ref={facebookRef} href="https://facebook.com" target="_blank" rel="noopener noreferrer" draggable={false} onClick={handleLinkClick} className={`group absolute top-0 left-0 w-[36px] h-[36px] md:w-[60px] md:h-[60px] flex items-center justify-center rounded-xl bg-[#1877F2] text-white cursor-grab active:cursor-grabbing z-20 select-none opacity-0 hover:bg-[#166FE5] ${isContactAlert ? (isDarkMode ? 'anim-glow-dark' : 'anim-glow-light') : ''}`} style={{ transition: 'opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s' }}>
+              <a ref={facebookRef} href="https://www.facebook.com/saikiiiiii/" target="_blank" rel="noopener noreferrer" draggable={false} onMouseDown={handleMouseDown} onClick={handleLinkClick} className={`group absolute top-0 left-0 w-[36px] h-[36px] md:w-[60px] md:h-[60px] flex items-center justify-center rounded-xl bg-[#1877F2] text-white cursor-grab active:cursor-grabbing z-20 select-none opacity-0 hover:bg-[#166FE5] ${isContactAlert ? (isDarkMode ? 'anim-glow-dark' : 'anim-glow-light') : ''}`} style={{ transition: 'opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s' }}>
                 <Facebook size={18} className={`md:size-[32px] pointer-events-none transition-transform duration-300 ${isContactAlert ? 'anim-wiggle' : 'group-hover:scale-110'}`} fill="currentColor" strokeWidth={0} />
               </a>
               
-              <a ref={githubRef} href="https://github.com" target="_blank" rel="noopener noreferrer" draggable={false} onClick={handleLinkClick} className={`group absolute top-0 left-0 w-[36px] h-[36px] md:w-[60px] md:h-[60px] flex items-center justify-center rounded-full cursor-grab active:cursor-grabbing z-20 select-none opacity-0 border ${isDarkMode ? 'bg-zinc-800 text-white hover:bg-zinc-700 border-zinc-600' : 'bg-white text-black hover:bg-zinc-100 border-zinc-300'} ${isContactAlert ? (isDarkMode ? 'anim-glow-dark' : 'anim-glow-light') : ''}`} style={{ transition: 'opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s' }}>
+              <a ref={githubRef} href="https://github.com/saaikii" target="_blank" rel="noopener noreferrer" draggable={false} onMouseDown={handleMouseDown} onClick={handleLinkClick} className={`group absolute top-0 left-0 w-[36px] h-[36px] md:w-[60px] md:h-[60px] flex items-center justify-center rounded-full cursor-grab active:cursor-grabbing z-20 select-none opacity-0 border ${isDarkMode ? 'bg-zinc-800 text-white hover:bg-zinc-700 border-zinc-600' : 'bg-white text-black hover:bg-zinc-100 border-zinc-300'} ${isContactAlert ? (isDarkMode ? 'anim-glow-dark' : 'anim-glow-light') : ''}`} style={{ transition: 'opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s' }}>
                 <Github size={18} className={`md:size-[32px] pointer-events-none transition-transform duration-300 ${isContactAlert ? 'anim-wiggle' : 'group-hover:scale-110'}`} />
               </a>
               </motion.div>
@@ -952,36 +972,40 @@ export default function App() {
 
               <div className={`flex flex-col border-t ${isDarkMode ? 'border-zinc-800' : 'border-zinc-200'}`}>
                 {[
-                  { year: '2023 — PRES', role: 'Senior Product Designer', company: 'Tech Corp' },
-                  { year: '2021 — 2023', role: 'Product Designer', company: 'Design Studio' },
-                  { year: '2019 — 2021', role: 'UX/UI Designer', company: 'Digital Agency' },
-                ].map((exp, i) => (
-                  <motion.div 
-                    key={i} 
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: "-50px" }}
-                    transition={{ duration: 0.8, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
-                    className={`group flex flex-col md:flex-row justify-between items-start md:items-center py-8 md:py-10 border-b transition-colors duration-500 cursor-pointer ${isDarkMode ? 'border-zinc-800 hover:bg-zinc-900/30' : 'border-zinc-200 hover:bg-zinc-50/50'}`}
-                  >
-                    <div className="flex flex-col md:flex-row md:items-center gap-6 md:gap-16 w-full">
-                      <span className={`w-32 font-mono text-xs uppercase tracking-widest shrink-0 transition-colors ${isDarkMode ? 'text-zinc-500 group-hover:text-zinc-400' : 'text-zinc-400 group-hover:text-zinc-500'}`}>
-                        {exp.year}
-                      </span>
-                      <h3 className={`text-2xl md:text-4xl lg:text-5xl font-light tracking-tighter transition-all duration-700 ease-[0.16,1,0.3,1] md:group-hover:translate-x-6 ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>
-                        {exp.role}
-                      </h3>
-                    </div>
-                    <div className="mt-8 md:mt-0 flex items-center justify-between md:justify-end w-full md:w-auto gap-8">
-                      <span className={`font-display italic text-2xl md:text-3xl transition-colors duration-500 ${isDarkMode ? 'text-zinc-500 group-hover:text-zinc-300' : 'text-zinc-400 group-hover:text-zinc-600'}`}>
-                        {exp.company}
-                      </span>
-                      <div className={`w-12 h-12 rounded-full flex items-center justify-center opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-700 ease-[0.16,1,0.3,1] ${isDarkMode ? 'bg-white text-black' : 'bg-black text-white'}`}>
-                        <ArrowUpRight size={20} />
-                      </div>
-                    </div>
-                  </motion.div>
-                ))}
+                  { 
+                    id: 1,
+                    year: '2023 — PRES', 
+                    role: 'Senior Product Designer', 
+                    company: 'Tech Corp',
+                    description: 'Leading end-to-end product design lifecycle for enterprise SaaS solutions. Spearheaded an initiative to rebuild the core design system, reducing design-to-engineering handoff time by 40%.',
+                    skills: ['Figma', 'Prototyping', 'Design Systems', 'User Research']
+                  },
+                  { 
+                    id: 2,
+                    year: '2021 — 2023', 
+                    role: 'Product Designer', 
+                    company: 'Design Studio',
+                    description: 'Collaborated with cross-functional teams to design and ship consumer-facing mobile applications reaching over 1 million active users. Conducted extensive usability testing rounds.',
+                    skills: ['UI/UX', 'Interaction Design', 'Framer', 'User Testing']
+                  },
+                  { 
+                    id: 3,
+                    year: '2019 — 2021', 
+                    role: 'UX/UI Designer', 
+                    company: 'Digital Agency',
+                    description: 'Designed web and mobile interfaces for multiple client projects across fintech and healthcare sectors. Created detailed wireframes, high-fidelity mockups, and interactive prototypes.',
+                    skills: ['Wireframing', 'Web Design', 'Client Collaboration', 'Illustrator']
+                  },
+                ].map((exp, i) => {
+                  return (
+                    <ExperienceAccordionItem 
+                      key={exp.id} 
+                      exp={exp} 
+                      i={i} 
+                      isDarkMode={isDarkMode} 
+                    />
+                  );
+                })}
               </div>
             </motion.div>
           </div>
@@ -1036,15 +1060,15 @@ export default function App() {
               {/* Right Column */}
               <div className="flex flex-col md:flex-row gap-12 md:gap-24 md:items-center pointer-events-auto">
                 <div className="flex flex-row md:flex-col gap-4 mt-2 md:mt-0">
-                  <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" aria-label="X" className={`group w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-xl border ${isDarkMode ? 'bg-black text-white hover:bg-zinc-900 border-zinc-700' : 'bg-white text-black hover:bg-zinc-100 border-zinc-300'} transition-all duration-300`}>
+                  <a href="https://x.com/saitokki13" target="_blank" rel="noopener noreferrer" aria-label="X" className={`group w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-xl border ${isDarkMode ? 'bg-black text-white hover:bg-zinc-900 border-zinc-700' : 'bg-white text-black hover:bg-zinc-100 border-zinc-300'} transition-all duration-300`}>
                     <svg viewBox="0 0 24 24" className="w-5 h-5 md:w-6 md:h-6 fill-current pointer-events-none transition-transform duration-300 group-hover:scale-110">
                       <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 22.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                     </svg>
                   </a>
-                  <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className={`group w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-xl bg-[#1877F2] text-white hover:bg-[#166FE5] transition-all duration-300`}>
+                  <a href="https://www.facebook.com/saikiiiiii/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className={`group w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-xl bg-[#1877F2] text-white hover:bg-[#166FE5] transition-all duration-300`}>
                     <Facebook size={20} className="md:w-6 md:h-6 pointer-events-none transition-transform duration-300 group-hover:scale-110" fill="currentColor" strokeWidth={0} />
                   </a>
-                  <a href="https://github.com" target="_blank" rel="noopener noreferrer" aria-label="GitHub" className={`group w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-full border ${isDarkMode ? 'bg-zinc-800 text-white hover:bg-zinc-700 border-zinc-600' : 'bg-white text-black hover:bg-zinc-100 border-zinc-300'} transition-all duration-300`}>
+                  <a href="https://github.com/saaikii" target="_blank" rel="noopener noreferrer" aria-label="GitHub" className={`group w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-full border ${isDarkMode ? 'bg-zinc-800 text-white hover:bg-zinc-700 border-zinc-600' : 'bg-white text-black hover:bg-zinc-100 border-zinc-300'} transition-all duration-300`}>
                     <Github size={20} className="md:w-6 md:h-6 pointer-events-none transition-transform duration-300 group-hover:scale-110" />
                   </a>
                 </div>
