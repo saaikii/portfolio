@@ -6,11 +6,12 @@
 import { ArrowDown, ArrowUp, Mail, Facebook, Github, Twitter, Linkedin, Youtube, Sun, Moon, X, Figma, Code, Smartphone, PenTool, Layout, Layers, MonitorSmartphone, ExternalLink, FileText, Palette, Type, Box, ArrowUpRight, Copy, Check } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import Matter from 'matter-js';
-import { motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionValue, useMotionValueEvent } from 'motion/react';
+import { motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionValue, useMotionValueEvent, useInView } from 'motion/react';
 import MouseTrail from './components/MouseTrail';
 import { Tooltip } from './components/Tooltip';
 import { FluidCanvas } from 'react-webgl-fluid-canvas';
 import { ExperienceAccordionItem } from './components/ExperienceAccordionItem';
+import Lenis from 'lenis';
 
 interface Technology {
   name: string;
@@ -97,6 +98,38 @@ export default function App() {
   const [isHiVisible, setIsHiVisible] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
+  // --- Hero Glitch Animation ---
+  const [displayLetters, setDisplayLetters] = useState("rafael".split(""));
+  const [isGlitching, setIsGlitching] = useState(false);
+
+  useEffect(() => {
+    const triggerGlitch = async () => {
+      // Entrance animation finishes around ~2s, so we delay a bit
+      await new Promise(resolve => setTimeout(resolve, 3000));
+      
+      const asianChars = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん漢字日本語韓国語中国語";
+      
+      while (true) {
+        setIsGlitching(true);
+        const scrambles = 10;
+        for (let i = 0; i < scrambles; i++) {
+          setDisplayLetters("rafael".split("").map(char => 
+            Math.random() > 0.5 
+              ? asianChars.charAt(Math.floor(Math.random() * asianChars.length)) 
+              : char
+          ));
+          await new Promise(resolve => setTimeout(resolve, 80));
+        }
+        setDisplayLetters("rafael".split(""));
+        setIsGlitching(false);
+        // Wait 5 seconds before next loop
+        await new Promise(resolve => setTimeout(resolve, 5000));
+      }
+    };
+    
+    triggerGlitch();
+  }, []);
+
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
   const [contactFormErrors, setContactFormErrors] = useState<{name?: string, email?: string, message?: string}>({});
@@ -120,6 +153,27 @@ export default function App() {
       setIsEmailCopied(false);
     }, 2000);
   };
+
+  useEffect(() => {
+    const lenis = new Lenis({
+      lerp: 0.1,
+    });
+
+    function raf(time: number) {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+
+    // Prevent browser from restoring scroll position on reload
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    
+    return () => {
+      lenis.destroy();
+    };
+  }, []);
 
   useEffect(() => {
     // Prevent browser from restoring scroll position on reload
@@ -212,9 +266,15 @@ export default function App() {
   const worksRef = useRef<HTMLDivElement>(null);
 
   const heroContainerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress: heroScroll } = useScroll({
+  const heroScrollRaw = useScroll({
     target: heroContainerRef,
     offset: ["start start", "end end"]
+  }).scrollYProgress;
+  
+  const heroScroll = useSpring(heroScrollRaw, {
+    damping: 30,
+    stiffness: 100,
+    restDelta: 0.001
   });
 
   const { scrollYProgress } = useScroll({
@@ -274,6 +334,7 @@ export default function App() {
 
   // --- Dynamic Footer 3D Hooks ---
   const footerRef = useRef<HTMLDivElement>(null);
+  const isFooterInView = useInView(footerRef, { amount: 0.3 });
   const footerMouseX = useMotionValue(0.5);
   const footerMouseY = useMotionValue(0.5);
   const footerSmoothX = useSpring(footerMouseX, { damping: 40, stiffness: 150 });
@@ -534,10 +595,9 @@ export default function App() {
   return (
     <div className={`relative min-h-screen font-sans transition-colors duration-500 overflow-x-clip ${isDarkMode ? 'bg-zinc-950 text-zinc-100' : 'bg-zinc-50 text-zinc-900'}`}>
       
-      {/* WebGL Fluid Background - Hidden offscreen to dramatically save GPU power */}
+      {/* WebGL Fluid Background - Hidden globally only when footer is displayed to conserve GPU */}
       <div 
-        className="fixed inset-0 z-0 pointer-events-none" 
-        style={{ display: isSimulationActive ? 'block' : 'none' }}
+        className={`fixed inset-0 z-0 pointer-events-none transition-opacity duration-1000 ${isFooterInView ? 'opacity-0' : 'opacity-100'}`}
       >
         <FluidCanvas 
           preset="hero" 
@@ -719,7 +779,7 @@ export default function App() {
                 hidden: { opacity: 0 }
               }}
             >
-              {"rafael".split("").map((letter, index) => (
+              {displayLetters.map((letter, index) => (
                 <motion.span
                   key={index}
                   variants={{
