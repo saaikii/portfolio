@@ -13,9 +13,6 @@ import { FluidCanvas } from 'react-webgl-fluid-canvas';
 import { ExperienceAccordionItem, type Experience } from './components/ExperienceAccordionItem';
 import Lenis from 'lenis';
 
-import profileWhite from './assets/profile_v2_white.jpg';
-import profileJpg from './assets/profile_v2.jpg';
-
 interface Technology {
   name: string;
   icon: React.ReactNode;
@@ -800,22 +797,20 @@ export default function App() {
                 </motion.div>
                 <div className={`w-full h-full rounded-xl md:rounded-2xl overflow-hidden p-0.5 md:p-1 border-2 ${isDarkMode ? 'border-zinc-700 bg-zinc-800' : 'border-zinc-200 bg-zinc-200'} transition-all duration-500`}>
                   <div className="w-full h-full rounded-lg md:rounded-xl overflow-hidden relative">
-                    {/* v3-refresh */}
-                    <div 
-                      key={isDarkMode ? 'dark-mode-img' : 'light-mode-img'}
-                      className={`absolute inset-0 w-full h-full bg-cover bg-center transition-opacity duration-700 ${isDarkMode ? 'opacity-100' : 'opacity-0'}`}
-                      style={{ 
-                        backgroundImage: `url(${profileWhite})`,
-                        backgroundColor: '#27272a'
-                      }}
+                    {/* v4-direct-path */}
+                    <img 
+                      key={isDarkMode ? 'dark-v4' : 'light-v4'}
+                      src={`/photo-dark.jpg?v=10`} 
+                      alt="" 
+                      className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 pointer-events-none ${isDarkMode ? 'opacity-100' : 'opacity-0'}`} 
+                      onLoad={() => console.log('Dark image loaded')}
                     />
-                    <div 
-                      key={!isDarkMode ? 'light-v2' : 'dark-v2'}
-                      className={`absolute inset-0 w-full h-full bg-cover bg-center transition-opacity duration-700 ${isDarkMode ? 'opacity-0' : 'opacity-100'}`}
-                      style={{ 
-                        backgroundImage: `url(${profileJpg})`,
-                        backgroundColor: '#e4e4e7'
-                      }}
+                    <img 
+                      key={!isDarkMode ? 'light-v4' : 'dark-v4-rev'}
+                      src={`/photo-light.jpg?v=10`} 
+                      alt="" 
+                      className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 pointer-events-none ${isDarkMode ? 'opacity-0' : 'opacity-100'}`} 
+                      onLoad={() => console.log('Light image loaded')}
                     />
                   </div>
                 </div>
