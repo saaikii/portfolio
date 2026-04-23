@@ -466,8 +466,15 @@ export default function App() {
     offset: ["start start", "end end"]
   });
 
+  // Use a spring to smooth out the scroll signal for high-perf buttery transitions
+  const smoothedAboutProgress = useSpring(aboutScrollProgress, {
+    stiffness: 100,
+    damping: 30,
+    restDelta: 0.001
+  });
+
   // Synchronized scroll-based interactions for About & Skills
-  useMotionValueEvent(aboutScrollProgress, "change", (latest) => {
+  useMotionValueEvent(smoothedAboutProgress, "change", (latest) => {
     // Stage 1: About (0.0 to 0.4) - cycle testimonials
     if (latest < 0.4) {
       const segmentSize = 0.4 / TESTIMONIALS.length;
@@ -475,27 +482,20 @@ export default function App() {
       if (index !== currentTestimonial) {
         setCurrentTestimonial(index);
       }
-      if (activeSkillCategory !== -1) setActiveSkillCategory(-1);
-    }
-    
-    // Stage 3: Skills (0.7 to 0.95) - highlight categories
-    // We start this only after the slide (0.6) and entrance (0.7) are done
-    if (latest >= 0.7 && latest < 0.95) {
-      const skillsLatest = (latest - 0.7) / 0.25; // Normalize to 0-1 across the highlight zone
-      const categoriesCount = 3;
-      const index = Math.min(Math.floor(skillsLatest * categoriesCount), categoriesCount - 1);
-      if (index !== activeSkillCategory) {
-        setActiveSkillCategory(index);
-      }
-    } else if (latest < 0.7 && activeSkillCategory !== -1) {
-      setActiveSkillCategory(-1);
     }
   });
 
-  // Multi-stage pinning: 
-  // 0 - 0.45: Pin Slide 1 (About)
-  // 0.45 - 0.6: Slide to Slide 2 (Skills)
-  // 0.6 - 1.0: Pin Slide 2 (Skills)
+  // Stage 3: Skills (0.7 to 0.95) - direct motion transforms for buttery smoothness
+  // We drive the opacity and scale of the columns directly from the scroll progress bypass state re-renders
+  const skillFocus1 = useTransform(smoothedAboutProgress, [0.65, 0.71, 0.79, 0.85], [1, 1, 0.2, 0.2]);
+  const skillFocus2 = useTransform(smoothedAboutProgress, [0.65, 0.76, 0.79, 0.87, 0.90], [1, 0.2, 1, 1, 0.2]);
+  const skillFocus3 = useTransform(smoothedAboutProgress, [0.65, 0.85, 0.88, 0.95], [1, 0.2, 1, 1]);
+  
+  const skillScale1 = useTransform(smoothedAboutProgress, [0.71, 0.79, 0.85], [1, 0.95, 0.95]);
+  const skillScale2 = useTransform(smoothedAboutProgress, [0.65, 0.76, 0.79, 0.87, 0.90], [1, 0.95, 1, 1, 0.95]);
+  const skillScale3 = useTransform(smoothedAboutProgress, [0.65, 0.85, 0.88], [1, 0.95, 1]);
+
+  // Multi-stage pinning logic remains the same but uses the raw progress for the actual 'pin' to avoid lag
   const aboutX = useTransform(aboutScrollProgress, [0, 0.45, 0.6, 1], ["0vw", "0vw", "-100vw", "-100vw"]);
   
   const skillsOpacity = useTransform(aboutScrollProgress, [0.55, 0.65], [0, 1]);
@@ -1162,8 +1162,9 @@ export default function App() {
               
               <div className="grid grid-cols-1 md:grid-cols-12 gap-16 md:gap-8 items-start">
                 {/* Column 1 */}
-                <div 
-                  className={`md:col-span-4 flex flex-col space-y-8 md:space-y-12 transition-all duration-700 ${activeSkillCategory === 0 || activeSkillCategory === -1 ? 'opacity-100 scale-100 translate-y-0' : 'opacity-20 scale-95 translate-y-4 blur-[2px]'}`}
+                <motion.div 
+                  style={{ opacity: skillFocus1, scale: skillScale1 }}
+                  className="md:col-span-4 flex flex-col space-y-8 md:space-y-12 transition-all duration-300"
                 >
                   <div className="flex items-center gap-4">
                     <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>01</span>
@@ -1223,11 +1224,12 @@ export default function App() {
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
                   </ul>
-                </div>
+                </motion.div>
 
                 {/* Column 2 */}
-                <div 
-                  className={`md:col-span-4 flex flex-col space-y-8 md:space-y-12 transition-all duration-700 ${activeSkillCategory === 1 || activeSkillCategory === -1 ? 'opacity-100 scale-100 translate-y-0' : 'opacity-20 scale-95 translate-y-4 blur-[2px]'}`}
+                <motion.div 
+                  style={{ opacity: skillFocus2, scale: skillScale2 }}
+                  className="md:col-span-4 flex flex-col space-y-8 md:space-y-12 transition-all duration-300"
                 >
                   <div className="flex items-center gap-4">
                     <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>02</span>
@@ -1287,11 +1289,12 @@ export default function App() {
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
                   </ul>
-                </div>
+                </motion.div>
 
                 {/* Column 3 */}
-                <div 
-                  className={`md:col-span-4 flex flex-col space-y-8 md:space-y-12 transition-all duration-700 ${activeSkillCategory === 2 || activeSkillCategory === -1 ? 'opacity-100 scale-100 translate-y-0' : 'opacity-20 scale-95 translate-y-4 blur-[2px]'}`}
+                <motion.div 
+                  style={{ opacity: skillFocus3, scale: skillScale3 }}
+                  className="md:col-span-4 flex flex-col space-y-8 md:space-y-12 transition-all duration-300"
                 >
                   <div className="flex items-center gap-4">
                     <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>03</span>
@@ -1351,7 +1354,7 @@ export default function App() {
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
                   </ul>
-                </div>
+                </motion.div>
               </div>
             </div>
           </motion.div>
