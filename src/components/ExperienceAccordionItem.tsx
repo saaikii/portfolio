@@ -27,6 +27,10 @@ export const ExperienceAccordionItem: React.FC<ExperienceAccordionItemProps> = (
   onToggle 
 }) => {
   const [internalIsOpen, setInternalIsOpen] = useState(false);
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const [isHovered, setIsHovered] = useState(false);
+  const containerRef = React.useRef<HTMLDivElement>(null);
+
   const isOpen = externalIsOpen !== undefined ? externalIsOpen : internalIsOpen;
 
   const handleToggle = () => {
@@ -37,34 +41,57 @@ export const ExperienceAccordionItem: React.FC<ExperienceAccordionItemProps> = (
     }
   };
 
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    setMousePos({
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+    });
+  };
+
   return (
     <motion.div 
+      ref={containerRef}
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}
       transition={{ duration: 0.8, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
-      className={`group flex flex-col py-8 md:py-10 border-b transition-colors duration-500 cursor-pointer overflow-hidden ${isDarkMode ? 'border-zinc-800' : 'border-zinc-200'} ${isOpen && !isDarkMode ? 'bg-zinc-50/50' : ''} ${isOpen && isDarkMode ? 'bg-zinc-900/30' : ''} ${!isOpen && isDarkMode ? 'hover:bg-zinc-900/20' : ''} ${!isOpen && !isDarkMode ? 'hover:bg-zinc-50/40' : ''}`}
+      onMouseMove={handleMouseMove}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      className={`group flex flex-col py-8 md:py-12 border-b transition-all duration-700 cursor-pointer overflow-hidden relative ${isDarkMode ? 'border-zinc-800' : 'border-zinc-200'} ${isOpen && !isDarkMode ? 'bg-zinc-50' : ''} ${isOpen && isDarkMode ? 'bg-white/5' : ''}`}
       onClick={handleToggle}
     >
+      {/* Subtle Mouse Follower Highlight */}
+      <motion.div 
+        animate={{ 
+          opacity: isHovered ? (isDarkMode ? 0.07 : 0.4) : 0,
+          background: `radial-gradient(400px circle at ${mousePos.x}px ${mousePos.y}px, ${isDarkMode ? '#ffffff' : '#000000'}, transparent 80%)`
+        }}
+        transition={{ duration: 0.3 }}
+        className="absolute inset-0 pointer-events-none z-0"
+      />
+
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center w-full relative z-10 px-4 md:px-6">
         <div className="flex flex-col md:flex-row md:items-center gap-6 md:gap-16 w-full">
-          <span className={`w-32 font-mono text-xs uppercase tracking-widest shrink-0 transition-colors ${isDarkMode ? 'text-zinc-500 group-hover:text-zinc-400' : 'text-zinc-400 group-hover:text-zinc-500'}`}>
+          <span className={`w-32 font-mono text-[10px] uppercase tracking-[0.3em] shrink-0 transition-colors duration-500 ${isDarkMode ? 'text-zinc-600 group-hover:text-zinc-400' : 'text-zinc-400 group-hover:text-zinc-600'}`}>
             {exp.year}
           </span>
-          <h3 className={`text-2xl md:text-3xl lg:text-4xl font-light tracking-tighter transition-all duration-700 ease-[0.16,1,0.3,1] ${isOpen ? '' : 'md:group-hover:translate-x-4'} ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'} ${isOpen ? (isDarkMode ? 'text-zinc-300' : 'text-zinc-600') : ''}`}>
+          <h3 className={`text-2xl md:text-4xl lg:text-5xl font-light tracking-tighter transition-all duration-700 ease-[0.16,1,0.3,1] ${isOpen ? '' : 'group-hover:translate-x-2'} ${isDarkMode ? 'text-zinc-200 group-hover:text-white' : 'text-zinc-800 group-hover:text-black'} ${isOpen ? (isDarkMode ? 'text-white' : 'text-black') : ''}`}>
             {exp.role}
           </h3>
         </div>
         <div className="mt-8 md:mt-0 flex items-center justify-between md:justify-end w-full md:w-auto gap-8">
-          <span className={`font-display italic text-xl md:text-3xl transition-colors duration-500 ${isDarkMode ? 'text-zinc-500 group-hover:text-zinc-300' : 'text-zinc-400 group-hover:text-zinc-600'} ${isOpen ? (isDarkMode ? 'text-zinc-300' : 'text-zinc-600') : ''}`}>
+          <span className={`font-display italic text-xl md:text-3xl transition-all duration-700 ease-[0.16,1,0.3,1] ${isOpen ? '' : 'group-hover:-translate-x-2'} ${isDarkMode ? 'text-zinc-600 group-hover:text-zinc-400' : 'text-zinc-400 group-hover:text-zinc-600'} ${isOpen ? (isDarkMode ? 'text-zinc-100' : 'text-zinc-900') : ''}`}>
             {exp.company}
           </span>
-          <div className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all duration-500 ease-[0.16,1,0.3,1] shrink-0 ${
+          <div className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all duration-700 ease-[0.16,1,0.3,1] shrink-0 ${
             isOpen 
-              ? (isDarkMode ? 'bg-zinc-800 text-white rotate-180' : 'bg-zinc-200 text-black rotate-180') 
-              : `opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 ${isDarkMode ? 'bg-white text-black' : 'bg-black text-white'}`
+              ? (isDarkMode ? 'bg-white text-black rotate-[225deg]' : 'bg-black text-white rotate-[225deg]') 
+              : `opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 group-hover:scale-110 ${isDarkMode ? 'bg-zinc-800 text-white' : 'bg-zinc-100 text-black'}`
           }`}>
-            {isOpen ? <Minus size={20} /> : <Plus size={20} />}
+            <Plus size={20} />
           </div>
         </div>
       </div>
