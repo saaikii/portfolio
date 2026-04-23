@@ -13,8 +13,8 @@ import { FluidCanvas } from 'react-webgl-fluid-canvas';
 import { ExperienceAccordionItem, type Experience } from './components/ExperienceAccordionItem';
 import Lenis from 'lenis';
 
-import profileWhite from './assets/profile-white.png';
-import profileJpg from './assets/profile.jpg';
+import profileWhite from './assets/profile_v2_white.png';
+import profileJpg from './assets/profile_v2.jpg';
 
 interface Technology {
   name: string;
@@ -803,18 +803,12 @@ export default function App() {
                     <img 
                       src={profileWhite} 
                       alt="Rafael" 
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src = "https://picsum.photos/seed/rafa-white/500/500";
-                      }}
-                      className={`absolute inset-0 w-full h-full object-cover pointer-events-none transition-opacity duration-700 z-10 ${isDarkMode ? 'opacity-100' : 'opacity-0'}`} 
+                      className={`absolute inset-0 w-full h-full object-cover pointer-events-none transition-opacity duration-700 z-50 ${isDarkMode ? 'opacity-100' : 'opacity-0'}`} 
                     />
                     <img 
                       src={profileJpg} 
                       alt="Rafael" 
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src = "https://picsum.photos/seed/rafa/500/500";
-                      }}
-                      className={`absolute inset-0 w-full h-full object-cover pointer-events-none transition-opacity duration-700 z-10 ${isDarkMode ? 'opacity-0' : 'opacity-100'}`} 
+                      className={`absolute inset-0 w-full h-full object-cover pointer-events-none transition-opacity duration-700 z-50 ${isDarkMode ? 'opacity-0' : 'opacity-100'}`} 
                     />
                   </div>
                 </div>
