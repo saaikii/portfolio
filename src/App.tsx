@@ -468,9 +468,9 @@ export default function App() {
 
   // Use a spring to smooth out the scroll signal for high-perf buttery transitions
   const smoothedAboutProgress = useSpring(aboutScrollProgress, {
-    stiffness: 100,
-    damping: 30,
-    restDelta: 0.001
+    stiffness: 200,
+    damping: 25,
+    restDelta: 0.0001
   });
 
   // Synchronized scroll-based interactions for About & Skills
@@ -487,13 +487,13 @@ export default function App() {
 
   // Stage 3: Skills (0.7 to 0.95) - direct motion transforms for buttery smoothness
   // We drive the opacity and scale of the columns directly from the scroll progress bypass state re-renders
-  const skillFocus1 = useTransform(smoothedAboutProgress, [0.65, 0.71, 0.79, 0.85], [1, 1, 0.2, 0.2]);
-  const skillFocus2 = useTransform(smoothedAboutProgress, [0.65, 0.76, 0.79, 0.87, 0.90], [1, 0.2, 1, 1, 0.2]);
-  const skillFocus3 = useTransform(smoothedAboutProgress, [0.65, 0.85, 0.88, 0.95], [1, 0.2, 1, 1]);
+  const skillFocus1 = useTransform(smoothedAboutProgress, [0.65, 0.70, 0.75, 0.80], [1, 1, 0.2, 0.2]);
+  const skillFocus2 = useTransform(smoothedAboutProgress, [0.65, 0.75, 0.78, 0.82, 0.85], [1, 0.2, 1, 1, 0.2]);
+  const skillFocus3 = useTransform(smoothedAboutProgress, [0.65, 0.82, 0.85, 0.90], [1, 0.2, 1, 1]);
   
-  const skillScale1 = useTransform(smoothedAboutProgress, [0.71, 0.79, 0.85], [1, 0.95, 0.95]);
-  const skillScale2 = useTransform(smoothedAboutProgress, [0.65, 0.76, 0.79, 0.87, 0.90], [1, 0.95, 1, 1, 0.95]);
-  const skillScale3 = useTransform(smoothedAboutProgress, [0.65, 0.85, 0.88], [1, 0.95, 1]);
+  const skillScale1 = useTransform(smoothedAboutProgress, [0.70, 0.75, 0.80], [1, 0.98, 0.98]);
+  const skillScale2 = useTransform(smoothedAboutProgress, [0.65, 0.75, 0.78, 0.82, 0.85], [1, 0.98, 1, 1, 0.98]);
+  const skillScale3 = useTransform(smoothedAboutProgress, [0.65, 0.82, 0.85], [1, 0.98, 1]);
 
   // Multi-stage pinning logic remains the same but uses the raw progress for the actual 'pin' to avoid lag
   const aboutX = useTransform(aboutScrollProgress, [0, 0.45, 0.6, 1], ["0vw", "0vw", "-100vw", "-100vw"]);
@@ -568,11 +568,13 @@ export default function App() {
     
     const initialSceneRect = sceneRef.current.getBoundingClientRect();
     
+    const isMobile = window.innerWidth < 768;
+    
     const bodies = {
-      photo: Bodies.rectangle(-500, -500, 192, 192, { restitution: 0.6, friction: 0.5, angle: (Math.random() - 0.5) * 0.5 }),
-      x: Bodies.rectangle(-500, -500, 60, 60, { restitution: 0.7, friction: 0.4, angle: (Math.random() - 0.5) * 0.5 }),
-      facebook: Bodies.rectangle(-500, -500, 60, 60, { restitution: 0.7, friction: 0.4, angle: (Math.random() - 0.5) * 0.5 }),
-      github: Bodies.circle(-500, -500, 30, { restitution: 0.7, friction: 0.4, angle: (Math.random() - 0.5) * 0.5 }),
+      photo: Bodies.rectangle(-500, -500, isMobile ? 128 : 192, isMobile ? 128 : 192, { restitution: 0.6, friction: 0.5, angle: (Math.random() - 0.5) * 0.5 }),
+      x: Bodies.rectangle(-500, -500, isMobile ? 40 : 60, isMobile ? 40 : 60, { restitution: 0.7, friction: 0.4, angle: (Math.random() - 0.5) * 0.5 }),
+      facebook: Bodies.rectangle(-500, -500, isMobile ? 40 : 60, isMobile ? 40 : 60, { restitution: 0.7, friction: 0.4, angle: (Math.random() - 0.5) * 0.5 }),
+      github: Bodies.circle(-500, -500, isMobile ? 20 : 30, { restitution: 0.7, friction: 0.4, angle: (Math.random() - 0.5) * 0.5 }),
     };
 
     // Helper to randomize positions evenly across the screen and show bodies after a delay
@@ -650,24 +652,36 @@ export default function App() {
           let offsetX = 0;
           let offsetY = 0;
           
-          if (key === 'photo') { offsetX = 96; offsetY = 96; }
-          else if (key === 'label1' || key === 'label2') { offsetX = 75; offsetY = 20; }
-          else if (key === 'x' || key === 'facebook') { offsetX = 30; offsetY = 30; }
-          else if (key === 'github') { offsetX = 30; offsetY = 30; }
+          const isMobileNow = window.innerWidth < 768;
+
+          if (key === 'photo') { offsetX = isMobileNow ? 64 : 96; offsetY = isMobileNow ? 64 : 96; }
+          else if (key === 'x' || key === 'facebook') { offsetX = isMobileNow ? 20 : 30; offsetY = isMobileNow ? 20 : 30; }
+          else if (key === 'github') { offsetX = isMobileNow ? 20 : 30; offsetY = isMobileNow ? 20 : 30; }
 
           ref.current.style.transform = `translate(${body.position.x - offsetX}px, ${body.position.y - offsetY}px) rotate(${body.angle}rad)`;
         }
       });
     });
 
+    // Resize handler
+    const handleResize = () => {
+      if (!sceneRef.current) return;
+      const rect = sceneRef.current.getBoundingClientRect();
+      Matter.Body.setPosition(leftWall, { x: -25, y: rect.height / 2 });
+      Matter.Body.setPosition(rightWall, { x: rect.width + 25, y: rect.height / 2 });
+    };
+
+    window.addEventListener('resize', handleResize);
+
     // Delay the physics runner to start after the name entrance animation (1.2s).
     setTimeout(() => {
-        const finalSceneRect = sceneRef.current!.getBoundingClientRect();
+        if (!sceneRef.current) return;
+        const finalSceneRect = sceneRef.current.getBoundingClientRect();
         
         // Create a flat floor at the bottom of the scene
         const floor = Bodies.rectangle(
           finalSceneRect.width / 2, 
-          finalSceneRect.height + 20, // Lowered so blocks rest very close to the bottom edge 
+          finalSceneRect.height + 20, 
           finalSceneRect.width * 2, 
           100, 
           { isStatic: true, restitution: 0.6, friction: 0.5, render: { visible: false } }
@@ -675,11 +689,20 @@ export default function App() {
         
         // Add floor constraint
         Composite.add(engine.world, floor);
+
+        const handleResizeFloor = () => {
+          if (!sceneRef.current) return;
+          const rect = sceneRef.current.getBoundingClientRect();
+          Matter.Body.setPosition(floor, { x: rect.width / 2, y: rect.height + 20 });
+        };
+        window.addEventListener('resize', handleResizeFloor);
+
         Runner.run(Runner.create(), engine);
     }, 1200);
 
     return () => {
       Matter.Engine.clear(engine);
+      window.removeEventListener('resize', handleResize);
     };
   }, []);
 
@@ -706,6 +729,7 @@ export default function App() {
 
   const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
+    setIsMobileNavOpen(false);
 
     let targetY = 0;
 
@@ -748,7 +772,7 @@ export default function App() {
 
   const scrollToTop = () => {
     const startY = window.scrollY;
-    const duration = 1000; // ms
+    const duration = 1000;
     const startTime = performance.now();
 
     const easeInOutCubic = (t: number) => {
@@ -834,6 +858,44 @@ export default function App() {
         />
       </div>
 
+      <AnimatePresence>
+        {isMobileNavOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className={`fixed inset-0 z-[45] lg:hidden flex flex-col justify-center px-6 pt-24 ${isDarkMode ? 'bg-zinc-950' : 'bg-zinc-50'}`}
+          >
+            <nav className="flex flex-col gap-6">
+              {['home', 'about', 'skills', 'works', 'experiences'].map((section, idx) => (
+                <motion.a
+                  key={section}
+                  initial={{ x: -20, opacity: 0 }}
+                  animate={{ x: 0, opacity: 1 }}
+                  transition={{ delay: idx * 0.1 }}
+                  href={`#${section}`}
+                  onClick={(e) => scrollToSection(e, section)}
+                  className={`text-6xl font-light tracking-tighter uppercase transition-colors ${activeSection === section ? (isDarkMode ? 'text-zinc-100' : 'text-black') : (isDarkMode ? 'text-zinc-700 hover:text-zinc-100' : 'text-zinc-300 hover:text-zinc-900')}`}
+                >
+                  {section}
+                </motion.a>
+              ))}
+            </nav>
+            
+            <div className="mt-auto pb-12 space-y-8">
+               <div className="flex gap-6">
+                  <a href="https://github.com/saaikii" target="_blank" rel="noopener" className={isDarkMode ? 'text-zinc-500 hover:text-white' : 'text-zinc-400 hover:text-black'}>Github</a>
+                  <a href="https://x.com/saitokki13" target="_blank" rel="noopener" className={isDarkMode ? 'text-zinc-500 hover:text-white' : 'text-zinc-400 hover:text-black'}>Twitter</a>
+               </div>
+               <div className="space-y-1">
+                 <p className="text-[10px] font-mono uppercase tracking-widest text-zinc-500">Based in Philippines</p>
+                 <p className="text-[10px] font-mono uppercase tracking-widest text-zinc-500">&copy; 2026 Rafael</p>
+               </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <motion.div 
         className="fixed top-0 left-0 right-0 h-1 origin-left z-[100]"
         style={{ 
@@ -864,17 +926,11 @@ export default function App() {
               title="Copy Email"
             >
               <div className="relative px-3 py-1.5">
-                {/* 
-                  INVISIBLE FOOTPRINT 
-                  This permanently forces the button width to fit "IMADUMMY72@GMAIL.COM" so it NEVER 
-                  shifts the header layout during crossfades or when showing the shorter "Copied!" text.
-                */}
                 <div className="invisible flex items-center justify-center gap-2 whitespace-nowrap">
                   <Mail size={16} />
-                  <span className="block">IMADUMMY72@GMAIL.COM</span>
+                  <span className="block text-[10px] sm:text-sm">IMADUMMY72@GMAIL.COM</span>
                 </div>
                 
-                {/* ABSOLUTE OVERLAY FOR ANIMATION CONTENT */}
                 <div className="absolute inset-0 flex items-center justify-center">
                   <AnimatePresence>
                     {isEmailCopied ? (
@@ -887,7 +943,7 @@ export default function App() {
                         className="absolute flex items-center justify-center gap-1.5 whitespace-nowrap"
                       >
                         <Check size={16} />
-                        <span className="font-medium tracking-wide block">Copied!</span>
+                        <span className="font-medium tracking-wide block text-[10px] sm:text-sm">Copied!</span>
                       </motion.div>
                     ) : (
                       <motion.div
@@ -896,10 +952,10 @@ export default function App() {
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.8 }}
                         transition={{ duration: 0.15 }}
-                        className="absolute flex items-center justify-center gap-2 whitespace-nowrap"
+                        className="absolute flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
                       >
                         <Mail size={16} className={isContactAlert ? 'anim-wiggle' : ''} />
-                        <span className="block">IMADUMMY72@GMAIL.COM</span>
+                        <span className="block text-[10px] sm:text-sm">IMADUMMY72@GMAIL.COM</span>
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -921,23 +977,34 @@ export default function App() {
           </div>
           
           <div className="flex-1 flex items-center justify-center relative group">
-            {/* Nav - Always visible */}
-            <nav className="flex items-center gap-2 sm:gap-3 text-[10px] sm:text-xs font-medium">
+            {/* Nav - Desktop Only */}
+            <nav className="hidden lg:flex items-center gap-2 sm:gap-3 text-[10px] sm:text-xs font-medium">
               <a href="#home" onClick={(e) => { scrollToSection(e, 'home'); }} className={`transition-colors duration-500 whitespace-nowrap ${activeSection === 'home' ? (isDarkMode ? 'text-zinc-100' : 'text-black') : (isDarkMode ? 'text-zinc-400 hover:text-zinc-100' : 'text-zinc-500 hover:text-zinc-900')}`}>HOME</a>
               <a href="#about" onClick={(e) => { scrollToSection(e, 'about'); }} className={`transition-colors duration-500 whitespace-nowrap ${activeSection === 'about' ? (isDarkMode ? 'text-zinc-100' : 'text-black') : (isDarkMode ? 'text-zinc-400 hover:text-zinc-100' : 'text-zinc-500 hover:text-zinc-900')}`}>ABOUT</a>
               <a href="#skills" onClick={(e) => { scrollToSection(e, 'skills'); }} className={`transition-colors duration-500 whitespace-nowrap ${activeSection === 'skills' ? (isDarkMode ? 'text-zinc-100' : 'text-black') : (isDarkMode ? 'text-zinc-400 hover:text-zinc-100' : 'text-zinc-500 hover:text-zinc-900')}`}>SKILLS</a>
               <a href="#works" onClick={(e) => { scrollToSection(e, 'works'); }} className={`transition-colors duration-500 whitespace-nowrap ${activeSection === 'works' ? (isDarkMode ? 'text-zinc-100' : 'text-black') : (isDarkMode ? 'text-zinc-400 hover:text-zinc-100' : 'text-zinc-500 hover:text-zinc-900')}`}>WORKS</a>
               <a href="#experiences" onClick={(e) => { scrollToSection(e, 'experiences'); }} className={`transition-colors duration-500 whitespace-nowrap ${activeSection === 'experiences' ? (isDarkMode ? 'text-zinc-100' : 'text-black') : (isDarkMode ? 'text-zinc-400 hover:text-zinc-100' : 'text-zinc-500 hover:text-zinc-900')}`}>EXPERIENCES</a>
             </nav>
+            {/* Mobile Nav Toggle */}
+            <div className="lg:hidden flex items-center">
+               <span className={`text-[10px] font-mono uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>{activeSection}</span>
+            </div>
           </div>
 
           {/* Contact Button & Theme Toggle - Always visible */}
-          <div className="flex-1 flex justify-end items-center gap-1.5">
+          <div className="flex-1 flex justify-end items-center gap-1 sm:gap-1.5">
+            <button 
+              onClick={() => setIsMobileNavOpen(!isMobileNavOpen)}
+              className={`lg:hidden w-8 h-8 flex items-center justify-center rounded-full transition-colors ${isDarkMode ? 'hover:bg-zinc-800 text-zinc-400' : 'hover:bg-zinc-200 text-zinc-500'}`}
+              aria-label="Toggle menu"
+            >
+              {isMobileNavOpen ? <X size={18} /> : <div className="flex flex-col gap-1 w-4"><div className={`h-[1.5px] w-full ${isDarkMode ? 'bg-zinc-400' : 'bg-zinc-500'}`}></div><div className={`h-[1.5px] w-full ${isDarkMode ? 'bg-zinc-400' : 'bg-zinc-500'}`}></div></div>}
+            </button>
             <button 
               onClick={handleContactAction}
-              className={`flex flex-shrink-0 items-center gap-1.5 px-4 py-1.5 rounded-full font-medium text-sm whitespace-nowrap transition-colors duration-300 ${isDarkMode ? 'bg-white text-black hover:bg-zinc-200' : 'bg-black text-white hover:bg-zinc-800'}`}
+              className={`flex flex-shrink-0 items-center justify-center sm:gap-1.5 w-8 h-8 sm:w-auto sm:px-4 sm:py-1.5 rounded-full font-medium text-sm whitespace-nowrap transition-colors duration-300 ${isDarkMode ? 'bg-white text-black hover:bg-zinc-200' : 'bg-black text-white hover:bg-zinc-800'}`}
             >
-              <span className="hidden leading-none sm:inline">Let's work together</span>
+              <span className="hidden sm:inline">Let's work together</span>
               <ArrowUpRight size={16} className="flex-shrink-0" />
             </button>
             <button 
@@ -966,16 +1033,23 @@ export default function App() {
                 >
                   Hi! 👋
                 </motion.div>
-                <div className={`w-full h-full rounded-xl md:rounded-2xl overflow-hidden p-0.5 md:p-1 border-2 ${isDarkMode ? 'border-zinc-700 bg-zinc-800' : 'border-zinc-200 bg-zinc-200'} transition-all duration-500`}>
-                  <div className="w-full h-full rounded-lg md:rounded-xl overflow-hidden relative">
+                <div className="w-full h-full bg-[#c0c0c0] border-[2px] border-t-white border-l-white border-r-black border-b-black p-0.5 md:p-1 flex flex-col" style={{boxShadow: '1px 1px 0px 0px black'}}>
+                  {/* Title bar */}
+                  <div className="bg-[#000080] text-white text-[10px] md:text-sm px-1 py-0.5 flex justify-between items-center mb-0.5 md:mb-1 shrink-0">
+                      <span className="truncate font-sans font-bold tracking-tight px-1">rafael.exe</span>
+                      <div className="flex gap-0.5 md:gap-1">
+                          <div className="w-3 h-3 md:w-4 md:h-4 bg-[#c0c0c0] border border-t-white border-l-white border-b-black border-r-black"></div>
+                          <div className="w-3 h-3 md:w-4 md:h-4 bg-[#c0c0c0] border border-t-white border-l-white border-b-black border-r-black font-bold text-black flex items-center justify-center leading-none text-[8px] md:text-[10px]">X</div>
+                      </div>
+                  </div>
+                  {/* Photo container */}
+                  <div className="w-full flex-grow border-[2px] border-t-black border-l-black border-r-white border-b-white overflow-hidden relative">
                     <SafeImage 
                       key={isDarkMode ? 'dark-v6' : 'light-v6'}
                       src={isDarkMode ? imgDark : imgLight} 
                       alt="Rafael" 
                       className="w-full h-full object-cover block" 
                       style={{ opacity: 1, visibility: 'visible' }}
-                      aspectRatio="1/1"
-                      containerClassName="w-full h-full"
                     />
                   </div>
                 </div>
@@ -1002,13 +1076,12 @@ export default function App() {
               style={{ scale, filter: blur, opacity: heroScrollOpacity }}
               className="relative text-[34vw] md:text-[32vw] font-display font-light tracking-tighter leading-none italic z-10 scale-x-105 md:scale-x-110 origin-center whitespace-nowrap pointer-events-none"
               initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
+              animate={isAppLoading ? "hidden" : "visible"}
               variants={{
                 visible: { 
                   transition: { 
-                    staggerChildren: 0.1, 
-                    delayChildren: 0.4
+                    staggerChildren: 0.05, 
+                    delayChildren: 0.2
                   } 
                 },
                 hidden: { opacity: 1 } 
@@ -1022,6 +1095,8 @@ export default function App() {
                       opacity: 1, 
                       y: 0, 
                       rotateX: 0,
+                      rotateY: 0,
+                      skewX: 0,
                       filter: "blur(0px)",
                       scale: 1,
                       transition: { duration: 1.2, ease: [0.16, 1, 0.3, 1] } 
@@ -1029,7 +1104,9 @@ export default function App() {
                     hidden: { 
                       opacity: 0, 
                       y: 100, 
-                      rotateX: 25,
+                      rotateX: 45,
+                      rotateY: 15,
+                      skewX: 20,
                       filter: "blur(20px)",
                       scale: 1.15,
                     }
@@ -1043,7 +1120,6 @@ export default function App() {
             </motion.h1>
           </div>
         </section>
-
         <section id="about-wrapper" ref={aboutScrollRef} className="h-[800vh] relative z-20 -mt-[100vh]">
           <div className="sticky top-0 h-screen w-full flex items-center overflow-hidden pointer-events-auto">
             <motion.div style={{ x: aboutX }} className="flex flex-row w-max">
@@ -1054,42 +1130,39 @@ export default function App() {
                   style={{ scale: aboutScale, opacity: aboutOpacity, y: aboutY, filter: aboutBlur, willChange: 'transform, opacity, filter' }}
                   className="w-full max-w-[1600px] mx-auto relative z-10 origin-center"
                 >
-            <div className="w-full space-y-10 md:space-y-12">
-              <h2 className={`text-3xl md:text-4xl lg:text-[3.5rem] font-light leading-[1.1] tracking-tighter ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'} max-w-[95%]`}>
+            <div className="w-full space-y-8 md:space-y-12">
+              <h2 className={`text-2xl sm:text-3xl md:text-4xl lg:text-[3.5rem] font-light leading-[1.1] tracking-tighter ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'} max-w-[95%]`}>
                 I build digital experiences that combine <em className="font-display italic text-zinc-500">aesthetic purity</em> with rigorous functional engineering.
               </h2>
               
               <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-start">
-                <div className="md:col-span-4 flex flex-col space-y-6 md:space-y-8">
-                  <div className={`border-t ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pt-4 flex justify-between items-baseline`}>
-                    <span className={`font-mono text-[10px] uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Experience</span>
-                    <span className={`font-display text-3xl font-light ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'}`}>5+</span>
+                <div className="md:col-span-4 grid grid-cols-3 md:flex md:flex-col gap-6 md:space-y-8">
+                  <div className={`border-t ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pt-4 flex flex-col md:flex-row justify-between items-baseline`}>
+                    <span className={`font-mono text-[9px] md:text-[10px] uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Exp.</span>
+                    <span className={`font-display text-2xl md:text-3xl font-light ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'}`}>5+</span>
                   </div>
-                  <div className={`border-t ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pt-4 flex justify-between items-baseline`}>
-                    <span className={`font-mono text-[10px] uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Projects</span>
-                    <span className={`font-display text-3xl font-light ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'}`}>50+</span>
+                  <div className={`border-t ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pt-4 flex flex-col md:flex-row justify-between items-baseline`}>
+                    <span className={`font-mono text-[9px] md:text-[10px] uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Work</span>
+                    <span className={`font-display text-2xl md:text-3xl font-light ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'}`}>50+</span>
                   </div>
-                  <div className={`border-t ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pt-4 flex justify-between items-baseline`}>
-                    <span className={`font-mono text-[10px] uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Clients</span>
-                    <span className={`font-display text-3xl font-light ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'}`}>30+</span>
+                  <div className={`border-t ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pt-4 flex flex-col md:flex-row justify-between items-baseline`}>
+                    <span className={`font-mono text-[9px] md:text-[10px] uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Client</span>
+                    <span className={`font-display text-2xl md:text-3xl font-light ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'}`}>30+</span>
                   </div>
                 </div>
 
                 <div className="md:col-span-1 hidden md:block" />
 
-                <div className={`md:col-span-7 text-base md:text-xl font-light leading-relaxed tracking-tight ${isDarkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
+                <div className={`md:col-span-7 text-sm sm:text-base md:text-xl font-light leading-relaxed tracking-tight ${isDarkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
                   <p>
                     Focused on the intersections of motion design, typographic systems, and advanced interaction models to craft products that do more than just solve problems—they leave a lasting impression.
-                  </p>
-                  <p className="mt-6">
-                    My approach systematically strips away the unessential, bringing extreme focus to the human-centric mechanics and underlying visual rhythms of every interface I build.
                   </p>
                 </div>
               </div>
 
               {/* Testimonials Slider */}
-              <div className={`mt-12 md:mt-16 pt-8 border-t ${isDarkMode ? 'border-zinc-800' : 'border-zinc-200'}`}>
-                <div className="flex items-center gap-4 mb-8">
+              <div className={`mt-8 md:mt-16 pt-8 border-t ${isDarkMode ? 'border-zinc-800' : 'border-zinc-200'}`}>
+                <div className="flex items-center gap-4 mb-4 md:mb-8">
                    <span className={`font-mono text-[10px] uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>03</span>
                    <span className={`font-mono text-[10px] uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Testimonials</span>
                 </div>
@@ -1104,21 +1177,20 @@ export default function App() {
                       transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                       className="max-w-4xl"
                     >
-                      <blockquote className={`text-xl md:text-2xl lg:text-3xl font-light italic leading-tight tracking-tight ${isDarkMode ? 'text-zinc-200' : 'text-zinc-800'}`}>
-                        "{TESTIMONIALS[currentTestimonial].quote}"
+                      <blockquote className={`text-base sm:text-xl md:text-2xl lg:text-3xl font-light italic leading-tight tracking-tight ${isDarkMode ? 'text-zinc-200' : 'text-zinc-800'}`}>
+                        "{TESTIMONIALS[currentTestimonial]?.quote || ''}"
                       </blockquote>
-                      <div className="mt-6 flex items-center gap-4">
-                        <div className={`w-6 h-[1px] ${isDarkMode ? 'bg-zinc-800' : 'bg-zinc-300'}`} />
+                      <div className="mt-4 md:mt-6 flex items-center gap-3 md:gap-4">
+                        <div className={`w-4 md:w-6 h-[1px] ${isDarkMode ? 'bg-zinc-800' : 'bg-zinc-300'}`} />
                         <div>
-                          <p className={`text-sm font-medium ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>{TESTIMONIALS[currentTestimonial].author}</p>
-                          <p className={`text-xs tracking-wide ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>{TESTIMONIALS[currentTestimonial].title} @ {TESTIMONIALS[currentTestimonial].company}</p>
+                          <p className={`text-xs md:text-sm font-medium ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>{TESTIMONIALS[currentTestimonial]?.author || ''}</p>
+                          <p className={`text-[10px] md:text-xs tracking-wide ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>{TESTIMONIALS[currentTestimonial]?.title || ''} @ {TESTIMONIALS[currentTestimonial]?.company || ''}</p>
                         </div>
                       </div>
                     </motion.div>
                   </AnimatePresence>
                   
-                  <div className="flex flex-col md:flex-row items-center gap-6 mt-12 md:absolute md:top-0 md:right-0 md:mt-0">
-                    {/* Pagination Indicator */}
+                  <div className="flex flex-col md:flex-row items-center gap-4 md:gap-6 mt-8 md:absolute md:top-0 md:right-0 md:mt-0">
                     <div className="flex gap-2">
                        {TESTIMONIALS.map((_, idx) => (
                          <div 
@@ -1131,15 +1203,15 @@ export default function App() {
                     <div className="flex gap-3">
                       <button 
                         onClick={() => setCurrentTestimonial((prev) => (prev - 1 + TESTIMONIALS.length) % TESTIMONIALS.length)}
-                        className={`w-10 h-10 rounded-full border flex items-center justify-center transition-all duration-300 ${isDarkMode ? 'border-zinc-800 hover:border-zinc-400 text-zinc-500 hover:text-white' : 'border-zinc-200 hover:border-black text-zinc-400 hover:text-black'}`}
+                        className={`w-8 h-8 md:w-10 md:h-10 rounded-full border flex items-center justify-center transition-all duration-300 ${isDarkMode ? 'border-zinc-800 hover:border-zinc-400 text-zinc-500 hover:text-white' : 'border-zinc-200 hover:border-black text-zinc-400 hover:text-black'}`}
                       >
-                        <ArrowUp className="-rotate-90" size={16} />
+                        <ArrowUp className="-rotate-90" size={14} />
                       </button>
                       <button 
                         onClick={() => setCurrentTestimonial((prev) => (prev + 1) % TESTIMONIALS.length)}
-                        className={`w-10 h-10 rounded-full border flex items-center justify-center transition-all duration-300 ${isDarkMode ? 'border-zinc-800 hover:border-zinc-400 text-zinc-500 hover:text-white' : 'border-zinc-200 hover:border-black text-zinc-400 hover:text-black'}`}
+                        className={`w-8 h-8 md:w-10 md:h-10 rounded-full border flex items-center justify-center transition-all duration-300 ${isDarkMode ? 'border-zinc-800 hover:border-zinc-400 text-zinc-500 hover:text-white' : 'border-zinc-200 hover:border-black text-zinc-400 hover:text-black'}`}
                       >
-                        <ArrowUp className="rotate-90" size={16} />
+                        <ArrowUp className="rotate-90" size={14} />
                       </button>
                     </div>
                   </div>
@@ -1155,69 +1227,69 @@ export default function App() {
             style={{ opacity: skillsOpacity, y: skillsY }}
             className="w-full max-w-[1600px] mx-auto relative z-10"
           >
-            <div className="w-full space-y-16 md:space-y-20 mt-12 md:mt-16">
-              <h2 className={`text-3xl md:text-5xl lg:text-[4.5rem] font-light leading-[1.05] tracking-tighter ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'} max-w-[95%]`}>
+            <div className="w-full space-y-10 md:space-y-20 mt-8 md:mt-16">
+              <h2 className={`text-2xl sm:text-3xl md:text-5xl lg:text-[4.5rem] font-light leading-[1.05] tracking-tighter ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'} max-w-[95%]`}>
                 Mastery across <em className="font-display italic text-zinc-500">core disciplines</em> and emerging tech.
               </h2>
               
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-16 md:gap-8 items-start">
+              <div className="relative grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-8 items-start min-h-[400px]">
                 {/* Column 1 */}
                 <motion.div 
                   style={{ opacity: skillFocus1, scale: skillScale1 }}
-                  className="md:col-span-4 flex flex-col space-y-8 md:space-y-12 transition-all duration-300"
+                  className="md:col-span-4 flex flex-col space-y-4 md:space-y-12 transition-all duration-300 absolute md:relative top-0 left-0 w-full md:w-auto"
                 >
                   <div className="flex items-center gap-4">
-                    <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>01</span>
-                    <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Design</span>
+                    <span className={`font-mono text-[10px] md:text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>01</span>
+                    <span className={`font-mono text-[10px] md:text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Design</span>
                   </div>
-                  <ul className={`text-xl md:text-3xl font-light tracking-tight ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'} space-y-4 md:space-y-6`}>
-                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <div className="flex items-center gap-4">
+                  <ul className={`text-base sm:text-lg md:text-3xl font-light tracking-tight ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'} space-y-2 md:space-y-6`}>
+                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
+                       <div className="flex items-center gap-3 md:gap-4">
                          <motion.div
                            animate={{ y: [0, -4, 0] }}
-                           whileHover={{ scale: 1.3, rotate: 12 }}
+                           whileHover={{ scale: 1.4, rotate: 15 }}
                            transition={{ animate: { duration: 3, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 400, damping: 10 } }}
                          >
-                           <MousePointer2 size={24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
+                           <MousePointer2 size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
                          </motion.div>
                          <span>Interaction Design</span>
                        </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
-                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <div className="flex items-center gap-4">
+                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
+                       <div className="flex items-center gap-3 md:gap-4">
                          <motion.div
                            animate={{ scale: [1, 1.1, 1] }}
-                           whileHover={{ scale: 1.2, y: -4 }}
-                           transition={{ animate: { duration: 4, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 400, damping: 10 } }}
+                           whileHover={{ scale: 1.3, y: -6 }}
+                           transition={{ animate: { duration: 4, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 300, damping: 8 } }}
                          >
-                           <AppWindow size={24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
+                           <AppWindow size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
                          </motion.div>
                          <span>User Interfaces</span>
                        </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
-                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <div className="flex items-center gap-4">
+                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
+                       <div className="flex items-center gap-3 md:gap-4">
                          <motion.div
                            animate={{ rotate: [-8, 8, -8] }}
-                           whileHover={{ scale: 1.3, rotate: 0 }}
-                           transition={{ animate: { duration: 5, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 400, damping: 10 } }}
+                           whileHover={{ scale: 1.4, rotate: 0 }}
+                           transition={{ animate: { duration: 5, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 300, damping: 8 } }}
                          >
-                           <Type size={24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
+                           <Type size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
                          </motion.div>
                          <span>Typography Systems</span>
                        </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
-                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <div className="flex items-center gap-4">
+                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
+                       <div className="flex items-center gap-3 md:gap-4">
                          <motion.div
                            animate={{ y: [0, 4, 0] }}
-                           whileHover={{ scale: 1.25, rotate: -12 }}
-                           transition={{ animate: { duration: 3.5, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 400, damping: 10 } }}
+                           whileHover={{ scale: 1.35, rotate: -15 }}
+                           transition={{ animate: { duration: 3.5, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 300, damping: 8 } }}
                          >
-                           <BoxSelect size={24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
+                           <BoxSelect size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
                          </motion.div>
                          <span>Design Systems</span>
                        </div>
@@ -1229,60 +1301,60 @@ export default function App() {
                 {/* Column 2 */}
                 <motion.div 
                   style={{ opacity: skillFocus2, scale: skillScale2 }}
-                  className="md:col-span-4 flex flex-col space-y-8 md:space-y-12 transition-all duration-300"
+                  className="md:col-span-4 flex flex-col space-y-4 md:space-y-12 transition-all duration-300 absolute md:relative top-0 left-0 w-full md:w-auto"
                 >
                   <div className="flex items-center gap-4">
-                    <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>02</span>
-                    <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Engineering</span>
+                    <span className={`font-mono text-[10px] md:text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>02</span>
+                    <span className={`font-mono text-[10px] md:text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Engineering</span>
                   </div>
-                  <ul className={`text-xl md:text-3xl font-light tracking-tight ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'} space-y-4 md:space-y-6`}>
-                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <div className="flex items-center gap-4">
+                  <ul className={`text-base sm:text-lg md:text-3xl font-light tracking-tight ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'} space-y-2 md:space-y-6`}>
+                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
+                       <div className="flex items-center gap-3 md:gap-4">
                          <motion.div
                            animate={{ rotate: [0, 360] }}
-                           whileHover={{ scale: 1.3, rotate: 0 }}
-                           transition={{ animate: { duration: 20, repeat: Infinity, ease: "linear" }, hover: { type: "spring", stiffness: 400, damping: 10 } }}
+                           whileHover={{ scale: 1.4, rotate: 0 }}
+                           transition={{ animate: { duration: 20, repeat: Infinity, ease: "linear" }, hover: { type: "spring", stiffness: 300, damping: 8 } }}
                          >
-                           <Code size={24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
+                           <Code size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
                          </motion.div>
                          <span>React / Next.js</span>
                        </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
-                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <div className="flex items-center gap-4">
+                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
+                       <div className="flex items-center gap-3 md:gap-4">
                          <motion.div
                            animate={{ opacity: [0.4, 1, 0.4] }}
-                           whileHover={{ scale: 1.4, opacity: 1, filter: "drop-shadow(0 0 8px #60a5fa)" }}
-                           transition={{ animate: { duration: 1.5, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 400, damping: 10 } }}
+                           whileHover={{ scale: 1.5, opacity: 1, filter: "drop-shadow(0 0 10px #60a5fa)" }}
+                           transition={{ animate: { duration: 1.5, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 300, damping: 8 } }}
                          >
-                           <Cpu size={24} className="opacity-40 group-hover:opacity-100 transition-opacity text-blue-400/50 group-hover:text-blue-400" />
+                           <Cpu size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity text-blue-400/50 group-hover:text-blue-400" />
                          </motion.div>
                          <span>TypeScript</span>
                        </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
-                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <div className="flex items-center gap-4">
+                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
+                       <div className="flex items-center gap-3 md:gap-4">
                          <motion.div
                            animate={{ scale: [1, 1.2, 1], filter: ["brightness(1)", "brightness(1.5)", "brightness(1)"] }}
-                           whileHover={{ scale: 1.5, filter: "drop-shadow(0 0 12px #facc15)" }}
-                           transition={{ animate: { duration: 2, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 400, damping: 10 } }}
+                           whileHover={{ scale: 1.6, filter: "drop-shadow(0 0 16px #facc15)" }}
+                           transition={{ animate: { duration: 2, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 300, damping: 8 } }}
                          >
-                           <Zap size={24} className="opacity-40 group-hover:opacity-100 transition-opacity text-yellow-400/50 group-hover:text-yellow-400" />
+                           <Zap size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity text-yellow-400/50 group-hover:text-yellow-400" />
                          </motion.div>
                          <span>Creative Dev</span>
                        </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
-                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <div className="flex items-center gap-4">
+                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
+                       <div className="flex items-center gap-3 md:gap-4">
                          <motion.div
                            animate={{ scale: [1, 1.1, 1], x: [-2, 2, -2] }}
-                           whileHover={{ scale: 1.3, filter: "drop-shadow(0 0 8px #ef4444)" }}
-                           transition={{ animate: { duration: 0.8, repeat: Infinity, ease: "linear" }, hover: { type: "spring", stiffness: 400, damping: 10 } }}
+                           whileHover={{ scale: 1.4, filter: "drop-shadow(0 0 10px #ef4444)" }}
+                           transition={{ animate: { duration: 0.8, repeat: Infinity, ease: "linear" }, hover: { type: "spring", stiffness: 300, damping: 8 } }}
                          >
-                           <Activity size={24} className="opacity-40 group-hover:opacity-100 transition-opacity text-red-500/50 group-hover:text-red-500" />
+                           <Activity size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity text-red-500/50 group-hover:text-red-500" />
                          </motion.div>
                          <span> GSAP / Motion</span>
                        </div>
@@ -1294,60 +1366,60 @@ export default function App() {
                 {/* Column 3 */}
                 <motion.div 
                   style={{ opacity: skillFocus3, scale: skillScale3 }}
-                  className="md:col-span-4 flex flex-col space-y-8 md:space-y-12 transition-all duration-300"
+                  className="md:col-span-4 flex flex-col space-y-4 md:space-y-12 transition-all duration-300 absolute md:relative top-0 left-0 w-full md:w-auto"
                 >
                   <div className="flex items-center gap-4">
-                    <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>03</span>
-                    <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Tooling</span>
+                    <span className={`font-mono text-[10px] md:text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>03</span>
+                    <span className={`font-mono text-[10px] md:text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Tooling</span>
                   </div>
-                  <ul className={`text-xl md:text-3xl font-light tracking-tight ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'} space-y-4 md:space-y-6`}>
-                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <div className="flex items-center gap-4">
+                  <ul className={`text-base sm:text-lg md:text-3xl font-light tracking-tight ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'} space-y-2 md:space-y-6`}>
+                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
+                       <div className="flex items-center gap-3 md:gap-4">
                          <motion.div
                            animate={{ y: [0, -3, 0], rotate: [0, 5, 0] }}
-                           whileHover={{ scale: 1.3, rotate: 0, y: -8 }}
-                           transition={{ animate: { duration: 4, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 400, damping: 10 } }}
+                           whileHover={{ scale: 1.4, rotate: 0, y: -10 }}
+                           transition={{ animate: { duration: 4, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 300, damping: 8 } }}
                          >
-                           <Figma size={24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
+                           <Figma size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
                          </motion.div>
                          <span>Figma</span>
                        </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
-                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <div className="flex items-center gap-4">
+                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
+                       <div className="flex items-center gap-3 md:gap-4">
                          <motion.div
                            animate={{ skewX: [-10, 10, -10] }}
-                           whileHover={{ scale: 1.2, skewX: 0, filter: "drop-shadow(0 0 8px #ffffff)" }}
-                           transition={{ animate: { duration: 3, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 400, damping: 12 } }}
+                           whileHover={{ scale: 1.3, skewX: 0, filter: "drop-shadow(0 0 10px #ffffff)" }}
+                           transition={{ animate: { duration: 3, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 300, damping: 8 } }}
                          >
-                           <Wind size={24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
+                           <Wind size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
                          </motion.div>
                          <span>Framer</span>
                        </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
-                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <div className="flex items-center gap-4">
+                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
+                       <div className="flex items-center gap-3 md:gap-4">
                          <motion.div
                            animate={{ rotate: [0, 15, -15, 0] }}
-                           whileHover={{ scale: 1.4, rotate: 360 }}
+                           whileHover={{ scale: 1.5, rotate: 360 }}
                            transition={{ animate: { duration: 5, repeat: Infinity, ease: "easeInOut" }, hover: { duration: 0.6, ease: "backOut" } }}
                          >
-                           <Palette size={24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
+                           <Palette size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
                          </motion.div>
                          <span>Adobe CC</span>
                        </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
-                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <div className="flex items-center gap-4">
+                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
+                       <div className="flex items-center gap-3 md:gap-4">
                          <motion.div
                            animate={{ scale: [1, 1.05, 1], rotateY: [0, 180, 360] }}
                            whileHover={{ scale: 1.5, rotateY: 360, filter: "drop-shadow(0 0 10px rgba(255,255,255,0.3))" }}
                            transition={{ animate: { duration: 6, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 300, damping: 15 } }}
                          >
-                           <Box size={24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
+                           <Box size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
                          </motion.div>
                          <span>Spline / 3D</span>
                        </div>
@@ -1359,17 +1431,16 @@ export default function App() {
             </div>
           </motion.div>
         </div>
-
-            </motion.div>
-          </div>
-        </section>
+      </motion.div>
+    </div>
+  </section>
 
         <section ref={worksRef} id="works" className="h-[400vh]">
           <div className="sticky top-0 h-screen flex flex-col justify-center overflow-hidden pointer-events-auto">
             <h2 className={`absolute top-24 left-6 md:left-12 lg:left-24 text-2xl md:text-4xl font-light tracking-tighter ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'} z-30`}>
               Selected <em className="font-display italic text-zinc-500">Works</em>
             </h2>
-            <motion.div style={{ x }} className="flex flex-row items-center gap-16 md:gap-32 w-max px-6 md:px-12 lg:px-24 mt-24">
+            <motion.div style={{ x }} className="flex flex-row items-center gap-12 md:gap-32 w-max px-6 md:px-12 lg:px-24 mt-24">
               {PROJECTS.map((project, index) => (
                 <motion.div
                   key={project.id}
@@ -1380,12 +1451,12 @@ export default function App() {
                 >
                   <motion.div 
                     layoutId={`project-${project.id}`}
-                    className="group cursor-pointer flex-shrink-0 w-[85vw] md:w-[60vw] max-w-[900px] relative"
+                    className="group cursor-pointer flex-shrink-0 w-[90vw] md:w-[60vw] max-w-[900px] relative"
                     onClick={() => setSelectedProject(project)}
                     whileHover={{ scale: 0.98 }}
                     transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
                   >
-                    <div className="flex flex-col gap-6 md:gap-10">
+                    <div className="flex flex-col gap-4 md:gap-10">
                       {/* Image Container */}
                       <div className={`aspect-[16/10] overflow-hidden relative transition-all duration-700 ${isDarkMode ? 'bg-zinc-900 border-zinc-800' : 'bg-zinc-100 border-zinc-200'}`}>
                         <SafeImage 
@@ -1403,28 +1474,28 @@ export default function App() {
                       </div>
 
                       {/* Content Container */}
-                      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 px-2">
+                      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6 px-2">
                         <div>
-                          <div className="flex items-center gap-4 mb-3">
-                            <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>{String(index + 1).padStart(2, '0')}</span>
-                            <span className={`h-px w-8 ${isDarkMode ? 'bg-zinc-700' : 'bg-zinc-300'}`} />
-                            <span className={`font-mono text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>{project.year}</span>
+                          <div className="flex items-center gap-3 mb-2 md:mb-3">
+                            <span className={`font-mono text-[10px] md:text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>{String(index + 1).padStart(2, '0')}</span>
+                            <span className={`h-px w-6 md:w-8 ${isDarkMode ? 'bg-zinc-700' : 'bg-zinc-300'}`} />
+                            <span className={`font-mono text-[10px] md:text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>{project.year}</span>
                           </div>
-                          <h3 className={`text-3xl md:text-4xl lg:text-5xl font-light tracking-tighter transition-colors group-hover:text-zinc-500 ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>
+                          <h3 className={`text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-light tracking-tighter transition-colors group-hover:text-zinc-500 ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>
                             {project.title}
                           </h3>
                         </div>
                         
-                        <div className="flex flex-col md:items-end gap-3">
-                          <p className={`text-lg md:text-xl font-light ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>{project.category}</p>
-                          <div className="flex flex-wrap gap-2 md:justify-end">
+                        <div className="flex flex-col md:items-end gap-2 md:gap-3">
+                          <p className={`text-base md:text-xl font-light ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>{project.category}</p>
+                          <div className="flex flex-wrap gap-1.5 md:gap-2 md:justify-end">
                             {project.technologies.slice(0, 3).map((tech) => (
-                              <div key={tech.name} className={`flex items-center justify-center w-8 h-8 md:w-10 md:h-10 rounded-full transition-all duration-300 ${isDarkMode ? 'bg-zinc-800 text-zinc-400' : 'bg-zinc-100 text-zinc-500'}`}>
+                              <div key={tech.name} title={tech.name} className={`flex items-center justify-center w-7 h-7 md:w-10 md:h-10 rounded-full transition-all duration-300 ${isDarkMode ? 'bg-zinc-800 text-zinc-400' : 'bg-zinc-100 text-zinc-500 hover:scale-110'}`}>
                                 {tech.icon}
                               </div>
                             ))}
                             {project.technologies.length > 3 && (
-                               <div className={`flex items-center justify-center w-8 h-8 md:w-10 md:h-10 rounded-full font-mono text-xs ${isDarkMode ? 'bg-zinc-800 text-zinc-400' : 'bg-zinc-100 text-zinc-500'}`}>
+                               <div className={`flex items-center justify-center w-7 h-7 md:w-10 md:h-10 rounded-full font-mono text-[10px] md:text-xs ${isDarkMode ? 'bg-zinc-800 text-zinc-400' : 'bg-zinc-100 text-zinc-500'}`}>
                                  +{project.technologies.length - 3}
                                </div>
                             )}
@@ -1493,8 +1564,8 @@ export default function App() {
         ref={footerRef}
         onMouseMove={handleFooterMouseMove}
         onMouseLeave={handleFooterMouseLeave}
-        className={`relative h-[80vh] md:h-screen w-full overflow-hidden flex items-center justify-center transition-colors duration-500 cursor-crosshair ${isDarkMode ? 'bg-zinc-950' : 'bg-white'}`}
-        style={{ perspective: '1200px' }}
+        className={`relative h-[60vh] md:h-screen w-full overflow-hidden flex items-center justify-center transition-colors duration-500 cursor-crosshair ${isDarkMode ? 'bg-zinc-950' : 'bg-white'}`}
+        style={{ perspective: window.innerWidth < 768 ? '800px' : '1200px' }}
       >
         {/* Base ambient light container */}
         <div className="absolute inset-0 pointer-events-none" />
