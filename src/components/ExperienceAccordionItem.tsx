@@ -11,8 +11,29 @@ interface Experience {
   skills: string[];
 }
 
-export function ExperienceAccordionItem({ exp, i, isDarkMode }: { exp: Experience; i: number; isDarkMode: boolean }) {
-  const [isOpen, setIsOpen] = useState(false);
+export function ExperienceAccordionItem({ 
+  exp, 
+  i, 
+  isDarkMode, 
+  isOpen: externalIsOpen,
+  onToggle 
+}: { 
+  exp: Experience; 
+  i: number; 
+  isDarkMode: boolean;
+  isOpen?: boolean;
+  onToggle?: () => void;
+}) {
+  const [internalIsOpen, setInternalIsOpen] = useState(false);
+  const isOpen = externalIsOpen !== undefined ? externalIsOpen : internalIsOpen;
+
+  const handleToggle = () => {
+    if (onToggle) {
+      onToggle();
+    } else {
+      setInternalIsOpen(!internalIsOpen);
+    }
+  };
 
   return (
     <motion.div 
@@ -21,7 +42,7 @@ export function ExperienceAccordionItem({ exp, i, isDarkMode }: { exp: Experienc
       viewport={{ once: true, margin: "-50px" }}
       transition={{ duration: 0.8, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
       className={`group flex flex-col py-8 md:py-10 border-b transition-colors duration-500 cursor-pointer overflow-hidden ${isDarkMode ? 'border-zinc-800' : 'border-zinc-200'} ${isOpen && !isDarkMode ? 'bg-zinc-50/50' : ''} ${isOpen && isDarkMode ? 'bg-zinc-900/30' : ''} ${!isOpen && isDarkMode ? 'hover:bg-zinc-900/20' : ''} ${!isOpen && !isDarkMode ? 'hover:bg-zinc-50/40' : ''}`}
-      onClick={() => setIsOpen(!isOpen)}
+      onClick={handleToggle}
     >
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center w-full relative z-10 px-4 md:px-6">
         <div className="flex flex-col md:flex-row md:items-center gap-6 md:gap-16 w-full">

@@ -89,6 +89,33 @@ const PROJECTS: Project[] = [
   }
 ];
 
+const EXPERIENCES = [
+  { 
+    id: 1,
+    year: '2023 — PRES', 
+    role: 'Senior Product Designer', 
+    company: 'Tech Corp',
+    description: 'Leading end-to-end product design lifecycle for enterprise SaaS solutions. Spearheaded an initiative to rebuild the core design system, reducing design-to-engineering handoff time by 40%.',
+    skills: ['Figma', 'Prototyping', 'Design Systems', 'User Research']
+  },
+  { 
+    id: 2,
+    year: '2021 — 2023', 
+    role: 'Product Designer', 
+    company: 'Design Studio',
+    description: 'Collaborated with cross-functional teams to design and ship consumer-facing mobile applications reaching over 1 million active users. Conducted extensive usability testing rounds.',
+    skills: ['UI/UX', 'Interaction Design', 'Framer', 'User Testing']
+  },
+  { 
+    id: 3,
+    year: '2019 — 2021', 
+    role: 'UX/UI Designer', 
+    company: 'Digital Agency',
+    description: 'Designed web and mobile interfaces for multiple client projects across fintech and healthcare sectors. Created detailed wireframes, high-fidelity mockups, and interactive prototypes.',
+    skills: ['Wireframing', 'Web Design', 'Client Collaboration', 'Illustrator']
+  },
+];
+
 export default function App() {
   const [isDarkMode, setIsDarkMode] = useState(true);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -125,8 +152,8 @@ export default function App() {
                     ? 'font-display italic' 
                     : fontClasses[Math.floor(Math.random() * fontClasses.length)]
             })));
-            // Slow scramble speed
-            await new Promise(resolve => setTimeout(resolve, 300));
+            // Faster scramble speed
+            await new Promise(resolve => setTimeout(resolve, 200));
         }
 
         
@@ -281,20 +308,40 @@ export default function App() {
   const worksRef = useRef<HTMLDivElement>(null);
 
   const heroContainerRef = useRef<HTMLDivElement>(null);
-  const heroScrollRaw = useScroll({
+  const experiencesRef = useRef<HTMLDivElement>(null);
+
+  const heroScroll = useScroll({
     target: heroContainerRef,
     offset: ["start start", "end end"]
   }).scrollYProgress;
-  
-  const heroScroll = useSpring(heroScrollRaw, {
-    damping: 30,
-    stiffness: 100,
-    restDelta: 0.001
-  });
 
   const { scrollYProgress } = useScroll({
     target: worksRef,
     offset: ["start start", "end end"]
+  });
+
+  const { scrollYProgress: experienceProgress } = useScroll({
+    target: experiencesRef,
+    offset: ["start start", "end end"]
+  });
+
+  const [openExperienceIndex, setOpenExperienceIndex] = useState<number | null>(null);
+
+  useMotionValueEvent(experienceProgress, "change", (latest) => {
+    // 0.0 to 1.0 mapped to our 3 experiences
+    // 0.0 - 0.2: none
+    // 0.2 - 0.4: index 0
+    // 0.5 - 0.7: index 1
+    // 0.8 - 1.0: index 2
+    if (latest < 0.15) {
+      setOpenExperienceIndex(null);
+    } else if (latest < 0.45) {
+      setOpenExperienceIndex(0);
+    } else if (latest < 0.75) {
+      setOpenExperienceIndex(1);
+    } else {
+      setOpenExperienceIndex(2);
+    }
   });
 
   // Performance optimization: disable WebGL simulation when scrolling past the hero
@@ -318,7 +365,7 @@ export default function App() {
   const worksImageX = useTransform(scrollYProgress, [0, 1], ["-15%", "15%"]);
   
   const scale = useTransform(heroScroll, [0, 0.4, 0.7, 0.85, 1], [1, 2.5, 10, 40, 150]);
-  const opacity = useTransform(heroScroll, [0, 0.8, 0.95, 1], [1, 1, 0, 0]);
+  const heroScrollOpacity = useTransform(heroScroll, [0, 0.8, 0.95, 1], [1, 1, 0, 0]);
   const blur = useTransform(heroScroll, [0, 0.6, 0.8, 1], ["blur(0px)", "blur(0px)", "blur(8px)", "blur(20px)"]);
   const physicsOpacity = useTransform(heroScroll, [0, 0.15], [1, 0]);
 
@@ -784,27 +831,47 @@ export default function App() {
 
             <motion.h1 
               ref={nameRef} 
-              style={{ scale, opacity, filter: blur }}
+              style={{ scale, filter: blur, opacity: heroScrollOpacity }}
               className="relative text-[34vw] md:text-[32vw] font-display font-light tracking-tighter leading-none italic z-10 scale-x-105 md:scale-x-110 origin-center whitespace-nowrap pointer-events-none"
               initial="hidden"
-              animate="visible"
+              whileInView="visible"
+              viewport={{ once: true }}
               variants={{
-                visible: { opacity: 1, transition: { duration: 0.8 } },
-                hidden: { opacity: 0 }
+                visible: { 
+                  transition: { 
+                    staggerChildren: 0.1, 
+                    delayChildren: 0.4
+                  } 
+                },
+                hidden: { opacity: 1 } 
               }}
             >
-              <motion.span
-                variants={{
-                  visible: { opacity: 1, filter: "blur(0px)", color: isDarkMode ? "#f4f4f5" : "#18181b" },
-                  hidden: { opacity: 0, filter: "blur(10px)", color: isDarkMode ? "#f4f4f5" : "#18181b" }
-                }}
-                transition={{ duration: 0.8, ease: [0.2, 0.65, 0.3, 0.9] }}
-                className="inline-block"
-              >
-                {glitchChars.map((c, index) => (
-                  <span key={index} className={`inline-block ${c.fontClass}`}>{c.original}</span>
-                ))}
-              </motion.span>
+              {glitchChars.map((c, index) => (
+                <motion.span
+                  key={index}
+                  variants={{
+                    visible: { 
+                      opacity: 1, 
+                      y: 0, 
+                      rotateX: 0,
+                      filter: "blur(0px)",
+                      scale: 1,
+                      transition: { duration: 1.2, ease: [0.16, 1, 0.3, 1] } 
+                    },
+                    hidden: { 
+                      opacity: 0, 
+                      y: 100, 
+                      rotateX: 25,
+                      filter: "blur(20px)",
+                      scale: 1.15,
+                    }
+                  }}
+                  className={`inline-block ${c.fontClass}`}
+                  style={{ color: isDarkMode ? "#f4f4f5" : "#18181b" }}
+                >
+                  {c.original}
+                </motion.span>
+              ))}
             </motion.h1>
           </div>
         </section>
@@ -1025,62 +1092,35 @@ export default function App() {
           </div>
         </section>
 
-        <section id="experiences" className="min-h-screen py-24 md:py-32 px-6 md:px-12 lg:px-24">
-          <div className="max-w-[1600px] mx-auto">
-            <motion.div
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-16 md:mb-32 gap-8">
-                <h2 className={`text-4xl md:text-5xl lg:text-[4.5rem] leading-[1.05] font-light tracking-tighter ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>
-                  Professional <br className="hidden md:block" />
-                  <em className="font-display italic text-zinc-500">Timeline</em>
-                </h2>
-                <p className={`max-w-md text-lg lg:text-xl font-light ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                  A chronological overview of my structural roles, combining deep product thinking with high-craft execution.
-                </p>
-              </div>
+        <section id="experiences" ref={experiencesRef} className="h-[400vh] relative z-20">
+          <div className="sticky top-0 h-screen w-full flex flex-col justify-center px-6 md:px-12 lg:px-24 overflow-hidden">
+            <div className="max-w-[1600px] mx-auto w-full">
+              <motion.div>
+                <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-16 md:mb-24 gap-8">
+                  <h2 className={`text-4xl md:text-5xl lg:text-[4.5rem] leading-[1.05] font-light tracking-tighter ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>
+                    Professional <br className="hidden md:block" />
+                    <em className="font-display italic text-zinc-500">Timeline</em>
+                  </h2>
+                  <p className={`max-w-md text-lg lg:text-xl font-light ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                    A chronological overview of my structural roles, combining deep product thinking with high-craft execution.
+                  </p>
+                </div>
 
-              <div className={`flex flex-col border-t ${isDarkMode ? 'border-zinc-800' : 'border-zinc-200'}`}>
-                {[
-                  { 
-                    id: 1,
-                    year: '2023 — PRES', 
-                    role: 'Senior Product Designer', 
-                    company: 'Tech Corp',
-                    description: 'Leading end-to-end product design lifecycle for enterprise SaaS solutions. Spearheaded an initiative to rebuild the core design system, reducing design-to-engineering handoff time by 40%.',
-                    skills: ['Figma', 'Prototyping', 'Design Systems', 'User Research']
-                  },
-                  { 
-                    id: 2,
-                    year: '2021 — 2023', 
-                    role: 'Product Designer', 
-                    company: 'Design Studio',
-                    description: 'Collaborated with cross-functional teams to design and ship consumer-facing mobile applications reaching over 1 million active users. Conducted extensive usability testing rounds.',
-                    skills: ['UI/UX', 'Interaction Design', 'Framer', 'User Testing']
-                  },
-                  { 
-                    id: 3,
-                    year: '2019 — 2021', 
-                    role: 'UX/UI Designer', 
-                    company: 'Digital Agency',
-                    description: 'Designed web and mobile interfaces for multiple client projects across fintech and healthcare sectors. Created detailed wireframes, high-fidelity mockups, and interactive prototypes.',
-                    skills: ['Wireframing', 'Web Design', 'Client Collaboration', 'Illustrator']
-                  },
-                ].map((exp, i) => {
-                  return (
-                    <ExperienceAccordionItem 
-                      key={exp.id} 
-                      exp={exp} 
-                      i={i} 
-                      isDarkMode={isDarkMode} 
-                    />
-                  );
-                })}
-              </div>
-            </motion.div>
+                <div className={`flex flex-col border-t ${isDarkMode ? 'border-zinc-800' : 'border-zinc-200'}`}>
+                  {EXPERIENCES.map((exp, i) => {
+                    return (
+                      <ExperienceAccordionItem 
+                        key={exp.id} 
+                        exp={exp} 
+                        i={i} 
+                        isDarkMode={isDarkMode} 
+                        isOpen={openExperienceIndex !== null && openExperienceIndex >= i}
+                      />
+                    );
+                  })}
+                </div>
+              </motion.div>
+            </div>
           </div>
         </section>
       </main>
