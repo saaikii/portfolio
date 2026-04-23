@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Plus, Minus } from 'lucide-react';
 
-interface Experience {
+export interface Experience {
   id: number;
   year: string;
   role: string;
@@ -11,19 +11,21 @@ interface Experience {
   skills: string[];
 }
 
-export function ExperienceAccordionItem({ 
-  exp, 
-  i, 
-  isDarkMode, 
-  isOpen: externalIsOpen,
-  onToggle 
-}: { 
+interface ExperienceAccordionItemProps {
   exp: Experience; 
   i: number; 
   isDarkMode: boolean;
   isOpen?: boolean;
   onToggle?: () => void;
-}) {
+}
+
+export const ExperienceAccordionItem: React.FC<ExperienceAccordionItemProps> = ({ 
+  exp, 
+  i, 
+  isDarkMode, 
+  isOpen: externalIsOpen,
+  onToggle 
+}) => {
   const [internalIsOpen, setInternalIsOpen] = useState(false);
   const isOpen = externalIsOpen !== undefined ? externalIsOpen : internalIsOpen;
 

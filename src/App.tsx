@@ -10,7 +10,7 @@ import { motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionV
 import MouseTrail from './components/MouseTrail';
 import { Tooltip } from './components/Tooltip';
 import { FluidCanvas } from 'react-webgl-fluid-canvas';
-import { ExperienceAccordionItem } from './components/ExperienceAccordionItem';
+import { ExperienceAccordionItem, type Experience } from './components/ExperienceAccordionItem';
 import Lenis from 'lenis';
 
 interface Technology {
@@ -89,7 +89,7 @@ const PROJECTS: Project[] = [
   }
 ];
 
-const EXPERIENCES = [
+const EXPERIENCES: Experience[] = [
   { 
     id: 1,
     year: '2023 — PRES', 
@@ -1394,8 +1394,8 @@ export default function App() {
                  </p>
                </div>
 
-               <div className="flex-1 w-full lg:max-w-xl pb-24 lg:pb-0">
-                 <form 
+               <div className="flex-1 w-full lg:max-w-lg pb-24 lg:pb-0">
+                  <form 
                   onSubmit={(e) => {
                     e.preventDefault();
                     
@@ -1407,17 +1407,17 @@ export default function App() {
                     const errors: {name?: string, email?: string, message?: string} = {};
                     
                     if (!name) {
-                      errors.name = "Name is required.";
+                      errors.name = "Let's start with your name.";
                     }
                     
                     if (!email) {
-                      errors.email = "Email is required.";
+                      errors.email = "A valid email is required for a reply.";
                     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                      errors.email = "Please enter a valid email address.";
+                      errors.email = "This email address doesn't seem right.";
                     }
                     
                     if (!message) {
-                      errors.message = "Message is required.";
+                      errors.message = "What's on your mind? The message cannot be empty.";
                     }
                     
                     if (Object.keys(errors).length > 0) {
@@ -1432,72 +1432,113 @@ export default function App() {
                     
                     setIsContactModalOpen(false);
                   }}
-                  className="flex flex-col gap-12 sm:gap-16 pt-4"
+                  className="flex flex-col gap-6 sm:gap-8 pt-4"
                 >
-                  <div className="flex flex-col gap-2 relative">
-                    <label htmlFor="name" className={`font-mono text-[10px] tracking-widest uppercase ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Name</label>
+                  <motion.div 
+                    animate={contactFormErrors.name ? { x: [-4, 4, -4, 4, 0] } : {}}
+                    transition={{ duration: 0.4 }}
+                    className="flex flex-col gap-2 relative"
+                  >
+                    <label htmlFor="name" className={`font-mono text-xs tracking-widest uppercase font-semibold ${isDarkMode ? 'text-zinc-300' : 'text-zinc-900'}`}>
+                      Full Name
+                    </label>
                     <input 
                       type="text" 
                       id="name" 
                       name="name" 
-                      className={`w-full bg-transparent border py-4 px-5 text-lg font-light outline-none transition-all duration-300 rounded placeholder:opacity-30 ${
+                      className={`w-full bg-transparent border-b sm:border py-3 px-0 sm:px-5 text-lg font-light outline-none transition-all duration-300 rounded-none sm:rounded placeholder:opacity-30 ${
                         contactFormErrors.name 
                           ? 'border-red-500 text-red-500 focus:border-red-500' 
-                          : (isDarkMode ? 'border-zinc-800 text-white focus:border-zinc-500' : 'border-zinc-300 text-black focus:border-zinc-400')
+                          : (isDarkMode ? 'border-zinc-800 text-white focus:border-zinc-100' : 'border-zinc-300 text-black focus:border-zinc-900')
                       }`}
                       placeholder="John Doe"
                     />
                     <AnimatePresence>
                       {contactFormErrors.name && (
-                        <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="text-red-500 text-sm mt-2">{contactFormErrors.name}</motion.p>
+                        <motion.div 
+                          initial={{ opacity: 0, x: -10 }} 
+                          animate={{ opacity: 1, x: 0 }} 
+                          exit={{ opacity: 0, x: -10 }} 
+                          className="flex items-center gap-2 mt-2 text-red-500"
+                        >
+                          <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                          <p className="text-xs sm:text-sm font-medium tracking-tight uppercase">{contactFormErrors.name}</p>
+                        </motion.div>
                       )}
                     </AnimatePresence>
-                  </div>
+                  </motion.div>
                   
-                  <div className="flex flex-col gap-2 relative">
-                    <label htmlFor="email" className={`font-mono text-[10px] tracking-widest uppercase ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Email</label>
+                  <motion.div 
+                    animate={contactFormErrors.email ? { x: [-4, 4, -4, 4, 0] } : {}}
+                    transition={{ duration: 0.4 }}
+                    className="flex flex-col gap-2 relative"
+                  >
+                    <label htmlFor="email" className={`font-mono text-xs tracking-widest uppercase font-semibold ${isDarkMode ? 'text-zinc-300' : 'text-zinc-900'}`}>
+                      Email Address
+                    </label>
                     <input 
                       type="text" 
                       id="email" 
                       name="email" 
-                      className={`w-full bg-transparent border py-4 px-5 text-lg font-light outline-none transition-all duration-300 rounded placeholder:opacity-30 ${
+                      className={`w-full bg-transparent border-b sm:border py-3 px-0 sm:px-5 text-lg font-light outline-none transition-all duration-300 rounded-none sm:rounded placeholder:opacity-30 ${
                         contactFormErrors.email 
                           ? 'border-red-500 text-red-500 focus:border-red-500' 
-                          : (isDarkMode ? 'border-zinc-800 text-white focus:border-zinc-500' : 'border-zinc-300 text-black focus:border-zinc-400')
+                          : (isDarkMode ? 'border-zinc-800 text-white focus:border-zinc-100' : 'border-zinc-300 text-black focus:border-zinc-900')
                       }`}
                       placeholder="hello@example.com"
                     />
                     <AnimatePresence>
                       {contactFormErrors.email && (
-                        <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="text-red-500 text-sm mt-2">{contactFormErrors.email}</motion.p>
+                        <motion.div 
+                          initial={{ opacity: 0, x: -10 }} 
+                          animate={{ opacity: 1, x: 0 }} 
+                          exit={{ opacity: 0, x: -10 }} 
+                          className="flex items-center gap-2 mt-2 text-red-500"
+                        >
+                          <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                          <p className="text-xs sm:text-sm font-medium tracking-tight uppercase">{contactFormErrors.email}</p>
+                        </motion.div>
                       )}
                     </AnimatePresence>
-                  </div>
+                  </motion.div>
                   
-                  <div className="flex flex-col gap-2 relative">
-                    <label htmlFor="message" className={`font-mono text-[10px] tracking-widest uppercase ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Message</label>
+                  <motion.div 
+                    animate={contactFormErrors.message ? { x: [-4, 4, -4, 4, 0] } : {}}
+                    transition={{ duration: 0.4 }}
+                    className="flex flex-col gap-2 relative"
+                  >
+                    <label htmlFor="message" className={`font-mono text-xs tracking-widest uppercase font-semibold ${isDarkMode ? 'text-zinc-300' : 'text-zinc-900'}`}>
+                      Project Details
+                    </label>
                     <textarea 
                       id="message" 
                       name="message" 
-                      rows={5}
-                      className={`w-full bg-transparent border py-4 px-5 text-lg font-light outline-none transition-all duration-300 rounded resize-none placeholder:opacity-30 ${
+                      rows={4}
+                      className={`w-full bg-transparent border-b sm:border py-3 px-0 sm:px-5 text-lg font-light outline-none transition-all duration-300 rounded-none sm:rounded resize-none placeholder:opacity-30 ${
                         contactFormErrors.message 
                           ? 'border-red-500 text-red-500 focus:border-red-500' 
-                          : (isDarkMode ? 'border-zinc-800 text-white focus:border-zinc-500' : 'border-zinc-300 text-black focus:border-zinc-400')
+                          : (isDarkMode ? 'border-zinc-800 text-white focus:border-zinc-100' : 'border-zinc-300 text-black focus:border-zinc-900')
                       }`}
                       placeholder="Tell me about your project..."
                     />
                     <AnimatePresence>
                       {contactFormErrors.message && (
-                        <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="text-red-500 text-sm mt-2">{contactFormErrors.message}</motion.p>
+                        <motion.div 
+                          initial={{ opacity: 0, x: -10 }} 
+                          animate={{ opacity: 1, x: 0 }} 
+                          exit={{ opacity: 0, x: -10 }} 
+                          className="flex items-center gap-2 mt-2 text-red-500"
+                        >
+                          <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                          <p className="text-xs sm:text-sm font-medium tracking-tight uppercase">{contactFormErrors.message}</p>
+                        </motion.div>
                       )}
                     </AnimatePresence>
-                  </div>
+                  </motion.div>
 
                   <button 
                     type="submit"
-                    onClick={() => setContactFormErrors({})}
-                    className={`font-mono text-sm tracking-widest uppercase py-5 mt-2 rounded transition-all duration-300 ${isDarkMode ? 'bg-white text-black hover:bg-zinc-200' : 'bg-black text-white hover:bg-zinc-800'}`}
+                    className={`font-mono text-sm tracking-widest uppercase py-4 mt-2 rounded transition-all duration-300 ${isDarkMode ? 'bg-white text-black hover:bg-zinc-200' : 'bg-black text-white hover:bg-zinc-800'}`}
                   >
                     Submit
                   </button>
