@@ -13,6 +13,9 @@ import { FluidCanvas } from 'react-webgl-fluid-canvas';
 import { ExperienceAccordionItem, type Experience } from './components/ExperienceAccordionItem';
 import Lenis from 'lenis';
 
+import imgDark from './assets/rafa-dark-v6.jpg';
+import imgLight from './assets/rafa-light-v6.jpg';
+
 interface Technology {
   name: string;
   icon: React.ReactNode;
@@ -797,13 +800,20 @@ export default function App() {
                 </motion.div>
                 <div className={`w-full h-full rounded-xl md:rounded-2xl overflow-hidden p-0.5 md:p-1 border-2 ${isDarkMode ? 'border-zinc-700 bg-zinc-800' : 'border-zinc-200 bg-zinc-200'} transition-all duration-500`}>
                   <div className="w-full h-full rounded-lg md:rounded-xl overflow-hidden relative">
-                    {/* v5-ultra-reliable */}
+                    {/* v6-resilient-import */}
                     <img 
-                      key={isDarkMode ? 'dark-v5' : 'light-v5'}
-                      src={isDarkMode ? '/me-dark.jpg?v=11' : '/me-light.jpg?v=11'} 
+                      key={isDarkMode ? 'dark-v6' : 'light-v6'}
+                      src={isDarkMode ? imgDark : imgLight} 
                       alt="Rafael" 
                       className="w-full h-full object-cover block" 
                       style={{ opacity: 1, visibility: 'visible' }}
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        // If it fails, try to use a placeholder to see if any image works
+                        if (!target.src.includes('unsplash')) {
+                          target.src = "https://images.unsplash.com/photo-1544005313-94ddf028fbdb?auto=format&fit=crop&w=800&q=80";
+                        }
+                      }}
                     />
                   </div>
                 </div>
