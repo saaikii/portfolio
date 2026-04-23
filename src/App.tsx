@@ -13,7 +13,7 @@ import { FluidCanvas } from 'react-webgl-fluid-canvas';
 import { ExperienceAccordionItem, type Experience } from './components/ExperienceAccordionItem';
 import Lenis from 'lenis';
 
-import profileWhite from './assets/profile_v2_white.png';
+import profileWhite from './assets/profile_v2_white.jpg';
 import profileJpg from './assets/profile_v2.jpg';
 
 interface Technology {
