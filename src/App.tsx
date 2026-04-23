@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { ArrowDown, ArrowUp, Mail, Facebook, Github, Twitter, Linkedin, Youtube, Sun, Moon, X, Figma, Code, Smartphone, PenTool, Layout, Layers, MonitorSmartphone, ExternalLink, FileText, Palette, Type, Box, ArrowUpRight, Copy, Check } from 'lucide-react';
+import { ArrowDown, ArrowUp, Mail, Facebook, Github, Twitter, Linkedin, Youtube, Sun, Moon, X, Figma, Code, Smartphone, PenTool, Layout, Layers, MonitorSmartphone, ExternalLink, FileText, Palette, Type, Box, ArrowUpRight, Copy, Check, MousePointer2, AppWindow, Cpu, Wind, Activity, Zap, BoxSelect } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import Matter from 'matter-js';
 import { motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionValue, useMotionValueEvent, useInView } from 'motion/react';
@@ -12,6 +12,9 @@ import { Tooltip } from './components/Tooltip';
 import { FluidCanvas } from 'react-webgl-fluid-canvas';
 import { ExperienceAccordionItem, type Experience } from './components/ExperienceAccordionItem';
 import Lenis from 'lenis';
+
+import profileWhite from './assets/profile-white.png';
+import profileJpg from './assets/profile.jpg';
 
 interface Technology {
   name: string;
@@ -189,7 +192,7 @@ export default function App() {
   };
 
   const copyEmail = () => {
-    navigator.clipboard.writeText("rafael@example.com");
+    navigator.clipboard.writeText("imadummy72@gmail.com");
     setIsEmailCopied(true);
     setTimeout(() => {
       setIsEmailCopied(false);
@@ -707,12 +710,12 @@ export default function App() {
               <div className="relative px-3 py-1.5">
                 {/* 
                   INVISIBLE FOOTPRINT 
-                  This permanently forces the button width to fit "RAFAEL@EXAMPLE.COM" so it NEVER 
+                  This permanently forces the button width to fit "IMADUMMY72@GMAIL.COM" so it NEVER 
                   shifts the header layout during crossfades or when showing the shorter "Copied!" text.
                 */}
                 <div className="invisible flex items-center justify-center gap-2 whitespace-nowrap">
                   <Mail size={16} />
-                  <span className="block">RAFAEL@EXAMPLE.COM</span>
+                  <span className="block">IMADUMMY72@GMAIL.COM</span>
                 </div>
                 
                 {/* ABSOLUTE OVERLAY FOR ANIMATION CONTENT */}
@@ -740,7 +743,7 @@ export default function App() {
                         className="absolute flex items-center justify-center gap-2 whitespace-nowrap"
                       >
                         <Mail size={16} className={isContactAlert ? 'anim-wiggle' : ''} />
-                        <span className="block">RAFAEL@EXAMPLE.COM</span>
+                        <span className="block">IMADUMMY72@GMAIL.COM</span>
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -798,13 +801,13 @@ export default function App() {
                 <div className={`w-full h-full rounded-xl md:rounded-2xl overflow-hidden p-0.5 md:p-1 border-2 ${isDarkMode ? 'border-zinc-700 bg-zinc-800' : 'border-zinc-200 bg-zinc-200'} transition-all duration-500`}>
                   <div className="w-full h-full rounded-lg md:rounded-xl overflow-hidden relative">
                     <img 
-                      src="/profile-white.png" 
+                      src={profileWhite} 
                       alt="Rafael" 
                       className={`absolute inset-0 w-full h-full object-cover pointer-events-none transition-opacity duration-500 ${isDarkMode ? 'opacity-100' : 'opacity-0'}`} 
                       referrerPolicy="no-referrer" 
                     />
                     <img 
-                      src="/profile.jpg" 
+                      src={profileJpg} 
                       alt="Rafael" 
                       className={`absolute inset-0 w-full h-full object-cover pointer-events-none transition-opacity duration-500 ${isDarkMode ? 'opacity-0' : 'opacity-100'}`} 
                       referrerPolicy="no-referrer" 
@@ -942,19 +945,31 @@ export default function App() {
                   </div>
                   <ul className={`text-xl md:text-3xl font-light tracking-tight ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'} space-y-4 md:space-y-6`}>
                     <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <span>Interaction Design</span>
+                       <div className="flex items-center gap-4">
+                         <MousePointer2 size={24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
+                         <span>Interaction Design</span>
+                       </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
                     <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <span>User Interfaces</span>
+                       <div className="flex items-center gap-4">
+                         <AppWindow size={24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
+                         <span>User Interfaces</span>
+                       </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
                     <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <span>Typography Systems</span>
+                       <div className="flex items-center gap-4">
+                         <Type size={24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
+                         <span>Typography Systems</span>
+                       </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
                     <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <span>Design Systems</span>
+                       <div className="flex items-center gap-4">
+                         <BoxSelect size={24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
+                         <span>Design Systems</span>
+                       </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
                   </ul>
@@ -968,19 +983,31 @@ export default function App() {
                   </div>
                   <ul className={`text-xl md:text-3xl font-light tracking-tight ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'} space-y-4 md:space-y-6`}>
                     <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <span>React / Next.js</span>
+                       <div className="flex items-center gap-4">
+                         <Code size={24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
+                         <span>React / Next.js</span>
+                       </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
                     <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <span>TypeScript</span>
+                       <div className="flex items-center gap-4">
+                         <Cpu size={24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
+                         <span>TypeScript</span>
+                       </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
                     <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <span>Creative Dev</span>
+                       <div className="flex items-center gap-4">
+                         <Zap size={24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
+                         <span>Creative Dev</span>
+                       </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
                     <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <span> GSAP / Motion</span>
+                       <div className="flex items-center gap-4">
+                         <Activity size={24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
+                         <span> GSAP / Motion</span>
+                       </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
                   </ul>
@@ -994,19 +1021,31 @@ export default function App() {
                   </div>
                   <ul className={`text-xl md:text-3xl font-light tracking-tight ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'} space-y-4 md:space-y-6`}>
                     <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <span>Figma</span>
+                       <div className="flex items-center gap-4">
+                         <Figma size={24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
+                         <span>Figma</span>
+                       </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
                     <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <span>Framer</span>
+                       <div className="flex items-center gap-4">
+                         <Wind size={24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
+                         <span>Framer</span>
+                       </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
                     <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <span>Adobe CC</span>
+                       <div className="flex items-center gap-4">
+                         <Palette size={24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
+                         <span>Adobe CC</span>
+                       </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
                     <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-6 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <span>Spline / 3D</span>
+                       <div className="flex items-center gap-4">
+                         <Box size={24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
+                         <span>Spline / 3D</span>
+                       </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
                   </ul>
@@ -1363,14 +1402,19 @@ export default function App() {
       <AnimatePresence>
         {isContactModalOpen && (
           <motion.div
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "100%" }}
-            transition={{ type: "spring", stiffness: 200, damping: 25 }}
+            initial={{ clipPath: 'inset(100% 0% 0% 0%)', opacity: 0 }}
+            animate={{ clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 }}
+            exit={{ clipPath: 'inset(100% 0% 0% 0%)', opacity: 0 }}
+            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
             className={`fixed inset-0 z-[100] flex flex-col p-6 md:p-12 lg:p-24 overflow-y-auto ${isDarkMode ? 'bg-zinc-950 text-white' : 'bg-zinc-50 text-zinc-900'}`}
           >
             {/* Header / Close */}
-            <div className="flex justify-between items-center mb-16 lg:mb-24 shrink-0 w-full max-w-[1600px] mx-auto">
+            <motion.div 
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3, duration: 0.6 }}
+              className="flex justify-between items-center mb-16 lg:mb-24 shrink-0 w-full max-w-[1600px] mx-auto"
+            >
                <div className="flex items-center gap-3">
                  <div className={`w-2 h-2 rounded-full ${isDarkMode ? 'bg-white' : 'bg-black'} animate-pulse`} />
                  <span className={`font-mono text-[10px] sm:text-xs tracking-widest uppercase ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Status: Accepting Projects</span>
@@ -1381,20 +1425,35 @@ export default function App() {
                >
                  Close <X size={16} className="group-hover:rotate-90 transition-transform duration-300" />
                </button>
-            </div>
+            </motion.div>
 
             {/* Content Body */}
             <div className="flex flex-col lg:flex-row gap-16 lg:gap-32 w-full max-w-[1600px] mx-auto flex-1">
                <div className="flex-1 flex flex-col gap-6 lg:border-r border-dashed border-zinc-500/20 pr-0 lg:pr-16">
-                 <h2 className="text-5xl sm:text-7xl lg:text-[7rem] font-light tracking-tighter leading-[0.9]">
+                 <motion.h2 
+                   initial={{ opacity: 0, x: -30 }}
+                   animate={{ opacity: 1, x: 0 }}
+                   transition={{ delay: 0.4, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                   className="text-5xl sm:text-7xl lg:text-[7rem] font-light tracking-tighter leading-[0.9]"
+                 >
                    Let's build <br/> <em className="font-display italic text-zinc-500">together</em>.
-                 </h2>
-                 <p className={`text-lg md:text-2xl font-light max-w-md mt-6 sm:mt-10 leading-relaxed ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                 </motion.h2>
+                 <motion.p 
+                   initial={{ opacity: 0, y: 20 }}
+                   animate={{ opacity: 1, y: 0 }}
+                   transition={{ delay: 0.5, duration: 0.8 }}
+                   className={`text-lg md:text-2xl font-light max-w-md mt-6 sm:mt-10 leading-relaxed ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}
+                 >
                    Skip the formalities.<br />Tell me what you're building, what's broken, or what you want to achieve.
-                 </p>
+                 </motion.p>
                </div>
 
-               <div className="flex-1 w-full lg:max-w-lg pb-24 lg:pb-0">
+               <motion.div 
+                 initial={{ opacity: 0, y: 40 }}
+                 animate={{ opacity: 1, y: 0 }}
+                 transition={{ delay: 0.6, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                 className="flex-1 w-full lg:max-w-lg pb-24 lg:pb-0"
+               >
                   <form 
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -1428,7 +1487,7 @@ export default function App() {
                     setContactFormErrors({});
                     const subject = encodeURIComponent(`New Inquiry from ${name}`);
                     const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`);
-                    window.location.href = `mailto:alyanarafael@gmail.com?subject=${subject}&body=${body}`;
+                    window.location.href = `mailto:imadummy72@gmail.com?subject=${subject}&body=${body}`;
                     
                     setIsContactModalOpen(false);
                   }}
@@ -1543,8 +1602,8 @@ export default function App() {
                     Submit
                   </button>
                 </form>
+                </motion.div>
                </div>
-            </div>
           </motion.div>
         )}
       </AnimatePresence>
