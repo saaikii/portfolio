@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { ArrowDown, ArrowUp, Mail, Facebook, Github, Twitter, Linkedin, Youtube, Sun, Moon, X, Figma, Code, Smartphone, PenTool, Layout, Layers, MonitorSmartphone, ExternalLink, FileText, Palette, Type, Box, ArrowUpRight, Copy, Check, MousePointer2, AppWindow, Cpu, Wind, Activity, Zap, BoxSelect } from 'lucide-react';
+import { ArrowDown, ArrowUp, Mail, Facebook, Github, Twitter, Linkedin, Youtube, Sun, Moon, X, Figma, Code, Smartphone, PenTool, Layout, Layers, MonitorSmartphone, ExternalLink, FileText, Palette, Type, Box, ArrowUpRight, Copy, Check, MousePointer2, AppWindow, Cpu, Wind, Activity, Zap, BoxSelect, Loader2, Briefcase } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import Matter from 'matter-js';
 import { motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionValue, useMotionValueEvent, useInView } from 'motion/react';
@@ -12,6 +12,8 @@ import { Tooltip } from './components/Tooltip';
 import { FluidCanvas } from 'react-webgl-fluid-canvas';
 import { ExperienceAccordionItem, type Experience } from './components/ExperienceAccordionItem';
 import Lenis from 'lenis';
+import { SafeImage } from './components/SafeImage';
+import { ResumeModal } from './components/ResumeModal';
 
 import imgDark from './assets/rafa-dark-v6.jpg';
 import imgLight from './assets/rafa-light-v6.jpg';
@@ -127,6 +129,8 @@ export default function App() {
   const [isContactAlert, setIsContactAlert] = useState(false);
   const [isHiVisible, setIsHiVisible] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [isAppLoading, setIsAppLoading] = useState(true);
+  const [isResumeOpen, setIsResumeOpen] = useState(false);
 
   // --- Hero Glitch Animation ---
   interface GlitchChar {
@@ -135,6 +139,14 @@ export default function App() {
   }
   const [glitchChars, setGlitchChars] = useState<GlitchChar[]>("rafael".split("").map(c => ({ original: c, fontClass: 'font-display italic' })));
   const [isGlitching, setIsGlitching] = useState(false);
+
+  useEffect(() => {
+    // Simulate initial application hardware/assets loading
+    const timer = setTimeout(() => {
+      setIsAppLoading(false);
+    }, 2200);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const triggerGlitch = async () => {
@@ -575,10 +587,11 @@ export default function App() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setSelectedProject(null);
+        setIsResumeOpen(false);
       }
     };
 
-    if (selectedProject) {
+    if (selectedProject || isResumeOpen) {
       document.body.style.overflow = 'hidden';
       window.addEventListener('keydown', handleKeyDown);
     } else {
@@ -589,7 +602,7 @@ export default function App() {
       document.body.style.overflow = 'unset';
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [selectedProject]);
+  }, [selectedProject, isResumeOpen]);
 
   const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
@@ -658,6 +671,49 @@ export default function App() {
 
   return (
     <div className={`relative min-h-screen font-sans transition-colors duration-500 overflow-x-clip ${isDarkMode ? 'bg-zinc-950 text-zinc-100' : 'bg-zinc-50 text-zinc-900'}`}>
+      <AnimatePresence mode="wait">
+        {isAppLoading && (
+          <motion.div
+            key="app-loader"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } }}
+            className={`fixed inset-0 z-[100] flex flex-col items-center justify-center ${isDarkMode ? 'bg-zinc-950' : 'bg-zinc-50'}`}
+          >
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.5 }}
+              className="flex flex-col items-center gap-6"
+            >
+              <div className="relative">
+                <motion.div 
+                  className={`w-24 h-24 rounded-full border-2 ${isDarkMode ? 'border-zinc-800' : 'border-zinc-100'}`}
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
+                />
+                <motion.div 
+                  className={`absolute inset-0 flex items-center justify-center font-display italic text-3xl font-light ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'}`}
+                >
+                  R
+                </motion.div>
+              </div>
+              <div className="flex flex-col items-center gap-2">
+                <span className={`font-mono text-[10px] uppercase tracking-[0.3em] ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>
+                  Initializing Core
+                </span>
+                <div className={`w-32 h-[1px] ${isDarkMode ? 'bg-zinc-800' : 'bg-zinc-100'} relative overflow-hidden`}>
+                  <motion.div 
+                    className={`absolute inset-0 ${isDarkMode ? 'bg-zinc-400' : 'bg-zinc-600'}`}
+                    initial={{ x: "-100%" }}
+                    animate={{ x: "100%" }}
+                    transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+                  />
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       
       {/* WebGL Fluid Background - Hidden globally only when footer is displayed to conserve GPU */}
       <div 
@@ -694,7 +750,7 @@ export default function App() {
             : 'max-w-[1600px] mx-auto py-8 px-6 md:px-12 lg:px-24 bg-transparent border-transparent'
         }`}>
           {/* Email Copy Button */}
-          <div className="flex-1 flex justify-start">
+          <div className="flex-1 flex justify-start items-center gap-4">
             <button 
               onClick={copyEmail}
               className={`text-sm rounded-full border border-transparent transition-colors duration-300 cursor-pointer overflow-hidden ${
@@ -750,6 +806,18 @@ export default function App() {
                 </div>
               </div>
             </button>
+
+            {/* suggestion 3: Status Indicator */}
+            {!isScrolled && (
+              <div className="hidden lg:flex items-center gap-2 px-2.5 py-1 bg-green-500/5 border border-green-500/10 rounded-full">
+                <motion.div 
+                  animate={{ opacity: [1, 0.4, 1] }} 
+                  transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                  className="w-1.5 h-1.5 bg-green-500 rounded-full" 
+                />
+                <span className="text-[10px] font-mono font-medium text-green-500/80 uppercase tracking-tight">Available For Work — 2026</span>
+              </div>
+            )}
           </div>
           
           <div className="flex-1 flex items-center justify-center relative group">
@@ -800,20 +868,14 @@ export default function App() {
                 </motion.div>
                 <div className={`w-full h-full rounded-xl md:rounded-2xl overflow-hidden p-0.5 md:p-1 border-2 ${isDarkMode ? 'border-zinc-700 bg-zinc-800' : 'border-zinc-200 bg-zinc-200'} transition-all duration-500`}>
                   <div className="w-full h-full rounded-lg md:rounded-xl overflow-hidden relative">
-                    {/* v6-resilient-import */}
-                    <img 
+                    <SafeImage 
                       key={isDarkMode ? 'dark-v6' : 'light-v6'}
                       src={isDarkMode ? imgDark : imgLight} 
                       alt="Rafael" 
                       className="w-full h-full object-cover block" 
                       style={{ opacity: 1, visibility: 'visible' }}
-                      onError={(e) => {
-                        const target = e.target as HTMLImageElement;
-                        // If it fails, try to use a placeholder to see if any image works
-                        if (!target.src.includes('unsplash')) {
-                          target.src = "https://images.unsplash.com/photo-1544005313-94ddf028fbdb?auto=format&fit=crop&w=800&q=80";
-                        }
-                      }}
+                      aspectRatio="1/1"
+                      containerClassName="w-full h-full"
                     />
                   </div>
                 </div>
@@ -1086,13 +1148,16 @@ export default function App() {
                     <div className="flex flex-col gap-6 md:gap-10">
                       {/* Image Container */}
                       <div className={`aspect-[16/10] overflow-hidden relative transition-all duration-700 ${isDarkMode ? 'bg-zinc-900 border-zinc-800' : 'bg-zinc-100 border-zinc-200'}`}>
-                        <motion.img 
+                        <SafeImage 
                           src={project.image} 
                           alt={project.title} 
                           style={{ x: worksImageX, scale: 1.15 }}
                           className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.10] transition-transform duration-[1.5s] ease-out mix-blend-luminosity hover:mix-blend-normal opacity-80 group-hover:opacity-100" 
                           referrerPolicy="no-referrer" 
                           loading="lazy" 
+                          aspectRatio="16/10"
+                          containerClassName="w-full h-full"
+                          fallbackSrc="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80"
                         />
                         <div className="absolute inset-0 border border-black/10 dark:border-white/10 pointer-events-none" />
                       </div>
@@ -1143,9 +1208,26 @@ export default function App() {
                     Professional <br className="hidden md:block" />
                     <em className="font-display italic text-zinc-500">Timeline</em>
                   </h2>
-                  <p className={`max-w-md text-lg lg:text-xl font-light ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                    A chronological overview of my structural roles, combining deep product thinking with high-craft execution.
-                  </p>
+                  <div className="flex flex-col items-start md:items-end gap-6">
+                    <p className={`max-w-md text-lg lg:text-xl font-light md:text-right ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                      A chronological overview of my structural roles, combining deep product thinking with high-craft execution.
+                    </p>
+                    <div className="relative group p-[2px] rounded-full overflow-hidden transition-transform duration-300 hover:scale-[1.02] shadow-lg">
+                      {/* Interactive RGB Strip Border - Always active for visibility */}
+                      <div className="absolute inset-[-150%] bg-[conic-gradient(from_0deg,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)] animate-beam opacity-80" />
+                      
+                      {/* RGB Glow Layer - Intense on Hover */}
+                      <div className="absolute inset-[-150%] bg-[conic-gradient(from_0deg,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)] animate-beam opacity-0 group-hover:opacity-100 blur-2xl transition-opacity duration-500" />
+
+                      <button 
+                        onClick={() => setIsResumeOpen(true)}
+                        className={`relative z-10 flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${isDarkMode ? 'bg-zinc-950 text-zinc-300 group-hover:text-white' : 'bg-white text-zinc-600 group-hover:text-black'}`}
+                      >
+                        <Briefcase size={16} className="transition-transform group-hover:scale-110" />
+                        View Full CV
+                      </button>
+                    </div>
+                  </div>
                 </div>
 
                 <div className={`flex flex-col border-t ${isDarkMode ? 'border-zinc-800' : 'border-zinc-200'}`}>
@@ -1400,6 +1482,13 @@ export default function App() {
           </motion.button>
         )}
       </AnimatePresence>
+
+      <ResumeModal 
+        isOpen={isResumeOpen} 
+        onClose={() => setIsResumeOpen(false)} 
+        isDarkMode={isDarkMode} 
+        experiences={EXPERIENCES} 
+      />
 
       {/* Contact Modal (Brutalist Takeover) */}
       <AnimatePresence>

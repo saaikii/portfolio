@@ -1,0 +1,173 @@
+import React from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { X, Download, Mail, Github, Twitter, MapPin, ExternalLink, Calendar, Briefcase, GraduationCap, Award } from 'lucide-react';
+import { type Experience } from './ExperienceAccordionItem';
+
+interface ResumeModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  isDarkMode: boolean;
+  experiences: Experience[];
+}
+
+export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose, isDarkMode, experiences }) => {
+  const handlePrint = () => {
+    window.print();
+  };
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <>
+          {/* Backdrop */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="fixed inset-0 z-[110] bg-black/60 backdrop-blur-sm"
+          />
+
+          {/* Modal Panel */}
+          <motion.div
+            initial={{ x: '100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '100%' }}
+            transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+            className={`fixed top-0 right-0 bottom-0 z-[120] w-full max-w-2xl overflow-y-auto border-l shadow-2xl overscroll-behavior-contain ${
+              isDarkMode ? 'bg-zinc-950 border-zinc-800 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-900'
+            }`}
+            data-lenis-prevent
+          >
+            {/* Header / Controls */}
+            <div className={`sticky top-0 z-10 flex items-center justify-between px-8 py-6 backdrop-blur-md border-b ${
+              isDarkMode ? 'bg-zinc-950/80 border-zinc-800' : 'bg-white/80 border-zinc-200'
+            }`}>
+              <h2 className="font-display italic text-2xl font-light tracking-tight">Curriculum Vitae</h2>
+              <div className="flex items-center gap-4">
+                <button
+                  onClick={handlePrint}
+                  className={`p-2 rounded-full transition-colors ${
+                    isDarkMode ? 'hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100' : 'hover:bg-zinc-100 text-zinc-500 hover:text-zinc-900'
+                  }`}
+                  title="Print / Save as PDF"
+                >
+                  <Download size={20} />
+                </button>
+                <button
+                  onClick={onClose}
+                  className={`p-2 rounded-full transition-colors ${
+                    isDarkMode ? 'hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100' : 'hover:bg-zinc-100 text-zinc-500 hover:text-zinc-900'
+                  }`}
+                >
+                  <X size={20} />
+                </button>
+              </div>
+            </div>
+
+            {/* Content */}
+            <div className="px-8 py-12 space-y-16 print:p-0">
+              {/* Profile Overview */}
+              <div className="space-y-6">
+                <div>
+                  <h1 className="text-5xl font-light tracking-tighter mb-2">Rafael</h1>
+                  <p className={`text-xl font-light ${isDarkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>Senior Product Designer</p>
+                </div>
+                
+                <div className="flex flex-wrap gap-6 text-sm font-light">
+                  <div className="flex items-center gap-2">
+                    <MapPin size={14} className="text-zinc-500" />
+                    <span>Global Remote</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Mail size={14} className="text-zinc-500" />
+                    <span>IMADUMMY72@GMAIL.COM</span>
+                  </div>
+                  <div className="flex items-center gap-2 cursor-pointer hover:text-zinc-500 transition-colors">
+                    <Github size={14} className="text-zinc-500" />
+                    <span>Github</span>
+                  </div>
+                </div>
+
+                <div className={`text-lg font-light leading-relaxed ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'} max-w-xl`}>
+                  Specializing in the intersection of motion design, typographic systems, and advanced interaction models to craft digital products that leave a lasting impression.
+                </div>
+              </div>
+
+              {/* Experience */}
+              <div className="space-y-8">
+                <div className="flex items-center gap-3 border-b pb-4 border-zinc-800/50">
+                  <Briefcase size={20} className="text-zinc-500" />
+                  <h3 className="font-mono text-xs uppercase tracking-[0.2em] font-medium">Professional Experience</h3>
+                </div>
+                <div className="space-y-12">
+                  {experiences.map((exp) => (
+                    <div key={exp.id} className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                      <div className={`font-mono text-sm ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>
+                        {exp.year}
+                      </div>
+                      <div className="md:col-span-3 space-y-3">
+                        <div>
+                          <h4 className="text-xl font-medium tracking-tight">{exp.role}</h4>
+                          <p className={`text-zinc-500`}>{exp.company}</p>
+                        </div>
+                        <p className={`font-light leading-relaxed ${isDarkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
+                          {exp.description}
+                        </p>
+                        <div className="flex flex-wrap gap-2 pt-2">
+                          {exp.skills.map((skill) => (
+                            <span 
+                              key={skill} 
+                              className={`px-2 py-0.5 rounded text-[10px] font-mono border ${
+                                isDarkMode ? 'bg-zinc-900 border-zinc-800 text-zinc-400' : 'bg-zinc-50 border-zinc-200 text-zinc-500'
+                              }`}
+                            >
+                              {skill}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Education / Certification Placeholder */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-12 pt-8">
+                <div className="space-y-8">
+                  <div className="flex items-center gap-3 border-b pb-4 border-zinc-800/50">
+                    <GraduationCap size={20} className="text-zinc-500" />
+                    <h3 className="font-mono text-xs uppercase tracking-[0.2em] font-medium">Education</h3>
+                  </div>
+                  <div className="space-y-6">
+                    <div>
+                      <h4 className="font-medium tracking-tight">Design & Human Interaction</h4>
+                      <p className={`text-sm ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Academy of Art — 2017</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-8">
+                  <div className="flex items-center gap-3 border-b pb-4 border-zinc-800/50">
+                    <Award size={20} className="text-zinc-500" />
+                    <h3 className="font-mono text-xs uppercase tracking-[0.2em] font-medium">Achievements</h3>
+                  </div>
+                  <div className="space-y-6 text-sm font-light leading-relaxed">
+                    <p className={isDarkMode ? 'text-zinc-400' : 'text-zinc-600'}>Featured on Awwwards & SiteInspire for Creative Engineering Excellence (2025).</p>
+                    <p className={isDarkMode ? 'text-zinc-400' : 'text-zinc-600'}>Reduced design-to-live latency by 40% through systematic tokenization.</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Footer */}
+              <div className={`pt-16 border-t font-mono text-[10px] uppercase tracking-widest ${isDarkMode ? 'border-zinc-900 text-zinc-600' : 'border-zinc-100 text-zinc-400'} flex justify-between`}>
+                <span>© 2026 Rafael</span>
+                <span>Created for Digital Excellence</span>
+              </div>
+            </div>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  );
+};

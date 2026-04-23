@@ -46,3 +46,12 @@ html {
 .animate-marquee {
   animation: marquee 30s linear infinite;
 }
+
+@keyframes beam {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-beam {
+  animation: beam 4s linear infinite;
+}

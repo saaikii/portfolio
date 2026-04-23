@@ -1,0 +1,98 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { motion, AnimatePresence, type MotionProps, useInView } from 'motion/react';
+import { ImageOff, Loader2 } from 'lucide-react';
+
+interface SafeImageProps extends Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'onAnimationStart' | 'onDrag' | 'onDragEnd' | 'onDragStart' | 'style'> {
+  fallbackSrc?: string;
+  className?: string;
+  containerClassName?: string;
+  aspectRatio?: string;
+  shimmer?: boolean;
+  style?: any;
+  threshold?: number;
+}
+
+export const SafeImage: React.FC<SafeImageProps & MotionProps> = ({ 
+  src, 
+  alt, 
+  fallbackSrc = "https://images.unsplash.com/photo-1544005313-94ddf028fbdb?auto=format&fit=crop&w=800&q=80",
+  className = "",
+  containerClassName = "",
+  aspectRatio = "16/9",
+  shimmer = true,
+  style,
+  threshold = 0.1,
+  ...props 
+}) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(containerRef, { once: true, margin: "200px" });
+  
+  const [imageSrc, setImageSrc] = useState<string | undefined>(undefined);
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
+
+  useEffect(() => {
+    if (isInView && src && !imageSrc) {
+      setImageSrc(src);
+    }
+  }, [isInView, src, imageSrc]);
+
+  const handleError = () => {
+    if (!hasError) {
+      setHasError(true);
+      if (fallbackSrc) {
+        setImageSrc(fallbackSrc);
+      }
+    }
+    setIsLoading(false);
+  };
+
+  const handleLoad = () => {
+    setIsLoading(false);
+  };
+
+  return (
+    <div 
+      ref={containerRef}
+      className={`relative overflow-hidden bg-zinc-100 dark:bg-zinc-900 ${containerClassName}`}
+      style={{ aspectRatio }}
+    >
+      <AnimatePresence>
+        {(isLoading || !imageSrc) && (
+          <motion.div 
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="absolute inset-0 z-10 flex items-center justify-center bg-zinc-100 dark:bg-zinc-900"
+          >
+            {shimmer ? (
+              <div className="w-full h-full animate-pulse bg-zinc-200 dark:bg-zinc-800" />
+            ) : (
+              <Loader2 className="w-6 h-6 animate-spin text-zinc-400" />
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {imageSrc && (
+        <motion.img
+          {...(props as any)}
+          src={imageSrc}
+          alt={alt}
+          className={`${className} ${isLoading ? 'opacity-0' : 'opacity-100'} transition-opacity duration-300`}
+          style={style}
+          onLoad={handleLoad}
+          onError={handleError}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: isLoading ? 0 : 1 }}
+        />
+      )}
+
+      {hasError && !fallbackSrc && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-zinc-400 bg-zinc-100 dark:bg-zinc-900">
+          <ImageOff className="w-8 h-8 mb-2 opacity-50" />
+          <span className="text-[10px] uppercase tracking-widest opacity-50">Upload failed</span>
+        </div>
+      )}
+    </div>
+  );
+};
