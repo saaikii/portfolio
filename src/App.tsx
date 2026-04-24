@@ -1287,7 +1287,7 @@ export default function App() {
                          >
                            <AppWindow size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
                          </motion.div>
-                         <span>User Interfaces</span>
+                         <motion.span animate={{ opacity: [1, 0.7, 1] }} transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}>User Interfaces</motion.span>
                        </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
@@ -1300,7 +1300,7 @@ export default function App() {
                          >
                            <Type size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
                          </motion.div>
-                         <span>Typography Systems</span>
+                         <motion.span animate={{ opacity: [1, 0.7, 1] }} transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}>Typography Systems</motion.span>
                        </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
@@ -1313,7 +1313,7 @@ export default function App() {
                          >
                            <BoxSelect size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
                          </motion.div>
-                         <span>Design Systems</span>
+                         <motion.span animate={{ opacity: [1, 0.7, 1] }} transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}>Design Systems</motion.span>
                        </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
@@ -1339,7 +1339,7 @@ export default function App() {
                          >
                            <Code size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
                          </motion.div>
-                         <span>React / Next.js</span>
+                         <motion.span animate={{ opacity: [1, 0.7, 1] }} transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}>React / Next.js</motion.span>
                        </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
@@ -1352,7 +1352,7 @@ export default function App() {
                          >
                            <Cpu size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity text-blue-400/50 group-hover:text-blue-400" />
                          </motion.div>
-                         <span>TypeScript</span>
+                         <motion.span animate={{ opacity: [1, 0.7, 1] }} transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut" }}>TypeScript</motion.span>
                        </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
@@ -1365,7 +1365,7 @@ export default function App() {
                          >
                            <Zap size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity text-yellow-400/50 group-hover:text-yellow-400" />
                          </motion.div>
-                         <span>Creative Dev</span>
+                         <motion.span animate={{ opacity: [1, 0.7, 1] }} transition={{ duration: 3.1, repeat: Infinity, ease: "easeInOut" }}>Creative Dev</motion.span>
                        </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
@@ -1378,7 +1378,7 @@ export default function App() {
                          >
                            <Activity size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity text-red-500/50 group-hover:text-red-500" />
                          </motion.div>
-                         <span> GSAP / Motion</span>
+                         <motion.span animate={{ opacity: [1, 0.7, 1] }} transition={{ duration: 3.3, repeat: Infinity, ease: "easeInOut" }}> GSAP / Motion</motion.span>
                        </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
@@ -1694,11 +1694,12 @@ export default function App() {
                 <X size={20} />
               </button>
               
-              <div className="w-full md:w-3/5 h-64 md:h-auto min-h-[300px] md:min-h-[500px]">
+              <div className="w-full md:w-3/5 flex-none md:flex-grow min-h-[300px]">
                 <SafeImage 
-                  imageSrc={selectedProject.image} 
+                  src={selectedProject.image} 
                   alt={selectedProject.title} 
                   className="w-full h-full object-cover"
+                  forceLoad={true}
                 />
               </div>
               

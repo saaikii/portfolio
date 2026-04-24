@@ -10,6 +10,7 @@ interface SafeImageProps extends Omit<React.ImgHTMLAttributes<HTMLImageElement>,
   shimmer?: boolean;
   style?: any;
   threshold?: number;
+  forceLoad?: boolean;
 }
 
 export const SafeImage: React.FC<SafeImageProps & MotionProps> = ({ 
@@ -22,6 +23,7 @@ export const SafeImage: React.FC<SafeImageProps & MotionProps> = ({
   shimmer = true,
   style,
   threshold = 0.1,
+  forceLoad = false,
   ...props 
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -32,10 +34,10 @@ export const SafeImage: React.FC<SafeImageProps & MotionProps> = ({
   const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
-    if (isInView && src && !imageSrc) {
+    if ((isInView || forceLoad) && src && !imageSrc) {
       setImageSrc(src);
     }
-  }, [isInView, src, imageSrc]);
+  }, [isInView, forceLoad, src, imageSrc]);
 
   const handleError = () => {
     if (!hasError) {
