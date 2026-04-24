@@ -162,6 +162,7 @@ export default function App() {
   const [isHiVisible, setIsHiVisible] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [isAppLoading, setIsAppLoading] = useState(true);
+  const [progress, setProgress] = useState(0);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
   const [currentTestimonial, setCurrentTestimonial] = useState(0);
   const [activeSkillCategory, setActiveSkillCategory] = useState(-1);
@@ -175,12 +176,21 @@ export default function App() {
   const [isGlitching, setIsGlitching] = useState(false);
 
   useEffect(() => {
+    if (!isAppLoading) return;
+    
     // Simulate initial application hardware/assets loading
-    const timer = setTimeout(() => {
-      setIsAppLoading(false);
-    }, 2200);
-    return () => clearTimeout(timer);
-  }, []);
+    const interval = setInterval(() => {
+      setProgress((prev) => {
+        if (prev >= 100) {
+          clearInterval(interval);
+          return 100;
+        }
+        return prev + 1;
+      });
+    }, 25);
+    
+    return () => clearInterval(interval);
+  }, [isAppLoading]);
 
   useEffect(() => {
     const triggerGlitch = async () => {
@@ -517,11 +527,11 @@ export default function App() {
   const footerSmoothY = useSpring(footerMouseY, { damping: 40, stiffness: 150 });
 
   // Map mouse positions to 3D rotations and translations
-  const footerRotateY = useTransform(footerSmoothX, [0, 1], [-5, 5]);
-  const footerRotateX = useTransform(footerSmoothY, [0, 1], [5, -5]);
+  const footerRotateY = useTransform(footerSmoothX, [0, 1], [-3, 3]);
+  const footerRotateX = useTransform(footerSmoothY, [0, 1], [3, -3]);
   
-  const footerLogoX = useTransform(footerSmoothX, [0, 1], ["-5%", "5%"]);
-  const footerLogoY = useTransform(footerSmoothY, [0, 1], ["-5%", "5%"]);
+  const footerLogoX = useTransform(footerSmoothX, [0, 1], ["-2%", "2%"]);
+  const footerLogoY = useTransform(footerSmoothY, [0, 1], ["-2%", "2%"]);
 
   const handleFooterMouseMove = (e: React.MouseEvent) => {
     if (!footerRef.current) return;
@@ -799,47 +809,68 @@ export default function App() {
         {isAppLoading && (
           <motion.div
             key="app-loader"
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } }}
-            className={`fixed inset-0 z-[100] flex flex-col items-center justify-center ${isDarkMode ? 'bg-zinc-950' : 'bg-zinc-50'}`}
+            initial={{ y: 0 }}
+            animate={progress >= 100 ? { y: "-100%" } : { y: 0 }}
+            transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
+            onAnimationComplete={() => {
+              if (progress >= 100) setIsAppLoading(false);
+            }}
+            className="fixed inset-0 z-[100] bg-zinc-950 text-white flex flex-col items-center justify-center font-sans overflow-hidden"
           >
+            {/* Subtle noise texture overlay */}
+            <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")` }}></div>
             <motion.div
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ duration: 0.5 }}
               className="flex flex-col items-center gap-6"
             >
-              <div className="relative">
-                <motion.div 
-                  className={`w-24 h-24 rounded-full border-2 ${isDarkMode ? 'border-zinc-800' : 'border-zinc-100'}`}
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
-                />
-                <motion.div 
-                  className={`absolute inset-0 flex items-center justify-center font-display italic text-3xl font-light ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'}`}
-                >
-                  R
-                </motion.div>
-              </div>
-              <div className="flex flex-col items-center gap-2">
-                <span className={`font-mono text-[10px] uppercase tracking-[0.3em] ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>
-                  Initializing Core
-                </span>
-                <div className={`w-32 h-[1px] ${isDarkMode ? 'bg-zinc-800' : 'bg-zinc-100'} relative overflow-hidden`}>
-                  <motion.div 
-                    className={`absolute inset-0 ${isDarkMode ? 'bg-zinc-400' : 'bg-zinc-600'}`}
-                    initial={{ x: "-100%" }}
-                    animate={{ x: "100%" }}
-                    transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-                  />
+            <div className="flex flex-col items-center justify-center w-full max-w-2xl px-8 z-10">
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.2 }}
+                className="w-full flex justify-between items-baseline mb-4"
+              >
+                <div className="text-xl font-light tracking-widest text-zinc-400">
+                  {"RAFAEL'S PORTFOLIO".split('').map((char, i) => (
+                    <motion.span
+                      key={i}
+                      animate={{ opacity: i / 18 <= progress / 100 ? 1 : 0 }}
+                    >
+                      {char}
+                    </motion.span>
+                  ))}
                 </div>
+                <div className="text-6xl font-semibold tabular-nums">{progress}%</div>
+              </motion.div>
+              
+              {/* Progress bar */}
+              <div className="w-full h-[1px] bg-zinc-800 relative">
+                <motion.div
+                  className="absolute top-0 left-0 h-full bg-white"
+                  animate={{ width: `${progress}%` }}
+                  transition={{ duration: 0.1, ease: "linear" }}
+                />
               </div>
+            </div>
+
+            {/* Marquee Tagline */}
+            <div className="absolute bottom-12 w-full overflow-hidden whitespace-nowrap text-zinc-500 text-sm tracking-[0.2em] uppercase">
+              <motion.div 
+                initial={{ x: "100%" }}
+                animate={{ x: "-100%" }}
+                transition={{ repeat: Infinity, duration: 15, ease: "linear" }}
+              >
+                CREATIVE DEVELOPER / PRODUCT DESIGNER / DIGITAL EXPERIENCE &nbsp; &nbsp; &nbsp; &nbsp;
+              </motion.div>
+            </div>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
       
-      {/* WebGL Fluid Background - Hidden globally only when footer is displayed to conserve GPU */}
+        {/* WebGL Fluid Background - Hidden globally only when footer is displayed to conserve GPU */}
       <div 
         className={`fixed inset-0 z-0 pointer-events-none transition-opacity duration-1000 ${isFooterInView ? 'opacity-0' : 'opacity-100'}`}
       >
@@ -870,28 +901,18 @@ export default function App() {
               {['home', 'about', 'skills', 'works', 'experiences'].map((section, idx) => (
                 <motion.a
                   key={section}
-                  initial={{ x: -20, opacity: 0 }}
-                  animate={{ x: 0, opacity: 1 }}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 20 }}
                   transition={{ delay: idx * 0.1 }}
                   href={`#${section}`}
-                  onClick={(e) => scrollToSection(e, section)}
-                  className={`text-6xl font-light tracking-tighter uppercase transition-colors ${activeSection === section ? (isDarkMode ? 'text-zinc-100' : 'text-black') : (isDarkMode ? 'text-zinc-700 hover:text-zinc-100' : 'text-zinc-300 hover:text-zinc-900')}`}
+                  onClick={() => setIsMobileNavOpen(false)}
+                  className={`text-4xl font-light tracking-tight ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'} uppercase`}
                 >
                   {section}
                 </motion.a>
               ))}
             </nav>
-            
-            <div className="mt-auto pb-12 space-y-8">
-               <div className="flex gap-6">
-                  <a href="https://github.com/saaikii" target="_blank" rel="noopener" className={isDarkMode ? 'text-zinc-500 hover:text-white' : 'text-zinc-400 hover:text-black'}>Github</a>
-                  <a href="https://x.com/saitokki13" target="_blank" rel="noopener" className={isDarkMode ? 'text-zinc-500 hover:text-white' : 'text-zinc-400 hover:text-black'}>Twitter</a>
-               </div>
-               <div className="space-y-1">
-                 <p className="text-[10px] font-mono uppercase tracking-widest text-zinc-500">Based in Philippines</p>
-                 <p className="text-[10px] font-mono uppercase tracking-widest text-zinc-500">&copy; 2026 Rafael</p>
-               </div>
-            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -1253,7 +1274,7 @@ export default function App() {
                          >
                            <MousePointer2 size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
                          </motion.div>
-                         <span>Interaction Design</span>
+                         <motion.span animate={{ opacity: [1, 0.7, 1] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}>Interaction Design</motion.span>
                        </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
