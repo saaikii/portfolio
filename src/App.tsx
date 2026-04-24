@@ -829,63 +829,44 @@ export default function App() {
         {isAppLoading && (
           <motion.div
             key="app-loader"
-            initial={{ y: 0 }}
-            animate={progress >= 100 ? { y: "-100%" } : { y: 0 }}
+            initial={{ scaleX: 1 }}
+            animate={progress >= 100 ? { scaleX: 0 } : { scaleX: 1 }}
             transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
+            style={{ originX: 1 }} // Wipe from right
             onAnimationComplete={() => {
               if (progress >= 100) setIsAppLoading(false);
             }}
-            className="fixed inset-0 z-[100] bg-zinc-950 text-white flex flex-col items-center justify-center font-sans overflow-hidden"
+            className="fixed inset-0 z-[100] bg-black text-white font-sans overflow-hidden"
           >
-            {/* Subtle noise texture overlay */}
-            <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")` }}></div>
-            <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.5 }}
-              className="flex flex-col items-center gap-6"
-            >
-            <div className="flex flex-col items-center justify-center w-full max-w-2xl px-8 z-10">
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.2 }}
-                className="w-full flex justify-between items-baseline mb-4"
-              >
-                <div className="text-xl font-light tracking-widest text-zinc-400">
-                  {"RAFAEL'S PORTFOLIO".split('').map((char, i) => (
-                    <motion.span
-                      key={i}
-                      animate={{ opacity: i / 18 <= progress / 100 ? 1 : 0 }}
-                    >
-                      {char}
-                    </motion.span>
-                  ))}
-                </div>
-                <div className="text-6xl font-semibold tabular-nums">{progress}%</div>
-              </motion.div>
-              
-              {/* Progress bar */}
-              <div className="w-full h-[1px] bg-zinc-800 relative">
-                <motion.div
-                  className="absolute top-0 left-0 h-full bg-white"
-                  animate={{ width: `${progress}%` }}
-                  transition={{ duration: 0.1, ease: "linear" }}
-                />
-              </div>
+            {/* Ghost Text Marquee */}
+            <div className="absolute inset-0 flex items-center overflow-hidden">
+                <motion.div 
+                    initial={{ x: 0 }}
+                    animate={{ x: "-50%" }}
+                    transition={{ repeat: Infinity, duration: 20, ease: "linear" }}
+                    className="whitespace-nowrap text-[20vw] font-bold text-[#111] select-none pointer-events-none"
+                >
+                    {"RAFAEL ".repeat(8)}
+                </motion.div>
             </div>
 
-            {/* Marquee Tagline */}
-            <div className="absolute bottom-12 w-full overflow-hidden whitespace-nowrap text-zinc-500 text-sm tracking-[0.2em] uppercase">
-              <motion.div 
-                initial={{ x: "100%" }}
-                animate={{ x: "-100%" }}
-                transition={{ repeat: Infinity, duration: 15, ease: "linear" }}
-              >
-                CREATIVE DEVELOPER / PRODUCT DESIGNER / DIGITAL EXPERIENCE &nbsp; &nbsp; &nbsp; &nbsp;
-              </motion.div>
+            {/* Progress Bar */}
+            <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 max-w-[80%] mx-auto h-[1px] bg-zinc-800">
+                <motion.div
+                  className="h-full bg-white"
+                  style={{ width: `${progress}%` }}
+                />
             </div>
-            </motion.div>
+
+            {/* Counter */}
+            <div className="absolute bottom-6 right-6 font-mono text-[11px] uppercase tracking-widest">
+                {String(Math.floor(progress)).padStart(3, '0')}
+            </div>
+
+            {/* Status */}
+            <div className="absolute bottom-6 left-6 font-mono text-[11px] uppercase tracking-widest text-zinc-500">
+                {progress < 25 ? 'Initializing' : progress < 50 ? 'Loading assets' : progress < 75 ? 'Building scene' : 'Almost ready'}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
