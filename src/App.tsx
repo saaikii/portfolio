@@ -153,6 +153,26 @@ const TESTIMONIALS: Testimonial[] = [
   }
 ];
 
+const HoppingText = ({ text }: { text: string }) => (
+  <span>
+    {text.split('').map((char, i) => (
+      <motion.span
+        key={i}
+        animate={{ y: [0, -5, 0] }}
+        transition={{
+          duration: 0.5,
+          repeat: Infinity,
+          delay: i * 0.1,
+          repeatDelay: 2
+        }}
+        className="inline-block"
+      >
+        {char}
+      </motion.span>
+    ))}
+  </span>
+);
+
 export default function App() {
   const [isDarkMode, setIsDarkMode] = useState(true);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -506,7 +526,7 @@ export default function App() {
   const skillScale3 = useTransform(smoothedAboutProgress, [0.65, 0.82, 0.85], [1, 0.98, 1]);
 
   // Multi-stage pinning logic remains the same but uses the raw progress for the actual 'pin' to avoid lag
-  const aboutX = useTransform(aboutScrollProgress, [0, 0.45, 0.6, 1], ["0vw", "0vw", "-100vw", "-100vw"]);
+  const aboutX = useTransform(aboutScrollProgress, [0, 0.45, 0.55, 1], ["0vw", "0vw", "-100vw", "-100vw"]);
   
   const skillsOpacity = useTransform(aboutScrollProgress, [0.55, 0.65], [0, 1]);
   const skillsY = useTransform(aboutScrollProgress, [0.55, 0.65], [80, 0]);
@@ -1073,6 +1093,7 @@ export default function App() {
                       style={{ opacity: 1, visibility: 'visible' }}
                       aspectRatio="1/1"
                     />
+                    <div className="absolute inset-0 z-10 w-full h-full"></div>
                   </div>
                 </div>
               </div>
@@ -1274,7 +1295,7 @@ export default function App() {
                          >
                            <MousePointer2 size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
                          </motion.div>
-                         <motion.span animate={{ opacity: [1, 0.7, 1] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}>Interaction Design</motion.span>
+                         <HoppingText text="Interaction Design" />
                        </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
@@ -1287,7 +1308,7 @@ export default function App() {
                          >
                            <AppWindow size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
                          </motion.div>
-                         <motion.span animate={{ opacity: [1, 0.7, 1] }} transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}>User Interfaces</motion.span>
+                         <HoppingText text="User Interfaces" />
                        </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
@@ -1300,7 +1321,7 @@ export default function App() {
                          >
                            <Type size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
                          </motion.div>
-                         <motion.span animate={{ opacity: [1, 0.7, 1] }} transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}>Typography Systems</motion.span>
+                         <HoppingText text="Typography Systems" />
                        </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
@@ -1313,7 +1334,7 @@ export default function App() {
                          >
                            <BoxSelect size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
                          </motion.div>
-                         <motion.span animate={{ opacity: [1, 0.7, 1] }} transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}>Design Systems</motion.span>
+                         <HoppingText text="Design Systems" />
                        </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
@@ -1339,7 +1360,7 @@ export default function App() {
                          >
                            <Code size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
                          </motion.div>
-                         <motion.span animate={{ opacity: [1, 0.7, 1] }} transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}>React / Next.js</motion.span>
+                         <HoppingText text="React / Next.js" />
                        </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
@@ -1352,7 +1373,7 @@ export default function App() {
                          >
                            <Cpu size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity text-blue-400/50 group-hover:text-blue-400" />
                          </motion.div>
-                         <motion.span animate={{ opacity: [1, 0.7, 1] }} transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut" }}>TypeScript</motion.span>
+                         <HoppingText text="TypeScript" />
                        </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
@@ -1365,7 +1386,7 @@ export default function App() {
                          >
                            <Zap size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity text-yellow-400/50 group-hover:text-yellow-400" />
                          </motion.div>
-                         <motion.span animate={{ opacity: [1, 0.7, 1] }} transition={{ duration: 3.1, repeat: Infinity, ease: "easeInOut" }}>Creative Dev</motion.span>
+                         <HoppingText text="Creative Dev" />
                        </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
@@ -1378,7 +1399,7 @@ export default function App() {
                          >
                            <Activity size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity text-red-500/50 group-hover:text-red-500" />
                          </motion.div>
-                         <motion.span animate={{ opacity: [1, 0.7, 1] }} transition={{ duration: 3.3, repeat: Infinity, ease: "easeInOut" }}> GSAP / Motion</motion.span>
+                         <HoppingText text=" GSAP / Motion" />
                        </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
@@ -1404,7 +1425,7 @@ export default function App() {
                          >
                            <Figma size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
                          </motion.div>
-                         <span>Figma</span>
+                         <HoppingText text="Figma" />
                        </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
@@ -1417,7 +1438,7 @@ export default function App() {
                          >
                            <Wind size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
                          </motion.div>
-                         <span>Framer</span>
+                         <HoppingText text="Framer" />
                        </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
@@ -1430,7 +1451,7 @@ export default function App() {
                          >
                            <Palette size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
                          </motion.div>
-                         <span>Adobe CC</span>
+                         <HoppingText text="Adobe CC" />
                        </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
@@ -1443,7 +1464,7 @@ export default function App() {
                          >
                            <Box size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
                          </motion.div>
-                         <span>Spline / 3D</span>
+                         <HoppingText text="Spline / 3D" />
                        </div>
                        <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
                     </li>
