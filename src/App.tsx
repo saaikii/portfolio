@@ -571,7 +571,7 @@ export default function App() {
     const isMobile = window.innerWidth < 768;
     
     const bodies = {
-      photo: Bodies.rectangle(-500, -500, isMobile ? 128 : 192, isMobile ? 128 : 192, { restitution: 0.6, friction: 0.5, angle: (Math.random() - 0.5) * 0.5 }),
+      photo: Bodies.rectangle(-500, -500, isMobile ? 128 : 192, isMobile ? 160 : 240, { restitution: 0.6, friction: 0.5, angle: (Math.random() - 0.5) * 0.5 }),
       x: Bodies.rectangle(-500, -500, isMobile ? 40 : 60, isMobile ? 40 : 60, { restitution: 0.7, friction: 0.4, angle: (Math.random() - 0.5) * 0.5 }),
       facebook: Bodies.rectangle(-500, -500, isMobile ? 40 : 60, isMobile ? 40 : 60, { restitution: 0.7, friction: 0.4, angle: (Math.random() - 0.5) * 0.5 }),
       github: Bodies.circle(-500, -500, isMobile ? 20 : 30, { restitution: 0.7, friction: 0.4, angle: (Math.random() - 0.5) * 0.5 }),
@@ -654,7 +654,7 @@ export default function App() {
           
           const isMobileNow = window.innerWidth < 768;
 
-          if (key === 'photo') { offsetX = isMobileNow ? 64 : 96; offsetY = isMobileNow ? 64 : 96; }
+          if (key === 'photo') { offsetX = isMobileNow ? 64 : 96; offsetY = isMobileNow ? 80 : 120; }
           else if (key === 'x' || key === 'facebook') { offsetX = isMobileNow ? 20 : 30; offsetY = isMobileNow ? 20 : 30; }
           else if (key === 'github') { offsetX = isMobileNow ? 20 : 30; offsetY = isMobileNow ? 20 : 30; }
 
@@ -1043,13 +1043,14 @@ export default function App() {
                       </div>
                   </div>
                   {/* Photo container */}
-                  <div className="w-full flex-grow border-[2px] border-t-black border-l-black border-r-white border-b-white overflow-hidden relative">
+                  <div className="w-full h-full flex-grow border-[2px] border-t-black border-l-black border-r-white border-b-white overflow-hidden relative">
                     <SafeImage 
                       key={isDarkMode ? 'dark-v6' : 'light-v6'}
                       src={isDarkMode ? imgDark : imgLight} 
                       alt="Rafael" 
                       className="w-full h-full object-cover block" 
                       style={{ opacity: 1, visibility: 'visible' }}
+                      aspectRatio="1/1"
                     />
                   </div>
                 </div>
@@ -1511,7 +1512,7 @@ export default function App() {
         </section>
 
         <section id="experiences" ref={experiencesRef} className="h-[400vh] relative z-20">
-          <div className="sticky top-0 h-screen w-full flex flex-col justify-center px-6 md:px-12 lg:px-24 overflow-hidden">
+          <div className="sticky top-0 h-screen w-full flex flex-col justify-center px-6 md:px-12 lg:px-24">
             <div className="max-w-[1600px] mx-auto w-full">
               <motion.div>
                 <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-16 md:mb-24 gap-8">
@@ -1564,7 +1565,7 @@ export default function App() {
         ref={footerRef}
         onMouseMove={handleFooterMouseMove}
         onMouseLeave={handleFooterMouseLeave}
-        className={`relative h-[60vh] md:h-screen w-full overflow-hidden flex items-center justify-center transition-colors duration-500 cursor-crosshair ${isDarkMode ? 'bg-zinc-950' : 'bg-white'}`}
+        className={`sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center transition-colors duration-500 cursor-crosshair ${isDarkMode ? 'bg-zinc-950' : 'bg-white'}`}
         style={{ perspective: window.innerWidth < 768 ? '800px' : '1200px' }}
       >
         {/* Base ambient light container */}
