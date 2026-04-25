@@ -969,8 +969,8 @@ export default function App() {
       <div className="fixed top-0 left-0 right-0 z-50 flex justify-center px-6 pointer-events-none">
         <header className={`pointer-events-auto flex justify-between items-center w-full transition-all duration-500 relative ${
           isScrolled 
-            ? `max-w-5xl lg:max-w-fit py-2 px-4 mt-6 gap-6 rounded-full shadow-lg backdrop-blur-md border ${isDarkMode ? 'bg-zinc-900/80 border-zinc-800 shadow-black/50' : 'bg-white/80 border-zinc-200 shadow-zinc-200/50'}`
-            : 'max-w-[1600px] mx-auto py-8 px-6 md:px-12 lg:px-24 bg-transparent border-transparent'
+            ? `max-w-5xl lg:max-w-fit py-2 px-2 sm:px-4 mt-6 gap-2 sm:gap-4 md:gap-6 rounded-full shadow-lg backdrop-blur-md border ${isDarkMode ? 'bg-zinc-900/80 border-zinc-800 shadow-black/50' : 'bg-white/80 border-zinc-200 shadow-zinc-200/50'}`
+            : 'max-w-[1600px] mx-auto py-6 sm:py-8 px-4 sm:px-6 md:px-12 lg:px-24 bg-transparent border-transparent'
         }`}>
           {/* Email Copy Button */}
           <div className="flex flex-none justify-start items-center gap-2">
@@ -986,10 +986,10 @@ export default function App() {
               aria-label="Copy Email"
               title="Copy Email"
             >
-              <div className="relative px-3 py-1.5">
+              <div className="relative px-2 sm:px-3 py-1.5">
                 <div className="invisible flex items-center justify-center gap-2 whitespace-nowrap">
                   <Mail size={16} />
-                  <span className="block text-[10px] sm:text-sm">IMADUMMY72@GMAIL.COM</span>
+                  <span className="hidden sm:block sm:text-sm">IMADUMMY72@GMAIL.COM</span>
                 </div>
                 
                 <div className="absolute inset-0 flex items-center justify-center">
@@ -1004,7 +1004,7 @@ export default function App() {
                         className="absolute flex items-center justify-center gap-1.5 whitespace-nowrap"
                       >
                         <Check size={16} />
-                        <span className="font-medium tracking-wide block text-[10px] sm:text-sm">Copied!</span>
+                        <span className="font-medium tracking-wide hidden sm:block sm:text-sm">Copied!</span>
                       </motion.div>
                     ) : (
                       <motion.div
@@ -1016,7 +1016,7 @@ export default function App() {
                         className="absolute flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
                       >
                         <Mail size={16} className={isContactAlert ? 'anim-wiggle' : ''} />
-                        <span className="block text-[10px] sm:text-sm truncate">IMADUMMY72@GMAIL.COM</span>
+                        <span className="hidden sm:block sm:text-sm truncate">IMADUMMY72@GMAIL.COM</span>
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -1024,17 +1024,6 @@ export default function App() {
               </div>
             </button>
 
-            {/* Status Indicator */}
-            <div className="hidden lg:flex items-center gap-2">
-              <div className={`relative px-3 py-1 flex items-center gap-2 rounded-full border ${isDarkMode ? 'bg-zinc-900/50 border-zinc-800' : 'bg-white border-zinc-200'}`}>
-                <motion.div 
-                  animate={{ opacity: [1, 0.4, 1], scale: [1, 1.2, 1] }} 
-                  transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                  className="w-2 h-2 bg-emerald-500 rounded-full" 
-                />
-                <span className={`text-[10px] font-sans font-medium uppercase tracking-wider ${isDarkMode ? 'text-emerald-500' : 'text-emerald-600'}`}>Available</span>
-              </div>
-            </div>
           </div>
           
           <div className={`flex-1 flex items-center justify-center ${isScrolled ? 'px-2' : 'px-4'} min-w-0`}>
@@ -1099,8 +1088,22 @@ export default function App() {
                   <div className="bg-[#000080] text-white text-[10px] md:text-sm px-1 py-0.5 flex justify-between items-center mb-0.5 md:mb-1 shrink-0">
                       <span className="truncate font-sans font-bold tracking-tight px-1">rafael.exe</span>
                       <div className="flex gap-0.5 md:gap-1">
-                          <div className="w-3 h-3 md:w-4 md:h-4 bg-[#c0c0c0] border border-t-white border-l-white border-b-black border-r-black"></div>
-                          <div className="w-3 h-3 md:w-4 md:h-4 bg-[#c0c0c0] border border-t-white border-l-white border-b-black border-r-black font-bold text-black flex items-center justify-center leading-none text-[8px] md:text-[10px]">X</div>
+                          <div className="w-3 h-3 md:w-4 md:h-4 bg-[#c0c0c0] border border-t-white border-l-white border-b-black border-r-black flex items-center justify-center">
+                              <svg className="w-1.5 h-1.5 md:w-2 md:h-2" viewBox="0 0 10 10" fill="none" stroke="black" strokeWidth="2.5">
+                                <path d="M0 5H10" />
+                              </svg>
+                          </div>
+                          <div className="w-3 h-3 md:w-4 md:h-4 bg-[#c0c0c0] border border-t-white border-l-white border-b-black border-r-black flex items-center justify-center pt-[1px]">
+                              <svg className="w-1.5 h-1.5 md:w-[9px] md:h-[9px]" viewBox="0 0 10 10" fill="none" stroke="black" strokeWidth="2.5" strokeLinejoin="miter">
+                                <rect x="0.5" y="0.5" width="9" height="9" />
+                                <rect x="0.5" y="0.5" width="9" height="2" fill="black" />
+                              </svg>
+                          </div>
+                          <div className="w-3 h-3 md:w-4 md:h-4 bg-[#c0c0c0] border border-t-white border-l-white border-b-black border-r-black flex items-center justify-center">
+                              <svg className="w-1.5 h-1.5 md:w-[9px] md:h-[9px]" viewBox="0 0 10 10" fill="none" stroke="black" strokeWidth="2.5" strokeLinecap="square">
+                                <path d="M1.5 1.5L8.5 8.5M8.5 1.5L1.5 8.5" />
+                              </svg>
+                          </div>
                       </div>
                   </div>
                   {/* Photo container */}
@@ -1307,11 +1310,11 @@ export default function App() {
                 Mastery across <em className="font-display italic text-zinc-500">core disciplines</em> and emerging tech.
               </motion.h2>
               
-              <div className="relative grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-8 items-start min-h-[400px]">
+              <div className="relative flex flex-row overflow-x-auto overflow-y-hidden snap-x snap-mandatory md:grid md:grid-cols-3 gap-6 md:gap-8 items-start min-h-[400px] w-full px-6 -mx-6 md:px-0 md:mx-0 no-scrollbar">
                 {/* Column 1 */}
                 <motion.div 
                   style={{ opacity: skillFocus1, scale: skillScale1 }}
-                  className="md:col-span-4 flex flex-col space-y-4 md:space-y-12 transition-all duration-300 absolute md:relative top-0 left-0 w-full md:w-auto"
+                  className="w-[85vw] flex-shrink-0 snap-center md:w-auto flex flex-col space-y-4 md:space-y-12 transition-all duration-300 max-md:!opacity-100 max-md:!scale-100"
                 >
                   <div className="flex items-center gap-4">
                     <span className={`font-mono text-[10px] md:text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>01</span>
@@ -1376,7 +1379,7 @@ export default function App() {
                 {/* Column 2 */}
                 <motion.div 
                   style={{ opacity: skillFocus2, scale: skillScale2 }}
-                  className="md:col-span-4 flex flex-col space-y-4 md:space-y-12 transition-all duration-300 absolute md:relative top-0 left-0 w-full md:w-auto"
+                  className="w-[85vw] flex-shrink-0 snap-center md:w-auto flex flex-col space-y-4 md:space-y-12 transition-all duration-300 max-md:!opacity-100 max-md:!scale-100"
                 >
                   <div className="flex items-center gap-4">
                     <span className={`font-mono text-[10px] md:text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>02</span>
@@ -1441,7 +1444,7 @@ export default function App() {
                 {/* Column 3 */}
                 <motion.div 
                   style={{ opacity: skillFocus3, scale: skillScale3 }}
-                  className="md:col-span-4 flex flex-col space-y-4 md:space-y-12 transition-all duration-300 absolute md:relative top-0 left-0 w-full md:w-auto"
+                  className="w-[85vw] flex-shrink-0 snap-center md:w-auto flex flex-col space-y-4 md:space-y-12 transition-all duration-300 max-md:!opacity-100 max-md:!scale-100"
                 >
                   <div className="flex items-center gap-4">
                     <span className={`font-mono text-[10px] md:text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>03</span>

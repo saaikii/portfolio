@@ -40,11 +40,11 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose, isDar
             data-lenis-prevent
           >
             {/* Header / Controls */}
-            <div className={`sticky top-0 z-10 flex items-center justify-between px-8 py-6 backdrop-blur-md border-b ${
+            <div className={`sticky top-0 z-10 flex items-center justify-between px-4 sm:px-8 py-4 sm:py-6 backdrop-blur-md border-b ${
               isDarkMode ? 'bg-zinc-950/80 border-zinc-800' : 'bg-white/80 border-zinc-200'
             }`}>
-              <h2 className="font-display italic text-2xl font-light tracking-tight">Curriculum Vitae</h2>
-              <div className="flex items-center gap-4">
+              <h2 className="font-display italic text-xl sm:text-2xl font-light tracking-tight">Curriculum Vitae</h2>
+              <div className="flex items-center gap-2 sm:gap-4">
                 <button
                   onClick={handlePrint}
                   className={`p-2 rounded-full transition-colors ${
@@ -52,7 +52,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose, isDar
                   }`}
                   title="Print / Save as PDF"
                 >
-                  <Download size={20} />
+                  <Download size={20} className="w-4 h-4 sm:w-5 sm:h-5" />
                 </button>
                 <button
                   onClick={onClose}
@@ -60,18 +60,18 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose, isDar
                     isDarkMode ? 'hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100' : 'hover:bg-zinc-100 text-zinc-500 hover:text-zinc-900'
                   }`}
                 >
-                  <X size={20} />
+                  <X size={20} className="w-4 h-4 sm:w-5 sm:h-5" />
                 </button>
               </div>
             </div>
 
             {/* Content */}
-            <div className="px-8 py-12 space-y-16 print:p-0">
+            <div className="px-4 sm:px-8 py-8 sm:py-12 space-y-12 sm:space-y-16 print:p-0">
               {/* Profile Overview */}
-              <div className="space-y-6">
+              <div className="space-y-4 sm:space-y-6">
                 <div>
-                  <h1 className="text-5xl font-light tracking-tighter mb-2">Rafael</h1>
-                  <p className={`text-xl font-light ${isDarkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>Senior Product Designer</p>
+                  <h1 className="text-4xl sm:text-5xl font-light tracking-tighter mb-1 sm:mb-2">Rafael</h1>
+                  <p className={`text-lg sm:text-xl font-light ${isDarkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>Senior Product Designer</p>
                 </div>
                 
                 <div className="flex flex-wrap gap-6 text-sm font-light">
