@@ -60,7 +60,7 @@ export const ExperienceAccordionItem: React.FC<ExperienceAccordionItemProps> = (
       onMouseMove={handleMouseMove}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className={`group flex flex-col py-8 md:py-12 border-b transition-all duration-700 cursor-pointer overflow-hidden relative ${isDarkMode ? 'border-zinc-800' : 'border-zinc-200'} ${isOpen && !isDarkMode ? 'bg-zinc-50' : ''} ${isOpen && isDarkMode ? 'bg-white/5' : ''}`}
+      className={`group flex flex-col py-6 md:py-8 border-b transition-all duration-700 cursor-pointer overflow-hidden relative ${isDarkMode ? 'border-zinc-800' : 'border-zinc-200'} ${isOpen && !isDarkMode ? 'bg-zinc-50' : ''} ${isOpen && isDarkMode ? 'bg-white/5' : ''}`}
       onClick={handleToggle}
     >
       {/* Subtle Mouse Follower Highlight */}

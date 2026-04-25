@@ -186,6 +186,16 @@ export default function App() {
   const [isResumeOpen, setIsResumeOpen] = useState(false);
   const [currentTestimonial, setCurrentTestimonial] = useState(0);
   const [activeSkillCategory, setActiveSkillCategory] = useState(-1);
+  const [startMainAnimations, setStartMainAnimations] = useState(false);
+
+  useEffect(() => {
+    if (progress >= 100 && !startMainAnimations) {
+      const timer = setTimeout(() => {
+        setStartMainAnimations(true);
+      }, 300);
+      return () => clearTimeout(timer);
+    }
+  }, [progress, startMainAnimations]);
 
   // --- Hero Glitch Animation ---
   interface GlitchChar {
@@ -584,7 +594,7 @@ export default function App() {
   };
 
   useEffect(() => {
-    if (!sceneRef.current || !nameRef.current) return;
+    if (!startMainAnimations || !sceneRef.current || !nameRef.current) return;
 
     const Engine = Matter.Engine,
       Runner = Matter.Runner,
@@ -607,7 +617,8 @@ export default function App() {
       github: Bodies.circle(-500, -500, isMobile ? 20 : 30, { restitution: 0.7, friction: 0.4, angle: (Math.random() - 0.5) * 0.5 }),
     };
 
-    // Helper to randomize positions evenly across the screen and show bodies after a delay
+    // Randomize positions evenly across the screen and show bodies
+    // Delayed slightly so that they appear precisely as the entrance animation fires
     setTimeout(() => {
       // Create 4 even horizontal segments across the screen and shuffle them
       const segments = [0.2, 0.4, 0.6, 0.8].sort(() => Math.random() - 0.5);
@@ -625,7 +636,7 @@ export default function App() {
       if (xRef.current) xRef.current.style.opacity = '1';
       if (facebookRef.current) facebookRef.current.style.opacity = '1';
       if (githubRef.current) githubRef.current.style.opacity = '1';
-    }, 1300);
+    }, 100);
 
     const leftWall = Bodies.rectangle(-25, initialSceneRect.height / 2, 50, initialSceneRect.height * 2, { isStatic: true, render: { visible: false } });
     const rightWall = Bodies.rectangle(initialSceneRect.width + 25, initialSceneRect.height / 2, 50, initialSceneRect.height * 2, { isStatic: true, render: { visible: false } });
@@ -703,38 +714,37 @@ export default function App() {
 
     window.addEventListener('resize', handleResize);
 
-    // Delay the physics runner to start after the name entrance animation (1.2s).
-    setTimeout(() => {
-        if (!sceneRef.current) return;
-        const finalSceneRect = sceneRef.current.getBoundingClientRect();
-        
-        // Create a flat floor at the bottom of the scene
-        const floor = Bodies.rectangle(
-          finalSceneRect.width / 2, 
-          finalSceneRect.height + 20, 
-          finalSceneRect.width * 2, 
-          100, 
-          { isStatic: true, restitution: 0.6, friction: 0.5, render: { visible: false } }
-        );
-        
-        // Add floor constraint
-        Composite.add(engine.world, floor);
+    // Start the physics runner immediately. 
+    // They are already delayed by startMainAnimations sync!
+    if (!sceneRef.current) return;
+    const finalSceneRect = sceneRef.current.getBoundingClientRect();
+    
+    // Create a flat floor at the bottom of the scene
+    const floor = Bodies.rectangle(
+      finalSceneRect.width / 2, 
+      finalSceneRect.height + 20, 
+      finalSceneRect.width * 2, 
+      100, 
+      { isStatic: true, restitution: 0.6, friction: 0.5, render: { visible: false } }
+    );
+    
+    // Add floor constraint
+    Composite.add(engine.world, floor);
 
-        const handleResizeFloor = () => {
-          if (!sceneRef.current) return;
-          const rect = sceneRef.current.getBoundingClientRect();
-          Matter.Body.setPosition(floor, { x: rect.width / 2, y: rect.height + 20 });
-        };
-        window.addEventListener('resize', handleResizeFloor);
+    const handleResizeFloor = () => {
+      if (!sceneRef.current) return;
+      const rect = sceneRef.current.getBoundingClientRect();
+      Matter.Body.setPosition(floor, { x: rect.width / 2, y: rect.height + 20 });
+    };
+    window.addEventListener('resize', handleResizeFloor);
 
-        Runner.run(Runner.create(), engine);
-    }, 1200);
+    Runner.run(Runner.create(), engine);
 
     return () => {
       Matter.Engine.clear(engine);
       window.removeEventListener('resize', handleResize);
     };
-  }, []);
+  }, [startMainAnimations]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -930,11 +940,11 @@ export default function App() {
       <div className="fixed top-0 left-0 right-0 z-50 flex justify-center px-6 pointer-events-none">
         <header className={`pointer-events-auto flex justify-between items-center w-full transition-all duration-500 relative ${
           isScrolled 
-            ? `max-w-[760px] py-2 px-4 mt-6 rounded-full shadow-lg backdrop-blur-md border ${isDarkMode ? 'bg-zinc-900/80 border-zinc-800 shadow-black/50' : 'bg-white/80 border-zinc-200 shadow-zinc-200/50'}`
+            ? `max-w-5xl lg:max-w-fit py-2 px-4 mt-6 gap-6 rounded-full shadow-lg backdrop-blur-md border ${isDarkMode ? 'bg-zinc-900/80 border-zinc-800 shadow-black/50' : 'bg-white/80 border-zinc-200 shadow-zinc-200/50'}`
             : 'max-w-[1600px] mx-auto py-8 px-6 md:px-12 lg:px-24 bg-transparent border-transparent'
         }`}>
           {/* Email Copy Button */}
-          <div className="flex-1 flex justify-start items-center gap-4">
+          <div className="flex flex-none justify-start items-center gap-2">
             <button 
               onClick={copyEmail}
               className={`text-sm rounded-full border border-transparent transition-colors duration-300 cursor-pointer overflow-hidden ${
@@ -977,7 +987,7 @@ export default function App() {
                         className="absolute flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
                       >
                         <Mail size={16} className={isContactAlert ? 'anim-wiggle' : ''} />
-                        <span className="block text-[10px] sm:text-sm">IMADUMMY72@GMAIL.COM</span>
+                        <span className="block text-[10px] sm:text-sm truncate">IMADUMMY72@GMAIL.COM</span>
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -985,22 +995,22 @@ export default function App() {
               </div>
             </button>
 
-            {/* suggestion 3: Status Indicator */}
-            {!isScrolled && (
-              <div className="hidden lg:flex items-center gap-2 px-2.5 py-1 bg-green-500/5 border border-green-500/10 rounded-full">
+            {/* Status Indicator */}
+            <div className="hidden lg:flex items-center gap-2">
+              <div className={`relative px-3 py-1 flex items-center gap-2 rounded-full border ${isDarkMode ? 'bg-zinc-900/50 border-zinc-800' : 'bg-white border-zinc-200'}`}>
                 <motion.div 
-                  animate={{ opacity: [1, 0.4, 1] }} 
+                  animate={{ opacity: [1, 0.4, 1], scale: [1, 1.2, 1] }} 
                   transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                  className="w-1.5 h-1.5 bg-green-500 rounded-full" 
+                  className="w-2 h-2 bg-emerald-500 rounded-full" 
                 />
-                <span className="text-[10px] font-mono font-medium text-green-500/80 uppercase tracking-tight">Available For Work — 2026</span>
+                <span className={`text-[10px] font-sans font-medium uppercase tracking-wider ${isDarkMode ? 'text-emerald-500' : 'text-emerald-600'}`}>Available</span>
               </div>
-            )}
+            </div>
           </div>
           
-          <div className="flex-1 flex items-center justify-center relative group">
+          <div className={`flex-1 flex items-center justify-center ${isScrolled ? 'px-2' : 'px-4'} min-w-0`}>
             {/* Nav - Desktop Only */}
-            <nav className="hidden lg:flex items-center gap-2 sm:gap-3 text-[10px] sm:text-xs font-medium">
+            <nav className="hidden lg:flex items-center gap-4 text-xs font-medium">
               <a href="#home" onClick={(e) => { scrollToSection(e, 'home'); }} className={`transition-colors duration-500 whitespace-nowrap ${activeSection === 'home' ? (isDarkMode ? 'text-zinc-100' : 'text-black') : (isDarkMode ? 'text-zinc-400 hover:text-zinc-100' : 'text-zinc-500 hover:text-zinc-900')}`}>HOME</a>
               <a href="#about" onClick={(e) => { scrollToSection(e, 'about'); }} className={`transition-colors duration-500 whitespace-nowrap ${activeSection === 'about' ? (isDarkMode ? 'text-zinc-100' : 'text-black') : (isDarkMode ? 'text-zinc-400 hover:text-zinc-100' : 'text-zinc-500 hover:text-zinc-900')}`}>ABOUT</a>
               <a href="#skills" onClick={(e) => { scrollToSection(e, 'skills'); }} className={`transition-colors duration-500 whitespace-nowrap ${activeSection === 'skills' ? (isDarkMode ? 'text-zinc-100' : 'text-black') : (isDarkMode ? 'text-zinc-400 hover:text-zinc-100' : 'text-zinc-500 hover:text-zinc-900')}`}>SKILLS</a>
@@ -1014,7 +1024,7 @@ export default function App() {
           </div>
 
           {/* Contact Button & Theme Toggle - Always visible */}
-          <div className="flex-1 flex justify-end items-center gap-1 sm:gap-1.5">
+          <div className="flex flex-none justify-end items-center gap-1 sm:gap-1.5">
             <button 
               onClick={() => setIsMobileNavOpen(!isMobileNavOpen)}
               className={`lg:hidden w-8 h-8 flex items-center justify-center rounded-full transition-colors ${isDarkMode ? 'hover:bg-zinc-800 text-zinc-400' : 'hover:bg-zinc-200 text-zinc-500'}`}
@@ -1024,18 +1034,18 @@ export default function App() {
             </button>
             <button 
               onClick={handleContactAction}
-              className={`flex flex-shrink-0 items-center justify-center sm:gap-1.5 w-8 h-8 sm:w-auto sm:px-4 sm:py-1.5 rounded-full font-medium text-sm whitespace-nowrap transition-colors duration-300 ${isDarkMode ? 'bg-white text-black hover:bg-zinc-200' : 'bg-black text-white hover:bg-zinc-800'}`}
+              className={`flex flex-shrink-0 items-center justify-center sm:gap-1.5 w-8 h-8 sm:w-auto ${isScrolled ? 'sm:px-2.5 sm:py-0.5 text-xs' : 'sm:px-4 sm:py-1.5 text-sm'} rounded-full font-medium whitespace-nowrap transition-colors duration-300 ${isDarkMode ? 'bg-white text-black hover:bg-zinc-200' : 'bg-black text-white hover:bg-zinc-800'}`}
             >
-              <span className="hidden sm:inline">Let's work together</span>
-              <ArrowUpRight size={16} className="flex-shrink-0" />
+              <span className="hidden xl:inline">Let's work together</span>
+              <ArrowUpRight size={isScrolled ? 14 : 16} className="flex-shrink-0" />
             </button>
             <button 
               onClick={() => setIsDarkMode(!isDarkMode)}
-              className={`relative flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full transition-colors duration-500 ${isDarkMode ? 'hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100' : 'hover:bg-zinc-200 text-zinc-500 hover:text-zinc-900'}`}
+              className={`relative flex-shrink-0 flex items-center justify-center rounded-full transition-colors duration-500 ${isScrolled ? 'w-7 h-7' : 'w-8 h-8'} ${isDarkMode ? 'hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100' : 'hover:bg-zinc-200 text-zinc-500 hover:text-zinc-900'}`}
               aria-label="Toggle dark mode"
             >
-              <Sun className={`absolute transition-all duration-500 ${isDarkMode ? 'rotate-90 scale-0 opacity-0' : 'rotate-0 scale-100 opacity-100'}`} size={16} />
-              <Moon className={`absolute transition-all duration-500 ${isDarkMode ? 'rotate-0 scale-100 opacity-100' : '-rotate-90 scale-0 opacity-0'}`} size={16} />
+              <Sun className={`absolute transition-all duration-500 ${isDarkMode ? 'rotate-90 scale-0 opacity-0' : 'rotate-0 scale-100 opacity-100'}`} size={14} />
+              <Moon className={`absolute transition-all duration-500 ${isDarkMode ? 'rotate-0 scale-100 opacity-100' : '-rotate-90 scale-0 opacity-0'}`} size={14} />
             </button>
           </div>
         </header>
@@ -1100,12 +1110,12 @@ export default function App() {
               style={{ scale, filter: blur, opacity: heroScrollOpacity }}
               className="relative text-[34vw] md:text-[32vw] font-display font-light tracking-tighter leading-none italic z-10 scale-x-105 md:scale-x-110 origin-center whitespace-nowrap pointer-events-none"
               initial="hidden"
-              animate={isAppLoading ? "hidden" : "visible"}
+              animate={progress >= 100 ? "visible" : "hidden"}
               variants={{
                 visible: { 
                   transition: { 
                     staggerChildren: 0.05, 
-                    delayChildren: 0.2
+                    delayChildren: 0.05
                   } 
                 },
                 hidden: { opacity: 1 } 
@@ -1538,7 +1548,7 @@ export default function App() {
           <div className="sticky top-0 h-screen w-full flex flex-col justify-center px-6 md:px-12 lg:px-24">
             <div className="max-w-[1600px] mx-auto w-full">
               <motion.div>
-                <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-16 md:mb-24 gap-8">
+                <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-12 gap-8">
                   <h2 className={`text-4xl md:text-5xl lg:text-[4.5rem] leading-[1.05] font-light tracking-tighter ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>
                     Professional <br className="hidden md:block" />
                     <em className="font-display italic text-zinc-500">Timeline</em>
@@ -1573,7 +1583,7 @@ export default function App() {
                         exp={exp} 
                         i={i} 
                         isDarkMode={isDarkMode} 
-                        isOpen={openExperienceIndex !== null && openExperienceIndex >= i}
+                        isOpen={openExperienceIndex === i}
                       />
                     );
                   })}
@@ -1606,10 +1616,10 @@ export default function App() {
 
           {/* Deep Floating Text Layer */}
           <motion.div 
-              className="absolute inset-x-0 bottom-0 flex justify-center pb-8 overflow-hidden pointer-events-auto" 
+              className="absolute inset-x-0 bottom-0 flex justify-center pb-0 overflow-hidden pointer-events-auto" 
               style={{ transform: 'translateZ(-300px)', x: footerLogoX, y: footerLogoY }}
           >
-              <h2 className={`text-[28vw] md:text-[22vw] font-bold tracking-tighter leading-none opacity-20 transition-colors duration-500 cursor-pointer hover:opacity-40 hover:text-zinc-500 ${isDarkMode ? 'text-zinc-600' : 'text-zinc-400'}`}>
+              <h2 className={`text-[32vw] md:text-[25vw] xl:text-[28vw] font-bold tracking-tighter leading-none opacity-20 transition-colors duration-500 cursor-pointer hover:opacity-40 hover:text-zinc-500 ${isDarkMode ? 'text-zinc-600' : 'text-zinc-400'}`}>
                   RAFAEL
               </h2>
           </motion.div>
@@ -1619,11 +1629,11 @@ export default function App() {
             className="absolute inset-0 flex flex-col items-center justify-center px-6 md:px-12 lg:px-24 pointer-events-none"
             style={{ transform: 'translateZ(100px)' }}
           >
-            <div className="w-full max-w-[1600px] flex flex-col md:flex-row justify-between items-start md:items-center gap-16 md:gap-32 z-10 pointer-events-none">
+            <div className="w-full flex flex-col md:flex-row justify-between items-start md:items-center gap-16 md:gap-32 z-10 pointer-events-none">
               
               {/* Left Column */}
-              <div className="flex flex-col gap-6 md:gap-8 max-w-xl pointer-events-auto">
-                <h2 className={`text-4xl md:text-6xl lg:text-7xl font-light tracking-tighter leading-[1.1] ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>
+              <div className="flex flex-col gap-6 md:gap-8 pointer-events-auto">
+                <h2 className={`text-5xl md:text-7xl lg:text-[7rem] xl:text-[8rem] font-light tracking-tighter leading-[1.05] ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>
                   Let's build <br className="hidden md:block" />
                   <em className="font-display italic text-zinc-500">extraordinary</em>.
                 </h2>
