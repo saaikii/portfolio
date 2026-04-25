@@ -231,9 +231,10 @@ export default function App() {
         
         setIsGlitching(true);
         const fontClasses = ['font-display italic', 'font-sans', 'font-serif', 'font-mono', 'font-bold'];
-        const iterations = 10;
+        const iterations = 25;
+        let currentDelay = 400;
         
-        // Scramble all characters at the same time using font styles
+        // Scramble with accelerating speed
         for (let j = 0; j < iterations; j++) {
             setGlitchChars(prev => prev.map((char) => ({
                 ...char, 
@@ -241,8 +242,9 @@ export default function App() {
                     ? 'font-display italic' 
                     : fontClasses[Math.floor(Math.random() * fontClasses.length)]
             })));
-            // Faster scramble speed
-            await new Promise(resolve => setTimeout(resolve, 200));
+            
+            await new Promise(resolve => setTimeout(resolve, currentDelay));
+            currentDelay = Math.max(30, currentDelay * 0.82); // Accelerate
         }
 
         
@@ -1165,9 +1167,15 @@ export default function App() {
                   className="w-full max-w-[1600px] mx-auto relative z-10 origin-center"
                 >
             <div className="w-full space-y-8 md:space-y-12">
-              <h2 className={`text-2xl sm:text-3xl md:text-4xl lg:text-[3.5rem] font-light leading-[1.1] tracking-tighter ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'} max-w-[95%]`}>
+              <motion.h2 
+                initial={{ opacity: 0, y: 30, filter: 'blur(8px)', color: isDarkMode ? '#52525b' : '#a1a1aa' }}
+                whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)', color: isDarkMode ? '#f4f4f5' : '#18181b' }}
+                viewport={{ once: true, margin: '-50px' }}
+                transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+                className={`text-2xl sm:text-3xl md:text-4xl lg:text-[3.5rem] font-light leading-[1.1] tracking-tighter max-w-[95%]`}
+              >
                 I build digital experiences that combine <em className="font-display italic text-zinc-500">aesthetic purity</em> with rigorous functional engineering.
-              </h2>
+              </motion.h2>
               
               <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-start">
                 <div className="md:col-span-4 grid grid-cols-3 md:flex md:flex-col gap-6 md:space-y-8">
@@ -1262,9 +1270,15 @@ export default function App() {
             className="w-full max-w-[1600px] mx-auto relative z-10"
           >
             <div className="w-full space-y-10 md:space-y-20 mt-8 md:mt-16">
-              <h2 className={`text-2xl sm:text-3xl md:text-5xl lg:text-[4.5rem] font-light leading-[1.05] tracking-tighter ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'} max-w-[95%]`}>
+              <motion.h2 
+                initial={{ opacity: 0, y: 30, filter: 'blur(8px)', color: isDarkMode ? '#52525b' : '#a1a1aa' }}
+                whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)', color: isDarkMode ? '#f4f4f5' : '#18181b' }}
+                viewport={{ once: true, margin: '-50px' }}
+                transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+                className={`text-2xl sm:text-3xl md:text-5xl lg:text-[4.5rem] font-light leading-[1.05] tracking-tighter max-w-[95%]`}
+              >
                 Mastery across <em className="font-display italic text-zinc-500">core disciplines</em> and emerging tech.
-              </h2>
+              </motion.h2>
               
               <div className="relative grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-8 items-start min-h-[400px]">
                 {/* Column 1 */}
@@ -1471,9 +1485,15 @@ export default function App() {
 
         <section ref={worksRef} id="works" className="h-[400vh]">
           <div className="sticky top-0 h-screen flex flex-col justify-center overflow-hidden pointer-events-auto">
-            <h2 className={`absolute top-24 left-6 md:left-12 lg:left-24 text-2xl md:text-4xl font-light tracking-tighter ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'} z-30`}>
+            <motion.h2 
+              initial={{ opacity: 0, y: 30, filter: 'blur(8px)', color: isDarkMode ? '#52525b' : '#a1a1aa' }}
+              whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)', color: isDarkMode ? '#f4f4f5' : '#18181b' }}
+              viewport={{ once: true, margin: '-50px' }}
+              transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+              className={`absolute top-24 left-6 md:left-12 lg:left-24 text-2xl md:text-4xl font-light tracking-tighter z-30`}
+            >
               Selected <em className="font-display italic text-zinc-500">Works</em>
-            </h2>
+            </motion.h2>
             <motion.div style={{ x }} className="flex flex-row items-center gap-12 md:gap-32 w-max px-6 md:px-12 lg:px-24 mt-24">
               {PROJECTS.map((project, index) => (
                 <motion.div
@@ -1549,10 +1569,16 @@ export default function App() {
             <div className="max-w-[1600px] mx-auto w-full">
               <motion.div>
                 <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-12 gap-8">
-                  <h2 className={`text-4xl md:text-5xl lg:text-[4.5rem] leading-[1.05] font-light tracking-tighter ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>
+                  <motion.h2 
+                    initial={{ opacity: 0, y: 30, filter: 'blur(8px)', color: isDarkMode ? '#52525b' : '#a1a1aa' }}
+                    whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)', color: isDarkMode ? '#f4f4f5' : '#18181b' }}
+                    viewport={{ once: true, margin: '-50px' }}
+                    transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+                    className={`text-4xl md:text-5xl lg:text-[4.5rem] leading-[1.05] font-light tracking-tighter`}
+                  >
                     Professional <br className="hidden md:block" />
                     <em className="font-display italic text-zinc-500">Timeline</em>
-                  </h2>
+                  </motion.h2>
                   <div className="flex flex-col items-start md:items-end gap-6">
                     <p className={`max-w-md text-lg lg:text-xl font-light md:text-right ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
                       A chronological overview of my structural roles, combining deep product thinking with high-craft execution.
@@ -1633,10 +1659,16 @@ export default function App() {
               
               {/* Left Column */}
               <div className="flex flex-col gap-6 md:gap-8 pointer-events-auto">
-                <h2 className={`text-5xl md:text-7xl lg:text-[7rem] xl:text-[8rem] font-light tracking-tighter leading-[1.05] ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>
+                <motion.h2 
+                  initial={{ opacity: 0, y: 30, filter: 'blur(8px)', color: isDarkMode ? '#52525b' : '#a1a1aa' }}
+                  whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)', color: isDarkMode ? '#f4f4f5' : '#18181b' }}
+                  viewport={{ once: true, margin: '-50px' }}
+                  transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+                  className={`text-5xl md:text-7xl lg:text-[7rem] xl:text-[8rem] font-light tracking-tighter leading-[1.05]`}
+                >
                   Let's build <br className="hidden md:block" />
                   <em className="font-display italic text-zinc-500">extraordinary</em>.
-                </h2>
+                </motion.h2>
               </div>
 
               {/* Right Column */}
