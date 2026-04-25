@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { ArrowDown, ArrowUp, Mail, Facebook, Github, Twitter, Linkedin, Youtube, Sun, Moon, X, Figma, Code, Smartphone, PenTool, Layout, Layers, MonitorSmartphone, ExternalLink, FileText, Palette, Type, Box, ArrowUpRight, Copy, Check, MousePointer2, AppWindow, Cpu, Wind, Activity, Zap, BoxSelect, Loader2, Briefcase } from 'lucide-react';
+import { ArrowDown, ArrowUp, Mail, Facebook, Github, Twitter, Linkedin, Youtube, Sun, Moon, X, Figma, Code, Smartphone, PenTool, Layout, Layers, MonitorSmartphone, ExternalLink, FileText, Palette, Type, Box, ArrowUpRight, Copy, Check, MousePointer2, AppWindow, Cpu, Wind, Activity, Zap, BoxSelect, Loader2, Briefcase, ChevronLeft, ChevronRight } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import Matter from 'matter-js';
 import { motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionValue, useMotionValueEvent, useInView } from 'motion/react';
@@ -29,6 +29,7 @@ interface Project {
   year: string;
   category: string;
   image: string;
+  images?: string[];
   description: string;
   technologies: Technology[];
   liveDemoUrl?: string;
@@ -42,6 +43,11 @@ const PROJECTS: Project[] = [
     year: '2025',
     category: 'Product Design',
     image: 'https://picsum.photos/seed/work1/1200/800',
+    images: [
+      'https://picsum.photos/seed/work1/1200/800',
+      'https://picsum.photos/seed/work1a/1200/800',
+      'https://picsum.photos/seed/work1b/1200/800'
+    ],
     description: 'A complete overhaul of a major e-commerce platform, focusing on improving the checkout conversion rate and creating a more intuitive product discovery experience. The new design resulted in a 24% increase in sales within the first quarter.',
     technologies: [
       { name: 'Figma', icon: <Figma size={16} /> },
@@ -57,6 +63,10 @@ const PROJECTS: Project[] = [
     year: '2024',
     category: 'UX/UI Design',
     image: 'https://picsum.photos/seed/work2/1200/800',
+    images: [
+      'https://picsum.photos/seed/work2/1200/800',
+      'https://picsum.photos/seed/work2a/1200/800'
+    ],
     description: 'Designed a comprehensive dashboard for a fintech startup that allows users to track their investments, analyze spending habits, and set financial goals. The interface simplifies complex data into easily digestible visualizations.',
     technologies: [
       { name: 'Figma', icon: <Figma size={16} /> },
@@ -71,6 +81,12 @@ const PROJECTS: Project[] = [
     year: '2024',
     category: 'Mobile Design',
     image: 'https://picsum.photos/seed/work3/1200/800',
+    images: [
+      'https://picsum.photos/seed/work3/1200/800',
+      'https://picsum.photos/seed/work3a/1200/800',
+      'https://picsum.photos/seed/work3b/1200/800',
+      'https://picsum.photos/seed/work3c/1200/800'
+    ],
     description: 'Created a patient-centric mobile application that streamlines appointment scheduling, prescription refills, and telemedicine consultations. The design prioritizes accessibility and ease of use for elderly patients.',
     technologies: [
       { name: 'Figma', icon: <Figma size={16} /> },
@@ -85,6 +101,9 @@ const PROJECTS: Project[] = [
     year: '2023',
     category: 'Visual Design',
     image: 'https://picsum.photos/seed/work4/1200/800',
+    images: [
+      'https://picsum.photos/seed/work4/1200/800'
+    ],
     description: 'Developed a cohesive brand identity system for a sustainable energy company, including logo design, typography, color palette, and marketing materials. The new identity reflects their commitment to a greener future.',
     technologies: [
       { name: 'Illustrator', icon: <PenTool size={16} /> },
@@ -181,6 +200,7 @@ export default function App() {
   const [isContactAlert, setIsContactAlert] = useState(false);
   const [isHiVisible, setIsHiVisible] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isAppLoading, setIsAppLoading] = useState(true);
   const [progress, setProgress] = useState(0);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
@@ -234,17 +254,24 @@ export default function App() {
         const iterations = 25;
         let currentDelay = 400;
         
-        // Scramble with accelerating speed
+        // Scramble with accelerating speed, updating characters organically
         for (let j = 0; j < iterations; j++) {
-            setGlitchChars(prev => prev.map((char) => ({
-                ...char, 
-                fontClass: j === iterations - 1 
-                    ? 'font-display italic' 
-                    : fontClasses[Math.floor(Math.random() * fontClasses.length)]
-            })));
+            setGlitchChars(prev => prev.map((char) => {
+                // Only change some characters per tick for a more organic, uneven glitch
+                const shouldChange = j === iterations - 1 || Math.random() > 0.3;
+                if (!shouldChange) return char;
+
+                return {
+                  ...char, 
+                  fontClass: j === iterations - 1 
+                      ? 'font-display italic' 
+                      : fontClasses[Math.floor(Math.random() * fontClasses.length)]
+                };
+            }));
             
             await new Promise(resolve => setTimeout(resolve, currentDelay));
-            currentDelay = Math.max(30, currentDelay * 0.82); // Accelerate
+            // Add some jitter to the delay for a less robotic rhythm
+            currentDelay = Math.max(30, (currentDelay * 0.82) + (Math.random() * 20 - 10)); 
         }
 
         
@@ -1506,7 +1533,10 @@ export default function App() {
                   <motion.div 
                     layoutId={`project-${project.id}`}
                     className="group cursor-pointer flex-shrink-0 w-[90vw] md:w-[60vw] max-w-[900px] relative"
-                    onClick={() => setSelectedProject(project)}
+                    onClick={() => {
+                      setSelectedProject(project);
+                      setCurrentImageIndex(0);
+                    }}
                     whileHover={{ scale: 0.98 }}
                     transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
                   >
@@ -1722,39 +1752,84 @@ export default function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 md:p-12 bg-black/80 backdrop-blur-sm"
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 md:p-12 bg-black/80 backdrop-blur-md"
             onClick={() => setSelectedProject(null)}
           >
             <motion.div
               layoutId={`project-${selectedProject.id}`}
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-              className={`relative w-full max-w-5xl max-h-full overflow-y-auto rounded-2xl shadow-2xl flex flex-col md:flex-row ${isDarkMode ? 'bg-zinc-900 text-zinc-100' : 'bg-white text-zinc-900'}`}
+              className={`relative w-full max-w-6xl max-h-full overflow-hidden rounded-3xl shadow-[0_0_80px_-15px_rgba(0,0,0,0.5)] flex flex-col md:flex-row ${isDarkMode ? 'bg-[#111113] text-zinc-100 border border-[#222]' : 'bg-zinc-50 text-zinc-900 border border-zinc-200'}`}
               onClick={(e) => e.stopPropagation()}
             >
               <button
                 onClick={() => setSelectedProject(null)}
-                className={`absolute top-4 right-4 z-10 p-2 rounded-full backdrop-blur-md transition-colors ${isDarkMode ? 'bg-black/50 hover:bg-black/80 text-white' : 'bg-white/50 hover:bg-white/80 text-black'}`}
+                className={`absolute top-6 right-6 z-20 p-2.5 rounded-full backdrop-blur-md transition-all duration-300 hover:scale-110 ${isDarkMode ? 'bg-black/50 hover:bg-black/80 text-white' : 'bg-white/50 hover:bg-white/80 text-black'}`}
               >
                 <X size={20} />
               </button>
               
-              <div className="w-full md:w-3/5 flex-none md:flex-grow min-h-[300px]">
-                <SafeImage 
-                  src={selectedProject.image} 
-                  alt={selectedProject.title} 
-                  className="w-full h-full object-cover"
-                  forceLoad={true}
-                />
+              <div className="w-full md:w-3/5 h-[40vh] md:h-auto min-h-[300px] relative group flex items-center justify-center bg-black/10 overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 z-10 md:hidden" />
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={currentImageIndex}
+                    initial={{ opacity: 0, scale: 1.05 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.5, ease: "easeInOut" }}
+                    className="absolute inset-0 w-full h-full"
+                  >
+                    <SafeImage 
+                      src={selectedProject.images && selectedProject.images.length > 0 ? selectedProject.images[currentImageIndex] : selectedProject.image} 
+                      alt={`${selectedProject.title} preview ${currentImageIndex + 1}`} 
+                      className="w-full h-full object-cover"
+                      forceLoad={true}
+                    />
+                  </motion.div>
+                </AnimatePresence>
+                
+                {selectedProject.images && selectedProject.images.length > 1 && (
+                  <>
+                    <button 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setCurrentImageIndex(prev => prev === 0 ? selectedProject.images!.length - 1 : prev - 1);
+                      }}
+                      className="absolute left-4 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-black/30 text-white backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-black/60 hover:scale-110"
+                    >
+                      <ChevronLeft size={24} />
+                    </button>
+                    <button 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setCurrentImageIndex(prev => prev === selectedProject.images!.length - 1 ? 0 : prev + 1);
+                      }}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-black/30 text-white backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-black/60 hover:scale-110"
+                    >
+                      <ChevronRight size={24} />
+                    </button>
+                    
+                    <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex gap-2">
+                      {selectedProject.images.map((_, idx) => (
+                        <button
+                          key={idx}
+                          onClick={(e) => { e.stopPropagation(); setCurrentImageIndex(idx); }}
+                          className={`w-2 h-2 rounded-full transition-all duration-300 ${idx === currentImageIndex ? 'bg-white w-6' : 'bg-white/50 hover:bg-white/80'}`}
+                        />
+                      ))}
+                    </div>
+                  </>
+                )}
               </div>
               
-              <div className="w-full md:w-2/5 p-8 md:p-12 flex flex-col justify-center overflow-hidden">
+              <div className={`w-full md:w-2/5 p-8 md:p-12 lg:p-16 flex flex-col justify-center overflow-y-auto max-h-[60vh] md:max-h-[80vh] no-scrollbar ${isDarkMode ? 'bg-[#111113]' : 'bg-zinc-50'}`}>
                 <motion.div 
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.15, duration: 0.5 }}
-                  className="mb-2 flex items-center justify-between"
+                  className="mb-4 flex items-center justify-between"
                 >
-                  <span className={`text-sm font-medium ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>{selectedProject.category}</span>
+                  <span className={`text-sm font-medium tracking-wide ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>{selectedProject.category}</span>
                   <span className={`text-sm ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>{selectedProject.year}</span>
                 </motion.div>
                 
@@ -1762,7 +1837,7 @@ export default function App() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2, duration: 0.5 }}
-                  className="text-3xl font-semibold mb-6"
+                  className="text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight mb-8"
                 >
                   {selectedProject.title}
                 </motion.h3>
@@ -1771,7 +1846,7 @@ export default function App() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.25, duration: 0.5 }}
-                  className={`text-base leading-relaxed mb-8 ${isDarkMode ? 'text-zinc-300' : 'text-zinc-600'}`}
+                  className={`text-base lg:text-lg leading-relaxed mb-10 font-light ${isDarkMode ? 'text-zinc-300' : 'text-zinc-600'}`}
                 >
                   {selectedProject.description}
                 </motion.p>
@@ -1780,16 +1855,17 @@ export default function App() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3, duration: 0.5 }}
+                  className="mb-10"
                 >
-                  <h4 className="text-sm font-semibold mb-3 uppercase tracking-wider">Technologies</h4>
-                  <div className="flex flex-wrap gap-2 mb-8">
+                  <h4 className={`text-xs font-bold mb-4 uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Technologies</h4>
+                  <div className="flex flex-wrap gap-2">
                     {selectedProject.technologies.map((tech) => (
                       <Tooltip key={tech.name} text={tech.name}>
                         <div 
-                          className={`flex items-center gap-2 px-3 py-1.5 text-sm rounded-full transition-all duration-300 hover:scale-105 hover:-translate-y-0.5 cursor-default ${isDarkMode ? 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700 hover:text-white' : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 hover:text-black hover:shadow-sm'}`}
+                          className={`flex items-center gap-2 px-3 py-1.5 text-sm rounded-lg border transition-all duration-300 hover:scale-105 cursor-default ${isDarkMode ? 'bg-white/5 border-white/10 text-zinc-300 hover:bg-white/10 hover:text-white' : 'bg-black/5 border-black/10 text-zinc-700 hover:bg-black/10 hover:text-black hover:shadow-sm'}`}
                         >
                           {tech.icon}
-                          <span>{tech.name}</span>
+                          <span className="font-medium">{tech.name}</span>
                         </div>
                       </Tooltip>
                     ))}
@@ -1802,20 +1878,20 @@ export default function App() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.35, duration: 0.5 }}
                   >
-                    <h4 className="text-sm font-semibold mb-3 uppercase tracking-wider">Links</h4>
-                    <div className="flex flex-wrap gap-3">
+                    <h4 className={`text-xs font-bold mb-4 uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Links</h4>
+                    <div className="flex flex-wrap gap-4">
                       {selectedProject.liveDemoUrl ? (
                         <a 
                           href={selectedProject.liveDemoUrl} 
                           target="_blank" 
                           rel="noopener noreferrer"
-                          className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-colors ${isDarkMode ? 'bg-white text-black hover:bg-zinc-200' : 'bg-black text-white hover:bg-zinc-800'}`}
+                          className={`flex items-center gap-2 px-5 py-2.5 text-sm font-medium rounded-xl transition-all duration-300 hover:scale-105 ${isDarkMode ? 'bg-white text-black drop-shadow-sm' : 'bg-black text-white hover:bg-zinc-800 shadow-sm'}`}
                         >
                           <ExternalLink size={16} />
                           Live Demo
                         </a>
                       ) : (
-                        <div className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg opacity-50 cursor-not-allowed ${isDarkMode ? 'bg-zinc-800 text-zinc-400 border border-zinc-700' : 'bg-zinc-200 text-zinc-500 border border-zinc-300'}`}>
+                        <div className={`flex items-center gap-2 px-5 py-2.5 text-sm font-medium rounded-xl opacity-50 cursor-not-allowed ${isDarkMode ? 'bg-zinc-800/50 text-zinc-400 border border-zinc-700/50' : 'bg-zinc-200/50 text-zinc-500 border border-zinc-300/50'}`}>
                           <X size={16} />
                           Demo Unavailable
                         </div>
@@ -1825,13 +1901,13 @@ export default function App() {
                           href={selectedProject.caseStudyUrl} 
                           target="_blank" 
                           rel="noopener noreferrer"
-                          className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border transition-colors ${isDarkMode ? 'border-zinc-700 hover:bg-zinc-800 text-white' : 'border-zinc-300 hover:bg-zinc-100 text-black'}`}
+                          className={`flex items-center gap-2 px-5 py-2.5 text-sm font-medium rounded-xl border transition-all duration-300 hover:scale-105 ${isDarkMode ? 'border-zinc-700 hover:bg-zinc-800 text-white' : 'border-zinc-300 hover:bg-zinc-100 text-black'}`}
                         >
                           <FileText size={16} />
                           Case Study
                         </a>
                       ) : (
-                        <div className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg opacity-50 cursor-not-allowed border ${isDarkMode ? 'border-zinc-700 text-zinc-400 bg-zinc-800' : 'border-zinc-300 text-zinc-500 bg-zinc-100'}`}>
+                        <div className={`flex items-center gap-2 px-5 py-2.5 text-sm font-medium rounded-xl opacity-50 cursor-not-allowed border ${isDarkMode ? 'border-zinc-700/50 text-zinc-400 bg-zinc-800/30' : 'border-zinc-300/50 text-zinc-500 bg-zinc-100/30'}`}>
                           <X size={16} />
                           Study Unavailable
                         </div>
