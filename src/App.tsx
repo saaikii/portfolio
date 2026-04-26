@@ -1738,7 +1738,7 @@ export default function App() {
                       transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
                    >
                      extraordinary
-                   </motion.em>.
+                   </motion.em>
                  </motion.h2>
               </div>
 
