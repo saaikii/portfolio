@@ -1718,15 +1718,27 @@ export default function App() {
               {/* Left Column */}
               <div className="flex flex-col gap-6 md:gap-8 pointer-events-auto">
                 <motion.h2 
-                  initial={{ opacity: 0, y: 30, filter: 'blur(8px)', color: 'rgba(255,255,255,0.5)' }}
-                  whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)', color: 'rgba(255,255,255,1)' }}
-                  viewport={{ once: true, margin: '-50px' }}
-                  transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-                  className={`text-5xl md:text-7xl lg:text-[7rem] xl:text-[8rem] font-light tracking-tighter leading-[1.05]`}
-                >
-                  Let's build <br className="hidden md:block" />
-                  <em className="font-display italic text-zinc-300">extraordinary</em>.
-                </motion.h2>
+                   className={`text-5xl md:text-7xl lg:text-[7rem] xl:text-[8rem] font-light tracking-tighter leading-[1.05]`}
+                 >
+                   <motion.span 
+                      className="block"
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.8, ease: "easeOut" }}
+                   >
+                     Let's build <br className="hidden md:block" />
+                   </motion.span>
+                   <motion.em 
+                      className="font-display italic text-zinc-300 block"
+                      initial={{ opacity: 0, scale: 0.95 }}
+                      whileInView={{ opacity: 1, scale: 1 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
+                   >
+                     extraordinary
+                   </motion.em>.
+                 </motion.h2>
               </div>
 
               {/* Footer Navigation */}
