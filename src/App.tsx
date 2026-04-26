@@ -597,13 +597,6 @@ export default function App() {
   const footerLogoX = useTransform(footerSmoothX, [0, 1], ["-2%", "2%"]);
   const footerLogoY = useTransform(footerSmoothY, [0, 1], ["-2%", "2%"]);
 
-  const footerPercentX = useTransform(footerSmoothX, [0, 1], [0, 100]);
-  const footerPercentY = useTransform(footerSmoothY, [0, 1], [0, 100]);
-  
-  const portalBgDark = useMotionTemplate`radial-gradient(ellipse 80% 80% at ${footerPercentX}% ${footerPercentY}%, #ff4d94 0%, #d81b60 20%, #7a1532 50%, #2f0616 100%)`;
-  const portalBgLight = useMotionTemplate`radial-gradient(ellipse 80% 80% at ${footerPercentX}% ${footerPercentY}%, #ffb6c1 0%, #ff69b4 30%, #c71585 70%, #800080 100%)`;
-
-
   const handleFooterMouseMove = (e: React.MouseEvent) => {
     if (!footerRef.current) return;
     const rect = footerRef.current.getBoundingClientRect();
@@ -1676,25 +1669,42 @@ export default function App() {
         ref={footerRef}
         onMouseMove={handleFooterMouseMove}
         onMouseLeave={handleFooterMouseLeave}
-        className={`sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center transition-colors duration-500 cursor-crosshair ${isDarkMode ? 'bg-[#2f0616]' : 'bg-[#800080]'}`}
-        style={{ perspective: window.innerWidth < 768 ? '800px' : '1200px' }}
+        className={`sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center transition-colors duration-500 cursor-crosshair bg-black`}
+        style={{ perspective: '1200px' }}
       >
         {/* Base ambient light container */}
         <div className="absolute inset-0 pointer-events-none" />
 
         <motion.div
-          className="w-full h-full flex items-center justify-center pointer-events-none"
+          className="w-full h-full flex items-center justify-center pointer-events-none scale-90"
           style={{ rotateX: footerRotateX, rotateY: footerRotateY, transformStyle: 'preserve-3d' }}
         >
-          {/* Deepest Layer: Background Volumetric Glow / Room Depth */}
+          {/* Floor Grid */}
           <motion.div
-            className={`absolute overflow-hidden pointer-events-none w-[110%] h-[110%] -left-[5%] -top-[5%]`}
-            animate={{ scale: [1, 1.15, 1] }}
-            transition={{ repeat: Infinity, duration: 10, ease: "linear" }}
+            className="absolute top-1/2 left-[-100%] w-[300%] h-[500vh] pointer-events-none"
             style={{ 
-              transform: 'translateZ(-800px)',
-              background: isDarkMode ? portalBgDark : portalBgLight
+              transform: 'translateZ(-400px) rotateX(85deg)',
+              transformOrigin: 'top',
+              backgroundImage: 'linear-gradient(to right, #FFFDD0 1px, transparent 1px), linear-gradient(to bottom, #FFFDD0 1px, transparent 1px)',
+              backgroundSize: '100px 100px',
+              opacity: 0.2
             }}
+            animate={{ backgroundPosition: ['0px 0px', '0px 100px'] }}
+            transition={{ repeat: Infinity, duration: 4, ease: "linear" }}
+          />
+          
+          {/* Ceiling Grid */}
+          <motion.div
+            className="absolute bottom-1/2 left-[-100%] w-[300%] h-[500vh] pointer-events-none"
+            style={{ 
+              transform: 'translateZ(-400px) rotateX(-85deg)',
+              transformOrigin: 'bottom',
+              backgroundImage: 'linear-gradient(to right, #FFFDD0 1px, transparent 1px), linear-gradient(to bottom, #FFFDD0 1px, transparent 1px)',
+              backgroundSize: '100px 100px',
+              opacity: 0.2
+            }}
+            animate={{ backgroundPosition: ['0px 0px', '0px 100px'] }}
+            transition={{ repeat: Infinity, duration: 4, ease: "linear" }}
           />
 
           {/* Deep Floating Text Layer */}
@@ -1702,7 +1712,7 @@ export default function App() {
               className="absolute inset-x-0 bottom-0 flex justify-center pb-0 overflow-hidden pointer-events-auto" 
               style={{ transform: 'translateZ(-300px)', x: footerLogoX, y: footerLogoY }}
           >
-              <h2 className={`text-[32vw] md:text-[25vw] xl:text-[28vw] font-bold tracking-tighter leading-none opacity-10 transition-colors duration-500 cursor-pointer hover:opacity-20 hover:text-white ${isDarkMode ? 'text-white' : 'text-white'}`}>
+              <h2 className={`text-[32vw] md:text-[25vw] xl:text-[28vw] font-bold tracking-tighter leading-none opacity-10 transition-colors duration-500 cursor-pointer hover:opacity-20 hover:text-white text-white`}>
                   RAFAEL
               </h2>
           </motion.div>
@@ -1724,7 +1734,7 @@ export default function App() {
                   className={`text-5xl md:text-7xl lg:text-[7rem] xl:text-[8rem] font-light tracking-tighter leading-[1.05]`}
                 >
                   Let's build <br className="hidden md:block" />
-                  <em className="font-display italic text-pink-200">extraordinary</em>.
+                  <em className="font-display italic text-zinc-300">extraordinary</em>.
                 </motion.h2>
               </div>
 
