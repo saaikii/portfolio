@@ -599,7 +599,7 @@ export default function App() {
   const footerLogoY = useTransform(footerSmoothY, [0, 1], ["-2%", "2%"]);
 
   const handleFooterMouseMove = (e: React.MouseEvent) => {
-    if (!footerRef.current) return;
+    if (!isFooterInView || !footerRef.current) return;
     const rect = footerRef.current.getBoundingClientRect();
     footerMouseX.set((e.clientX - rect.left) / rect.width);
     footerMouseY.set((e.clientY - rect.top) / rect.height);
