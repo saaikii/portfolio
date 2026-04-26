@@ -978,7 +978,7 @@ export default function App() {
         }}
       />
       <MouseTrail />
-      <div className={`fixed top-0 left-0 right-0 z-50 flex justify-center px-4 md:px-6 pointer-events-none transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${isScrolled ? 'py-4 lg:py-6' : 'py-6 lg:py-10'}`}>
+      <div className={`fixed top-0 left-0 right-0 z-50 flex justify-center px-4 md:px-6 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${isScrolled ? 'py-4 lg:py-6' : 'py-6 lg:py-10'} ${isFooterInView ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
         <header 
           className={`pointer-events-auto flex justify-between items-center w-full transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] relative ${
             isScrolled 
@@ -1676,48 +1676,39 @@ export default function App() {
         <div className="absolute inset-0 pointer-events-none" />
 
         <motion.div
-          className="w-full h-full flex items-center justify-center pointer-events-none scale-90"
+          className="w-full h-full flex items-center justify-center pointer-events-none"
           style={{ rotateX: footerRotateX, rotateY: footerRotateY, transformStyle: 'preserve-3d' }}
         >
           {/* Floor Grid */}
-          <motion.div
+          <div
             className="absolute top-1/2 left-[-100%] w-[300%] h-[500vh] pointer-events-none"
             style={{ 
-              transform: 'translateZ(-400px) rotateX(85deg)',
+              transform: 'translateZ(-400px) rotateX(85deg) translateZ(0)',
               transformOrigin: 'top',
-              backgroundImage: 'linear-gradient(to right, #FFFDD0 1px, transparent 1px), linear-gradient(to bottom, #FFFDD0 1px, transparent 1px)',
+              backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27100%27 height=%27100%27 viewBox=%270 0 100 100%27%3E%3Cg fill=%27none%27 stroke=%27white%27 stroke-width=%271%27%3E%3Cpath d=%27M100 0H0V100%27/%3E%3C/g%3E%3C/svg%3E")',
               backgroundSize: '100px 100px',
-              opacity: 0.2
+              opacity: 0.15,
+              willChange: 'transform',
+              backfaceVisibility: 'hidden'
             }}
-            animate={{ backgroundPosition: ['0px 0px', '0px 100px'] }}
-            transition={{ repeat: Infinity, duration: 4, ease: "linear" }}
           />
           
           {/* Ceiling Grid */}
-          <motion.div
+          <div
             className="absolute bottom-1/2 left-[-100%] w-[300%] h-[500vh] pointer-events-none"
             style={{ 
-              transform: 'translateZ(-400px) rotateX(-85deg)',
+              transform: 'translateZ(-400px) rotateX(-85deg) translateZ(0)',
               transformOrigin: 'bottom',
-              backgroundImage: 'linear-gradient(to right, #FFFDD0 1px, transparent 1px), linear-gradient(to bottom, #FFFDD0 1px, transparent 1px)',
+              backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27100%27 height=%27100%27 viewBox=%270 0 100 100%27%3E%3Cg fill=%27none%27 stroke=%27white%27 stroke-width=%271%27%3E%3Cpath d=%27M100 0H0V100%27/%3E%3C/g%3E%3C/svg%3E")',
               backgroundSize: '100px 100px',
-              opacity: 0.2
+              opacity: 0.15,
+              willChange: 'transform',
+              backfaceVisibility: 'hidden'
             }}
-            animate={{ backgroundPosition: ['0px 0px', '0px 100px'] }}
-            transition={{ repeat: Infinity, duration: 4, ease: "linear" }}
           />
 
-          {/* Deep Floating Text Layer */}
-          <motion.div 
-              className="absolute inset-x-0 bottom-0 flex justify-center pb-0 overflow-hidden pointer-events-auto" 
-              style={{ transform: 'translateZ(-300px)', x: footerLogoX, y: footerLogoY }}
-          >
-              <h2 className={`text-[32vw] md:text-[25vw] xl:text-[28vw] font-bold tracking-tighter leading-none opacity-10 transition-colors duration-500 cursor-pointer hover:opacity-20 hover:text-white text-white`}>
-                  RAFAEL
-              </h2>
-          </motion.div>
 
-          {/* Primary Front Content Layer */}
+
           <div
             className="absolute inset-0 flex flex-col items-center justify-center px-6 md:px-12 lg:px-24 pointer-events-none"
             style={{ transform: 'translateZ(100px)' }}
@@ -1737,6 +1728,20 @@ export default function App() {
                   <em className="font-display italic text-zinc-300">extraordinary</em>.
                 </motion.h2>
               </div>
+
+              {/* Footer Navigation */}
+              <nav className="flex flex-col gap-4 pointer-events-auto">
+                {['home', 'about', 'skills', 'works', 'experiences'].map((section) => (
+                  <a
+                    key={section}
+                    href={`#${section}`}
+                    onClick={(e) => { scrollToSection(e, section); }} 
+                    className="text-lg font-mono uppercase tracking-widest text-zinc-400 hover:text-white transition-colors"
+                  >
+                    {section}
+                  </a>
+                ))}
+              </nav>
 
               {/* Right Column */}
               <div className="flex flex-col md:flex-row gap-12 md:gap-24 md:items-center pointer-events-auto">
