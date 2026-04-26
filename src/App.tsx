@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { ArrowDown, ArrowUp, Mail, Facebook, Github, Twitter, Linkedin, Youtube, Sun, Moon, X, Figma, Code, Smartphone, PenTool, Layout, Layers, MonitorSmartphone, ExternalLink, FileText, Palette, Type, Box, ArrowUpRight, Copy, Check, MousePointer2, AppWindow, Cpu, Wind, Activity, Zap, BoxSelect, Loader2, Briefcase, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowDown, ArrowUp, Mail, Facebook, Github, Twitter, Linkedin, Youtube, Sun, Moon, X, Figma, Code, Smartphone, PenTool, Layout, Layers, MonitorSmartphone, ExternalLink, FileText, Palette, Type, Box, ArrowUpRight, Copy, Check, MousePointer2, AppWindow, Cpu, Wind, Activity, Zap, BoxSelect, Loader2, Briefcase, ChevronLeft, ChevronRight, ArrowLeft } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import Matter from 'matter-js';
 import { motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionValue, useMotionValueEvent, useInView } from 'motion/react';
@@ -966,104 +966,104 @@ export default function App() {
         }}
       />
       <MouseTrail />
-      <div className="fixed top-0 left-0 right-0 z-50 flex justify-center px-6 pointer-events-none">
-        <header className={`pointer-events-auto flex justify-between items-center w-full transition-all duration-500 relative ${
-          isScrolled 
-            ? `max-w-5xl lg:max-w-fit py-2 px-2 sm:px-4 mt-6 gap-2 sm:gap-4 md:gap-6 rounded-full shadow-lg backdrop-blur-md border ${isDarkMode ? 'bg-zinc-900/80 border-zinc-800 shadow-black/50' : 'bg-white/80 border-zinc-200 shadow-zinc-200/50'}`
-            : 'max-w-[1600px] mx-auto py-6 sm:py-8 px-4 sm:px-6 md:px-12 lg:px-24 bg-transparent border-transparent'
-        }`}>
-          {/* Email Copy Button */}
-          <div className="flex flex-none justify-start items-center gap-2">
+      <div className={`fixed top-0 left-0 right-0 z-50 flex justify-center px-4 md:px-6 pointer-events-none transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${isScrolled ? 'py-4 lg:py-6' : 'py-6 lg:py-10'}`}>
+        <header 
+          className={`pointer-events-auto flex justify-between items-center w-full transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] relative ${
+            isScrolled 
+              ? `max-w-[calc(100%-1rem)] xl:max-w-fit py-1.5 px-2 rounded-full shadow-xl backdrop-blur-lg border ${isDarkMode ? 'bg-zinc-900/60 border-zinc-800/50 text-zinc-100 shadow-black/30' : 'bg-white/60 border-zinc-200/50 text-zinc-900 shadow-zinc-200/30'}`
+              : 'max-w-[1600px] mx-auto py-2 px-0 bg-transparent border-transparent'
+          }`}
+        >
+          {/* Logo Area */}
+          <div className="flex-1 xl:flex-none flex items-center justify-start min-w-[80px]">
             <button 
               onClick={copyEmail}
-              className={`text-sm rounded-full border border-transparent transition-colors duration-300 cursor-pointer overflow-hidden ${
-                isEmailCopied 
-                  ? 'bg-green-500 text-white shadow-md' 
-                  : (isContactAlert 
-                      ? (isDarkMode ? 'anim-glow-dark text-white' : 'anim-glow-light text-black') 
-                      : (isDarkMode ? 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800' : 'text-zinc-500 hover:text-zinc-900 hover:bg-zinc-200'))
+              className={`group flex items-center gap-3 cursor-crosshair py-1 pl-1 pr-3 rounded-full transition-colors ${
+                 isContactAlert 
+                   ? (isDarkMode ? 'anim-glow-dark' : 'anim-glow-light') 
+                   : (isDarkMode ? 'hover:bg-white/5' : 'hover:bg-black/5')
               }`}
-              aria-label="Copy Email"
-              title="Copy Email"
             >
-              <div className="relative px-2 sm:px-3 py-1.5">
-                <div className="invisible flex items-center justify-center gap-2 whitespace-nowrap">
-                  <Mail size={16} />
-                  <span className="hidden sm:block sm:text-sm">IMADUMMY72@GMAIL.COM</span>
-                </div>
-                
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <AnimatePresence>
-                    {isEmailCopied ? (
-                      <motion.div
-                        key="check"
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.8 }}
-                        transition={{ duration: 0.15 }}
-                        className="absolute flex items-center justify-center gap-1.5 whitespace-nowrap"
-                      >
-                        <Check size={16} />
-                        <span className="font-medium tracking-wide hidden sm:block sm:text-sm">Copied!</span>
-                      </motion.div>
-                    ) : (
-                      <motion.div
-                        key="email"
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.8 }}
-                        transition={{ duration: 0.15 }}
-                        className="absolute flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
-                      >
-                        <Mail size={16} className={isContactAlert ? 'anim-wiggle' : ''} />
-                        <span className="hidden sm:block sm:text-sm truncate">IMADUMMY72@GMAIL.COM</span>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
+              <div className="relative w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center">
+                <div className={`absolute w-full h-full rounded-full transition-all duration-300 ${isEmailCopied ? 'bg-emerald-500 scale-100' : 'bg-transparent scale-0'}`} />
+                <div className={`absolute w-[6px] h-[6px] sm:w-[8px] sm:h-[8px] rounded-full transition-all duration-300 ${!isEmailCopied ? (isDarkMode ? 'bg-zinc-100' : 'bg-zinc-900') : 'opacity-0 scale-0'}`} />
               </div>
+              <span className={`font-mono text-[9px] sm:text-[10px] md:text-xs tracking-widest uppercase transition-all duration-300 ${
+                isScrolled ? 'hidden lg:block opacity-0 lg:opacity-100' : 'hidden sm:block opacity-100'
+              } ${isDarkMode ? 'text-zinc-400 group-hover:text-zinc-100' : 'text-zinc-500 group-hover:text-zinc-900'}`}>
+                {isEmailCopied ? 'Email Copied' : 'Imadummy72'}
+              </span>
             </button>
-
           </div>
-          
-          <div className={`flex-1 flex items-center justify-center ${isScrolled ? 'px-2' : 'px-4'} min-w-0`}>
-            {/* Nav - Desktop Only */}
-            <nav className="hidden lg:flex items-center gap-4 text-xs font-medium">
-              <a href="#home" onClick={(e) => { scrollToSection(e, 'home'); }} className={`transition-colors duration-500 whitespace-nowrap ${activeSection === 'home' ? (isDarkMode ? 'text-zinc-100' : 'text-black') : (isDarkMode ? 'text-zinc-400 hover:text-zinc-100' : 'text-zinc-500 hover:text-zinc-900')}`}>HOME</a>
-              <a href="#about" onClick={(e) => { scrollToSection(e, 'about'); }} className={`transition-colors duration-500 whitespace-nowrap ${activeSection === 'about' ? (isDarkMode ? 'text-zinc-100' : 'text-black') : (isDarkMode ? 'text-zinc-400 hover:text-zinc-100' : 'text-zinc-500 hover:text-zinc-900')}`}>ABOUT</a>
-              <a href="#skills" onClick={(e) => { scrollToSection(e, 'skills'); }} className={`transition-colors duration-500 whitespace-nowrap ${activeSection === 'skills' ? (isDarkMode ? 'text-zinc-100' : 'text-black') : (isDarkMode ? 'text-zinc-400 hover:text-zinc-100' : 'text-zinc-500 hover:text-zinc-900')}`}>SKILLS</a>
-              <a href="#works" onClick={(e) => { scrollToSection(e, 'works'); }} className={`transition-colors duration-500 whitespace-nowrap ${activeSection === 'works' ? (isDarkMode ? 'text-zinc-100' : 'text-black') : (isDarkMode ? 'text-zinc-400 hover:text-zinc-100' : 'text-zinc-500 hover:text-zinc-900')}`}>WORKS</a>
-              <a href="#experiences" onClick={(e) => { scrollToSection(e, 'experiences'); }} className={`transition-colors duration-500 whitespace-nowrap ${activeSection === 'experiences' ? (isDarkMode ? 'text-zinc-100' : 'text-black') : (isDarkMode ? 'text-zinc-400 hover:text-zinc-100' : 'text-zinc-500 hover:text-zinc-900')}`}>EXPERIENCES</a>
+
+          {/* Center Navigation */}
+          <div className="flex-auto flex items-center justify-center relative">
+            <nav className={`hidden md:flex items-center gap-0.5 p-1`}>
+              {['home', 'about', 'skills', 'works', 'experiences'].map((section) => (
+                <a
+                  key={section}
+                  href={`#${section}`}
+                  onClick={(e) => { scrollToSection(e, section); }} 
+                  className={`relative px-4 lg:px-5 py-2 text-[10px] font-mono uppercase tracking-widest transition-colors duration-500 rounded-full z-10 ${
+                    activeSection === section 
+                      ? (isDarkMode ? 'text-black font-semibold' : 'text-white font-semibold') 
+                      : (isDarkMode ? 'text-zinc-400 hover:text-zinc-100' : 'text-zinc-500 hover:text-zinc-900')
+                  }`}
+                >
+                  <span className="relative z-10">{section}</span>
+                  {activeSection === section && (
+                    <motion.div
+                      layoutId="activeSectionBg"
+                      className={`absolute inset-0 rounded-full -z-10 ${isDarkMode ? 'bg-white' : 'bg-black'}`}
+                      transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                    />
+                  )}
+                </a>
+              ))}
             </nav>
-            {/* Mobile Nav Toggle */}
-            <div className="lg:hidden flex items-center">
-               <span className={`text-[10px] font-mono uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>{activeSection}</span>
+
+            {/* Mobile Scrolled State Indicator */}
+            <div className={`md:hidden font-mono text-[9px] sm:text-[10px] uppercase tracking-widest font-semibold ${isDarkMode ? 'text-zinc-200' : 'text-zinc-800'}`}>
+              {activeSection}
             </div>
           </div>
 
-          {/* Contact Button & Theme Toggle - Always visible */}
-          <div className="flex flex-none justify-end items-center gap-1 sm:gap-1.5">
-            <button 
-              onClick={() => setIsMobileNavOpen(!isMobileNavOpen)}
-              className={`lg:hidden w-8 h-8 flex items-center justify-center rounded-full transition-colors ${isDarkMode ? 'hover:bg-zinc-800 text-zinc-400' : 'hover:bg-zinc-200 text-zinc-500'}`}
-              aria-label="Toggle menu"
-            >
-              {isMobileNavOpen ? <X size={18} /> : <div className="flex flex-col gap-1 w-4"><div className={`h-[1.5px] w-full ${isDarkMode ? 'bg-zinc-400' : 'bg-zinc-500'}`}></div><div className={`h-[1.5px] w-full ${isDarkMode ? 'bg-zinc-400' : 'bg-zinc-500'}`}></div></div>}
-            </button>
-            <button 
-              onClick={handleContactAction}
-              className={`flex flex-shrink-0 items-center justify-center sm:gap-1.5 w-8 h-8 sm:w-auto ${isScrolled ? 'sm:px-2.5 sm:py-0.5 text-xs' : 'sm:px-4 sm:py-1.5 text-sm'} rounded-full font-medium whitespace-nowrap transition-colors duration-300 ${isDarkMode ? 'bg-white text-black hover:bg-zinc-200' : 'bg-black text-white hover:bg-zinc-800'}`}
-            >
-              <span className="hidden xl:inline">Let's work together</span>
-              <ArrowUpRight size={isScrolled ? 14 : 16} className="flex-shrink-0" />
-            </button>
+          {/* Right Actions */}
+          <div className="flex-1 xl:flex-none flex items-center justify-end gap-1 sm:gap-2 md:gap-4 pr-1">
             <button 
               onClick={() => setIsDarkMode(!isDarkMode)}
-              className={`relative flex-shrink-0 flex items-center justify-center rounded-full transition-colors duration-500 ${isScrolled ? 'w-7 h-7' : 'w-8 h-8'} ${isDarkMode ? 'hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100' : 'hover:bg-zinc-200 text-zinc-500 hover:text-zinc-900'}`}
+              className={`relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full transition-all duration-300 hover:scale-110 ${
+                isScrolled ? (isDarkMode ? 'hover:bg-zinc-800 text-zinc-300' : 'hover:bg-zinc-200 text-zinc-600') : (isDarkMode ? 'hover:bg-white/10 text-zinc-400' : 'hover:bg-black/5 text-zinc-500')
+              }`}
               aria-label="Toggle dark mode"
             >
-              <Sun className={`absolute transition-all duration-500 ${isDarkMode ? 'rotate-90 scale-0 opacity-0' : 'rotate-0 scale-100 opacity-100'}`} size={14} />
-              <Moon className={`absolute transition-all duration-500 ${isDarkMode ? 'rotate-0 scale-100 opacity-100' : '-rotate-90 scale-0 opacity-0'}`} size={14} />
+              <Sun className={`absolute w-3.5 h-3.5 sm:w-4 sm:h-4 transition-all duration-500 ${isDarkMode ? 'rotate-90 scale-0 opacity-0' : 'rotate-0 scale-100 opacity-100'}`} />
+              <Moon className={`absolute w-3.5 h-3.5 sm:w-4 sm:h-4 transition-all duration-500 ${isDarkMode ? 'rotate-0 scale-100 opacity-100' : '-rotate-90 scale-0 opacity-0'}`} />
+            </button>
+            
+            <button 
+              onClick={handleContactAction}
+              className={`hidden md:flex items-center justify-center gap-2 px-4 py-1.5 sm:px-5 sm:py-2 md:px-5 md:py-2 rounded-full font-mono text-[9px] uppercase tracking-widest font-semibold transition-all duration-300 hover:scale-105 active:scale-95 shadow-sm ${
+                isDarkMode ? 'bg-white text-black hover:bg-zinc-200' : 'bg-black text-white hover:bg-zinc-800'
+              }`}
+            >
+              <span className={isScrolled ? 'hidden lg:inline' : 'inline'}>Let's Talk</span>
+              <ArrowUpRight size={13} className="opacity-70 flex-shrink-0" />
+            </button>
+
+            <button 
+              onClick={() => setIsMobileNavOpen(!isMobileNavOpen)}
+              className={`md:hidden flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full transition-colors ${
+                isDarkMode ? 'hover:bg-zinc-800 text-zinc-300' : 'hover:bg-zinc-200 text-zinc-600'
+              }`}
+              aria-label="Toggle mobile menu"
+            >
+              {isMobileNavOpen ? <X size={14} className="sm:w-4 sm:h-4" /> : (
+                <div className="flex flex-col gap-[3px] sm:gap-[4px] w-[12px] sm:w-[14px]">
+                  <div className={`h-[1.5px] w-full rounded-full transition-all duration-300 ${isDarkMode ? 'bg-zinc-300' : 'bg-zinc-600'}`} />
+                  <div className={`h-[1.5px] max-w-[80%] rounded-full transition-all duration-300 ${isDarkMode ? 'bg-zinc-300' : 'bg-zinc-600'}`} />
+                </div>
+              )}
             </button>
           </div>
         </header>
@@ -1194,7 +1194,7 @@ export default function App() {
               <div id="about" className="w-screen h-screen flex flex-col justify-center px-6 md:px-12 lg:px-24 flex-shrink-0">
                 <motion.div
                   style={{ scale: aboutScale, opacity: aboutOpacity, y: aboutY, filter: aboutBlur, willChange: 'transform, opacity, filter' }}
-                  className="w-full max-w-[1600px] mx-auto relative z-10 origin-center"
+                  className="w-full max-w-[1600px] mx-auto relative z-10 origin-center pt-24 md:pt-32 pb-12"
                 >
             <div className="w-full space-y-8 md:space-y-12">
               <motion.h2 
@@ -1294,7 +1294,7 @@ export default function App() {
         </div>
 
         {/* slide 2: Skills */}
-        <div id="skills" className="w-screen h-screen flex flex-col justify-center px-6 md:px-12 lg:px-24 flex-shrink-0">
+        <div id="skills" className="w-screen h-screen flex flex-col justify-center px-6 md:px-12 lg:px-24 flex-shrink-0 pt-20 md:pt-32 pb-12">
           <motion.div
             style={{ opacity: skillsOpacity, y: skillsY }}
             className="w-full max-w-[1600px] mx-auto relative z-10"
@@ -1598,7 +1598,7 @@ export default function App() {
         </section>
 
         <section id="experiences" ref={experiencesRef} className="h-[400vh] relative z-20">
-          <div className="sticky top-0 h-screen w-full flex flex-col justify-center px-6 md:px-12 lg:px-24">
+          <div className="sticky top-0 h-screen w-full flex flex-col justify-center px-6 md:px-12 lg:px-24 pt-20 md:pt-32 pb-12">
             <div className="max-w-[1600px] mx-auto w-full">
               <motion.div>
                 <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-12 gap-8">
@@ -1755,171 +1755,165 @@ export default function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 md:p-12 bg-black/80 backdrop-blur-md"
-            onClick={() => setSelectedProject(null)}
+            className={`fixed inset-0 z-[100] grid grid-cols-1 lg:grid-cols-2 lg:h-[100dvh] overflow-y-auto lg:overflow-hidden ${isDarkMode ? 'bg-[#09090b] text-zinc-100' : 'bg-[#f8f9fa] text-zinc-900'}`}
           >
             <motion.div
               layoutId={`project-${selectedProject.id}`}
-              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-              className={`relative w-full max-w-6xl max-h-full overflow-hidden rounded-3xl shadow-[0_0_80px_-15px_rgba(0,0,0,0.5)] flex flex-col md:flex-row ${isDarkMode ? 'bg-[#111113] text-zinc-100 border border-[#222]' : 'bg-zinc-50 text-zinc-900 border border-zinc-200'}`}
-              onClick={(e) => e.stopPropagation()}
+              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute inset-0 w-full h-full pointer-events-none"
+              style={{ zIndex: 0 }}
             >
+              <div className={`w-full h-full ${isDarkMode ? 'bg-[#09090b]' : 'bg-[#f8f9fa]'}`} />
+            </motion.div>
+            
+            {/* Left Content / Image Viewer */}
+            <div className="w-full h-[50vh] lg:h-full relative group bg-black/5 overflow-hidden z-10 flex flex-col justify-end lg:justify-center p-6 sm:p-12">
               <button
                 onClick={() => setSelectedProject(null)}
-                className={`absolute top-6 right-6 z-20 p-2.5 rounded-full backdrop-blur-md transition-all duration-300 hover:scale-110 ${isDarkMode ? 'bg-black/50 hover:bg-black/80 text-white' : 'bg-white/50 hover:bg-white/80 text-black'}`}
+                className={`absolute top-6 left-6 md:top-8 md:left-8 z-50 flex items-center gap-3 px-5 py-3 rounded-full backdrop-blur-xl transition-all duration-300 hover:scale-105 group border ${isDarkMode ? 'bg-black/30 border-white/10 hover:bg-black/50 text-white' : 'bg-white/50 border-black/10 hover:bg-white/80 text-black shadow-sm'}`}
               >
-                <X size={20} />
+                <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
+                <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-widest font-semibold pt-[1px]">Back to Works</span>
               </button>
-              
-              <div className="w-full md:w-3/5 h-[40vh] md:h-auto min-h-[300px] relative group flex items-center justify-center bg-black/10 overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 z-10 md:hidden" />
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={currentImageIndex}
-                    initial={{ opacity: 0, scale: 1.05 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.5, ease: "easeInOut" }}
-                    className="absolute inset-0 w-full h-full"
-                  >
-                    <SafeImage 
-                      src={selectedProject.images && selectedProject.images.length > 0 ? selectedProject.images[currentImageIndex] : selectedProject.image} 
-                      alt={`${selectedProject.title} preview ${currentImageIndex + 1}`} 
-                      className="w-full h-full object-cover"
-                      forceLoad={true}
-                    />
-                  </motion.div>
-                </AnimatePresence>
-                
-                {selectedProject.images && selectedProject.images.length > 1 && (
-                  <>
+
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={currentImageIndex}
+                  initial={{ opacity: 0, scale: 1.05 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                  className="absolute inset-0 w-full h-full"
+                >
+                  <SafeImage 
+                    src={selectedProject.images && selectedProject.images.length > 0 ? selectedProject.images[currentImageIndex] : selectedProject.image} 
+                    alt={`${selectedProject.title} preview ${currentImageIndex + 1}`} 
+                    className="w-full h-full object-cover"
+                    forceLoad={true}
+                  />
+                  <div className="absolute inset-0 bg-black/10" />
+                </motion.div>
+              </AnimatePresence>
+
+              {selectedProject.images && selectedProject.images.length > 1 && (
+                <div className="absolute bottom-6 md:bottom-12 right-6 md:right-12 z-20 flex gap-4 md:gap-6 items-center">
+                  <div className="flex gap-2 p-2 rounded-full backdrop-blur-md bg-black/20 border border-white/10">
                     <button 
                       onClick={(e) => {
                         e.stopPropagation();
                         setCurrentImageIndex(prev => prev === 0 ? selectedProject.images!.length - 1 : prev - 1);
                       }}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-black/30 text-white backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-black/60 hover:scale-110"
+                      className="p-3 md:p-4 rounded-full transition-all duration-300 hover:bg-white/20 text-white"
                     >
-                      <ChevronLeft size={24} />
+                      <ChevronLeft size={18} />
                     </button>
                     <button 
                       onClick={(e) => {
                         e.stopPropagation();
                         setCurrentImageIndex(prev => prev === selectedProject.images!.length - 1 ? 0 : prev + 1);
                       }}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-black/30 text-white backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-black/60 hover:scale-110"
+                      className="p-3 md:p-4 rounded-full transition-all duration-300 hover:bg-white/20 text-white"
                     >
-                      <ChevronRight size={24} />
+                      <ChevronRight size={18} />
                     </button>
-                    
-                    <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex gap-2">
-                      {selectedProject.images.map((_, idx) => (
-                        <button
-                          key={idx}
-                          onClick={(e) => { e.stopPropagation(); setCurrentImageIndex(idx); }}
-                          className={`w-2 h-2 rounded-full transition-all duration-300 ${idx === currentImageIndex ? 'bg-white w-6' : 'bg-white/50 hover:bg-white/80'}`}
-                        />
-                      ))}
-                    </div>
-                  </>
-                )}
-              </div>
-              
-              <div className={`w-full md:w-2/5 p-8 md:p-12 lg:p-16 flex flex-col justify-center overflow-y-auto max-h-[60vh] md:max-h-[80vh] no-scrollbar ${isDarkMode ? 'bg-[#111113]' : 'bg-zinc-50'}`}>
-                <motion.div 
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.15, duration: 0.5 }}
-                  className="mb-4 flex items-center justify-between"
-                >
-                  <span className={`text-sm font-medium tracking-wide ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>{selectedProject.category}</span>
-                  <span className={`text-sm ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>{selectedProject.year}</span>
-                </motion.div>
-                
-                <motion.h3 
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.2, duration: 0.5 }}
-                  className="text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight mb-8"
-                >
-                  {selectedProject.title}
-                </motion.h3>
-                
-                <motion.p 
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.25, duration: 0.5 }}
-                  className={`text-base lg:text-lg leading-relaxed mb-10 font-light ${isDarkMode ? 'text-zinc-300' : 'text-zinc-600'}`}
-                >
-                  {selectedProject.description}
-                </motion.p>
-                
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3, duration: 0.5 }}
-                  className="mb-10"
-                >
-                  <h4 className={`text-xs font-bold mb-4 uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Technologies</h4>
-                  <div className="flex flex-wrap gap-2">
-                    {selectedProject.technologies.map((tech) => (
-                      <Tooltip key={tech.name} text={tech.name}>
-                        <div 
-                          className={`flex items-center gap-2 px-3 py-1.5 text-sm rounded-lg border transition-all duration-300 hover:scale-105 cursor-default ${isDarkMode ? 'bg-white/5 border-white/10 text-zinc-300 hover:bg-white/10 hover:text-white' : 'bg-black/5 border-black/10 text-zinc-700 hover:bg-black/10 hover:text-black hover:shadow-sm'}`}
-                        >
-                          {tech.icon}
-                          <span className="font-medium">{tech.name}</span>
-                        </div>
-                      </Tooltip>
+                  </div>
+                  
+                  <div className="hidden md:flex gap-2">
+                    {selectedProject.images.map((_, idx) => (
+                      <button
+                        key={idx}
+                        onClick={(e) => { e.stopPropagation(); setCurrentImageIndex(idx); }}
+                        className={`h-1 transition-all duration-500 rounded-full ${idx === currentImageIndex ? 'bg-white w-8' : 'bg-white/30 hover:bg-white/60 w-2'}`}
+                      />
                     ))}
                   </div>
-                </motion.div>
+                </div>
+              )}
+            </div>
+
+            {/* Right Content */}
+            <div className={`w-full lg:h-full overflow-y-auto no-scrollbar relative z-10 flex flex-col justify-center px-6 py-12 md:px-16 lg:px-24 xl:px-32 ${isDarkMode ? 'bg-[#09090b]' : 'bg-[#f8f9fa]'}`}>
+              <motion.div 
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                className="mb-8 flex items-center gap-4"
+              >
+                <div className={`h-px w-8 ${isDarkMode ? 'bg-zinc-700' : 'bg-zinc-300'}`} />
+                <span className={`font-mono text-[10px] uppercase tracking-widest font-semibold ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>{selectedProject.year}</span>
+                <span className={`font-mono text-[10px] uppercase tracking-widest font-semibold ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>/</span>
+                <span className={`font-mono text-[10px] uppercase tracking-widest font-semibold ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>{selectedProject.category}</span>
+              </motion.div>
+                
+              <motion.h3 
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-light tracking-tighter mb-10 md:mb-16 leading-[1.1]"
+              >
+                {selectedProject.title}
+              </motion.h3>
+                
+              <motion.p 
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.4, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                className={`text-lg md:text-xl leading-relaxed mb-16 font-light max-w-2xl ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}
+              >
+                {selectedProject.description}
+              </motion.p>
+                
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                className="grid grid-cols-1 sm:grid-cols-2 gap-12 sm:gap-16 items-start mb-16"
+              >
+                <div>
+                  <h4 className={`font-mono text-[10px] sm:text-[11px] mb-6 uppercase tracking-widest font-semibold ${isDarkMode ? 'text-zinc-600' : 'text-zinc-400'}`}>Technologies Used</h4>
+                  <ul className="flex flex-col gap-3">
+                    {selectedProject.technologies.map((tech) => (
+                      <li key={tech.name} className="flex items-center gap-3">
+                        <span className={`p-2 rounded-lg border ${isDarkMode ? 'bg-zinc-900 border-zinc-800 text-zinc-300' : 'bg-white border-zinc-200 text-zinc-700'}`}>
+                          {tech.icon}
+                        </span>
+                        <span className={`text-sm md:text-base font-medium ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'}`}>{tech.name}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
 
                 {(selectedProject.liveDemoUrl || selectedProject.caseStudyUrl) && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.35, duration: 0.5 }}
-                  >
-                    <h4 className={`text-xs font-bold mb-4 uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Links</h4>
-                    <div className="flex flex-wrap gap-4">
-                      {selectedProject.liveDemoUrl ? (
+                  <div>
+                    <h4 className={`font-mono text-[10px] sm:text-[11px] mb-6 uppercase tracking-widest font-semibold ${isDarkMode ? 'text-zinc-600' : 'text-zinc-400'}`}>Project Links</h4>
+                    <div className="flex flex-col gap-4">
+                      {selectedProject.liveDemoUrl && (
                         <a 
                           href={selectedProject.liveDemoUrl} 
                           target="_blank" 
                           rel="noopener noreferrer"
-                          className={`flex items-center gap-2 px-5 py-2.5 text-sm font-medium rounded-xl transition-all duration-300 hover:scale-105 ${isDarkMode ? 'bg-white text-black drop-shadow-sm' : 'bg-black text-white hover:bg-zinc-800 shadow-sm'}`}
+                          className={`group flex items-center justify-between border-b pb-4 transition-colors ${isDarkMode ? 'border-zinc-800 hover:border-zinc-300 text-zinc-300 hover:text-white' : 'border-zinc-200 hover:border-zinc-900 text-zinc-600 hover:text-black'}`}
                         >
-                          <ExternalLink size={16} />
-                          Live Demo
+                          <span className="text-sm md:text-base font-medium">Live Website</span>
+                          <ArrowUpRight size={18} className="transform group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
                         </a>
-                      ) : (
-                        <div className={`flex items-center gap-2 px-5 py-2.5 text-sm font-medium rounded-xl opacity-50 cursor-not-allowed ${isDarkMode ? 'bg-zinc-800/50 text-zinc-400 border border-zinc-700/50' : 'bg-zinc-200/50 text-zinc-500 border border-zinc-300/50'}`}>
-                          <X size={16} />
-                          Demo Unavailable
-                        </div>
                       )}
-                      {selectedProject.caseStudyUrl ? (
+                      {selectedProject.caseStudyUrl && (
                         <a 
                           href={selectedProject.caseStudyUrl} 
                           target="_blank" 
                           rel="noopener noreferrer"
-                          className={`flex items-center gap-2 px-5 py-2.5 text-sm font-medium rounded-xl border transition-all duration-300 hover:scale-105 ${isDarkMode ? 'border-zinc-700 hover:bg-zinc-800 text-white' : 'border-zinc-300 hover:bg-zinc-100 text-black'}`}
+                          className={`group flex items-center justify-between border-b pb-4 transition-colors ${isDarkMode ? 'border-zinc-800 hover:border-zinc-300 text-zinc-300 hover:text-white' : 'border-zinc-200 hover:border-zinc-900 text-zinc-600 hover:text-black'}`}
                         >
-                          <FileText size={16} />
-                          Case Study
+                          <span className="text-sm md:text-base font-medium">Read Case Study</span>
+                          <ArrowUpRight size={18} className="transform group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
                         </a>
-                      ) : (
-                        <div className={`flex items-center gap-2 px-5 py-2.5 text-sm font-medium rounded-xl opacity-50 cursor-not-allowed border ${isDarkMode ? 'border-zinc-700/50 text-zinc-400 bg-zinc-800/30' : 'border-zinc-300/50 text-zinc-500 bg-zinc-100/30'}`}>
-                          <X size={16} />
-                          Study Unavailable
-                        </div>
                       )}
                     </div>
-                  </motion.div>
+                  </div>
                 )}
-              </div>
-            </motion.div>
+              </motion.div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
