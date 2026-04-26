@@ -572,8 +572,9 @@ export default function App() {
   // Multi-stage pinning logic remains the same but uses the raw progress for the actual 'pin' to avoid lag
   const aboutX = useTransform(aboutScrollProgress, [0, 0.45, 0.55, 1], ["0vw", "0vw", "-100vw", "-100vw"]);
   
-  const skillsOpacity = useTransform(aboutScrollProgress, [0.4, 0.7], [0, 1]);
-  const skillsY = useTransform(aboutScrollProgress, [0.4, 0.7], [80, 0]);
+  const skillsOpacityRaw = useTransform(aboutScrollProgress, [0.15, 0.4], [0, 1]);
+  const skillsOpacity = useSpring(skillsOpacityRaw, { stiffness: 100, damping: 30 });
+  const skillsY = useTransform(aboutScrollProgress, [0.15, 0.4], [80, 0]);
   
   const { scrollYProgress: globalScroll } = useScroll();
   const scaleX = useSpring(globalScroll, {
