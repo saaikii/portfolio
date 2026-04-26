@@ -6,7 +6,7 @@
 import { ArrowDown, ArrowUp, Mail, Facebook, Github, Twitter, Linkedin, Youtube, Sun, Moon, X, Figma, Code, Smartphone, PenTool, Layout, Layers, MonitorSmartphone, ExternalLink, FileText, Palette, Type, Box, ArrowUpRight, Copy, Check, MousePointer2, AppWindow, Cpu, Wind, Activity, Zap, BoxSelect, Loader2, Briefcase, ChevronLeft, ChevronRight, ArrowLeft } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import Matter from 'matter-js';
-import { motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionValue, useMotionValueEvent, useInView } from 'motion/react';
+import { motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionValue, useMotionValueEvent, useInView, useMotionTemplate } from 'motion/react';
 import MouseTrail from './components/MouseTrail';
 import { Tooltip } from './components/Tooltip';
 import { FluidCanvas } from 'react-webgl-fluid-canvas';
@@ -207,6 +207,11 @@ export default function App() {
   const [currentTestimonial, setCurrentTestimonial] = useState(0);
   const [activeSkillCategory, setActiveSkillCategory] = useState(-1);
   const [startMainAnimations, setStartMainAnimations] = useState(false);
+  const [isMobileDevice, setIsMobileDevice] = useState(false);
+
+  useEffect(() => {
+    setIsMobileDevice(window.innerWidth < 768 || 'ontouchstart' in window);
+  }, []);
 
   useEffect(() => {
     if (progress >= 100 && !startMainAnimations) {
@@ -592,6 +597,13 @@ export default function App() {
   const footerLogoX = useTransform(footerSmoothX, [0, 1], ["-2%", "2%"]);
   const footerLogoY = useTransform(footerSmoothY, [0, 1], ["-2%", "2%"]);
 
+  const footerPercentX = useTransform(footerSmoothX, [0, 1], [0, 100]);
+  const footerPercentY = useTransform(footerSmoothY, [0, 1], [0, 100]);
+  
+  const portalBgDark = useMotionTemplate`radial-gradient(ellipse 80% 80% at ${footerPercentX}% ${footerPercentY}%, #ff4d94 0%, #d81b60 20%, #7a1532 50%, #2f0616 100%)`;
+  const portalBgLight = useMotionTemplate`radial-gradient(ellipse 80% 80% at ${footerPercentX}% ${footerPercentY}%, #ffb6c1 0%, #ff69b4 30%, #c71585 70%, #800080 100%)`;
+
+
   const handleFooterMouseMove = (e: React.MouseEvent) => {
     if (!footerRef.current) return;
     const rect = footerRef.current.getBoundingClientRect();
@@ -680,6 +692,11 @@ export default function App() {
     mouse.element.removeEventListener('mousewheel', (mouse as any).mousewheel);
     mouse.element.removeEventListener('DOMMouseScroll', (mouse as any).mousewheel);
     mouse.element.removeEventListener('wheel', (mouse as any).mousewheel);
+    
+    // Crucial to prevent matter.js from hijacking touch scroll!
+    mouse.element.removeEventListener('touchstart', (mouse as any).mousedown);
+    mouse.element.removeEventListener('touchmove', (mouse as any).mousemove);
+    mouse.element.removeEventListener('touchend', (mouse as any).mouseup);
     
     const mouseConstraint = MouseConstraint.create(engine, { 
       mouse: mouse, 
@@ -910,23 +927,25 @@ export default function App() {
         )}
       </AnimatePresence>
       
-        {/* WebGL Fluid Background - Hidden globally only when footer is displayed to conserve GPU */}
+        {/* WebGL Fluid Background - Hidden globally only when footer is displayed to conserve GPU, and disabled on mobile for performance/scroll fixes */}
       <div 
-        className={`fixed inset-0 z-0 pointer-events-none transition-opacity duration-1000 ${isFooterInView ? 'opacity-0' : 'opacity-100'}`}
+        className={`fixed inset-0 z-0 pointer-events-none transition-opacity duration-1000 hidden md:block ${isFooterInView ? 'opacity-0' : 'opacity-100'}`}
       >
-        <FluidCanvas 
-          preset="hero" 
-          surfaceColor={isDarkMode ? { r: 9, g: 9, b: 11 } : { r: 250, g: 250, b: 250 }}
-          options={{
-            TRANSPARENT: true,
-            BLOOM: false,
-            COLORFUL: true,
-            SPLAT_RADIUS: 0.4,
-            DENSITY_DISSIPATION: 0.98,
-            VELOCITY_DISSIPATION: 0.99,
-          }}
-          style={{ width: "100%", height: "100%" }}
-        />
+        {!isMobileDevice && (
+          <FluidCanvas 
+            preset="hero" 
+            surfaceColor={isDarkMode ? { r: 9, g: 9, b: 11 } : { r: 250, g: 250, b: 250 }}
+            options={{
+              TRANSPARENT: true,
+              BLOOM: false,
+              COLORFUL: true,
+              SPLAT_RADIUS: 0.4,
+              DENSITY_DISSIPATION: 0.98,
+              VELOCITY_DISSIPATION: 0.99,
+            }}
+            style={{ width: "100%", height: "100%" }}
+          />
+        )}
       </div>
 
       <AnimatePresence>
@@ -1071,10 +1090,10 @@ export default function App() {
 
       <main className="relative z-10 w-full">
         <section ref={heroContainerRef} id="home" className="h-[400vh] relative z-20">
-          <div className="sticky top-0 h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-transparent">
-            <div ref={sceneRef} className="absolute inset-0 z-0 w-full h-screen">
-              <motion.div style={{ opacity: physicsOpacity }} className="absolute inset-0 z-0 w-full h-screen">
-                <div ref={photoRef} className={`absolute top-0 left-0 w-32 h-32 md:w-48 md:h-48 cursor-grab active:cursor-grabbing z-20 select-none opacity-0`} style={{ transition: 'opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s' }}>
+          <div className="sticky top-0 h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-transparent pointer-events-none">
+            <div ref={sceneRef} className="absolute inset-0 z-0 w-full h-screen pointer-events-none">
+              <motion.div style={{ opacity: physicsOpacity }} className="absolute inset-0 z-0 w-full h-screen pointer-events-none">
+                <div ref={photoRef} className={`absolute top-0 left-0 w-32 h-32 md:w-48 md:h-48 cursor-grab active:cursor-grabbing z-20 select-none opacity-0 pointer-events-auto`} style={{ transition: 'opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s' }}>
                 <motion.div 
                   initial={{ opacity: 0, scale: 0, y: 10 }}
                   animate={isHiVisible ? { opacity: 1, scale: 1, y: 0 } : { opacity: 0, scale: 0, y: 10 }}
@@ -1121,17 +1140,17 @@ export default function App() {
                 </div>
               </div>
               
-              <a ref={xRef} href="https://x.com/saitokki13" target="_blank" rel="noopener noreferrer" draggable={false} onMouseDown={handleMouseDown} onClick={handleLinkClick} className={`group absolute top-0 left-0 w-[36px] h-[36px] md:w-[60px] md:h-[60px] flex items-center justify-center rounded-xl cursor-grab active:cursor-grabbing z-20 select-none opacity-0 border ${isDarkMode ? 'bg-black text-white hover:bg-zinc-900 border-zinc-700' : 'bg-white text-black hover:bg-zinc-100 border-zinc-300'} ${isContactAlert ? (isDarkMode ? 'anim-glow-dark' : 'anim-glow-light') : ''}`} style={{ transition: 'opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s' }}>
+              <a ref={xRef} href="https://x.com/saitokki13" target="_blank" rel="noopener noreferrer" draggable={false} onMouseDown={handleMouseDown} onClick={handleLinkClick} className={`group absolute top-0 left-0 w-[36px] h-[36px] md:w-[60px] md:h-[60px] flex items-center justify-center rounded-xl cursor-grab active:cursor-grabbing z-20 select-none opacity-0 border pointer-events-auto ${isDarkMode ? 'bg-black text-white hover:bg-zinc-900 border-zinc-700' : 'bg-white text-black hover:bg-zinc-100 border-zinc-300'} ${isContactAlert ? (isDarkMode ? 'anim-glow-dark' : 'anim-glow-light') : ''}`} style={{ transition: 'opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s' }}>
                 <svg viewBox="0 0 24 24" className={`w-4 h-4 md:w-7 md:h-7 fill-current pointer-events-none transition-transform duration-300 ${isContactAlert ? 'anim-wiggle' : 'group-hover:scale-110'}`}>
                   <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 22.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                 </svg>
               </a>
               
-              <a ref={facebookRef} href="https://www.facebook.com/saikiiiiii/" target="_blank" rel="noopener noreferrer" draggable={false} onMouseDown={handleMouseDown} onClick={handleLinkClick} className={`group absolute top-0 left-0 w-[36px] h-[36px] md:w-[60px] md:h-[60px] flex items-center justify-center rounded-xl bg-[#1877F2] text-white cursor-grab active:cursor-grabbing z-20 select-none opacity-0 hover:bg-[#166FE5] ${isContactAlert ? (isDarkMode ? 'anim-glow-dark' : 'anim-glow-light') : ''}`} style={{ transition: 'opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s' }}>
+              <a ref={facebookRef} href="https://www.facebook.com/saikiiiiii/" target="_blank" rel="noopener noreferrer" draggable={false} onMouseDown={handleMouseDown} onClick={handleLinkClick} className={`group absolute top-0 left-0 w-[36px] h-[36px] md:w-[60px] md:h-[60px] flex items-center justify-center rounded-xl bg-[#1877F2] text-white cursor-grab active:cursor-grabbing z-20 select-none opacity-0 hover:bg-[#166FE5] pointer-events-auto ${isContactAlert ? (isDarkMode ? 'anim-glow-dark' : 'anim-glow-light') : ''}`} style={{ transition: 'opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s' }}>
                 <Facebook size={18} className={`md:size-[32px] pointer-events-none transition-transform duration-300 ${isContactAlert ? 'anim-wiggle' : 'group-hover:scale-110'}`} fill="currentColor" strokeWidth={0} />
               </a>
               
-              <a ref={githubRef} href="https://github.com/saaikii" target="_blank" rel="noopener noreferrer" draggable={false} onMouseDown={handleMouseDown} onClick={handleLinkClick} className={`group absolute top-0 left-0 w-[36px] h-[36px] md:w-[60px] md:h-[60px] flex items-center justify-center rounded-full cursor-grab active:cursor-grabbing z-20 select-none opacity-0 border ${isDarkMode ? 'bg-zinc-800 text-white hover:bg-zinc-700 border-zinc-600' : 'bg-white text-black hover:bg-zinc-100 border-zinc-300'} ${isContactAlert ? (isDarkMode ? 'anim-glow-dark' : 'anim-glow-light') : ''}`} style={{ transition: 'opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s' }}>
+              <a ref={githubRef} href="https://github.com/saaikii" target="_blank" rel="noopener noreferrer" draggable={false} onMouseDown={handleMouseDown} onClick={handleLinkClick} className={`group absolute top-0 left-0 w-[36px] h-[36px] md:w-[60px] md:h-[60px] flex items-center justify-center rounded-full cursor-grab active:cursor-grabbing z-20 select-none opacity-0 border pointer-events-auto ${isDarkMode ? 'bg-zinc-800 text-white hover:bg-zinc-700 border-zinc-600' : 'bg-white text-black hover:bg-zinc-100 border-zinc-300'} ${isContactAlert ? (isDarkMode ? 'anim-glow-dark' : 'anim-glow-light') : ''}`} style={{ transition: 'opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s' }}>
                 <Github size={18} className={`md:size-[32px] pointer-events-none transition-transform duration-300 ${isContactAlert ? 'anim-wiggle' : 'group-hover:scale-110'}`} />
               </a>
               </motion.div>
@@ -1657,7 +1676,7 @@ export default function App() {
         ref={footerRef}
         onMouseMove={handleFooterMouseMove}
         onMouseLeave={handleFooterMouseLeave}
-        className={`sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center transition-colors duration-500 cursor-crosshair ${isDarkMode ? 'bg-zinc-950' : 'bg-white'}`}
+        className={`sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center transition-colors duration-500 cursor-crosshair ${isDarkMode ? 'bg-[#2f0616]' : 'bg-[#800080]'}`}
         style={{ perspective: window.innerWidth < 768 ? '800px' : '1200px' }}
       >
         {/* Base ambient light container */}
@@ -1668,9 +1687,14 @@ export default function App() {
           style={{ rotateX: footerRotateX, rotateY: footerRotateY, transformStyle: 'preserve-3d' }}
         >
           {/* Deepest Layer: Background Volumetric Glow / Room Depth */}
-          <div
-            className={`absolute inset-[-50%] overflow-hidden pointer-events-none ${isDarkMode ? 'bg-[#09090b]' : 'bg-zinc-100'}`}
-            style={{ transform: 'translateZ(-800px)' }}
+          <motion.div
+            className={`absolute overflow-hidden pointer-events-none w-[110%] h-[110%] -left-[5%] -top-[5%]`}
+            animate={{ scale: [1, 1.15, 1] }}
+            transition={{ repeat: Infinity, duration: 10, ease: "linear" }}
+            style={{ 
+              transform: 'translateZ(-800px)',
+              background: isDarkMode ? portalBgDark : portalBgLight
+            }}
           />
 
           {/* Deep Floating Text Layer */}
@@ -1678,7 +1702,7 @@ export default function App() {
               className="absolute inset-x-0 bottom-0 flex justify-center pb-0 overflow-hidden pointer-events-auto" 
               style={{ transform: 'translateZ(-300px)', x: footerLogoX, y: footerLogoY }}
           >
-              <h2 className={`text-[32vw] md:text-[25vw] xl:text-[28vw] font-bold tracking-tighter leading-none opacity-20 transition-colors duration-500 cursor-pointer hover:opacity-40 hover:text-zinc-500 ${isDarkMode ? 'text-zinc-600' : 'text-zinc-400'}`}>
+              <h2 className={`text-[32vw] md:text-[25vw] xl:text-[28vw] font-bold tracking-tighter leading-none opacity-10 transition-colors duration-500 cursor-pointer hover:opacity-20 hover:text-white ${isDarkMode ? 'text-white' : 'text-white'}`}>
                   RAFAEL
               </h2>
           </motion.div>
@@ -1693,29 +1717,29 @@ export default function App() {
               {/* Left Column */}
               <div className="flex flex-col gap-6 md:gap-8 pointer-events-auto">
                 <motion.h2 
-                  initial={{ opacity: 0, y: 30, filter: 'blur(8px)', color: isDarkMode ? '#52525b' : '#a1a1aa' }}
-                  whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)', color: isDarkMode ? '#f4f4f5' : '#18181b' }}
+                  initial={{ opacity: 0, y: 30, filter: 'blur(8px)', color: 'rgba(255,255,255,0.5)' }}
+                  whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)', color: 'rgba(255,255,255,1)' }}
                   viewport={{ once: true, margin: '-50px' }}
                   transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
                   className={`text-5xl md:text-7xl lg:text-[7rem] xl:text-[8rem] font-light tracking-tighter leading-[1.05]`}
                 >
                   Let's build <br className="hidden md:block" />
-                  <em className="font-display italic text-zinc-500">extraordinary</em>.
+                  <em className="font-display italic text-pink-200">extraordinary</em>.
                 </motion.h2>
               </div>
 
               {/* Right Column */}
               <div className="flex flex-col md:flex-row gap-12 md:gap-24 md:items-center pointer-events-auto">
                 <div className="flex flex-row md:flex-col gap-4 mt-2 md:mt-0">
-                  <a href="https://x.com/saitokki13" target="_blank" rel="noopener noreferrer" aria-label="X" className={`group w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-xl border ${isDarkMode ? 'bg-black text-white hover:bg-zinc-900 border-zinc-700' : 'bg-white text-black hover:bg-zinc-100 border-zinc-300'} transition-all duration-300`}>
+                  <a href="https://x.com/saitokki13" target="_blank" rel="noopener noreferrer" aria-label="X" className={`group w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-xl border bg-black/20 backdrop-blur-md text-white hover:bg-black/40 border-white/10 transition-all duration-300`}>
                     <svg viewBox="0 0 24 24" className="w-5 h-5 md:w-6 md:h-6 fill-current pointer-events-none transition-transform duration-300 group-hover:scale-110">
                       <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 22.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                     </svg>
                   </a>
-                  <a href="https://www.facebook.com/saikiiiiii/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className={`group w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-xl bg-[#1877F2] text-white hover:bg-[#166FE5] transition-all duration-300`}>
+                  <a href="https://www.facebook.com/saikiiiiii/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className={`group w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-xl bg-black/20 backdrop-blur-md text-white hover:bg-[#1877F2] border-white/10 transition-all duration-300`}>
                     <Facebook size={20} className="md:w-6 md:h-6 pointer-events-none transition-transform duration-300 group-hover:scale-110" fill="currentColor" strokeWidth={0} />
                   </a>
-                  <a href="https://github.com/saaikii" target="_blank" rel="noopener noreferrer" aria-label="GitHub" className={`group w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-full border ${isDarkMode ? 'bg-zinc-800 text-white hover:bg-zinc-700 border-zinc-600' : 'bg-white text-black hover:bg-zinc-100 border-zinc-300'} transition-all duration-300`}>
+                  <a href="https://github.com/saaikii" target="_blank" rel="noopener noreferrer" aria-label="GitHub" className={`group w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-full border bg-black/20 backdrop-blur-md text-white hover:bg-black/40 border-white/10 transition-all duration-300`}>
                     <Github size={20} className="md:w-6 md:h-6 pointer-events-none transition-transform duration-300 group-hover:scale-110" />
                   </a>
                 </div>
@@ -1723,7 +1747,7 @@ export default function App() {
             </div>
             
             {/* Copyright */}
-            <div className={`absolute bottom-6 md:bottom-12 left-6 md:left-12 lg:left-24 text-[10px] md:text-xs font-mono tracking-widest uppercase opacity-50 ${isDarkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
+            <div className={`absolute bottom-6 md:bottom-12 left-6 md:left-12 lg:left-24 text-[10px] md:text-xs font-mono tracking-widest uppercase opacity-70 text-white`}>
               © 2026 Rafael. All Rights Reserved.
             </div>
           </div>
@@ -1734,8 +1758,8 @@ export default function App() {
             style={{
               transform: 'translateZ(200px)',
               boxShadow: isDarkMode 
-                ? 'inset 0 0 150px 100px rgba(9, 9, 11, 1)' 
-                : 'inset 0 0 150px 100px rgba(255, 255, 255, 1)'
+                ? 'inset 0 0 200px 120px rgba(47, 6, 22, 1)' 
+                : 'inset 0 0 200px 120px rgba(128, 0, 128, 1)'
             }}
           />
           {/* Hardened Front Edge */}
@@ -1743,7 +1767,7 @@ export default function App() {
             className="absolute inset-[-10%] pointer-events-none"
             style={{
               transform: 'translateZ(300px)',
-              border: isDarkMode ? '60px solid rgba(9, 9, 11, 1)' : '60px solid rgba(255, 255, 255, 1)'
+              border: isDarkMode ? '80px solid rgba(47, 6, 22, 1)' : '80px solid rgba(128, 0, 128, 1)'
             }}
           />
         </motion.div>
