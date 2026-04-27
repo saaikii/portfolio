@@ -1735,9 +1735,10 @@ export default function App() {
         >
           {/* Floor Grid */}
           <div
-            className="absolute top-1/2 left-[-100%] w-[300%] h-[500vh] pointer-events-none"
+            className="absolute top-1/2 left-[-50%] w-[200%] h-[200vh] pointer-events-none"
             style={{ 
-              transform: 'translateZ(-400px) rotateX(85deg) translateZ(0)',
+              transform: 'translateZ(-400px) rotateX(85deg)',
+              willChange: 'transform',
               transformOrigin: 'top',
               backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27100%27 height=%27100%27 viewBox=%270 0 100 100%27%3E%3Cg fill=%27none%27 stroke=%27white%27 stroke-width=%271%27%3E%3Cpath d=%27M100 0H0V100%27/%3E%3C/g%3E%3C/svg%3E")',
               backgroundSize: '100px 100px',
