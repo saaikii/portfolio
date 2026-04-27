@@ -1348,7 +1348,7 @@ export default function App() {
               
               <div 
                 ref={skillsScrollRef}
-                className="relative flex flex-row md:grid md:grid-cols-3 gap-6 md:gap-8 items-start min-h-[400px] w-full px-6 -mx-6 md:px-0 md:mx-0"
+                className="relative flex flex-row md:grid md:grid-cols-3 gap-6 md:gap-8 items-start min-h-[400px] w-full px-6 -mx-6 md:px-0 md:mx-0 overflow-x-auto snap-x snap-mandatory no-scrollbar"
               >
                 {/* Column 1 */}
                 <motion.div 
