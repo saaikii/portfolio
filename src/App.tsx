@@ -540,6 +540,10 @@ export default function App() {
   const aboutY = useTransform(heroScroll, [0.75, 1], [150, 0]); // Adds a slight settling motion
   const aboutBlur = useTransform(heroScroll, [0.75, 0.85, 1], ["blur(30px)", "blur(10px)", "blur(0px)"]);
   
+  const skillsScrollRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: skillsScrollProgress } = useScroll({ target: skillsScrollRef });
+  const skillsX = useTransform(skillsScrollProgress, [0, 1], ["0%", "-50%"]);
+  
   const aboutScrollRef = useRef<HTMLElement>(null);
   const { scrollYProgress: aboutScrollProgress } = useScroll({
     target: aboutScrollRef,
@@ -1342,7 +1346,11 @@ export default function App() {
                 Mastery across <em className="font-display italic text-zinc-500">core disciplines</em> and emerging tech.
               </motion.h2>
               
-              <div className="relative flex flex-row md:grid md:grid-cols-3 gap-6 md:gap-8 items-start min-h-[400px] w-full px-6 -mx-6 md:px-0 md:mx-0">
+              <div 
+                ref={skillsScrollRef}
+                style={{ x: window.innerWidth < 768 ? skillsX : "0%" }}
+                className="relative flex flex-row md:grid md:grid-cols-3 gap-6 md:gap-8 items-start min-h-[400px] w-full px-6 -mx-6 md:px-0 md:mx-0"
+              >
                 {/* Column 1 */}
                 <motion.div 
                   style={{ opacity: skillFocus1, scale: skillScale1 }}
