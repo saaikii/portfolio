@@ -580,7 +580,7 @@ export default function App() {
   const skillScale3 = useTransform(smoothedAboutProgress, [0.65, 0.82, 0.85], [1, 0.98, 1]);
 
   // Multi-stage pinning logic remains the same but uses the raw progress for the actual 'pin' to avoid lag
-  const aboutX = useTransform(aboutScrollProgress, [0, 0.45, 0.55, 1], ["0vw", "0vw", "-100vw", "-100vw"]);
+  const aboutX = useTransform(aboutScrollProgress, [0, 0.45, 0.55, 0.8], ["0vw", "0vw", "-100vw", "-200vw"]);
   
   const skillsOpacityRaw = useTransform(aboutScrollProgress, [0.15, 0.4], [0, 1]);
   const skillsOpacity = useSpring(skillsOpacityRaw, { stiffness: 100, damping: 30 });
@@ -1348,7 +1348,6 @@ export default function App() {
               
               <div 
                 ref={skillsScrollRef}
-                style={{ x: window.innerWidth < 768 ? skillsX : "0%" }}
                 className="relative flex flex-row md:grid md:grid-cols-3 gap-6 md:gap-8 items-start min-h-[400px] w-full px-6 -mx-6 md:px-0 md:mx-0"
               >
                 {/* Column 1 */}
