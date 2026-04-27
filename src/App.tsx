@@ -36,6 +36,10 @@ interface Project {
   caseStudyUrl?: string;
 }
 
+const Skeleton = ({ className }: { className?: string }) => (
+  <div className={`animate-pulse bg-zinc-800 rounded ${className}`} />
+);
+
 const PROJECTS: Project[] = [
   {
     id: 1,
@@ -201,6 +205,8 @@ export default function App() {
   const [isHiVisible, setIsHiVisible] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [isImageLoading, setIsImageLoading] = useState(true);
+  const [isDataLoading, setIsDataLoading] = useState(true);
   const [isAppLoading, setIsAppLoading] = useState(true);
   const [progress, setProgress] = useState(0);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
@@ -807,6 +813,19 @@ export default function App() {
     };
   }, [selectedProject, isResumeOpen]);
 
+  useEffect(() => {
+    setIsImageLoading(true);
+  }, [currentImageIndex]);
+
+  useEffect(() => {
+    if (selectedProject) {
+      setIsImageLoading(true);
+      setIsDataLoading(true);
+      const timer = setTimeout(() => setIsDataLoading(false), 500);
+      return () => clearTimeout(timer);
+    }
+  }, [selectedProject]);
+
   const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
     setIsMobileNavOpen(false);
@@ -1323,7 +1342,7 @@ export default function App() {
                 Mastery across <em className="font-display italic text-zinc-500">core disciplines</em> and emerging tech.
               </motion.h2>
               
-              <div className="relative flex flex-row overflow-x-auto overflow-y-hidden snap-x snap-mandatory md:grid md:grid-cols-3 gap-6 md:gap-8 items-start min-h-[400px] w-full px-6 -mx-6 md:px-0 md:mx-0 no-scrollbar">
+              <div className="relative flex flex-row md:grid md:grid-cols-3 gap-6 md:gap-8 items-start min-h-[400px] w-full px-6 -mx-6 md:px-0 md:mx-0">
                 {/* Column 1 */}
                 <motion.div 
                   style={{ opacity: skillFocus1, scale: skillScale1 }}
@@ -1337,6 +1356,9 @@ export default function App() {
                     <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
                        <div className="flex items-center gap-3 md:gap-4">
                          <motion.div
+                           initial={{ opacity: 0, scale: 0.5 }}
+                           whileInView={{ opacity: 1, scale: 1 }}
+                           viewport={{ once: true }}
                            animate={{ y: [0, -4, 0] }}
                            whileHover={{ scale: 1.4, rotate: 15 }}
                            transition={{ animate: { duration: 3, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 400, damping: 10 } }}
@@ -1350,6 +1372,9 @@ export default function App() {
                     <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
                        <div className="flex items-center gap-3 md:gap-4">
                          <motion.div
+                           initial={{ opacity: 0, scale: 0.5 }}
+                           whileInView={{ opacity: 1, scale: 1 }}
+                           viewport={{ once: true }}
                            animate={{ scale: [1, 1.1, 1] }}
                            whileHover={{ scale: 1.3, y: -6 }}
                            transition={{ animate: { duration: 4, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 300, damping: 8 } }}
@@ -1363,6 +1388,9 @@ export default function App() {
                     <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
                        <div className="flex items-center gap-3 md:gap-4">
                          <motion.div
+                           initial={{ opacity: 0, scale: 0.5 }}
+                           whileInView={{ opacity: 1, scale: 1 }}
+                           viewport={{ once: true }}
                            animate={{ rotate: [-8, 8, -8] }}
                            whileHover={{ scale: 1.4, rotate: 0 }}
                            transition={{ animate: { duration: 5, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 300, damping: 8 } }}
@@ -1376,6 +1404,9 @@ export default function App() {
                     <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
                        <div className="flex items-center gap-3 md:gap-4">
                          <motion.div
+                           initial={{ opacity: 0, scale: 0.5 }}
+                           whileInView={{ opacity: 1, scale: 1 }}
+                           viewport={{ once: true }}
                            animate={{ y: [0, 4, 0] }}
                            whileHover={{ scale: 1.35, rotate: -15 }}
                            transition={{ animate: { duration: 3.5, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 300, damping: 8 } }}
@@ -1402,6 +1433,9 @@ export default function App() {
                     <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
                        <div className="flex items-center gap-3 md:gap-4">
                          <motion.div
+                           initial={{ opacity: 0, scale: 0.5 }}
+                           whileInView={{ opacity: 1, scale: 1 }}
+                           viewport={{ once: true }}
                            animate={{ rotate: [0, 360] }}
                            whileHover={{ scale: 1.4, rotate: 0 }}
                            transition={{ animate: { duration: 20, repeat: Infinity, ease: "linear" }, hover: { type: "spring", stiffness: 300, damping: 8 } }}
@@ -1415,6 +1449,9 @@ export default function App() {
                     <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
                        <div className="flex items-center gap-3 md:gap-4">
                          <motion.div
+                           initial={{ opacity: 0, scale: 0.5 }}
+                           whileInView={{ opacity: 1, scale: 1 }}
+                           viewport={{ once: true }}
                            animate={{ opacity: [0.4, 1, 0.4] }}
                            whileHover={{ scale: 1.5, opacity: 1, filter: "drop-shadow(0 0 10px #60a5fa)" }}
                            transition={{ animate: { duration: 1.5, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 300, damping: 8 } }}
@@ -1428,6 +1465,9 @@ export default function App() {
                     <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
                        <div className="flex items-center gap-3 md:gap-4">
                          <motion.div
+                           initial={{ opacity: 0, scale: 0.5 }}
+                           whileInView={{ opacity: 1, scale: 1 }}
+                           viewport={{ once: true }}
                            animate={{ scale: [1, 1.2, 1], filter: ["brightness(1)", "brightness(1.5)", "brightness(1)"] }}
                            whileHover={{ scale: 1.6, filter: "drop-shadow(0 0 16px #facc15)" }}
                            transition={{ animate: { duration: 2, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 300, damping: 8 } }}

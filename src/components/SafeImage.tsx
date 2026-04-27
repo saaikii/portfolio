@@ -49,8 +49,9 @@ export const SafeImage: React.FC<SafeImageProps & MotionProps> = ({
     setIsLoading(false);
   };
 
-  const handleLoad = () => {
+  const handleLoad = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
     setIsLoading(false);
+    if (props.onLoad) (props as any).onLoad(e);
   };
 
   return (
