@@ -610,9 +610,14 @@ export default function App() {
 
   const handleFooterMouseMove = (e: React.MouseEvent) => {
     if (!isFooterInView || !footerRef.current) return;
-    const rect = footerRef.current.getBoundingClientRect();
-    footerMouseX.set((e.clientX - rect.left) / rect.width);
-    footerMouseY.set((e.clientY - rect.top) / rect.height);
+    
+    // Performance optimization: use requestAnimationFrame to throttle updates
+    requestAnimationFrame(() => {
+      if (!footerRef.current) return;
+      const rect = footerRef.current.getBoundingClientRect();
+      footerMouseX.set((e.clientX - rect.left) / rect.width);
+      footerMouseY.set((e.clientY - rect.top) / rect.height);
+    });
   };
 
   const handleFooterMouseLeave = () => {
