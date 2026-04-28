@@ -878,28 +878,79 @@ export default function App() {
     requestAnimationFrame(animateScroll);
   };
 
+  const isScrollingToTopRef = useRef(false);
+
   const scrollToTop = () => {
+    if (isScrollingToTopRef.current) return;
+    isScrollingToTopRef.current = true;
+    
     const startY = window.scrollY;
-    const duration = 1000;
+    const duration = 1500; // Increased duration for a smoother transition
     const startTime = performance.now();
 
-    const easeInOutCubic = (t: number) => {
-      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const easeInOutQuint = (t: number) => {
+      // Smoother starting and ending using Quintic easing (t^5)
+      return t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
     };
 
     const animateScroll = (currentTime: number) => {
       const timeElapsed = currentTime - startTime;
       const progress = Math.min(timeElapsed / duration, 1);
       
-      window.scrollTo(0, startY * (1 - easeInOutCubic(progress)));
+      window.scrollTo(0, startY * (1 - easeInOutQuint(progress)));
 
       if (progress < 1) {
         requestAnimationFrame(animateScroll);
+      } else {
+        // Reset flag once animation finishes
+        setTimeout(() => {
+          isScrollingToTopRef.current = false;
+        }, 100);
       }
     };
 
     requestAnimationFrame(animateScroll);
   };
+
+  // Back to top triggered by scrolling down at the end of the page
+  useEffect(() => {
+    let touchStartY = 0;
+    
+    const checkAndScrollToTop = (delta: number) => {
+      // Tolerance of ~2 pixels for device scaling variations
+      const isAtBottom = Math.ceil(window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 2;
+      if (isAtBottom && delta > 0 && !isScrollingToTopRef.current) {
+        scrollToTop();
+      }
+    };
+
+    const handleWheel = (e: WheelEvent) => {
+      checkAndScrollToTop(e.deltaY);
+    };
+
+    const handleTouchStart = (e: TouchEvent) => {
+      touchStartY = e.touches[0].clientY;
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      const touchEndY = e.touches[0].clientY;
+      const delta = touchStartY - touchEndY; // Positive delta means scrolling down
+      // Only trigger if a significant swipe has been made
+      if (delta > 30) {
+        checkAndScrollToTop(delta);
+      }
+    };
+
+    window.addEventListener('wheel', handleWheel, { passive: true });
+    window.addEventListener('touchstart', handleTouchStart, { passive: true });
+    window.addEventListener('touchmove', handleTouchMove, { passive: true });
+
+    return () => {
+      window.removeEventListener('wheel', handleWheel);
+      window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchmove', handleTouchMove);
+    };
+  }, []);
 
   return (
     <div className={`relative min-h-screen font-sans transition-colors duration-500 overflow-x-clip ${isDarkMode ? 'bg-zinc-950 text-zinc-100' : 'bg-zinc-50 text-zinc-900'}`}>
@@ -1743,7 +1794,6 @@ export default function App() {
               backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27100%27 height=%27100%27 viewBox=%270 0 100 100%27%3E%3Cg fill=%27none%27 stroke=%27white%27 stroke-width=%271%27%3E%3Cpath d=%27M100 0H0V100%27/%3E%3C/g%3E%3C/svg%3E")',
               backgroundSize: '100px 100px',
               opacity: 0.15,
-              willChange: 'transform',
               backfaceVisibility: 'hidden'
             }}
           />
