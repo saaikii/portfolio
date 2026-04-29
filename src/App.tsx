@@ -1201,8 +1201,8 @@ export default function App() {
                   {/* Photo container */}
                   <div className="w-full h-full flex-grow bg-[#c0c0c0] border-[2px] border-t-black border-l-black border-r-white border-b-white overflow-hidden relative bg-center bg-cover">
                     <img 
-                      key="unsplash-profile"
-                      src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=800"
+                      key={isDarkMode ? 'dark-v6' : 'light-v6'}
+                      src={isDarkMode ? imgDark : imgLight} 
                       alt="Rafael Profile" 
                       className="w-full h-full object-cover block pointer-events-none absolute inset-0"
                     />
