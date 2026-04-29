@@ -1166,7 +1166,7 @@ export default function App() {
           <div className="sticky top-0 h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-transparent pointer-events-none">
             <div ref={sceneRef} className="absolute inset-0 z-0 w-full h-screen pointer-events-none">
               <motion.div style={{ opacity: physicsOpacity }} className="absolute inset-0 z-0 w-full h-screen pointer-events-none">
-                <div ref={photoRef} className={`absolute top-0 left-0 w-32 h-32 md:w-48 md:h-48 cursor-grab active:cursor-grabbing z-20 select-none opacity-0 pointer-events-auto`} style={{ transition: 'opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s' }}>
+                <div ref={photoRef} className={`absolute top-0 left-0 w-32 h-40 md:w-48 md:h-60 cursor-grab active:cursor-grabbing z-20 select-none opacity-0 pointer-events-auto`} style={{ transition: 'opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s' }}>
                 <motion.div 
                   initial={{ opacity: 0, scale: 0, y: 10 }}
                   animate={isHiVisible ? { opacity: 1, scale: 1, y: 0 } : { opacity: 0, scale: 0, y: 10 }}
@@ -1204,9 +1204,11 @@ export default function App() {
                       key={isDarkMode ? 'dark-v6' : 'light-v6'}
                       src={isDarkMode ? imgDark : imgLight} 
                       alt="Rafael" 
-                      className="w-full h-full object-cover block" 
+                      className="w-full h-full object-cover block"
+                      containerClassName="w-full h-full"
                       style={{ opacity: 1, visibility: 'visible' }}
-                      aspectRatio="1/1"
+                      aspectRatio="auto"
+                      forceLoad={true}
                     />
                     <div className="absolute inset-0 z-10 w-full h-full"></div>
                   </div>
