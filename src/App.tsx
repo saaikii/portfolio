@@ -1199,16 +1199,12 @@ export default function App() {
                       </div>
                   </div>
                   {/* Photo container */}
-                  <div className="w-full h-full flex-grow border-[2px] border-t-black border-l-black border-r-white border-b-white overflow-hidden relative">
-                    <SafeImage 
+                  <div className="w-full h-full flex-grow bg-[#c0c0c0] border-[2px] border-t-black border-l-black border-r-white border-b-white overflow-hidden relative bg-center bg-cover">
+                    <img 
                       key={isDarkMode ? 'dark-v6' : 'light-v6'}
                       src={isDarkMode ? imgDark : imgLight} 
                       alt="Rafael" 
-                      className="w-full h-full object-cover block"
-                      containerClassName="w-full h-full"
-                      style={{ opacity: 1, visibility: 'visible' }}
-                      aspectRatio="auto"
-                      forceLoad={true}
+                      className="w-full h-full object-cover block pointer-events-none absolute inset-0"
                     />
                     <div className="absolute inset-0 z-10 w-full h-full"></div>
                   </div>
