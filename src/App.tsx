@@ -1848,31 +1848,92 @@ export default function App() {
           className="w-full h-full flex items-center justify-center pointer-events-none"
           style={{ rotateX: footerRotateX, rotateY: footerRotateY, transformStyle: 'preserve-3d' }}
         >
+          <style>{`
+            @keyframes tunnel-floor {
+              0% { background-position: 0 0; }
+              100% { background-position: 0 100px; }
+            }
+            @keyframes tunnel-ceiling {
+              0% { background-position: 0 0; }
+              100% { background-position: 0 -100px; }
+            }
+            @keyframes tunnel-left {
+              0% { background-position: 0 0; }
+              100% { background-position: 100px 0; }
+            }
+            @keyframes tunnel-right {
+              0% { background-position: 0 0; }
+              100% { background-position: -100px 0; }
+            }
+            .animate-tunnel-floor {
+              animation: tunnel-floor 2.5s linear infinite;
+            }
+            .animate-tunnel-ceiling {
+              animation: tunnel-ceiling 2.5s linear infinite;
+            }
+            .animate-tunnel-left {
+              animation: tunnel-left 2.5s linear infinite;
+            }
+            .animate-tunnel-right {
+              animation: tunnel-right 2.5s linear infinite;
+            }
+          `}</style>
+          
+          {/* Fog in the distance so it looks infinite */}
+          <div
+            className="absolute top-1/2 left-1/2 w-[1600px] h-[1600px] pointer-events-none"
+            style={{ 
+              transform: 'translate(-50%, -50%) translateZ(-800px)',
+              background: 'radial-gradient(circle, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 80%)',
+              zIndex: -1
+            }}
+          />
+
           {/* Floor Grid */}
           <div
-            className="absolute top-1/2 left-[-50%] w-[200%] h-[200vh] pointer-events-none"
+            className="absolute top-1/2 left-1/2 w-[4000px] h-[4000px] pointer-events-none animate-tunnel-floor"
             style={{ 
-              transform: 'translateZ(-400px) rotateX(85deg)',
-              willChange: 'transform',
-              transformOrigin: 'top',
+              transform: 'translate(-50%, -50%) rotateX(90deg) translateZ(500px)',
               backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27100%27 height=%27100%27 viewBox=%270 0 100 100%27%3E%3Cg fill=%27none%27 stroke=%27white%27 stroke-width=%271%27%3E%3Cpath d=%27M100 0H0V100%27/%3E%3C/g%3E%3C/svg%3E")',
               backgroundSize: '100px 100px',
               opacity: 0.15,
-              backfaceVisibility: 'hidden'
+              willChange: 'transform, background-position'
             }}
           />
           
           {/* Ceiling Grid */}
           <div
-            className="absolute bottom-1/2 left-[-100%] w-[300%] h-[500vh] pointer-events-none"
+            className="absolute top-1/2 left-1/2 w-[4000px] h-[4000px] pointer-events-none animate-tunnel-ceiling"
             style={{ 
-              transform: 'translateZ(-400px) rotateX(-85deg) translateZ(0)',
-              transformOrigin: 'bottom',
+              transform: 'translate(-50%, -50%) rotateX(-90deg) translateZ(500px)',
               backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27100%27 height=%27100%27 viewBox=%270 0 100 100%27%3E%3Cg fill=%27none%27 stroke=%27white%27 stroke-width=%271%27%3E%3Cpath d=%27M100 0H0V100%27/%3E%3C/g%3E%3C/svg%3E")',
               backgroundSize: '100px 100px',
               opacity: 0.15,
-              willChange: 'transform',
-              backfaceVisibility: 'hidden'
+              willChange: 'transform, background-position'
+            }}
+          />
+
+          {/* Left Wall Grid */}
+          <div
+            className="absolute top-1/2 left-1/2 w-[4000px] h-[4000px] pointer-events-none animate-tunnel-left"
+            style={{ 
+              transform: 'translate(-50%, -50%) rotateY(-90deg) translateZ(500px)',
+              backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27100%27 height=%27100%27 viewBox=%270 0 100 100%27%3E%3Cg fill=%27none%27 stroke=%27white%27 stroke-width=%271%27%3E%3Cpath d=%27M100 0H0V100%27/%3E%3C/g%3E%3C/svg%3E")',
+              backgroundSize: '100px 100px',
+              opacity: 0.15,
+              willChange: 'transform, background-position'
+            }}
+          />
+
+          {/* Right Wall Grid */}
+          <div
+            className="absolute top-1/2 left-1/2 w-[4000px] h-[4000px] pointer-events-none animate-tunnel-right"
+            style={{ 
+              transform: 'translate(-50%, -50%) rotateY(90deg) translateZ(500px)',
+              backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27100%27 height=%27100%27 viewBox=%270 0 100 100%27%3E%3Cg fill=%27none%27 stroke=%27white%27 stroke-width=%271%27%3E%3Cpath d=%27M100 0H0V100%27/%3E%3C/g%3E%3C/svg%3E")',
+              backgroundSize: '100px 100px',
+              opacity: 0.15,
+              willChange: 'transform, background-position'
             }}
           />
 
@@ -1887,7 +1948,8 @@ export default function App() {
               {/* Left Column */}
               <div className="flex flex-col gap-6 md:gap-8 pointer-events-auto block relative">
                 <motion.h2 
-                   className={`text-5xl md:text-7xl lg:text-[7rem] xl:text-[8rem] font-light tracking-tighter leading-[1.05] group cursor-default transition-all duration-500 ease-out relative`}
+                   onClick={handleContactAction}
+                   className={`text-5xl md:text-7xl lg:text-[7rem] xl:text-[8rem] font-light tracking-tighter leading-[1.05] group cursor-pointer transition-all duration-500 ease-out relative`}
                    whileHover={{ scale: 1.02, textShadow: isDarkMode ? "0 0 16px rgba(255,255,255,0.4)" : "0 0 16px rgba(0,0,0,0.15)" }}
                  >
                    <div className={`absolute inset-[-20%] -z-10 rounded-full blur-[80px] transition-opacity duration-500 opacity-0 group-hover:opacity-100 ${isDarkMode ? 'bg-white/10' : 'bg-black/5'}`} />
