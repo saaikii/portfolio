@@ -207,6 +207,27 @@ export default function App() {
   const [isPaused, setIsPaused] = useState(false);
   const [isContactAlert, setIsContactAlert] = useState(false);
   const [isHiVisible, setIsHiVisible] = useState(false);
+  const [clickCount, setClickCount] = useState<number>(0);
+  const [clickAnimation, setClickAnimation] = useState(false);
+
+  useEffect(() => {
+    // Initialize click count
+    const currentCount = parseInt(localStorage.getItem('globalClickCount') || '0');
+    setClickCount(currentCount);
+
+    const handleGlobalClick = () => {
+      setClickCount(prev => {
+        const next = prev + 1;
+        localStorage.setItem('globalClickCount', next.toString());
+        return next;
+      });
+      setClickAnimation(true);
+      setTimeout(() => setClickAnimation(false), 300);
+    };
+
+    window.addEventListener('click', handleGlobalClick);
+    return () => window.removeEventListener('click', handleGlobalClick);
+  }, []);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isImageLoading, setIsImageLoading] = useState(true);
@@ -1071,7 +1092,7 @@ export default function App() {
           }`}
         >
           {/* Logo Area */}
-          <div className="flex-1 xl:flex-none flex items-center justify-start min-w-[80px]">
+          <div className="flex-1 xl:flex-none flex items-center justify-start min-w-[80px] gap-2 lg:gap-4">
             <button 
               onClick={copyEmail}
               className={`group flex items-center gap-3 cursor-crosshair py-1 pl-1 pr-3 rounded-full transition-colors ${
@@ -1090,6 +1111,17 @@ export default function App() {
                 {isEmailCopied ? 'Email Copied' : 'Imadummy72'}
               </span>
             </button>
+            <div className={`hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full text-[9px] sm:text-[10px] font-mono tracking-widest transition-all duration-500 truncate ${
+              isScrolled 
+                ? 'opacity-0 w-0 px-0 -ml-2 overflow-hidden' 
+                : (isDarkMode ? 'text-zinc-500/70' : 'text-zinc-400')
+            }`}>
+              <MousePointer2 size={10} className={`opacity-70 ${clickAnimation ? (isDarkMode ? 'text-white scale-125' : 'text-black scale-125') : (isDarkMode ? 'text-zinc-400 scale-100' : 'text-zinc-500 scale-100')} transition-all duration-200`} />
+              <span className="flex gap-1.5 items-center">
+                <span className={`tabular-nums transition-all duration-200 origin-left inline-block ${clickAnimation ? (isDarkMode ? 'text-white scale-110' : 'text-black scale-110') : 'scale-100'}`}>{clickCount.toLocaleString()}</span>
+                <span className="uppercase text-[8px] opacity-70">Clicks</span>
+              </span>
+            </div>
           </div>
 
           {/* Center Navigation */}
