@@ -14,6 +14,7 @@ import { ExperienceAccordionItem, type Experience } from './components/Experienc
 import Lenis from 'lenis';
 import { SafeImage } from './components/SafeImage';
 import { ResumeModal } from './components/ResumeModal';
+import { StarfieldWarp } from './components/StarfieldWarp';
 
 import imgDark from './assets/profile.jpg';
 
@@ -1836,191 +1837,45 @@ export default function App() {
 
       <footer 
         ref={footerRef}
-        onMouseMove={handleFooterMouseMove}
-        onMouseLeave={handleFooterMouseLeave}
-        className={`sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center transition-colors duration-500 cursor-crosshair bg-black`}
-        style={{ perspective: '1200px' }}
+        className="relative z-10 w-full h-screen overflow-hidden flex flex-col items-center justify-center bg-black cursor-crosshair text-white"
       >
-        {/* Base ambient light container */}
-        <div className="absolute inset-0 pointer-events-none" />
+        <StarfieldWarp />
 
-        <motion.div
-          className="w-full h-full flex items-center justify-center pointer-events-none"
-          style={{ rotateX: footerRotateX, rotateY: footerRotateY, transformStyle: 'preserve-3d' }}
-        >
-          <style>{`
-            @keyframes tunnel-floor {
-              0% { background-position: 0 0; }
-              100% { background-position: 0 100px; }
-            }
-            @keyframes tunnel-ceiling {
-              0% { background-position: 0 0; }
-              100% { background-position: 0 -100px; }
-            }
-            @keyframes tunnel-left {
-              0% { background-position: 0 0; }
-              100% { background-position: 100px 0; }
-            }
-            @keyframes tunnel-right {
-              0% { background-position: 0 0; }
-              100% { background-position: -100px 0; }
-            }
-            .animate-tunnel-floor {
-              animation: tunnel-floor 2.5s linear infinite;
-            }
-            .animate-tunnel-ceiling {
-              animation: tunnel-ceiling 2.5s linear infinite;
-            }
-            .animate-tunnel-left {
-              animation: tunnel-left 2.5s linear infinite;
-            }
-            .animate-tunnel-right {
-              animation: tunnel-right 2.5s linear infinite;
-            }
-          `}</style>
-          
-          {/* Fog in the distance so it looks infinite */}
-          <div
-            className="absolute top-1/2 left-1/2 w-[1600px] h-[1600px] pointer-events-none"
-            style={{ 
-              transform: 'translate(-50%, -50%) translateZ(-800px)',
-              background: 'radial-gradient(circle, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 80%)',
-              zIndex: -1
-            }}
-          />
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 md:px-12 pointer-events-none">
+          <div className="w-full flex-1 flex flex-col items-center justify-center gap-12 sm:gap-20 pointer-events-none mt-20">
+            {/* Headline */}
+            <motion.h2 
+              className="text-5xl md:text-7xl lg:text-[7rem] xl:text-[8rem] font-light tracking-tighter leading-[1.05] text-center pointer-events-auto cursor-pointer"
+              onClick={handleContactAction}
+              whileHover={{ scale: 1.02 }}
+            >
+              <span className="block text-white">Let's build</span>
+              <em className="block font-display italic text-zinc-500">together.</em>
+            </motion.h2>
 
-          {/* Floor Grid */}
-          <div
-            className="absolute top-1/2 left-1/2 w-[4000px] h-[4000px] pointer-events-none animate-tunnel-floor"
-            style={{ 
-              transform: 'translate(-50%, -50%) rotateX(90deg) translateZ(500px)',
-              backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27100%27 height=%27100%27 viewBox=%270 0 100 100%27%3E%3Cg fill=%27none%27 stroke=%27white%27 stroke-width=%271%27%3E%3Cpath d=%27M100 0H0V100%27/%3E%3C/g%3E%3C/svg%3E")',
-              backgroundSize: '100px 100px',
-              opacity: 0.15,
-              willChange: 'transform, background-position'
-            }}
-          />
-          
-          {/* Ceiling Grid */}
-          <div
-            className="absolute top-1/2 left-1/2 w-[4000px] h-[4000px] pointer-events-none animate-tunnel-ceiling"
-            style={{ 
-              transform: 'translate(-50%, -50%) rotateX(-90deg) translateZ(500px)',
-              backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27100%27 height=%27100%27 viewBox=%270 0 100 100%27%3E%3Cg fill=%27none%27 stroke=%27white%27 stroke-width=%271%27%3E%3Cpath d=%27M100 0H0V100%27/%3E%3C/g%3E%3C/svg%3E")',
-              backgroundSize: '100px 100px',
-              opacity: 0.15,
-              willChange: 'transform, background-position'
-            }}
-          />
+            {/* Footer Navigation */}
+            <nav className="flex flex-row flex-wrap justify-center gap-4 sm:gap-8 md:gap-12 pointer-events-auto">
+              {['home', 'about', 'skills', 'works', 'experiences'].map((section) => (
+                <a
+                  key={section}
+                  href={`#${section}`}
+                  onClick={(e) => { scrollToSection(e, section); }} 
+                  className="text-sm md:text-base font-mono uppercase tracking-widest text-zinc-400 hover:text-white transition-colors"
+                >
+                  {section}
+                </a>
+              ))}
+            </nav>
 
-          {/* Left Wall Grid */}
-          <div
-            className="absolute top-1/2 left-1/2 w-[4000px] h-[4000px] pointer-events-none animate-tunnel-left"
-            style={{ 
-              transform: 'translate(-50%, -50%) rotateY(-90deg) translateZ(500px)',
-              backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27100%27 height=%27100%27 viewBox=%270 0 100 100%27%3E%3Cg fill=%27none%27 stroke=%27white%27 stroke-width=%271%27%3E%3Cpath d=%27M100 0H0V100%27/%3E%3C/g%3E%3C/svg%3E")',
-              backgroundSize: '100px 100px',
-              opacity: 0.15,
-              willChange: 'transform, background-position'
-            }}
-          />
-
-          {/* Right Wall Grid */}
-          <div
-            className="absolute top-1/2 left-1/2 w-[4000px] h-[4000px] pointer-events-none animate-tunnel-right"
-            style={{ 
-              transform: 'translate(-50%, -50%) rotateY(90deg) translateZ(500px)',
-              backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27100%27 height=%27100%27 viewBox=%270 0 100 100%27%3E%3Cg fill=%27none%27 stroke=%27white%27 stroke-width=%271%27%3E%3Cpath d=%27M100 0H0V100%27/%3E%3C/g%3E%3C/svg%3E")',
-              backgroundSize: '100px 100px',
-              opacity: 0.15,
-              willChange: 'transform, background-position'
-            }}
-          />
-
-
-
-          <div
-            className="absolute inset-0 flex flex-col items-center justify-center px-6 md:px-12 lg:px-24 pointer-events-none"
-            style={{ transform: 'translateZ(100px)' }}
-          >
-            <div className="w-full flex flex-col md:flex-row justify-between items-start md:items-center gap-16 md:gap-32 z-10 pointer-events-none">
-              
-              {/* Left Column */}
-              <div className="flex flex-col gap-6 md:gap-8 pointer-events-auto block relative">
-                <motion.h2 
-                   onClick={handleContactAction}
-                   className={`text-5xl md:text-7xl lg:text-[7rem] xl:text-[8rem] font-light tracking-tighter leading-[1.05] group cursor-pointer transition-all duration-500 ease-out relative`}
-                   whileHover={{ scale: 1.02, textShadow: isDarkMode ? "0 0 16px rgba(255,255,255,0.4)" : "0 0 16px rgba(0,0,0,0.15)" }}
-                 >
-                   <div className={`absolute inset-[-20%] -z-10 rounded-full blur-[80px] transition-opacity duration-500 opacity-0 group-hover:opacity-100 ${isDarkMode ? 'bg-white/10' : 'bg-black/5'}`} />
-                   <span className={`block transition-colors duration-500 ease-out ${isDarkMode ? 'group-hover:text-zinc-100' : 'group-hover:text-zinc-800'}`}>
-                     Let's build <br className="hidden md:block" />
-                   </span>
-                   <em 
-                      className={`font-display italic block transition-colors duration-500 ease-out ${isDarkMode ? 'text-zinc-400 group-hover:text-zinc-200' : 'text-zinc-500 group-hover:text-zinc-600'}`}
-                   >
-                     together.
-                   </em>
-                 </motion.h2>
-              </div>
-
-              {/* Footer Navigation */}
-              <nav className="flex flex-col gap-4 pointer-events-auto">
-                {['home', 'about', 'skills', 'works', 'experiences'].map((section) => (
-                  <a
-                    key={section}
-                    href={`#${section}`}
-                    onClick={(e) => { scrollToSection(e, section); }} 
-                    className="text-lg font-mono uppercase tracking-widest text-zinc-400 hover:text-white transition-colors"
-                  >
-                    {section}
-                  </a>
-                ))}
-              </nav>
-
-              {/* Right Column */}
-              <div className="flex flex-col md:flex-row gap-12 md:gap-24 md:items-center pointer-events-auto">
-                <div className="flex flex-row md:flex-col gap-4 mt-2 md:mt-0">
-                  <a href="https://x.com/saitokki13" target="_blank" rel="noopener noreferrer" aria-label="X" className={`group w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-xl border bg-black/20 backdrop-blur-md text-white hover:bg-black/40 border-white/10 transition-all duration-300`}>
-                    <svg viewBox="0 0 24 24" className="w-5 h-5 md:w-6 md:h-6 fill-current pointer-events-none transition-transform duration-300 group-hover:scale-110">
-                      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 22.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                    </svg>
-                  </a>
-                  <a href="https://www.facebook.com/saikiiiiii/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className={`group w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-xl bg-black/20 backdrop-blur-md text-white hover:bg-[#1877F2] border-white/10 transition-all duration-300`}>
-                    <Facebook size={20} className="md:w-6 md:h-6 pointer-events-none transition-transform duration-300 group-hover:scale-110" fill="currentColor" strokeWidth={0} />
-                  </a>
-                  <a href="https://github.com/saaikii" target="_blank" rel="noopener noreferrer" aria-label="GitHub" className={`group w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-full border bg-black/20 backdrop-blur-md text-white hover:bg-black/40 border-white/10 transition-all duration-300`}>
-                    <Github size={20} className="md:w-6 md:h-6 pointer-events-none transition-transform duration-300 group-hover:scale-110" />
-                  </a>
-                </div>
-              </div>
-            </div>
-            
-            {/* Copyright */}
-            <div className={`absolute bottom-6 md:bottom-12 left-6 md:left-12 lg:left-24 text-[10px] md:text-xs font-mono tracking-widest uppercase opacity-70 text-white`}>
-              © 2026 Rafael. All Rights Reserved.
+            <div className="text-xs md:text-sm font-mono tracking-widest uppercase opacity-50 pointer-events-none text-center">
+              AVAILABLE FOR NEW OPPORTUNITIES
             </div>
           </div>
-
-          {/* The Front Frame Walls (Inner Shadow creates the 3D 'Box' opening) */}
-          <div
-            className="absolute inset-[-5%] md:inset-[-10%] pointer-events-none"
-            style={{
-              transform: 'translateZ(200px)',
-              boxShadow: isDarkMode 
-                ? 'inset 0 0 200px 120px rgba(47, 6, 22, 1)' 
-                : 'inset 0 0 200px 120px rgba(128, 0, 128, 1)'
-            }}
-          />
-          {/* Hardened Front Edge */}
-          <div
-            className="absolute inset-[-10%] pointer-events-none"
-            style={{
-              transform: 'translateZ(300px)',
-              border: isDarkMode ? '80px solid rgba(47, 6, 22, 1)' : '80px solid rgba(128, 0, 128, 1)'
-            }}
-          />
-        </motion.div>
+          
+          <div className="w-full pb-8 md:pb-12 text-center text-[10px] md:text-xs font-mono tracking-widest uppercase opacity-50 pointer-events-auto">
+            © 2026 Rafael. All Rights Reserved.
+          </div>
+        </div>
       </footer>
 
       <AnimatePresence>
