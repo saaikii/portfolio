@@ -210,35 +210,6 @@ export default function App() {
   const [clickCount, setClickCount] = useState<number>(0);
   const [clickAnimation, setClickAnimation] = useState(false);
   const [showCookieConsent, setShowCookieConsent] = useState(false);
-
-  useEffect(() => {
-    // Check local storage for consent
-    const consent = localStorage.getItem('cookieConsent');
-    if (!consent) {
-      // Delay slightly so it doesn't appear immediately on load
-      const timer = setTimeout(() => setShowCookieConsent(true), 1500);
-      return () => clearTimeout(timer);
-    }
-  }, []);
-
-  useEffect(() => {
-    // Initialize click count
-    const currentCount = parseInt(localStorage.getItem('globalClickCount') || '0');
-    setClickCount(currentCount);
-
-    const handleGlobalClick = () => {
-      setClickCount(prev => {
-        const next = prev + 1;
-        localStorage.setItem('globalClickCount', next.toString());
-        return next;
-      });
-      setClickAnimation(true);
-      setTimeout(() => setClickAnimation(false), 300);
-    };
-
-    window.addEventListener('click', handleGlobalClick);
-    return () => window.removeEventListener('click', handleGlobalClick);
-  }, []);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isImageLoading, setIsImageLoading] = useState(true);
@@ -250,6 +221,38 @@ export default function App() {
   const [activeSkillCategory, setActiveSkillCategory] = useState(-1);
   const [startMainAnimations, setStartMainAnimations] = useState(false);
   const [isMobileDevice, setIsMobileDevice] = useState(false);
+
+  useEffect(() => {
+    // Check local storage for consent
+    const consent = localStorage.getItem('cookieConsent');
+    if (!consent && !isAppLoading) {
+      // Delay slightly after loading so it doesn't appear immediately
+      const timer = setTimeout(() => setShowCookieConsent(true), 1500);
+      return () => clearTimeout(timer);
+    }
+  }, [isAppLoading]);
+
+  useEffect(() => {
+    // Initialize click count
+    const consent = localStorage.getItem('cookieConsent');
+    const currentCount = consent === 'true' ? parseInt(localStorage.getItem('globalClickCount') || '0') : 0;
+    setClickCount(currentCount);
+
+    const handleGlobalClick = () => {
+      setClickCount(prev => {
+        const next = prev + 1;
+        if (localStorage.getItem('cookieConsent') === 'true') {
+          localStorage.setItem('globalClickCount', next.toString());
+        }
+        return next;
+      });
+      setClickAnimation(true);
+      setTimeout(() => setClickAnimation(false), 300);
+    };
+
+    window.addEventListener('click', handleGlobalClick);
+    return () => window.removeEventListener('click', handleGlobalClick);
+  }, []);
 
   useEffect(() => {
     setIsMobileDevice(window.innerWidth < 768 || 'ontouchstart' in window);
@@ -1136,7 +1139,7 @@ export default function App() {
           </div>
 
           {/* Center Navigation */}
-          <div className="flex-auto flex items-center justify-center relative">
+          <div className={`flex-auto flex items-center justify-center relative transition-all duration-500 ${isScrolled ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
             <nav className={`hidden md:flex items-center gap-0.5 p-1`}>
               {['home', 'about', 'skills', 'works', 'experiences'].map((section) => (
                 <a
@@ -1882,28 +1885,20 @@ export default function App() {
             <div className="w-full flex flex-col md:flex-row justify-between items-start md:items-center gap-16 md:gap-32 z-10 pointer-events-none">
               
               {/* Left Column */}
-              <div className="flex flex-col gap-6 md:gap-8 pointer-events-auto">
+              <div className="flex flex-col gap-6 md:gap-8 pointer-events-auto block relative">
                 <motion.h2 
-                   className={`text-5xl md:text-7xl lg:text-[7rem] xl:text-[8rem] font-light tracking-tighter leading-[1.05]`}
+                   className={`text-5xl md:text-7xl lg:text-[7rem] xl:text-[8rem] font-light tracking-tighter leading-[1.05] group cursor-default transition-all duration-500 ease-out relative`}
+                   whileHover={{ scale: 1.02, textShadow: isDarkMode ? "0 0 16px rgba(255,255,255,0.4)" : "0 0 16px rgba(0,0,0,0.15)" }}
                  >
-                   <motion.span 
-                      className="block"
-                      initial={{ opacity: 0, y: 20 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.8, ease: "easeOut" }}
-                   >
+                   <div className={`absolute inset-[-20%] -z-10 rounded-full blur-[80px] transition-opacity duration-500 opacity-0 group-hover:opacity-100 ${isDarkMode ? 'bg-white/10' : 'bg-black/5'}`} />
+                   <span className={`block transition-colors duration-500 ease-out ${isDarkMode ? 'group-hover:text-zinc-100' : 'group-hover:text-zinc-800'}`}>
                      Let's build <br className="hidden md:block" />
-                   </motion.span>
-                   <motion.em 
-                      className="font-display italic text-zinc-300 block"
-                      initial={{ opacity: 0, scale: 0.95 }}
-                      whileInView={{ opacity: 1, scale: 1 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
+                   </span>
+                   <em 
+                      className={`font-display italic block transition-colors duration-500 ease-out ${isDarkMode ? 'text-zinc-400 group-hover:text-zinc-200' : 'text-zinc-500 group-hover:text-zinc-600'}`}
                    >
-                     extraordinary
-                   </motion.em>
+                     together.
+                   </em>
                  </motion.h2>
               </div>
 
@@ -2000,7 +1995,13 @@ export default function App() {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                  className="absolute inset-0 w-full h-full"
+                  className={`absolute inset-0 w-full h-full ${selectedProject.images && selectedProject.images.length > 1 ? 'cursor-pointer' : ''}`}
+                  onClick={(e) => {
+                    if (selectedProject.images && selectedProject.images.length > 1) {
+                      e.stopPropagation();
+                      setCurrentImageIndex(prev => prev === selectedProject.images!.length - 1 ? 0 : prev + 1);
+                    }
+                  }}
                 >
                   <SafeImage 
                     src={selectedProject.images && selectedProject.images.length > 0 ? selectedProject.images[currentImageIndex] : selectedProject.image} 
@@ -2008,7 +2009,7 @@ export default function App() {
                     className="w-full h-full object-cover"
                     forceLoad={true}
                   />
-                  <div className="absolute inset-0 bg-black/10" />
+                  <div className="absolute inset-0 bg-black/10 transition-colors duration-300 hover:bg-black/0" />
                 </motion.div>
               </AnimatePresence>
 
@@ -2402,21 +2403,13 @@ export default function App() {
       {/* Cookie Consent Banner */}
       <AnimatePresence>
         {showCookieConsent && (
-          <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="absolute inset-0 bg-black/20 backdrop-blur-sm"
-              onClick={() => {}}
-            />
+          <div className="fixed bottom-4 sm:bottom-8 left-0 right-0 z-[110] flex justify-center p-4 pointer-events-none">
             <motion.div
               initial={{ opacity: 0, y: 20, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 20, scale: 0.95 }}
               transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-              className={`relative z-[111] w-full max-w-[400px] p-6 sm:p-8 rounded-[24px] shadow-2xl backdrop-blur-xl border ${
+              className={`relative pointer-events-auto w-full max-w-[400px] p-6 sm:p-8 rounded-[24px] shadow-2xl backdrop-blur-xl border ${
                 isDarkMode 
                   ? 'bg-zinc-900/90 border-zinc-800 text-zinc-100 shadow-black/50' 
                   : 'bg-white/90 border-zinc-200 text-zinc-900 shadow-zinc-200/50'
@@ -2430,7 +2423,7 @@ export default function App() {
                   </h3>
                 </div>
                 <p className={`text-sm tracking-tight font-light leading-relaxed ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                  This site uses cookies to ensure you get the best experience and to measure portfolio interactions accurately.
+                  This site uses local storage (cookies) to remember your preferences and to track your click interactions for the live click counter feature at the top. If you refuse, your clicks will only be tracked temporarily.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3 mt-4">
                   <button 
@@ -2449,6 +2442,8 @@ export default function App() {
                   <button 
                     onClick={() => {
                       localStorage.setItem('cookieConsent', 'refused');
+                      localStorage.removeItem('globalClickCount');
+                      setClickCount(0);
                       setShowCookieConsent(false);
                     }}
                     className={`flex-1 py-3 px-4 rounded-full text-xs font-mono tracking-widest uppercase transition-colors border ${
