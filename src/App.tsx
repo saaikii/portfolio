@@ -1867,6 +1867,21 @@ export default function App() {
               ))}
             </nav>
 
+            {/* Social Links under navigation */}
+            <div className="flex flex-row gap-8 pointer-events-auto mt-4">
+              <a href="https://x.com/saitokki13" target="_blank" rel="noopener noreferrer" aria-label="X" className="text-zinc-500 hover:text-white transition-colors duration-300 hover:scale-110 transform">
+                <svg viewBox="0 0 24 24" className="w-6 h-6 fill-current">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 22.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                </svg>
+              </a>
+              <a href="https://www.facebook.com/saikiiiiii/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="text-zinc-500 hover:text-[#1877F2] transition-colors duration-300 hover:scale-110 transform">
+                <Facebook size={24} fill="currentColor" strokeWidth={0} />
+              </a>
+              <a href="https://github.com/saaikii" target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="text-zinc-500 hover:text-white transition-colors duration-300 hover:scale-110 transform">
+                <Github size={24} />
+              </a>
+            </div>
+
             <div className="text-xs md:text-sm font-mono tracking-widest uppercase opacity-50 pointer-events-none text-center">
               AVAILABLE FOR NEW OPPORTUNITIES
             </div>
@@ -2145,6 +2160,26 @@ export default function App() {
                  >
                    Skip the formalities.<br />Tell me what you're building, what's broken, or what you want to achieve.
                  </motion.p>
+                 
+                 {/* Social Links on Contact Form */}
+                 <motion.div 
+                   initial={{ opacity: 0, y: 20 }}
+                   animate={{ opacity: 1, y: 0 }}
+                   transition={{ delay: 0.6, duration: 0.8 }}
+                   className="flex gap-4 mt-auto pt-8 lg:pt-0"
+                 >
+                  <a href="https://x.com/saitokki13" target="_blank" rel="noopener noreferrer" className={`w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-full border transition-all duration-300 hover:scale-110 ${isDarkMode ? 'border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-600 bg-zinc-900/50' : 'border-zinc-300 text-zinc-500 hover:text-black hover:border-zinc-500 bg-white'}`}>
+                    <svg viewBox="0 0 24 24" className="w-[18px] h-[18px] md:w-5 md:h-5 fill-current">
+                      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 22.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                    </svg>
+                  </a>
+                  <a href="https://www.facebook.com/saikiiiiii/" target="_blank" rel="noopener noreferrer" className={`w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-full border transition-all duration-300 hover:scale-110 ${isDarkMode ? 'border-zinc-800 text-zinc-400 hover:text-[#1877F2]' : 'border-zinc-300 text-zinc-500 hover:text-[#1877F2]'}`}>
+                    <Facebook size={20} className="md:w-6 md:h-6" fill="currentColor" strokeWidth={0} />
+                  </a>
+                  <a href="https://github.com/saaikii" target="_blank" rel="noopener noreferrer" className={`w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-full border transition-all duration-300 hover:scale-110 ${isDarkMode ? 'border-zinc-800 text-zinc-400 hover:text-white' : 'border-zinc-300 text-zinc-500 hover:text-black hover:border-black'}`}>
+                    <Github size={20} className="md:w-6 md:h-6" />
+                  </a>
+                </motion.div>
                </div>
 
                <motion.div 
