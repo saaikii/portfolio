@@ -209,6 +209,17 @@ export default function App() {
   const [isHiVisible, setIsHiVisible] = useState(false);
   const [clickCount, setClickCount] = useState<number>(0);
   const [clickAnimation, setClickAnimation] = useState(false);
+  const [showCookieConsent, setShowCookieConsent] = useState(false);
+
+  useEffect(() => {
+    // Check local storage for consent
+    const consent = localStorage.getItem('cookieConsent');
+    if (!consent) {
+      // Delay slightly so it doesn't appear immediately on load
+      const timer = setTimeout(() => setShowCookieConsent(true), 1500);
+      return () => clearTimeout(timer);
+    }
+  }, []);
 
   useEffect(() => {
     // Initialize click count
@@ -1027,7 +1038,7 @@ export default function App() {
       
         {/* WebGL Fluid Background - Hidden globally only when footer is displayed to conserve GPU, and disabled on mobile for performance/scroll fixes */}
       <div 
-        className={`fixed inset-0 z-0 pointer-events-none transition-opacity duration-1000 hidden md:block ${isFooterInView ? 'opacity-0' : 'opacity-100'}`}
+        className={`fixed inset-0 z-0 pointer-events-none transition-opacity duration-1000 hidden md:block ${isFooterInView || activeSection !== 'home' ? 'opacity-0' : 'opacity-100'}`}
       >
         {!isMobileDevice && (
           <FluidCanvas 
@@ -2385,6 +2396,73 @@ export default function App() {
                 </motion.div>
                </div>
           </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Cookie Consent Banner */}
+      <AnimatePresence>
+        {showCookieConsent && (
+          <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              className="absolute inset-0 bg-black/20 backdrop-blur-sm"
+              onClick={() => {}}
+            />
+            <motion.div
+              initial={{ opacity: 0, y: 20, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 20, scale: 0.95 }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              className={`relative z-[111] w-full max-w-[400px] p-6 sm:p-8 rounded-[24px] shadow-2xl backdrop-blur-xl border ${
+                isDarkMode 
+                  ? 'bg-zinc-900/90 border-zinc-800 text-zinc-100 shadow-black/50' 
+                  : 'bg-white/90 border-zinc-200 text-zinc-900 shadow-zinc-200/50'
+              }`}
+            >
+              <div className="flex flex-col gap-4">
+                <div className="flex justify-between items-start">
+                  <h3 className="font-mono text-xs tracking-widest uppercase font-semibold flex items-center gap-2">
+                    <BoxSelect size={16} className={isDarkMode ? 'text-zinc-400' : 'text-zinc-500'} />
+                    Cookie Policy
+                  </h3>
+                </div>
+                <p className={`text-sm tracking-tight font-light leading-relaxed ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                  This site uses cookies to ensure you get the best experience and to measure portfolio interactions accurately.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-3 mt-4">
+                  <button 
+                    onClick={() => {
+                      localStorage.setItem('cookieConsent', 'true');
+                      setShowCookieConsent(false);
+                    }}
+                    className={`flex-1 py-3 px-4 rounded-full text-xs font-mono tracking-widest uppercase font-semibold transition-transform hover:scale-[1.02] active:scale-[0.98] ${
+                      isDarkMode 
+                        ? 'bg-white text-black hover:bg-zinc-200' 
+                        : 'bg-black text-white hover:bg-zinc-800'
+                    }`}
+                  >
+                    Accept
+                  </button>
+                  <button 
+                    onClick={() => {
+                      localStorage.setItem('cookieConsent', 'refused');
+                      setShowCookieConsent(false);
+                    }}
+                    className={`flex-1 py-3 px-4 rounded-full text-xs font-mono tracking-widest uppercase transition-colors border ${
+                      isDarkMode 
+                        ? 'border-zinc-800 hover:border-zinc-600 text-zinc-400 hover:text-white bg-transparent' 
+                        : 'border-zinc-200 hover:border-zinc-400 text-zinc-500 hover:text-black bg-transparent'
+                    }`}
+                  >
+                    Refuse
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </div>
         )}
       </AnimatePresence>
     </div>
