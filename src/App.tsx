@@ -15,8 +15,7 @@ import Lenis from 'lenis';
 import { SafeImage } from './components/SafeImage';
 import { ResumeModal } from './components/ResumeModal';
 
-import imgDark from './assets/rafa-dark-v6.jpg';
-import imgLight from './assets/rafa-light-v6.jpg';
+import imgDark from './assets/profile.jpg';
 
 interface Technology {
   name: string;
@@ -32,6 +31,7 @@ interface Project {
   images?: string[];
   description: string;
   technologies: Technology[];
+  tags: string[];
   liveDemoUrl?: string;
   caseStudyUrl?: string;
 }
@@ -58,6 +58,7 @@ const PROJECTS: Project[] = [
       { name: 'Protopie', icon: <Layers size={16} /> },
       { name: 'User Testing', icon: <MonitorSmartphone size={16} /> }
     ],
+    tags: ['E-commerce', 'UX/UI', 'Conversion', 'Redesign'],
     liveDemoUrl: 'https://example.com/demo',
     caseStudyUrl: 'https://example.com/case-study'
   },
@@ -77,6 +78,7 @@ const PROJECTS: Project[] = [
       { name: 'React', icon: <Code size={16} /> },
       { name: 'D3.js', icon: <Layout size={16} /> }
     ],
+    tags: ['Fintech', 'Dashboard', 'Data Viz'],
     liveDemoUrl: 'https://example.com/demo'
   },
   {
@@ -97,6 +99,7 @@ const PROJECTS: Project[] = [
       { name: 'Framer', icon: <Layers size={16} /> },
       { name: 'iOS Guidelines', icon: <Smartphone size={16} /> }
     ],
+    tags: ['Healthcare', 'Mobile App', 'Accessibility'],
     caseStudyUrl: 'https://example.com/case-study'
   },
   {
@@ -113,7 +116,8 @@ const PROJECTS: Project[] = [
       { name: 'Illustrator', icon: <PenTool size={16} /> },
       { name: 'Photoshop', icon: <Layers size={16} /> },
       { name: 'InDesign', icon: <Layout size={16} /> }
-    ]
+    ],
+    tags: ['Branding', 'Identity', 'Visual Design']
   }
 ];
 
@@ -1201,8 +1205,8 @@ export default function App() {
                   {/* Photo container */}
                   <div className="w-full h-full flex-grow bg-[#c0c0c0] border-[2px] border-t-black border-l-black border-r-white border-b-white overflow-hidden relative bg-center bg-cover">
                     <img 
-                      key={isDarkMode ? 'dark-v6' : 'light-v6'}
-                      src={isDarkMode ? imgDark : imgLight} 
+                      key="dark-v6"
+                      src={imgDark} 
                       alt="Rafael Profile" 
                       className="w-full h-full object-cover block pointer-events-none absolute inset-0"
                     />
@@ -1686,6 +1690,22 @@ export default function App() {
                           <h3 className={`text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-light tracking-tighter transition-colors group-hover:text-zinc-500 ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>
                             {project.title}
                           </h3>
+                          {project.tags && project.tags.length > 0 && (
+                            <div className="flex flex-wrap gap-2 mt-3 md:mt-4">
+                              {project.tags.map(tag => (
+                                <span 
+                                  key={tag} 
+                                  className={`text-[10px] sm:text-xs font-mono uppercase tracking-wider px-2 py-1 rounded-sm border ${
+                                    isDarkMode 
+                                      ? 'bg-zinc-900 border-zinc-800 text-zinc-400' 
+                                      : 'bg-zinc-100 border-zinc-200 text-zinc-600'
+                                  }`}
+                                >
+                                  {tag}
+                                </span>
+                              ))}
+                            </div>
+                          )}
                         </div>
                         
                         <div className="flex flex-col md:items-end gap-2 md:gap-3">
@@ -2003,10 +2023,32 @@ export default function App() {
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-light tracking-tighter mb-10 md:mb-16 leading-[1.1]"
+                className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-light tracking-tighter mb-6 md:mb-8 leading-[1.1]"
               >
                 {selectedProject.title}
               </motion.h3>
+
+              {selectedProject.tags && selectedProject.tags.length > 0 && (
+                <motion.div 
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.35, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                  className="flex flex-wrap gap-2 mb-10 md:mb-16"
+                >
+                  {selectedProject.tags.map(tag => (
+                    <span 
+                      key={tag} 
+                      className={`text-xs md:text-sm font-mono uppercase tracking-wider px-3 py-1.5 rounded-sm border ${
+                        isDarkMode 
+                          ? 'bg-zinc-900 border-zinc-800 text-zinc-400' 
+                          : 'bg-zinc-100 border-zinc-200 text-zinc-600'
+                      }`}
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </motion.div>
+              )}
                 
               <motion.p 
                 initial={{ opacity: 0, y: 30 }}
