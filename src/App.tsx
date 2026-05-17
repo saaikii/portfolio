@@ -647,6 +647,8 @@ export default function App() {
   
   const footerLogoX = useTransform(footerSmoothX, [0, 1], ["-2%", "2%"]);
   const footerLogoY = useTransform(footerSmoothY, [0, 1], ["-2%", "2%"]);
+  const footerLinksX = useTransform(footerSmoothX, [0, 1], ["2%", "-2%"]);
+  const footerLinksY = useTransform(footerSmoothY, [0, 1], ["2%", "-2%"]);
 
   const handleFooterMouseMove = (e: React.MouseEvent) => {
     if (!isFooterInView || !footerRef.current) return;
@@ -1837,6 +1839,8 @@ export default function App() {
 
       <footer 
         ref={footerRef}
+        onMouseMove={handleFooterMouseMove}
+        onMouseLeave={handleFooterMouseLeave}
         className="relative z-10 w-full h-screen overflow-hidden flex flex-col items-center justify-center bg-black cursor-crosshair text-white"
       >
         <StarfieldWarp />
@@ -1848,48 +1852,65 @@ export default function App() {
               className="text-5xl md:text-7xl lg:text-[7rem] xl:text-[8rem] font-light tracking-tighter leading-[1.05] text-center pointer-events-auto cursor-pointer"
               onClick={handleContactAction}
               whileHover={{ scale: 1.02 }}
+              animate={{ 
+                opacity: [0.7, 1, 0.7], 
+                textShadow: ["0px 0px 10px rgba(255,255,255,0.1)", "0px 0px 40px rgba(255,255,255,0.6)", "0px 0px 10px rgba(255,255,255,0.1)"] 
+              }}
+              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+              style={{ x: footerLogoX, y: footerLogoY }}
             >
               <span className="block text-white">Let's build</span>
               <em className="block font-display italic text-zinc-500">together.</em>
             </motion.h2>
 
             {/* Footer Navigation */}
-            <nav className="flex flex-row flex-wrap justify-center gap-4 sm:gap-8 md:gap-12 pointer-events-auto">
-              {['home', 'about', 'skills', 'works', 'experiences'].map((section) => (
-                <a
-                  key={section}
-                  href={`#${section}`}
-                  onClick={(e) => { scrollToSection(e, section); }} 
-                  className="text-sm md:text-base font-mono uppercase tracking-widest text-zinc-400 hover:text-white transition-colors"
-                >
-                  {section}
+            <motion.div 
+              style={{ x: footerLinksX, y: footerLinksY }}
+              className="flex flex-col items-center gap-4 sm:gap-8 md:gap-12 pointer-events-none"
+            >
+              <nav className="flex flex-row flex-wrap justify-center gap-4 sm:gap-8 md:gap-12 pointer-events-auto">
+                {['home', 'about', 'skills', 'works', 'experiences'].map((section) => (
+                  <a
+                    key={section}
+                    href={`#${section}`}
+                    onClick={(e) => { scrollToSection(e, section); }} 
+                    className="text-sm md:text-base font-mono uppercase tracking-widest text-zinc-400 hover:text-white transition-colors"
+                  >
+                    {section}
+                  </a>
+                ))}
+              </nav>
+
+              {/* Social Links under navigation */}
+              <div className="flex flex-row gap-8 pointer-events-auto mt-4">
+                <a href="https://x.com/saitokki13" target="_blank" rel="noopener noreferrer" aria-label="X" className="text-zinc-500 hover:text-white transition-colors duration-300 hover:scale-110 transform">
+                  <svg viewBox="0 0 24 24" className="w-6 h-6 fill-current">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 22.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                  </svg>
                 </a>
-              ))}
-            </nav>
+                <a href="https://www.facebook.com/saikiiiiii/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="text-zinc-500 hover:text-[#1877F2] transition-colors duration-300 hover:scale-110 transform">
+                  <Facebook size={24} fill="currentColor" strokeWidth={0} />
+                </a>
+                <a href="https://github.com/saaikii" target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="text-zinc-500 hover:text-white transition-colors duration-300 hover:scale-110 transform">
+                  <Github size={24} />
+                </a>
+              </div>
+            </motion.div>
 
-            {/* Social Links under navigation */}
-            <div className="flex flex-row gap-8 pointer-events-auto mt-4">
-              <a href="https://x.com/saitokki13" target="_blank" rel="noopener noreferrer" aria-label="X" className="text-zinc-500 hover:text-white transition-colors duration-300 hover:scale-110 transform">
-                <svg viewBox="0 0 24 24" className="w-6 h-6 fill-current">
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 22.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                </svg>
-              </a>
-              <a href="https://www.facebook.com/saikiiiiii/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="text-zinc-500 hover:text-[#1877F2] transition-colors duration-300 hover:scale-110 transform">
-                <Facebook size={24} fill="currentColor" strokeWidth={0} />
-              </a>
-              <a href="https://github.com/saaikii" target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="text-zinc-500 hover:text-white transition-colors duration-300 hover:scale-110 transform">
-                <Github size={24} />
-              </a>
-            </div>
-
-            <div className="text-xs md:text-sm font-mono tracking-widest uppercase opacity-50 pointer-events-none text-center">
+            <motion.div 
+              style={{ x: footerLogoX, y: footerLogoY }}
+              className="text-xs md:text-sm font-mono tracking-widest uppercase opacity-50 pointer-events-none text-center"
+            >
               AVAILABLE FOR NEW OPPORTUNITIES
-            </div>
+            </motion.div>
           </div>
           
-          <div className="w-full pb-8 md:pb-12 text-center text-[10px] md:text-xs font-mono tracking-widest uppercase opacity-50 pointer-events-auto">
+          <motion.div 
+            style={{ x: footerLinksX, y: footerLinksY }}
+            className="w-full pb-8 md:pb-12 text-center text-[10px] md:text-xs font-mono tracking-widest uppercase opacity-50 pointer-events-auto"
+          >
             © 2026 Rafael. All Rights Reserved.
-          </div>
+          </motion.div>
         </div>
       </footer>
 
