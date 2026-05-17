@@ -1,4 +1,4 @@
-import React from 'react';
+import { useState, useLayoutEffect } from 'react';
 import { motion } from 'motion/react';
 
 // NOTE: Please upload these files to src/assets/ to enable the images:
@@ -22,17 +22,25 @@ const TOOLS = [
 ];
 
 export const Marquee = ({ isDarkMode }: { isDarkMode: boolean }) => {
+  const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' ? window.innerWidth < 640 : false);
+
+  useLayoutEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 640);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   return (
     <div className={`w-full overflow-hidden py-12 border-y ${isDarkMode ? 'border-zinc-800 bg-zinc-950' : 'border-zinc-200 bg-white'}`}>
       <motion.div
-        className="flex gap-12 sm:gap-24"
+        className="flex w-max"
         animate={{ x: ["0%", "-50%"] }}
-        transition={{ repeat: Infinity, duration: 30, ease: "linear" }}
+        transition={{ repeat: Infinity, duration: isMobile ? 10 : 20, ease: "linear", repeatType: "loop" }}
       >
         {[...TOOLS, ...TOOLS].map((tool, i) => (
-          <div key={i} className="flex flex-col items-center gap-3 min-w-[4rem] sm:min-w-[6rem]">
-            <img src={tool.logo} alt={tool.name} className="w-8 h-8 sm:w-10 sm:h-10 object-contain" />
-            <span className={`text-[10px] sm:text-xs font-mono ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>{tool.name}</span>
+          <div key={i} className="flex flex-col items-center gap-4 min-w-[5rem] sm:min-w-[8rem] mr-12 sm:mr-24">
+            <img src={tool.logo} alt={tool.name} className="w-10 h-10 sm:w-16 sm:h-16 object-contain" />
+            <span className={`text-xs sm:text-sm font-mono ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>{tool.name}</span>
           </div>
         ))}
       </motion.div>
