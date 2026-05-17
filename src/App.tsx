@@ -1234,15 +1234,33 @@ export default function App() {
               animate={progress >= 100 ? "visible" : "hidden"}
               variants={{
                 visible: { 
-                  transition: { 
-                    staggerChildren: 0.05, 
-                    delayChildren: 0.05
-                  } 
+                  opacity: 1,
+                  y: 0,
+                  filter: "blur(0px)",
+                  scale: 1,
+                  transition: { duration: 1.2, ease: [0.16, 1, 0.3, 1] } 
                 },
-                hidden: { opacity: 1 } 
+                hidden: { 
+                  opacity: 0,
+                  y: 100,
+                  filter: "blur(20px)",
+                  scale: 1.15,
+                } 
               }}
             >
-              rafael
+              {"rafael".split("").map((char, index) => (
+                <motion.span
+                  key={index}
+                  className="inline-block cursor-pointer pointer-events-auto"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ 
+                    rotateY: 360, 
+                    transition: { type: "spring", stiffness: 200, damping: 10 } 
+                  }}
+                >
+                  {char}
+                </motion.span>
+              ))}
             </motion.h1>
           </div>
         </section>
