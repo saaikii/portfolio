@@ -268,13 +268,6 @@ export default function App() {
     }
   }, [progress, startMainAnimations]);
 
-  // --- Hero Glitch Animation ---
-  interface GlitchChar {
-    original: string;
-    fontClass: string;
-  }
-  const [glitchChars, setGlitchChars] = useState<GlitchChar[]>("rafael".split("").map(c => ({ original: c, fontClass: 'font-display italic' })));
-  const [isGlitching, setIsGlitching] = useState(false);
 
   useEffect(() => {
     if (!isAppLoading) return;
@@ -293,53 +286,6 @@ export default function App() {
     return () => clearInterval(interval);
   }, [isAppLoading]);
 
-  useEffect(() => {
-    const triggerGlitch = async () => {
-      // Entrance animation finishes around ~2s, so we delay a bit
-      await new Promise(resolve => setTimeout(resolve, 7000));
-      
-      while (true) {
-        
-        setIsGlitching(true);
-        const fontClasses = ['font-display italic', 'font-sans', 'font-serif', 'font-mono', 'font-bold'];
-        const iterations = 25;
-        let currentDelay = 400;
-        
-        // Scramble with accelerating speed, updating characters organically
-        for (let j = 0; j < iterations; j++) {
-            setGlitchChars(prev => prev.map((char) => {
-                // Only change some characters per tick for a more organic, uneven glitch
-                const shouldChange = j === iterations - 1 || Math.random() > 0.3;
-                if (!shouldChange) return char;
-
-                return {
-                  ...char, 
-                  fontClass: j === iterations - 1 
-                      ? 'font-display italic' 
-                      : fontClasses[Math.floor(Math.random() * fontClasses.length)]
-                };
-            }));
-            
-            await new Promise(resolve => setTimeout(resolve, currentDelay));
-            // Add some jitter to the delay for a less robotic rhythm
-            currentDelay = Math.max(30, (currentDelay * 0.82) + (Math.random() * 20 - 10)); 
-        }
-
-        
-        // Pause for 2 seconds after completion
-        await new Promise(resolve => setTimeout(resolve, 2000));
-        
-        setIsGlitching(false);
-        // Reset to original font state
-        setGlitchChars(prev => prev.map(c => ({ ...c, fontClass: 'font-display italic' })));
-        
-        // Wait 5 seconds before next loop
-        await new Promise(resolve => setTimeout(resolve, 5000));
-      }
-    };
-    
-    triggerGlitch();
-  }, []);
 
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
@@ -1296,36 +1242,7 @@ export default function App() {
                 hidden: { opacity: 1 } 
               }}
             >
-              {glitchChars.map((c, index) => (
-                <motion.span
-                  key={index}
-                  variants={{
-                    visible: { 
-                      opacity: 1, 
-                      y: 0, 
-                      rotateX: 0,
-                      rotateY: 0,
-                      skewX: 0,
-                      filter: "blur(0px)",
-                      scale: 1,
-                      transition: { duration: 1.2, ease: [0.16, 1, 0.3, 1] } 
-                    },
-                    hidden: { 
-                      opacity: 0, 
-                      y: 100, 
-                      rotateX: 45,
-                      rotateY: 15,
-                      skewX: 20,
-                      filter: "blur(20px)",
-                      scale: 1.15,
-                    }
-                  }}
-                  className={`inline-block ${c.fontClass}`}
-                  style={{ color: isDarkMode ? "#f4f4f5" : "#18181b" }}
-                >
-                  {c.original}
-                </motion.span>
-              ))}
+              rafael
             </motion.h1>
           </div>
         </section>
