@@ -15,8 +15,16 @@ import Lenis from 'lenis';
 import { SafeImage } from './components/SafeImage';
 import { ResumeModal } from './components/ResumeModal';
 import { StarfieldWarp } from './components/StarfieldWarp';
+import { Marquee } from './components/Marquee';
 
 import imgDark from './assets/profile.jpg';
+import figmaLogo from './assets/figma.png';
+import reactLogo from './assets/react.png';
+import tsLogo from './assets/typescript.png';
+import framerLogo from './assets/framer.png';
+import adobeLogo from './assets/adobe.png';
+import splineLogo from './assets/spline.png';
+import geminiLogo from './assets/gemini.png';
 
 interface Technology {
   name: string;
@@ -55,7 +63,7 @@ const PROJECTS: Project[] = [
     ],
     description: 'A complete overhaul of a major e-commerce platform, focusing on improving the checkout conversion rate and creating a more intuitive product discovery experience. The new design resulted in a 24% increase in sales within the first quarter.',
     technologies: [
-      { name: 'Figma', icon: <Figma size={16} /> },
+      { name: 'Figma', icon: <img src={figmaLogo} alt="Figma" className="w-4 h-4 object-contain" /> },
       { name: 'Protopie', icon: <Layers size={16} /> },
       { name: 'User Testing', icon: <MonitorSmartphone size={16} /> }
     ],
@@ -75,8 +83,8 @@ const PROJECTS: Project[] = [
     ],
     description: 'Designed a comprehensive dashboard for a fintech startup that allows users to track their investments, analyze spending habits, and set financial goals. The interface simplifies complex data into easily digestible visualizations.',
     technologies: [
-      { name: 'Figma', icon: <Figma size={16} /> },
-      { name: 'React', icon: <Code size={16} /> },
+      { name: 'Figma', icon: <img src={figmaLogo} alt="Figma" className="w-4 h-4 object-contain" /> },
+      { name: 'React', icon: <img src={reactLogo} alt="React" className="w-4 h-4 object-contain" /> },
       { name: 'D3.js', icon: <Layout size={16} /> }
     ],
     tags: ['Fintech', 'Dashboard', 'Data Viz'],
@@ -96,8 +104,8 @@ const PROJECTS: Project[] = [
     ],
     description: 'Created a patient-centric mobile application that streamlines appointment scheduling, prescription refills, and telemedicine consultations. The design prioritizes accessibility and ease of use for elderly patients.',
     technologies: [
-      { name: 'Figma', icon: <Figma size={16} /> },
-      { name: 'Framer', icon: <Layers size={16} /> },
+      { name: 'Figma', icon: <img src={figmaLogo} alt="Figma" className="w-4 h-4 object-contain" /> },
+      { name: 'Framer', icon: <img src={framerLogo} alt="Framer" className="w-4 h-4 object-contain" /> },
       { name: 'iOS Guidelines', icon: <Smartphone size={16} /> }
     ],
     tags: ['Healthcare', 'Mobile App', 'Accessibility'],
@@ -114,9 +122,9 @@ const PROJECTS: Project[] = [
     ],
     description: 'Developed a cohesive brand identity system for a sustainable energy company, including logo design, typography, color palette, and marketing materials. The new identity reflects their commitment to a greener future.',
     technologies: [
-      { name: 'Illustrator', icon: <PenTool size={16} /> },
-      { name: 'Photoshop', icon: <Layers size={16} /> },
-      { name: 'InDesign', icon: <Layout size={16} /> }
+      { name: 'Illustrator', icon: <img src={adobeLogo} alt="Adobe CC" className="w-4 h-4 object-contain" /> },
+      { name: 'Photoshop', icon: <img src={adobeLogo} alt="Adobe CC" className="w-4 h-4 object-contain" /> },
+      { name: 'InDesign', icon: <img src={adobeLogo} alt="Adobe CC" className="w-4 h-4 object-contain" /> }
     ],
     tags: ['Branding', 'Identity', 'Visual Design']
   }
@@ -395,7 +403,7 @@ export default function App() {
 
           // Track active section efficiently
           // Reverse order ensures deeper sections (like nested or overlapping ones) get priority
-          const sections = ['experiences', 'works', 'skills', 'about', 'home'];
+          const sections = ['experiences', 'works', 'about', 'home'];
           const viewportCenterY = window.innerHeight / 2;
           const viewportCenterX = window.innerWidth / 2;
           
@@ -404,7 +412,7 @@ export default function App() {
             if (!element) continue;
 
             // Handle special horizontal scroll section checking accurately based on physical scroll position
-            if (sectionId === 'about' || sectionId === 'skills') {
+            if (sectionId === 'about') {
               const aboutContainer = document.getElementById('about-wrapper');
               if (aboutContainer) {
                 const rect = aboutContainer.getBoundingClientRect();
@@ -412,10 +420,7 @@ export default function App() {
                 if (rect.top <= viewportCenterY && rect.bottom >= viewportCenterY) {
                   // Inside the container, are we in the first half or second half?
                   const progress = -rect.top / (rect.height - window.innerHeight);
-                  if (sectionId === 'skills' && progress >= 0.5) {
-                    setActiveSection('skills');
-                    break;
-                  } else if (sectionId === 'about' && progress < 0.5) {
+                  if (sectionId === 'about' && progress < 0.5) {
                     setActiveSection('about');
                     break;
                   }
@@ -526,9 +531,6 @@ export default function App() {
   const aboutY = useTransform(heroScroll, [0.75, 1], [150, 0]); // Adds a slight settling motion
   const aboutBlur = useTransform(heroScroll, [0.75, 0.85, 1], ["blur(30px)", "blur(10px)", "blur(0px)"]);
   
-  const skillsScrollRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress: skillsScrollProgress } = useScroll({ target: skillsScrollRef });
-  const skillsX = useTransform(skillsScrollProgress, [0, 1], ["0%", "-50%"]);
   
   const aboutScrollRef = useRef<HTMLElement>(null);
   const { scrollYProgress: aboutScrollProgress } = useScroll({
@@ -545,32 +547,19 @@ export default function App() {
 
   // Synchronized scroll-based interactions for About & Skills
   useMotionValueEvent(smoothedAboutProgress, "change", (latest) => {
-    // Stage 1: About (0.0 to 0.4) - cycle testimonials
-    if (latest < 0.4) {
-      const segmentSize = 0.4 / TESTIMONIALS.length;
-      const index = Math.min(Math.floor(latest / segmentSize), TESTIMONIALS.length - 1);
+    // Stage 1: About (0.1 to 0.9) - cycle testimonials
+    if (latest >= 0.1 && latest <= 0.9) {
+      const segmentSize = 0.8 / TESTIMONIALS.length;
+      const index = Math.min(Math.floor((latest - 0.1) / segmentSize), TESTIMONIALS.length - 1);
       if (index !== currentTestimonial) {
         setCurrentTestimonial(index);
       }
     }
   });
 
-  // Stage 3: Skills (0.7 to 0.95) - direct motion transforms for buttery smoothness
-  // We drive the opacity and scale of the columns directly from the scroll progress bypass state re-renders
-  const skillFocus1 = useTransform(smoothedAboutProgress, [0.65, 0.70, 0.75, 0.80], [1, 1, 0.2, 0.2]);
-  const skillFocus2 = useTransform(smoothedAboutProgress, [0.65, 0.75, 0.78, 0.82, 0.85], [1, 0.2, 1, 1, 0.2]);
-  const skillFocus3 = useTransform(smoothedAboutProgress, [0.65, 0.82, 0.85, 0.90], [1, 0.2, 1, 1]);
-  
-  const skillScale1 = useTransform(smoothedAboutProgress, [0.70, 0.75, 0.80], [1, 0.98, 0.98]);
-  const skillScale2 = useTransform(smoothedAboutProgress, [0.65, 0.75, 0.78, 0.82, 0.85], [1, 0.98, 1, 1, 0.98]);
-  const skillScale3 = useTransform(smoothedAboutProgress, [0.65, 0.82, 0.85], [1, 0.98, 1]);
 
   // Multi-stage pinning logic remains the same but uses the raw progress for the actual 'pin' to avoid lag
-  const aboutX = useTransform(aboutScrollProgress, [0, 0.45, 0.55, 1], ["0vw", "0vw", "-100vw", "-100vw"]);
   
-  const skillsOpacityRaw = useTransform(aboutScrollProgress, [0.15, 0.4], [0, 1]);
-  const skillsOpacity = useSpring(skillsOpacityRaw, { stiffness: 100, damping: 30 });
-  const skillsY = useTransform(aboutScrollProgress, [0.15, 0.4], [80, 0]);
   
   const { scrollYProgress: globalScroll } = useScroll();
   const scaleX = useSpring(globalScroll, {
@@ -829,15 +818,11 @@ export default function App() {
 
     let targetY = 0;
 
-    if (id === 'skills' || id === 'about') {
+    if (id === 'about') {
       const aboutEl = document.getElementById('about-wrapper');
       if (aboutEl) {
-        if (id === 'skills') {
-          targetY = aboutEl.getBoundingClientRect().bottom + window.scrollY - window.innerHeight;
-        } else {
-          // about
-          targetY = aboutEl.getBoundingClientRect().top + window.scrollY;
-        }
+        // about
+        targetY = aboutEl.getBoundingClientRect().top + window.scrollY;
       }
     } else {
       const element = document.getElementById(id);
@@ -1018,7 +1003,7 @@ export default function App() {
             className={`fixed inset-0 z-[45] lg:hidden flex flex-col justify-center px-6 pt-24 ${isDarkMode ? 'bg-zinc-950' : 'bg-zinc-50'}`}
           >
             <nav className="flex flex-col gap-6">
-              {['home', 'about', 'skills', 'works', 'experiences'].map((section, idx) => (
+              {['home', 'about', 'works', 'experiences'].map((section, idx) => (
                 <motion.a
                   key={section}
                   initial={{ opacity: 0, y: 20 }}
@@ -1069,7 +1054,7 @@ export default function App() {
                 <div className={`absolute w-[6px] h-[6px] sm:w-[8px] sm:h-[8px] rounded-full transition-all duration-300 ${!isEmailCopied ? (isDarkMode ? 'bg-zinc-100' : 'bg-zinc-900') : 'opacity-0 scale-0'}`} />
               </div>
               <span className={`font-mono text-[9px] sm:text-[10px] md:text-xs tracking-widest uppercase transition-all duration-300 ${
-                isScrolled ? 'hidden lg:block opacity-0 lg:opacity-100' : 'hidden sm:block opacity-100'
+                isScrolled ? 'hidden lg:block opacity-0 lg:opacity-100' : 'block opacity-100'
               } ${isDarkMode ? 'text-zinc-400 group-hover:text-zinc-100' : 'text-zinc-500 group-hover:text-zinc-900'}`}>
                 {isEmailCopied ? 'Email Copied' : 'Imadummy72'}
               </span>
@@ -1090,7 +1075,7 @@ export default function App() {
           {/* Center Navigation */}
           <div className={`flex-auto flex items-center justify-center relative transition-all duration-500 ${isScrolled ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
             <nav className={`hidden md:flex items-center gap-0.5 p-1`}>
-              {['home', 'about', 'skills', 'works', 'experiences'].map((section) => (
+              {['home', 'about', 'works', 'experiences'].map((section) => (
                 <a
                   key={section}
                   href={`#${section}`}
@@ -1229,7 +1214,7 @@ export default function App() {
             <motion.h1 
               ref={nameRef} 
               style={{ scale, filter: blur, opacity: heroScrollOpacity }}
-              className="relative text-[34vw] md:text-[32vw] font-display font-light tracking-tighter leading-none italic z-10 scale-x-105 md:scale-x-110 origin-center whitespace-nowrap pointer-events-none"
+              className="relative text-[28vw] md:text-[32vw] font-display font-light tracking-tighter leading-none italic z-10 scale-x-105 md:scale-x-110 origin-center whitespace-nowrap pointer-events-none"
               initial="hidden"
               animate={progress >= 100 ? "visible" : "hidden"}
               variants={{
@@ -1264,12 +1249,11 @@ export default function App() {
             </motion.h1>
           </div>
         </section>
-        <section id="about-wrapper" ref={aboutScrollRef} className="h-[800vh] relative z-20 -mt-[100vh]">
-          <div className="sticky top-0 h-screen w-full flex items-center overflow-hidden pointer-events-auto">
-            <motion.div style={{ x: aboutX }} className="flex flex-row w-max">
+        <section id="about-wrapper" ref={aboutScrollRef} className="relative z-20 h-[300vh]">
+          <div className="sticky top-0 h-screen w-full flex items-center overflow-hidden">
               
               {/* slide 1: About */}
-              <div id="about" className="w-screen h-screen flex flex-col justify-center px-6 md:px-12 lg:px-24 flex-shrink-0">
+              <div id="about" className="w-full h-screen flex flex-col justify-center px-6 md:px-12 lg:px-24">
                 <motion.div
                   style={{ scale: aboutScale, opacity: aboutOpacity, y: aboutY, filter: aboutBlur, willChange: 'transform, opacity, filter' }}
                   className="w-full max-w-[1600px] mx-auto relative z-10 origin-center pt-24 md:pt-32 pb-12"
@@ -1370,251 +1354,12 @@ export default function App() {
             </div>
           </motion.div>
         </div>
+      </div>
+    </section>
 
-        {/* slide 2: Skills */}
-        <div id="skills" className="w-screen h-screen flex flex-col justify-center px-6 md:px-12 lg:px-24 flex-shrink-0 pt-20 md:pt-32 pb-12">
-          <motion.div
-            style={{ opacity: skillsOpacity, y: skillsY }}
-            className="w-full max-w-[1600px] mx-auto relative z-10"
-          >
-            <div className="w-full space-y-10 md:space-y-20 mt-8 md:mt-16">
-              <motion.h2 
-                initial={{ opacity: 0, y: 30, filter: 'blur(8px)', color: isDarkMode ? '#52525b' : '#a1a1aa' }}
-                whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)', color: isDarkMode ? '#f4f4f5' : '#18181b' }}
-                viewport={{ once: true, margin: '-50px' }}
-                transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-                className={`text-2xl sm:text-3xl md:text-5xl lg:text-[4.5rem] font-light leading-[1.05] tracking-tighter max-w-[95%]`}
-              >
-                Mastery across <em className="font-display italic text-zinc-500">core disciplines</em> and emerging tech.
-              </motion.h2>
-              
-              <div 
-                ref={skillsScrollRef}
-                style={{ x: window.innerWidth < 768 ? skillsX : "0%" }}
-                className="relative flex flex-row md:grid md:grid-cols-3 gap-6 md:gap-8 items-start min-h-[400px] w-full px-6 -mx-6 md:px-0 md:mx-0"
-              >
-                {/* Column 1 */}
-                <motion.div 
-                  style={{ opacity: skillFocus1, scale: skillScale1 }}
-                  className="w-[85vw] flex-shrink-0 snap-center md:w-auto flex flex-col space-y-4 md:space-y-12 transition-all duration-300 max-md:!opacity-100 max-md:!scale-100"
-                >
-                  <div className="flex items-center gap-4">
-                    <span className={`font-mono text-[10px] md:text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>01</span>
-                    <span className={`font-mono text-[10px] md:text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Design</span>
-                  </div>
-                  <ul className={`text-base sm:text-lg md:text-3xl font-light tracking-tight ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'} space-y-2 md:space-y-6`}>
-                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <div className="flex items-center gap-3 md:gap-4">
-                         <motion.div
-                           initial={{ opacity: 0, scale: 0.5 }}
-                           whileInView={{ opacity: 1, scale: 1 }}
-                           viewport={{ once: true }}
-                           animate={{ y: [0, -4, 0] }}
-                           whileHover={{ scale: 1.4, rotate: 15 }}
-                           transition={{ animate: { duration: 3, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 400, damping: 10 } }}
-                         >
-                           <MousePointer2 size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
-                         </motion.div>
-                         <HoppingText text="Interaction Design" />
-                       </div>
-                       <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
-                    </li>
-                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <div className="flex items-center gap-3 md:gap-4">
-                         <motion.div
-                           initial={{ opacity: 0, scale: 0.5 }}
-                           whileInView={{ opacity: 1, scale: 1 }}
-                           viewport={{ once: true }}
-                           animate={{ scale: [1, 1.1, 1] }}
-                           whileHover={{ scale: 1.3, y: -6 }}
-                           transition={{ animate: { duration: 4, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 300, damping: 8 } }}
-                         >
-                           <AppWindow size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
-                         </motion.div>
-                         <HoppingText text="User Interfaces" />
-                       </div>
-                       <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
-                    </li>
-                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <div className="flex items-center gap-3 md:gap-4">
-                         <motion.div
-                           initial={{ opacity: 0, scale: 0.5 }}
-                           whileInView={{ opacity: 1, scale: 1 }}
-                           viewport={{ once: true }}
-                           animate={{ rotate: [-8, 8, -8] }}
-                           whileHover={{ scale: 1.4, rotate: 0 }}
-                           transition={{ animate: { duration: 5, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 300, damping: 8 } }}
-                         >
-                           <Type size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
-                         </motion.div>
-                         <HoppingText text="Typography Systems" />
-                       </div>
-                       <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
-                    </li>
-                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <div className="flex items-center gap-3 md:gap-4">
-                         <motion.div
-                           initial={{ opacity: 0, scale: 0.5 }}
-                           whileInView={{ opacity: 1, scale: 1 }}
-                           viewport={{ once: true }}
-                           animate={{ y: [0, 4, 0] }}
-                           whileHover={{ scale: 1.35, rotate: -15 }}
-                           transition={{ animate: { duration: 3.5, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 300, damping: 8 } }}
-                         >
-                           <BoxSelect size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
-                         </motion.div>
-                         <HoppingText text="Design Systems" />
-                       </div>
-                       <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
-                    </li>
-                  </ul>
-                </motion.div>
-
-                {/* Column 2 */}
-                <motion.div 
-                  style={{ opacity: skillFocus2, scale: skillScale2 }}
-                  className="w-[85vw] flex-shrink-0 snap-center md:w-auto flex flex-col space-y-4 md:space-y-12 transition-all duration-300 max-md:!opacity-100 max-md:!scale-100"
-                >
-                  <div className="flex items-center gap-4">
-                    <span className={`font-mono text-[10px] md:text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>02</span>
-                    <span className={`font-mono text-[10px] md:text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Engineering</span>
-                  </div>
-                  <ul className={`text-base sm:text-lg md:text-3xl font-light tracking-tight ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'} space-y-2 md:space-y-6`}>
-                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <div className="flex items-center gap-3 md:gap-4">
-                         <motion.div
-                           initial={{ opacity: 0, scale: 0.5 }}
-                           whileInView={{ opacity: 1, scale: 1 }}
-                           viewport={{ once: true }}
-                           animate={{ rotate: [0, 360] }}
-                           whileHover={{ scale: 1.4, rotate: 0 }}
-                           transition={{ animate: { duration: 20, repeat: Infinity, ease: "linear" }, hover: { type: "spring", stiffness: 300, damping: 8 } }}
-                         >
-                           <Code size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
-                         </motion.div>
-                         <HoppingText text="React / Next.js" />
-                       </div>
-                       <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
-                    </li>
-                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <div className="flex items-center gap-3 md:gap-4">
-                         <motion.div
-                           initial={{ opacity: 0, scale: 0.5 }}
-                           whileInView={{ opacity: 1, scale: 1 }}
-                           viewport={{ once: true }}
-                           animate={{ opacity: [0.4, 1, 0.4] }}
-                           whileHover={{ scale: 1.5, opacity: 1, filter: "drop-shadow(0 0 10px #60a5fa)" }}
-                           transition={{ animate: { duration: 1.5, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 300, damping: 8 } }}
-                         >
-                           <Cpu size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity text-blue-400/50 group-hover:text-blue-400" />
-                         </motion.div>
-                         <HoppingText text="TypeScript" />
-                       </div>
-                       <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
-                    </li>
-                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <div className="flex items-center gap-3 md:gap-4">
-                         <motion.div
-                           initial={{ opacity: 0, scale: 0.5 }}
-                           whileInView={{ opacity: 1, scale: 1 }}
-                           viewport={{ once: true }}
-                           animate={{ scale: [1, 1.2, 1], filter: ["brightness(1)", "brightness(1.5)", "brightness(1)"] }}
-                           whileHover={{ scale: 1.6, filter: "drop-shadow(0 0 16px #facc15)" }}
-                           transition={{ animate: { duration: 2, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 300, damping: 8 } }}
-                         >
-                           <Zap size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity text-yellow-400/50 group-hover:text-yellow-400" />
-                         </motion.div>
-                         <HoppingText text="Creative Dev" />
-                       </div>
-                       <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
-                    </li>
-                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <div className="flex items-center gap-3 md:gap-4">
-                         <motion.div
-                           animate={{ scale: [1, 1.1, 1], x: [-2, 2, -2] }}
-                           whileHover={{ scale: 1.4, filter: "drop-shadow(0 0 10px #ef4444)" }}
-                           transition={{ animate: { duration: 0.8, repeat: Infinity, ease: "linear" }, hover: { type: "spring", stiffness: 300, damping: 8 } }}
-                         >
-                           <Activity size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity text-red-500/50 group-hover:text-red-500" />
-                         </motion.div>
-                         <HoppingText text=" GSAP / Motion" />
-                       </div>
-                       <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
-                    </li>
-                  </ul>
-                </motion.div>
-
-                {/* Column 3 */}
-                <motion.div 
-                  style={{ opacity: skillFocus3, scale: skillScale3 }}
-                  className="w-[85vw] flex-shrink-0 snap-center md:w-auto flex flex-col space-y-4 md:space-y-12 transition-all duration-300 max-md:!opacity-100 max-md:!scale-100"
-                >
-                  <div className="flex items-center gap-4">
-                    <span className={`font-mono text-[10px] md:text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>03</span>
-                    <span className={`font-mono text-[10px] md:text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Tooling</span>
-                  </div>
-                  <ul className={`text-base sm:text-lg md:text-3xl font-light tracking-tight ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'} space-y-2 md:space-y-6`}>
-                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <div className="flex items-center gap-3 md:gap-4">
-                         <motion.div
-                           animate={{ y: [0, -3, 0], rotate: [0, 5, 0] }}
-                           whileHover={{ scale: 1.4, rotate: 0, y: -10 }}
-                           transition={{ animate: { duration: 4, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 300, damping: 8 } }}
-                         >
-                           <Figma size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
-                         </motion.div>
-                         <HoppingText text="Figma" />
-                       </div>
-                       <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
-                    </li>
-                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <div className="flex items-center gap-3 md:gap-4">
-                         <motion.div
-                           animate={{ skewX: [-10, 10, -10] }}
-                           whileHover={{ scale: 1.3, skewX: 0, filter: "drop-shadow(0 0 10px #ffffff)" }}
-                           transition={{ animate: { duration: 3, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 300, damping: 8 } }}
-                         >
-                           <Wind size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
-                         </motion.div>
-                         <HoppingText text="Framer" />
-                       </div>
-                       <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
-                    </li>
-                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <div className="flex items-center gap-3 md:gap-4">
-                         <motion.div
-                           animate={{ rotate: [0, 15, -15, 0] }}
-                           whileHover={{ scale: 1.5, rotate: 360 }}
-                           transition={{ animate: { duration: 5, repeat: Infinity, ease: "easeInOut" }, hover: { duration: 0.6, ease: "backOut" } }}
-                         >
-                           <Palette size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
-                         </motion.div>
-                         <HoppingText text="Adobe CC" />
-                       </div>
-                       <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
-                    </li>
-                    <li className={`border-b ${isDarkMode ? 'border-zinc-800' : 'border-zinc-300'} pb-4 lg:pb-8 flex justify-between group cursor-pointer hover:text-zinc-500 transition-colors`}>
-                       <div className="flex items-center gap-3 md:gap-4">
-                         <motion.div
-                           animate={{ scale: [1, 1.05, 1], rotateY: [0, 180, 360] }}
-                           whileHover={{ scale: 1.5, rotateY: 360, filter: "drop-shadow(0 0 10px rgba(255,255,255,0.3))" }}
-                           transition={{ animate: { duration: 6, repeat: Infinity, ease: "easeInOut" }, hover: { type: "spring", stiffness: 300, damping: 15 } }}
-                         >
-                           <Box size={window.innerWidth < 768 ? 18 : 24} className="opacity-40 group-hover:opacity-100 transition-opacity" />
-                         </motion.div>
-                         <HoppingText text="Spline / 3D" />
-                       </div>
-                       <span className="font-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">↗</span>
-                    </li>
-                  </ul>
-                </motion.div>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </motion.div>
+    <div className="my-8 md:my-16">
+      <Marquee isDarkMode={isDarkMode} />
     </div>
-  </section>
 
         <section ref={worksRef} id="works" className="h-[400vh]">
           <div className="sticky top-0 h-screen flex flex-col justify-center overflow-hidden pointer-events-auto">
@@ -1804,7 +1549,7 @@ export default function App() {
               className="flex flex-col items-center gap-4 sm:gap-8 md:gap-12 pointer-events-none"
             >
               <nav className="flex flex-row flex-wrap justify-center gap-4 sm:gap-8 md:gap-12 pointer-events-auto">
-                {['home', 'about', 'skills', 'works', 'experiences'].map((section) => (
+                {['home', 'about', 'works', 'experiences'].map((section) => (
                   <a
                     key={section}
                     href={`#${section}`}
