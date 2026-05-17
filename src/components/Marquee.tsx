@@ -34,8 +34,14 @@ export const Marquee = ({ isDarkMode }: { isDarkMode: boolean }) => {
     <div className={`w-full overflow-hidden py-12 border-y ${isDarkMode ? 'border-zinc-800 bg-zinc-950' : 'border-zinc-200 bg-white'}`}>
       <motion.div
         className="flex w-max"
-        animate={{ x: ["0%", "-50%"] }}
-        transition={{ repeat: Infinity, duration: isMobile ? 10 : 20, ease: "linear", repeatType: "loop" }}
+        initial={{ x: 0 }}
+        animate={{ x: "-50%" }}
+        transition={{ 
+          repeat: Infinity, 
+          duration: isMobile ? 30 : 60, 
+          ease: "linear",
+          repeatDelay: 0
+        }}
       >
         {[...TOOLS, ...TOOLS].map((tool, i) => (
           <div key={i} className="flex flex-col items-center gap-4 min-w-[5rem] sm:min-w-[8rem] mr-12 sm:mr-24">

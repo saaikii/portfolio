@@ -210,7 +210,15 @@ const HoppingText = ({ text }: { text: string }) => (
 );
 
 export default function App() {
-  const [isDarkMode, setIsDarkMode] = useState(true);
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    const saved = localStorage.getItem('isDarkMode');
+    return saved !== null ? JSON.parse(saved) : true;
+  });
+
+  useEffect(() => {
+    localStorage.setItem('isDarkMode', JSON.stringify(isDarkMode));
+  }, [isDarkMode]);
+
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
   const [isPaused, setIsPaused] = useState(false);
@@ -938,7 +946,7 @@ export default function App() {
             onAnimationComplete={() => {
               if (progress >= 100) setIsAppLoading(false);
             }}
-            className="fixed inset-0 z-[100] bg-black text-white font-sans overflow-hidden"
+            className={`fixed inset-0 z-[100] ${isDarkMode ? 'bg-black text-white' : 'bg-zinc-50 text-zinc-950'} font-sans overflow-hidden`}
           >
             {/* Ghost Text Marquee */}
             <div className="absolute inset-0 flex items-center overflow-hidden">
@@ -946,27 +954,27 @@ export default function App() {
                     initial={{ x: 0 }}
                     animate={{ x: "-50%" }}
                     transition={{ repeat: Infinity, duration: 20, ease: "linear" }}
-                    className="whitespace-nowrap text-[20vw] font-bold text-[#111] select-none pointer-events-none"
+                    className={`whitespace-nowrap text-[20vw] font-bold ${isDarkMode ? 'text-[#111]' : 'text-zinc-200'} select-none pointer-events-none`}
                 >
                     {"RAFAEL ".repeat(8)}
                 </motion.div>
             </div>
 
             {/* Progress Bar */}
-            <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 max-w-[80%] mx-auto h-[1px] bg-zinc-800">
+            <div className={`absolute inset-x-0 top-1/2 -translate-y-1/2 max-w-[80%] mx-auto h-[1px] ${isDarkMode ? 'bg-zinc-800' : 'bg-zinc-200'}`}>
                 <motion.div
-                  className="h-full bg-white"
+                  className={`h-full ${isDarkMode ? 'bg-white' : 'bg-zinc-950'}`}
                   style={{ width: `${progress}%` }}
                 />
             </div>
 
             {/* Counter */}
-            <div className="absolute bottom-6 right-6 font-mono text-[11px] uppercase tracking-widest">
+            <div className={`absolute bottom-6 right-6 font-mono text-[11px] uppercase tracking-widest ${isDarkMode ? 'text-white' : 'text-zinc-950'}`}>
                 {String(Math.floor(progress)).padStart(3, '0')}
             </div>
 
             {/* Status */}
-            <div className="absolute bottom-6 left-6 font-mono text-[11px] uppercase tracking-widest text-zinc-500">
+            <div className={`absolute bottom-6 left-6 font-mono text-[11px] uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>
                 {progress < 25 ? 'Initializing' : progress < 50 ? 'Loading assets' : progress < 75 ? 'Building scene' : 'Almost ready'}
             </div>
           </motion.div>
