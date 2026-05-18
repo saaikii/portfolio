@@ -1,4 +1,4 @@
-import { useState, useLayoutEffect } from 'react';
+import { useState, useLayoutEffect, useEffect } from 'react';
 import { motion } from 'motion/react';
 
 // NOTE: Please upload these files to src/assets/ to enable the images:
@@ -10,6 +10,7 @@ import framerLogo from '../assets/framer.png';
 import adobeLogo from '../assets/adobe.png';
 import splineLogo from '../assets/spline.png';
 import geminiLogo from '../assets/gemini.png';
+import gsapLogo from '../assets/gsap.png';
 
 const TOOLS = [
   { name: 'Figma', logo: figmaLogo },
@@ -19,10 +20,44 @@ const TOOLS = [
   { name: 'Adobe CC', logo: adobeLogo },
   { name: 'Spline', logo: splineLogo },
   { name: 'Gemini', logo: geminiLogo },
+  { name: 'GSAP', logo: gsapLogo },
 ];
+
+const ToolItem = ({ tool, isDarkMode, i }: { tool: typeof TOOLS[0], isDarkMode: boolean, i: number }) => {
+  const [scale, setScale] = useState(1);
+
+  // Shrink over time if scaled up
+  useEffect(() => {
+    if (scale > 1) {
+      const timer = setTimeout(() => {
+        setScale(prev => Math.max(1, prev - 0.05));
+      }, 50);
+      return () => clearTimeout(timer);
+    }
+  }, [scale]);
+
+  const handleClick = () => {
+    setScale(prev => Math.min(prev + 0.3, 2.5));
+  };
+
+  return (
+    <motion.div 
+      key={i} 
+      animate={{ scale: scale }}
+      whileHover={{ scale: scale * 1.1 }}
+      whileTap={{ scale: scale * 0.9, rotate: [0, -10, 10, -10, 0] }}
+      onClick={handleClick}
+      className="flex flex-col items-center gap-4 min-w-[5rem] sm:min-w-[8rem] mr-12 sm:mr-24 cursor-pointer"
+    >
+      <img src={tool.logo} alt={tool.name} className="w-10 h-10 sm:w-16 sm:h-16 object-contain" />
+      <span className={`text-xs sm:text-sm font-mono ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>{tool.name}</span>
+    </motion.div>
+  );
+};
 
 export const Marquee = ({ isDarkMode }: { isDarkMode: boolean }) => {
   const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' ? window.innerWidth < 640 : false);
+  const [isPaused, setIsPaused] = useState(false);
 
   useLayoutEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < 640);
@@ -32,24 +67,19 @@ export const Marquee = ({ isDarkMode }: { isDarkMode: boolean }) => {
 
   return (
     <div className={`w-full overflow-hidden py-12 border-y ${isDarkMode ? 'border-zinc-800 bg-zinc-950' : 'border-zinc-200 bg-white'}`}>
-      <motion.div
-        className="flex w-max"
-        initial={{ x: 0 }}
-        animate={{ x: "-50%" }}
-        transition={{ 
-          repeat: Infinity, 
-          duration: isMobile ? 30 : 60, 
-          ease: "linear",
-          repeatDelay: 0
+      <div
+        className="flex w-max animate-marquee"
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        style={{ 
+          animationPlayState: isPaused ? 'paused' : 'running',
+          animationDuration: isMobile ? '10s' : '20s' 
         }}
       >
         {[...TOOLS, ...TOOLS].map((tool, i) => (
-          <div key={i} className="flex flex-col items-center gap-4 min-w-[5rem] sm:min-w-[8rem] mr-12 sm:mr-24">
-            <img src={tool.logo} alt={tool.name} className="w-10 h-10 sm:w-16 sm:h-16 object-contain" />
-            <span className={`text-xs sm:text-sm font-mono ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>{tool.name}</span>
-          </div>
+          <ToolItem key={i} tool={tool} isDarkMode={isDarkMode} i={i} />
         ))}
-      </motion.div>
+      </div>
     </div>
   );
 };
