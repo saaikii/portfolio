@@ -23,6 +23,7 @@ export const StarfieldWarp: React.FC = () => {
       offset: number;
       px: number;
       py: number;
+      color: number[];
     }
 
     const stars: Star[] = [];
@@ -44,6 +45,20 @@ export const StarfieldWarp: React.FC = () => {
       const y = cy + Math.sin(s.angle) * s.distance;
       s.px = x;
       s.py = y;
+      
+      const isColored = Math.random() > 0.7;
+      if (isColored) {
+          const colors = [
+              [255, 150, 150], // Soft Red
+              [150, 200, 255], // Soft Blue
+              [255, 255, 150], // Soft Yellow
+              [150, 255, 150], // Soft Green
+              [255, 150, 255], // Soft Purple
+          ];
+          s.color = colors[Math.floor(Math.random() * colors.length)];
+      } else {
+          s.color = [255, 255, 255];
+      }
       
       return s;
     };
@@ -103,8 +118,9 @@ export const StarfieldWarp: React.FC = () => {
         }
 
         const gradient = ctx.createLinearGradient(startX, startY, x, y);
-        gradient.addColorStop(0, `rgba(255, 255, 255, 0)`);
-        gradient.addColorStop(1, `rgba(255, 255, 255, ${twinkle})`);
+        const [r, g, b] = star.color;
+        gradient.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0)`);
+        gradient.addColorStop(1, `rgba(${r}, ${g}, ${b}, ${twinkle})`);
 
         ctx.beginPath();
         ctx.strokeStyle = gradient;
