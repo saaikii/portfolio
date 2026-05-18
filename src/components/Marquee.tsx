@@ -66,19 +66,37 @@ export const Marquee = ({ isDarkMode }: { isDarkMode: boolean }) => {
   }, []);
 
   return (
-    <div className={`w-full overflow-hidden py-12 border-y ${isDarkMode ? 'border-zinc-800 bg-zinc-950' : 'border-zinc-200 bg-white'}`}>
-      <div
-        className="flex w-max animate-marquee"
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
-        style={{ 
-          animationPlayState: isPaused ? 'paused' : 'running',
-          animationDuration: isMobile ? '10s' : '20s' 
-        }}
-      >
-        {[...TOOLS, ...TOOLS].map((tool, i) => (
-          <ToolItem key={i} tool={tool} isDarkMode={isDarkMode} i={i} />
-        ))}
+    <div className="w-full flex flex-col gap-4">
+      <div className={`w-full overflow-hidden py-12 border-y ${isDarkMode ? 'border-zinc-800 bg-zinc-950' : 'border-zinc-200 bg-white'}`}>
+        <div
+          className="flex w-max animate-marquee"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          style={{ 
+            animationPlayState: isPaused ? 'paused' : 'running',
+            animationDuration: isMobile ? '10s' : '20s' 
+          }}
+        >
+          {[...TOOLS, ...TOOLS].map((tool, i) => (
+            <ToolItem key={i} tool={tool} isDarkMode={isDarkMode} i={i} />
+          ))}
+        </div>
+      </div>
+
+      <div className={`w-full overflow-hidden py-12 border-y ${isDarkMode ? 'border-zinc-800 bg-zinc-950' : 'border-zinc-200 bg-white'}`}>
+        <div
+          className="flex w-max animate-marquee-reverse"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          style={{ 
+            animationPlayState: isPaused ? 'paused' : 'running',
+            animationDuration: isMobile ? '10s' : '20s' 
+          }}
+        >
+          {[...TOOLS, ...TOOLS].map((tool, i) => (
+            <ToolItem key={`rev-${i}`} tool={tool} isDarkMode={isDarkMode} i={i} />
+          ))}
+        </div>
       </div>
     </div>
   );

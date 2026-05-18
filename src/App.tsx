@@ -1365,7 +1365,7 @@ export default function App() {
       </div>
     </section>
 
-    <div className="my-8 md:my-16">
+    <div className="mt-8 md:mt-16 mb-0">
       <Marquee isDarkMode={isDarkMode} />
     </div>
 
