@@ -8,9 +8,10 @@ interface ResumeModalProps {
   onClose: () => void;
   isDarkMode: boolean;
   experiences: Experience[];
+  profileImageUrl?: string;
 }
 
-export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose, isDarkMode, experiences }) => {
+export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose, isDarkMode, experiences, profileImageUrl }) => {
   const handlePrint = () => {
     window.print();
   };
@@ -68,30 +69,37 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose, isDar
             {/* Content */}
             <div className="px-4 sm:px-8 py-8 sm:py-12 space-y-12 sm:space-y-16 print:p-0">
               {/* Profile Overview */}
-              <div className="space-y-4 sm:space-y-6">
-                <div>
-                  <h1 className="text-4xl sm:text-5xl font-light tracking-tighter mb-1 sm:mb-2">Rafael</h1>
-                  <p className={`text-lg sm:text-xl font-light ${isDarkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>Senior Product Designer</p>
+              <div className="flex flex-col sm:flex-row gap-6 items-start sm:items-center">
+                {profileImageUrl && (
+                  <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full overflow-hidden shrink-0 border-2 border-zinc-800">
+                    <img src={profileImageUrl} alt="Rafael" className="w-full h-full object-cover" />
+                  </div>
+                )}
+                <div className="space-y-4 sm:space-y-6">
+                  <div>
+                    <h1 className="text-4xl sm:text-5xl font-light tracking-tighter mb-1 sm:mb-2">Rafael</h1>
+                    <p className={`text-lg sm:text-xl font-light ${isDarkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>Senior Product Designer</p>
+                  </div>
+                  
+                  <div className="flex flex-wrap gap-6 text-sm font-light">
+                    <div className="flex items-center gap-2">
+                      <MapPin size={14} className="text-zinc-500" />
+                      <span>Global Remote</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Mail size={14} className="text-zinc-500" />
+                      <span>IMADUMMY72@GMAIL.COM</span>
+                    </div>
+                    <div className="flex items-center gap-2 cursor-pointer hover:text-zinc-500 transition-colors">
+                      <Github size={14} className="text-zinc-500" />
+                      <span>Github</span>
+                    </div>
+                  </div>
                 </div>
-                
-                <div className="flex flex-wrap gap-6 text-sm font-light">
-                  <div className="flex items-center gap-2">
-                    <MapPin size={14} className="text-zinc-500" />
-                    <span>Global Remote</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Mail size={14} className="text-zinc-500" />
-                    <span>IMADUMMY72@GMAIL.COM</span>
-                  </div>
-                  <div className="flex items-center gap-2 cursor-pointer hover:text-zinc-500 transition-colors">
-                    <Github size={14} className="text-zinc-500" />
-                    <span>Github</span>
-                  </div>
-                </div>
+              </div>
 
-                <div className={`text-lg font-light leading-relaxed ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'} max-w-xl`}>
-                  Specializing in the intersection of motion design, typographic systems, and advanced interaction models to craft digital products that leave a lasting impression.
-                </div>
+              <div className={`text-lg font-light leading-relaxed ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'} max-w-xl`}>
+                Specializing in the intersection of motion design, typographic systems, and advanced interaction models to craft digital products that leave a lasting impression.
               </div>
 
               {/* Experience */}

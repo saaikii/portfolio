@@ -948,7 +948,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className={`relative min-h-screen font-sans transition-colors duration-500 overflow-x-clip ${isDarkMode ? 'bg-zinc-950 text-zinc-100' : 'bg-zinc-50 text-zinc-900'}`}>
+    <div className={`relative min-h-screen font-sans transition-colors duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-x-clip ${isDarkMode ? 'bg-zinc-950 text-zinc-100' : 'bg-zinc-50 text-zinc-900'}`}>
       <AnimatePresence mode="wait">
         {isAppLoading && (
           <motion.div
@@ -1827,6 +1827,7 @@ export default function App() {
         onClose={() => setIsResumeOpen(false)} 
         isDarkMode={isDarkMode} 
         experiences={EXPERIENCES} 
+        profileImageUrl={imgDark}
       />
 
       {/* Contact Modal (Brutalist Takeover) */}
