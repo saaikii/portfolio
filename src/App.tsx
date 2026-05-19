@@ -272,7 +272,12 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    setIsMobileDevice(window.innerWidth < 768 || 'ontouchstart' in window);
+    const handleResize = () => {
+      setIsMobileDevice(window.innerWidth < 768 || 'ontouchstart' in window);
+    };
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   useEffect(() => {
@@ -468,7 +473,6 @@ export default function App() {
   const xRef = useRef<HTMLAnchorElement>(null);
   const facebookRef = useRef<HTMLAnchorElement>(null);
   const githubRef = useRef<HTMLAnchorElement>(null);
-  const worksRef = useRef<HTMLDivElement>(null);
 
   const heroContainerRef = useRef<HTMLDivElement>(null);
   const experiencesRef = useRef<HTMLDivElement>(null);
@@ -478,11 +482,6 @@ export default function App() {
     offset: ["start start", "end end"]
   }).scrollYProgress;
 
-  const { scrollYProgress } = useScroll({
-    target: worksRef,
-    offset: ["start start", "end end"]
-  });
-
   const { scrollYProgress: experienceProgress } = useScroll({
     target: experiencesRef,
     offset: ["start start", "end end"]
@@ -490,13 +489,10 @@ export default function App() {
 
   const [openExperienceIndex, setOpenExperienceIndex] = useState<number | null>(null);
 
+  // Automatically open timelines as you scroll through them
   useMotionValueEvent(experienceProgress, "change", (latest) => {
-    // 0.0 to 1.0 mapped to our 3 experiences
-    // 0.0 - 0.2: none
-    // 0.2 - 0.4: index 0
-    // 0.5 - 0.7: index 1
-    // 0.8 - 1.0: index 2
-    if (latest < 0.15) {
+    // latest goes from 0.0 to 1.0 as the user scrolls through the section
+    if (latest < 0.1) {
       setOpenExperienceIndex(null);
     } else if (latest < 0.45) {
       setOpenExperienceIndex(0);
@@ -507,29 +503,43 @@ export default function App() {
     }
   });
 
-  // Performance optimization: disable WebGL simulation when scrolling past the hero
+  // Performance optimization: disable WebGL and physics simulation when not needed
   const [isSimulationActive, setIsSimulationActive] = useState(true);
   const isSimulationActiveRef = useRef(true);
+  const engineRef = useRef<Matter.Engine | null>(null);
 
-  useMotionValueEvent(heroScroll, "change", (latest) => {
-    if (latest > 0.15 && isSimulationActive) {
-      setIsSimulationActive(false);
-      isSimulationActiveRef.current = false;
-    } else if (latest <= 0.15 && !isSimulationActive) {
-      setIsSimulationActive(true);
-      isSimulationActiveRef.current = true;
-    }
-  });
+  useEffect(() => {
+    const checkSimulationState = () => {
+      const latest = heroScroll.get() || 0;
+      const isActive = latest <= 0.15 && !isMobileDevice && activeSection === 'home';
+      
+      if (isActive !== isSimulationActiveRef.current) {
+        setIsSimulationActive(isActive);
+        isSimulationActiveRef.current = isActive;
+        
+        if (engineRef.current && engineRef.current.timing) {
+          engineRef.current.timing.timeScale = isActive ? 1 : 0;
+        }
 
-  // Horizontal scroll mapping for the works section
-  const x = useTransform(scrollYProgress, [0, 1], ["0%", "-75%"]);
-  
-  // Parallax transform for project images (slow panning effect)
-  const worksImageX = useTransform(scrollYProgress, [0, 1], ["-15%", "15%"]);
-  
+        if (isActive) {
+          // If we activate simulation, ensure the elements are visible since initialization might have been skipped
+          if (photoRef.current) photoRef.current.style.opacity = '1';
+          if (xRef.current) xRef.current.style.opacity = '1';
+          if (facebookRef.current) facebookRef.current.style.opacity = '1';
+          if (githubRef.current) githubRef.current.style.opacity = '1';
+        }
+      }
+    };
+
+    checkSimulationState();
+    const unsub = heroScroll.on("change", checkSimulationState);
+    return () => unsub();
+  }, [isMobileDevice, activeSection, heroScroll]);
+
   const scale = useTransform(heroScroll, [0, 0.4, 0.7, 0.85, 1], [1, 2.5, 10, 40, 150]);
   const heroScrollOpacity = useTransform(heroScroll, [0, 0.8, 0.95, 1], [1, 1, 0, 0]);
   const blur = useTransform(heroScroll, [0, 0.6, 0.8, 1], ["blur(0px)", "blur(0px)", "blur(8px)", "blur(20px)"]);
+  const homeBackdropBlur = useTransform(heroScroll, [0, 0.4, 0.8, 0.95, 1], ["blur(0px)", "blur(0px)", "blur(32px)", "blur(32px)", "blur(0px)"]);
   const physicsOpacity = useTransform(heroScroll, [0, 0.15], [1, 0]);
 
   // About Section synchronized zoom-out scroll transition
@@ -640,6 +650,7 @@ export default function App() {
       Events = Matter.Events;
 
     const engine = Engine.create();
+    engineRef.current = engine;
     
     const initialSceneRect = sceneRef.current.getBoundingClientRect();
     
@@ -666,7 +677,9 @@ export default function App() {
         });
       });
       
-      // Make elements visible
+      // Make elements visible only if simulation is active
+      if (!isSimulationActiveRef.current) return;
+      
       if (photoRef.current) photoRef.current.style.opacity = '1';
       if (xRef.current) xRef.current.style.opacity = '1';
       if (facebookRef.current) facebookRef.current.style.opacity = '1';
@@ -782,6 +795,7 @@ export default function App() {
 
     return () => {
       Matter.Engine.clear(engine);
+      engineRef.current = null;
       window.removeEventListener('resize', handleResize);
     };
   }, [startMainAnimations]);
@@ -985,7 +999,7 @@ export default function App() {
       <div 
         className={`fixed inset-0 z-0 pointer-events-none transition-opacity duration-1000 hidden md:block ${isFooterInView || activeSection !== 'home' ? 'opacity-0' : 'opacity-100'}`}
       >
-        {!isMobileDevice && (
+        {!isMobileDevice && activeSection === 'home' && (
           <FluidCanvas 
             preset="hero" 
             surfaceColor={isDarkMode ? { r: 9, g: 9, b: 11 } : { r: 250, g: 250, b: 250 }}
@@ -1156,6 +1170,7 @@ export default function App() {
       <main className="relative z-10 w-full">
         <section ref={heroContainerRef} id="home" className="h-[400vh] relative z-20">
           <div className="sticky top-0 h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-transparent pointer-events-none">
+            <motion.div style={{ backdropFilter: homeBackdropBlur, WebkitBackdropFilter: homeBackdropBlur }} className="absolute inset-0 z-[-1] pointer-events-none transition-filter duration-75"></motion.div>
             <div ref={sceneRef} className="absolute inset-0 z-0 w-full h-screen pointer-events-none">
               <motion.div style={{ opacity: physicsOpacity }} className="absolute inset-0 z-0 w-full h-screen pointer-events-none">
                 <div ref={photoRef} className={`absolute top-0 left-0 w-32 h-40 md:w-48 md:h-60 cursor-grab active:cursor-grabbing z-20 select-none opacity-0 pointer-events-auto`} style={{ transition: 'opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s' }}>
@@ -1369,29 +1384,30 @@ export default function App() {
       <Marquee isDarkMode={isDarkMode} />
     </div>
 
-        <section ref={worksRef} id="works" className="h-[400vh]">
-          <div className="sticky top-0 h-screen flex flex-col justify-center overflow-hidden pointer-events-auto">
+        <section id="works" className="relative z-20 px-6 md:px-12 lg:px-24 pt-16 md:pt-24 lg:pt-32 pb-0 md:pb-0 pointer-events-auto w-full">
+          <div className="w-full max-w-7xl mx-auto flex flex-col">
             <motion.h2 
               initial={{ opacity: 0, y: 30, filter: 'blur(8px)', color: isDarkMode ? '#52525b' : '#a1a1aa' }}
               whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)', color: isDarkMode ? '#f4f4f5' : '#18181b' }}
               viewport={{ once: true, margin: '-50px' }}
               transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-              className={`absolute top-24 left-6 md:left-12 lg:left-24 text-2xl md:text-4xl font-light tracking-tighter z-30`}
+              className={`text-3xl sm:text-5xl md:text-7xl font-light tracking-tighter mb-8 md:mb-16`}
             >
               Selected <em className="font-display italic text-zinc-500">Works</em>
             </motion.h2>
-            <motion.div style={{ x }} className="flex flex-row items-center gap-12 md:gap-32 w-max px-6 md:px-12 lg:px-24 mt-24">
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-x-12 md:gap-y-24 w-full">
               {PROJECTS.map((project, index) => (
                 <motion.div
                   key={project.id}
-                  initial={{ opacity: 0 }}
-                  whileInView={{ opacity: 1 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.8, ease: "easeOut" }}
+                  initial={{ opacity: 0, y: 40 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.1 }}
+                  transition={{ duration: 0.8, delay: index % 2 === 0 ? 0 : 0.2, ease: "easeOut" }}
                 >
                   <motion.div 
                     layoutId={`project-${project.id}`}
-                    className="group cursor-pointer flex-shrink-0 w-[90vw] md:w-[60vw] max-w-[900px] relative"
+                    className={`group cursor-pointer w-full relative ${index % 2 === 1 ? 'md:mt-32' : ''}`}
                     onClick={() => {
                       setSelectedProject(project);
                       setCurrentImageIndex(0);
@@ -1399,17 +1415,17 @@ export default function App() {
                     whileHover={{ scale: 0.98 }}
                     transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
                   >
-                    <div className="flex flex-col gap-4 md:gap-10">
+                    <div className="flex flex-col gap-4 md:gap-8">
                       {/* Image Container */}
-                      <div className={`aspect-[16/10] overflow-hidden relative transition-all duration-700 ${isDarkMode ? 'bg-zinc-900 border-zinc-800' : 'bg-zinc-100 border-zinc-200'}`}>
+                      <div className={`aspect-[4/3] rounded-sm overflow-hidden relative transition-all duration-700 ${isDarkMode ? 'bg-zinc-900 border-zinc-800' : 'bg-zinc-100 border-zinc-200'}`}>
                         <SafeImage 
                           src={project.image} 
                           alt={project.title} 
-                          style={{ x: worksImageX, scale: 1.15 }}
+                          style={{ scale: 1.05 }}
                           className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.10] transition-transform duration-[1.5s] ease-out mix-blend-luminosity hover:mix-blend-normal opacity-80 group-hover:opacity-100" 
                           referrerPolicy="no-referrer" 
                           loading="lazy" 
-                          aspectRatio="16/10"
+                          aspectRatio="4/3"
                           containerClassName="w-full h-full"
                           fallbackSrc="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80"
                         />
@@ -1417,22 +1433,27 @@ export default function App() {
                       </div>
 
                       {/* Content Container */}
-                      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6 px-2">
+                      <div className="flex flex-col gap-4 px-1">
                         <div>
                           <div className="flex items-center gap-3 mb-2 md:mb-3">
                             <span className={`font-mono text-[10px] md:text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>{String(index + 1).padStart(2, '0')}</span>
                             <span className={`h-px w-6 md:w-8 ${isDarkMode ? 'bg-zinc-700' : 'bg-zinc-300'}`} />
                             <span className={`font-mono text-[10px] md:text-xs uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>{project.year}</span>
+                            <span className={`h-px flex-1 ${isDarkMode ? 'bg-zinc-800' : 'bg-zinc-200'}`} />
+                            <p className={`text-[10px] md:text-xs font-mono uppercase tracking-widest ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>{project.category}</p>
                           </div>
-                          <h3 className={`text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-light tracking-tighter transition-colors group-hover:text-zinc-500 ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>
+                          <h3 className={`text-2xl sm:text-3xl md:text-4xl font-light tracking-tighter transition-colors group-hover:text-zinc-500 ${isDarkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>
                             {project.title}
                           </h3>
+                        </div>
+                        
+                        <div className="flex flex-wrap items-center justify-between gap-4 mt-2">
                           {project.tags && project.tags.length > 0 && (
-                            <div className="flex flex-wrap gap-2 mt-3 md:mt-4">
+                            <div className="flex flex-wrap gap-2">
                               {project.tags.map(tag => (
                                 <span 
                                   key={tag} 
-                                  className={`text-[10px] sm:text-xs font-mono uppercase tracking-wider px-2 py-1 rounded-sm border ${
+                                  className={`text-[9px] sm:text-[10px] font-mono uppercase tracking-wider px-2 py-1.5 rounded-sm border ${
                                     isDarkMode 
                                       ? 'bg-zinc-900 border-zinc-800 text-zinc-400' 
                                       : 'bg-zinc-100 border-zinc-200 text-zinc-600'
@@ -1443,18 +1464,15 @@ export default function App() {
                               ))}
                             </div>
                           )}
-                        </div>
-                        
-                        <div className="flex flex-col md:items-end gap-2 md:gap-3">
-                          <p className={`text-base md:text-xl font-light ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>{project.category}</p>
-                          <div className="flex flex-wrap gap-1.5 md:gap-2 md:justify-end">
+
+                          <div className="flex flex-wrap gap-1.5 md:gap-2">
                             {project.technologies.slice(0, 3).map((tech) => (
-                              <div key={tech.name} title={tech.name} className={`flex items-center justify-center w-7 h-7 md:w-10 md:h-10 rounded-full transition-all duration-300 ${isDarkMode ? 'bg-zinc-800 text-zinc-400' : 'bg-zinc-100 text-zinc-500 hover:scale-110'}`}>
+                              <div key={tech.name} title={tech.name} className={`flex items-center justify-center w-8 h-8 rounded-full transition-all duration-300 ${isDarkMode ? 'bg-zinc-800 text-zinc-400' : 'bg-zinc-100 text-zinc-500 hover:scale-110'}`}>
                                 {tech.icon}
                               </div>
                             ))}
                             {project.technologies.length > 3 && (
-                               <div className={`flex items-center justify-center w-7 h-7 md:w-10 md:h-10 rounded-full font-mono text-[10px] md:text-xs ${isDarkMode ? 'bg-zinc-800 text-zinc-400' : 'bg-zinc-100 text-zinc-500'}`}>
+                               <div className={`flex items-center justify-center w-8 h-8 rounded-full font-mono text-[10px] md:text-xs ${isDarkMode ? 'bg-zinc-800 text-zinc-400' : 'bg-zinc-100 text-zinc-500'}`}>
                                  +{project.technologies.length - 3}
                                </div>
                             )}
@@ -1465,15 +1483,19 @@ export default function App() {
                   </motion.div>
                 </motion.div>
               ))}
-            </motion.div>
+            </div>
           </div>
         </section>
 
         <section id="experiences" ref={experiencesRef} className="h-[400vh] relative z-20">
-          <div className="sticky top-0 h-screen w-full flex flex-col justify-center px-6 md:px-12 lg:px-24 pt-20 md:pt-32 pb-12">
-            <div className="max-w-[1600px] mx-auto w-full">
-              <motion.div>
-                <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-12 gap-8">
+          <div className="sticky top-0 h-[100dvh] w-full flex flex-col justify-start px-6 md:px-12 lg:px-24 pt-16 md:pt-24 lg:pt-32 pb-6 md:pb-8 overflow-hidden">
+            <div className="w-full max-w-[1600px] mx-auto flex flex-col justify-start">
+              <motion.div
+                style={{
+                  y: useTransform(experienceProgress, [0, 0.2, 0.5, 0.8, 1], ["0%", "0%", isMobileDevice ? "-15%" : "-10%", isMobileDevice ? "-35%" : "-20%", isMobileDevice ? "-45%" : "-25%"])
+                }}
+              >
+                <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-8 md:mb-16 gap-4 md:gap-8">
                   <motion.h2 
                     initial={{ opacity: 0, y: 30, filter: 'blur(8px)', color: isDarkMode ? '#52525b' : '#a1a1aa' }}
                     whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)', color: isDarkMode ? '#f4f4f5' : '#18181b' }}
@@ -1515,6 +1537,7 @@ export default function App() {
                         i={i} 
                         isDarkMode={isDarkMode} 
                         isOpen={openExperienceIndex === i}
+                        onToggle={() => setOpenExperienceIndex(openExperienceIndex === i ? null : i)}
                       />
                     );
                   })}
@@ -1655,35 +1678,20 @@ export default function App() {
               </AnimatePresence>
 
               {selectedProject.images && selectedProject.images.length > 1 && (
-                <div className="absolute bottom-6 md:bottom-12 right-6 md:right-12 z-20 flex gap-4 md:gap-6 items-center">
-                  <div className="flex gap-2 p-2 rounded-full backdrop-blur-md bg-black/20 border border-white/10">
-                    <button 
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setCurrentImageIndex(prev => prev === 0 ? selectedProject.images!.length - 1 : prev - 1);
-                      }}
-                      className="p-3 md:p-4 rounded-full transition-all duration-300 hover:bg-white/20 text-white"
-                    >
-                      <ChevronLeft size={18} />
-                    </button>
-                    <button 
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setCurrentImageIndex(prev => prev === selectedProject.images!.length - 1 ? 0 : prev + 1);
-                      }}
-                      className="p-3 md:p-4 rounded-full transition-all duration-300 hover:bg-white/20 text-white"
-                    >
-                      <ChevronRight size={18} />
-                    </button>
-                  </div>
-                  
-                  <div className="hidden md:flex gap-2">
-                    {selectedProject.images.map((_, idx) => (
+                <div className="absolute bottom-4 sm:bottom-8 left-0 right-0 z-20 flex justify-center px-4 md:px-12 w-full pointer-events-none">
+                  <div className="flex gap-2 md:gap-3 p-2 rounded-xl backdrop-blur-md bg-black/40 border border-white/10 max-w-full overflow-x-auto snap-x pointer-events-auto scrollbar-hide shadow-xl" style={{ scrollbarWidth: 'none' }}>
+                    {selectedProject.images.map((imgSrc, idx) => (
                       <button
                         key={idx}
                         onClick={(e) => { e.stopPropagation(); setCurrentImageIndex(idx); }}
-                        className={`h-1 transition-all duration-500 rounded-full ${idx === currentImageIndex ? 'bg-white w-8' : 'bg-white/30 hover:bg-white/60 w-2'}`}
-                      />
+                        className={`relative shrink-0 w-16 h-12 sm:w-20 sm:h-14 md:w-24 md:h-16 rounded overflow-hidden transition-all duration-300 snap-center ${idx === currentImageIndex ? 'ring-2 ring-white opacity-100 scale-95' : 'opacity-40 hover:opacity-100 scale-100 hover:scale-95'}`}
+                      >
+                        <SafeImage 
+                          src={imgSrc} 
+                          alt={`${selectedProject.title} thumbnail ${idx + 1}`} 
+                          className="absolute inset-0 w-full h-full object-cover"
+                        />
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -1825,6 +1833,7 @@ export default function App() {
       <AnimatePresence>
         {isContactModalOpen && (
           <motion.div
+            key="contact-modal"
             initial={{ clipPath: 'inset(100% 0% 0% 0%)', opacity: 0 }}
             animate={{ clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 }}
             exit={{ clipPath: 'inset(100% 0% 0% 0%)', opacity: 0 }}
