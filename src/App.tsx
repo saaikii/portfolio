@@ -14,6 +14,7 @@ import { ExperienceAccordionItem, type Experience } from './components/Experienc
 import Lenis from 'lenis';
 import { SafeImage } from './components/SafeImage';
 import { ResumeModal } from './components/ResumeModal';
+import { ChatInterface } from './components/ChatInterface';
 import { StarfieldWarp } from './components/StarfieldWarp';
 import { Marquee } from './components/Marquee';
 
@@ -1699,7 +1700,7 @@ export default function App() {
             </div>
 
             {/* Right Content */}
-            <div className={`w-full lg:h-full overflow-y-auto no-scrollbar relative z-10 flex flex-col justify-center px-6 py-12 md:px-16 lg:px-24 xl:px-32 ${isDarkMode ? 'bg-[#09090b]' : 'bg-[#f8f9fa]'}`}>
+            <div className={`w-full lg:h-full overflow-y-auto no-scrollbar relative z-10 flex flex-col justify-center px-6 sm:px-10 py-12 md:px-16 lg:px-24 xl:px-32 ${isDarkMode ? 'bg-[#09090b]' : 'bg-[#f8f9fa]'}`}>
               <motion.div 
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -1760,16 +1761,16 @@ export default function App() {
               >
                 <div>
                   <h4 className={`font-mono text-[10px] sm:text-[11px] mb-6 uppercase tracking-widest font-semibold ${isDarkMode ? 'text-zinc-600' : 'text-zinc-400'}`}>Technologies Used</h4>
-                  <ul className="flex flex-col gap-3">
+                  <div className="grid grid-cols-2 gap-4">
                     {selectedProject.technologies.map((tech) => (
-                      <li key={tech.name} className="flex items-center gap-3">
-                        <span className={`p-2 rounded-lg border ${isDarkMode ? 'bg-zinc-900 border-zinc-800 text-zinc-300' : 'bg-white border-zinc-200 text-zinc-700'}`}>
+                      <div key={tech.name} className={`flex items-center gap-3 p-3 rounded-xl border ${isDarkMode ? 'bg-zinc-900/50 border-zinc-800' : 'bg-white border-zinc-200'}`}>
+                        <span className={`p-1.5 rounded-lg border ${isDarkMode ? 'bg-zinc-900 border-zinc-800 text-zinc-300' : 'bg-zinc-50 border-zinc-200 text-zinc-700'}`}>
                           {tech.icon}
                         </span>
-                        <span className={`text-sm md:text-base font-medium ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'}`}>{tech.name}</span>
-                      </li>
+                        <span className={`text-sm font-medium ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'}`}>{tech.name}</span>
+                      </div>
                     ))}
-                  </ul>
+                  </div>
                 </div>
 
                 {(selectedProject.liveDemoUrl || selectedProject.caseStudyUrl) && (
@@ -1814,7 +1815,7 @@ export default function App() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.8, y: 20 }}
             onClick={scrollToTop}
-            className={`fixed bottom-8 right-8 z-50 p-3 rounded-full shadow-lg backdrop-blur-md transition-colors duration-300 ${isDarkMode ? 'bg-zinc-800/80 hover:bg-zinc-700 text-white' : 'bg-white/80 hover:bg-zinc-100 text-black border border-zinc-200'}`}
+            className={`fixed bottom-8 left-8 z-50 p-3 rounded-full shadow-lg backdrop-blur-md transition-colors duration-300 ${isDarkMode ? 'bg-zinc-800/80 hover:bg-zinc-700 text-white' : 'bg-white/80 hover:bg-zinc-100 text-black border border-zinc-200'}`}
             aria-label="Scroll to top"
           >
             <ArrowUp size={24} />
@@ -1829,6 +1830,8 @@ export default function App() {
         experiences={EXPERIENCES} 
         profileImageUrl={imgDark}
       />
+      
+      <ChatInterface isDarkMode={isDarkMode} activeSection={activeSection} />
 
       {/* Contact Modal (Brutalist Takeover) */}
       <AnimatePresence>

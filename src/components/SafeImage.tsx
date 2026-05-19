@@ -81,12 +81,12 @@ export const SafeImage: React.FC<SafeImageProps & MotionProps> = ({
           {...(props as any)}
           src={imageSrc}
           alt={alt}
-          className={`${className} ${isLoading ? 'opacity-0' : 'opacity-100'} transition-opacity duration-300`}
+          className={`${className} ${isLoading ? 'opacity-50 blur-2xl' : 'opacity-100 blur-none'} transition-all duration-500`}
           style={style}
           onLoad={handleLoad}
           onError={handleError}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: isLoading ? 0 : 1 }}
+          initial={{ opacity: 0, filter: 'blur(20px)' }}
+          animate={{ opacity: isLoading ? 0.5 : 1, filter: isLoading ? 'blur(20px)' : 'blur(0px)' }}
         />
       )}
 
