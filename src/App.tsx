@@ -961,7 +961,7 @@ export default function App() {
         const dockStation = document.getElementById("dock-station");
         if (dockStation) {
           dockStation.classList.add("border-dashed", "border-zinc-500", "opacity-50");
-          dockStation.innerHTML = "Dock Station";
+          dockStation.innerHTML = "";
           if (musicPlayerRef.current) {
             musicPlayerRef.current.setIsPlaying(false);
             musicPlayerRef.current.setIsDocked(false);
@@ -981,8 +981,9 @@ export default function App() {
       const distance = Math.sqrt(dx * dx + dy * dy);
 
       if (event.body === bodies.photo) {
+        const isMobileNow = window.innerWidth < 768;
         const dockStation = document.getElementById("dock-station");
-        if (dockStation && sceneRef.current) {
+        if (!isMobileNow && dockStation && sceneRef.current) {
           const dockRect = dockStation.getBoundingClientRect();
           const sceneRect = sceneRef.current.getBoundingClientRect();
           const dockX = dockRect.left - sceneRect.left + dockRect.width / 2;
@@ -1391,7 +1392,7 @@ export default function App() {
           boxShadow: "0 0 10px rgba(0,0,0,0.2)",
         }}
       />
-      <MouseTrail />
+      <MouseTrail activeSection={activeSection} />
       <div
         className={`fixed top-0 left-0 right-0 z-50 flex justify-center px-4 md:px-6 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${isScrolled ? "py-4 lg:py-6" : "py-6 lg:py-10"} ${isFooterInView ? "opacity-0 pointer-events-none" : "opacity-100"}`}
       >
@@ -1617,9 +1618,8 @@ export default function App() {
                 </div>
                 <div
                   id="dock-station"
-                  className={`absolute bottom-20 right-10 md:right-20 w-[290px] md:w-[370px] h-[130px] md:h-[170px] border-2 border-dashed border-zinc-500 rounded-[24px] flex items-center justify-center opacity-50`}
+                  className={`hidden md:flex absolute bottom-20 right-20 w-[370px] h-[170px] border-2 border-dashed border-zinc-500 rounded-[24px] items-center justify-center opacity-50`}
                 >
-                  Dock Station
                 </div>
 
                 <a

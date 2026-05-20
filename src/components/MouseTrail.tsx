@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion, useMotionValue } from 'motion/react';
 
-export default function MouseTrail() {
+export default function MouseTrail({ activeSection }: { activeSection?: string }) {
   const cursorX = useMotionValue(-100);
   const cursorY = useMotionValue(-100);
   const [isHovering, setIsHovering] = useState(false);
@@ -33,6 +33,10 @@ export default function MouseTrail() {
       window.removeEventListener('mouseover', handleMouseOver);
     };
   }, [cursorX, cursorY]);
+
+  if (activeSection === 'home') {
+    return null;
+  }
 
   return (
     <motion.div

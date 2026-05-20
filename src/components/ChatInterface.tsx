@@ -68,9 +68,9 @@ export const ChatInterface = ({ isDarkMode, activeSection }: { isDarkMode: boole
     <>
       <button 
         onClick={() => setIsOpen(!isOpen)} 
-        className={`fixed bottom-6 right-6 p-4 rounded-tl-3xl rounded-tr-3xl rounded-bl-3xl rounded-br-lg shadow-2xl z-50 transition-all flex items-center justify-center ${isDarkMode ? 'bg-zinc-100 text-zinc-900' : 'bg-zinc-900 text-zinc-100'}`}
+        className={`fixed bottom-6 right-6 p-4 rounded-tl-3xl rounded-tr-3xl rounded-bl-3xl rounded-br-lg shadow-2xl z-50 transition-all duration-300 hover:scale-110 hover:-translate-y-1 flex items-center justify-center group ${isDarkMode ? 'bg-zinc-100 text-zinc-900 hover:bg-white hover:shadow-[0_0_20px_rgba(255,255,255,0.3)]' : 'bg-zinc-900 text-zinc-100 hover:bg-black hover:shadow-[0_0_20px_rgba(0,0,0,0.3)]'}`}
       >
-        {isOpen ? <X size={24} /> : <img src="/favicon.png" alt="Chat" className="w-6 h-6 object-contain dark:invert" />}
+        {isOpen ? <X size={24} className="transition-transform group-hover:rotate-90" /> : <img src="/favicon.png" alt="Chat" className="w-6 h-6 object-contain transition-transform duration-300 group-hover:scale-110 dark:invert" />}
       </button>
 
       <AnimatePresence>
