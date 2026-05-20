@@ -112,6 +112,79 @@ html {
   animation: beam 4s linear infinite;
 }
 
+/* Dock Station Indicator Animations */
+@keyframes dock-heart-glow-indicated {
+  0% {
+    border-color: rgba(59, 130, 246, 0.4);
+    box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
+  }
+  20% {
+    border-color: rgba(236, 72, 153, 0.4);
+    box-shadow: 0 0 15px rgba(236, 72, 153, 0.2);
+  }
+  40% {
+    border-color: rgba(234, 179, 8, 0.4);
+    box-shadow: 0 0 15px rgba(234, 179, 8, 0.2);
+  }
+  60% {
+    border-color: rgba(34, 197, 94, 0.4);
+    box-shadow: 0 0 15px rgba(34, 197, 94, 0.2);
+  }
+  80% {
+    border-color: rgba(168, 85, 247, 0.4);
+    box-shadow: 0 0 15px rgba(168, 85, 247, 0.2);
+  }
+  100% {
+    border-color: rgba(59, 130, 246, 0.4);
+    box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
+  }
+}
+
+@keyframes dock-heart-glow-hovered {
+  0% {
+    border-color: #3b82f6;
+    box-shadow: 0 0 25px rgba(59, 130, 246, 0.6);
+  }
+  20% {
+    border-color: #ec4899;
+    box-shadow: 0 0 25px rgba(236, 72, 153, 0.6);
+  }
+  40% {
+    border-color: #eab308;
+    box-shadow: 0 0 25px rgba(234, 179, 8, 0.6);
+  }
+  60% {
+    border-color: #22c55e;
+    box-shadow: 0 0 25px rgba(34, 197, 94, 0.6);
+  }
+  80% {
+    border-color: #a855f7;
+    box-shadow: 0 0 25px rgba(168, 85, 247, 0.6);
+  }
+  100% {
+    border-color: #3b82f6;
+    box-shadow: 0 0 25px rgba(59, 130, 246, 0.6);
+  }
+}
+
+.dock-station-indicated {
+  border-style: dashed !important;
+  border-width: 2px !important;
+  background-color: transparent;
+  animation: dock-heart-glow-indicated 4s infinite linear;
+  opacity: 0.9 !important;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dock-station-hovered {
+  border-style: solid !important;
+  border-width: 2.5px !important;
+  background-color: rgba(255, 255, 255, 0.02);
+  animation: dock-heart-glow-hovered 2.5s infinite linear;
+  transform: scale(1.03) !important;
+  opacity: 1 !important;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

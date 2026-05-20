@@ -634,9 +634,6 @@ export default function App() {
   const nameRef = useRef<HTMLHeadingElement>(null);
   const photoRef = useRef<HTMLDivElement>(null);
   const musicPlayerRef = useRef<any>(null);
-  const xRef = useRef<HTMLAnchorElement>(null);
-  const facebookRef = useRef<HTMLAnchorElement>(null);
-  const githubRef = useRef<HTMLAnchorElement>(null);
 
   const heroContainerRef = useRef<HTMLDivElement>(null);
   const experiencesRef = useRef<HTMLDivElement>(null);
@@ -691,9 +688,6 @@ export default function App() {
         if (isActive) {
           // If we activate simulation, ensure the elements are visible since initialization might have been skipped
           if (photoRef.current) photoRef.current.style.opacity = "1";
-          if (xRef.current) xRef.current.style.opacity = "1";
-          if (facebookRef.current) facebookRef.current.style.opacity = "1";
-          if (githubRef.current) githubRef.current.style.opacity = "1";
         }
       }
     };
@@ -861,38 +855,20 @@ export default function App() {
         isMobile ? 140 : 180,
         { restitution: 0.6, friction: 0.5, angle: (Math.random() - 0.5) * 0.5 },
       ),
-      x: Bodies.rectangle(-500, -500, isMobile ? 40 : 60, isMobile ? 40 : 60, {
-        restitution: 0.7,
-        friction: 0.4,
-        angle: (Math.random() - 0.5) * 0.5,
-      }),
-      facebook: Bodies.rectangle(
-        -500,
-        -500,
-        isMobile ? 40 : 60,
-        isMobile ? 40 : 60,
-        { restitution: 0.7, friction: 0.4, angle: (Math.random() - 0.5) * 0.5 },
-      ),
-      github: Bodies.circle(-500, -500, isMobile ? 20 : 30, {
-        restitution: 0.7,
-        friction: 0.4,
-        angle: (Math.random() - 0.5) * 0.5,
-      }),
     };
 
     // Randomize positions evenly across the screen and show bodies
     // Delayed slightly so that they appear precisely as the entrance animation fires
     setTimeout(() => {
-      // Create 4 even horizontal segments across the screen and shuffle them
-      const segments = [0.2, 0.4, 0.6, 0.8].sort(() => Math.random() - 0.5);
+      // Position the block near the center
+      const segments = [0.5];
 
       Object.entries(bodies).forEach(([key, body], index) => {
         Matter.Body.setPosition(body, {
-          // Assign each block to a unique shuffled segment, with minor random jitter
           x:
             initialSceneRect.width *
             (segments[index] + (Math.random() * 0.04 - 0.02)),
-          y: -100 - Math.random() * 500,
+          y: -100 - Math.random() * 200,
         });
       });
 
@@ -900,9 +876,6 @@ export default function App() {
       if (!isSimulationActiveRef.current) return;
 
       if (photoRef.current) photoRef.current.style.opacity = "1";
-      if (xRef.current) xRef.current.style.opacity = "1";
-      if (facebookRef.current) facebookRef.current.style.opacity = "1";
-      if (githubRef.current) githubRef.current.style.opacity = "1";
     }, 100);
 
     const leftWall = Bodies.rectangle(
@@ -945,7 +918,7 @@ export default function App() {
 
     const mouseConstraint = MouseConstraint.create(engine, {
       mouse: mouse,
-      constraint: { stiffness: 0.5, render: { visible: false } },
+      constraint: { stiffness: 0.95, render: { visible: false } },
     });
     Composite.add(engine.world, mouseConstraint);
 
@@ -970,9 +943,17 @@ export default function App() {
       }
     });
 
-    Events.on(mouseConstraint, "startdrag", () => {
+    Events.on(mouseConstraint, "startdrag", (event: any) => {
       dragStartPos.current = { x: mouse.position.x, y: mouse.position.y };
       isDragging.current = true;
+
+      if (event.body === bodies.photo) {
+        const isMobileNow = window.innerWidth < 768;
+        const dockStation = document.getElementById("dock-station");
+        if (!isMobileNow && dockStation) {
+          dockStation.classList.add("dock-station-indicated");
+        }
+      }
     });
 
     Events.on(mouseConstraint, "enddrag", (event: any) => {
@@ -983,6 +964,9 @@ export default function App() {
       if (event.body === bodies.photo) {
         const isMobileNow = window.innerWidth < 768;
         const dockStation = document.getElementById("dock-station");
+        if (dockStation) {
+          dockStation.classList.remove("dock-station-indicated", "dock-station-hovered");
+        }
         if (!isMobileNow && dockStation && sceneRef.current) {
           const dockRect = dockStation.getBoundingClientRect();
           const sceneRect = sceneRef.current.getBoundingClientRect();
@@ -1011,7 +995,6 @@ export default function App() {
               "border-zinc-500",
               "opacity-50"
             );
-            dockStation.innerHTML = `<div class="font-bold text-pink-500 opacity-0">Docked</div>`;
           }
         }
       }
@@ -1031,36 +1014,37 @@ export default function App() {
       // Performance lock: DO NOT run expensive DOM style updates if the user has scrolled past the hero
       if (!isSimulationActiveRef.current) return;
 
-      Object.entries(bodies).forEach(([key, body]) => {
-        const ref =
-          key === "photo"
-            ? photoRef
-            : key === "x"
-              ? xRef
-              : key === "facebook"
-                ? facebookRef
-                : githubRef;
+      const body = bodies.photo;
+      if (photoRef.current) {
+        const isMobileNow = window.innerWidth < 768;
+        const offsetX = isMobileNow ? 150 : 192;
+        const offsetY = isMobileNow ? 70 : 90;
+        photoRef.current.style.transform = `translate(${body.position.x - offsetX}px, ${body.position.y - offsetY}px) rotate(${body.angle}rad)`;
+      }
 
-        if (ref.current) {
-          let offsetX = 0;
-          let offsetY = 0;
+      // Check if we are actively dragging the photo body
+      const isMobileNow = window.innerWidth < 768;
+      if (!isMobileNow && mouseConstraint.body === body) {
+        const dockStation = document.getElementById("dock-station");
+        if (dockStation && sceneRef.current) {
+          const dockRect = dockStation.getBoundingClientRect();
+          const sceneRect = sceneRef.current.getBoundingClientRect();
+          const dockX = dockRect.left - sceneRect.left + dockRect.width / 2;
+          const dockY = dockRect.top - sceneRect.top + dockRect.height / 2;
+          const bodyX = body.position.x;
+          const bodyY = body.position.y;
 
-          const isMobileNow = window.innerWidth < 768;
-
-          if (key === "photo") {
-            offsetX = isMobileNow ? 150 : 192;
-            offsetY = isMobileNow ? 70 : 90;
-          } else if (key === "x" || key === "facebook") {
-            offsetX = isMobileNow ? 20 : 30;
-            offsetY = isMobileNow ? 20 : 30;
-          } else if (key === "github") {
-            offsetX = isMobileNow ? 20 : 30;
-            offsetY = isMobileNow ? 20 : 30;
+          if (Math.abs(bodyX - dockX) < 150 && Math.abs(bodyY - dockY) < 150) {
+            if (!dockStation.classList.contains("dock-station-hovered")) {
+              dockStation.classList.add("dock-station-hovered");
+            }
+          } else {
+            if (dockStation.classList.contains("dock-station-hovered")) {
+              dockStation.classList.remove("dock-station-hovered");
+            }
           }
-
-          ref.current.style.transform = `translate(${body.position.x - offsetX}px, ${body.position.y - offsetY}px) rotate(${body.angle}rad)`;
         }
-      });
+      }
     });
 
     // Resize handler
@@ -1621,70 +1605,6 @@ export default function App() {
                   className={`hidden md:flex absolute bottom-20 right-20 w-[370px] h-[170px] border-2 border-dashed border-zinc-500 rounded-[24px] items-center justify-center opacity-50`}
                 >
                 </div>
-
-                <a
-                  ref={xRef}
-                  href="https://x.com/saitokki13"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  draggable={false}
-                  onMouseDown={handleMouseDown}
-                  onClick={handleLinkClick}
-                  className={`group absolute top-0 left-0 w-[36px] h-[36px] md:w-[60px] md:h-[60px] flex items-center justify-center rounded-xl cursor-grab active:cursor-grabbing z-40 select-none opacity-0 border pointer-events-auto ${isDarkMode ? "bg-black text-white hover:bg-zinc-900 border-zinc-700" : "bg-white text-black hover:bg-zinc-100 border-zinc-300"} ${isContactAlert ? (isDarkMode ? "anim-glow-dark" : "anim-glow-light") : ""}`}
-                  style={{
-                    transition:
-                      "opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s",
-                  }}
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    className={`w-4 h-4 md:w-7 md:h-7 fill-current pointer-events-none transition-transform duration-300 ${isContactAlert ? "anim-wiggle" : "group-hover:scale-110"}`}
-                  >
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 22.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </a>
-
-                <a
-                  ref={facebookRef}
-                  href="https://www.facebook.com/saikiiiiii/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  draggable={false}
-                  onMouseDown={handleMouseDown}
-                  onClick={handleLinkClick}
-                  className={`group absolute top-0 left-0 w-[36px] h-[36px] md:w-[60px] md:h-[60px] flex items-center justify-center rounded-xl bg-[#1877F2] text-white cursor-grab active:cursor-grabbing z-40 select-none opacity-0 hover:bg-[#166FE5] pointer-events-auto ${isContactAlert ? (isDarkMode ? "anim-glow-dark" : "anim-glow-light") : ""}`}
-                  style={{
-                    transition:
-                      "opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s",
-                  }}
-                >
-                  <Facebook
-                    size={18}
-                    className={`md:size-[32px] pointer-events-none transition-transform duration-300 ${isContactAlert ? "anim-wiggle" : "group-hover:scale-110"}`}
-                    fill="currentColor"
-                    strokeWidth={0}
-                  />
-                </a>
-
-                <a
-                  ref={githubRef}
-                  href="https://github.com/saaikii"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  draggable={false}
-                  onMouseDown={handleMouseDown}
-                  onClick={handleLinkClick}
-                  className={`group absolute top-0 left-0 w-[36px] h-[36px] md:w-[60px] md:h-[60px] flex items-center justify-center rounded-full cursor-grab active:cursor-grabbing z-40 select-none opacity-0 border pointer-events-auto ${isDarkMode ? "bg-zinc-800 text-white hover:bg-zinc-700 border-zinc-600" : "bg-white text-black hover:bg-zinc-100 border-zinc-300"} ${isContactAlert ? (isDarkMode ? "anim-glow-dark" : "anim-glow-light") : ""}`}
-                  style={{
-                    transition:
-                      "opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s",
-                  }}
-                >
-                  <Github
-                    size={18}
-                    className={`md:size-[32px] pointer-events-none transition-transform duration-300 ${isContactAlert ? "anim-wiggle" : "group-hover:scale-110"}`}
-                  />
-                </a>
               </motion.div>
             </div>
 
@@ -1967,13 +1887,15 @@ export default function App() {
               {PROJECTS.map((project, index) => (
                 <motion.div
                   key={project.id}
-                  initial={{ opacity: 0, y: 40 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  initial={{ opacity: 0, x: index % 2 === 0 ? -120 : 120, y: 60, scale: 0.95 }}
+                  whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
                   viewport={{ once: true, amount: 0.1 }}
                   transition={{
-                    duration: 0.8,
-                    delay: index % 2 === 0 ? 0 : 0.2,
-                    ease: "easeOut",
+                    type: "spring",
+                    stiffness: 85,
+                    damping: 14,
+                    mass: 1.1,
+                    delay: index % 2 === 0 ? 0 : 0.1,
                   }}
                 >
                   <motion.div

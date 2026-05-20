@@ -23,7 +23,7 @@ const TOOLS = [
   { name: 'GSAP', logo: gsapLogo },
 ];
 
-const ToolItem = ({ tool, isDarkMode, i }: { tool: typeof TOOLS[0], isDarkMode: boolean, i: number }) => {
+const ToolItem = ({ tool, isDarkMode, i }: { tool: typeof TOOLS[0], isDarkMode: boolean, i: number, key?: any }) => {
   const [scale, setScale] = useState(1);
 
   // Shrink over time if scaled up
