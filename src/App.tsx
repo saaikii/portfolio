@@ -963,8 +963,10 @@ export default function App() {
           dockStation.classList.remove("anim-lock-snap");
           dockStation.classList.add("border-dashed", "border-zinc-500", "opacity-50");
           dockStation.innerHTML = "Dock Station";
-          if (musicPlayerRef.current)
+          if (musicPlayerRef.current) {
             musicPlayerRef.current.setIsPlaying(false);
+            musicPlayerRef.current.setIsDocked(false);
+          }
         }
       }
     });
@@ -999,8 +1001,10 @@ export default function App() {
             Matter.Body.setAngularVelocity(event.body, 0);
             Matter.Body.setStatic(event.body, true);
 
-            if (musicPlayerRef.current)
+            if (musicPlayerRef.current) {
               musicPlayerRef.current.setIsPlaying(true);
+              musicPlayerRef.current.setIsDocked(true);
+            }
 
             dockStation.classList.remove(
               "border-dashed",
@@ -1009,8 +1013,7 @@ export default function App() {
             );
             dockStation.classList.add("anim-lock-snap");
 
-            // We use an inner wrapper to do the pulsing shadow effect so the whole element doesn't blink out
-            dockStation.innerHTML = `<div class="absolute inset-0 rounded-[28px] anim-soft-pulse border border-pink-500/50"></div><div class="font-bold text-pink-500 opacity-0">Docked</div>`;
+            dockStation.innerHTML = `<div class="font-bold text-pink-500 opacity-0">Docked</div>`;
           }
         }
       }

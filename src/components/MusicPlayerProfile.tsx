@@ -10,9 +10,11 @@ export const MusicPlayerProfile = forwardRef(
   ({ image, isDarkMode }: { image: string; isDarkMode: boolean }, ref) => {
     const [isPlaying, setIsPlaying] = useState(false);
     const [progress, setProgress] = useState(45);
+    const [isDocked, setIsDocked] = useState(false);
 
     useImperativeHandle(ref, () => ({
       setIsPlaying: (playing: boolean) => setIsPlaying(playing),
+      setIsDocked: (docked: boolean) => setIsDocked(docked),
     }));
 
     useEffect(() => {
@@ -43,11 +45,11 @@ export const MusicPlayerProfile = forwardRef(
                 Rafael
               </h3>
               <div className="flex gap-1 shrink-0">
-                <Heart size={14} className="text-blue-500 fill-blue-500" />
-                <Heart size={14} className="text-pink-500 fill-pink-500" />
-                <Heart size={14} className="text-yellow-500 fill-yellow-500" />
-                <Heart size={14} className="text-green-500 fill-green-500" />
-                <Heart size={14} className="text-purple-500 fill-purple-500" />
+                <Heart size={14} className={`text-blue-500 fill-blue-500 transition-all duration-300 ${isDocked ? 'drop-shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse' : ''}`} />
+                <Heart size={14} className={`text-pink-500 fill-pink-500 transition-all duration-300 ${isDocked ? 'drop-shadow-[0_0_8px_rgba(236,72,153,0.8)] animate-pulse' : ''}`} style={{ animationDelay: '100ms' }} />
+                <Heart size={14} className={`text-yellow-500 fill-yellow-500 transition-all duration-300 ${isDocked ? 'drop-shadow-[0_0_8px_rgba(234,179,8,0.8)] animate-pulse' : ''}`} style={{ animationDelay: '200ms' }} />
+                <Heart size={14} className={`text-green-500 fill-green-500 transition-all duration-300 ${isDocked ? 'drop-shadow-[0_0_8px_rgba(34,197,94,0.8)] animate-pulse' : ''}`} style={{ animationDelay: '300ms' }} />
+                <Heart size={14} className={`text-purple-500 fill-purple-500 transition-all duration-300 ${isDocked ? 'drop-shadow-[0_0_8px_rgba(168,85,247,0.8)] animate-pulse' : ''}`} style={{ animationDelay: '400ms' }} />
               </div>
             </div>
             <p
