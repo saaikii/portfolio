@@ -8,9 +8,21 @@ import { Play, Pause, SkipBack, SkipForward, Heart } from "lucide-react";
 
 export const MusicPlayerProfile = forwardRef(
   ({ image, isDarkMode }: { image: string; isDarkMode: boolean }, ref) => {
-    const [isPlaying, setIsPlaying] = useState(false);
+    const getInitialDocked = () => {
+      try {
+        const consent = localStorage.getItem("cookieConsent");
+        if (consent === "true") {
+          return localStorage.getItem("musicPlayerDocked") === "true";
+        }
+        return sessionStorage.getItem("musicPlayerDocked") === "true";
+      } catch (e) {
+        return false;
+      }
+    };
+
+    const [isDocked, setIsDocked] = useState(getInitialDocked);
+    const [isPlaying, setIsPlaying] = useState(getInitialDocked);
     const [progress, setProgress] = useState(45);
-    const [isDocked, setIsDocked] = useState(false);
 
     useImperativeHandle(ref, () => ({
       setIsPlaying: (playing: boolean) => setIsPlaying(playing),

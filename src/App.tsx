@@ -634,6 +634,10 @@ export default function App() {
   const nameRef = useRef<HTMLHeadingElement>(null);
   const photoRef = useRef<HTMLDivElement>(null);
   const musicPlayerRef = useRef<any>(null);
+  const physicsObjectsRef = useRef<{
+    photoBody: any;
+    mouseConstraint: any;
+  } | null>(null);
 
   const heroContainerRef = useRef<HTMLDivElement>(null);
   const experiencesRef = useRef<HTMLDivElement>(null);
@@ -829,6 +833,63 @@ export default function App() {
     }
   };
 
+  // Helper to check if music player is docked in persistent/session storage
+  const isMusicPlayerDockedPersisted = (): boolean => {
+    try {
+      const consent = localStorage.getItem("cookieConsent");
+      if (consent === "true") {
+        return localStorage.getItem("musicPlayerDocked") === "true";
+      }
+      return sessionStorage.getItem("musicPlayerDocked") === "true";
+    } catch (e) {
+      return false;
+    }
+  };
+
+  // Helper to save music player docked state in persistent/session storage
+  const setMusicPlayerDockedPersisted = (isDocked: boolean) => {
+    try {
+      const consent = localStorage.getItem("cookieConsent");
+      if (consent === "true") {
+        if (isDocked) {
+          localStorage.setItem("musicPlayerDocked", "true");
+        } else {
+          localStorage.removeItem("musicPlayerDocked");
+        }
+      } else {
+        if (isDocked) {
+          sessionStorage.setItem("musicPlayerDocked", "true");
+        } else {
+          sessionStorage.removeItem("musicPlayerDocked");
+        }
+      }
+    } catch (e) {
+      // safe fallback
+    }
+  };
+
+  const handlePhotoInteraction = (e: React.MouseEvent | React.TouchEvent) => {
+    if ((e.target as HTMLElement).closest('button, input, [role="button"]')) {
+      return;
+    }
+    const physics = physicsObjectsRef.current;
+    if (physics && physics.photoBody && physics.photoBody.isStatic) {
+      const { photoBody, mouseConstraint } = physics;
+      Matter.Body.setStatic(photoBody, false);
+      mouseConstraint.body = photoBody;
+
+      const dockStation = document.getElementById("dock-station");
+      if (dockStation) {
+        dockStation.classList.add("border-dashed", "border-zinc-500", "opacity-50");
+        if (musicPlayerRef.current) {
+          musicPlayerRef.current.setIsPlaying(false);
+          musicPlayerRef.current.setIsDocked(false);
+        }
+      }
+      setMusicPlayerDockedPersisted(false);
+    }
+  };
+
   useEffect(() => {
     if (!startMainAnimations || !sceneRef.current || !nameRef.current) return;
 
@@ -846,30 +907,62 @@ export default function App() {
     const initialSceneRect = sceneRef.current.getBoundingClientRect();
 
     const isMobile = window.innerWidth < 768;
+    const initiallyDocked = isMusicPlayerDockedPersisted() && !isMobile;
 
     const bodies = {
       photo: Bodies.rectangle(
-        -500,
-        -500,
+        -550,
+        -550,
         isMobile ? 300 : 384,
         isMobile ? 140 : 180,
-        { restitution: 0.6, friction: 0.5, angle: (Math.random() - 0.5) * 0.5 },
+        {
+          restitution: 0.6,
+          friction: 0.5,
+          angle: initiallyDocked ? 0 : (Math.random() - 0.5) * 0.5,
+          isStatic: initiallyDocked ? true : false,
+        },
       ),
     };
 
     // Randomize positions evenly across the screen and show bodies
     // Delayed slightly so that they appear precisely as the entrance animation fires
     setTimeout(() => {
-      // Position the block near the center
-      const segments = [0.5];
+      const dockStation = document.getElementById("dock-station");
+      const isCurrentlyDocked = isMusicPlayerDockedPersisted() && !isMobile && dockStation;
 
-      Object.entries(bodies).forEach(([key, body], index) => {
-        Matter.Body.setPosition(body, {
-          x:
-            initialSceneRect.width *
-            (segments[index] + (Math.random() * 0.04 - 0.02)),
-          y: -100 - Math.random() * 200,
-        });
+      Object.entries(bodies).forEach(([key, body]) => {
+        if (key === "photo" && isCurrentlyDocked) {
+          const dockRect = dockStation.getBoundingClientRect();
+          const dockX = dockRect.left - initialSceneRect.left + dockRect.width / 2;
+          const dockY = dockRect.top - initialSceneRect.top + dockRect.height / 2;
+          Matter.Body.setPosition(body, {
+            x: dockX,
+            y: dockY,
+          });
+          Matter.Body.setVelocity(body, { x: 0, y: 0 });
+          Matter.Body.setAngle(body, 0);
+          Matter.Body.setAngularVelocity(body, 0);
+          Matter.Body.setStatic(body, true);
+
+          dockStation.classList.remove(
+            "border-dashed",
+            "border-zinc-500",
+            "opacity-50"
+          );
+
+          if (musicPlayerRef.current) {
+            musicPlayerRef.current.setIsPlaying(true);
+            musicPlayerRef.current.setIsDocked(true);
+          }
+        } else {
+          const segments = [0.5];
+          Matter.Body.setPosition(body, {
+            x:
+              initialSceneRect.width *
+              (segments[0] + (Math.random() * 0.04 - 0.02)),
+            y: -100 - Math.random() * 200,
+          });
+        }
       });
 
       // Make elements visible only if simulation is active
@@ -922,6 +1015,11 @@ export default function App() {
     });
     Composite.add(engine.world, mouseConstraint);
 
+    physicsObjectsRef.current = {
+      photoBody: bodies.photo,
+      mouseConstraint: mouseConstraint,
+    };
+
     Events.on(mouseConstraint, "mousedown", (event: any) => {
       const clickedBodies = Matter.Query.point(
         [bodies.photo],
@@ -940,6 +1038,7 @@ export default function App() {
             musicPlayerRef.current.setIsDocked(false);
           }
         }
+        setMusicPlayerDockedPersisted(false);
       }
     });
 
@@ -995,6 +1094,8 @@ export default function App() {
               "border-zinc-500",
               "opacity-50"
             );
+
+            setMusicPlayerDockedPersisted(true);
           }
         }
       }
@@ -1056,6 +1157,16 @@ export default function App() {
         x: rect.width + 25,
         y: rect.height / 2,
       });
+
+      // Keep docked player aligned on resize
+      const isMobileNow = window.innerWidth < 768;
+      const dockStation = document.getElementById("dock-station");
+      if (isMusicPlayerDockedPersisted() && !isMobileNow && dockStation && bodies.photo.isStatic) {
+        const dockRect = dockStation.getBoundingClientRect();
+        const dockX = dockRect.left - rect.left + dockRect.width / 2;
+        const dockY = dockRect.top - rect.top + dockRect.height / 2;
+        Matter.Body.setPosition(bodies.photo, { x: dockX, y: dockY });
+      }
     };
 
     window.addEventListener("resize", handleResize);
@@ -1097,7 +1208,9 @@ export default function App() {
     return () => {
       Matter.Engine.clear(engine);
       engineRef.current = null;
+      physicsObjectsRef.current = null;
       window.removeEventListener("resize", handleResize);
+      window.removeEventListener("resize", handleResizeFloor);
     };
   }, [startMainAnimations]);
 
@@ -1576,6 +1689,8 @@ export default function App() {
               >
                 <div
                   ref={photoRef}
+                  onMouseDown={handlePhotoInteraction}
+                  onTouchStart={handlePhotoInteraction}
                   className={`absolute top-0 left-0 w-[300px] md:w-[384px] h-[140px] md:h-[180px] cursor-grab active:cursor-grabbing z-40 select-none opacity-0 pointer-events-auto`}
                   style={{
                     transition:
@@ -2903,6 +3018,11 @@ export default function App() {
                   <button
                     onClick={() => {
                       localStorage.setItem("cookieConsent", "true");
+                      const currentDocked = sessionStorage.getItem("musicPlayerDocked");
+                      if (currentDocked) {
+                        localStorage.setItem("musicPlayerDocked", currentDocked);
+                        sessionStorage.removeItem("musicPlayerDocked");
+                      }
                       setShowCookieConsent(false);
                     }}
                     className={`flex-1 py-3 px-4 rounded-full text-xs font-mono tracking-widest uppercase font-semibold transition-transform hover:scale-[1.02] active:scale-[0.98] ${
@@ -2917,6 +3037,7 @@ export default function App() {
                     onClick={() => {
                       localStorage.setItem("cookieConsent", "refused");
                       localStorage.removeItem("globalClickCount");
+                      localStorage.removeItem("musicPlayerDocked");
                       setClickCount(0);
                       setShowCookieConsent(false);
                     }}
