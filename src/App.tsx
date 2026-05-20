@@ -659,7 +659,7 @@ export default function App() {
     const isMobile = window.innerWidth < 768;
     
     const bodies = {
-      photo: Bodies.rectangle(-500, -500, isMobile ? 128 : 192, isMobile ? 160 : 240, { restitution: 0.6, friction: 0.5, angle: (Math.random() - 0.5) * 0.5 }),
+      photo: Bodies.rectangle(-500, -500, isMobile ? 300 : 384, isMobile ? 140 : 180, { restitution: 0.6, friction: 0.5, angle: (Math.random() - 0.5) * 0.5 }),
       x: Bodies.rectangle(-500, -500, isMobile ? 40 : 60, isMobile ? 40 : 60, { restitution: 0.7, friction: 0.4, angle: (Math.random() - 0.5) * 0.5 }),
       facebook: Bodies.rectangle(-500, -500, isMobile ? 40 : 60, isMobile ? 40 : 60, { restitution: 0.7, friction: 0.4, angle: (Math.random() - 0.5) * 0.5 }),
       github: Bodies.circle(-500, -500, isMobile ? 20 : 30, { restitution: 0.7, friction: 0.4, angle: (Math.random() - 0.5) * 0.5 }),
@@ -750,7 +750,7 @@ export default function App() {
           
           const isMobileNow = window.innerWidth < 768;
 
-          if (key === 'photo') { offsetX = isMobileNow ? 64 : 96; offsetY = isMobileNow ? 80 : 120; }
+          if (key === 'photo') { offsetX = isMobileNow ? 150 : 192; offsetY = isMobileNow ? 70 : 90; }
           else if (key === 'x' || key === 'facebook') { offsetX = isMobileNow ? 20 : 30; offsetY = isMobileNow ? 20 : 30; }
           else if (key === 'github') { offsetX = isMobileNow ? 20 : 30; offsetY = isMobileNow ? 20 : 30; }
 
