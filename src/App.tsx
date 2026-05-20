@@ -1617,7 +1617,7 @@ export default function App() {
                 </div>
                 <div
                   id="dock-station"
-                  className={`absolute bottom-20 right-10 md:right-20 w-[300px] md:w-[384px] h-[140px] md:h-[180px] border-2 border-dashed border-zinc-500 rounded-[28px] flex items-center justify-center opacity-50`}
+                  className={`absolute bottom-20 right-10 md:right-20 w-[290px] md:w-[370px] h-[130px] md:h-[170px] border-2 border-dashed border-zinc-500 rounded-[24px] flex items-center justify-center opacity-50`}
                 >
                   Dock Station
                 </div>
