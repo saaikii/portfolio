@@ -36,7 +36,7 @@ export const MusicPlayerProfile = forwardRef(
           <img
             src={image}
             alt="Profile"
-            className="w-14 h-14 md:w-16 md:h-16 rounded-xl object-cover shadow-lg shrink-0"
+            className={`w-14 h-14 md:w-16 md:h-16 rounded-xl object-cover shadow-lg shrink-0 ${isDocked ? "anim-photo-bounce" : ""}`}
           />
 
           <div className="flex-1 min-w-0">

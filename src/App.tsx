@@ -960,7 +960,6 @@ export default function App() {
 
         const dockStation = document.getElementById("dock-station");
         if (dockStation) {
-          dockStation.classList.remove("anim-lock-snap");
           dockStation.classList.add("border-dashed", "border-zinc-500", "opacity-50");
           dockStation.innerHTML = "Dock Station";
           if (musicPlayerRef.current) {
@@ -1011,8 +1010,6 @@ export default function App() {
               "border-zinc-500",
               "opacity-50"
             );
-            dockStation.classList.add("anim-lock-snap");
-
             dockStation.innerHTML = `<div class="font-bold text-pink-500 opacity-0">Docked</div>`;
           }
         }

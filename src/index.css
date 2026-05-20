@@ -61,10 +61,9 @@ html {
   to { transform: rotate(360deg); }
 }
 
-@keyframes lock-snap {
+@keyframes photo-bounce {
   0% { transform: scale(1); }
-  40% { transform: scale(0.95); }
-  60% { transform: scale(1.02); }
+  50% { transform: scale(1.15); }
   100% { transform: scale(1); }
 }
 
@@ -74,8 +73,8 @@ html {
   100% { box-shadow: 0 0 20px rgba(236, 72, 153, 0.2); }
 }
 
-.anim-lock-snap {
-  animation: lock-snap 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+.anim-photo-bounce {
+  animation: photo-bounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 
 .anim-soft-pulse {
