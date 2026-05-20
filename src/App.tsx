@@ -709,7 +709,7 @@ export default function App() {
     
     const mouseConstraint = MouseConstraint.create(engine, { 
       mouse: mouse, 
-      constraint: { stiffness: 0.2, render: { visible: false } } 
+      constraint: { stiffness: 0.5, render: { visible: false } } 
     });
     Composite.add(engine.world, mouseConstraint);
 
@@ -1206,7 +1206,7 @@ export default function App() {
             <motion.h1 
               ref={nameRef} 
               style={{ scale, filter: blur, opacity: heroScrollOpacity }}
-              className="relative text-[28vw] md:text-[32vw] font-display font-light tracking-tighter leading-none italic scale-x-105 md:scale-x-110 origin-center whitespace-nowrap pointer-events-none"
+              className="relative text-[28vw] md:text-[32vw] font-display font-light tracking-tighter leading-none italic scale-x-105 md:scale-x-110 origin-center whitespace-nowrap pointer-events-none z-[-1]"
               initial="hidden"
               animate={progress >= 100 ? "visible" : "hidden"}
               variants={{
