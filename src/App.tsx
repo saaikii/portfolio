@@ -868,27 +868,6 @@ export default function App() {
     }
   };
 
-  const handlePhotoInteraction = (e: React.MouseEvent | React.TouchEvent) => {
-    if ((e.target as HTMLElement).closest('button, input, [role="button"]')) {
-      return;
-    }
-    const physics = physicsObjectsRef.current;
-    if (physics && physics.photoBody && physics.photoBody.isStatic) {
-      const { photoBody, mouseConstraint } = physics;
-      Matter.Body.setStatic(photoBody, false);
-      mouseConstraint.body = photoBody;
-
-      const dockStation = document.getElementById("dock-station");
-      if (dockStation) {
-        dockStation.classList.add("border-dashed", "border-zinc-500", "opacity-50");
-        if (musicPlayerRef.current) {
-          musicPlayerRef.current.setIsPlaying(false);
-          musicPlayerRef.current.setIsDocked(false);
-        }
-      }
-      setMusicPlayerDockedPersisted(false);
-    }
-  };
 
   useEffect(() => {
     if (!startMainAnimations || !sceneRef.current || !nameRef.current) return;
@@ -919,7 +898,7 @@ export default function App() {
           restitution: 0.6,
           friction: 0.5,
           angle: initiallyDocked ? 0 : (Math.random() - 0.5) * 0.5,
-          isStatic: initiallyDocked ? true : false,
+          isStatic: false,
         },
       ),
     };
@@ -942,7 +921,6 @@ export default function App() {
           Matter.Body.setVelocity(body, { x: 0, y: 0 });
           Matter.Body.setAngle(body, 0);
           Matter.Body.setAngularVelocity(body, 0);
-          Matter.Body.setStatic(body, true);
 
           dockStation.classList.remove(
             "border-dashed",
@@ -1020,27 +998,7 @@ export default function App() {
       mouseConstraint: mouseConstraint,
     };
 
-    Events.on(mouseConstraint, "mousedown", (event: any) => {
-      const clickedBodies = Matter.Query.point(
-        [bodies.photo],
-        event.mouse.position,
-      );
-      if (clickedBodies.length > 0 && clickedBodies[0].isStatic) {
-        Matter.Body.setStatic(clickedBodies[0], false);
-        mouseConstraint.body = clickedBodies[0];
 
-        const dockStation = document.getElementById("dock-station");
-        if (dockStation) {
-          dockStation.classList.add("border-dashed", "border-zinc-500", "opacity-50");
-          dockStation.innerHTML = "";
-          if (musicPlayerRef.current) {
-            musicPlayerRef.current.setIsPlaying(false);
-            musicPlayerRef.current.setIsDocked(false);
-          }
-        }
-        setMusicPlayerDockedPersisted(false);
-      }
-    });
 
     Events.on(mouseConstraint, "startdrag", (event: any) => {
       dragStartPos.current = { x: mouse.position.x, y: mouse.position.y };
@@ -1049,6 +1007,14 @@ export default function App() {
       if (event.body === bodies.photo) {
         const isMobileNow = window.innerWidth < 768;
         const dockStation = document.getElementById("dock-station");
+        if (dockStation) {
+          dockStation.classList.add("border-dashed", "border-zinc-500", "opacity-50");
+          if (musicPlayerRef.current) {
+            musicPlayerRef.current.setIsPlaying(false);
+            musicPlayerRef.current.setIsDocked(false);
+          }
+        }
+        setMusicPlayerDockedPersisted(false);
         if (!isMobileNow && dockStation) {
           dockStation.classList.add("dock-station-indicated");
         }
@@ -1082,7 +1048,6 @@ export default function App() {
             Matter.Body.setVelocity(event.body, { x: 0, y: 0 });
             Matter.Body.setAngle(event.body, 0);
             Matter.Body.setAngularVelocity(event.body, 0);
-            Matter.Body.setStatic(event.body, true);
 
             if (musicPlayerRef.current) {
               musicPlayerRef.current.setIsPlaying(true);
@@ -1116,17 +1081,32 @@ export default function App() {
       if (!isSimulationActiveRef.current) return;
 
       const body = bodies.photo;
+
+      // Pin to dock if docked and not dragging
+      const isMobileNow = window.innerWidth < 768;
+      const isCurrentlyDocked = isMusicPlayerDockedPersisted() && !isMobileNow;
+      const dockStation = document.getElementById("dock-station");
+
+      if (isCurrentlyDocked && mouseConstraint.body !== body && dockStation && sceneRef.current) {
+        const dockRect = dockStation.getBoundingClientRect();
+        const sceneRect = sceneRef.current.getBoundingClientRect();
+        const dockX = dockRect.left - sceneRect.left + dockRect.width / 2;
+        const dockY = dockRect.top - sceneRect.top + dockRect.height / 2;
+
+        Matter.Body.setPosition(body, { x: dockX, y: dockY });
+        Matter.Body.setVelocity(body, { x: 0, y: 0 });
+        Matter.Body.setAngle(body, 0);
+        Matter.Body.setAngularVelocity(body, 0);
+      }
+
       if (photoRef.current) {
-        const isMobileNow = window.innerWidth < 768;
         const offsetX = isMobileNow ? 150 : 192;
         const offsetY = isMobileNow ? 70 : 90;
         photoRef.current.style.transform = `translate(${body.position.x - offsetX}px, ${body.position.y - offsetY}px) rotate(${body.angle}rad)`;
       }
 
       // Check if we are actively dragging the photo body
-      const isMobileNow = window.innerWidth < 768;
       if (!isMobileNow && mouseConstraint.body === body) {
-        const dockStation = document.getElementById("dock-station");
         if (dockStation && sceneRef.current) {
           const dockRect = dockStation.getBoundingClientRect();
           const sceneRect = sceneRef.current.getBoundingClientRect();
@@ -1161,11 +1141,14 @@ export default function App() {
       // Keep docked player aligned on resize
       const isMobileNow = window.innerWidth < 768;
       const dockStation = document.getElementById("dock-station");
-      if (isMusicPlayerDockedPersisted() && !isMobileNow && dockStation && bodies.photo.isStatic) {
+      if (isMusicPlayerDockedPersisted() && !isMobileNow && dockStation) {
         const dockRect = dockStation.getBoundingClientRect();
         const dockX = dockRect.left - rect.left + dockRect.width / 2;
         const dockY = dockRect.top - rect.top + dockRect.height / 2;
         Matter.Body.setPosition(bodies.photo, { x: dockX, y: dockY });
+        Matter.Body.setVelocity(bodies.photo, { x: 0, y: 0 });
+        Matter.Body.setAngle(bodies.photo, 0);
+        Matter.Body.setAngularVelocity(bodies.photo, 0);
       }
     };
 
@@ -1689,8 +1672,6 @@ export default function App() {
               >
                 <div
                   ref={photoRef}
-                  onMouseDown={handlePhotoInteraction}
-                  onTouchStart={handlePhotoInteraction}
                   className={`absolute top-0 left-0 w-[300px] md:w-[384px] h-[140px] md:h-[180px] cursor-grab active:cursor-grabbing z-40 select-none opacity-0 pointer-events-auto`}
                   style={{
                     transition:
