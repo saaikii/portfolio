@@ -15,6 +15,7 @@ import Lenis from 'lenis';
 import { SafeImage } from './components/SafeImage';
 import { ResumeModal } from './components/ResumeModal';
 import { ChatInterface } from './components/ChatInterface';
+import { MusicPlayerProfile } from './components/MusicPlayerProfile';
 import { StarfieldWarp } from './components/StarfieldWarp';
 import { Marquee } from './components/Marquee';
 
@@ -1174,7 +1175,7 @@ export default function App() {
             <motion.div style={{ backdropFilter: homeBackdropBlur, WebkitBackdropFilter: homeBackdropBlur }} className="absolute inset-0 z-[-1] pointer-events-none transition-filter duration-75"></motion.div>
             <div ref={sceneRef} className="absolute inset-0 z-0 w-full h-screen pointer-events-none">
               <motion.div style={{ opacity: physicsOpacity }} className="absolute inset-0 z-0 w-full h-screen pointer-events-none">
-                <div ref={photoRef} className={`absolute top-0 left-0 w-32 h-40 md:w-48 md:h-60 cursor-grab active:cursor-grabbing z-20 select-none opacity-0 pointer-events-auto`} style={{ transition: 'opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s' }}>
+                <div ref={photoRef} className={`absolute top-0 left-0 w-64 h-64 md:w-80 md:h-80 cursor-grab active:cursor-grabbing z-40 select-none opacity-0 pointer-events-auto`} style={{ transition: 'opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s' }}>
                 <motion.div 
                   initial={{ opacity: 0, scale: 0, y: 10 }}
                   animate={isHiVisible ? { opacity: 1, scale: 1, y: 0 } : { opacity: 0, scale: 0, y: 10 }}
@@ -1183,53 +1184,20 @@ export default function App() {
                 >
                   Hi! 👋
                 </motion.div>
-                <div className="w-full h-full bg-[#c0c0c0] border-[2px] border-t-white border-l-white border-r-black border-b-black p-0.5 md:p-1 flex flex-col" style={{boxShadow: '1px 1px 0px 0px black'}}>
-                  {/* Title bar */}
-                  <div className="bg-[#000080] text-white text-[10px] md:text-sm px-1 py-0.5 flex justify-between items-center mb-0.5 md:mb-1 shrink-0">
-                      <span className="truncate font-sans font-bold tracking-tight px-1">rafael.exe</span>
-                      <div className="flex gap-0.5 md:gap-1">
-                          <div className="w-3 h-3 md:w-4 md:h-4 bg-[#c0c0c0] border border-t-white border-l-white border-b-black border-r-black flex items-center justify-center">
-                              <svg className="w-1.5 h-1.5 md:w-2 md:h-2" viewBox="0 0 10 10" fill="none" stroke="black" strokeWidth="2.5">
-                                <path d="M0 5H10" />
-                              </svg>
-                          </div>
-                          <div className="w-3 h-3 md:w-4 md:h-4 bg-[#c0c0c0] border border-t-white border-l-white border-b-black border-r-black flex items-center justify-center pt-[1px]">
-                              <svg className="w-1.5 h-1.5 md:w-[9px] md:h-[9px]" viewBox="0 0 10 10" fill="none" stroke="black" strokeWidth="2.5" strokeLinejoin="miter">
-                                <rect x="0.5" y="0.5" width="9" height="9" />
-                                <rect x="0.5" y="0.5" width="9" height="2" fill="black" />
-                              </svg>
-                          </div>
-                          <div className="w-3 h-3 md:w-4 md:h-4 bg-[#c0c0c0] border border-t-white border-l-white border-b-black border-r-black flex items-center justify-center">
-                              <svg className="w-1.5 h-1.5 md:w-[9px] md:h-[9px]" viewBox="0 0 10 10" fill="none" stroke="black" strokeWidth="2.5" strokeLinecap="square">
-                                <path d="M1.5 1.5L8.5 8.5M8.5 1.5L1.5 8.5" />
-                              </svg>
-                          </div>
-                      </div>
-                  </div>
-                  {/* Photo container */}
-                  <div className="w-full h-full flex-grow bg-[#c0c0c0] border-[2px] border-t-black border-l-black border-r-white border-b-white overflow-hidden relative bg-center bg-cover">
-                    <img 
-                      key="dark-v6"
-                      src={imgDark} 
-                      alt="Rafael Profile" 
-                      className="w-full h-full object-cover block pointer-events-none absolute inset-0"
-                    />
-                    <div className="absolute inset-0 z-10 w-full h-full"></div>
-                  </div>
-                </div>
+<MusicPlayerProfile image={imgDark} isDarkMode={isDarkMode} />
               </div>
               
-              <a ref={xRef} href="https://x.com/saitokki13" target="_blank" rel="noopener noreferrer" draggable={false} onMouseDown={handleMouseDown} onClick={handleLinkClick} className={`group absolute top-0 left-0 w-[36px] h-[36px] md:w-[60px] md:h-[60px] flex items-center justify-center rounded-xl cursor-grab active:cursor-grabbing z-20 select-none opacity-0 border pointer-events-auto ${isDarkMode ? 'bg-black text-white hover:bg-zinc-900 border-zinc-700' : 'bg-white text-black hover:bg-zinc-100 border-zinc-300'} ${isContactAlert ? (isDarkMode ? 'anim-glow-dark' : 'anim-glow-light') : ''}`} style={{ transition: 'opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s' }}>
+              <a ref={xRef} href="https://x.com/saitokki13" target="_blank" rel="noopener noreferrer" draggable={false} onMouseDown={handleMouseDown} onClick={handleLinkClick} className={`group absolute top-0 left-0 w-[36px] h-[36px] md:w-[60px] md:h-[60px] flex items-center justify-center rounded-xl cursor-grab active:cursor-grabbing z-40 select-none opacity-0 border pointer-events-auto ${isDarkMode ? 'bg-black text-white hover:bg-zinc-900 border-zinc-700' : 'bg-white text-black hover:bg-zinc-100 border-zinc-300'} ${isContactAlert ? (isDarkMode ? 'anim-glow-dark' : 'anim-glow-light') : ''}`} style={{ transition: 'opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s' }}>
                 <svg viewBox="0 0 24 24" className={`w-4 h-4 md:w-7 md:h-7 fill-current pointer-events-none transition-transform duration-300 ${isContactAlert ? 'anim-wiggle' : 'group-hover:scale-110'}`}>
                   <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 22.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                 </svg>
               </a>
               
-              <a ref={facebookRef} href="https://www.facebook.com/saikiiiiii/" target="_blank" rel="noopener noreferrer" draggable={false} onMouseDown={handleMouseDown} onClick={handleLinkClick} className={`group absolute top-0 left-0 w-[36px] h-[36px] md:w-[60px] md:h-[60px] flex items-center justify-center rounded-xl bg-[#1877F2] text-white cursor-grab active:cursor-grabbing z-20 select-none opacity-0 hover:bg-[#166FE5] pointer-events-auto ${isContactAlert ? (isDarkMode ? 'anim-glow-dark' : 'anim-glow-light') : ''}`} style={{ transition: 'opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s' }}>
+              <a ref={facebookRef} href="https://www.facebook.com/saikiiiiii/" target="_blank" rel="noopener noreferrer" draggable={false} onMouseDown={handleMouseDown} onClick={handleLinkClick} className={`group absolute top-0 left-0 w-[36px] h-[36px] md:w-[60px] md:h-[60px] flex items-center justify-center rounded-xl bg-[#1877F2] text-white cursor-grab active:cursor-grabbing z-40 select-none opacity-0 hover:bg-[#166FE5] pointer-events-auto ${isContactAlert ? (isDarkMode ? 'anim-glow-dark' : 'anim-glow-light') : ''}`} style={{ transition: 'opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s' }}>
                 <Facebook size={18} className={`md:size-[32px] pointer-events-none transition-transform duration-300 ${isContactAlert ? 'anim-wiggle' : 'group-hover:scale-110'}`} fill="currentColor" strokeWidth={0} />
               </a>
               
-              <a ref={githubRef} href="https://github.com/saaikii" target="_blank" rel="noopener noreferrer" draggable={false} onMouseDown={handleMouseDown} onClick={handleLinkClick} className={`group absolute top-0 left-0 w-[36px] h-[36px] md:w-[60px] md:h-[60px] flex items-center justify-center rounded-full cursor-grab active:cursor-grabbing z-20 select-none opacity-0 border pointer-events-auto ${isDarkMode ? 'bg-zinc-800 text-white hover:bg-zinc-700 border-zinc-600' : 'bg-white text-black hover:bg-zinc-100 border-zinc-300'} ${isContactAlert ? (isDarkMode ? 'anim-glow-dark' : 'anim-glow-light') : ''}`} style={{ transition: 'opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s' }}>
+              <a ref={githubRef} href="https://github.com/saaikii" target="_blank" rel="noopener noreferrer" draggable={false} onMouseDown={handleMouseDown} onClick={handleLinkClick} className={`group absolute top-0 left-0 w-[36px] h-[36px] md:w-[60px] md:h-[60px] flex items-center justify-center rounded-full cursor-grab active:cursor-grabbing z-40 select-none opacity-0 border pointer-events-auto ${isDarkMode ? 'bg-zinc-800 text-white hover:bg-zinc-700 border-zinc-600' : 'bg-white text-black hover:bg-zinc-100 border-zinc-300'} ${isContactAlert ? (isDarkMode ? 'anim-glow-dark' : 'anim-glow-light') : ''}`} style={{ transition: 'opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s' }}>
                 <Github size={18} className={`md:size-[32px] pointer-events-none transition-transform duration-300 ${isContactAlert ? 'anim-wiggle' : 'group-hover:scale-110'}`} />
               </a>
               </motion.div>
@@ -1238,7 +1206,7 @@ export default function App() {
             <motion.h1 
               ref={nameRef} 
               style={{ scale, filter: blur, opacity: heroScrollOpacity }}
-              className="relative text-[28vw] md:text-[32vw] font-display font-light tracking-tighter leading-none italic z-10 scale-x-105 md:scale-x-110 origin-center whitespace-nowrap pointer-events-none"
+              className="relative text-[28vw] md:text-[32vw] font-display font-light tracking-tighter leading-none italic scale-x-105 md:scale-x-110 origin-center whitespace-nowrap pointer-events-none"
               initial="hidden"
               animate={progress >= 100 ? "visible" : "hidden"}
               variants={{
@@ -1260,7 +1228,7 @@ export default function App() {
               {"rafael".split("").map((char, index) => (
                 <motion.span
                   key={index}
-                  className="inline-block cursor-pointer pointer-events-auto"
+                  className="inline-block cursor-pointer pointer-events-none"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ 
                     rotateY: 360, 
