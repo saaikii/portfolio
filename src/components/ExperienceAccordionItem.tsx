@@ -60,9 +60,12 @@ export const ExperienceAccordionItem: React.FC<ExperienceAccordionItemProps> = (
       onMouseMove={handleMouseMove}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className={`group flex flex-col py-4 md:py-5 border-b transition-all duration-700 cursor-pointer overflow-hidden relative ${isDarkMode ? 'border-zinc-800' : 'border-zinc-200'} ${isOpen && !isDarkMode ? 'bg-zinc-50' : ''} ${isOpen && isDarkMode ? 'bg-white/5' : ''}`}
+      className={`group flex flex-col py-6 md:py-8 border-b transition-all duration-700 cursor-pointer overflow-hidden relative ${isDarkMode ? 'border-zinc-800' : 'border-zinc-200'} ${isOpen && !isDarkMode ? 'bg-zinc-200/50' : ''} ${isOpen && isDarkMode ? 'bg-white/5' : ''}`}
       onClick={handleToggle}
     >
+      {/* Active state left accent indicator */}
+      <div className={`absolute left-0 top-0 bottom-0 w-[4px] transition-transform duration-500 origin-left ${isOpen ? 'scale-x-100' : 'scale-x-0'} ${isDarkMode ? 'bg-white' : 'bg-zinc-900'}`} />
+
       {/* Subtle Mouse Follower Highlight */}
       <motion.div 
         animate={{ 
@@ -74,22 +77,22 @@ export const ExperienceAccordionItem: React.FC<ExperienceAccordionItemProps> = (
       />
 
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center w-full relative z-10 px-4 md:px-6">
-        <div className="flex flex-col md:flex-row md:items-center gap-6 md:gap-16 w-full">
-          <span className={`w-32 font-mono text-[10px] uppercase tracking-[0.3em] shrink-0 transition-colors duration-500 ${isDarkMode ? 'text-zinc-600 group-hover:text-zinc-400' : 'text-zinc-400 group-hover:text-zinc-600'}`}>
+        <div className="flex flex-col md:flex-row md:items-center gap-3 md:gap-16 w-full">
+          <span className={`w-32 font-mono text-[10px] uppercase tracking-[0.3em] shrink-0 transition-colors duration-500 ${isDarkMode ? 'text-zinc-650 group-hover:text-zinc-400' : 'text-zinc-400 group-hover:text-zinc-600'}`}>
             {exp.year}
           </span>
           <h3 className={`text-2xl md:text-4xl lg:text-5xl font-light tracking-tighter transition-all duration-700 ease-[0.16,1,0.3,1] ${isOpen ? '' : 'group-hover:translate-x-2'} ${isDarkMode ? 'text-zinc-200 group-hover:text-white' : 'text-zinc-800 group-hover:text-black'} ${isOpen ? (isDarkMode ? 'text-white' : 'text-black') : ''}`}>
             {exp.role}
           </h3>
         </div>
-        <div className="mt-8 md:mt-0 flex items-center justify-between md:justify-end w-full md:w-auto gap-8">
+        <div className="mt-4 md:mt-0 flex items-center justify-between md:justify-end w-full md:w-auto gap-8">
           <span className={`font-display italic text-xl md:text-3xl transition-all duration-700 ease-[0.16,1,0.3,1] ${isOpen ? '' : 'group-hover:-translate-x-2'} ${isDarkMode ? 'text-zinc-600 group-hover:text-zinc-400' : 'text-zinc-400 group-hover:text-zinc-600'} ${isOpen ? (isDarkMode ? 'text-zinc-100' : 'text-zinc-900') : ''}`}>
             {exp.company}
           </span>
           <div className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all duration-700 ease-[0.16,1,0.3,1] shrink-0 ${
             isOpen 
               ? (isDarkMode ? 'bg-white text-black rotate-[225deg]' : 'bg-black text-white rotate-[225deg]') 
-              : `opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 group-hover:scale-110 ${isDarkMode ? 'bg-zinc-800 text-white' : 'bg-zinc-100 text-black'}`
+              : `opacity-100 translate-x-0 md:opacity-0 md:-translate-x-4 md:group-hover:opacity-100 md:group-hover:translate-x-0 group-hover:scale-110 ${isDarkMode ? 'bg-zinc-800 text-white' : 'bg-zinc-100 text-black'}`
           }`}>
             <Plus size={20} />
           </div>

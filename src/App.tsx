@@ -1442,21 +1442,39 @@ export default function App() {
             exit={{ opacity: 0 }}
             className={`fixed inset-0 z-[45] lg:hidden flex flex-col justify-center px-6 pt-24 ${isDarkMode ? "bg-zinc-950" : "bg-zinc-50"}`}
           >
-            <nav className="flex flex-col gap-6">
-              {["home", "about", "works", "experiences"].map((section, idx) => (
-                <motion.a
-                  key={section}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 20 }}
-                  transition={{ delay: idx * 0.1 }}
-                  href={`#${section}`}
-                  onClick={() => setIsMobileNavOpen(false)}
-                  className={`text-4xl font-light tracking-tight ${isDarkMode ? "text-zinc-100" : "text-zinc-900"} uppercase`}
-                >
-                  {section}
-                </motion.a>
-              ))}
+            <nav className="flex flex-col gap-4 w-full max-w-sm mx-auto">
+              {["home", "about", "works", "experiences"].map((section, idx) => {
+                const isActive = activeSection === section;
+                return (
+                  <motion.a
+                    key={section}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 20 }}
+                    transition={{ delay: idx * 0.05 }}
+                    href={`#${section}`}
+                    onClick={() => setIsMobileNavOpen(false)}
+                    className={`text-3xl font-light tracking-tight uppercase py-4 px-6 rounded-2xl flex items-center justify-between transition-all duration-300 ${
+                      isActive
+                        ? isDarkMode
+                          ? "bg-zinc-900 border border-zinc-800/80 text-white font-medium pl-8 shadow-lg shadow-black/20"
+                          : "bg-zinc-200/70 border border-zinc-300/70 text-black font-semibold pl-8 shadow-sm"
+                        : isDarkMode
+                          ? "text-zinc-500 hover:text-zinc-300 border border-transparent"
+                          : "text-zinc-400 hover:text-zinc-800 border border-transparent"
+                    }`}
+                  >
+                    <span>{section}</span>
+                    {isActive && (
+                      <motion.div
+                        layoutId="activeDot"
+                        className={`w-2 h-2 rounded-full ${isDarkMode ? "bg-white" : "bg-black"}`}
+                        transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                      />
+                    )}
+                  </motion.a>
+                );
+              })}
             </nav>
           </motion.div>
         )}
@@ -1707,7 +1725,7 @@ export default function App() {
             <div className="relative flex flex-col items-start select-none pointer-events-none">
               <motion.div
                 style={{ scale, filter: blur, opacity: heroScrollOpacity }}
-                className={`font-display font-light italic leading-none text-[1.8vw] md:text-[2vw] tracking-tight pointer-events-none select-none mb-[-8vw] md:mb-[-11vw] ml-[2.8vw] md:ml-[3.2vw] ${
+                className={`font-display font-light italic leading-none text-[2.4vw] md:text-[2.8vw] tracking-tight pointer-events-none select-none mb-[-8vw] md:mb-[-11vw] ml-[2.8vw] md:ml-[3.2vw] ${
                   isDarkMode ? "text-zinc-500/90" : "text-zinc-400"
                 }`}
                 initial="hidden"
@@ -1818,7 +1836,11 @@ export default function App() {
 
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-start">
                     <div className="md:col-span-4 grid grid-cols-3 md:flex md:flex-col gap-6 md:space-y-8">
-                      <div
+                      <motion.div
+                        initial={{ opacity: 0, y: 30, filter: "blur(6px)" }}
+                        whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                        viewport={{ once: true, margin: "-10% 0px" }}
+                        transition={{ duration: 1.0, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
                         className={`border-t ${isDarkMode ? "border-zinc-800" : "border-zinc-300"} pt-4 flex flex-col md:flex-row justify-between items-baseline`}
                       >
                         <span
@@ -1831,8 +1853,12 @@ export default function App() {
                         >
                           5+
                         </span>
-                      </div>
-                      <div
+                      </motion.div>
+                      <motion.div
+                        initial={{ opacity: 0, y: 30, filter: "blur(6px)" }}
+                        whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                        viewport={{ once: true, margin: "-10% 0px" }}
+                        transition={{ duration: 1.0, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
                         className={`border-t ${isDarkMode ? "border-zinc-800" : "border-zinc-300"} pt-4 flex flex-col md:flex-row justify-between items-baseline`}
                       >
                         <span
@@ -1845,8 +1871,12 @@ export default function App() {
                         >
                           50+
                         </span>
-                      </div>
-                      <div
+                      </motion.div>
+                      <motion.div
+                        initial={{ opacity: 0, y: 30, filter: "blur(6px)" }}
+                        whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                        viewport={{ once: true, margin: "-10% 0px" }}
+                        transition={{ duration: 1.0, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
                         className={`border-t ${isDarkMode ? "border-zinc-800" : "border-zinc-300"} pt-4 flex flex-col md:flex-row justify-between items-baseline`}
                       >
                         <span
@@ -1859,12 +1889,16 @@ export default function App() {
                         >
                           30+
                         </span>
-                      </div>
+                      </motion.div>
                     </div>
 
                     <div className="md:col-span-1 hidden md:block" />
 
-                    <div
+                    <motion.div
+                      initial={{ opacity: 0, y: 45, filter: "blur(8px)" }}
+                      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                      viewport={{ once: true, margin: "-10% 0px" }}
+                      transition={{ duration: 1.2, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
                       className={`md:col-span-7 text-sm sm:text-base md:text-xl font-light leading-relaxed tracking-tight ${isDarkMode ? "text-zinc-400" : "text-zinc-600"}`}
                     >
                       <p>
@@ -1873,11 +1907,15 @@ export default function App() {
                         craft products that do more than just solve
                         problems—they leave a lasting impression.
                       </p>
-                    </div>
+                    </motion.div>
                   </div>
 
                   {/* Testimonials Slider */}
-                  <div
+                  <motion.div
+                    initial={{ opacity: 0, y: 40, filter: "blur(8px)" }}
+                    whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    viewport={{ once: true, margin: "-10% 0px" }}
+                    transition={{ duration: 1.2, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
                     className={`mt-8 md:mt-16 pt-8 border-t ${isDarkMode ? "border-zinc-800" : "border-zinc-200"}`}
                   >
                     <div className="flex items-center gap-4 mb-4 md:mb-8">
@@ -1970,7 +2008,7 @@ export default function App() {
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </motion.div>
                 </div>
               </motion.div>
             </div>
@@ -2226,6 +2264,8 @@ export default function App() {
               </motion.div>
             </div>
           </div>
+          {/* Gradient overlay to seamlessly blend with the black footer */}
+          <div className="absolute bottom-0 left-0 right-0 h-64 md:h-96 pointer-events-none bg-gradient-to-t from-black to-transparent z-30" />
         </section>
       </main>
 
