@@ -1,5 +1,5 @@
-import { useState, useLayoutEffect, useEffect } from 'react';
-import { motion } from 'motion/react';
+import { useState, useLayoutEffect, useEffect, useRef } from 'react';
+import { motion, useInView } from 'motion/react';
 
 // NOTE: Please upload these files to src/assets/ to enable the images:
 // figma.png, react.png, typescript.png, framer.png, adobe.png, spline.png, gemini.png
@@ -23,7 +23,7 @@ const TOOLS = [
   { name: 'GSAP', logo: gsapLogo },
 ];
 
-const ToolItem = ({ tool, isDarkMode, i }: { tool: typeof TOOLS[0], isDarkMode: boolean, i: number, key?: any }) => {
+const ToolItem = ({ tool, isDarkMode, i, hasEntered }: { tool: typeof TOOLS[0], isDarkMode: boolean, i: number, hasEntered: boolean, key?: any }) => {
   const [scale, setScale] = useState(1);
 
   // Shrink over time if scaled up
@@ -43,39 +43,59 @@ const ToolItem = ({ tool, isDarkMode, i }: { tool: typeof TOOLS[0], isDarkMode: 
   const isCharging = scale > 1.2;
 
   return (
-    <motion.div 
-      key={i} 
-      animate={{ scale: scale }}
-      whileHover={{ scale: scale * 1.1 }}
-      whileTap={{ scale: scale * 0.9, rotate: [0, -10, 10, -10, 0] }}
-      onClick={handleClick}
-      className="flex flex-col items-center gap-4 min-w-[5rem] sm:min-w-[8rem] mr-12 sm:mr-24 cursor-pointer relative"
+    <motion.div
+      variants={{
+        hidden: { scale: 0, opacity: 0, y: 35, filter: 'blur(4px)' },
+        visible: {
+          scale: 1,
+          opacity: 1,
+          y: 0,
+          filter: 'blur(0px)',
+          transition: {
+            type: "spring",
+            stiffness: 150,
+            damping: 12,
+            delay: i * 0.04,
+          }
+        }
+      }}
+      initial="hidden"
+      animate={hasEntered ? "visible" : "hidden"}
+      className="flex flex-col items-center"
     >
-      <div className="relative flex items-center justify-center">
-        {/* Charging / Buffering glow indicator */}
-        <motion.div 
-          className={`absolute rounded-full -inset-4 ${isDarkMode ? 'bg-white/10' : 'bg-black/5'}`}
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{
-            opacity: isCharging ? [0.4, 0.8, 0.4] : 0,
-            scale: isCharging ? 1 : 0.8,
-            boxShadow: isCharging 
-              ? `0 0 30px 10px ${isDarkMode ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.1)'}`
-              : '0 0 0px 0px rgba(0,0,0,0)'
-          }}
-          transition={{
-            opacity: { repeat: Infinity, duration: 0.6, ease: "easeInOut" },
-            scale: { duration: 0.2 }
-          }}
-          style={{ zIndex: 0 }}
-        />
-        <motion.img 
-          src={tool.logo} 
-          alt={tool.name} 
-          className="w-10 h-10 sm:w-16 sm:h-16 object-contain relative z-10" 
-        />
-      </div>
-      <span className={`text-xs sm:text-sm font-mono ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>{tool.name}</span>
+      <motion.div 
+        animate={{ scale: scale }}
+        whileHover={{ scale: scale * 1.1 }}
+        whileTap={{ scale: scale * 0.9, rotate: [0, -10, 10, -10, 0] }}
+        onClick={handleClick}
+        className="flex flex-col items-center gap-4 min-w-[5rem] sm:min-w-[8rem] mr-12 sm:mr-24 cursor-pointer relative"
+      >
+        <div className="relative flex items-center justify-center">
+          {/* Charging / Buffering glow indicator */}
+          <motion.div 
+            className={`absolute rounded-full -inset-4 ${isDarkMode ? 'bg-white/10' : 'bg-black/5'}`}
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{
+              opacity: isCharging ? [0.4, 0.8, 0.4] : 0,
+              scale: isCharging ? 1 : 0.8,
+              boxShadow: isCharging 
+                ? `0 0 30px 10px ${isDarkMode ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.1)'}`
+                : '0 0 0px 0px rgba(0,0,0,0)'
+            }}
+            transition={{
+              opacity: { repeat: Infinity, duration: 0.6, ease: "easeInOut" },
+              scale: { duration: 0.2 }
+            }}
+            style={{ zIndex: 0 }}
+          />
+          <motion.img 
+            src={tool.logo} 
+            alt={tool.name} 
+            className="w-10 h-10 sm:w-16 sm:h-16 object-contain relative z-10" 
+          />
+        </div>
+        <span className={`text-xs sm:text-sm font-mono ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>{tool.name}</span>
+      </motion.div>
     </motion.div>
   );
 };
@@ -83,6 +103,8 @@ const ToolItem = ({ tool, isDarkMode, i }: { tool: typeof TOOLS[0], isDarkMode: 
 export const Marquee = ({ isDarkMode }: { isDarkMode: boolean }) => {
   const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' ? window.innerWidth < 640 : false);
   const [isPaused, setIsPaused] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(containerRef, { once: true, amount: 0.15 });
 
   useLayoutEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < 640);
@@ -91,7 +113,7 @@ export const Marquee = ({ isDarkMode }: { isDarkMode: boolean }) => {
   }, []);
 
   return (
-    <div className="w-full flex flex-col gap-4">
+    <div ref={containerRef} className="w-full flex flex-col gap-4">
       <div className={`w-full overflow-hidden py-12 border-y ${isDarkMode ? 'border-zinc-800 bg-zinc-950' : 'border-zinc-200 bg-white'}`}>
         <div
           className="flex w-max animate-marquee"
@@ -103,7 +125,7 @@ export const Marquee = ({ isDarkMode }: { isDarkMode: boolean }) => {
           }}
         >
           {[...TOOLS, ...TOOLS].map((tool, i) => (
-            <ToolItem key={i} tool={tool} isDarkMode={isDarkMode} i={i} />
+            <ToolItem key={i} tool={tool} isDarkMode={isDarkMode} i={i} hasEntered={isInView} />
           ))}
         </div>
       </div>
@@ -119,7 +141,7 @@ export const Marquee = ({ isDarkMode }: { isDarkMode: boolean }) => {
           }}
         >
           {[...TOOLS, ...TOOLS].map((tool, i) => (
-            <ToolItem key={`rev-${i}`} tool={tool} isDarkMode={isDarkMode} i={i} />
+            <ToolItem key={`rev-${i}`} tool={tool} isDarkMode={isDarkMode} i={i} hasEntered={isInView} />
           ))}
         </div>
       </div>
