@@ -1495,44 +1495,24 @@ export default function App() {
         className={`fixed top-0 left-0 right-0 z-50 flex justify-center px-4 md:px-6 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${isScrolled ? "py-4 lg:py-6" : "py-6 lg:py-10"} ${isFooterInView ? "opacity-0 pointer-events-none" : "opacity-100"}`}
       >
         <header
-          className={`pointer-events-auto flex justify-between items-center w-full transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] relative ${
+          className={`pointer-events-auto flex items-center transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] relative ${
             isScrolled
-              ? `max-w-[calc(100%-1rem)] xl:max-w-fit py-1.5 px-2 rounded-full shadow-xl backdrop-blur-lg border ${isDarkMode ? "bg-zinc-900/60 border-zinc-800/50 text-zinc-100 shadow-black/30" : "bg-white/60 border-zinc-200/50 text-zinc-900 shadow-zinc-200/30"}`
-              : "max-w-[1600px] mx-auto py-2 px-0 bg-transparent border-transparent"
+              ? `max-w-fit gap-2 md:gap-3 py-1 px-1.5 rounded-full shadow-xl backdrop-blur-lg border ${
+                  isDarkMode
+                    ? "bg-zinc-900/60 border-zinc-800/50 text-zinc-100 shadow-black/30"
+                    : "bg-white/60 border-zinc-200/50 text-zinc-900 shadow-zinc-200/30"
+                }`
+              : "w-full justify-between max-w-[1600px] mx-auto py-2 px-0 bg-transparent border-transparent"
           }`}
         >
           {/* Logo Area */}
-          <div className="flex-1 xl:flex-none flex items-center justify-start min-w-[80px] gap-2 lg:gap-4">
-            <button
-              onClick={copyEmail}
-              className={`group flex items-center gap-3 cursor-crosshair py-1 pl-1 pr-3 rounded-full transition-colors ${
-                isContactAlert
-                  ? isDarkMode
-                    ? "anim-glow-dark"
-                    : "anim-glow-light"
-                  : isDarkMode
-                    ? "hover:bg-white/5"
-                    : "hover:bg-black/5"
-              }`}
-            >
-              <div className="relative w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center">
-                <div
-                  className={`absolute w-full h-full rounded-full transition-all duration-300 ${isEmailCopied ? "bg-emerald-500 scale-100" : "bg-transparent scale-0"}`}
-                />
-                <div
-                  className={`absolute w-[6px] h-[6px] sm:w-[8px] sm:h-[8px] rounded-full transition-all duration-300 ${!isEmailCopied ? (isDarkMode ? "bg-zinc-100" : "bg-zinc-900") : "opacity-0 scale-0"}`}
-                />
-              </div>
-              <span
-                className={`font-mono text-[9px] sm:text-[10px] md:text-xs tracking-widest uppercase transition-all duration-300 ${
-                  isScrolled
-                    ? "hidden lg:block opacity-0 lg:opacity-100"
-                    : "block opacity-100"
-                } ${isDarkMode ? "text-zinc-400 group-hover:text-zinc-100" : "text-zinc-500 group-hover:text-zinc-900"}`}
-              >
-                {isEmailCopied ? "Email Copied" : "Imadummy72"}
-              </span>
-            </button>
+          <div
+            className={`transition-all duration-500 ${
+              isScrolled
+                ? "hidden pointer-events-none"
+                : "flex-1 xl:flex-none flex items-center justify-start min-w-[80px] gap-2 lg:gap-4"
+            }`}
+          >
             <div
               className={`hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full text-[9px] sm:text-[10px] font-mono tracking-widest transition-all duration-500 truncate ${
                 isScrolled
@@ -1559,7 +1539,9 @@ export default function App() {
 
           {/* Center Navigation */}
           <div
-            className={`flex-auto flex items-center justify-center relative transition-all duration-500 ${isScrolled ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+            className={`transition-all duration-500 relative flex items-center justify-center ${
+              isScrolled ? "flex-none opacity-100" : "flex-auto opacity-0 pointer-events-none"
+            }`}
           >
             <nav className={`hidden md:flex items-center gap-0.5 p-1`}>
               {["home", "about", "works", "experiences"].map((section) => (
@@ -1603,8 +1585,22 @@ export default function App() {
             </div>
           </div>
 
+          {isScrolled && (
+            <div
+              className={`hidden md:block w-[1px] h-4 self-center transition-all duration-500 ${
+                isDarkMode ? "bg-zinc-800/80" : "bg-zinc-200"
+              }`}
+            />
+          )}
+
           {/* Right Actions */}
-          <div className="flex-1 xl:flex-none flex items-center justify-end gap-1 sm:gap-2 md:gap-4 pr-1">
+          <div
+            className={`transition-all duration-500 flex items-center justify-end ${
+              isScrolled
+                ? "flex-none gap-1 sm:gap-2 md:gap-3 pr-1"
+                : "flex-1 xl:flex-none gap-1 sm:gap-2 md:gap-4 pr-1"
+            }`}
+          >
             <button
               onClick={() => setIsDarkMode(!isDarkMode)}
               className={`relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full transition-all duration-300 hover:scale-110 ${
@@ -2738,6 +2734,110 @@ export default function App() {
                   Tell me what you're building, what's broken, or what you want
                   to achieve.
                 </motion.p>
+
+                {/* Clickable, copyable developer email */}
+                <motion.button
+                  type="button"
+                  onClick={copyEmail}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.55, duration: 0.8 }}
+                  className={`group relative overflow-hidden flex items-center justify-between w-full max-w-md px-6 py-5 mt-8 rounded-2xl border text-left transition-all duration-500 cursor-pointer ${
+                    isDarkMode
+                      ? "bg-zinc-900/40 border-zinc-800/80 hover:border-zinc-700 hover:bg-zinc-900"
+                      : "bg-zinc-50 border-zinc-200/80 hover:border-zinc-300 hover:bg-zinc-100/50"
+                  }`}
+                >
+                  {/* Background interactive slide-in overlay (neutral, high end) */}
+                  <div
+                    className={`absolute inset-0 -translate-x-[101%] group-hover:translate-x-0 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                      isDarkMode ? "bg-white/[0.02]" : "bg-black/[0.01]"
+                    }`}
+                  />
+
+                  <div className="relative z-10 flex flex-col gap-1 w-full pr-8">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-[9px] uppercase tracking-[0.2em] opacity-50">
+                        Direct Connection
+                      </span>
+                      {isEmailCopied && (
+                        <motion.span
+                          initial={{ opacity: 0, scale: 0.8 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          className={`font-mono text-[8px] uppercase tracking-widest px-1.5 py-0.5 rounded ${
+                            isDarkMode ? "bg-white text-black" : "bg-black text-white"
+                          }`}
+                        >
+                          Copied
+                        </motion.span>
+                      )}
+                    </div>
+                    <div className="relative h-6 mt-0.5 overflow-hidden">
+                      <AnimatePresence mode="wait">
+                        {!isEmailCopied ? (
+                          <motion.span
+                            key="email-text"
+                            initial={{ y: 20, opacity: 0 }}
+                            animate={{ y: 0, opacity: 1 }}
+                            exit={{ y: -20, opacity: 0 }}
+                            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                            className="absolute text-base sm:text-lg font-light tracking-tight font-mono"
+                          >
+                            imadummy72@gmail.com
+                          </motion.span>
+                        ) : (
+                          <motion.span
+                            key="copied-text"
+                            initial={{ y: 20, opacity: 0 }}
+                            animate={{ y: 0, opacity: 1 }}
+                            exit={{ y: -20, opacity: 0 }}
+                            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                            className="absolute text-sm sm:text-base font-mono uppercase tracking-widest font-semibold flex items-center gap-1.5"
+                          >
+                            <span>Ready to paste</span>
+                            <motion.span 
+                              animate={{ opacity: [0.4, 1, 0.4] }} 
+                              transition={{ repeat: Infinity, duration: 1.2 }}
+                              className="inline-block w-1.5 h-1.5 rounded-full bg-current" 
+                            />
+                          </motion.span>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  </div>
+
+                  {/* Absolute positioned elegant button on right */}
+                  <div className="relative z-10 flex items-center justify-center w-10 h-10 rounded-full transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105">
+                    <div className={`absolute inset-0 rounded-full transition-all duration-500 ${isDarkMode ? "bg-white/5 border border-white/10 group-hover:bg-white/10" : "bg-black/5 border border-black/5 group-hover:bg-black/10"}`} />
+                    <div className="relative overflow-hidden w-4 h-4">
+                      <AnimatePresence mode="wait">
+                        {!isEmailCopied ? (
+                          <motion.div
+                            key="icon-copy"
+                            initial={{ y: 15, opacity: 0 }}
+                            animate={{ y: 0, opacity: 1 }}
+                            exit={{ y: -15, opacity: 0 }}
+                            transition={{ duration: 0.25 }}
+                            className="absolute inset-0 flex items-center justify-center text-zinc-400 group-hover:text-zinc-100"
+                          >
+                            <Copy size={13} />
+                          </motion.div>
+                        ) : (
+                          <motion.div
+                            key="icon-check"
+                            initial={{ y: 15, opacity: 0 }}
+                            animate={{ y: 0, opacity: 1 }}
+                            exit={{ y: -15, opacity: 0 }}
+                            transition={{ duration: 0.25 }}
+                            className="absolute inset-0 flex items-center justify-center text-emerald-400"
+                          >
+                            <Check size={13} />
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  </div>
+                </motion.button>
 
                 {/* Social Links on Contact Form */}
                 <motion.div
