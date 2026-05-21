@@ -1704,42 +1704,70 @@ export default function App() {
               </motion.div>
             </div>
 
-            <motion.h1
-              ref={nameRef}
-              style={{ scale, filter: blur, opacity: heroScrollOpacity }}
-              className="relative text-[28vw] md:text-[32vw] font-display font-light tracking-tighter leading-none italic scale-x-105 md:scale-x-110 origin-center whitespace-nowrap pointer-events-none z-[-1]"
-              initial="hidden"
-              animate={progress >= 100 ? "visible" : "hidden"}
-              variants={{
-                visible: {
-                  opacity: 1,
-                  y: 0,
-                  filter: "blur(0px)",
-                  scale: 1,
-                  transition: { duration: 1.2, ease: [0.16, 1, 0.3, 1] },
-                },
-                hidden: {
-                  opacity: 0,
-                  y: 100,
-                  filter: "blur(20px)",
-                  scale: 1.15,
-                },
-              }}
-            >
-              {"rafael".split("").map((char, index) => (
-                <motion.span
-                  key={index}
-                  className="inline-block cursor-pointer pointer-events-none"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{
-                    rotateY: 360,
-                    transition: { type: "spring", stiffness: 200, damping: 10 },
-                  }}
-                >
-                  {char}
-                </motion.span>
-              ))}
-            </motion.h1>
+            <div className="relative flex flex-col items-start select-none pointer-events-none">
+              <motion.div
+                style={{ scale, filter: blur, opacity: heroScrollOpacity }}
+                className={`font-display font-light italic leading-none text-[1.8vw] md:text-[2vw] tracking-tight pointer-events-none select-none mb-[-8vw] md:mb-[-11vw] ml-[2.8vw] md:ml-[3.2vw] ${
+                  isDarkMode ? "text-zinc-500/90" : "text-zinc-400"
+                }`}
+                initial="hidden"
+                animate={progress >= 100 ? "visible" : "hidden"}
+                variants={{
+                  visible: {
+                    opacity: 0.8,
+                    y: 0,
+                    filter: "blur(0px)",
+                    scale: 1,
+                    transition: { duration: 1.2, delay: 0.1, ease: [0.16, 1, 0.3, 1] },
+                  },
+                  hidden: {
+                    opacity: 0,
+                    y: 30,
+                    filter: "blur(10px)",
+                    scale: 1.1,
+                  },
+                }}
+              >
+                hi I'm
+              </motion.div>
+
+              <motion.h1
+                ref={nameRef}
+                style={{ scale, filter: blur, opacity: heroScrollOpacity }}
+                className="relative text-[28vw] md:text-[32vw] font-display font-light tracking-tighter leading-none italic scale-x-105 md:scale-x-110 origin-center whitespace-nowrap pointer-events-none z-[-1]"
+                initial="hidden"
+                animate={progress >= 100 ? "visible" : "hidden"}
+                variants={{
+                  visible: {
+                    opacity: 1,
+                    y: 0,
+                    filter: "blur(0px)",
+                    scale: 1,
+                    transition: { duration: 1.2, ease: [0.16, 1, 0.3, 1] },
+                  },
+                  hidden: {
+                    opacity: 0,
+                    y: 100,
+                    filter: "blur(20px)",
+                    scale: 1.15,
+                  },
+                }}
+              >
+                {"rafael".split("").map((char, index) => (
+                  <motion.span
+                    key={index}
+                    className="inline-block cursor-pointer pointer-events-none"
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{
+                      rotateY: 360,
+                      transition: { type: "spring", stiffness: 200, damping: 10 },
+                    }}
+                  >
+                    {char}
+                  </motion.span>
+                ))}
+              </motion.h1>
+            </div>
           </div>
         </section>
         <section
