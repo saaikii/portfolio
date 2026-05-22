@@ -9,29 +9,37 @@ export const ChatInterface = ({ isDarkMode, activeSection }: { isDarkMode: boole
   ]);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const chatEndRef = useRef<HTMLDivElement>(null);
   
   const suggestions = ["About Rafael", "Past Projects", "Technical Skills"];
 
-  const sendMessage = async (text: string) => {
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, isTyping]);
+
+  const sendMessage = (text: string) => {
     if (!text.trim()) return;
     
     setMessages(prev => [...prev, { sender: 'user', text }]);
     setInput('');
     setIsTyping(true);
     
-    try {
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text, context: activeSection }) // Knowledge is handled by system prompt in server
-      });
-      const data = await response.json();
-      setMessages(prev => [...prev, { sender: 'bot', text: data.reply }]);
-    } catch {
-      setMessages(prev => [...prev, { sender: 'bot', text: "I'm sorry, I'm having trouble connecting at the moment. Could you please try asking again?" }]);
-    } finally {
+    setTimeout(() => {
+      const cleanText = text.trim().toLowerCase();
+      let reply = "";
+      if (cleanText === "about rafael") {
+        reply = "Rafael is a Senior Product Designer who crafts high-performance digital products and memorable interactive experiences. He specializes in bridging the gap between pixel-perfect visual design, interactive motion, and technical implementation. View more about him in the About section!";
+      } else if (cleanText === "past projects") {
+        reply = "Rafael has worked on highly polished interactive systems, 3D web visualizations, and elegant user interfaces. You can view all featured designs and case studies in the Projects section!";
+      } else if (cleanText === "technical skills") {
+        reply = "Rafael is highly proficient in interactive Figma prototyping, React, TypeScript, Tailwind CSS, Framer Motion, Spline 3D, and Adobe Creative Suite. You can view his skills marquee and core stack directly under the Experiences section!";
+      } else {
+        reply = "I am a helpful assistant for Rafael's portfolio, but I can only answer questions using the built-in shortcuts. Please click one of the suggestion tags below (About Rafael, Past Projects, or Technical Skills) to find more info, or navigate directly using the menu!";
+      }
+      
+      setMessages(prev => [...prev, { sender: 'bot', text: reply }]);
       setIsTyping(false);
-    }
+    }, 750);
   };
 
   const scrollToSection = (id: string) => {
@@ -98,6 +106,7 @@ export const ChatInterface = ({ isDarkMode, activeSection }: { isDarkMode: boole
                         <motion.div animate={{ y: [0, -5, 0] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0.4 }} className={`w-2 h-2 rounded-full ${isDarkMode ? 'bg-zinc-500' : 'bg-zinc-400'}`} />
                       </div>
                     )}
+                    <div ref={chatEndRef} />
                 </div>
                 
                 {/* Suggestions */}

@@ -43,8 +43,9 @@ import {
   ChevronRight,
   ArrowLeft,
   ArrowRight,
+  Play,
 } from "lucide-react";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useMemo } from "react";
 import Matter from "matter-js";
 import {
   motion,
@@ -93,6 +94,8 @@ interface Project {
   category: string;
   image: string;
   images?: string[];
+  video?: string;
+  videos?: string[];
   description: string;
   technologies: Technology[];
   tags: string[];
@@ -116,6 +119,7 @@ const PROJECTS: Project[] = [
       "https://picsum.photos/seed/work1a/1200/800",
       "https://picsum.photos/seed/work1b/1200/800",
     ],
+    video: "https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-designer-drawing-on-a-tablet-41224-large.mp4",
     description:
       "A complete overhaul of a major e-commerce platform, focusing on improving the checkout conversion rate and creating a more intuitive product discovery experience. The new design resulted in a 24% increase in sales within the first quarter.",
     technologies: [
@@ -142,6 +146,7 @@ const PROJECTS: Project[] = [
       "https://picsum.photos/seed/work2/1200/800",
       "https://picsum.photos/seed/work2a/1200/800",
     ],
+    video: "https://assets.mixkit.co/videos/preview/mixkit-software-developer-working-on-code-screencast-41761-large.mp4",
     description:
       "Designed a comprehensive dashboard for a fintech startup that allows users to track their investments, analyze spending habits, and set financial goals. The interface simplifies complex data into easily digestible visualizations.",
     technologies: [
@@ -174,6 +179,7 @@ const PROJECTS: Project[] = [
       "https://picsum.photos/seed/work3b/1200/800",
       "https://picsum.photos/seed/work3c/1200/800",
     ],
+    video: "https://assets.mixkit.co/videos/preview/mixkit-pensive-man-programmer-working-on-his-laptop-51368-large.mp4",
     description:
       "Created a patient-centric mobile application that streamlines appointment scheduling, prescription refills, and telemedicine consultations. The design prioritizes accessibility and ease of use for elderly patients.",
     technologies: [
@@ -353,6 +359,59 @@ export default function App() {
   const [showCookieConsent, setShowCookieConsent] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+
+  const mediaItems = useMemo(() => {
+    if (!selectedProject) return [];
+    const items: { type: "image" | "video"; url: string }[] = [];
+    if (selectedProject.video) {
+      items.push({ type: "video", url: selectedProject.video });
+    }
+    if (selectedProject.videos) {
+      selectedProject.videos.forEach((v) => {
+        if (!items.some((i) => i.url === v)) {
+          items.push({ type: "video", url: v });
+        }
+      });
+    }
+    if (selectedProject.images && selectedProject.images.length > 0) {
+      selectedProject.images.forEach((img) => {
+        items.push({ type: "image", url: img });
+      });
+    } else if (selectedProject.image) {
+      items.push({ type: "image", url: selectedProject.image });
+    }
+    return items;
+  }, [selectedProject]);
+
+  const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null || touchStartY.current === null) return;
+    const touchEndX = e.changedTouches[0].clientX;
+    const touchEndY = e.changedTouches[0].clientY;
+
+    const dx = touchEndX - touchStartX.current;
+    const dy = touchEndY - touchStartY.current;
+
+    // Minimum distance threshold of 50px
+    // Must be primarily a horizontal swipe to ignore general scrolling up/down
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx > 0) {
+        handlePrevProject();
+      } else {
+        handleNextProject();
+      }
+    }
+
+    touchStartX.current = null;
+    touchStartY.current = null;
+  };
 
   const handlePrevProject = () => {
     if (!selectedProject) return;
@@ -2416,6 +2475,8 @@ export default function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
             className={`fixed inset-0 z-[100] grid grid-cols-1 lg:grid-cols-2 lg:h-[100dvh] overflow-y-auto lg:overflow-hidden ${isDarkMode ? "bg-[#09090b] text-zinc-100" : "bg-[#f8f9fa] text-zinc-900"}`}
           >
             <motion.div
@@ -2451,43 +2512,46 @@ export default function App() {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                  className={`absolute inset-0 w-full h-full ${selectedProject.images && selectedProject.images.length > 1 ? "cursor-pointer" : ""}`}
+                  className={`absolute inset-0 w-full h-full ${mediaItems.length > 1 ? "cursor-pointer" : ""}`}
                   onClick={(e) => {
-                    if (
-                      selectedProject.images &&
-                      selectedProject.images.length > 1
-                    ) {
+                    if (mediaItems.length > 1) {
                       e.stopPropagation();
                       setCurrentImageIndex((prev) =>
-                        prev === selectedProject.images!.length - 1
-                          ? 0
-                          : prev + 1,
+                        prev === mediaItems.length - 1 ? 0 : prev + 1,
                       );
                     }
                   }}
                 >
-                  <SafeImage
-                    src={
-                      selectedProject.images &&
-                      selectedProject.images.length > 0
-                        ? selectedProject.images[currentImageIndex]
-                        : selectedProject.image
-                    }
-                    alt={`${selectedProject.title} preview ${currentImageIndex + 1}`}
-                    className="w-full h-full object-cover"
-                    forceLoad={true}
-                  />
-                  <div className="absolute inset-0 bg-black/10 transition-colors duration-300 hover:bg-black/0" />
+                  {mediaItems[currentImageIndex]?.type === "video" ? (
+                    <video
+                      src={mediaItems[currentImageIndex].url}
+                      className="w-full h-full object-cover"
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      controls
+                      onClick={(e) => e.stopPropagation()}
+                    />
+                  ) : (
+                    <SafeImage
+                      src={mediaItems[currentImageIndex]?.url}
+                      alt={`${selectedProject.title} preview ${currentImageIndex + 1}`}
+                      className="w-full h-full object-cover"
+                      forceLoad={true}
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-black/10 transition-colors duration-300 hover:bg-black/0 pointer-events-none" />
                 </motion.div>
               </AnimatePresence>
 
-              {selectedProject.images && selectedProject.images.length > 1 && (
+              {mediaItems.length > 1 && (
                 <div className="absolute bottom-4 sm:bottom-8 left-0 right-0 z-20 flex justify-center px-4 md:px-12 w-full pointer-events-none">
                   <div
                     className="flex gap-2 md:gap-3 p-2 rounded-xl backdrop-blur-md bg-black/40 border border-white/10 max-w-full overflow-x-auto snap-x pointer-events-auto scrollbar-hide shadow-xl"
                     style={{ scrollbarWidth: "none" }}
                   >
-                    {selectedProject.images.map((imgSrc, idx) => (
+                    {mediaItems.map((media, idx) => (
                       <button
                         key={idx}
                         onClick={(e) => {
@@ -2496,11 +2560,25 @@ export default function App() {
                         }}
                         className={`relative shrink-0 w-16 h-12 sm:w-20 sm:h-14 md:w-24 md:h-16 rounded overflow-hidden transition-all duration-300 snap-center ${idx === currentImageIndex ? "ring-2 ring-white opacity-100 scale-95" : "opacity-40 hover:opacity-100 scale-100 hover:scale-95"}`}
                       >
-                        <SafeImage
-                          src={imgSrc}
-                          alt={`${selectedProject.title} thumbnail ${idx + 1}`}
-                          className="absolute inset-0 w-full h-full object-cover"
-                        />
+                        {media.type === "video" ? (
+                          <div className="absolute inset-0 w-full h-full">
+                            <video
+                              src={media.url}
+                              className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+                              preload="metadata"
+                              muted
+                            />
+                            <div className="absolute inset-0 flex items-center justify-center bg-black/30 bg-opacity-40">
+                              <Play size={14} className="text-white opacity-90" />
+                            </div>
+                          </div>
+                        ) : (
+                          <SafeImage
+                            src={media.url}
+                            alt={`${selectedProject.title} thumbnail ${idx + 1}`}
+                            className="absolute inset-0 w-full h-full object-cover"
+                          />
+                        )}
                       </button>
                     ))}
                   </div>
