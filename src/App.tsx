@@ -820,16 +820,15 @@ export default function App() {
     if (!isAppLoading) return;
 
     // Simulate initial application hardware/assets loading
-    // Increased step size and interval to drastically reduce React app-wide re-renders from 100 to 25 during startup
     const interval = setInterval(() => {
       setProgress((prev) => {
         if (prev >= 100) {
           clearInterval(interval);
           return 100;
         }
-        return prev + 4;
+        return prev + 1;
       });
-    }, 45);
+    }, 25);
 
     return () => clearInterval(interval);
   }, [isAppLoading]);
@@ -1804,10 +1803,10 @@ export default function App() {
         {isAppLoading && (
           <motion.div
             key="app-loader"
-            initial={{ x: "0%" }}
-            animate={progress >= 100 ? { x: "100%" } : { x: "0%" }}
+            initial={{ scaleX: 1 }}
+            animate={progress >= 100 ? { scaleX: 0 } : { scaleX: 1 }}
             transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
-            style={{ willChange: "transform" }}
+            style={{ originX: 1 }} // Wipe from right
             onAnimationComplete={() => {
               if (progress >= 100) setIsAppLoading(false);
             }}
@@ -1819,7 +1818,6 @@ export default function App() {
                 initial={{ x: 0 }}
                 animate={{ x: "-50%" }}
                 transition={{ repeat: Infinity, duration: 20, ease: "linear" }}
-                style={{ willChange: "transform" }}
                 className={`whitespace-nowrap text-[20vw] font-bold ${isDarkMode ? "text-[#111]" : "text-zinc-200"} select-none pointer-events-none`}
               >
                 {"RAFAEL ".repeat(8)}
@@ -1832,7 +1830,7 @@ export default function App() {
             >
               <motion.div
                 className={`h-full relative ${isDarkMode ? "bg-white" : "bg-zinc-950"}`}
-                style={{ width: `${progress}%`, transition: "width 65ms linear" }}
+                style={{ width: `${progress}%` }}
               >
                 {/* Arrow Head */}
                 <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-[4px] pointer-events-none flex items-center justify-center">
