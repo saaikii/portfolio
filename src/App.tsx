@@ -30,7 +30,6 @@ import {
   ArrowUpRight,
   Copy,
   Check,
-  MousePointer2,
   AppWindow,
   Cpu,
   Wind,
@@ -1819,9 +1818,29 @@ export default function App() {
               className={`absolute inset-x-0 top-1/2 -translate-y-1/2 max-w-[80%] mx-auto h-[1px] ${isDarkMode ? "bg-zinc-800" : "bg-zinc-200"}`}
             >
               <motion.div
-                className={`h-full ${isDarkMode ? "bg-white" : "bg-zinc-950"}`}
+                className={`h-full relative ${isDarkMode ? "bg-white" : "bg-zinc-950"}`}
                 style={{ width: `${progress}%` }}
-              />
+              >
+                {/* Arrow Head */}
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-[4px] pointer-events-none flex items-center justify-center">
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 12 12"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    className={isDarkMode ? "text-white" : "text-zinc-950"}
+                  >
+                    <path
+                      d="M3.5 2.5L7.5 6L3.5 9.5"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </div>
+              </motion.div>
             </div>
 
             {/* Counter */}
@@ -1968,28 +1987,7 @@ export default function App() {
                 : "flex-1 xl:flex-none flex items-center justify-start min-w-[80px] gap-2 lg:gap-4"
             }`}
           >
-            <div
-              className={`hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full text-[9px] sm:text-[10px] font-mono tracking-widest transition-all duration-500 truncate ${
-                isScrolled
-                  ? "opacity-0 w-0 px-0 -ml-2 overflow-hidden"
-                  : isDarkMode
-                    ? "text-zinc-500/70"
-                    : "text-zinc-400"
-              }`}
-            >
-              <MousePointer2
-                size={10}
-                className={`opacity-70 ${clickAnimation ? (isDarkMode ? "text-white scale-125" : "text-black scale-125") : isDarkMode ? "text-zinc-400 scale-100" : "text-zinc-500 scale-100"} transition-all duration-200`}
-              />
-              <span className="flex gap-1.5 items-center">
-                <span
-                  className={`tabular-nums transition-all duration-200 origin-left inline-block ${clickAnimation ? (isDarkMode ? "text-white scale-110" : "text-black scale-110") : "scale-100"}`}
-                >
-                  {clickCount.toLocaleString()}
-                </span>
-                <span className="uppercase text-[8px] opacity-70">Clicks</span>
-              </span>
-            </div>
+            {/* Click counter removed */}
           </div>
 
           {/* Center Navigation */}
@@ -2757,26 +2755,26 @@ export default function App() {
             <div className="w-full h-[50vh] lg:h-full relative group bg-black/5 overflow-hidden z-10 flex flex-col justify-end lg:justify-center p-6 sm:p-12">
               <button
                 onClick={() => setSelectedProject(null)}
-                className={`absolute top-6 left-6 md:top-8 md:left-8 z-50 flex items-center gap-3 px-5 py-3 rounded-full backdrop-blur-xl transition-all duration-300 hover:scale-105 group border ${isDarkMode ? "bg-black/30 border-white/10 hover:bg-black/50 text-white" : "bg-white/50 border-black/10 hover:bg-white/80 text-black shadow-sm"}`}
+                className={`absolute top-4 left-4 sm:top-6 sm:left-6 md:top-8 md:left-8 z-50 flex items-center gap-2 sm:gap-3 p-3 sm:px-5 sm:py-3 rounded-full backdrop-blur-xl transition-all duration-300 hover:scale-105 group border ${isDarkMode ? "bg-black/30 border-white/10 hover:bg-black/50 text-white" : "bg-white/50 border-black/10 hover:bg-white/80 text-black shadow-sm"}`}
               >
                 <ArrowLeft
                   size={16}
                   className="group-hover:-translate-x-1 transition-transform"
                 />
-                <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-widest font-semibold pt-[1px]">
+                <span className="hidden sm:inline-block font-mono text-[9px] sm:text-[10px] uppercase tracking-widest font-semibold pt-[1px]">
                   Back to Works
                 </span>
               </button>
 
               {mediaItems[currentImageIndex]?.type === "video" && (
-                <div className="absolute top-6 right-6 md:top-8 md:right-8 z-50 flex items-center gap-2.5">
+                <div className="absolute top-4 right-4 sm:top-6 sm:right-6 md:top-8 md:right-8 z-50 flex items-center gap-1.5 sm:gap-2.5">
                   <button
                     onClick={togglePictureInPicture}
-                    className={`flex items-center gap-2.5 px-4 py-3 rounded-full backdrop-blur-xl transition-all duration-300 hover:scale-105 group border ${isDarkMode ? "bg-black/30 border-white/10 hover:bg-black/50 text-white" : "bg-white/50 border-black/10 hover:bg-white/80 text-black shadow-sm"}`}
+                    className={`flex items-center gap-2 sm:gap-2.5 p-3 sm:px-4 sm:py-3 rounded-full backdrop-blur-xl transition-all duration-300 hover:scale-105 group border ${isDarkMode ? "bg-black/30 border-white/10 hover:bg-black/50 text-white" : "bg-white/50 border-black/10 hover:bg-white/80 text-black shadow-sm"}`}
                     title={isPipActive ? "Exit Picture-in-Picture" : "Picture-in-Picture"}
                   >
                     <PictureInPicture size={15} />
-                    <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-widest font-semibold pt-[1px]">
+                    <span className="hidden sm:inline-block font-mono text-[9px] sm:text-[10px] uppercase tracking-widest font-semibold pt-[1px]">
                       {isPipActive ? "Minimize" : "PiP View"}
                     </span>
                   </button>
@@ -2786,18 +2784,18 @@ export default function App() {
                       e.stopPropagation();
                       setIsVideoMuted((prev) => !prev);
                     }}
-                    className={`flex items-center gap-2.5 px-4 py-3 rounded-full backdrop-blur-xl transition-all duration-300 hover:scale-105 group border ${isDarkMode ? "bg-black/30 border-white/10 hover:bg-black/50 text-white" : "bg-white/50 border-black/10 hover:bg-white/80 text-black shadow-sm"}`}
+                    className={`flex items-center gap-2 sm:gap-2.5 p-3 sm:px-4 sm:py-3 rounded-full backdrop-blur-xl transition-all duration-300 hover:scale-105 group border ${isDarkMode ? "bg-black/30 border-white/10 hover:bg-black/50 text-white" : "bg-white/50 border-black/10 hover:bg-white/80 text-black shadow-sm"}`}
                     title={isVideoMuted ? "Unmute" : "Mute"}
                   >
                     {isVideoMuted ? (
                       <>
                         <VolumeX size={15} />
-                        <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-widest font-semibold pt-[1px]">Unmute</span>
+                        <span className="hidden sm:inline-block font-mono text-[9px] sm:text-[10px] uppercase tracking-widest font-semibold pt-[1px]">Unmute</span>
                       </>
                     ) : (
                       <>
                         <Volume2 size={15} />
-                        <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-widest font-semibold pt-[1px]">Mute</span>
+                        <span className="hidden sm:inline-block font-mono text-[9px] sm:text-[10px] uppercase tracking-widest font-semibold pt-[1px]">Mute</span>
                       </>
                     )}
                   </button>
@@ -3809,9 +3807,7 @@ export default function App() {
                   className={`text-sm tracking-tight font-light leading-relaxed ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}
                 >
                   This site uses local storage (cookies) to remember your
-                  preferences and to track your click interactions for the live
-                  click counter feature at the top. If you refuse, your clicks
-                  will only be tracked temporarily.
+                  preferences and ensure a seamless, high-quality experience.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3 mt-4">
                   <button
