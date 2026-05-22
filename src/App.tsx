@@ -695,7 +695,13 @@ export default function App() {
     const handleScroll = () => {
       if (!isTicking) {
         window.requestAnimationFrame(() => {
-          setIsScrolled(window.scrollY > 50);
+          const aboutEl = document.getElementById("about-wrapper");
+          if (aboutEl) {
+            const rect = aboutEl.getBoundingClientRect();
+            setIsScrolled(rect.top <= 100);
+          } else {
+            setIsScrolled(window.scrollY > 50);
+          }
 
           // Track active section efficiently
           // Reverse order ensures deeper sections (like nested or overlapping ones) get priority
