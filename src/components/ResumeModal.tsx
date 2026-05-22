@@ -43,17 +43,20 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose, isDar
             {/* Header / Controls */}
             <div className={`sticky top-0 z-10 flex items-center justify-between px-4 sm:px-8 py-4 sm:py-6 backdrop-blur-md border-b ${
               isDarkMode ? 'bg-zinc-950/80 border-zinc-800' : 'bg-white/80 border-zinc-200'
-            }`}>
+            } print:hidden`}>
               <h2 className="font-display italic text-xl sm:text-2xl font-light tracking-tight">Curriculum Vitae</h2>
               <div className="flex items-center gap-2 sm:gap-4">
                 <button
                   onClick={handlePrint}
-                  className={`p-2 rounded-full transition-colors ${
-                    isDarkMode ? 'hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100' : 'hover:bg-zinc-100 text-zinc-500 hover:text-zinc-900'
+                  className={`flex items-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs font-mono tracking-widest uppercase transition-all duration-300 hover:scale-[1.03] active:scale-95 border rounded-full ${
+                    isDarkMode 
+                      ? 'bg-zinc-100 border-zinc-200 hover:bg-white text-zinc-950 font-semibold' 
+                      : 'bg-zinc-900 border-zinc-950 hover:bg-zinc-800 text-zinc-50 font-semibold'
                   }`}
                   title="Print / Save as PDF"
                 >
-                  <Download size={20} className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <Download size={14} className="stroke-[2.5]" />
+                  <span>Download PDF</span>
                 </button>
                 <button
                   onClick={onClose}
@@ -67,7 +70,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose, isDar
             </div>
 
             {/* Content */}
-            <div className="px-4 sm:px-8 py-8 sm:py-12 space-y-12 sm:space-y-16 print:p-0">
+            <div id="print-cv-container" className="px-4 sm:px-8 py-8 sm:py-12 space-y-12 sm:space-y-16 print:p-0">
               {/* Profile Overview */}
               <div className="flex flex-col sm:flex-row gap-6 items-start sm:items-center">
                 {profileImageUrl && (
