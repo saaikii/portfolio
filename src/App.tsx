@@ -342,6 +342,173 @@ const HoppingText = ({ text }: { text: string }) => (
   </span>
 );
 
+interface ProjectCardProps {
+  key?: any;
+  project: Project;
+  index: number;
+  isDarkMode: any;
+  setSelectedProject: (project: any) => void;
+  setCurrentImageIndex: (idx: any) => void;
+}
+
+const ProjectCard = ({
+  project,
+  index,
+  isDarkMode,
+  setSelectedProject,
+  setCurrentImageIndex,
+}: ProjectCardProps) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start 90%", "end 10%"],
+  });
+
+  return (
+    <div ref={containerRef} className="w-full relative">
+      <motion.div
+        initial={{ opacity: 0, x: index % 2 === 0 ? -120 : 120, y: 60, scale: 0.95 }}
+        whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+        viewport={{ once: true, amount: 0.1 }}
+        transition={{
+          type: "spring",
+          stiffness: 85,
+          damping: 14,
+          mass: 1.1,
+          delay: index % 2 === 0 ? 0 : 0.1,
+        }}
+      >
+        <motion.div
+          layoutId={`project-${project.id}`}
+          className={`group cursor-pointer w-full relative pl-6 md:pl-8 ${
+            index % 2 === 1 ? "md:mt-32" : ""
+          }`}
+          onClick={() => {
+            setSelectedProject(project);
+            setCurrentImageIndex(0);
+          }}
+          whileHover={{ scale: 0.98 }}
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        >
+          {/* Scroll progress marker line along the left edge */}
+          <div className="absolute left-0 top-2 bottom-2 w-[1.5px] rounded-full overflow-hidden bg-zinc-200/50 dark:bg-zinc-800/30">
+            <motion.div
+              style={{ scaleY: scrollYProgress, originY: 0 }}
+              className="w-full h-full bg-zinc-950 dark:bg-zinc-100"
+            />
+          </div>
+
+          <div className="flex flex-col gap-4 md:gap-8">
+            {/* Image Container */}
+            <div
+              className={`aspect-[4/3] rounded-sm overflow-hidden relative transition-all duration-700 ${
+                isDarkMode ? "bg-zinc-900 border-zinc-800" : "bg-zinc-100 border-zinc-200"
+              }`}
+            >
+              <SafeImage
+                src={project.image}
+                alt={project.title}
+                style={{ scale: 1.05 }}
+                className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.10] transition-transform duration-[1.5s] ease-out mix-blend-luminosity hover:mix-blend-normal opacity-80 group-hover:opacity-100"
+                referrerPolicy="no-referrer"
+                loading="lazy"
+                aspectRatio="4/3"
+                containerClassName="w-full h-full"
+                fallbackSrc="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80"
+              />
+              <div className="absolute inset-0 border border-black/10 dark:border-white/10 pointer-events-none" />
+            </div>
+
+            {/* Content Container */}
+            <div className="flex flex-col gap-4 px-1">
+              <div>
+                <div className="flex items-center gap-3 mb-2 md:mb-3">
+                  <span
+                    className={`font-mono text-[10px] md:text-xs uppercase tracking-widest ${
+                      isDarkMode ? "text-zinc-500" : "text-zinc-400"
+                    }`}
+                  >
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span
+                    className={`h-px w-6 md:w-8 ${isDarkMode ? "bg-zinc-700" : "bg-zinc-300"}`}
+                  />
+                  <span
+                    className={`font-mono text-[10px] md:text-xs uppercase tracking-widest ${
+                      isDarkMode ? "text-zinc-500" : "text-zinc-400"
+                    }`}
+                  >
+                    {project.year}
+                  </span>
+                  <span
+                    className={`h-px flex-1 ${isDarkMode ? "bg-zinc-800" : "bg-zinc-200"}`}
+                  />
+                  <p
+                    className={`text-[10px] md:text-xs font-mono uppercase tracking-widest ${
+                      isDarkMode ? "text-zinc-500" : "text-zinc-400"
+                    }`}
+                  >
+                    {project.category}
+                  </p>
+                </div>
+                <h3
+                  className={`text-2xl sm:text-3xl md:text-4xl font-light tracking-tighter transition-colors group-hover:text-zinc-500 ${
+                    isDarkMode ? "text-zinc-100" : "text-zinc-900"
+                  }`}
+                >
+                  {project.title}
+                </h3>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-4 mt-2">
+                {project.tags && project.tags.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {project.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className={`text-[9px] sm:text-[10px] font-mono uppercase tracking-wider px-2 py-1.5 rounded-sm border ${
+                          isDarkMode
+                            ? "bg-zinc-900 border-zinc-800 text-zinc-400"
+                            : "bg-zinc-100 border-zinc-200 text-zinc-600"
+                        }`}
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap gap-1.5 md:gap-2">
+                  {project.technologies.slice(0, 3).map((tech) => (
+                    <div
+                      key={tech.name}
+                      title={tech.name}
+                      className={`flex items-center justify-center w-8 h-8 rounded-full transition-all duration-300 ${
+                        isDarkMode ? "bg-zinc-800 text-zinc-400" : "bg-zinc-100 text-zinc-500 hover:scale-110"
+                      }`}
+                    >
+                      {tech.icon}
+                    </div>
+                  ))}
+                  {project.technologies.length > 3 && (
+                    <div
+                      className={`flex items-center justify-center w-8 h-8 rounded-full font-mono text-[10px] md:text-xs ${
+                        isDarkMode ? "bg-zinc-800 text-zinc-400" : "bg-zinc-100 text-zinc-500"
+                      }`}
+                    >
+                      +{project.technologies.length - 3}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      </motion.div>
+    </div>
+  );
+};
+
 export default function App() {
   const [isDarkMode, setIsDarkMode] = useState(() => {
     const saved = localStorage.getItem("isDarkMode");
@@ -2242,122 +2409,14 @@ export default function App() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-x-12 md:gap-y-24 w-full">
               {PROJECTS.map((project, index) => (
-                <motion.div
+                <ProjectCard
                   key={project.id}
-                  initial={{ opacity: 0, x: index % 2 === 0 ? -120 : 120, y: 60, scale: 0.95 }}
-                  whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-                  viewport={{ once: true, amount: 0.1 }}
-                  transition={{
-                    type: "spring",
-                    stiffness: 85,
-                    damping: 14,
-                    mass: 1.1,
-                    delay: index % 2 === 0 ? 0 : 0.1,
-                  }}
-                >
-                  <motion.div
-                    layoutId={`project-${project.id}`}
-                    className={`group cursor-pointer w-full relative ${index % 2 === 1 ? "md:mt-32" : ""}`}
-                    onClick={() => {
-                      setSelectedProject(project);
-                      setCurrentImageIndex(0);
-                    }}
-                    whileHover={{ scale: 0.98 }}
-                    transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                  >
-                    <div className="flex flex-col gap-4 md:gap-8">
-                      {/* Image Container */}
-                      <div
-                        className={`aspect-[4/3] rounded-sm overflow-hidden relative transition-all duration-700 ${isDarkMode ? "bg-zinc-900 border-zinc-800" : "bg-zinc-100 border-zinc-200"}`}
-                      >
-                        <SafeImage
-                          src={project.image}
-                          alt={project.title}
-                          style={{ scale: 1.05 }}
-                          className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.10] transition-transform duration-[1.5s] ease-out mix-blend-luminosity hover:mix-blend-normal opacity-80 group-hover:opacity-100"
-                          referrerPolicy="no-referrer"
-                          loading="lazy"
-                          aspectRatio="4/3"
-                          containerClassName="w-full h-full"
-                          fallbackSrc="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80"
-                        />
-                        <div className="absolute inset-0 border border-black/10 dark:border-white/10 pointer-events-none" />
-                      </div>
-
-                      {/* Content Container */}
-                      <div className="flex flex-col gap-4 px-1">
-                        <div>
-                          <div className="flex items-center gap-3 mb-2 md:mb-3">
-                            <span
-                              className={`font-mono text-[10px] md:text-xs uppercase tracking-widest ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}
-                            >
-                              {String(index + 1).padStart(2, "0")}
-                            </span>
-                            <span
-                              className={`h-px w-6 md:w-8 ${isDarkMode ? "bg-zinc-700" : "bg-zinc-300"}`}
-                            />
-                            <span
-                              className={`font-mono text-[10px] md:text-xs uppercase tracking-widest ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}
-                            >
-                              {project.year}
-                            </span>
-                            <span
-                              className={`h-px flex-1 ${isDarkMode ? "bg-zinc-800" : "bg-zinc-200"}`}
-                            />
-                            <p
-                              className={`text-[10px] md:text-xs font-mono uppercase tracking-widest ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}
-                            >
-                              {project.category}
-                            </p>
-                          </div>
-                          <h3
-                            className={`text-2xl sm:text-3xl md:text-4xl font-light tracking-tighter transition-colors group-hover:text-zinc-500 ${isDarkMode ? "text-zinc-100" : "text-zinc-900"}`}
-                          >
-                            {project.title}
-                          </h3>
-                        </div>
-
-                        <div className="flex flex-wrap items-center justify-between gap-4 mt-2">
-                          {project.tags && project.tags.length > 0 && (
-                            <div className="flex flex-wrap gap-2">
-                              {project.tags.map((tag) => (
-                                <span
-                                  key={tag}
-                                  className={`text-[9px] sm:text-[10px] font-mono uppercase tracking-wider px-2 py-1.5 rounded-sm border ${
-                                    isDarkMode
-                                      ? "bg-zinc-900 border-zinc-800 text-zinc-400"
-                                      : "bg-zinc-100 border-zinc-200 text-zinc-600"
-                                  }`}
-                                >
-                                  {tag}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-
-                          <div className="flex flex-wrap gap-1.5 md:gap-2">
-                            {project.technologies.slice(0, 3).map((tech) => (
-                              <div
-                                key={tech.name}
-                                title={tech.name}
-                                className={`flex items-center justify-center w-8 h-8 rounded-full transition-all duration-300 ${isDarkMode ? "bg-zinc-800 text-zinc-400" : "bg-zinc-100 text-zinc-500 hover:scale-110"}`}
-                              >
-                                {tech.icon}
-                              </div>
-                            ))}
-                            {project.technologies.length > 3 && (
-                              <div
-                                className={`flex items-center justify-center w-8 h-8 rounded-full font-mono text-[10px] md:text-xs ${isDarkMode ? "bg-zinc-800 text-zinc-400" : "bg-zinc-100 text-zinc-500"}`}
-                              >
-                                +{project.technologies.length - 3}
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </motion.div>
-                </motion.div>
+                  project={project}
+                  index={index}
+                  isDarkMode={isDarkMode}
+                  setSelectedProject={setSelectedProject}
+                  setCurrentImageIndex={setCurrentImageIndex}
+                />
               ))}
             </div>
           </div>
