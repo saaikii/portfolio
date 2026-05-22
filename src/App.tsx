@@ -836,26 +836,55 @@ export default function App() {
     return () => unsub();
   }, [isMobileDevice, activeSection, heroScroll]);
 
-  const scale = useTransform(
-    heroScroll,
-    [0, 0.4, 0.7, 0.85, 1],
-    [1, 2.5, 10, 40, 150],
-  );
+  const scale = useTransform(heroScroll, (value) => {
+    const input = [0, 0.4, 0.7, 0.85, 1];
+    const output = isMobileDevice ? [1, 1.8, 3.5, 8, 14] : [1, 2.5, 10, 40, 150];
+    
+    for (let i = 0; i < input.length - 1; i++) {
+      if (value >= input[i] && value <= input[i + 1]) {
+        const t = (value - input[i]) / (input[i + 1] - input[i]);
+        return output[i] + t * (output[i + 1] - output[i]);
+      }
+    }
+    return value < input[0] ? output[0] : output[output.length - 1];
+  });
   const heroScrollOpacity = useTransform(
     heroScroll,
     [0, 0.8, 0.95, 1],
     [1, 1, 0, 0],
   );
-  const blur = useTransform(
-    heroScroll,
-    [0, 0.6, 0.8, 1],
-    ["blur(0px)", "blur(0px)", "blur(8px)", "blur(20px)"],
-  );
-  const homeBackdropBlur = useTransform(
-    heroScroll,
-    [0, 0.4, 0.8, 0.95, 1],
-    ["blur(0px)", "blur(0px)", "blur(32px)", "blur(32px)", "blur(0px)"],
-  );
+  const blur = useTransform(heroScroll, (value) => {
+    const maxBlur = isMobileDevice ? 8 : 20;
+    const input = [0, 0.6, 0.8, 1];
+    const output = [0, 0, maxBlur * 0.4, maxBlur];
+    
+    let bVal = 0;
+    for (let i = 0; i < input.length - 1; i++) {
+      if (value >= input[i] && value <= input[i + 1]) {
+        const t = (value - input[i]) / (input[i + 1] - input[i]);
+        bVal = output[i] + t * (output[i + 1] - output[i]);
+        break;
+      }
+    }
+    if (value >= input[input.length - 1]) bVal = output[output.length - 1];
+    return `blur(${bVal.toFixed(1)}px)`;
+  });
+  const homeBackdropBlur = useTransform(heroScroll, (value) => {
+    const maxBackdropBlur = isMobileDevice ? 12 : 32;
+    const input = [0, 0.4, 0.8, 0.95, 1];
+    const output = [0, 0, maxBackdropBlur, maxBackdropBlur, 0];
+    
+    let bVal = 0;
+    for (let i = 0; i < input.length - 1; i++) {
+      if (value >= input[i] && value <= input[i + 1]) {
+        const t = (value - input[i]) / (input[i + 1] - input[i]);
+        bVal = output[i] + t * (output[i + 1] - output[i]);
+        break;
+      }
+    }
+    if (value >= input[input.length - 1]) bVal = output[output.length - 1];
+    return `blur(${bVal.toFixed(1)}px)`;
+  });
   const physicsOpacity = useTransform(heroScroll, [0, 0.15], [1, 0]);
 
   // About Section synchronized zoom-out scroll transition
@@ -1874,7 +1903,15 @@ export default function App() {
 
             <div className="relative flex flex-col items-start select-none pointer-events-none">
               <motion.div
-                style={{ scale, filter: blur, opacity: heroScrollOpacity }}
+                style={{
+                  scale,
+                  filter: blur,
+                  opacity: heroScrollOpacity,
+                  willChange: "transform, filter, opacity",
+                  WebkitBackfaceVisibility: "hidden",
+                  backfaceVisibility: "hidden",
+                  transformStyle: "preserve-3d",
+                }}
                 className={`font-display font-light italic leading-none text-[2.4vw] md:text-[2.8vw] tracking-tight pointer-events-none select-none mb-[-8vw] md:mb-[-11vw] ml-[2.8vw] md:ml-[3.2vw] ${
                   isDarkMode ? "text-zinc-500/90" : "text-zinc-400"
                 }`}
@@ -1901,7 +1938,15 @@ export default function App() {
 
               <motion.h1
                 ref={nameRef}
-                style={{ scale, filter: blur, opacity: heroScrollOpacity }}
+                style={{
+                  scale,
+                  filter: blur,
+                  opacity: heroScrollOpacity,
+                  willChange: "transform, filter, opacity",
+                  WebkitBackfaceVisibility: "hidden",
+                  backfaceVisibility: "hidden",
+                  transformStyle: "preserve-3d",
+                }}
                 className="relative text-[28vw] md:text-[32vw] font-display font-light tracking-tighter leading-none italic scale-x-105 md:scale-x-110 origin-center whitespace-nowrap pointer-events-none z-[-1]"
                 initial="hidden"
                 animate={progress >= 100 ? "visible" : "hidden"}
