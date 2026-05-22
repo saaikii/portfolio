@@ -46,6 +46,7 @@ import {
   Play,
   Volume2,
   VolumeX,
+  PictureInPicture,
 } from "lucide-react";
 import React, { useEffect, useRef, useState, useMemo } from "react";
 import Matter from "matter-js";
@@ -362,6 +363,47 @@ export default function App() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isVideoMuted, setIsVideoMuted] = useState(true);
+  const [isPipActive, setIsPipActive] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    const videoEl = videoRef.current;
+    if (!videoEl) return;
+
+    const handleEnterPiP = () => setIsPipActive(true);
+    const handleLeavePiP = () => setIsPipActive(false);
+
+    videoEl.addEventListener("enterpictureinpicture", handleEnterPiP);
+    videoEl.addEventListener("leavepictureinpicture", handleLeavePiP);
+
+    // Check if the current video corresponds to active PiP
+    if (document.pictureInPictureElement === videoEl) {
+      setIsPipActive(true);
+    } else {
+      setIsPipActive(false);
+    }
+
+    return () => {
+      videoEl.removeEventListener("enterpictureinpicture", handleEnterPiP);
+      videoEl.removeEventListener("leavepictureinpicture", handleLeavePiP);
+    };
+  }, [currentImageIndex, selectedProject]);
+
+  const togglePictureInPicture = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!videoRef.current) return;
+    try {
+      if (document.pictureInPictureElement) {
+        await document.exitPictureInPicture();
+      } else if (document.pictureInPictureEnabled) {
+        await videoRef.current.requestPictureInPicture();
+      } else {
+        console.warn("Picture-in-Picture is not supported or enabled on this browser.");
+      }
+    } catch (err) {
+      console.error("Picture-in-Picture failed:", err);
+    }
+  };
 
   const mediaItems = useMemo(() => {
     if (!selectedProject) return [];
@@ -2512,26 +2554,39 @@ export default function App() {
               </button>
 
               {mediaItems[currentImageIndex]?.type === "video" && (
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setIsVideoMuted((prev) => !prev);
-                  }}
-                  className={`absolute top-6 right-6 md:top-8 md:right-8 z-50 flex items-center gap-2.5 px-4 py-3 rounded-full backdrop-blur-xl transition-all duration-300 hover:scale-105 group border ${isDarkMode ? "bg-black/30 border-white/10 hover:bg-black/50 text-white" : "bg-white/50 border-black/10 hover:bg-white/80 text-black shadow-sm"}`}
-                  title={isVideoMuted ? "Unmute" : "Mute"}
-                >
-                  {isVideoMuted ? (
-                    <>
-                      <VolumeX size={15} />
-                      <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-widest font-semibold pt-[1px]">Unmute</span>
-                    </>
-                  ) : (
-                    <>
-                      <Volume2 size={15} />
-                      <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-widest font-semibold pt-[1px]">Mute</span>
-                    </>
-                  )}
-                </button>
+                <div className="absolute top-6 right-6 md:top-8 md:right-8 z-50 flex items-center gap-2.5">
+                  <button
+                    onClick={togglePictureInPicture}
+                    className={`flex items-center gap-2.5 px-4 py-3 rounded-full backdrop-blur-xl transition-all duration-300 hover:scale-105 group border ${isDarkMode ? "bg-black/30 border-white/10 hover:bg-black/50 text-white" : "bg-white/50 border-black/10 hover:bg-white/80 text-black shadow-sm"}`}
+                    title={isPipActive ? "Exit Picture-in-Picture" : "Picture-in-Picture"}
+                  >
+                    <PictureInPicture size={15} />
+                    <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-widest font-semibold pt-[1px]">
+                      {isPipActive ? "Minimize" : "PiP View"}
+                    </span>
+                  </button>
+
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setIsVideoMuted((prev) => !prev);
+                    }}
+                    className={`flex items-center gap-2.5 px-4 py-3 rounded-full backdrop-blur-xl transition-all duration-300 hover:scale-105 group border ${isDarkMode ? "bg-black/30 border-white/10 hover:bg-black/50 text-white" : "bg-white/50 border-black/10 hover:bg-white/80 text-black shadow-sm"}`}
+                    title={isVideoMuted ? "Unmute" : "Mute"}
+                  >
+                    {isVideoMuted ? (
+                      <>
+                        <VolumeX size={15} />
+                        <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-widest font-semibold pt-[1px]">Unmute</span>
+                      </>
+                    ) : (
+                      <>
+                        <Volume2 size={15} />
+                        <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-widest font-semibold pt-[1px]">Mute</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               )}
 
               <AnimatePresence mode="wait">
@@ -2552,16 +2607,19 @@ export default function App() {
                   }}
                 >
                   {mediaItems[currentImageIndex]?.type === "video" ? (
-                    <video
-                      src={mediaItems[currentImageIndex].url}
-                      className="w-full h-full object-cover"
-                      autoPlay
-                      loop
-                      muted={isVideoMuted}
-                      playsInline
-                      controls
-                      onClick={(e) => e.stopPropagation()}
-                    />
+                    <div className="video-player-container w-full h-full relative">
+                      <video
+                        ref={videoRef}
+                        src={mediaItems[currentImageIndex].url}
+                        className="w-full h-full object-cover"
+                        autoPlay
+                        loop
+                        muted={isVideoMuted}
+                        playsInline
+                        controls
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                    </div>
                   ) : (
                     <SafeImage
                       src={mediaItems[currentImageIndex]?.url}
