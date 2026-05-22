@@ -570,6 +570,9 @@ export default function App() {
   const [videoDuration, setVideoDuration] = useState(0);
   const [isVideoPlaying, setIsVideoPlaying] = useState(true);
   const [videoPlaybackSpeed, setVideoPlaybackSpeed] = useState(1);
+  const [isHoveringSlider, setIsHoveringSlider] = useState(false);
+  const [previewTime, setPreviewTime] = useState(0);
+  const [previewPositionPercent, setPreviewPositionPercent] = useState(0);
 
   useEffect(() => {
     setVideoCurrentTime(0);
@@ -817,15 +820,16 @@ export default function App() {
     if (!isAppLoading) return;
 
     // Simulate initial application hardware/assets loading
+    // Increased step size and interval to drastically reduce React app-wide re-renders from 100 to 25 during startup
     const interval = setInterval(() => {
       setProgress((prev) => {
         if (prev >= 100) {
           clearInterval(interval);
           return 100;
         }
-        return prev + 1;
+        return prev + 4;
       });
-    }, 25);
+    }, 45);
 
     return () => clearInterval(interval);
   }, [isAppLoading]);
@@ -1109,7 +1113,7 @@ export default function App() {
 
   const scale = useTransform(heroScroll, (value) => {
     const input = [0, 0.4, 0.7, 0.85, 1];
-    const output = isMobileDevice ? [1, 1.8, 3.5, 8, 14] : [1, 2.5, 10, 40, 150];
+    const output = isMobileDevice ? [1, 1.8, 3.2, 6, 10] : [1, 2.2, 6, 15, 30];
     
     for (let i = 0; i < input.length - 1; i++) {
       if (value >= input[i] && value <= input[i + 1]) {
@@ -1121,11 +1125,11 @@ export default function App() {
   });
   const heroScrollOpacity = useTransform(
     heroScroll,
-    [0, 0.8, 0.95, 1],
+    [0, 0.65, 0.72, 1],
     [1, 1, 0, 0],
   );
   const blur = useTransform(heroScroll, (value) => {
-    const maxBlur = isMobileDevice ? 8 : 20;
+    const maxBlur = isMobileDevice ? 2 : 4;
     const input = [0, 0.6, 0.8, 1];
     const output = [0, 0, maxBlur * 0.4, maxBlur];
     
@@ -1141,7 +1145,7 @@ export default function App() {
     return `blur(${bVal.toFixed(1)}px)`;
   });
   const homeBackdropBlur = useTransform(heroScroll, (value) => {
-    const maxBackdropBlur = isMobileDevice ? 12 : 32;
+    const maxBackdropBlur = isMobileDevice ? 2 : 4;
     const input = [0, 0.4, 0.8, 0.95, 1];
     const output = [0, 0, maxBackdropBlur, maxBackdropBlur, 0];
     
@@ -1156,22 +1160,30 @@ export default function App() {
     if (value >= input[input.length - 1]) bVal = output[output.length - 1];
     return `blur(${bVal.toFixed(1)}px)`;
   });
+  const homeOverlayOpacity = useTransform(
+    heroScroll,
+    [0, 0.4, 0.8, 0.95, 1],
+    [0, 0, 0.7, 0.7, 0]
+  );
   const physicsOpacity = useTransform(heroScroll, [0, 0.15], [1, 0]);
 
   // About Section synchronized zoom-out scroll transition
-  // An exponential easing curve for scale provides a much silkier deceleration than linear
+  // Scaled down start scale from 6 to 2.2 and blur from 30px to 4px for extreme GPU performance optimization
   const aboutScale = useTransform(
     heroScroll,
     [0.75, 0.8, 0.85, 0.9, 0.95, 1],
-    [6, 3.5, 2, 1.3, 1.05, 1],
+    [2.2, 1.8, 1.4, 1.15, 1.05, 1],
   );
   const aboutOpacity = useTransform(heroScroll, [0.75, 0.9, 1], [0, 0.8, 1]);
-  const aboutY = useTransform(heroScroll, [0.75, 1], [150, 0]); // Adds a slight settling motion
+  const aboutY = useTransform(heroScroll, [0.75, 1], [100, 0]); // Adds a slight settling motion
   const aboutBlur = useTransform(
     heroScroll,
     [0.75, 0.85, 1],
-    ["blur(30px)", "blur(10px)", "blur(0px)"],
+    ["blur(4px)", "blur(1.5px)", "blur(0px)"],
   );
+
+  const heroDisplay = useTransform(heroScroll, (val) => val >= 0.75 ? "none" : "block");
+  const aboutDisplay = useTransform(heroScroll, (val) => val < 0.73 ? "none" : "block");
 
   const aboutScrollRef = useRef<HTMLElement>(null);
   const { scrollYProgress: aboutScrollProgress } = useScroll({
@@ -1792,10 +1804,10 @@ export default function App() {
         {isAppLoading && (
           <motion.div
             key="app-loader"
-            initial={{ scaleX: 1 }}
-            animate={progress >= 100 ? { scaleX: 0 } : { scaleX: 1 }}
+            initial={{ x: "0%" }}
+            animate={progress >= 100 ? { x: "100%" } : { x: "0%" }}
             transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
-            style={{ originX: 1 }} // Wipe from right
+            style={{ willChange: "transform" }}
             onAnimationComplete={() => {
               if (progress >= 100) setIsAppLoading(false);
             }}
@@ -1807,6 +1819,7 @@ export default function App() {
                 initial={{ x: 0 }}
                 animate={{ x: "-50%" }}
                 transition={{ repeat: Infinity, duration: 20, ease: "linear" }}
+                style={{ willChange: "transform" }}
                 className={`whitespace-nowrap text-[20vw] font-bold ${isDarkMode ? "text-[#111]" : "text-zinc-200"} select-none pointer-events-none`}
               >
                 {"RAFAEL ".repeat(8)}
@@ -1819,7 +1832,7 @@ export default function App() {
             >
               <motion.div
                 className={`h-full relative ${isDarkMode ? "bg-white" : "bg-zinc-950"}`}
-                style={{ width: `${progress}%` }}
+                style={{ width: `${progress}%`, transition: "width 65ms linear" }}
               >
                 {/* Arrow Head */}
                 <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-[4px] pointer-events-none flex items-center justify-center">
@@ -2126,8 +2139,10 @@ export default function App() {
               style={{
                 backdropFilter: homeBackdropBlur,
                 WebkitBackdropFilter: homeBackdropBlur,
+                backgroundColor: isDarkMode ? "#09090b" : "#fafafa",
+                opacity: homeOverlayOpacity,
               }}
-              className="absolute inset-0 z-[-1] pointer-events-none transition-filter duration-75"
+              className="absolute inset-0 z-[-1] pointer-events-none transition-all duration-75"
             ></motion.div>
             <div
               ref={sceneRef}
@@ -2177,6 +2192,7 @@ export default function App() {
                   scale,
                   filter: blur,
                   opacity: heroScrollOpacity,
+                  display: heroDisplay,
                   willChange: "transform, filter, opacity",
                   WebkitBackfaceVisibility: "hidden",
                   backfaceVisibility: "hidden",
@@ -2212,6 +2228,7 @@ export default function App() {
                   scale,
                   filter: blur,
                   opacity: heroScrollOpacity,
+                  display: heroDisplay,
                   willChange: "transform, filter, opacity",
                   WebkitBackfaceVisibility: "hidden",
                   backfaceVisibility: "hidden",
@@ -2270,6 +2287,7 @@ export default function App() {
                   opacity: aboutOpacity,
                   y: aboutY,
                   filter: aboutBlur,
+                  display: aboutDisplay,
                   willChange: "transform, opacity, filter",
                 }}
                 className="w-full max-w-[1600px] mx-auto relative z-10 origin-center pt-24 md:pt-32 pb-12"
@@ -2866,7 +2884,19 @@ export default function App() {
                       >
                         {/* Progress Bar Container */}
                         <div className="flex flex-col gap-2 w-full">
-                          <div className="relative group/slider w-full h-4 flex items-center cursor-pointer select-none">
+                          <div 
+                            onMouseMove={(e) => {
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              const hoverPercent = (e.clientX - rect.left) / rect.width;
+                              const hoverTime = hoverPercent * videoDuration;
+                              setPreviewTime(Math.max(0, Math.min(videoDuration, hoverTime)));
+                              setPreviewPositionPercent(hoverPercent * 100);
+                              setIsHoveringSlider(true);
+                            }}
+                            onMouseEnter={() => setIsHoveringSlider(true)}
+                            onMouseLeave={() => setIsHoveringSlider(false)}
+                            className="relative group/slider w-full h-4 flex items-center cursor-pointer select-none"
+                          >
                             {/* Track background */}
                             <div className="absolute left-0 right-0 h-1.5 rounded-full bg-white/20 transition-all group-hover/slider:h-2" />
                             {/* Progress track highlight */}
@@ -2889,6 +2919,48 @@ export default function App() {
                               className="absolute w-3 h-3 rounded-full bg-white opacity-0 group-hover/slider:opacity-100 shadow transition-all duration-150 pointer-events-none -translate-x-1/2"
                               style={{ left: `${(videoDuration ? (videoCurrentTime / videoDuration) * 100 : 0)}%` }}
                             />
+
+                            {/* Snapshot Thumbnail Preview */}
+                            {isHoveringSlider && videoDuration > 0 && (
+                              <div 
+                                className="absolute bottom-6 flex flex-col items-center gap-1 z-50 pointer-events-none -translate-x-1/2"
+                                style={{ 
+                                  left: `${previewPositionPercent}%`,
+                                  transform: `translate(calc(-50% + ${
+                                    previewPositionPercent < 15
+                                      ? (15 - previewPositionPercent) * 1.5 
+                                      : previewPositionPercent > 85 
+                                        ? (85 - previewPositionPercent) * 1.5 
+                                        : 0
+                                  }px), 0)` 
+                                }}
+                              >
+                                {/* Thumbnail Frame */}
+                                <div className="p-1 bg-black/95 backdrop-blur-md rounded-lg border border-white/20 shadow-2xl flex flex-col items-center gap-1 w-28 sm:w-36">
+                                  <div className="relative aspect-video w-full rounded overflow-hidden bg-black border border-white/10">
+                                    <video
+                                      src={mediaItems[currentImageIndex]?.url}
+                                      ref={(el) => {
+                                        if (el) {
+                                          if (Math.abs(el.currentTime - previewTime) > 0.05) {
+                                            el.currentTime = previewTime;
+                                          }
+                                        }
+                                      }}
+                                      preload="auto"
+                                      muted
+                                      playsInline
+                                      className="w-full h-full object-cover"
+                                    />
+                                  </div>
+                                  <span className="font-mono text-[9px] sm:text-[10px] text-white/95 font-medium tracking-wider">
+                                    {formatVideoTime(previewTime)}
+                                  </span>
+                                </div>
+                                {/* Arrow segment pointing to track */}
+                                <div className="w-2 h-2 rotate-45 bg-black/95 border-r border-b border-white/20 -mt-1" />
+                              </div>
+                            )}
                           </div>
 
                           {/* Time and Controls Row */}
