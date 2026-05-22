@@ -44,9 +44,12 @@ import {
   ArrowLeft,
   ArrowRight,
   Play,
+  Pause,
   Volume2,
   VolumeX,
   PictureInPicture,
+  Maximize,
+  Minimize,
 } from "lucide-react";
 import React, { useEffect, useRef, useState, useMemo } from "react";
 import Matter from "matter-js";
@@ -509,6 +512,13 @@ const ProjectCard = ({
   );
 };
 
+const formatVideoTime = (timeInSeconds: number) => {
+  if (isNaN(timeInSeconds)) return "00:00";
+  const mins = Math.floor(timeInSeconds / 60);
+  const secs = Math.floor(timeInSeconds % 60);
+  return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
+};
+
 export default function App() {
   const [isDarkMode, setIsDarkMode] = useState(() => {
     const saved = localStorage.getItem("isDarkMode");
@@ -532,6 +542,101 @@ export default function App() {
   const [isVideoMuted, setIsVideoMuted] = useState(true);
   const [isPipActive, setIsPipActive] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const videoContainerRef = useRef<HTMLDivElement | null>(null);
+  const [isFullscreenActive, setIsFullscreenActive] = useState(false);
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      if (document.fullscreenElement && document.fullscreenElement === videoContainerRef.current) {
+        setIsFullscreenActive(true);
+      } else {
+        setIsFullscreenActive(false);
+      }
+    };
+
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
+    document.addEventListener("mozfullscreenchange", handleFullscreenChange);
+    document.addEventListener("MSFullscreenChange", handleFullscreenChange);
+
+    return () => {
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+      document.removeEventListener("webkitfullscreenchange", handleFullscreenChange);
+      document.removeEventListener("mozfullscreenchange", handleFullscreenChange);
+      document.removeEventListener("MSFullscreenChange", handleFullscreenChange);
+    };
+  }, []);
+
+  const [videoCurrentTime, setVideoCurrentTime] = useState(0);
+  const [videoDuration, setVideoDuration] = useState(0);
+  const [isVideoPlaying, setIsVideoPlaying] = useState(true);
+  const [videoPlaybackSpeed, setVideoPlaybackSpeed] = useState(1);
+
+  useEffect(() => {
+    setVideoCurrentTime(0);
+    setVideoDuration(0);
+    setIsVideoPlaying(true);
+  }, [selectedProject, currentImageIndex]);
+
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.playbackRate = videoPlaybackSpeed;
+    }
+  }, [selectedProject, currentImageIndex, videoPlaybackSpeed]);
+
+  const togglePlayPause = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!videoRef.current) return;
+    if (isVideoPlaying) {
+      videoRef.current.pause();
+    } else {
+      videoRef.current.play().catch((err) => console.log("Play failed:", err));
+    }
+  };
+
+  const handleSeekChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    e.stopPropagation();
+    const newTime = parseFloat(e.target.value);
+    if (videoRef.current) {
+      videoRef.current.currentTime = newTime;
+      setVideoCurrentTime(newTime);
+    }
+  };
+
+  const handlePlaybackSpeedChange = (speed: number) => {
+    setVideoPlaybackSpeed(speed);
+    if (videoRef.current) {
+      videoRef.current.playbackRate = speed;
+    }
+  };
+
+  const toggleFullscreen = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const container = videoContainerRef.current;
+    if (!container) return;
+
+    try {
+      if (!document.fullscreenElement) {
+        if (container.requestFullscreen) {
+          await container.requestFullscreen();
+        } else if ((container as any).webkitRequestFullscreen) {
+          await (container as any).webkitRequestFullscreen();
+        } else if ((container as any).msRequestFullscreen) {
+          await (container as any).msRequestFullscreen();
+        }
+      } else {
+        if (document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if ((document as any).webkitExitFullscreen) {
+          await (document as any).webkitExitFullscreen();
+        } else if ((document as any).msExitFullscreen) {
+          await (document as any).msExitFullscreen();
+        }
+      }
+    } catch (err) {
+      console.error("Fullscreen toggle failed:", err);
+    }
+  };
 
   useEffect(() => {
     const videoEl = videoRef.current;
@@ -2717,18 +2822,146 @@ export default function App() {
                   }}
                 >
                   {mediaItems[currentImageIndex]?.type === "video" ? (
-                    <div className="video-player-container w-full h-full relative">
+                    <div ref={videoContainerRef} className="video-player-container w-full h-full relative group/vid overflow-hidden bg-black">
                       <video
                         ref={videoRef}
                         src={mediaItems[currentImageIndex].url}
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-cover cursor-pointer"
                         autoPlay
                         loop
                         muted={isVideoMuted}
                         playsInline
-                        controls
-                        onClick={(e) => e.stopPropagation()}
+                        poster={selectedProject?.image || ""}
+                        onTimeUpdate={(e) => setVideoCurrentTime(e.currentTarget.currentTime)}
+                        onDurationChange={(e) => setVideoDuration(e.currentTarget.duration || 0)}
+                        onLoadedMetadata={(e) => {
+                          setVideoDuration(e.currentTarget.duration || 0);
+                          e.currentTarget.playbackRate = videoPlaybackSpeed;
+                        }}
+                        onPlay={() => setIsVideoPlaying(true)}
+                        onPause={() => setIsVideoPlaying(false)}
+                        onClick={togglePlayPause}
                       />
+                      
+                      {/* Play/Pause Large Central Button overlay on Hover */}
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/10 opacity-0 group-hover/vid:opacity-100 transition-opacity duration-300 pointer-events-none">
+                        <button
+                          onClick={togglePlayPause}
+                          className="pointer-events-auto flex items-center justify-center w-14 h-14 rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-white hover:scale-110 active:scale-95 transition-all duration-300 shadow-lg"
+                        >
+                          {isVideoPlaying ? (
+                            <Pause size={20} fill="currentColor" />
+                          ) : (
+                            <Play size={20} fill="currentColor" className="ml-0.5" />
+                          )}
+                        </button>
+                      </div>
+
+                      {/* Custom Controls Bar at the bottom of the video player */}
+                      <div 
+                        onClick={(e) => e.stopPropagation()}
+                        className={`absolute left-4 right-4 md:left-6 md:right-6 lg:left-8 lg:right-8 p-3.5 md:p-4 bg-black/75 backdrop-blur-md border border-white/10 rounded-lg z-30 flex flex-col gap-2 opacity-100 lg:opacity-0 lg:group-hover/vid:opacity-100 transition-all duration-300 pointer-events-auto ${
+                          mediaItems.length > 1 && !isFullscreenActive
+                            ? "bottom-[84px] sm:bottom-[112px] md:bottom-[124px]" 
+                            : "bottom-4 md:bottom-6"
+                        }`}
+                      >
+                        {/* Progress Bar Container */}
+                        <div className="flex flex-col gap-2 w-full">
+                          <div className="relative group/slider w-full h-4 flex items-center cursor-pointer select-none">
+                            {/* Track background */}
+                            <div className="absolute left-0 right-0 h-1.5 rounded-full bg-white/20 transition-all group-hover/slider:h-2" />
+                            {/* Progress track highlight */}
+                            <div 
+                              className="absolute left-0 h-1.5 rounded-full bg-white transition-all group-hover/slider:h-2 pointer-events-none animate-none" 
+                              style={{ width: `${(videoDuration ? (videoCurrentTime / videoDuration) * 100 : 0)}%` }}
+                            />
+                            {/* Input range for seeking */}
+                            <input
+                              type="range"
+                              min="0"
+                              max={videoDuration || 100}
+                              step="0.05"
+                              value={videoCurrentTime}
+                              onChange={handleSeekChange}
+                              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer accent-white z-10"
+                            />
+                            {/* Slider thumb dot (custom overlay) */}
+                            <div 
+                              className="absolute w-3 h-3 rounded-full bg-white opacity-0 group-hover/slider:opacity-100 shadow transition-all duration-150 pointer-events-none -translate-x-1/2"
+                              style={{ left: `${(videoDuration ? (videoCurrentTime / videoDuration) * 100 : 0)}%` }}
+                            />
+                          </div>
+
+                          {/* Time and Controls Row */}
+                          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-0.5">
+                            <div className="flex items-center gap-3">
+                              <button
+                                onClick={togglePlayPause}
+                                className="text-white/80 hover:text-white transition-colors duration-200"
+                                title={isVideoPlaying ? "Pause" : "Play"}
+                              >
+                                {isVideoPlaying ? (
+                                  <Pause size={14} fill="currentColor" />
+                                ) : (
+                                  <Play size={14} fill="currentColor" className="ml-0.5" />
+                                )}
+                              </button>
+                              
+                              {/* Time Display */}
+                              <span className="font-mono text-[10px] md:text-xs text-white/80 tracking-wider">
+                                {formatVideoTime(videoCurrentTime)}
+                                <span className="opacity-40 mx-2">/</span>
+                                {formatVideoTime(videoDuration)}
+                              </span>
+                            </div>
+
+                            {/* Extra selectors and status indicators */}
+                            <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto border-t border-white/5 sm:border-t-0 pt-2 sm:pt-0">
+                              {/* Playback Speed Selector */}
+                              <div className="flex items-center gap-1 bg-white/5 rounded-md p-0.5 border border-white/5">
+                                {[0.5, 1, 1.5, 2].map((speed) => (
+                                  <button
+                                    key={speed}
+                                    onClick={() => handlePlaybackSpeedChange(speed)}
+                                    className={`text-[8px] md:text-[9px] font-mono px-1.5 py-0.5 rounded transition-all duration-200 ${
+                                      videoPlaybackSpeed === speed
+                                        ? "bg-white text-black font-semibold shadow-sm"
+                                        : "text-white/60 hover:text-white hover:bg-white/10"
+                                    }`}
+                                  >
+                                    {speed}x
+                                  </button>
+                                ))}
+                              </div>
+
+                              <div className="h-4 w-[1px] bg-white/10 hidden sm:block" />
+
+                              {/* Fullscreen toggle Button */}
+                              <button
+                                onClick={toggleFullscreen}
+                                className="flex items-center justify-center p-1 rounded-md text-white/60 hover:text-white hover:bg-white/10 transition-all duration-200 cursor-pointer"
+                                title={isFullscreenActive ? "Exit Fullscreen" : "Fullscreen"}
+                              >
+                                {isFullscreenActive ? (
+                                  <Minimize size={13} className="text-white" />
+                                ) : (
+                                  <Maximize size={13} className="text-white" />
+                                )}
+                              </button>
+
+                              <div className="h-4 w-[1px] bg-white/10 hidden sm:block" />
+
+                              <div className="flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                <span className="font-mono text-[8px] md:text-[9px] text-white/60 uppercase tracking-widest leading-none pt-[1px]">
+                                  HD PREVIEW
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   ) : (
                     <SafeImage
@@ -2743,7 +2976,7 @@ export default function App() {
               </AnimatePresence>
 
               {mediaItems.length > 1 && (
-                <div className="absolute bottom-4 sm:bottom-8 left-0 right-0 z-20 flex justify-center px-4 md:px-12 w-full pointer-events-none">
+                <div className="absolute bottom-4 sm:bottom-8 left-0 right-0 z-40 flex justify-center px-4 md:px-12 w-full pointer-events-none">
                   <div
                     className="flex gap-2 md:gap-3 p-2 rounded-xl backdrop-blur-md bg-black/40 border border-white/10 max-w-full overflow-x-auto snap-x pointer-events-auto scrollbar-hide shadow-xl"
                     style={{ scrollbarWidth: "none" }}
