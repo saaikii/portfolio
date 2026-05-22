@@ -44,6 +44,8 @@ import {
   ArrowLeft,
   ArrowRight,
   Play,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import React, { useEffect, useRef, useState, useMemo } from "react";
 import Matter from "matter-js";
@@ -359,6 +361,7 @@ export default function App() {
   const [showCookieConsent, setShowCookieConsent] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [isVideoMuted, setIsVideoMuted] = useState(true);
 
   const mediaItems = useMemo(() => {
     if (!selectedProject) return [];
@@ -616,69 +619,7 @@ export default function App() {
     };
   }, []);
 
-  const [sectionsProgress, setSectionsProgress] = useState([
-    { id: "home", name: "Hero", weight: 0.25, progress: 0 },
-    { id: "about-wrapper", name: "About", weight: 0.25, progress: 0 },
-    { id: "works", name: "Works", weight: 0.25, progress: 0 },
-    { id: "experiences", name: "Experiences", weight: 0.25, progress: 0 },
-  ]);
 
-  useEffect(() => {
-    const calculateSectionProgress = () => {
-      const homeEl = document.getElementById("home");
-      const aboutEl = document.getElementById("about-wrapper");
-      const worksEl = document.getElementById("works");
-      const expEl = document.getElementById("experiences");
-
-      if (!homeEl || !aboutEl || !worksEl || !expEl) return;
-
-      const getStats = (el: HTMLElement) => {
-        const rect = el.getBoundingClientRect();
-        const top = rect.top + window.scrollY;
-        return { top, height: rect.height };
-      };
-
-      const s1 = getStats(homeEl);
-      const s2 = getStats(aboutEl);
-      const s3 = getStats(worksEl);
-      const s4 = getStats(expEl);
-
-      const totalHeight = s1.height + s2.height + s3.height + s4.height;
-      const currentScroll = window.scrollY;
-
-      const calcProgress = (top: number, height: number, isLast: boolean = false) => {
-        if (currentScroll <= top) return 0;
-        if (isLast) {
-          const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-          if (currentScroll >= maxScroll - 10) return 1;
-        }
-        if (currentScroll >= top + height) return 1;
-        return (currentScroll - top) / height;
-      };
-
-      setSectionsProgress([
-        { id: "home", name: "Hero", weight: totalHeight > 0 ? s1.height / totalHeight : 0.25, progress: calcProgress(s1.top, s1.height) },
-        { id: "about-wrapper", name: "About", weight: totalHeight > 0 ? s2.height / totalHeight : 0.25, progress: calcProgress(s2.top, s2.height) },
-        { id: "works", name: "Works", weight: totalHeight > 0 ? s3.height / totalHeight : 0.25, progress: calcProgress(s3.top, s3.height) },
-        { id: "experiences", name: "Experiences", weight: totalHeight > 0 ? s4.height / totalHeight : 0.25, progress: calcProgress(s4.top, s4.height, true) },
-      ]);
-    };
-
-    window.addEventListener("scroll", calculateSectionProgress, { passive: true });
-    window.addEventListener("resize", calculateSectionProgress, { passive: true });
-    
-    // Perform initial calculations
-    calculateSectionProgress();
-
-    // Small timeout to allow elements to settle and lay out
-    const timer = setTimeout(calculateSectionProgress, 250);
-
-    return () => {
-      window.removeEventListener("scroll", calculateSectionProgress);
-      window.removeEventListener("resize", calculateSectionProgress);
-      clearTimeout(timer);
-    };
-  }, []);
 
   useEffect(() => {
     // Prevent browser from restoring scroll position on reload
@@ -1645,56 +1586,16 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* Multi-segmented Scroll Progress Indicator */}
-      <div 
-        className="fixed top-0 left-0 right-0 z-[100] h-[3px] hover:h-[28px] mt-0 flex gap-[4px] px-1 bg-transparent hover:bg-black/10 dark:hover:bg-white/5 transition-all duration-300 pointer-events-auto cursor-pointer group/scr"
-      >
-        {sectionsProgress.map((sec) => (
-          <div 
-            key={sec.id}
-            style={{ width: `${sec.weight * 100}%` }}
-            onClick={(e) => {
-              e.stopPropagation();
-              const element = document.getElementById(sec.id);
-              if (element) {
-                const targetY = element.getBoundingClientRect().top + window.scrollY;
-                const startY = window.scrollY;
-                const distance = targetY - startY;
-                const duration = 1000;
-                const startTime = performance.now();
-                const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
-                const animateScroll = (currentTime: number) => {
-                  const timeElapsed = currentTime - startTime;
-                  const progress = Math.min(timeElapsed / duration, 1);
-                  window.scrollTo(0, startY + distance * easeOutCubic(progress));
-                  if (progress < 1) {
-                    requestAnimationFrame(animateScroll);
-                  }
-                };
-                requestAnimationFrame(animateScroll);
-              }
-            }}
-            className="h-[3px] relative bg-zinc-300/30 dark:bg-zinc-800/40 rounded-full transition-all duration-300 group-hover/scr:h-[6px] group-hover/scr:mt-1.5 overflow-hidden group/item"
-          >
-            <div 
-              className={`absolute top-0 left-0 bottom-0 rounded-full transition-all duration-75 min-w-[1px] ${
-                isDarkMode 
-                  ? "bg-gradient-to-r from-zinc-200 to-white shadow-[0_0_8px_rgba(255,255,255,0.5)]" 
-                  : "bg-gradient-to-r from-zinc-800 to-black/90 shadow-[0_0_8px_rgba(0,0,0,0.3)]"
-              }`}
-              style={{ width: `${sec.progress * 100}%` }}
-            />
-            {/* Elegant visual tooltip for section name on hover */}
-            <div className={`absolute left-1/2 -translate-x-1/2 opacity-0 group-hover/scr:opacity-100 transition-opacity duration-300 pointer-events-none font-mono text-[8px] tracking-[0.25em] uppercase font-bold whitespace-nowrap mt-[8px] sm:mt-[10px] ${
-              sec.progress > 0 && sec.progress < 1
-                ? (isDarkMode ? "text-white" : "text-black") 
-                : (isDarkMode ? "text-zinc-500 hover:text-zinc-300" : "text-zinc-400 hover:text-zinc-600")
-            }`}>
-              {sec.name} {Math.round(sec.progress * 100)}%
-            </div>
-          </div>
-        ))}
-      </div>
+      <motion.div
+        className="fixed top-0 left-0 right-0 h-1 origin-left z-[100]"
+        style={{
+          scaleX,
+          background: isDarkMode
+            ? "linear-gradient(to right, #ffffff, #a1a1aa)"
+            : "linear-gradient(to right, #000000, #525252)",
+          boxShadow: "0 0 10px rgba(0,0,0,0.2)",
+        }}
+      />
       <MouseTrail activeSection={activeSection} />
       <div
         className={`fixed top-0 left-0 right-0 z-50 flex justify-center px-4 md:px-6 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${isScrolled ? "py-4 lg:py-6" : "py-6 lg:py-10"} ${isFooterInView ? "opacity-0 pointer-events-none" : "opacity-100"}`}
@@ -2610,6 +2511,29 @@ export default function App() {
                 </span>
               </button>
 
+              {mediaItems[currentImageIndex]?.type === "video" && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsVideoMuted((prev) => !prev);
+                  }}
+                  className={`absolute top-6 right-6 md:top-8 md:right-8 z-50 flex items-center gap-2.5 px-4 py-3 rounded-full backdrop-blur-xl transition-all duration-300 hover:scale-105 group border ${isDarkMode ? "bg-black/30 border-white/10 hover:bg-black/50 text-white" : "bg-white/50 border-black/10 hover:bg-white/80 text-black shadow-sm"}`}
+                  title={isVideoMuted ? "Unmute" : "Mute"}
+                >
+                  {isVideoMuted ? (
+                    <>
+                      <VolumeX size={15} />
+                      <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-widest font-semibold pt-[1px]">Unmute</span>
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 size={15} />
+                      <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-widest font-semibold pt-[1px]">Mute</span>
+                    </>
+                  )}
+                </button>
+              )}
+
               <AnimatePresence mode="wait">
                 <motion.div
                   key={currentImageIndex}
@@ -2633,7 +2557,7 @@ export default function App() {
                       className="w-full h-full object-cover"
                       autoPlay
                       loop
-                      muted
+                      muted={isVideoMuted}
                       playsInline
                       controls
                       onClick={(e) => e.stopPropagation()}
