@@ -125,10 +125,10 @@ const PROJECTS: Project[] = [
       "https://picsum.photos/seed/work1a/1200/800",
       "https://picsum.photos/seed/work1b/1200/800",
     ],
-    video: "https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-designer-drawing-on-a-tablet-41224-large.mp4",
+    video: "https://www.w3schools.com/html/mov_bbb.mp4",
     videos: [
-      "https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-designer-drawing-on-a-tablet-41224-large.mp4",
-      "https://assets.mixkit.co/videos/preview/mixkit-man-working-on-a-laptop-in-a-coffee-shop-41235-large.mp4"
+      "https://www.w3schools.com/html/mov_bbb.mp4",
+      "https://media.w3.org/2010/05/sintel/trailer.mp4"
     ],
     description:
       "A complete overhaul of a major e-commerce platform, focusing on improving the checkout conversion rate and creating a more intuitive product discovery experience. The new design resulted in a 24% increase in sales within the first quarter.",
@@ -156,10 +156,10 @@ const PROJECTS: Project[] = [
       "https://picsum.photos/seed/work2/1200/800",
       "https://picsum.photos/seed/work2a/1200/800",
     ],
-    video: "https://assets.mixkit.co/videos/preview/mixkit-software-developer-working-on-code-screencast-41761-large.mp4",
+    video: "https://media.w3.org/2010/05/sintel/trailer.mp4",
     videos: [
-      "https://assets.mixkit.co/videos/preview/mixkit-software-developer-working-on-code-screencast-41761-large.mp4",
-      "https://assets.mixkit.co/videos/preview/mixkit-typing-on-a-computer-keyboard-41259-large.mp4"
+      "https://media.w3.org/2010/05/sintel/trailer.mp4",
+      "https://www.w3schools.com/html/mov_bbb.mp4"
     ],
     description:
       "Designed a comprehensive dashboard for a fintech startup that allows users to track their investments, analyze spending habits, and set financial goals. The interface simplifies complex data into easily digestible visualizations.",
@@ -193,10 +193,10 @@ const PROJECTS: Project[] = [
       "https://picsum.photos/seed/work3b/1200/800",
       "https://picsum.photos/seed/work3c/1200/800",
     ],
-    video: "https://assets.mixkit.co/videos/preview/mixkit-pensive-man-programmer-working-on-his-laptop-51368-large.mp4",
+    video: "https://media.w3.org/2010/05/bunny/trailer.mp4",
     videos: [
-      "https://assets.mixkit.co/videos/preview/mixkit-pensive-man-programmer-working-on-his-laptop-51368-large.mp4",
-      "https://assets.mixkit.co/videos/preview/mixkit-hand-holding-a-smartphone-with-a-blue-chroma-key-41481-large.mp4"
+      "https://media.w3.org/2010/05/bunny/trailer.mp4",
+      "https://media.w3.org/2010/05/video/movie_300.mp4"
     ],
     description:
       "Created a patient-centric mobile application that streamlines appointment scheduling, prescription refills, and telemedicine consultations. The design prioritizes accessibility and ease of use for elderly patients.",
@@ -232,10 +232,10 @@ const PROJECTS: Project[] = [
       "https://picsum.photos/seed/work4/1200/800",
       "https://picsum.photos/seed/work4a/1200/800"
     ],
-    video: "https://assets.mixkit.co/videos/preview/mixkit-graphic-designer-working-on-a-brand-identity-41279-large.mp4",
+    video: "https://media.w3.org/2010/05/video/movie_300.mp4",
     videos: [
-      "https://assets.mixkit.co/videos/preview/mixkit-graphic-designer-working-on-a-brand-identity-41279-large.mp4",
-      "https://assets.mixkit.co/videos/preview/mixkit-digital-designer-illustrating-on-a-graphics-tablet-41249-large.mp4"
+      "https://media.w3.org/2010/05/video/movie_300.mp4",
+      "https://media.w3.org/2010/05/bunny/trailer.mp4"
     ],
     description:
       "Developed a cohesive brand identity system for a sustainable energy company, including logo design, typography, color palette, and marketing materials. The new identity reflects their commitment to a greener future.",
@@ -432,13 +432,25 @@ const ProjectCard = ({
                 src={project.image}
                 alt={project.title}
                 style={{ scale: 1.05 }}
-                className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.10] transition-transform duration-[1.5s] ease-out mix-blend-luminosity hover:mix-blend-normal opacity-80 group-hover:opacity-100"
+                className={`absolute inset-0 w-full h-full object-cover group-hover:scale-[1.10] transition-transform duration-[1.5s] ease-out mix-blend-luminosity hover:mix-blend-normal opacity-80 group-hover:opacity-100 ${(project.video || project.videos?.length) ? "group-hover:opacity-0" : ""}`}
                 referrerPolicy="no-referrer"
                 loading="lazy"
                 aspectRatio="4/3"
                 containerClassName="w-full h-full"
                 fallbackSrc="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80"
               />
+              
+              {(project.video || (project.videos && project.videos.length > 0)) && (
+                <video
+                  src={project.videos?.[0] || project.video}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 scale-105 group-hover:scale-100 transition-all duration-700"
+                />
+              )}
+              
               <div className="absolute inset-0 border border-black/10 dark:border-white/10 pointer-events-none" />
             </div>
 
