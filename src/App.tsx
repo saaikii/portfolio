@@ -591,6 +591,7 @@ export default function App() {
 
   const handleToggleMute = (e: React.MouseEvent) => {
     e.stopPropagation();
+    e.preventDefault();
     setIsVideoMuted((prev) => {
       const newMuted = !prev;
       if (!newMuted && videoVolume === 0) {
@@ -675,6 +676,7 @@ export default function App() {
 
   const togglePlayPause = (e: React.MouseEvent) => {
     e.stopPropagation();
+    e.preventDefault();
     if (!videoRef.current) return;
     if (isVideoPlaying) {
       videoRef.current.pause();
@@ -701,6 +703,7 @@ export default function App() {
 
   const toggleFullscreen = async (e: React.MouseEvent) => {
     e.stopPropagation();
+    e.preventDefault();
     const container = videoContainerRef.current;
     if (!container) return;
 
@@ -2910,13 +2913,13 @@ export default function App() {
               </button>
 
               {mediaItems[currentImageIndex]?.type === "video" && (
-                <div className="absolute top-4 right-4 sm:top-6 sm:right-6 md:top-8 md:right-8 z-50 flex items-center">
+                <div className="absolute top-4 right-4 sm:top-6 sm:right-6 md:top-8 md:right-8 z-50 flex items-center pointer-events-auto">
                   <button
                     onClick={togglePictureInPicture}
                     className={`flex items-center gap-2 sm:gap-2.5 p-3 sm:px-4 sm:py-3 rounded-full backdrop-blur-xl transition-all duration-300 hover:scale-105 group border ${isDarkMode ? "bg-black/30 border-white/10 hover:bg-black/50 text-white" : "bg-white/50 border-black/10 hover:bg-white/80 text-black shadow-sm"}`}
                     title={isPipActive ? "Exit Picture-in-Picture" : "Picture-in-Picture"}
                   >
-                    <PictureInPicture size={15} />
+                    <PictureInPicture size={20} className="sm:w-[15px] sm:h-[15px]" />
                     <span className="hidden sm:inline-block font-mono text-[9px] sm:text-[10px] uppercase tracking-widest font-semibold pt-[1px]">
                       {isPipActive ? "Minimize" : "PiP View"}
                     </span>
@@ -2967,12 +2970,12 @@ export default function App() {
                       <div className="absolute inset-0 flex items-center justify-center bg-black/10 opacity-0 group-hover/vid:opacity-100 transition-opacity duration-300 pointer-events-none">
                         <button
                           onClick={togglePlayPause}
-                          className="pointer-events-auto flex items-center justify-center w-14 h-14 rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-white hover:scale-110 active:scale-95 transition-all duration-300 shadow-lg"
+                          className="pointer-events-auto flex items-center justify-center w-20 h-20 sm:w-16 sm:h-16 rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-white hover:scale-110 active:scale-95 transition-all duration-300 shadow-lg"
                         >
                           {isVideoPlaying ? (
-                            <Pause size={20} fill="currentColor" />
+                            <Pause size={28} className="sm:w-[24px] sm:h-[24px]" fill="currentColor" />
                           ) : (
-                            <Play size={20} fill="currentColor" className="ml-0.5" />
+                            <Play size={28} className="sm:w-[24px] sm:h-[24px] ml-1 sm:ml-0.5" fill="currentColor" />
                           )}
                         </button>
                       </div>
@@ -3080,13 +3083,13 @@ export default function App() {
                             <div className="flex items-center gap-3">
                               <button
                                 onClick={togglePlayPause}
-                                className="text-white/80 hover:text-white transition-colors duration-200"
+                                className="text-white/80 hover:text-white transition-colors duration-200 flex items-center justify-center p-3 sm:p-2 rounded-md pointer-events-auto"
                                 title={isVideoPlaying ? "Pause" : "Play"}
                               >
                                 {isVideoPlaying ? (
-                                  <Pause size={14} fill="currentColor" />
+                                  <Pause size={18} className="sm:w-[14px] sm:h-[14px]" fill="currentColor" />
                                 ) : (
-                                  <Play size={14} fill="currentColor" className="ml-0.5" />
+                                  <Play size={18} className="sm:w-[14px] sm:h-[14px] ml-0.5" fill="currentColor" />
                                 )}
                               </button>
 
@@ -3096,15 +3099,15 @@ export default function App() {
                               <div className="flex items-center gap-2 group/vol">
                                 <button
                                   onClick={handleToggleMute}
-                                  className="text-white/80 hover:text-white transition-colors duration-200 flex items-center justify-center p-0.5"
+                                  className="text-white/80 hover:text-white transition-colors duration-200 flex items-center justify-center p-3 sm:p-2 rounded-md pointer-events-auto"
                                   title={isVideoMuted ? "Unmute" : "Mute"}
                                 >
                                   {isVideoMuted || videoVolume === 0 ? (
-                                    <VolumeX size={14} />
+                                    <VolumeX size={16} className="sm:w-[14px] sm:h-[14px]" />
                                   ) : videoVolume < 0.5 ? (
-                                    <Volume1 size={14} />
+                                    <Volume1 size={16} className="sm:w-[14px] sm:h-[14px]" />
                                   ) : (
-                                    <Volume2 size={14} />
+                                    <Volume2 size={16} className="sm:w-[14px] sm:h-[14px]" />
                                   )}
                                 </button>
                                 <input
@@ -3138,8 +3141,12 @@ export default function App() {
                                 {[0.5, 1, 1.5, 2].map((speed) => (
                                   <button
                                     key={speed}
-                                    onClick={() => handlePlaybackSpeedChange(speed)}
-                                    className={`text-[8px] md:text-[9px] font-mono px-1.5 py-0.5 rounded transition-all duration-200 ${
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      e.preventDefault();
+                                      handlePlaybackSpeedChange(speed);
+                                    }}
+                                    className={`text-[10px] sm:text-[8px] md:text-[9px] font-mono px-3 py-1.5 sm:px-1.5 sm:py-0.5 rounded transition-all duration-200 pointer-events-auto ${
                                       videoPlaybackSpeed === speed
                                         ? "bg-white text-black font-semibold shadow-sm"
                                         : "text-white/60 hover:text-white hover:bg-white/10"
@@ -3155,13 +3162,13 @@ export default function App() {
                               {/* Fullscreen toggle Button */}
                               <button
                                 onClick={toggleFullscreen}
-                                className="flex items-center justify-center p-1 rounded-md text-white/60 hover:text-white hover:bg-white/10 transition-all duration-200 cursor-pointer"
+                                className="flex items-center justify-center p-3 sm:p-2 rounded-md text-white/60 hover:text-white hover:bg-white/10 transition-all duration-200 cursor-pointer pointer-events-auto"
                                 title={isFullscreenActive ? "Exit Fullscreen" : "Fullscreen"}
                               >
                                 {isFullscreenActive ? (
-                                  <Minimize size={13} className="text-white" />
+                                  <Minimize size={18} className="sm:w-[15px] sm:h-[15px] text-white" />
                                 ) : (
-                                  <Maximize size={13} className="text-white" />
+                                  <Maximize size={18} className="sm:w-[15px] sm:h-[15px] text-white" />
                                 )}
                               </button>
 
