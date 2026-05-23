@@ -367,7 +367,7 @@ const ProjectCard = ({
   });
 
   return (
-    <div ref={containerRef} className="w-full relative">
+    <div id={`project-card-${project.id}`} ref={containerRef} className="w-full relative">
       <motion.div
         initial={{ opacity: 0, x: index % 2 === 0 ? -120 : 120, y: 60, scale: 0.95 }}
         whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
@@ -1124,17 +1124,17 @@ export default function App() {
   });
   const heroScrollOpacity = useTransform(
     heroScroll,
-    [0, 0.65, 0.72, 1],
+    [0, 0.65, 0.95, 1],
     [1, 1, 0, 0],
   );
   const blur = useTransform(heroScroll, (value) => {
-    const maxBlur = isMobileDevice ? 2 : 4;
+    const maxBlur = isMobileDevice ? 8 : 20;
     const input = [0, 0.6, 0.8, 1];
     const output = [0, 0, maxBlur * 0.4, maxBlur];
     
     let bVal = 0;
     for (let i = 0; i < input.length - 1; i++) {
-      if (value >= input[i] && value <= input[i + 1]) {
+       if (value >= input[i] && value <= input[i + 1]) {
         const t = (value - input[i]) / (input[i + 1] - input[i]);
         bVal = output[i] + t * (output[i + 1] - output[i]);
         break;
@@ -1144,7 +1144,7 @@ export default function App() {
     return `blur(${bVal.toFixed(1)}px)`;
   });
   const homeBackdropBlur = useTransform(heroScroll, (value) => {
-    const maxBackdropBlur = isMobileDevice ? 2 : 4;
+    const maxBackdropBlur = isMobileDevice ? 12 : 32;
     const input = [0, 0.4, 0.8, 0.95, 1];
     const output = [0, 0, maxBackdropBlur, maxBackdropBlur, 0];
     
@@ -1166,28 +1166,16 @@ export default function App() {
   );
   const physicsOpacity = useTransform(heroScroll, [0, 0.15], [1, 0]);
 
-  // About Section synchronized zoom-out scroll transition
-  // Scaled down start scale from 6 to 2.2 and blur from 30px to 4px for extreme GPU performance optimization
-  const aboutScale = useTransform(
-    heroScroll,
-    [0.75, 0.8, 0.85, 0.9, 0.95, 1],
-    [2.2, 1.8, 1.4, 1.15, 1.05, 1],
-  );
-  const aboutOpacity = useTransform(heroScroll, [0.75, 0.9, 1], [0, 0.8, 1]);
-  const aboutY = useTransform(heroScroll, [0.75, 1], [100, 0]); // Adds a slight settling motion
-  const aboutBlur = useTransform(
-    heroScroll,
-    [0.75, 0.85, 1],
-    ["blur(4px)", "blur(1.5px)", "blur(0px)"],
-  );
-
-  const heroDisplay = useTransform(heroScroll, (val) => val >= 0.75 ? "none" : "block");
-  const aboutDisplay = useTransform(heroScroll, (val) => val < 0.73 ? "none" : "block");
-
   const aboutScrollRef = useRef<HTMLElement>(null);
   const { scrollYProgress: aboutScrollProgress } = useScroll({
     target: aboutScrollRef,
     offset: ["start start", "end end"],
+  });
+
+  // Target offset tracking specifically when #about-wrapper transitions from viewport bottom to viewport top (300vh to 400vh scroll)
+  const { scrollYProgress: aboutEntranceProgress } = useScroll({
+    target: aboutScrollRef,
+    offset: ["start end", "start start"],
   });
 
   // Use a spring to smooth out the scroll signal for high-perf buttery transitions
@@ -1196,6 +1184,48 @@ export default function App() {
     damping: 25,
     restDelta: 0.0001,
   });
+
+  // Mapped directly to aboutEntranceProgress so zoom-out happens precisely as the section enters the screen
+  const aboutScale = useTransform(
+    aboutEntranceProgress,
+    [0, 0.8, 1],
+    [2.2, 1.0, 1.0],
+  );
+  const aboutOpacity = useTransform(
+    aboutEntranceProgress,
+    [0, 0.15, 0.8, 1],
+    [0, 0.2, 1, 1],
+  );
+  const aboutY = useTransform(
+    aboutEntranceProgress,
+    [0, 0.8, 1],
+    [80, 0, 0],
+  ); // Fluid settling motion Y
+  const aboutBlur = useTransform(
+    aboutEntranceProgress,
+    [0, 0.6, 0.8, 1],
+    ["blur(16px)", "blur(3px)", "blur(0px)", "blur(0px)"],
+  );
+
+  // Secondary content delayed fade-in after the headline completes its zoom-out
+  const contentOpacity = useTransform(
+    aboutEntranceProgress,
+    [0, 0.65, 0.95, 1],
+    [0, 0, 1, 1],
+  );
+  const contentY = useTransform(
+    aboutEntranceProgress,
+    [0, 0.65, 0.95, 1],
+    [30, 30, 0, 0],
+  );
+  const contentBlur = useTransform(
+    aboutEntranceProgress,
+    [0, 0.65, 0.95, 1],
+    ["blur(6px)", "blur(6px)", "blur(0px)", "blur(0px)"],
+  );
+
+  const heroDisplay = useTransform(heroScroll, (val) => val >= 0.98 ? "none" : "block");
+  const aboutDisplay = useTransform(aboutEntranceProgress, (val) => val > 0 ? "block" : "none");
 
   // Synchronized scroll-based interactions for About & Skills
   useMotionValueEvent(smoothedAboutProgress, "change", (latest) => {
@@ -1678,10 +1708,10 @@ export default function App() {
   }, [selectedProject]);
 
   const scrollToSection = (
-    e: React.MouseEvent<HTMLAnchorElement>,
+    e: React.MouseEvent<HTMLAnchorElement> | React.MouseEvent<HTMLButtonElement> | null,
     id: string,
   ) => {
-    e.preventDefault();
+    if (e) e.preventDefault();
     setIsMobileNavOpen(false);
 
     let targetY = 0;
@@ -1906,9 +1936,9 @@ export default function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className={`fixed inset-0 z-[45] lg:hidden flex flex-col justify-center px-6 pt-24 ${isDarkMode ? "bg-zinc-950" : "bg-zinc-50"}`}
+            className={`fixed inset-0 z-[45] lg:hidden flex flex-col justify-start overflow-y-auto px-6 py-24 ${isDarkMode ? "bg-zinc-950" : "bg-zinc-50"}`}
           >
-            <nav className="flex flex-col gap-4 w-full max-w-sm mx-auto">
+            <nav className="flex flex-col gap-4 w-full max-w-sm mx-auto my-auto py-4">
               {["home", "about", "works", "experiences"].map((section, idx) => {
                 const isActive = activeSection === section;
                 return (
@@ -1919,7 +1949,7 @@ export default function App() {
                     exit={{ opacity: 0, y: 20 }}
                     transition={{ delay: idx * 0.05 }}
                     href={`#${section}`}
-                    onClick={() => setIsMobileNavOpen(false)}
+                    onClick={(e) => scrollToSection(e, section)}
                     className={`text-3xl font-light tracking-tight uppercase py-4 px-6 rounded-2xl flex items-center justify-between transition-all duration-300 ${
                       isActive
                         ? isDarkMode
@@ -1960,6 +1990,50 @@ export default function App() {
                 <span>Let's Talk</span>
                 <ArrowUpRight size={14} className="opacity-70" />
               </motion.button>
+
+              {/* Quick Links Section */}
+              <div className="mt-8 border-t border-zinc-200/40 dark:border-zinc-800/40 pt-6">
+                <div className={`font-mono text-[10px] uppercase tracking-widest mb-4 font-semibold ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}>
+                  Quick Links / Categories
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  {PROJECTS.map((proj, idx) => {
+                    let categoryIcon = <Layers size={12} />;
+                    if (proj.category === "Product Design") categoryIcon = <Layout size={12} />;
+                    if (proj.category === "UX/UI Design") categoryIcon = <MonitorSmartphone size={12} />;
+                    if (proj.category === "Mobile Design") categoryIcon = <Smartphone size={12} />;
+                    if (proj.category === "Visual Design") categoryIcon = <Palette size={12} />;
+
+                    return (
+                      <motion.button
+                        key={proj.id}
+                        initial={{ opacity: 0, y: 15 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 15 }}
+                        transition={{ delay: 0.3 + idx * 0.05 }}
+                        onClick={(e) => {
+                          scrollToSection(null, `project-card-${proj.id}`);
+                        }}
+                        className={`flex flex-col items-start p-3.5 rounded-xl border text-left transition-all duration-300 active:scale-98 group ${
+                          isDarkMode
+                            ? "bg-zinc-900/45 border-zinc-900 hover:bg-zinc-900/80 hover:border-zinc-800 text-zinc-300"
+                            : "bg-zinc-100/45 border-zinc-200/60 hover:bg-zinc-100/85 hover:border-zinc-300 text-zinc-700"
+                        }`}
+                      >
+                        <div className="flex items-center gap-1.5 mb-1 opacity-65">
+                          {React.cloneElement(categoryIcon, { className: "opacity-60" })}
+                          <span className="text-[9px] uppercase tracking-wider font-mono">
+                            {proj.category}
+                          </span>
+                        </div>
+                        <span className="text-[11px] font-medium tracking-tight line-clamp-1 group-hover:translate-x-0.5 transition-transform duration-300">
+                          {proj.title}
+                        </span>
+                      </motion.button>
+                    );
+                  })}
+                </div>
+              </div>
             </nav>
           </motion.div>
         )}
@@ -2281,32 +2355,21 @@ export default function App() {
             >
               <motion.div
                 style={{
-                  scale: aboutScale,
-                  opacity: aboutOpacity,
-                  y: aboutY,
-                  filter: aboutBlur,
                   display: aboutDisplay,
-                  willChange: "transform, opacity, filter",
                 }}
-                className="w-full max-w-[1600px] mx-auto relative z-10 origin-center pt-24 md:pt-32 pb-12"
+                className="w-full max-w-[1600px] mx-auto relative z-10 pt-24 md:pt-32 pb-12"
               >
                 <div className="w-full space-y-8 md:space-y-12">
                   <motion.h2
-                    initial={{
-                      opacity: 0,
-                      y: 30,
-                      filter: "blur(8px)",
-                      color: isDarkMode ? "#52525b" : "#a1a1aa",
+                    style={{
+                      scale: aboutScale,
+                      opacity: aboutOpacity,
+                      y: aboutY,
+                      filter: aboutBlur,
+                      originX: 0,
+                      willChange: "transform, opacity, filter",
                     }}
-                    whileInView={{
-                      opacity: 1,
-                      y: 0,
-                      filter: "blur(0px)",
-                      color: isDarkMode ? "#f4f4f5" : "#18181b",
-                    }}
-                    viewport={{ once: true, margin: "-50px" }}
-                    transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-                    className={`text-2xl sm:text-3xl md:text-4xl lg:text-[3.5rem] font-light leading-[1.1] tracking-tighter max-w-[95%]`}
+                    className={`text-2xl sm:text-3xl md:text-4xl lg:text-[3.5rem] font-light leading-[1.1] tracking-tighter max-w-[95%] ${isDarkMode ? "text-zinc-100" : "text-zinc-900"}`}
                   >
                     I build digital experiences that combine{" "}
                     <em className="font-display italic text-zinc-500">
@@ -2314,6 +2377,16 @@ export default function App() {
                     </em>{" "}
                     with rigorous functional engineering.
                   </motion.h2>
+
+                  <motion.div
+                    style={{
+                      opacity: contentOpacity,
+                      y: contentY,
+                      filter: contentBlur,
+                      willChange: "opacity, transform, filter",
+                    }}
+                    className="w-full space-y-8 md:space-y-12"
+                  >
 
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-start">
                     <div className="md:col-span-4 grid grid-cols-3 md:flex md:flex-col gap-6 md:space-y-8">
@@ -2490,8 +2563,9 @@ export default function App() {
                       </div>
                     </div>
                   </motion.div>
-                </div>
-              </motion.div>
+                </motion.div>
+              </div>
+            </motion.div>
             </div>
           </div>
         </section>
