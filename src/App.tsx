@@ -126,6 +126,10 @@ const PROJECTS: Project[] = [
       "https://picsum.photos/seed/work1b/1200/800",
     ],
     video: "https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-designer-drawing-on-a-tablet-41224-large.mp4",
+    videos: [
+      "https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-designer-drawing-on-a-tablet-41224-large.mp4",
+      "https://assets.mixkit.co/videos/preview/mixkit-man-working-on-a-laptop-in-a-coffee-shop-41235-large.mp4"
+    ],
     description:
       "A complete overhaul of a major e-commerce platform, focusing on improving the checkout conversion rate and creating a more intuitive product discovery experience. The new design resulted in a 24% increase in sales within the first quarter.",
     technologies: [
@@ -153,6 +157,10 @@ const PROJECTS: Project[] = [
       "https://picsum.photos/seed/work2a/1200/800",
     ],
     video: "https://assets.mixkit.co/videos/preview/mixkit-software-developer-working-on-code-screencast-41761-large.mp4",
+    videos: [
+      "https://assets.mixkit.co/videos/preview/mixkit-software-developer-working-on-code-screencast-41761-large.mp4",
+      "https://assets.mixkit.co/videos/preview/mixkit-typing-on-a-computer-keyboard-41259-large.mp4"
+    ],
     description:
       "Designed a comprehensive dashboard for a fintech startup that allows users to track their investments, analyze spending habits, and set financial goals. The interface simplifies complex data into easily digestible visualizations.",
     technologies: [
@@ -186,6 +194,10 @@ const PROJECTS: Project[] = [
       "https://picsum.photos/seed/work3c/1200/800",
     ],
     video: "https://assets.mixkit.co/videos/preview/mixkit-pensive-man-programmer-working-on-his-laptop-51368-large.mp4",
+    videos: [
+      "https://assets.mixkit.co/videos/preview/mixkit-pensive-man-programmer-working-on-his-laptop-51368-large.mp4",
+      "https://assets.mixkit.co/videos/preview/mixkit-hand-holding-a-smartphone-with-a-blue-chroma-key-41481-large.mp4"
+    ],
     description:
       "Created a patient-centric mobile application that streamlines appointment scheduling, prescription refills, and telemedicine consultations. The design prioritizes accessibility and ease of use for elderly patients.",
     technologies: [
@@ -216,7 +228,15 @@ const PROJECTS: Project[] = [
     year: "2023",
     category: "Visual Design",
     image: "https://picsum.photos/seed/work4/1200/800",
-    images: ["https://picsum.photos/seed/work4/1200/800"],
+    images: [
+      "https://picsum.photos/seed/work4/1200/800",
+      "https://picsum.photos/seed/work4a/1200/800"
+    ],
+    video: "https://assets.mixkit.co/videos/preview/mixkit-graphic-designer-working-on-a-brand-identity-41279-large.mp4",
+    videos: [
+      "https://assets.mixkit.co/videos/preview/mixkit-graphic-designer-working-on-a-brand-identity-41279-large.mp4",
+      "https://assets.mixkit.co/videos/preview/mixkit-digital-designer-illustrating-on-a-graphics-tablet-41249-large.mp4"
+    ],
     description:
       "Developed a cohesive brand identity system for a sustainable energy company, including logo design, typography, color palette, and marketing materials. The new identity reflects their commitment to a greener future.",
     technologies: [
@@ -608,10 +628,31 @@ export default function App() {
   const [previewTime, setPreviewTime] = useState(0);
   const [previewPositionPercent, setPreviewPositionPercent] = useState(0);
 
+  const videoProgressPercent = videoDuration ? (videoCurrentTime / videoDuration) * 100 : 0;
+  const videoProgressColor = `hsl(${(195 + videoProgressPercent * 1.15) % 360}, 90%, 60%)`;
+
   useEffect(() => {
     setVideoCurrentTime(0);
     setVideoDuration(0);
-    setIsVideoPlaying(true);
+    
+    const playVideo = async () => {
+      if (videoRef.current) {
+        try {
+          videoRef.current.load();
+          await videoRef.current.play();
+          setIsVideoPlaying(true);
+        } catch (err) {
+          console.log("Video play failed or auto-play prevented:", err);
+          setIsVideoPlaying(false);
+        }
+      }
+    };
+
+    const timer = setTimeout(() => {
+      playVideo();
+    }, 50);
+
+    return () => clearTimeout(timer);
   }, [selectedProject, currentImageIndex]);
 
   useEffect(() => {
@@ -2946,8 +2987,12 @@ export default function App() {
                             <div className="absolute left-0 right-0 h-1.5 rounded-full bg-white/20 transition-all group-hover/slider:h-2" />
                             {/* Progress track highlight */}
                             <div 
-                              className="absolute left-0 h-1.5 rounded-full bg-white transition-all group-hover/slider:h-2 pointer-events-none animate-none" 
-                              style={{ width: `${(videoDuration ? (videoCurrentTime / videoDuration) * 100 : 0)}%` }}
+                              className="absolute left-0 h-1.5 rounded-full transition-all group-hover/slider:h-2 pointer-events-none animate-none" 
+                              style={{ 
+                                width: `${videoProgressPercent}%`,
+                                backgroundColor: videoProgressColor,
+                                boxShadow: `0 0 10px ${videoProgressColor}`
+                              }}
                             />
                             {/* Input range for seeking */}
                             <input
@@ -2961,8 +3006,12 @@ export default function App() {
                             />
                             {/* Slider thumb dot (custom overlay) */}
                             <div 
-                              className="absolute w-3 h-3 rounded-full bg-white opacity-0 group-hover/slider:opacity-100 shadow transition-all duration-150 pointer-events-none -translate-x-1/2"
-                              style={{ left: `${(videoDuration ? (videoCurrentTime / videoDuration) * 100 : 0)}%` }}
+                              className="absolute w-3 h-3 rounded-full opacity-0 group-hover/slider:opacity-100 shadow transition-all duration-150 pointer-events-none -translate-x-1/2"
+                              style={{ 
+                                left: `${videoProgressPercent}%`,
+                                backgroundColor: videoProgressColor,
+                                boxShadow: `0 0 8px ${videoProgressColor}`
+                              }}
                             />
 
                             {/* Snapshot Thumbnail Preview */}
