@@ -44,6 +44,7 @@ import {
   ArrowRight,
   Play,
   Pause,
+  Volume1,
   Volume2,
   VolumeX,
   PictureInPicture,
@@ -539,7 +540,40 @@ export default function App() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isVideoMuted, setIsVideoMuted] = useState(true);
+  const [videoVolume, setVideoVolume] = useState(0.8);
   const [isPipActive, setIsPipActive] = useState(false);
+
+  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    e.stopPropagation();
+    const newVolume = parseFloat(e.target.value);
+    setVideoVolume(newVolume);
+    if (videoRef.current) {
+      videoRef.current.volume = newVolume;
+    }
+    if (newVolume > 0 && isVideoMuted) {
+      setIsVideoMuted(false);
+    } else if (newVolume === 0 && !isVideoMuted) {
+      setIsVideoMuted(true);
+    }
+  };
+
+  const handleToggleMute = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIsVideoMuted((prev) => {
+      const newMuted = !prev;
+      if (!newMuted && videoVolume === 0) {
+        setVideoVolume(0.8);
+      }
+      return newMuted;
+    });
+  };
+
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.volume = videoVolume;
+      videoRef.current.muted = isVideoMuted;
+    }
+  }, [videoVolume, isVideoMuted, currentImageIndex, selectedProject]);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const videoContainerRef = useRef<HTMLDivElement | null>(null);
   const [isFullscreenActive, setIsFullscreenActive] = useState(false);
@@ -2199,8 +2233,6 @@ export default function App() {
           <div className="sticky top-0 h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-transparent pointer-events-none">
             <motion.div
               style={{
-                backdropFilter: homeBackdropBlur,
-                WebkitBackdropFilter: homeBackdropBlur,
                 backgroundColor: isDarkMode ? "#09090b" : "#fafafa",
                 opacity: homeOverlayOpacity,
               }}
@@ -2252,10 +2284,9 @@ export default function App() {
               <motion.div
                 style={{
                   scale,
-                  filter: blur,
                   opacity: heroScrollOpacity,
                   display: heroDisplay,
-                  willChange: "transform, filter, opacity",
+                  willChange: "transform, opacity",
                   WebkitBackfaceVisibility: "hidden",
                   backfaceVisibility: "hidden",
                   transformStyle: "preserve-3d",
@@ -2269,14 +2300,12 @@ export default function App() {
                   visible: {
                     opacity: 0.8,
                     y: 0,
-                    filter: "blur(0px)",
                     scale: 1,
                     transition: { duration: 1.2, delay: 0.1, ease: [0.16, 1, 0.3, 1] },
                   },
                   hidden: {
                     opacity: 0,
                     y: 30,
-                    filter: "blur(10px)",
                     scale: 1.1,
                   },
                 }}
@@ -2288,10 +2317,9 @@ export default function App() {
                 ref={nameRef}
                 style={{
                   scale,
-                  filter: blur,
                   opacity: heroScrollOpacity,
                   display: heroDisplay,
-                  willChange: "transform, filter, opacity",
+                  willChange: "transform, opacity",
                   WebkitBackfaceVisibility: "hidden",
                   backfaceVisibility: "hidden",
                   transformStyle: "preserve-3d",
@@ -2303,14 +2331,12 @@ export default function App() {
                   visible: {
                     opacity: 1,
                     y: 0,
-                    filter: "blur(0px)",
                     scale: 1,
                     transition: { duration: 1.2, ease: [0.16, 1, 0.3, 1] },
                   },
                   hidden: {
                     opacity: 0,
                     y: 100,
-                    filter: "blur(20px)",
                     scale: 1.15,
                   },
                 }}
@@ -2825,7 +2851,7 @@ export default function App() {
               </button>
 
               {mediaItems[currentImageIndex]?.type === "video" && (
-                <div className="absolute top-4 right-4 sm:top-6 sm:right-6 md:top-8 md:right-8 z-50 flex items-center gap-1.5 sm:gap-2.5">
+                <div className="absolute top-4 right-4 sm:top-6 sm:right-6 md:top-8 md:right-8 z-50 flex items-center">
                   <button
                     onClick={togglePictureInPicture}
                     className={`flex items-center gap-2 sm:gap-2.5 p-3 sm:px-4 sm:py-3 rounded-full backdrop-blur-xl transition-all duration-300 hover:scale-105 group border ${isDarkMode ? "bg-black/30 border-white/10 hover:bg-black/50 text-white" : "bg-white/50 border-black/10 hover:bg-white/80 text-black shadow-sm"}`}
@@ -2835,27 +2861,6 @@ export default function App() {
                     <span className="hidden sm:inline-block font-mono text-[9px] sm:text-[10px] uppercase tracking-widest font-semibold pt-[1px]">
                       {isPipActive ? "Minimize" : "PiP View"}
                     </span>
-                  </button>
-
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setIsVideoMuted((prev) => !prev);
-                    }}
-                    className={`flex items-center gap-2 sm:gap-2.5 p-3 sm:px-4 sm:py-3 rounded-full backdrop-blur-xl transition-all duration-300 hover:scale-105 group border ${isDarkMode ? "bg-black/30 border-white/10 hover:bg-black/50 text-white" : "bg-white/50 border-black/10 hover:bg-white/80 text-black shadow-sm"}`}
-                    title={isVideoMuted ? "Unmute" : "Mute"}
-                  >
-                    {isVideoMuted ? (
-                      <>
-                        <VolumeX size={15} />
-                        <span className="hidden sm:inline-block font-mono text-[9px] sm:text-[10px] uppercase tracking-widest font-semibold pt-[1px]">Unmute</span>
-                      </>
-                    ) : (
-                      <>
-                        <Volume2 size={15} />
-                        <span className="hidden sm:inline-block font-mono text-[9px] sm:text-[10px] uppercase tracking-widest font-semibold pt-[1px]">Mute</span>
-                      </>
-                    )}
                   </button>
                 </div>
               )}
@@ -3017,6 +3022,39 @@ export default function App() {
                                   <Play size={14} fill="currentColor" className="ml-0.5" />
                                 )}
                               </button>
+
+                              <div className="h-3 w-[1px] bg-white/10 hidden xs:block" />
+
+                              {/* Volume Controls */}
+                              <div className="flex items-center gap-2 group/vol">
+                                <button
+                                  onClick={handleToggleMute}
+                                  className="text-white/80 hover:text-white transition-colors duration-200 flex items-center justify-center p-0.5"
+                                  title={isVideoMuted ? "Unmute" : "Mute"}
+                                >
+                                  {isVideoMuted || videoVolume === 0 ? (
+                                    <VolumeX size={14} />
+                                  ) : videoVolume < 0.5 ? (
+                                    <Volume1 size={14} />
+                                  ) : (
+                                    <Volume2 size={14} />
+                                  )}
+                                </button>
+                                <input
+                                  type="range"
+                                  min="0"
+                                  max="1"
+                                  step="0.05"
+                                  value={isVideoMuted ? 0 : videoVolume}
+                                  onChange={handleVolumeChange}
+                                  className="w-12 sm:w-16 md:w-20 h-1 rounded-lg appearance-none cursor-pointer accent-white focus:outline-none"
+                                  style={{
+                                    background: `linear-gradient(to right, #ffffff ${(isVideoMuted ? 0 : videoVolume) * 100}%, rgba(255, 255, 255, 0.2) ${(isVideoMuted ? 0 : videoVolume) * 100}%)`
+                                  }}
+                                />
+                              </div>
+
+                              <div className="h-3 w-[1px] bg-white/10" />
                               
                               {/* Time Display */}
                               <span className="font-mono text-[10px] md:text-xs text-white/80 tracking-wider">
