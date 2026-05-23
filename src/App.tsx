@@ -125,10 +125,10 @@ const PROJECTS: Project[] = [
       "https://picsum.photos/seed/work1a/1200/800",
       "https://picsum.photos/seed/work1b/1200/800",
     ],
-    video: "https://www.w3schools.com/html/mov_bbb.mp4",
+    video: "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4",
     videos: [
-      "https://www.w3schools.com/html/mov_bbb.mp4",
-      "https://media.w3.org/2010/05/sintel/trailer.mp4"
+      "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4",
+      "https://test-videos.co.uk/vids/sintel/mp4/h264/720/Sintel_720_10s_1MB.mp4"
     ],
     description:
       "A complete overhaul of a major e-commerce platform, focusing on improving the checkout conversion rate and creating a more intuitive product discovery experience. The new design resulted in a 24% increase in sales within the first quarter.",
@@ -156,10 +156,10 @@ const PROJECTS: Project[] = [
       "https://picsum.photos/seed/work2/1200/800",
       "https://picsum.photos/seed/work2a/1200/800",
     ],
-    video: "https://media.w3.org/2010/05/sintel/trailer.mp4",
+    video: "https://test-videos.co.uk/vids/sintel/mp4/h264/720/Sintel_720_10s_1MB.mp4",
     videos: [
-      "https://media.w3.org/2010/05/sintel/trailer.mp4",
-      "https://www.w3schools.com/html/mov_bbb.mp4"
+      "https://test-videos.co.uk/vids/sintel/mp4/h264/720/Sintel_720_10s_1MB.mp4",
+      "https://test-videos.co.uk/vids/tears-of-steel/mp4/h264/720/Tears_of_Steel_720_10s_1MB.mp4"
     ],
     description:
       "Designed a comprehensive dashboard for a fintech startup that allows users to track their investments, analyze spending habits, and set financial goals. The interface simplifies complex data into easily digestible visualizations.",
@@ -193,10 +193,10 @@ const PROJECTS: Project[] = [
       "https://picsum.photos/seed/work3b/1200/800",
       "https://picsum.photos/seed/work3c/1200/800",
     ],
-    video: "https://media.w3.org/2010/05/bunny/trailer.mp4",
+    video: "https://test-videos.co.uk/vids/tears-of-steel/mp4/h264/720/Tears_of_Steel_720_10s_1MB.mp4",
     videos: [
-      "https://media.w3.org/2010/05/bunny/trailer.mp4",
-      "https://media.w3.org/2010/05/video/movie_300.mp4"
+      "https://test-videos.co.uk/vids/tears-of-steel/mp4/h264/720/Tears_of_Steel_720_10s_1MB.mp4",
+      "https://test-videos.co.uk/vids/jellyfish/mp4/h264/720/Jellyfish_720_10s_1MB.mp4"
     ],
     description:
       "Created a patient-centric mobile application that streamlines appointment scheduling, prescription refills, and telemedicine consultations. The design prioritizes accessibility and ease of use for elderly patients.",
@@ -232,10 +232,10 @@ const PROJECTS: Project[] = [
       "https://picsum.photos/seed/work4/1200/800",
       "https://picsum.photos/seed/work4a/1200/800"
     ],
-    video: "https://media.w3.org/2010/05/video/movie_300.mp4",
+    video: "https://test-videos.co.uk/vids/jellyfish/mp4/h264/720/Jellyfish_720_10s_1MB.mp4",
     videos: [
-      "https://media.w3.org/2010/05/video/movie_300.mp4",
-      "https://media.w3.org/2010/05/bunny/trailer.mp4"
+      "https://test-videos.co.uk/vids/jellyfish/mp4/h264/720/Jellyfish_720_10s_1MB.mp4",
+      "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4"
     ],
     description:
       "Developed a cohesive brand identity system for a sustainable energy company, including logo design, typography, color palette, and marketing materials. The new identity reflects their commitment to a greener future.",
@@ -752,17 +752,23 @@ export default function App() {
 
   const togglePictureInPicture = async (e: React.MouseEvent) => {
     e.stopPropagation();
+    e.preventDefault();
     if (!videoRef.current) return;
     try {
       if (document.pictureInPictureElement) {
         await document.exitPictureInPicture();
+      } else if (document.pictureInPictureEnabled && videoRef.current.readyState >= 1) {
+        await videoRef.current.requestPictureInPicture();
       } else if (document.pictureInPictureEnabled) {
+        // Just in case it's not ready yet, we will try to load it first but PiP might be blocked without gesture
+        videoRef.current.load();
         await videoRef.current.requestPictureInPicture();
       } else {
         console.warn("Picture-in-Picture is not supported or enabled on this browser.");
       }
     } catch (err) {
       console.error("Picture-in-Picture failed:", err);
+      setIsPipActive(false);
     }
   };
 
