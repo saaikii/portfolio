@@ -2916,7 +2916,7 @@ export default function App() {
                 <div className="absolute top-4 right-4 sm:top-6 sm:right-6 md:top-8 md:right-8 z-50 flex items-center pointer-events-auto">
                   <button
                     onClick={togglePictureInPicture}
-                    className={`flex items-center gap-2 sm:gap-2.5 p-3 sm:px-4 sm:py-3 rounded-full backdrop-blur-xl transition-all duration-300 hover:scale-105 group border ${isDarkMode ? "bg-black/30 border-white/10 hover:bg-black/50 text-white" : "bg-white/50 border-black/10 hover:bg-white/80 text-black shadow-sm"}`}
+                    className={`flex items-center gap-2 sm:gap-2.5 p-2 sm:px-4 sm:py-3 rounded-full backdrop-blur-xl transition-all duration-300 hover:scale-105 group border ${isDarkMode ? "bg-black/30 border-white/10 hover:bg-black/50 text-white" : "bg-white/50 border-black/10 hover:bg-white/80 text-black shadow-sm"}`}
                     title={isPipActive ? "Exit Picture-in-Picture" : "Picture-in-Picture"}
                   >
                     <PictureInPicture size={20} className="sm:w-[15px] sm:h-[15px]" />
@@ -2983,10 +2983,10 @@ export default function App() {
                       {/* Custom Controls Bar at the bottom of the video player */}
                       <div 
                         onClick={(e) => e.stopPropagation()}
-                        className={`absolute left-4 right-4 md:left-6 md:right-6 lg:left-8 lg:right-8 p-3.5 md:p-4 bg-black/75 backdrop-blur-md border border-white/10 rounded-lg z-30 flex flex-col gap-2 opacity-100 lg:opacity-0 lg:group-hover/vid:opacity-100 transition-all duration-300 pointer-events-auto ${
+                        className={`absolute left-2 right-2 sm:left-4 sm:right-4 md:left-6 md:right-6 lg:left-8 lg:right-8 p-2 sm:p-3 md:p-4 bg-black/75 backdrop-blur-md border border-white/10 rounded-lg z-30 flex flex-col gap-1.5 sm:gap-2 opacity-0 group-hover/vid:opacity-100 transition-all duration-300 pointer-events-auto ${
                           mediaItems.length > 1 && !isFullscreenActive
-                            ? "bottom-[84px] sm:bottom-[112px] md:bottom-[124px]" 
-                            : "bottom-4 md:bottom-6"
+                            ? "bottom-[56px] sm:bottom-[76px] md:bottom-[96px] lg:bottom-[112px]" 
+                            : "bottom-2 sm:bottom-4 md:bottom-6"
                         }`}
                       >
                         {/* Progress Bar Container */}
@@ -3083,7 +3083,7 @@ export default function App() {
                             <div className="flex items-center gap-3">
                               <button
                                 onClick={togglePlayPause}
-                                className="text-white/80 hover:text-white transition-colors duration-200 flex items-center justify-center p-3 sm:p-2 rounded-md pointer-events-auto"
+                                className="text-white/80 hover:text-white transition-colors duration-200 flex items-center justify-center p-1.5 sm:p-2 rounded-md pointer-events-auto"
                                 title={isVideoPlaying ? "Pause" : "Play"}
                               >
                                 {isVideoPlaying ? (
@@ -3099,7 +3099,7 @@ export default function App() {
                               <div className="flex items-center gap-2 group/vol">
                                 <button
                                   onClick={handleToggleMute}
-                                  className="text-white/80 hover:text-white transition-colors duration-200 flex items-center justify-center p-3 sm:p-2 rounded-md pointer-events-auto"
+                                  className="text-white/80 hover:text-white transition-colors duration-200 flex items-center justify-center p-1.5 sm:p-2 rounded-md pointer-events-auto"
                                   title={isVideoMuted ? "Unmute" : "Mute"}
                                 >
                                   {isVideoMuted || videoVolume === 0 ? (
@@ -3127,17 +3127,17 @@ export default function App() {
                               <div className="h-3 w-[1px] bg-white/10" />
                               
                               {/* Time Display */}
-                              <span className="font-mono text-[10px] md:text-xs text-white/80 tracking-wider">
+                              <span className="font-mono text-[9px] sm:text-[10px] md:text-xs text-white/80 tracking-wider">
                                 {formatVideoTime(videoCurrentTime)}
-                                <span className="opacity-40 mx-2">/</span>
+                                <span className="opacity-40 mx-1.5 sm:mx-2">/</span>
                                 {formatVideoTime(videoDuration)}
                               </span>
                             </div>
 
                             {/* Extra selectors and status indicators */}
-                            <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto border-t border-white/5 sm:border-t-0 pt-2 sm:pt-0">
+                            <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 w-full sm:w-auto border-t border-white/5 sm:border-t-0 pt-2 sm:pt-0">
                               {/* Playback Speed Selector */}
-                              <div className="flex items-center gap-1 bg-white/5 rounded-md p-0.5 border border-white/5">
+                              <div className="flex items-center gap-0.5 sm:gap-1 bg-white/5 rounded-md p-0.5 border border-white/5">
                                 {[0.5, 1, 1.5, 2].map((speed) => (
                                   <button
                                     key={speed}
@@ -3146,7 +3146,7 @@ export default function App() {
                                       e.preventDefault();
                                       handlePlaybackSpeedChange(speed);
                                     }}
-                                    className={`text-[10px] sm:text-[8px] md:text-[9px] font-mono px-3 py-1.5 sm:px-1.5 sm:py-0.5 rounded transition-all duration-200 pointer-events-auto ${
+                                    className={`text-[9px] sm:text-[8px] md:text-[9px] font-mono px-2 py-1.5 sm:px-1.5 sm:py-0.5 rounded transition-all duration-200 pointer-events-auto ${
                                       videoPlaybackSpeed === speed
                                         ? "bg-white text-black font-semibold shadow-sm"
                                         : "text-white/60 hover:text-white hover:bg-white/10"
@@ -3162,7 +3162,7 @@ export default function App() {
                               {/* Fullscreen toggle Button */}
                               <button
                                 onClick={toggleFullscreen}
-                                className="flex items-center justify-center p-3 sm:p-2 rounded-md text-white/60 hover:text-white hover:bg-white/10 transition-all duration-200 cursor-pointer pointer-events-auto"
+                                className="flex items-center justify-center p-1.5 sm:p-2 rounded-md text-white/60 hover:text-white hover:bg-white/10 transition-all duration-200 cursor-pointer pointer-events-auto"
                                 title={isFullscreenActive ? "Exit Fullscreen" : "Fullscreen"}
                               >
                                 {isFullscreenActive ? (
@@ -3174,9 +3174,9 @@ export default function App() {
 
                               <div className="h-4 w-[1px] bg-white/10 hidden sm:block" />
 
-                              <div className="flex items-center gap-2">
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                                <span className="font-mono text-[8px] md:text-[9px] text-white/60 uppercase tracking-widest leading-none pt-[1px]">
+                              <div className="flex items-center gap-1.5 sm:gap-2">
+                                <span className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                <span className="font-mono text-[7px] sm:text-[8px] md:text-[9px] text-white/60 uppercase tracking-widest leading-none pt-[1px]">
                                   HD PREVIEW
                                 </span>
                               </div>
@@ -3198,9 +3198,9 @@ export default function App() {
               </AnimatePresence>
 
               {mediaItems.length > 1 && (
-                <div className="absolute bottom-4 sm:bottom-8 left-0 right-0 z-40 flex justify-center px-4 md:px-12 w-full pointer-events-none">
+                <div className="absolute bottom-2 sm:bottom-4 md:bottom-8 left-0 right-0 z-40 flex justify-center px-2 sm:px-4 md:px-12 w-full pointer-events-none">
                   <div
-                    className="flex gap-2 md:gap-3 p-2 rounded-xl backdrop-blur-md bg-black/40 border border-white/10 max-w-full overflow-x-auto snap-x pointer-events-auto scrollbar-hide shadow-xl"
+                    className="flex gap-1.5 sm:gap-2 md:gap-3 p-1.5 sm:p-2 rounded-xl backdrop-blur-md bg-black/40 border border-white/10 max-w-full overflow-x-auto snap-x pointer-events-auto scrollbar-hide shadow-xl"
                     style={{ scrollbarWidth: "none" }}
                   >
                     {mediaItems.map((media, idx) => (
@@ -3210,7 +3210,7 @@ export default function App() {
                           e.stopPropagation();
                           setCurrentImageIndex(idx);
                         }}
-                        className={`relative shrink-0 w-16 h-12 sm:w-20 sm:h-14 md:w-24 md:h-16 rounded overflow-hidden transition-all duration-300 snap-center ${idx === currentImageIndex ? "ring-2 ring-white opacity-100 scale-95" : "opacity-40 hover:opacity-100 scale-100 hover:scale-95"}`}
+                        className={`relative shrink-0 w-12 h-9 sm:w-16 sm:h-12 md:w-20 md:h-14 lg:w-24 lg:h-16 rounded overflow-hidden transition-all duration-300 snap-center ${idx === currentImageIndex ? "ring-2 ring-white opacity-100 scale-95" : "opacity-40 hover:opacity-100 scale-100 hover:scale-95"}`}
                       >
                         {media.type === "video" ? (
                           <div className="absolute inset-0 w-full h-full">
