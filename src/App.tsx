@@ -574,6 +574,9 @@ export default function App() {
   const [isVideoMuted, setIsVideoMuted] = useState(true);
   const [videoVolume, setVideoVolume] = useState(0.8);
   const [isPipActive, setIsPipActive] = useState(false);
+  const [showControls, setShowControls] = useState(false);
+  
+  const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     e.stopPropagation();
@@ -682,6 +685,25 @@ export default function App() {
       videoRef.current.pause();
     } else {
       videoRef.current.play().catch((err) => console.log("Play failed:", err));
+    }
+  };
+
+  const handleVideoClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    // On mobile, just show controls instead of pausing immediately
+    if (window.innerWidth < 1024) {
+      setShowControls(prev => {
+        const next = !prev;
+        if (controlsTimeoutRef.current) {
+          clearTimeout(controlsTimeoutRef.current);
+        }
+        if (next) {
+          controlsTimeoutRef.current = setTimeout(() => setShowControls(false), 3500);
+        }
+        return next;
+      });
+    } else {
+      togglePlayPause(e);
     }
   };
 
@@ -2963,14 +2985,16 @@ export default function App() {
                         }}
                         onPlay={() => setIsVideoPlaying(true)}
                         onPause={() => setIsVideoPlaying(false)}
-                        onClick={togglePlayPause}
+                        onClick={handleVideoClick}
                       />
                       
-                      {/* Play/Pause Large Central Button overlay on Hover */}
-                      <div className="absolute inset-0 flex items-center justify-center bg-black/10 opacity-0 group-hover/vid:opacity-100 transition-opacity duration-300 pointer-events-none">
+                      {/* Play/Pause Large Central Button overlay on Hover / Paused */}
+                      <div className={`absolute inset-0 flex items-center justify-center bg-black/10 transition-opacity duration-300 pointer-events-none ${(!isVideoPlaying || showControls) ? "opacity-100" : "opacity-0 lg:group-hover/vid:opacity-100"}`}>
                         <button
                           onClick={togglePlayPause}
-                          className="pointer-events-auto flex items-center justify-center w-20 h-20 sm:w-16 sm:h-16 rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-white hover:scale-110 active:scale-95 transition-all duration-300 shadow-lg"
+                          className={`flex items-center justify-center w-20 h-20 sm:w-16 sm:h-16 rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-white hover:scale-110 active:scale-95 transition-all duration-300 shadow-lg ${
+                            (!isVideoPlaying || showControls) ? "pointer-events-auto" : "pointer-events-none lg:group-hover/vid:pointer-events-auto"
+                          }`}
                         >
                           {isVideoPlaying ? (
                             <Pause size={28} className="sm:w-[24px] sm:h-[24px]" fill="currentColor" />
@@ -2983,7 +3007,7 @@ export default function App() {
                       {/* Custom Controls Bar at the bottom of the video player */}
                       <div 
                         onClick={(e) => e.stopPropagation()}
-                        className={`absolute left-2 right-2 sm:left-4 sm:right-4 md:left-6 md:right-6 lg:left-8 lg:right-8 p-2 sm:p-3 md:p-4 bg-black/75 backdrop-blur-md border border-white/10 rounded-lg z-30 flex flex-col gap-1.5 sm:gap-2 opacity-0 group-hover/vid:opacity-100 transition-all duration-300 pointer-events-auto ${
+                        className={`absolute left-2 right-2 sm:left-4 sm:right-4 md:left-6 md:right-6 lg:left-8 lg:right-8 p-2 sm:p-3 md:p-4 bg-black/75 backdrop-blur-md border border-white/10 rounded-lg z-30 flex flex-col gap-1.5 sm:gap-2 transition-all duration-300 ${(!isVideoPlaying || showControls) ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none lg:group-hover/vid:opacity-100 lg:group-hover/vid:pointer-events-auto"} ${
                           mediaItems.length > 1 && !isFullscreenActive
                             ? "bottom-[56px] sm:bottom-[76px] md:bottom-[96px] lg:bottom-[112px]" 
                             : "bottom-2 sm:bottom-4 md:bottom-6"
