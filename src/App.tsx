@@ -650,25 +650,16 @@ export default function App() {
   useEffect(() => {
     setVideoCurrentTime(0);
     setVideoDuration(0);
+    setIsVideoPlaying(false);
     
-    const playVideo = async () => {
-      if (videoRef.current) {
-        try {
-          videoRef.current.load();
-          await videoRef.current.play();
-          setIsVideoPlaying(true);
-        } catch (err) {
-          console.log("Video play failed or auto-play prevented:", err);
-          setIsVideoPlaying(false);
-        }
+    if (videoRef.current) {
+      try {
+        videoRef.current.load();
+        // Do not auto-play
+      } catch (err) {
+        console.log("Video load failed:", err);
       }
-    };
-
-    const timer = setTimeout(() => {
-      playVideo();
-    }, 50);
-
-    return () => clearTimeout(timer);
+    }
   }, [selectedProject, currentImageIndex]);
 
   useEffect(() => {
@@ -2970,13 +2961,11 @@ export default function App() {
                     <div ref={videoContainerRef} className="video-player-container w-full h-full relative group/vid overflow-hidden bg-black">
                       <video
                         ref={videoRef}
-                        src={mediaItems[currentImageIndex].url}
+                        src={`${mediaItems[currentImageIndex].url}#t=0.001`}
                         className="w-full h-full object-cover cursor-pointer"
-                        autoPlay
                         loop
                         muted={isVideoMuted}
                         playsInline
-                        poster={selectedProject?.image || ""}
                         onTimeUpdate={(e) => setVideoCurrentTime(e.currentTarget.currentTime)}
                         onDurationChange={(e) => setVideoDuration(e.currentTarget.duration || 0)}
                         onLoadedMetadata={(e) => {
@@ -3237,15 +3226,16 @@ export default function App() {
                         className={`relative shrink-0 w-12 h-9 sm:w-16 sm:h-12 md:w-20 md:h-14 lg:w-24 lg:h-16 rounded overflow-hidden transition-all duration-300 snap-center ${idx === currentImageIndex ? "ring-2 ring-white opacity-100 scale-95" : "opacity-40 hover:opacity-100 scale-100 hover:scale-95"}`}
                       >
                         {media.type === "video" ? (
-                          <div className="absolute inset-0 w-full h-full">
+                          <div className="absolute inset-0 w-full h-full bg-black">
                             <video
-                              src={media.url}
+                              src={`${media.url}#t=0.001`}
                               className="absolute inset-0 w-full h-full object-cover pointer-events-none"
                               preload="metadata"
                               muted
+                              playsInline
                             />
-                            <div className="absolute inset-0 flex items-center justify-center bg-black/30 bg-opacity-40">
-                              <Play size={14} className="text-white opacity-90" />
+                            <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+                              <Play size={14} className="text-white opacity-90" fill="currentColor" />
                             </div>
                           </div>
                         ) : (
