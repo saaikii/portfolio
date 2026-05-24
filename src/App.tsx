@@ -50,6 +50,7 @@ import {
   PictureInPicture,
   Maximize,
   Minimize,
+  Languages,
 } from "lucide-react";
 import React, { useEffect, useRef, useState, useMemo } from "react";
 import Matter from "matter-js";
@@ -551,6 +552,99 @@ const formatVideoTime = (timeInSeconds: number) => {
   return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
 };
 
+const TRANSLATIONS: Record<string, Record<string, string>> = {
+  en: {
+    home: "home",
+    about: "about",
+    works: "works",
+    experiences: "experiences",
+    letsTalk: "Let's Talk",
+    heroLine1: "I build digital experiences that combine",
+    heroLine2: "aesthetic purity",
+    heroLine3: "with rigorous functional engineering.",
+    viewFullCV: "View Full CV",
+    availableForWork: "AVAILABLE FOR NEW OPPORTUNITIES",
+    allRightsReserved: "Rafael. All Rights Reserved.",
+    languageChangedTo: "Language changed to ",
+    quickLinks: "Quick Links / Categories",
+  },
+  es: {
+    home: "inicio",
+    about: "sobre mí",
+    works: "trabajos",
+    experiences: "experiencias",
+    letsTalk: "Hablemos",
+    heroLine1: "Construyo experiencias digitales que combinan",
+    heroLine2: "pureza estética",
+    heroLine3: "con rigurosa ingeniería funcional.",
+    viewFullCV: "Ver CV Completo",
+    availableForWork: "DISPONIBLE PARA NUEVAS OPORTUNIDADES",
+    allRightsReserved: "Rafael. Todos los derechos reservados.",
+    languageChangedTo: "Idioma cambiado a ",
+    quickLinks: "Enlaces Rápidos / Categorías",
+  },
+  fr: {
+    home: "accueil",
+    about: "à propos",
+    works: "projets",
+    experiences: "expériences",
+    letsTalk: "Discutons",
+    heroLine1: "Je crée des expériences numériques qui allient",
+    heroLine2: "pureté esthétique",
+    heroLine3: "et ingénierie fonctionnelle rigoureuse.",
+    viewFullCV: "Voir le CV Complet",
+    availableForWork: "DISPONIBLE POUR DE NOUVELLES OPPORTUNITÉS",
+    allRightsReserved: "Rafael. Tous droits réservés.",
+    languageChangedTo: "Langue changée en ",
+    quickLinks: "Liens Rapides / Catégories",
+  },
+  de: {
+    home: "start",
+    about: "über",
+    works: "arbeiten",
+    experiences: "erfahrungen",
+    letsTalk: "Lass uns reden",
+    heroLine1: "Ich entwickle digitale Erlebnisse, die",
+    heroLine2: "ästhetische Reinheit",
+    heroLine3: "mit strenger funktionaler Technik verbinden.",
+    viewFullCV: "Vollständigen Lebenslauf ansehen",
+    availableForWork: "VERFÜGBAR FÜR NEUE MÖGLICHKEITEN",
+    allRightsReserved: "Rafael. Alle Rechte vorbehalten.",
+    languageChangedTo: "Sprache geändert zu ",
+    quickLinks: "Schnelllinks / Kategorien",
+  },
+  ja: {
+    home: "ホーム",
+    about: "概要",
+    works: "実績",
+    experiences: "経験",
+    letsTalk: "話しましょう",
+    heroLine1: "私は、構築するデジタル体験に",
+    heroLine2: "美的な純粋さ",
+    heroLine3: "と厳密な機能的エンジニアリングを組み合わせます。",
+    viewFullCV: "履歴書を見る",
+    availableForWork: "新しい仕事の機会を探しています",
+    allRightsReserved: "Rafael. 無断複写・転載を禁じます。",
+    languageChangedTo: "言語が変更されました：",
+    quickLinks: "クイックリンク / カテゴリー",
+  },
+  zh: {
+    home: "首页",
+    about: "关于",
+    works: "作品",
+    experiences: "经验",
+    letsTalk: "联系我",
+    heroLine1: "我构建融合",
+    heroLine2: "美学纯粹",
+    heroLine3: "与严谨功能工程的数字体验。",
+    viewFullCV: "查看完整简历",
+    availableForWork: "接受新的工作机会",
+    allRightsReserved: "Rafael. 保留所有权利。",
+    languageChangedTo: "语言已更改为：",
+    quickLinks: "快速链接 / 类别",
+  }
+};
+
 export default function App() {
   const [isDarkMode, setIsDarkMode] = useState(() => {
     const saved = localStorage.getItem("isDarkMode");
@@ -560,6 +654,41 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem("isDarkMode", JSON.stringify(isDarkMode));
   }, [isDarkMode]);
+
+  const LANGUAGES = [
+    { code: "en", name: "English", enName: "English", initial: "EN" },
+    { code: "es", name: "Español", enName: "Spanish", initial: "ES" },
+    { code: "fr", name: "Français", enName: "French", initial: "FR" },
+    { code: "de", name: "Deutsch", enName: "German", initial: "DE" },
+    { code: "ja", name: "日本語", enName: "Japanese", initial: "JA" },
+    { code: "zh", name: "中文", enName: "Chinese", initial: "ZH" },
+  ];
+  
+  const [currentLang, setCurrentLang] = useState(() => {
+    const saved = localStorage.getItem("currentLang");
+    return saved !== null ? saved : LANGUAGES[0].code;
+  });
+
+  useEffect(() => {
+    localStorage.setItem("currentLang", currentLang);
+  }, [currentLang]);
+  const [isLangMenuOpen, setIsLangMenuOpen] = useState(false);
+  const langToastTimer = useRef<NodeJS.Timeout | null>(null);
+  const [langToast, setLangToast] = useState({ visible: false, name: "", initial: "" });
+
+  const handleLangChange = (lang: { code: string; name: string; initial: string }) => {
+    setCurrentLang(lang.code);
+    setIsLangMenuOpen(false);
+    setLangToast({ visible: true, name: lang.name, initial: lang.initial });
+    
+    if (langToastTimer.current) {
+      clearTimeout(langToastTimer.current);
+    }
+    
+    langToastTimer.current = setTimeout(() => {
+      setLangToast(prev => ({ ...prev, visible: false }));
+    }, 2500);
+  };
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
@@ -2053,9 +2182,9 @@ export default function App() {
             initial={{ opacity: 0, y: "-15%" }}
             animate={{ opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] } }}
             exit={{ opacity: 0, y: "-15%", transition: { duration: 0.3 } }}
-            className={`fixed inset-0 z-[45] lg:hidden flex flex-col justify-start overflow-y-auto px-6 py-24 ${isDarkMode ? "bg-zinc-950" : "bg-zinc-50"}`}
+            className={`fixed inset-0 z-[45] lg:hidden flex flex-col justify-start overflow-y-auto px-6 py-24 backdrop-blur-2xl ${isDarkMode ? "bg-zinc-950/90" : "bg-white/90"}`}
           >
-            <nav className="flex flex-col gap-4 w-full max-w-sm mx-auto my-auto py-4">
+            <nav className="flex flex-col gap-2 w-full max-w-sm mx-auto my-auto py-4">
               {["home", "about", "works", "experiences"].map((section, idx) => {
                 const isActive = activeSection === section;
                 return (
@@ -2067,21 +2196,26 @@ export default function App() {
                     transition={{ delay: idx * 0.05 }}
                     href={`#${section}`}
                     onClick={(e) => scrollToSection(e, section)}
-                    className={`text-3xl font-light tracking-tight uppercase py-4 px-6 rounded-2xl flex items-center justify-between transition-all duration-300 ${
+                    className={`group relative text-3xl sm:text-4xl font-light tracking-tight uppercase py-5 px-6 rounded-3xl flex items-center justify-between transition-all duration-500 overflow-hidden ${
                       isActive
                         ? isDarkMode
-                          ? "bg-zinc-900 border border-zinc-800/80 text-white font-medium pl-8 shadow-lg shadow-black/20"
-                          : "bg-zinc-200/70 border border-zinc-300/70 text-black font-semibold pl-8 shadow-sm"
+                          ? "bg-white text-black font-normal shadow-2xl shadow-black/50"
+                          : "bg-black text-white font-normal shadow-xl shadow-black/10"
                         : isDarkMode
-                          ? "text-zinc-500 hover:text-zinc-300 border border-transparent"
-                          : "text-zinc-400 hover:text-zinc-800 border border-transparent"
+                          ? "text-zinc-400 hover:text-white hover:bg-zinc-900/50"
+                          : "text-zinc-500 hover:text-black hover:bg-zinc-100/50"
                     }`}
                   >
-                    <span>{section}</span>
+                    <div className="flex items-baseline gap-4 relative z-10">
+                      <span className={`font-mono text-sm sm:text-base font-semibold opacity-50 transition-opacity duration-300 group-hover:opacity-100`}>
+                        0{idx + 1}
+                      </span>
+                      <span>{TRANSLATIONS[currentLang][section]}</span>
+                    </div>
                     {isActive && (
                       <motion.div
-                        layoutId="activeDot"
-                        className={`w-2 h-2 rounded-full ${isDarkMode ? "bg-white" : "bg-black"}`}
+                        layoutId="activeDotMobile"
+                        className={`w-2.5 h-2.5 rounded-full relative z-10 ${isDarkMode ? "bg-black" : "bg-white"}`}
                         transition={{ type: "spring", stiffness: 300, damping: 30 }}
                       />
                     )}
@@ -2098,21 +2232,20 @@ export default function App() {
                   setIsMobileNavOpen(false);
                   handleContactAction();
                 }}
-                className={`mt-4 w-full flex items-center justify-center gap-2 py-4 rounded-2xl font-mono text-xs uppercase tracking-widest font-semibold transition-all duration-300 active:scale-95 shadow-md ${
+                className={`mt-4 w-full flex items-center justify-between py-5 px-6 rounded-3xl font-mono text-xs uppercase tracking-widest font-semibold transition-all duration-300 active:scale-95 shadow-md ${
                   isDarkMode
                     ? "bg-white text-black hover:bg-zinc-200 shadow-white/5"
-                    : "bg-zinc-900 text-white hover:bg-black shadow-black/5"
+                    : "bg-black text-white hover:bg-zinc-800 shadow-black/5"
                 }`}
               >
-                <span>Let's Talk</span>
-                <ArrowUpRight size={14} className="opacity-70" />
+                <span>{TRANSLATIONS[currentLang].letsTalk}</span>
+                <span className={`flex items-center justify-center w-8 h-8 rounded-full ${isDarkMode ? "bg-black text-white" : "bg-white text-black"}`}>
+                  <ArrowUpRight size={14} className="opacity-90" />
+                </span>
               </motion.button>
 
               {/* Quick Links Section */}
-              <div className="mt-8 border-t border-zinc-200/40 dark:border-zinc-800/40 pt-6">
-                <div className={`font-mono text-[10px] uppercase tracking-widest mb-4 font-semibold ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}>
-                  Quick Links / Categories
-                </div>
+              <div className="mt-8 pt-6">
                 <div className="grid grid-cols-2 gap-3">
                   {PROJECTS.map((proj, idx) => {
                     let categoryIcon = <Layers size={12} />;
@@ -2131,19 +2264,19 @@ export default function App() {
                         onClick={(e) => {
                           scrollToSection(null, `project-card-${proj.id}`);
                         }}
-                        className={`flex flex-col items-start p-3.5 rounded-xl border text-left transition-all duration-300 active:scale-98 group ${
+                        className={`flex flex-col items-start p-4 rounded-3xl border border-transparent text-left transition-all duration-300 active:scale-98 group ${
                           isDarkMode
-                            ? "bg-zinc-900/45 border-zinc-900 hover:bg-zinc-900/80 hover:border-zinc-800 text-zinc-300"
-                            : "bg-zinc-100/45 border-zinc-200/60 hover:bg-zinc-100/85 hover:border-zinc-300 text-zinc-700"
+                            ? "hover:bg-zinc-900 hover:border-zinc-800/80 text-zinc-400 hover:text-white"
+                            : "hover:bg-white hover:shadow-xl hover:shadow-black/5 text-zinc-500 hover:text-black hover:border-zinc-200/60"
                         }`}
                       >
-                        <div className="flex items-center gap-1.5 mb-1 opacity-65">
+                        <div className="flex items-center gap-1.5 mb-2 opacity-65">
                           {React.cloneElement(categoryIcon, { className: "opacity-60" })}
                           <span className="text-[9px] uppercase tracking-wider font-mono">
                             {proj.category}
                           </span>
                         </div>
-                        <span className="text-[11px] font-medium tracking-tight line-clamp-1 group-hover:translate-x-0.5 transition-transform duration-300">
+                        <span className="text-xs font-medium tracking-tight line-clamp-1 transition-colors duration-300">
                           {proj.title}
                         </span>
                       </motion.button>
@@ -2216,7 +2349,7 @@ export default function App() {
                         : "text-zinc-500 hover:text-zinc-900"
                   }`}
                 >
-                  <span className="relative z-10">{section}</span>
+                  <span className="relative z-10">{TRANSLATIONS[currentLang][section]}</span>
                   {activeSection === section && (
                     <motion.div
                       layoutId="activeSectionBg"
@@ -2250,12 +2383,91 @@ export default function App() {
 
           {/* Right Actions */}
           <div
-            className={`transition-all duration-500 flex items-center justify-end ${
+            className={`transition-all duration-500 flex items-center justify-end gap-3 sm:gap-4 md:gap-6 pr-1 ${
               isScrolled
-                ? "flex-none gap-1 sm:gap-2 md:gap-3 pr-1"
-                : "flex-1 xl:flex-none gap-1 sm:gap-2 md:gap-4 pr-1"
+                ? "flex-none"
+                : "flex-1 xl:flex-none"
             }`}
           >
+            <div className="flex items-center gap-1 sm:gap-2">
+              <div className="relative">
+                <button
+                  onClick={() => setIsLangMenuOpen(!isLangMenuOpen)}
+                className={`relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full transition-all duration-300 hover:scale-110 ${
+                  isScrolled
+                    ? isDarkMode
+                      ? "hover:bg-zinc-800 text-zinc-300"
+                      : "hover:bg-zinc-200 text-zinc-600"
+                    : isDarkMode
+                      ? "hover:bg-white/10 text-zinc-400"
+                      : "hover:bg-black/5 text-zinc-500"
+                }`}
+                aria-label="Change language"
+              >
+                <Languages className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              </button>
+
+              <AnimatePresence>
+                {isLangMenuOpen && (
+                  <>
+                    {/* Backdrop to close when clicking outside */}
+                    <div 
+                      className="fixed inset-0 z-40" 
+                      onClick={() => setIsLangMenuOpen(false)} 
+                    />
+                    <motion.div
+                      initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                      transition={{ duration: 0.2 }}
+                      className={`absolute left-1/2 -translate-x-1/2 top-full mt-2 p-2 min-w-[200px] rounded-2xl shadow-xl border z-50 overflow-hidden ${
+                        isDarkMode
+                          ? "bg-zinc-900 border-zinc-800 shadow-black/50"
+                          : "bg-white border-zinc-200 shadow-black/10"
+                      }`}
+                    >
+                      <div className="grid grid-cols-2 gap-1 sm:min-w-[280px]">
+                        {LANGUAGES.map((lang) => (
+                          <button
+                            key={lang.code}
+                            onClick={() => handleLangChange(lang)}
+                            className={`w-full group text-left px-3 py-2 rounded-xl text-sm font-medium transition-all flex items-center justify-between ${
+                              currentLang === lang.code
+                                ? isDarkMode
+                                  ? "bg-zinc-800 text-white shadow-sm"
+                                  : "bg-white border border-zinc-200 shadow-sm text-black"
+                                : isDarkMode
+                                  ? "text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-200 border border-transparent"
+                                  : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 border border-transparent"
+                            }`}
+                          >
+                            <span className="flex items-center gap-3">
+                              <span className={`flex flex-shrink-0 items-center justify-center w-7 h-7 rounded-lg font-mono text-[10px] font-bold ${
+                                currentLang === lang.code
+                                  ? isDarkMode ? "bg-white text-black" : "bg-black text-white"
+                                  : isDarkMode ? "bg-zinc-800 text-zinc-400 group-hover:text-zinc-200" : "bg-zinc-100 text-zinc-500 group-hover:text-zinc-700"
+                              }`}>
+                                {lang.initial}
+                              </span>
+                              <span className="flex flex-col">
+                                <span>{lang.name}</span>
+                                {lang.name !== lang.enName && (
+                                  <span className="text-[10px] opacity-60 font-normal leading-tight">{lang.enName}</span>
+                                )}
+                              </span>
+                            </span>
+                            {currentLang === lang.code && (
+                              <motion.div layoutId="activeLang" className={`w-1.5 h-1.5 rounded-full ${isDarkMode ? "bg-white" : "bg-black"}`} />
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    </motion.div>
+                  </>
+                )}
+              </AnimatePresence>
+            </div>
+
             <button
               onClick={() => setIsDarkMode(!isDarkMode)}
               className={`relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full transition-all duration-300 hover:scale-110 ${
@@ -2276,6 +2488,7 @@ export default function App() {
                 className={`absolute w-3.5 h-3.5 sm:w-4 sm:h-4 transition-all duration-500 ${isDarkMode ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-0 opacity-0"}`}
               />
             </button>
+            </div>
 
             <button
               onClick={handleContactAction}
@@ -2286,7 +2499,7 @@ export default function App() {
               }`}
             >
               <span className={isScrolled ? "hidden lg:inline" : "inline"}>
-                Let's Talk
+                {TRANSLATIONS[currentLang].letsTalk}
               </span>
               <ArrowUpRight size={13} className="opacity-70 flex-shrink-0" />
             </button>
@@ -2479,11 +2692,11 @@ export default function App() {
                     }}
                     className={`text-2xl sm:text-3xl md:text-4xl lg:text-[3.5rem] font-light leading-[1.1] tracking-tighter max-w-[95%] ${isDarkMode ? "text-zinc-100" : "text-zinc-900"}`}
                   >
-                    I build digital experiences that combine{" "}
+                    {TRANSLATIONS[currentLang].heroLine1}{" "}
                     <em className="font-display italic text-zinc-500">
-                      aesthetic purity
+                      {TRANSLATIONS[currentLang].heroLine2}
                     </em>{" "}
-                    with rigorous functional engineering.
+                    {TRANSLATIONS[currentLang].heroLine3}
                   </motion.h2>
 
                   <motion.div
@@ -2722,7 +2935,7 @@ export default function App() {
                           size={16}
                           className="transition-transform group-hover:scale-110"
                         />
-                        View Full CV
+                        {TRANSLATIONS[currentLang].viewFullCV}
                       </button>
                     </div>
                   </div>
@@ -2803,7 +3016,7 @@ export default function App() {
                     }}
                     className="text-sm md:text-base font-mono uppercase tracking-widest text-zinc-400 hover:text-white transition-colors"
                   >
-                    {section}
+                    {TRANSLATIONS[currentLang][section]}
                   </a>
                 ))}
               </nav>
@@ -2846,7 +3059,7 @@ export default function App() {
               style={{ x: footerLogoX, y: footerLogoY }}
               className="text-xs md:text-sm font-mono tracking-widest uppercase opacity-50 pointer-events-none text-center"
             >
-              AVAILABLE FOR NEW OPPORTUNITIES
+              {TRANSLATIONS[currentLang].availableForWork}
             </motion.div>
           </div>
 
@@ -2854,7 +3067,7 @@ export default function App() {
             style={{ x: footerLinksX, y: footerLinksY }}
             className="w-full pb-8 md:pb-12 text-center text-[10px] md:text-xs font-mono tracking-widest uppercase opacity-50 pointer-events-auto"
           >
-            © 2026 Rafael. All Rights Reserved.
+            © 2026 {TRANSLATIONS[currentLang].allRightsReserved}
           </motion.div>
         </div>
       </footer>
@@ -4057,6 +4270,26 @@ export default function App() {
               </div>
             </motion.div>
           </div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {langToast.visible && (
+          <motion.div
+            initial={{ opacity: 0, y: 30, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.95 }}
+            className={`fixed bottom-6 m-auto left-0 right-0 w-max max-w-xs z-[60] flex items-center gap-3 px-5 py-3 rounded-full shadow-2xl border ${
+              isDarkMode ? "bg-zinc-900 border-zinc-800 text-white" : "bg-white border-zinc-200 text-black"
+            }`}
+          >
+            <span className={`flex flex-shrink-0 items-center justify-center w-6 h-6 rounded-md font-mono text-[9px] font-bold ${
+              isDarkMode ? "bg-white text-black" : "bg-black text-white"
+            }`}>
+              {langToast.initial}
+            </span>
+            <span className="text-sm font-medium tracking-tight">{TRANSLATIONS[currentLang].languageChangedTo}{langToast.name}</span>
+          </motion.div>
         )}
       </AnimatePresence>
     </div>
