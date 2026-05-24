@@ -1394,6 +1394,24 @@ export default function App() {
   const dragStartPos = useRef({ x: 0, y: 0 });
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
+  useEffect(() => {
+    if (isMobileNavOpen) {
+      const handleScrollClose = () => {
+        setIsMobileNavOpen(false);
+      };
+      
+      // Delay so it doesn't immediately trigger if clicking open causes layout shifts
+      const timer = setTimeout(() => {
+        window.addEventListener("scroll", handleScrollClose, { passive: true });
+      }, 50);
+      
+      return () => {
+        clearTimeout(timer);
+        window.removeEventListener("scroll", handleScrollClose);
+      };
+    }
+  }, [isMobileNavOpen]);
+
   const handleMouseDown = (e: React.MouseEvent) => {
     dragStartPos.current = { x: e.clientX, y: e.clientY };
   };
@@ -2032,9 +2050,9 @@ export default function App() {
       <AnimatePresence>
         {isMobileNavOpen && (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            initial={{ opacity: 0, y: "-15%" }}
+            animate={{ opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] } }}
+            exit={{ opacity: 0, y: "-15%", transition: { duration: 0.3 } }}
             className={`fixed inset-0 z-[45] lg:hidden flex flex-col justify-start overflow-y-auto px-6 py-24 ${isDarkMode ? "bg-zinc-950" : "bg-zinc-50"}`}
           >
             <nav className="flex flex-col gap-4 w-full max-w-sm mx-auto my-auto py-4">
