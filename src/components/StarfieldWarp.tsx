@@ -14,6 +14,7 @@ export const StarfieldWarp: React.FC = () => {
     let height = canvas.height = window.innerHeight;
 
     const STAR_COUNT = 220;
+    const TWINKLING_STAR_COUNT = 20;
 
     interface Star {
       angle: number;
@@ -26,7 +27,16 @@ export const StarfieldWarp: React.FC = () => {
       color: number[];
     }
 
+    interface TwinklingStar {
+      x: number;
+      y: number;
+      size: number;
+      offset: number;
+      speed: number;
+    }
+
     const stars: Star[] = [];
+    const twinklingStars: TwinklingStar[] = [];
 
     const initStar = (star?: Partial<Star>, isInitial = false): Star => {
       const cx = width / 2;
@@ -67,6 +77,20 @@ export const StarfieldWarp: React.FC = () => {
       stars.push(initStar({}, true));
     }
 
+    const initTwinklingStar = (): TwinklingStar => {
+      return {
+        x: Math.random() * width,
+        y: Math.random() * height,
+        size: 1 + Math.random() * 2,
+        offset: Math.random() * Math.PI * 2,
+        speed: 0.001 + Math.random() * 0.002,
+      };
+    };
+
+    for (let i = 0; i < TWINKLING_STAR_COUNT; i++) {
+      twinklingStars.push(initTwinklingStar());
+    }
+
     const handleResize = () => {
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
@@ -83,6 +107,34 @@ export const StarfieldWarp: React.FC = () => {
       // Fill black background
       ctx.fillStyle = '#000000';
       ctx.fillRect(0, 0, width, height);
+
+      // Draw random twinkling stars in background
+      twinklingStars.forEach((tStar) => {
+        const twinkle = Math.max(0, Math.sin(time * tStar.speed + tStar.offset));
+        ctx.beginPath();
+        const grad = ctx.createRadialGradient(tStar.x, tStar.y, 0, tStar.x, tStar.y, tStar.size);
+        grad.addColorStop(0, `rgba(255, 255, 255, ${twinkle})`);
+        grad.addColorStop(1, `rgba(255, 255, 255, 0)`);
+        ctx.fillStyle = grad;
+        ctx.arc(tStar.x, tStar.y, tStar.size, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Occasionally twinkle like a cross
+        if (twinkle > 0.8) {
+          const crossOpacity = (twinkle - 0.8) * 5;
+          ctx.beginPath();
+          ctx.fillStyle = `rgba(255, 255, 255, ${crossOpacity * 0.5})`;
+          ctx.moveTo(tStar.x, tStar.y - tStar.size * 2);
+          ctx.lineTo(tStar.x + tStar.size * 0.2, tStar.y - tStar.size * 0.5);
+          ctx.lineTo(tStar.x + tStar.size * 2, tStar.y);
+          ctx.lineTo(tStar.x + tStar.size * 0.2, tStar.y + tStar.size * 0.5);
+          ctx.lineTo(tStar.x, tStar.y + tStar.size * 2);
+          ctx.lineTo(tStar.x - tStar.size * 0.2, tStar.y + tStar.size * 0.5);
+          ctx.lineTo(tStar.x - tStar.size * 2, tStar.y);
+          ctx.lineTo(tStar.x - tStar.size * 0.2, tStar.y - tStar.size * 0.5);
+          ctx.fill();
+        }
+      });
 
       const cx = width / 2;
       const cy = height / 2;

@@ -2477,62 +2477,15 @@ export default function App() {
                     className="w-full space-y-8 md:space-y-12"
                   >
 
-                  <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-start">
-                    <div className="md:col-span-4 grid grid-cols-3 md:flex md:flex-col gap-6 md:space-y-8">
-                      <div
-                        className={`border-t ${isDarkMode ? "border-zinc-800" : "border-zinc-300"} pt-4 flex flex-col md:flex-row justify-between items-baseline`}
-                      >
-                        <span
-                          className={`font-mono text-[9px] md:text-[10px] uppercase tracking-widest ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}
-                        >
-                          Exp.
-                        </span>
-                        <span
-                          className={`font-display text-2xl md:text-3xl font-light ${isDarkMode ? "text-zinc-300" : "text-zinc-700"}`}
-                        >
-                          5+
-                        </span>
-                      </div>
-                      <div
-                        className={`border-t ${isDarkMode ? "border-zinc-800" : "border-zinc-300"} pt-4 flex flex-col md:flex-row justify-between items-baseline`}
-                      >
-                        <span
-                          className={`font-mono text-[9px] md:text-[10px] uppercase tracking-widest ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}
-                        >
-                          Work
-                        </span>
-                        <span
-                          className={`font-display text-2xl md:text-3xl font-light ${isDarkMode ? "text-zinc-300" : "text-zinc-700"}`}
-                        >
-                          50+
-                        </span>
-                      </div>
-                      <div
-                        className={`border-t ${isDarkMode ? "border-zinc-800" : "border-zinc-300"} pt-4 flex flex-col md:flex-row justify-between items-baseline`}
-                      >
-                        <span
-                          className={`font-mono text-[9px] md:text-[10px] uppercase tracking-widest ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}
-                        >
-                          Client
-                        </span>
-                        <span
-                          className={`font-display text-2xl md:text-3xl font-light ${isDarkMode ? "text-zinc-300" : "text-zinc-700"}`}
-                        >
-                          30+
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="md:col-span-1 hidden md:block" />
-
+                  <div className="w-full">
                     <div
-                      className={`md:col-span-7 text-sm sm:text-base md:text-xl font-light leading-relaxed tracking-tight ${isDarkMode ? "text-zinc-400" : "text-zinc-600"}`}
+                      className={`text-sm sm:text-base md:text-xl md:text-2xl font-light leading-relaxed tracking-tight max-w-4xl ${isDarkMode ? "text-zinc-400" : "text-zinc-600"}`}
                     >
                       <p>
                         Focused on the intersections of motion design,
                         typographic systems, and advanced interaction models to
                         craft products that do more than just solve
-                        problems—they leave a lasting impression.
+                        problems—they leave a lasting impression. I am passionate about creating interfaces that bring joy to the end-users.
                       </p>
                     </div>
                   </div>
