@@ -3187,7 +3187,7 @@ export default function App() {
               </motion.div>
             </div>
 
-            <div className="relative flex flex-col items-start select-none pointer-events-none">
+            <div className="relative flex flex-col items-start select-none pointer-events-none -mt-[2.5vw] md:-mt-[3vw]">
               <motion.div
                 style={{
                   scale,
