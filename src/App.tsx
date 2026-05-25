@@ -2810,7 +2810,7 @@ export default function App() {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 10, scale: 0.95 }}
                       transition={{ duration: 0.2 }}
-                      className={`absolute right-0 top-full mt-2 p-2 w-[280px] sm:w-[320px] max-w-[calc(100vw-2rem)] rounded-2xl shadow-xl border z-50 overflow-hidden ${
+                      className={`absolute right-[-64px] xs:right-[-48px] sm:right-[-32px] md:left-1/2 md:-translate-x-1/2 md:right-auto top-full mt-2 p-2 w-[280px] sm:w-[320px] max-w-[calc(100vw-2rem)] rounded-2xl shadow-xl border z-50 overflow-hidden ${
                         isDarkMode
                           ? "bg-zinc-900 border-zinc-800 shadow-black/50"
                           : "bg-white border-zinc-200 shadow-black/10"
