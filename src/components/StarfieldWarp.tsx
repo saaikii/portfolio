@@ -105,7 +105,7 @@ export const StarfieldWarp: React.FC = () => {
       lastTime = time;
 
       // Fill black background
-      ctx.fillStyle = '#000000';
+      ctx.fillStyle = '#0c0c0e';
       ctx.fillRect(0, 0, width, height);
 
       // Draw random twinkling stars in background

@@ -1035,6 +1035,80 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
   }
 };
 
+const MEGA_MENU_ITEMS = [
+  {
+    id: "home",
+    titleKey: "home",
+    desc: "Start & Cosmic Space",
+    visual: (isDark: boolean) => (
+      <div className={`relative w-full h-full overflow-hidden flex items-center justify-center rounded-xl bg-gradient-to-br ${
+        isDark ? "from-indigo-950 via-zinc-900 to-slate-950" : "from-indigo-50/70 via-zinc-100 to-slate-100"
+      }`}>
+        <div className={`absolute w-12 h-12 rounded-full border border-dashed animate-spin ${isDark ? "border-white/15" : "border-black/5"}`} style={{ animationDuration: '24s' }} />
+        <div className={`absolute w-7 h-7 rounded-full border border-dotted animate-spin ${isDark ? "border-white/20" : "border-black/10"}`} style={{ animationDuration: '14s', animationDirection: 'reverse' }} />
+        <div className={`w-2 h-2 rounded-full ${isDark ? "bg-teal-400 shadow-[0_0_10px_rgba(45,212,191,0.6)]" : "bg-teal-500 shadow-[0_0_8px_rgba(20,184,166,0.3)]"}`} />
+      </div>
+    )
+  },
+  {
+    id: "about",
+    titleKey: "about",
+    desc: "Biography & Core Principles",
+    visual: (isDark: boolean) => (
+      <div className={`relative w-full h-full overflow-hidden p-2 flex flex-col justify-between rounded-xl bg-gradient-to-br ${
+        isDark ? "from-zinc-900 to-stone-950" : "from-zinc-100 to-stone-200"
+      }`}>
+        <div className="flex gap-1 justify-start">
+          <div className={`w-1 h-1 rounded-full ${isDark ? "bg-white/30" : "bg-black/20"}`} />
+          <div className={`w-3.5 h-1 rounded-full ${isDark ? "bg-white/45" : "bg-black/30"}`} />
+        </div>
+        <div className={`font-display italic text-[14px] leading-none self-end ${isDark ? "text-zinc-650" : "text-zinc-400"}`}>
+          R
+        </div>
+      </div>
+    )
+  },
+  {
+    id: "works",
+    titleKey: "works",
+    desc: "Curated Design Cases",
+    visual: (isDark: boolean) => (
+      <div className={`relative w-full h-full overflow-hidden p-2 flex flex-col justify-between rounded-xl bg-gradient-to-br ${
+        isDark ? "from-zinc-900 via-zinc-950 to-neutral-900" : "from-stone-100 via-neutral-100 to-slate-200"
+      }`}>
+        <div className="grid grid-cols-2 gap-1 h-full w-full">
+          <div className={`rounded border p-1 flex items-center justify-center ${isDark ? "bg-zinc-800/60 border-white/5" : "bg-white border-black/5"}`}>
+            <div className={`h-1 w-full rounded-full ${isDark ? "bg-white/15" : "bg-black/15"}`} />
+          </div>
+          <div className={`rounded border p-1 flex flex-col justify-between ${isDark ? "bg-zinc-900/60 border-white/5" : "bg-white border-black/5"}`}>
+            <div className={`h-[3px] w-2 rounded-full ${isDark ? "bg-teal-500/50" : "bg-teal-400/50"}`} />
+            <div className={`h-[3px] w-full rounded-full ${isDark ? "bg-white/10" : "bg-black/10"}`} />
+          </div>
+        </div>
+      </div>
+    )
+  },
+  {
+    id: "experiences",
+    titleKey: "experiences",
+    desc: "Career & Milestones",
+    visual: (isDark: boolean) => (
+      <div className={`relative w-full h-full overflow-hidden p-2 flex flex-col justify-center gap-1.5 rounded-xl bg-gradient-to-br ${
+        isDark ? "from-indigo-950/40 via-zinc-900 to-slate-900" : "from-indigo-50/75 via-zinc-100 to-slate-100"
+      }`}>
+        <div className="flex items-center gap-1 pb-0.5">
+          <div className={`w-1.5 h-1.5 rounded-full ${isDark ? "bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.5)]" : "bg-emerald-600"}`} />
+          <div className={`h-0.5 flex-1 rounded-full ${isDark ? "bg-white/15" : "bg-black/15"}`} />
+        </div>
+        <div className="flex items-center gap-1 pl-2.5">
+          <div className={`w-1 h-1 rounded-full ${isDark ? "bg-zinc-700" : "bg-zinc-400"}`} />
+          <div className={`h-0.5 flex-1 rounded-full ${isDark ? "bg-white/10" : "bg-black/10"}`} />
+        </div>
+      </div>
+    )
+  }
+];
+
 export default function App() {
   const [isDarkMode, setIsDarkMode] = useState(() => {
     const saved = localStorage.getItem("isDarkMode");
@@ -1063,6 +1137,7 @@ export default function App() {
     localStorage.setItem("currentLang", currentLang);
   }, [currentLang]);
   const [isLangMenuOpen, setIsLangMenuOpen] = useState(false);
+  const [isCompactMenuOpen, setIsCompactMenuOpen] = useState(false);
   const langToastTimer = useRef<NodeJS.Timeout | null>(null);
   const [langToast, setLangToast] = useState({ visible: false, name: "", initial: "" });
 
@@ -1931,6 +2006,38 @@ export default function App() {
     }
   }, [isMobileNavOpen]);
 
+  useEffect(() => {
+    if (isCompactMenuOpen) {
+      const handleScrollCloseCompact = () => {
+        setIsCompactMenuOpen(false);
+      };
+
+      const handleClickOutside = (event: MouseEvent) => {
+        const menuElement = document.getElementById("compact-mega-menu");
+        const triggerButton = document.getElementById("compact-menu-trigger");
+        if (
+          menuElement &&
+          !menuElement.contains(event.target as Node) &&
+          triggerButton &&
+          !triggerButton.contains(event.target as Node)
+        ) {
+          setIsCompactMenuOpen(false);
+        }
+      };
+      
+      const timer = setTimeout(() => {
+        window.addEventListener("scroll", handleScrollCloseCompact, { passive: true });
+        document.addEventListener("click", handleClickOutside);
+      }, 50);
+      
+      return () => {
+        clearTimeout(timer);
+        window.removeEventListener("scroll", handleScrollCloseCompact);
+        document.removeEventListener("click", handleClickOutside);
+      };
+    }
+  }, [isCompactMenuOpen]);
+
   const handleMouseDown = (e: React.MouseEvent) => {
     dragStartPos.current = { x: e.clientX, y: e.clientY };
   };
@@ -2684,8 +2791,8 @@ export default function App() {
         style={{
           scaleX,
           background: isDarkMode
-            ? "linear-gradient(to right, #ffffff, #a1a1aa)"
-            : "linear-gradient(to right, #000000, #525252)",
+            ? "linear-gradient(to right, #fafafc, #a1a1aa)"
+            : "linear-gradient(to right, #0c0c0e, #525252)",
           boxShadow: "0 0 10px rgba(0,0,0,0.2)",
         }}
       />
@@ -2696,166 +2803,291 @@ export default function App() {
         <header
           className={`pointer-events-auto flex items-center transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] relative ${
             isScrolled
-              ? `max-w-fit gap-2 md:gap-3 py-1 pl-4.5 pr-1.5 md:pl-1.5 md:pr-1.5 rounded-full shadow-xl backdrop-blur-lg border ${
+              ? `max-w-fit py-2.5 pl-6 sm:pl-8 pr-2.5 rounded-full shadow-2xl backdrop-blur-xl border ${
                   isDarkMode
-                    ? "bg-zinc-900/60 border-zinc-800/50 text-zinc-100 shadow-black/30"
-                    : "bg-white/60 border-zinc-200/50 text-zinc-900 shadow-zinc-200/30"
+                    ? "bg-zinc-950/50 border-zinc-800/40 text-zinc-100 shadow-black/30"
+                    : "bg-white/60 border-zinc-200/60 text-zinc-900 shadow-zinc-200/30"
                 }`
-              : "w-full justify-between max-w-[1600px] mx-auto py-2 px-0 bg-transparent border-transparent"
+              : "w-full justify-end max-w-[1600px] mx-auto py-2 px-0 bg-transparent border-transparent"
           }`}
         >
-          {/* Logo Area */}
-          <div
-            className={`transition-all duration-500 ${
-              isScrolled
-                ? "hidden pointer-events-none"
-                : "flex-1 xl:flex-none flex items-center justify-start min-w-[80px] gap-2 lg:gap-4"
-            }`}
-          >
-            {/* Click counter removed */}
-          </div>
-
-          {/* Center Navigation */}
-          <div
-            className={`transition-all duration-500 relative flex items-center justify-center ${
-              isScrolled ? "flex-none opacity-100" : "flex-auto opacity-0 pointer-events-none"
-            }`}
-          >
-            <nav className={`hidden md:flex items-center gap-0.5 p-1`}>
-              {["home", "about", "works", "experiences"].map((section) => (
-                <a
-                  key={section}
-                  href={`#${section}`}
-                  onClick={(e) => {
-                    scrollToSection(e, section);
-                  }}
-                  className={`relative px-4 lg:px-5 py-2 text-[10px] font-mono uppercase tracking-widest transition-colors duration-500 rounded-full z-10 ${
-                    activeSection === section
-                      ? isDarkMode
-                        ? "text-black font-semibold"
-                        : "text-white font-semibold"
-                      : isDarkMode
-                        ? "text-zinc-400 hover:text-zinc-100"
-                        : "text-zinc-500 hover:text-zinc-900"
-                  }`}
-                >
-                  <span className="relative z-10">{TRANSLATIONS[currentLang][section]}</span>
-                  {activeSection === section && (
-                    <motion.div
-                      layoutId="activeSectionBg"
-                      className={`absolute inset-0 rounded-full -z-10 ${isDarkMode ? "bg-white" : "bg-black"}`}
-                      transition={{
-                        type: "spring",
-                        stiffness: 500,
-                        damping: 35,
-                      }}
-                    />
-                  )}
-                </a>
-              ))}
-            </nav>
-
-            {/* Mobile Scrolled State Indicator */}
-            <div
-              className={`md:hidden font-mono text-[9px] sm:text-[10px] uppercase tracking-widest font-semibold ${isDarkMode ? "text-zinc-200" : "text-zinc-800"}`}
-            >
-              {activeSection}
-            </div>
-          </div>
-
-          {isScrolled && (
-            <div
-              className={`hidden md:block w-[1px] h-4 self-center transition-all duration-500 ${
-                isDarkMode ? "bg-zinc-800/80" : "bg-zinc-200"
-              }`}
-            />
-          )}
-
-          {/* Right Actions */}
-          <div
-            className={`transition-all duration-500 flex items-center justify-end gap-3 sm:gap-4 md:gap-6 pr-1 ${
-              isScrolled
-                ? "flex-none"
-                : "flex-1 xl:flex-none"
-            }`}
-          >
-            <div className="flex items-center gap-1 sm:gap-2">
-              <div className="relative">
-                <button
-                  onClick={() => setIsLangMenuOpen(!isLangMenuOpen)}
-                className={`relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full transition-all duration-300 hover:scale-110 ${
-                  isScrolled
-                    ? isDarkMode
-                      ? "hover:bg-zinc-800 text-zinc-300"
-                      : "hover:bg-zinc-200 text-zinc-600"
-                    : isDarkMode
-                      ? "hover:bg-white/10 text-zinc-400"
-                      : "hover:bg-black/5 text-zinc-500"
-                }`}
-                aria-label="Change language"
+          {isScrolled ? (
+            /* --- MINIMAL COMPACT PILL NAVIGATION (Waabi-inspired) --- */
+            <div className="flex items-center gap-4 sm:gap-6 md:gap-8">
+              {/* Brand Logo wordmark */}
+              <button 
+                onClick={(e) => {
+                  scrollToSection(e, "home");
+                  setIsCompactMenuOpen(false);
+                }}
+                className="flex items-center focus:outline-none select-none group/logo -translate-y-[1.5px]"
               >
-                <Languages className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                <span className={`font-display italic text-2xl md:text-3xl tracking-tight transition-colors duration-300 ${
+                  isDarkMode 
+                    ? "text-zinc-100 group-hover/logo:text-white" 
+                    : "text-zinc-900 group-hover/logo:text-black"
+                }`}>
+                  rafael
+                </span>
               </button>
 
+              {/* Current Active Section with simple transition */}
+              <span className={`text-[10px] sm:text-[11px] uppercase tracking-[0.2em] font-mono font-bold select-none min-w-[70px] sm:min-w-[85px] text-left transition-all duration-350 pr-1 ${
+                isDarkMode ? "text-zinc-400" : "text-zinc-500"
+              }`}>
+                {TRANSLATIONS[currentLang][activeSection] || activeSection}
+              </span>
+
+              {/* "=" Hamburger Trigger Button */}
+              <button
+                id="compact-menu-trigger"
+                onClick={() => setIsCompactMenuOpen(!isCompactMenuOpen)}
+                className={`flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full transition-all duration-300 hover:scale-105 active:scale-95 ${
+                  isDarkMode
+                    ? "hover:bg-zinc-800 text-zinc-300"
+                    : "hover:bg-zinc-150/40 text-zinc-600"
+                }`}
+                aria-label="Toggle navigation menu"
+              >
+                {isCompactMenuOpen ? (
+                  <X size={15} className="sm:w-4.5 sm:h-4.5" />
+                ) : (
+                  <div className="flex flex-col gap-[3.5px] w-[12px] sm:w-[14px]">
+                    <div className={`h-[1.5px] w-full rounded-full transition-all duration-300 ${isDarkMode ? "bg-zinc-300" : "bg-zinc-600"}`} />
+                    <div className={`h-[1.5px] w-4/5 rounded-full transition-all duration-300 ${isDarkMode ? "bg-zinc-300" : "bg-zinc-600"}`} />
+                  </div>
+                )}
+              </button>
+
+              {/* --- MEGA MENU DROPDOWN PANEL (Waabi-inspired) --- */}
               <AnimatePresence>
-                {isLangMenuOpen && (
+                {isCompactMenuOpen && (
                   <>
-                    {/* Backdrop to close when clicking outside */}
-                    <div 
-                      className="fixed inset-0 z-40" 
-                      onClick={() => setIsLangMenuOpen(false)} 
+                    {/* Beautiful, premium glass-blur backdrop modal overlay with fade-in animation */}
+                    <motion.div 
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="fixed inset-0 z-40 bg-zinc-950/20 dark:bg-black/45 backdrop-blur-[4px] cursor-pointer"
+                      onClick={() => setIsCompactMenuOpen(false)}
                     />
                     <motion.div
-                      initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                      transition={{ duration: 0.2 }}
-                      className={`absolute right-[-64px] xs:right-[-48px] sm:right-[-32px] md:left-1/2 md:-translate-x-1/2 md:right-auto top-full mt-2 p-2 w-[280px] sm:w-[320px] max-w-[calc(100vw-2rem)] rounded-2xl shadow-xl border z-50 overflow-hidden ${
+                      id="compact-mega-menu"
+                      initial={{ opacity: 0, scale: 0.96, y: 15 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.96, y: 15 }}
+                      transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                      className={`absolute top-full left-1/2 -translate-x-1/2 mt-4 p-4 w-[290px] sm:w-[365px] md:w-[410px] rounded-[24px] border z-50 shadow-2xl ${
                         isDarkMode
-                          ? "bg-zinc-900 border-zinc-800 shadow-black/50"
-                          : "bg-white border-zinc-200 shadow-black/10"
+                          ? "bg-zinc-950/75 border-zinc-800/60 shadow-black/60 backdrop-blur-xl"
+                          : "bg-white/75 border-zinc-200/80 shadow-zinc-200/40 backdrop-blur-xl"
                       }`}
                     >
-                      <div className="grid grid-cols-2 gap-1">
-                        {LANGUAGES.map((lang) => (
+                      {/* Mega Menu Label */}
+                      <div className="flex items-center justify-between mb-3 px-1">
+                        <span className={`text-[9px] uppercase tracking-widest font-mono font-bold opacity-45 ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}>
+                          Navigation Menu
+                        </span>
+                        <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${isDarkMode ? "bg-teal-400" : "bg-teal-500"}`} />
+                      </div>
+
+                      {/* Main Navigation Row List */}
+                      <div className="flex flex-col gap-1.5">
+                        {MEGA_MENU_ITEMS.map((item) => (
                           <button
-                            key={lang.code}
-                            onClick={() => handleLangChange(lang)}
-                            className={`w-full group text-left px-2.5 py-2 rounded-xl text-sm font-medium transition-all flex items-center justify-between min-w-0 ${
-                              currentLang === lang.code
+                            key={item.id}
+                            onClick={(e) => {
+                              scrollToSection(e, item.id);
+                              setIsCompactMenuOpen(false);
+                            }}
+                            className={`group w-full flex items-center gap-3 p-2 rounded-2xl text-left border border-transparent transition-all duration-300 ${
+                              activeSection === item.id
                                 ? isDarkMode
-                                  ? "bg-zinc-800 text-white shadow-sm"
-                                  : "bg-white border border-zinc-200 shadow-sm text-black"
+                                  ? "bg-zinc-900 border-zinc-800 text-white"
+                                  : "bg-zinc-50 border-zinc-200 text-black shadow-sm"
                                 : isDarkMode
-                                  ? "text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-200 border border-transparent"
-                                  : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 border border-transparent"
+                                  ? "text-zinc-400 hover:bg-zinc-900/40 hover:text-zinc-200"
+                                  : "text-zinc-550 hover:bg-zinc-50 hover:text-black"
                             }`}
                           >
-                            <span className="flex items-center gap-2 min-w-0">
-                              <span className={`flex flex-shrink-0 items-center justify-center w-7 h-7 rounded-lg font-mono text-[10px] font-bold ${
-                                currentLang === lang.code
-                                  ? isDarkMode ? "bg-white text-black" : "bg-black text-white"
-                                  : isDarkMode ? "bg-zinc-800 text-zinc-400 group-hover:text-zinc-200" : "bg-zinc-100 text-zinc-500 group-hover:text-zinc-700"
-                              }`}>
-                                {lang.initial}
-                              </span>
-                              <span className="flex flex-col min-w-0">
-                                <span className="font-semibold text-xs sm:text-sm truncate">{lang.name}</span>
-                                {lang.name !== lang.enName && (
-                                  <span className="text-[9px] sm:text-[10px] opacity-60 font-normal leading-tight truncate">{lang.enName}</span>
+                            {/* Animated Mini Visual Visualizer Preview */}
+                            <div className="w-13 h-9 sm:w-15 sm:h-10 flex-shrink-0 transition-transform duration-500 group-hover:scale-105">
+                              {item.visual(isDarkMode)}
+                            </div>
+
+                            {/* Section Details */}
+                            <div className="flex-1 min-w-0 flex flex-col justify-center">
+                              <span className="font-semibold text-sm sm:text-md tracking-tight flex items-center gap-1.5">
+                                <span className="capitalize">{TRANSLATIONS[currentLang][item.titleKey] || item.titleKey}</span>
+                                {activeSection === item.id && (
+                                  <motion.span 
+                                    layoutId="menuActiveDot" 
+                                    className={`w-1 h-1 rounded-full ${isDarkMode ? "bg-white" : "bg-black"}`} 
+                                  />
                                 )}
                               </span>
-                            </span>
-                            {currentLang === lang.code && (
-                              <motion.div layoutId="activeLang" className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ml-1 ${isDarkMode ? "bg-white" : "bg-black"}`} />
-                            )}
+                              <span className={`text-[10px] font-normal tracking-wide transition-opacity opacity-50 font-sans line-clamp-1`}>
+                                {item.desc}
+                              </span>
+                            </div>
+
+                            {/* Arrow Indicator */}
+                            <ArrowUpRight 
+                              size={14} 
+                              className={`flex-shrink-0 opacity-0 -translate-x-1 group-hover:opacity-60 group-hover:translate-x-0 transition-all duration-300 ${
+                                isDarkMode ? "text-white" : "text-black"
+                              }`} 
+                            />
                           </button>
                         ))}
+                      </div>
+
+                      {/* Mega Menu Footer Controls: Languages, Theme Toggle, Lets Talk CTA */}
+                      <div className={`mt-4 pt-3 border-t flex items-center justify-between gap-2.5 ${
+                        isDarkMode ? "border-zinc-800/80" : "border-zinc-200/80"
+                      }`}>
+                        {/* Direct Languages Trigger Grid */}
+                        <div className="flex flex-wrap items-center gap-1">
+                          {LANGUAGES.map((lang) => (
+                            <button
+                              key={lang.code}
+                              onClick={() => handleLangChange(lang)}
+                              className={`px-1.5 py-0.5 sm:px-2 sm:py-0.5 rounded-md text-[9px] font-mono font-extrabold tracking-wider transition-all ${
+                                currentLang === lang.code
+                                  ? isDarkMode
+                                    ? "bg-white text-black"
+                                    : "bg-black text-white"
+                                  : isDarkMode
+                                    ? "bg-zinc-900 text-zinc-400 hover:text-zinc-200"
+                                    : "bg-zinc-100 text-zinc-500 hover:text-zinc-950"
+                              }`}
+                            >
+                              {lang.initial}
+                            </button>
+                          ))}
+                        </div>
+
+                        {/* Theme Switcher & Let's Talk CTA */}
+                        <div className="flex items-center gap-1.5">
+                          {/* Theme Mode Toggle Button */}
+                          <button
+                            onClick={() => setIsDarkMode(!isDarkMode)}
+                            className={`p-1.5 rounded-lg transition-all duration-300 hover:scale-105 active:scale-95 border ${
+                              isDarkMode
+                                ? "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-white"
+                                : "bg-zinc-50 border-zinc-200 text-zinc-500 hover:text-black"
+                            }`}
+                            aria-label="Toggle theme"
+                          >
+                            {isDarkMode ? <Moon size={11} className="flex-shrink-0" /> : <Sun size={11} className="flex-shrink-0" />}
+                          </button>
+
+                          {/* CTA Button */}
+                          <button
+                            onClick={() => {
+                              setIsCompactMenuOpen(false);
+                              handleContactAction();
+                            }}
+                            className={`flex items-center gap-1 px-2.5 py-1.5 sm:px-3 rounded-full font-mono text-[8.5px] font-bold tracking-widest uppercase transition-all duration-300 hover:scale-105 active:scale-95 shadow-sm ${
+                              isDarkMode
+                                ? "bg-white text-black hover:bg-zinc-200 shadow-white/5"
+                                : "bg-black text-white hover:bg-zinc-800 shadow-black/5"
+                            }`}
+                          >
+                            <span>{TRANSLATIONS[currentLang].letsTalk}</span>
+                            <ArrowUpRight size={10} className="opacity-75 flex-shrink-0" />
+                          </button>
+                        </div>
                       </div>
                     </motion.div>
                   </>
                 )}
               </AnimatePresence>
+            </div>
+          ) : (
+            /* --- CLASSIC HERO HEADER (UNSCROLLED) --- */
+            <>
+              {/* Logo Area */}
+
+              {/* Center Navigation */}
+
+              {/* Right Actions */}
+              <div
+                className={`transition-all duration-500 flex items-center justify-end gap-3 sm:gap-4 md:gap-6 pr-1 flex-1 xl:flex-none`}
+              >
+                <div className="flex items-center gap-1 sm:gap-2">
+                  <div className="relative">
+                    <button
+                      onClick={() => setIsLangMenuOpen(!isLangMenuOpen)}
+                      className={`relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full transition-all duration-300 hover:scale-110 ${
+                        isDarkMode
+                          ? "hover:bg-white/10 text-zinc-400"
+                          : "hover:bg-black/5 text-zinc-500"
+                      }`}
+                      aria-label="Change language"
+                    >
+                      <Languages className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                    </button>
+
+                    <AnimatePresence>
+                      {isLangMenuOpen && (
+                        <>
+                          <div 
+                            className="fixed inset-0 z-40" 
+                            onClick={() => setIsLangMenuOpen(false)} 
+                          />
+                          <motion.div
+                            initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                            transition={{ duration: 0.2 }}
+                            className={`absolute right-[-64px] xs:right-[-48px] sm:right-[-32px] md:left-1/2 md:-translate-x-1/2 md:right-auto top-full mt-2 p-2 w-[280px] sm:w-[320px] max-w-[calc(100vw-2rem)] rounded-2xl shadow-xl border z-50 overflow-hidden ${
+                              isDarkMode
+                                ? "bg-zinc-900 border-zinc-800 shadow-black/50"
+                                : "bg-white border-zinc-200 shadow-black/10"
+                            }`}
+                          >
+                            <div className="grid grid-cols-2 gap-1">
+                              {LANGUAGES.map((lang) => (
+                                <button
+                                  key={lang.code}
+                                  onClick={() => handleLangChange(lang)}
+                                  className={`w-full group text-left px-2.5 py-2 rounded-xl text-sm font-medium transition-all flex items-center justify-between min-w-0 ${
+                                    currentLang === lang.code
+                                      ? isDarkMode
+                                        ? "bg-zinc-800 text-white shadow-sm"
+                                        : "bg-white border border-zinc-200 shadow-sm text-black"
+                                      : isDarkMode
+                                        ? "text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-200 border border-transparent"
+                                        : "text-zinc-650 hover:bg-zinc-50 hover:text-zinc-900 border border-transparent"
+                                  }`}
+                                >
+                                  <span className="flex items-center gap-2 min-w-0">
+                                    <span className={`flex flex-shrink-0 items-center justify-center w-7 h-7 rounded-lg font-mono text-[10px] font-bold ${
+                                      currentLang === lang.code
+                                        ? isDarkMode ? "bg-white text-black" : "bg-black text-white"
+                                        : isDarkMode ? "bg-zinc-800 text-zinc-400 group-hover:text-zinc-200" : "bg-zinc-100 text-zinc-500 group-hover:text-zinc-700"
+                                    }`}>
+                                      {lang.initial}
+                                    </span>
+                                    <span className="flex flex-col min-w-0">
+                                      <span className="font-semibold text-xs sm:text-sm truncate">{lang.name}</span>
+                                      {lang.name !== lang.enName && (
+                                        <span className="text-[9px] sm:text-[10px] opacity-60 font-normal leading-tight truncate">{lang.enName}</span>
+                                      )}
+                                    </span>
+                                  </span>
+                                  {currentLang === lang.code && (
+                                    <motion.div layoutId="activeLang" className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ml-1 ${isDarkMode ? "bg-white" : "bg-black"}`} />
+                                  )}
+                                </button>
+                              ))}
+                            </div>
+                          </motion.div>
+                        </>
+                      )}
+                    </AnimatePresence>
             </div>
 
             <button
@@ -2882,42 +3114,21 @@ export default function App() {
 
             <button
               onClick={handleContactAction}
-              className={`hidden md:flex items-center justify-center gap-2 px-4 py-1.5 sm:px-5 sm:py-2 md:px-5 md:py-2 rounded-full font-mono text-[9px] uppercase tracking-widest font-semibold transition-all duration-300 hover:scale-105 active:scale-95 shadow-sm ${
+              className={`flex items-center justify-center gap-2 px-4 py-1.5 sm:px-5 sm:py-2 md:px-5 md:py-2 rounded-full font-mono text-[9px] uppercase tracking-widest font-semibold transition-all duration-300 hover:scale-105 active:scale-95 shadow-sm ${
                 isDarkMode
                   ? "bg-white text-black hover:bg-zinc-200"
                   : "bg-black text-white hover:bg-zinc-800"
               }`}
             >
-              <span className={isScrolled ? "hidden lg:inline" : "inline"}>
+              <span className="inline">
                 {TRANSLATIONS[currentLang].letsTalk}
               </span>
               <ArrowUpRight size={13} className="opacity-70 flex-shrink-0" />
             </button>
-
-            <button
-              onClick={() => setIsMobileNavOpen(!isMobileNavOpen)}
-              className={`md:hidden flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full transition-colors ${
-                isDarkMode
-                  ? "hover:bg-zinc-800 text-zinc-300"
-                  : "hover:bg-zinc-200 text-zinc-600"
-              }`}
-              aria-label="Toggle mobile menu"
-            >
-              {isMobileNavOpen ? (
-                <X size={14} className="sm:w-4 sm:h-4" />
-              ) : (
-                <div className="flex flex-col gap-[3px] sm:gap-[4px] w-[12px] sm:w-[14px]">
-                  <div
-                    className={`h-[1.5px] w-full rounded-full transition-all duration-300 ${isDarkMode ? "bg-zinc-300" : "bg-zinc-600"}`}
-                  />
-                  <div
-                    className={`h-[1.5px] max-w-[80%] rounded-full transition-all duration-300 ${isDarkMode ? "bg-zinc-300" : "bg-zinc-600"}`}
-                  />
-                </div>
-              )}
-            </button>
           </div>
-        </header>
+        </>
+      )}
+    </header>
       </div>
 
       <main className="relative z-10 w-full">

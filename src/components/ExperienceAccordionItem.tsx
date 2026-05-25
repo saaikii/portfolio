@@ -70,7 +70,7 @@ export const ExperienceAccordionItem: React.FC<ExperienceAccordionItemProps> = (
       <motion.div 
         animate={{ 
           opacity: isHovered ? (isDarkMode ? 0.07 : 0.4) : 0,
-          background: `radial-gradient(400px circle at ${mousePos.x}px ${mousePos.y}px, ${isDarkMode ? '#ffffff' : '#000000'}, transparent 80%)`
+          background: `radial-gradient(400px circle at ${mousePos.x}px ${mousePos.y}px, ${isDarkMode ? '#fafafc' : '#0c0c0e'}, transparent 80%)`
         }}
         transition={{ duration: 0.3 }}
         className="absolute inset-0 pointer-events-none z-0"
