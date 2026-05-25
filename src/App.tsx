@@ -2810,18 +2810,18 @@ export default function App() {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 10, scale: 0.95 }}
                       transition={{ duration: 0.2 }}
-                      className={`absolute left-1/2 -translate-x-1/2 top-full mt-2 p-2 min-w-[200px] rounded-2xl shadow-xl border z-50 overflow-hidden ${
+                      className={`absolute right-0 top-full mt-2 p-2 w-[280px] sm:w-[320px] max-w-[calc(100vw-2rem)] rounded-2xl shadow-xl border z-50 overflow-hidden ${
                         isDarkMode
                           ? "bg-zinc-900 border-zinc-800 shadow-black/50"
                           : "bg-white border-zinc-200 shadow-black/10"
                       }`}
                     >
-                      <div className="grid grid-cols-2 gap-1 sm:min-w-[280px]">
+                      <div className="grid grid-cols-2 gap-1">
                         {LANGUAGES.map((lang) => (
                           <button
                             key={lang.code}
                             onClick={() => handleLangChange(lang)}
-                            className={`w-full group text-left px-3 py-2 rounded-xl text-sm font-medium transition-all flex items-center justify-between ${
+                            className={`w-full group text-left px-2.5 py-2 rounded-xl text-sm font-medium transition-all flex items-center justify-between min-w-0 ${
                               currentLang === lang.code
                                 ? isDarkMode
                                   ? "bg-zinc-800 text-white shadow-sm"
@@ -2831,7 +2831,7 @@ export default function App() {
                                   : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 border border-transparent"
                             }`}
                           >
-                            <span className="flex items-center gap-3">
+                            <span className="flex items-center gap-2 min-w-0">
                               <span className={`flex flex-shrink-0 items-center justify-center w-7 h-7 rounded-lg font-mono text-[10px] font-bold ${
                                 currentLang === lang.code
                                   ? isDarkMode ? "bg-white text-black" : "bg-black text-white"
@@ -2839,15 +2839,15 @@ export default function App() {
                               }`}>
                                 {lang.initial}
                               </span>
-                              <span className="flex flex-col">
-                                <span>{lang.name}</span>
+                              <span className="flex flex-col min-w-0">
+                                <span className="font-semibold text-xs sm:text-sm truncate">{lang.name}</span>
                                 {lang.name !== lang.enName && (
-                                  <span className="text-[10px] opacity-60 font-normal leading-tight">{lang.enName}</span>
+                                  <span className="text-[9px] sm:text-[10px] opacity-60 font-normal leading-tight truncate">{lang.enName}</span>
                                 )}
                               </span>
                             </span>
                             {currentLang === lang.code && (
-                              <motion.div layoutId="activeLang" className={`w-1.5 h-1.5 rounded-full ${isDarkMode ? "bg-white" : "bg-black"}`} />
+                              <motion.div layoutId="activeLang" className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ml-1 ${isDarkMode ? "bg-white" : "bg-black"}`} />
                             )}
                           </button>
                         ))}
