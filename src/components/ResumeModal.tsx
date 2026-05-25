@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Download, Mail, Github, Twitter, MapPin, ExternalLink, Calendar, Briefcase, GraduationCap, Award } from 'lucide-react';
+import { X, Download, Mail, Github, MapPin, Briefcase, GraduationCap, Award } from 'lucide-react';
 import { type Experience } from './ExperienceAccordionItem';
 
 interface ResumeModalProps {
@@ -9,9 +9,10 @@ interface ResumeModalProps {
   isDarkMode: boolean;
   experiences: Experience[];
   profileImageUrl?: string;
+  translations?: Record<string, string>;
 }
 
-export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose, isDarkMode, experiences, profileImageUrl }) => {
+export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose, isDarkMode, experiences, profileImageUrl, translations }) => {
   const handlePrint = () => {
     window.print();
   };
@@ -44,7 +45,9 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose, isDar
             <div className={`sticky top-0 z-10 flex items-center justify-between px-4 sm:px-8 py-4 sm:py-6 backdrop-blur-md border-b ${
               isDarkMode ? 'bg-zinc-950/80 border-zinc-800' : 'bg-white/80 border-zinc-200'
             } print:hidden`}>
-              <h2 className="font-display italic text-xl sm:text-2xl font-light tracking-tight">Curriculum Vitae</h2>
+              <h2 className="font-display italic text-xl sm:text-2xl font-light tracking-tight">
+                {translations?.cvTitle || "Curriculum Vitae"}
+              </h2>
               <div className="flex items-center gap-2 sm:gap-4">
                 <button
                   onClick={handlePrint}
@@ -56,7 +59,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose, isDar
                   title="Print / Save as PDF"
                 >
                   <Download size={14} className="stroke-[2.5]" />
-                  <span>Download PDF</span>
+                  <span>{translations?.downloadPdf || "Download PDF"}</span>
                 </button>
                 <button
                   onClick={onClose}
@@ -81,13 +84,15 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose, isDar
                 <div className="space-y-4 sm:space-y-6">
                   <div>
                     <h1 className="text-4xl sm:text-5xl font-light tracking-tighter mb-1 sm:mb-2">Rafael</h1>
-                    <p className={`text-lg sm:text-xl font-light ${isDarkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>Senior Product Designer</p>
+                    <p className={`text-lg sm:text-xl font-light ${isDarkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
+                      {translations?.seniorProductDesigner || "Senior Product Designer"}
+                    </p>
                   </div>
                   
                   <div className="flex flex-wrap gap-6 text-sm font-light">
                     <div className="flex items-center gap-2">
                       <MapPin size={14} className="text-zinc-500" />
-                      <span>Global Remote</span>
+                      <span>{translations?.globalRemote || "Global Remote"}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Mail size={14} className="text-zinc-500" />
@@ -102,14 +107,16 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose, isDar
               </div>
 
               <div className={`text-lg font-light leading-relaxed ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'} max-w-xl`}>
-                Specializing in the intersection of motion design, typographic systems, and advanced interaction models to craft digital products that leave a lasting impression.
+                {translations?.portfolioResumeSub || "Specializing in the intersection of motion design, typographic systems, and advanced interaction models to craft digital products that leave a lasting impression."}
               </div>
 
               {/* Experience */}
               <div className="space-y-8">
                 <div className="flex items-center gap-3 border-b pb-4 border-zinc-800/50">
                   <Briefcase size={20} className="text-zinc-500" />
-                  <h3 className="font-mono text-xs uppercase tracking-[0.2em] font-medium">Professional Experience</h3>
+                  <h3 className="font-mono text-xs uppercase tracking-[0.2em] font-medium">
+                    {translations?.professionalExperience || "Professional Experience"}
+                  </h3>
                 </div>
                 <div className="space-y-12">
                   {experiences.map((exp) => (
@@ -148,12 +155,18 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose, isDar
                 <div className="space-y-8">
                   <div className="flex items-center gap-3 border-b pb-4 border-zinc-800/50">
                     <GraduationCap size={20} className="text-zinc-500" />
-                    <h3 className="font-mono text-xs uppercase tracking-[0.2em] font-medium">Education</h3>
+                    <h3 className="font-mono text-xs uppercase tracking-[0.2em] font-medium">
+                      {translations?.education || "Education"}
+                    </h3>
                   </div>
                   <div className="space-y-6">
                     <div>
-                      <h4 className="font-medium tracking-tight">Design & Human Interaction</h4>
-                      <p className={`text-sm ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Academy of Art — 2017</p>
+                      <h4 className="font-medium tracking-tight">
+                        {translations?.designAndHuman || "Design & Human Interaction"}
+                      </h4>
+                      <p className={`text-sm ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>
+                        {translations?.academyOfArt || "Academy of Art — 2017"}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -161,11 +174,17 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose, isDar
                 <div className="space-y-8">
                   <div className="flex items-center gap-3 border-b pb-4 border-zinc-800/50">
                     <Award size={20} className="text-zinc-500" />
-                    <h3 className="font-mono text-xs uppercase tracking-[0.2em] font-medium">Achievements</h3>
+                    <h3 className="font-mono text-xs uppercase tracking-[0.2em] font-medium">
+                      {translations?.achievements || "Achievements"}
+                    </h3>
                   </div>
                   <div className="space-y-6 text-sm font-light leading-relaxed">
-                    <p className={isDarkMode ? 'text-zinc-400' : 'text-zinc-600'}>Featured on Awwwards & SiteInspire for Creative Engineering Excellence (2025).</p>
-                    <p className={isDarkMode ? 'text-zinc-400' : 'text-zinc-600'}>Reduced design-to-live latency by 40% through systematic tokenization.</p>
+                    <p className={isDarkMode ? 'text-zinc-400' : 'text-zinc-600'}>
+                      {translations?.ach1 || "Featured on Awwwards & SiteInspire for Creative Engineering Excellence (2025)."}
+                    </p>
+                    <p className={isDarkMode ? 'text-zinc-400' : 'text-zinc-600'}>
+                      {translations?.ach2 || "Reduced design-to-live latency by 40% through systematic tokenization."}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -173,7 +192,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose, isDar
               {/* Footer */}
               <div className={`pt-16 border-t font-mono text-[10px] uppercase tracking-widest ${isDarkMode ? 'border-zinc-900 text-zinc-600' : 'border-zinc-100 text-zinc-400'} flex justify-between`}>
                 <span>© 2026 Rafael</span>
-                <span>Created for Digital Excellence</span>
+                <span>{translations?.cvFooterText || "Created for Digital Excellence"}</span>
               </div>
             </div>
           </motion.div>

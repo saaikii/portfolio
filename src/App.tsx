@@ -562,11 +562,76 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     heroLine1: "I build digital experiences that combine",
     heroLine2: "aesthetic purity",
     heroLine3: "with rigorous functional engineering.",
+    heroDesc: "Focused on the intersections of motion design, typographic systems, and advanced interaction models to craft products that do more than just solve problems—they leave a lasting impression. I am passionate about creating interfaces that bring joy to the end-users.",
+    testimonialsTitle: "Testimonials",
+    status: "Status",
+    acceptingProjects: "Accepting Projects",
+    close: "Close",
+    letsBuild: "Let's build",
+    together: "together.",
+    skipFormalities: "Skip the formalities.",
+    tellMeWhat: "Tell me what you're building, what's broken, or what you want to achieve.",
+    directConnection: "Direct Connection",
+    copied: "Copied",
+    readyToPaste: "Ready to paste",
+    fullName: "Full Name",
+    emailAddress: "Email Address",
+    projectDetails: "Project Details",
+    sendInquiry: "Send Inquiry",
+    placeholderName: "John Doe",
+    placeholderEmail: "hello@example.com",
+    placeholderProject: "Tell me about your project...",
     viewFullCV: "View Full CV",
     availableForWork: "AVAILABLE FOR NEW OPPORTUNITIES",
     allRightsReserved: "Rafael. All Rights Reserved.",
     languageChangedTo: "Language changed to ",
     quickLinks: "Quick Links / Categories",
+    cvTitle: "Curriculum Vitae",
+    downloadPdf: "Download PDF",
+    seniorProductDesigner: "Senior Product Designer",
+    globalRemote: "Global Remote",
+    portfolioResumeSub: "Specializing in the intersection of motion design, typographic systems, and advanced interaction models to craft digital products that leave a lasting impression.",
+    professionalExperience: "Professional Experience",
+    education: "Education",
+    achievements: "Achievements",
+    designAndHuman: "Design & Human Interaction",
+    academyOfArt: "Academy of Art — 2017",
+    ach1: "Featured on Awwwards & SiteInspire for Creative Engineering Excellence (2025).",
+    ach2: "Reduced design-to-live latency by 40% through systematic tokenization.",
+    cvFooterText: "Created for Digital Excellence",
+    backToWorks: "Back to Works",
+    technologiesUsed: "Technologies Used",
+    projectLinks: "Project Links",
+    liveWebsite: "Live Website",
+    readCaseStudy: "Read Case Study",
+    previousWork: "Previous Work",
+    nextWork: "Next Work",
+    selected: "Selected",
+    worksTitle: "Works",
+    professional: "Professional",
+    timeline: "Timeline",
+    timelineDesc: "A chronological overview of my structural roles, combining deep product thinking with high-craft execution.",
+    exp1_year: "2023 — PRES",
+    exp1_role: "Senior Product Designer",
+    exp1_company: "Tech Corp",
+    exp1_desc: "Leading end-to-end product design lifecycle for enterprise SaaS solutions. Spearheaded an initiative to rebuild the core design system, reducing design-to-engineering handoff time by 40%.",
+    exp2_year: "2021 — 2023",
+    exp2_role: "Product Designer",
+    exp2_company: "Design Studio",
+    exp2_desc: "Collaborated with cross-functional teams to design and ship consumer-facing mobile applications reaching over 1 million active users. Conducted extensive usability testing rounds.",
+    exp3_year: "2019 — 2021",
+    exp3_role: "UX/UI Designer",
+    exp3_company: "Digital Agency",
+    exp3_desc: "Designed web and mobile interfaces for multiple client projects across fintech and healthcare sectors. Created detailed wireframes, high-fidelity mockups, and interactive prototypes.",
+    chatPlaceholder: "Ask me something...",
+    chatSuggestion1: "About Rafael",
+    chatSuggestion2: "Past Projects",
+    chatSuggestion3: "Technical Skills",
+    chatWelcome: "Hi! I'm Rafael's virtual assistant. Ask me anything about my projects or background!",
+    chatReplyAbout: "Rafael is a Senior Product Designer who crafts high-performance digital products and memorable interactive experiences. He specializes in bridging the gap between pixel-perfect visual design, interactive motion, and technical implementation. View more about him in the About section!",
+    chatReplyProjects: "Rafael has worked on highly polished interactive systems, 3D web visualizations, and elegant user interfaces. You can view all featured designs and case studies in the Projects section!",
+    chatReplySkills: "Rafael is highly proficient in interactive Figma prototyping, React, TypeScript, Tailwind CSS, Framer Motion, Spline 3D, and Adobe Creative Suite. You can view his skills marquee and core stack directly under the Experiences section!",
+    chatReplyFallback: "I am a helpful assistant for Rafael's portfolio, but I can only answer questions using the built-in shortcuts. Please click one of the suggestion tags below (About Rafael, Past Projects, or Technical Skills) to find more info, or navigate directly using the menu!",
   },
   es: {
     home: "inicio",
@@ -577,11 +642,76 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     heroLine1: "Construyo experiencias digitales que combinan",
     heroLine2: "pureza estética",
     heroLine3: "con rigurosa ingeniería funcional.",
+    heroDesc: "Centrado en las intersecciones del diseño de movimiento, sistemas tipográficos y modelos de interacción avanzados para crear productos que hacen más que solo resolver problemas: dejan una impresión duradera. Me apasiona crear interfaces que brinden alegría a los usuarios finales.",
+    testimonialsTitle: "Testimonios",
+    status: "Estado",
+    acceptingProjects: "Aceptando proyectos",
+    close: "Cerrar",
+    letsBuild: "Construyamos",
+    together: "juntos.",
+    skipFormalities: "Evita las formalidades.",
+    tellMeWhat: "Dime qué estás construyendo, qué está roto o qué quieres lograr.",
+    directConnection: "Conexión directa",
+    copied: "Copiado",
+    readyToPaste: "Listo para pegar",
+    fullName: "Nombre completo",
+    emailAddress: "Dirección de correo electrónico",
+    projectDetails: "Detalles del proyecto",
+    sendInquiry: "Enviar consulta",
+    placeholderName: "Juan Pérez",
+    placeholderEmail: "hola@ejemplo.com",
+    placeholderProject: "Cuéntame sobre tu proyecto...",
     viewFullCV: "Ver CV Completo",
     availableForWork: "DISPONIBLE PARA NUEVAS OPORTUNIDADES",
     allRightsReserved: "Rafael. Todos los derechos reservados.",
     languageChangedTo: "Idioma cambiado a ",
     quickLinks: "Enlaces Rápidos / Categorías",
+    cvTitle: "Curriculum Vitae",
+    downloadPdf: "Descargar PDF",
+    seniorProductDesigner: "Diseñador de producto sénior",
+    globalRemote: "Remoto global",
+    portfolioResumeSub: "Especializado en la intersección del diseño de movimiento, sistemas tipográficos y modelos de interacción avanzados para crear productos digitales que dejen una impresión duradera.",
+    professionalExperience: "Experiencia profesional",
+    education: "Educación",
+    achievements: "Logros",
+    designAndHuman: "Diseño e interacción humana",
+    academyOfArt: "Academia de Arte — 2017",
+    ach1: "Destacado en Awwwards y SiteInspire por su excelencia en ingeniería creativa (2025).",
+    ach2: "Disminución de la latencia del diseño al desarrollo en un 40% a través de una tokenización sistemática.",
+    cvFooterText: "Creado para la excelencia digital",
+    backToWorks: "Volver a trabajos",
+    technologiesUsed: "Tecnologías utilizadas",
+    projectLinks: "Enlaces del proyecto",
+    liveWebsite: "Sitio web en vivo",
+    readCaseStudy: "Leer caso de estudio",
+    previousWork: "Trabajo anterior",
+    nextWork: "Siguiente trabajo",
+    selected: "Seleccionados",
+    worksTitle: "trabajos",
+    professional: "Línea de tiempo",
+    timeline: "profesional",
+    timelineDesc: "Una descripción cronológica de mis roles estructurales, combinando el pensamiento profundo sobre el producto con una ejecución de gran nivel.",
+    exp1_year: "2023 — PRES",
+    exp1_role: "Diseñador de producto sénior",
+    exp1_company: "Tech Corp",
+    exp1_desc: "Liderar el ciclo de vida del diseño de productos de extremo a extremo para soluciones SaaS empresariales. Liderar la iniciativa para reconstruir el sistema de diseño central, reduciendo el tiempo de transferencia al equipo de ingeniería en un 40%.",
+    exp2_year: "2021 — 2023",
+    exp2_role: "Diseñador de producto",
+    exp2_company: "Design Studio",
+    exp2_desc: "Colaborar con equipos multifuncionales para diseñar y lanzar aplicaciones móviles orientadas al consumidor que alcanzaron más de 1 millón de usuarios activos. Realización de extensas rondas de pruebas de usabilidad.",
+    exp3_year: "2019 — 2021",
+    exp3_role: "Diseñador UX/UI",
+    exp3_company: "Digital Agency",
+    exp3_desc: "Diseño de interfaces web y móviles para múltiples proyectos de clientes en los sectores de tecnología financiera y salud. Creación de esquemas detallados, maquetas de alta fidelidad y prototipos interactivos.",
+    chatPlaceholder: "Pregúntame algo...",
+    chatSuggestion1: "Sobre Rafael",
+    chatSuggestion2: "Proyectos anteriores",
+    chatSuggestion3: "Habilidades técnicas",
+    chatWelcome: "¡Hola! Soy el asistente virtual de Rafael. ¡Pregúntame lo que quieras sobre mis proyectos o trayectoria!",
+    chatReplyAbout: "Rafael es un Diseñador de Producto Sénior que crea productos digitales de alto rendimiento y experiencias interactivas memorables. Se especializa en tender un puente entre un diseño visual pixel-perfect, el movimiento interactivo y la implementación técnica. ¡Conoce más sobre él en la sección Sobre mí!",
+    chatReplyProjects: "Rafael ha trabajado en sistemas interactivos muy pulidos, visualizaciones web 3D e interfaces de usuario elegantes. ¡Puedes ver todos los diseños destacados y listados de casos de estudio en la sección Trabajos!",
+    chatReplySkills: "Rafael es altamente competente en prototipado interactivo en Figma, React, TypeScript, Tailwind CSS, Framer Motion, Spline 3D y Adobe Creative Suite. ¡Puedes ver su carrusel de habilidades y stack principal directamente bajo la sección Experiencias!",
+    chatReplyFallback: "Soy un asistente útil para el portfolio de Rafael, pero solo puedo responder preguntas mediante los atajos integrados. Por favor, haz clic en una de las sugerencias (Sobre Rafael, Proyectos anteriores, o Habilidades técnicas) para obtener más información, o navega directamente usando el menú.",
   },
   fr: {
     home: "accueil",
@@ -590,28 +720,158 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     experiences: "expériences",
     letsTalk: "Discutons",
     heroLine1: "Je crée des expériences numériques qui allient",
-    heroLine2: "pureté esthétique",
+    heroLine2: "purete esthetique",
     heroLine3: "et ingénierie fonctionnelle rigoureuse.",
+    heroDesc: "Concentré sur les intersections du motion design, des systèmes typographiques et des modèles d'interaction avancés pour concevoir des produits qui font plus que simplement résoudre des problèmes : ils laissent une impression durable. Je suis passionné par la création d'interfaces qui apportent de la joie aux utilisateurs finaux.",
+    testimonialsTitle: "Témoignages",
+    status: "Statut",
+    acceptingProjects: "Accepte des projets",
+    close: "Fermer",
+    letsBuild: "Construisons",
+    together: "ensemble.",
+    skipFormalities: "Évitez les formalités.",
+    tellMeWhat: "Dites-moi ce que vous construisez, ce qui est cassé ou ce que vous souhaitez accomplir.",
+    directConnection: "Connexion directe",
+    copied: "Copié",
+    readyToPaste: "Prêt à coller",
+    fullName: "Nom complet",
+    emailAddress: "Adresse e-mail",
+    projectDetails: "Détails du projet",
+    sendInquiry: "Envoyer la demande",
+    placeholderName: "Jean Dupont",
+    placeholderEmail: "bonjour@exemple.com",
+    placeholderProject: "Parlez-moi de votre projet...",
     viewFullCV: "Voir le CV Complet",
     availableForWork: "DISPONIBLE POUR DE NOUVELLES OPPORTUNITÉS",
     allRightsReserved: "Rafael. Tous droits réservés.",
     languageChangedTo: "Langue changée en ",
     quickLinks: "Liens Rapides / Catégories",
+    cvTitle: "Curriculum Vitae",
+    downloadPdf: "Télécharger le PDF",
+    seniorProductDesigner: "Designer de produit senior",
+    globalRemote: "Télétravail global",
+    portfolioResumeSub: "Spécialisé à l'intersection du design de mouvement, des systèmes typographiques et des modèles d'interaction avancés pour créer des produits numériques qui laissent une impression durable.",
+    professionalExperience: "Expérience professionnelle",
+    education: "Éducation",
+    achievements: "Distinctions",
+    designAndHuman: "Design et interaction humaine",
+    academyOfArt: "Académie d'Art — 2017",
+    ach1: "Présenté sur Awwwards & SiteInspire pour l'aide d'excellence en ingénierie créative (2025).",
+    ach2: "Réduction de la latence du design au lancement de 40% grâce à une tokenisation systématique.",
+    cvFooterText: "Créé pour l'excellence numérique",
+    backToWorks: "Retour aux projets",
+    technologiesUsed: "Technologies utilisées",
+    projectLinks: "Liens du projet",
+    liveWebsite: "Site internet",
+    readCaseStudy: "Lire l'étude de cas",
+    previousWork: "Projet précédent",
+    nextWork: "Projet suivant",
+    selected: "Sélection",
+    worksTitle: "de projets",
+    professional: "Parcours",
+    timeline: "professionnel",
+    timelineDesc: "Un aperçu chronologique de mes rôles structurels, alliant réflexion produit approfondie et exécution de haut niveau.",
+    exp1_year: "2023 — PRÉSENT",
+    exp1_role: "Designer de produit senior",
+    exp1_company: "Tech Corp",
+    exp1_desc: "Direction du cycle de vie de la conception de produits de bout en bout pour les solutions SaaS d'entreprise. Initiative menée pour reconstruire le système de conception de base, réducing le temps de transfert design-ingénierie de 40%.",
+    exp2_year: "2021 — 2023",
+    exp2_role: "Designer de produit",
+    exp2_company: "Design Studio",
+    exp2_desc: "Collaboration avec des équipes pluridisciplinaires pour concevoir et déployer des applications mobiles grand public comptant plus d'un million d'utilisateurs actifs. Conduite de nombreuses sessions de tests utilisateurs.",
+    exp3_year: "2019 — 2021",
+    exp3_role: "Designer UX/UI",
+    exp3_company: "Digital Agency",
+    exp3_desc: "Conception d'interfaces web et mobiles pour divers projets clients dans les secteurs de la fintech et de la santé. Création de structures de fil defer détaillées, de maquettes haute fidélité et de prototypes interactifs.",
+    chatPlaceholder: "Demandez-moi quelque chose...",
+    chatSuggestion1: "À propos de Rafael",
+    chatSuggestion2: "Projets passés",
+    chatSuggestion3: "Compétences techniques",
+    chatWelcome: "Bonjour ! Je suis l'assistant virtuel de Rafael. Posez-moi vos questions sur mes projets ou mon parcours !",
+    chatReplyAbout: "Rafael est un Designer de produit senior qui conçoit des produits de haute performance et des expériences interactives mémorables. Il est spécialisé dans l'alliance du design au pixel près, de l'animation interactive et du développement. Pour en savoir plus, consultez la section À propos !",
+    chatReplyProjects: "Rafael a développé des systèmes interactifs soignés, des visualisations web 3D et des interfaces utilisateur élégantes. Vous pouvez explorer ses travaux phares et études de cas dans la section Projets !",
+    chatReplySkills: "Rafael maîtrise parfaitement le prototypage interactif sur Figma, React, TypeScript, Tailwind CSS, Framer Motion, Spline 3D ainsi que la suite Adobe Creative. Explorez son défilement de compétences et sa stack principale dans la section Expériences !",
+    chatReplyFallback: "Je suis un assistant utile pour le portfolio de Rafael, mais je peux uniquement répondre avec les raccourcis configurés. Cliquez sur l'une des suggestions ci-dessous (À propos de Rafael, Projets passés, ou Compétences techniques) ou utilisez directement le menu de navigation !",
   },
   de: {
     home: "start",
-    about: "über",
+    about: "uber",
     works: "arbeiten",
     experiences: "erfahrungen",
     letsTalk: "Lass uns reden",
     heroLine1: "Ich entwickle digitale Erlebnisse, die",
-    heroLine2: "ästhetische Reinheit",
+    heroLine2: "asthetische Reinheit",
     heroLine3: "mit strenger funktionaler Technik verbinden.",
+    heroDesc: "Fokussiert auf die Schnittmengen von Motion Design, typografischen Systemen und fortschrittlichen Interaktionsmodellen, um Produkte zu entwickeln, die mehr tun, als nur Probleme zu lösen – sie hinterlassen einen bleibenden Eindruck. Ich widme mich mit Leidenschaft der Erstellung von Benutzeroberflächen, die den Endbenutzern Freude bereiten.",
+    testimonialsTitle: "Erfahrungsberichte",
+    status: "Status",
+    acceptingProjects: "Projekte werden angenommen",
+    close: "Schließen",
+    letsBuild: "Lass uns bauen",
+    together: "Zusammen.",
+    skipFormalities: "Überspringe die Formalitäten.",
+    tellMeWhat: "Erzähl mir, was du baust, was kaputt ist oder was du erreichen möchtest.",
+    directConnection: "Direkte Verbindung",
+    copied: "Kopiert",
+    readyToPaste: "Bereit zum Einfügen",
+    fullName: "Volls. Name",
+    emailAddress: "E-Mail-Adresse",
+    projectDetails: "Projektdetails",
+    sendInquiry: "Anfrage senden",
+    placeholderName: "Max Mustermann",
+    placeholderEmail: "hallo@beispiel.com",
+    placeholderProject: "Erzählen Sie mir von Ihrem Projekt...",
     viewFullCV: "Vollständigen Lebenslauf ansehen",
     availableForWork: "VERFÜGBAR FÜR NEUE MÖGLICHKEITEN",
     allRightsReserved: "Rafael. Alle Rechte vorbehalten.",
     languageChangedTo: "Sprache geändert zu ",
     quickLinks: "Schnelllinks / Kategorien",
+    cvTitle: "Curriculum Vitae",
+    downloadPdf: "PDF herunterladen",
+    seniorProductDesigner: "Senior Product Designer",
+    globalRemote: "Global Remote",
+    portfolioResumeSub: "Spezialisiert auf die Schnittstelle von Motion Design, typografischen Systemen und fortschrittlichen Interaktionsmodellen, um digitale Produkte zu entwickeln, die einen bleibenden Eindruck hinterlassen.",
+    professionalExperience: "Berufserfahrung",
+    education: "Ausbildung",
+    achievements: "Erfolge",
+    designAndHuman: "Design & Menschliche Interaktion",
+    academyOfArt: "Academy of Art — 2017",
+    ach1: "Präsentiert auf Awwwards & SiteInspire für kreative technische Exzellenz (2025).",
+    ach2: "Reduzierung der Design-to-Live-Latenz um 40% durch systematische Tokenisierung.",
+    cvFooterText: "Erstellt für digitale Exzellenz",
+    backToWorks: "Zurück zu Arbeiten",
+    technologiesUsed: "Verwendete Technologien",
+    projectLinks: "Projekt-Links",
+    liveWebsite: "Live-Website",
+    readCaseStudy: "Fallstudie lesen",
+    previousWork: "Vorherige Arbeit",
+    nextWork: "Nächste Arbeit",
+    selected: "Ausgewählte",
+    worksTitle: "Arbeiten",
+    professional: "Werdegang",
+    timeline: "Beruflicher",
+    timelineDesc: "Ein chronologischer Überblick über meine strukturellen Aufgaben, der tiefes Produktdenken mit handwerklicher Präzision verbindet.",
+    exp1_year: "2023 — HEUTE",
+    exp1_role: "Senior Product Designer",
+    exp1_company: "Tech Corp",
+    exp1_desc: "Leitung des End-to-End-Produktdesignlebenszyklus für SaaS-Lösungen in Unternehmen. Federführend bei einer initiative zum Wiederaufbau des Core Design Systems, was die Übergabezeit vom Design an die Entwicklung um 40 % verkürzte.",
+    exp2_year: "2021 — 2023",
+    exp2_role: "Product Designer",
+    exp2_company: "Design Studio",
+    exp2_desc: "Zusammenarbeit mit funktionsübergreifenden Teams bei der Entwicklung und Einführung von kundenorientierten mobilen Anwendungen, die über 1 Million aktive Nutzer erreichen. Durchführung von umfangreichen Usability-Tests.",
+    exp3_year: "2019 — 2021",
+    exp3_role: "UX/UI Designer",
+    exp3_company: "Digital Agency",
+    exp3_desc: "Entwurf von Web- und mobilen Benutzeroberflächen für mehrere Kundenprojekte in den Bereichen Fintech und Gesundheitswesen. Erstellung von detaillierten Wireframes, High-Fidelity-Mockups und interaktiven Prototypen.",
+    chatPlaceholder: "Frage mich etwas...",
+    chatSuggestion1: "Über Rafael",
+    chatSuggestion2: "Vergangene Projekte",
+    chatSuggestion3: "Technische Skills",
+    chatWelcome: "Hi! Ich bin Rafaels virtueller Assistent. Frag mich alles über meine Projekte oder meinen Hintergrund!",
+    chatReplyAbout: "Rafael ist ein Senior Product Designer, der hochperformante digitale Produkte und unvergessliche interaktive Erlebnisse entwirft. Er ist darauf spezialisiert, die Lücke zwischen pixelgenauem visuellem Design, interaktiver Bewegung und technischer Umsetzung zu schließen. Erfahren Sie mehr über ihn im Bereich Über !",
+    chatReplyProjects: "Rafael hat an hochentwickelten interaktiven Systemen, 3D-Webvisualisierungen und eleganten Benutzeroberflächen gearbeitet. Sie können alle vorgestellten Projekte und Fallstudien im Bereich Arbeiten einsehen!",
+    chatReplySkills: "Rafael verfügt über fundierte Kenntnisse im interaktiven Prototyping mit Figma, React, TypeScript, Tailwind CSS, Framer Motion, Spline 3D und der Adobe Creative Suite. Sie können sein Skills-Marquee und seinen Core-Stack direkt im Bereich Erfahrungen sehen!",
+    chatReplyFallback: "Ich bin ein nützlicher Assistent für Rafaels Portfolio, kann aber nur Fragen über die integrierten Shortcuts beantworten. Bitte klicke auf eines der vorgeschlagenen Tags unten (Über Rafael, Vergangene Projekte oder Technische Skills) oder nutze das Menü zur direkten Navigation!",
   },
   ja: {
     home: "ホーム",
@@ -622,11 +882,76 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     heroLine1: "私は、構築するデジタル体験に",
     heroLine2: "美的な純粋さ",
     heroLine3: "と厳密な機能的エンジニアリングを組み合わせます。",
+    heroDesc: "モーションデザイン、タイポグラフィ、高度なインタラクションモデルを組み合わせ、単なる問題解決にとどまらず、長く印象に残る製品を生み出すことに注力しています。エンドユーザーに喜びをもたらすインターフェースを作ることに情熱を注いでいます。",
+    testimonialsTitle: "お客様の声",
+    status: "ステータス",
+    acceptingProjects: "プロジェクト受付中",
+    close: "閉じる",
+    letsBuild: "共創",
+    together: "しよう.",
+    skipFormalities: "形式的な言葉は抜きにして、",
+    tellMeWhat: "あなたが作っているもの、今壊れているもの、または達成したいことについて教えてください。",
+    directConnection: "直接のご連絡",
+    copied: "コピーしました",
+    readyToPaste: "貼り付け可能",
+    fullName: "氏名",
+    emailAddress: "メールアドレス",
+    projectDetails: "プロジェクトの詳細",
+    sendInquiry: "お問い合わせを送信",
+    placeholderName: "山田 太郎",
+    placeholderEmail: "hello@example.com",
+    placeholderProject: "プロジェクトについて教えてください...",
     viewFullCV: "履歴書を見る",
     availableForWork: "新しい仕事の機会を探しています",
     allRightsReserved: "Rafael. 無断複写・転載を禁じます。",
     languageChangedTo: "言語が変更されました：",
     quickLinks: "クイックリンク / カテゴリー",
+    cvTitle: "履歴書",
+    downloadPdf: "PDFをダウンロード",
+    seniorProductDesigner: "シニアプロダクトデザイナー",
+    globalRemote: "グローバルリモート",
+    portfolioResumeSub: "モーションデザイン、タイポグラフィ、高度なインタラクションモデルの融合を専門とし、心に残るデジタルプロダクトを生み出します。",
+    professionalExperience: "職歴",
+    education: "学歴",
+    achievements: "実績",
+    designAndHuman: "デザイン＆ヒューマンインタラクション",
+    academyOfArt: "アカデミー・オブ・アート — 2017年",
+    ach1: "Creative Engineering Excellence（2025年）においてAwwwardsおよびSiteInspireで選出。",
+    ach2: "体系的なトークン化（Tokenization）により、デザインから本番公開までのタイムラグを40%削減。",
+    cvFooterText: "デジタル・エクセレンスのために作成",
+    backToWorks: "実績一覧に戻る",
+    technologiesUsed: "使用テクノロジ",
+    projectLinks: "プロジェクトリンク",
+    liveWebsite: "ライブウェブサイト",
+    readCaseStudy: "ケーススタディを読む",
+    previousWork: "前の実績",
+    nextWork: "次の実績",
+    selected: "厳選された",
+    worksTitle: "実績",
+    professional: "経歴の",
+    timeline: "タイムライン",
+    timelineDesc: "実直なプロダクト思考と優れた実装力を組み合わせた、職歴のタイムラインです。",
+    exp1_year: "2023 — 現在",
+    exp1_role: "シニアプロダクトデザイナー",
+    exp1_company: "Tech Corp",
+    exp1_desc: "エンタープライズSaaS層ソリューション向けの全設計フェーズを統括。コアデザインシステムの再構築を牽引し、設計から実装への引き継ぎ時間を40%短縮。",
+    exp2_year: "2021 — 2023",
+    exp2_role: "プロダクトデザイナー",
+    exp2_company: "Design Studio",
+    exp2_desc: "複数の職能横断チームと協力し、100万人以上のアクティブユーザーに届く一般向けモバイルアプリを設計・リリース。大規模なユーザビリティテストを実施。",
+    exp3_year: "2019 — 2021",
+    exp3_role: "UX/UI デザイナー",
+    exp3_company: "Digital Agency",
+    exp3_desc: "フィンテックおよびヘルスケア業界にまたがる複数のクライアントプロジェクト向けに、Webおよびモバイルインターフェースを設計。詳細なワイヤーフレーム、高精度なモックアップ、およびインタラクティブな開発プロトタイプを構築。",
+    chatPlaceholder: "質問を入力してください...",
+    chatSuggestion1: "ラファエルについて",
+    chatSuggestion2: "過去の実績",
+    chatSuggestion3: "取得技術",
+    chatWelcome: "こんにちは！ラファエルのバーチャルアシスタントです。プロジェクトや職歴履歴について何でも聞いてください！",
+    chatReplyAbout: "ラファエルは、優れたパフォーマンスを発揮するデジタルプロダクトと心に残るインタラクティブな体験を構築するシニアプロダクトデザイナーです。ピクセルパーフェクトなビジュアル、動きを意識したインタラクション、そして技術的な実装の３つをつなぐ領域です。詳細は概要セクションをご覧ください。",
+    chatReplyProjects: "洗練されたインタラクティブシステム、3Dウェブビジュアライゼーション、およびエレガントなユーザーインターフェースの実績があります。厳選されたデザインとケーススタディは実績セクションからご覧いただけます。",
+    chatReplySkills: "Figmaの双方向プロトタイピング、React、TypeScript、Tailwind CSS、Framer Motion、Spline 3D、Adobe Creative Suiteを高度に使いこなします。経験セクションにて、取得技術などのマーキーがご覧いただけます。",
+    chatReplyFallback: "ポートフォリオのアシスタントですが、現在はプリセットの選択肢のみ回答可能です。ラファエルについて、過去の実績、取得技術のいずれかを選択するか、メニューから遷移してください！",
   },
   zh: {
     home: "首页",
@@ -637,11 +962,76 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     heroLine1: "我构建融合",
     heroLine2: "美学纯粹",
     heroLine3: "与严谨功能工程的数字体验。",
+    heroDesc: "专注于动态设计、排版系统和高级交互模式的交集，打造不仅仅是解决问题的产品，还能留下持久印象。我对创造为最终用户带来快乐的界面充满热情。",
+    testimonialsTitle: "客户评价",
+    status: "状态",
+    acceptingProjects: "接受项目中",
+    close: "关闭",
+    letsBuild: "让我们",
+    together: "共同构建.",
+    skipFormalities: "跳过繁文缛节。",
+    tellMeWhat: "告诉我你正在构建什么，什么是坏的，或者你想实现什么。",
+    directConnection: "直接联系",
+    copied: "已复制",
+    readyToPaste: "准备粘贴",
+    fullName: "全名",
+    emailAddress: "电子邮件",
+    projectDetails: "项目详情",
+    sendInquiry: "发送询价",
+    placeholderName: "张三",
+    placeholderEmail: "hello@example.com",
+    placeholderProject: "告诉我关于你的项目...",
     viewFullCV: "查看完整简历",
     availableForWork: "接受新的工作机会",
     allRightsReserved: "Rafael. 保留所有权利。",
     languageChangedTo: "语言已更改为：",
     quickLinks: "快速链接 / 类别",
+    cvTitle: "简历",
+    downloadPdf: "下载 PDF",
+    seniorProductDesigner: "高级产品设计师",
+    globalRemote: "全球远程",
+    portfolioResumeSub: "专注于动态设计、排版系统和高级交互模式的交集，打造留下持久印象的数字产品。",
+    professionalExperience: "专业经验",
+    education: "教育经历",
+    achievements: "主要成就",
+    designAndHuman: "设计与人机交互",
+    academyOfArt: "艺术学院 — 2017",
+    ach1: "因创意工程卓越性荣登 Awwwards 和 SiteInspire 榜单 (2025)。",
+    ach2: "通过系统化的设计Token将从设计到上线的延迟降低了 40%。",
+    cvFooterText: "为数字化卓越而打造",
+    backToWorks: "返回作品",
+    technologiesUsed: "使用的技术",
+    projectLinks: "项目链接",
+    liveWebsite: "线上网站",
+    readCaseStudy: "阅读案例研究",
+    previousWork: "上一个作品",
+    nextWork: "下一个作品",
+    selected: "精选",
+    worksTitle: "作品",
+    professional: "专业",
+    timeline: "时间线",
+    timelineDesc: "我的职业角色的编年史概述，结合了深刻的产品思维和高水准的执行力。",
+    exp1_year: "2023 — 至今",
+    exp1_role: "高级产品设计师",
+    exp1_company: "Tech Corp",
+    exp1_desc: "领导企业级 SaaS 解决方案的端到端产品设计生命周期。牵头重建核心设计系统，将设计到工程的交付时间缩短了 40%。",
+    exp2_year: "2021 — 2023",
+    exp2_role: "产品设计师",
+    exp2_company: "Design Studio",
+    exp2_desc: "与跨职能团队合作，设计并发布了覆盖超过 100 万活跃用户的面向消费者的移动应用程序。进行了深入的可用性测试。",
+    exp3_year: "2019 — 2021",
+    exp3_role: "UX/UI 设计师",
+    exp3_company: "Digital Agency",
+    exp3_desc: "为金融科技和医疗保健领域的多个客户项目设计网页和移动界面。创建了详细的线框图、高保真模型和交互式原型。",
+    chatPlaceholder: "向我提问...",
+    chatSuggestion1: "关于拉菲尔",
+    chatSuggestion2: "过往项目",
+    chatSuggestion3: "技术技能",
+    chatWelcome: "嗨！我是拉菲尔的虚拟助手。向我提问关于我的项目或背景的任何问题！",
+    chatReplyAbout: "拉菲尔是一位高级产品设计师，致力于打造高性能数字产品和令人难忘的包装。他专注于缩小像素级视觉设计、交互式动画和技术实现之间的差距。在关于部分了解更多关于他的信息！",
+    chatReplyProjects: "拉菲尔曾参与高度精细的交互系统、3D 网页可视化和优雅的用户界面。您可以在作品部分查看所有特色设计和案例研究！",
+    chatReplySkills: "拉菲尔熟练掌握 Figma 交互式原型设计、React、TypeScript、Tailwind CSS、Framer Motion、Spline 3D 和 Adobe Creative Suite。您可以在经验部分下方直接查看他的技能卡和核心技术栈！",
+    chatReplyFallback: "我是拉菲尔作品集的虚拟助手，但我只能使用内置选项解答问题。请点击下方的建议标签（关于拉菲尔，过往项目，或技术技能）以查找更多信息，或直接使用导航菜单！",
   }
 };
 
@@ -2713,10 +3103,7 @@ export default function App() {
                       className={`text-sm sm:text-base md:text-xl md:text-2xl font-light leading-relaxed tracking-tight max-w-4xl ${isDarkMode ? "text-zinc-400" : "text-zinc-600"}`}
                     >
                       <p>
-                        Focused on the intersections of motion design,
-                        typographic systems, and advanced interaction models to
-                        craft products that do more than just solve
-                        problems—they leave a lasting impression. I am passionate about creating interfaces that bring joy to the end-users.
+                        {TRANSLATIONS[currentLang].heroDesc}
                       </p>
                     </div>
                   </div>
@@ -2734,7 +3121,7 @@ export default function App() {
                       <span
                         className={`font-mono text-[10px] uppercase tracking-widest ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}
                       >
-                        Testimonials
+                        {TRANSLATIONS[currentLang].testimonialsTitle}
                       </span>
                     </div>
 
@@ -2849,8 +3236,8 @@ export default function App() {
               transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
               className={`text-3xl sm:text-5xl md:text-7xl font-light tracking-tighter mb-8 md:mb-16`}
             >
-              Selected{" "}
-              <em className="font-display italic text-zinc-500">Works</em>
+              {TRANSLATIONS[currentLang].selected || "Selected"}{" "}
+              <em className="font-display italic text-zinc-500">{TRANSLATIONS[currentLang].worksTitle || "Works"}</em>
             </motion.h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-x-12 md:gap-y-24 w-full">
@@ -2908,17 +3295,16 @@ export default function App() {
                     transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
                     className={`text-4xl md:text-5xl lg:text-[4.5rem] leading-[1.05] font-light tracking-tighter`}
                   >
-                    Professional <br className="hidden md:block" />
+                    {TRANSLATIONS[currentLang].professional || "Professional"} <br className="hidden md:block" />
                     <em className="font-display italic text-zinc-500">
-                      Timeline
+                      {TRANSLATIONS[currentLang].timeline || "Timeline"}
                     </em>
                   </motion.h2>
                   <div className="flex flex-col items-start md:items-end gap-6">
                     <p
                       className={`max-w-md text-lg lg:text-xl font-light md:text-right ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}
                     >
-                      A chronological overview of my structural roles, combining
-                      deep product thinking with high-craft execution.
+                      {TRANSLATIONS[currentLang].timelineDesc || "A chronological overview of my structural roles, combining deep product thinking with high-craft execution."}
                     </p>
                     <div className="relative group p-[2px] rounded-full overflow-hidden transition-transform duration-300 hover:scale-[1.02] shadow-lg">
                       {/* Interactive RGB Strip Border - Always active for visibility */}
@@ -2945,10 +3331,17 @@ export default function App() {
                   className={`flex flex-col border-t ${isDarkMode ? "border-zinc-800" : "border-zinc-200"}`}
                 >
                   {EXPERIENCES.map((exp, i) => {
+                    const translatedExp = {
+                      ...exp,
+                      year: TRANSLATIONS[currentLang][`exp${exp.id}_year`] || exp.year,
+                      role: TRANSLATIONS[currentLang][`exp${exp.id}_role`] || exp.role,
+                      company: TRANSLATIONS[currentLang][`exp${exp.id}_company`] || exp.company,
+                      description: TRANSLATIONS[currentLang][`exp${exp.id}_desc`] || exp.description,
+                    };
                     return (
                       <ExperienceAccordionItem
                         key={exp.id}
-                        exp={exp}
+                        exp={translatedExp}
                         i={i}
                         isDarkMode={isDarkMode}
                         isOpen={openExperienceIndex === i}
@@ -3105,7 +3498,7 @@ export default function App() {
                   className="group-hover:-translate-x-1 transition-transform"
                 />
                 <span className="hidden sm:inline-block font-mono text-[9px] sm:text-[10px] uppercase tracking-widest font-semibold pt-[1px]">
-                  Back to Works
+                  {TRANSLATIONS[currentLang].backToWorks || "Back to Works"}
                 </span>
               </button>
 
@@ -3536,7 +3929,7 @@ export default function App() {
                   <h4
                     className={`font-mono text-[10px] sm:text-[11px] mb-6 uppercase tracking-widest font-semibold ${isDarkMode ? "text-zinc-600" : "text-zinc-400"}`}
                   >
-                    Technologies Used
+                    {TRANSLATIONS[currentLang].technologiesUsed || "Technologies Used"}
                   </h4>
                   <div className="grid grid-cols-2 gap-4">
                     {selectedProject.technologies.map((tech) => (
@@ -3565,7 +3958,7 @@ export default function App() {
                     <h4
                       className={`font-mono text-[10px] sm:text-[11px] mb-6 uppercase tracking-widest font-semibold ${isDarkMode ? "text-zinc-600" : "text-zinc-400"}`}
                     >
-                      Project Links
+                      {TRANSLATIONS[currentLang].projectLinks || "Project Links"}
                     </h4>
                     <div className="flex flex-col gap-4">
                       {selectedProject.liveDemoUrl && (
@@ -3576,7 +3969,7 @@ export default function App() {
                           className={`group flex items-center justify-between border-b pb-4 transition-colors ${isDarkMode ? "border-zinc-800 hover:border-zinc-300 text-zinc-300 hover:text-white" : "border-zinc-200 hover:border-zinc-900 text-zinc-600 hover:text-black"}`}
                         >
                           <span className="text-sm md:text-base font-medium">
-                            Live Website
+                            {TRANSLATIONS[currentLang].liveWebsite || "Live Website"}
                           </span>
                           <ArrowUpRight
                             size={18}
@@ -3592,7 +3985,7 @@ export default function App() {
                           className={`group flex items-center justify-between border-b pb-4 transition-colors ${isDarkMode ? "border-zinc-800 hover:border-zinc-300 text-zinc-300 hover:text-white" : "border-zinc-200 hover:border-zinc-900 text-zinc-600 hover:text-black"}`}
                         >
                           <span className="text-sm md:text-base font-medium">
-                            Read Case Study
+                            {TRANSLATIONS[currentLang].readCaseStudy || "Read Case Study"}
                           </span>
                           <ArrowUpRight
                             size={18}
@@ -3643,7 +4036,7 @@ export default function App() {
                           isDarkMode ? "text-zinc-500" : "text-zinc-400"
                         }`}
                       >
-                        Previous Work
+                        {TRANSLATIONS[currentLang].previousWork || "Previous Work"}
                       </div>
                       <div
                         className={`text-xs sm:text-sm font-semibold tracking-tight truncate ${
@@ -3676,7 +4069,7 @@ export default function App() {
                           isDarkMode ? "text-zinc-500" : "text-zinc-400"
                         }`}
                       >
-                        Next Work
+                        {TRANSLATIONS[currentLang].nextWork || "Next Work"}
                       </div>
                       <div
                         className={`text-xs sm:text-sm font-semibold tracking-tight truncate ${
@@ -3728,11 +4121,23 @@ export default function App() {
         isOpen={isResumeOpen}
         onClose={() => setIsResumeOpen(false)}
         isDarkMode={isDarkMode}
-        experiences={EXPERIENCES}
+        experiences={EXPERIENCES.map((exp) => ({
+          ...exp,
+          year: TRANSLATIONS[currentLang][`exp${exp.id}_year`] || exp.year,
+          role: TRANSLATIONS[currentLang][`exp${exp.id}_role`] || exp.role,
+          company: TRANSLATIONS[currentLang][`exp${exp.id}_company`] || exp.company,
+          description: TRANSLATIONS[currentLang][`exp${exp.id}_desc`] || exp.description,
+        }))}
         profileImageUrl={imgDark}
+        translations={TRANSLATIONS[currentLang]}
       />
 
-      <ChatInterface isDarkMode={isDarkMode} activeSection={activeSection} />
+      <ChatInterface 
+        isDarkMode={isDarkMode} 
+        activeSection={activeSection} 
+        currentLang={currentLang}
+        translations={TRANSLATIONS[currentLang]} 
+      />
 
       {/* Contact Modal (Brutalist Takeover) */}
       <AnimatePresence>
@@ -3759,14 +4164,14 @@ export default function App() {
                 <span
                   className={`font-mono text-[10px] sm:text-xs tracking-widest uppercase ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}
                 >
-                  Status: Accepting Projects
+                  {TRANSLATIONS[currentLang].status}: {TRANSLATIONS[currentLang].acceptingProjects}
                 </span>
               </div>
               <button
                 onClick={() => setIsContactModalOpen(false)}
                 className={`flex items-center gap-2 group text-xs sm:text-sm font-medium tracking-widest uppercase px-5 py-2.5 sm:px-6 sm:py-3 border rounded-full transition-colors ${isDarkMode ? "border-zinc-800 hover:border-zinc-600 bg-zinc-900" : "border-zinc-300 hover:border-zinc-500 bg-white"}`}
               >
-                Close{" "}
+                {TRANSLATIONS[currentLang].close}{" "}
                 <X
                   size={16}
                   className="group-hover:rotate-90 transition-transform duration-300"
@@ -3787,11 +4192,10 @@ export default function App() {
                   }}
                   className="text-4xl sm:text-7xl lg:text-[7rem] font-light tracking-tighter leading-[0.9]"
                 >
-                  Let's build <br />{" "}
+                  {TRANSLATIONS[currentLang].letsBuild} <br />{" "}
                   <em className="font-display italic text-zinc-500">
-                    together
+                    {TRANSLATIONS[currentLang].together}
                   </em>
-                  .
                 </motion.h2>
                 <motion.p
                   initial={{ opacity: 0, y: 20 }}
@@ -3799,10 +4203,9 @@ export default function App() {
                   transition={{ delay: 0.5, duration: 0.8 }}
                   className={`text-base md:text-2xl font-light max-w-md mt-4 sm:mt-10 leading-relaxed ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}
                 >
-                  Skip the formalities.
+                  {TRANSLATIONS[currentLang].skipFormalities}
                   <br />
-                  Tell me what you're building, what's broken, or what you want
-                  to achieve.
+                  {TRANSLATIONS[currentLang].tellMeWhat}
                 </motion.p>
 
                 {/* Clickable, copyable developer email */}
@@ -3828,7 +4231,7 @@ export default function App() {
                   <div className="relative z-10 flex flex-col gap-1 w-full pr-8">
                     <div className="flex items-center gap-2">
                        <span className="font-mono text-[9px] uppercase tracking-[0.2em] opacity-50">
-                        Direct Connection
+                        {TRANSLATIONS[currentLang].directConnection}
                       </span>
                       {isEmailCopied && (
                         <motion.span
@@ -3838,7 +4241,7 @@ export default function App() {
                             isDarkMode ? "bg-white text-black" : "bg-black text-white"
                           }`}
                         >
-                          Copied
+                          {TRANSLATIONS[currentLang].copied}
                         </motion.span>
                       )}
                     </div>
@@ -3864,7 +4267,7 @@ export default function App() {
                             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
                             className="absolute text-xs xs:text-sm sm:text-base font-mono uppercase tracking-widest font-semibold flex items-center gap-1.5"
                           >
-                            <span>Ready to paste</span>
+                            <span>{TRANSLATIONS[currentLang].readyToPaste}</span>
                             <motion.span 
                               animate={{ opacity: [0.4, 1, 0.4] }} 
                               transition={{ repeat: Infinity, duration: 1.2 }}
@@ -4012,7 +4415,7 @@ export default function App() {
                         htmlFor="name"
                         className={`font-mono text-xs tracking-widest uppercase font-semibold ${isDarkMode ? "text-zinc-300" : "text-zinc-900"}`}
                       >
-                        Full Name
+                        {TRANSLATIONS[currentLang].fullName}
                       </label>
                       {contactFormTouched.name &&
                         !contactFormErrors.name &&
@@ -4040,7 +4443,7 @@ export default function App() {
                             ? "border-zinc-800 text-white focus:border-zinc-100"
                             : "border-zinc-300 text-black focus:border-zinc-900"
                       }`}
-                      placeholder="John Doe"
+                      placeholder={TRANSLATIONS[currentLang].placeholderName}
                     />
                     <AnimatePresence>
                       {contactFormErrors.name && (
@@ -4071,7 +4474,7 @@ export default function App() {
                         htmlFor="email"
                         className={`font-mono text-xs tracking-widest uppercase font-semibold ${isDarkMode ? "text-zinc-300" : "text-zinc-900"}`}
                       >
-                        Email Address
+                        {TRANSLATIONS[currentLang].emailAddress}
                       </label>
                       {contactFormTouched.email &&
                         !contactFormErrors.email &&
@@ -4099,7 +4502,7 @@ export default function App() {
                             ? "border-zinc-800 text-white focus:border-zinc-100"
                             : "border-zinc-300 text-black focus:border-zinc-900"
                       }`}
-                      placeholder="hello@example.com"
+                      placeholder={TRANSLATIONS[currentLang].placeholderEmail}
                     />
                     <AnimatePresence>
                       {contactFormErrors.email && (
@@ -4130,7 +4533,7 @@ export default function App() {
                         htmlFor="message"
                         className={`font-mono text-xs tracking-widest uppercase font-semibold ${isDarkMode ? "text-zinc-300" : "text-zinc-900"}`}
                       >
-                        Project Details
+                        {TRANSLATIONS[currentLang].projectDetails}
                       </label>
                       {contactFormTouched.message &&
                         !contactFormErrors.message &&
@@ -4158,7 +4561,7 @@ export default function App() {
                             ? "border-zinc-800 text-white focus:border-zinc-100"
                             : "border-zinc-300 text-black focus:border-zinc-900"
                       }`}
-                      placeholder="Tell me about your project..."
+                      placeholder={TRANSLATIONS[currentLang].placeholderProject}
                     />
                     <AnimatePresence>
                       {contactFormErrors.message && (
@@ -4186,7 +4589,7 @@ export default function App() {
                     }`}
                   >
                     <span className="relative z-10 transition-transform group-hover:-translate-x-1">
-                      Send Inquiry
+                      {TRANSLATIONS[currentLang].sendInquiry}
                     </span>
                     <ArrowUpRight
                       size={18}
