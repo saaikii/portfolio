@@ -2798,17 +2798,17 @@ export default function App() {
       />
       <MouseTrail activeSection={activeSection} />
       <div
-        className={`fixed top-0 left-0 right-0 z-50 flex justify-center px-4 md:px-6 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${isScrolled ? "py-4 lg:py-6" : "py-6 lg:py-10"} ${isFooterInView ? "opacity-0 pointer-events-none" : "opacity-100"}`}
+        className={`fixed top-0 left-0 right-0 z-50 flex justify-center px-4 md:px-6 transition-all ease-[cubic-bezier(0.16,1,0.3,1)] ${isScrolled ? "duration-700 py-4 lg:py-6" : "duration-0 py-6 lg:py-10"} ${isFooterInView ? "opacity-0 pointer-events-none" : "opacity-100"}`}
       >
         <header
-          className={`pointer-events-auto flex items-center transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] relative ${
+          className={`pointer-events-auto flex items-center transition-all ease-[cubic-bezier(0.16,1,0.3,1)] relative ${
             isScrolled
-              ? `max-w-fit py-2.5 pl-6 sm:pl-8 pr-2.5 rounded-full shadow-2xl backdrop-blur-xl border ${
+              ? `duration-700 max-w-fit py-2.5 pl-6 sm:pl-8 pr-2.5 rounded-full shadow-2xl backdrop-blur-xl border ${
                   isDarkMode
                     ? "bg-zinc-950/50 border-zinc-800/40 text-zinc-100 shadow-black/30"
                     : "bg-white/60 border-zinc-200/60 text-zinc-900 shadow-zinc-200/30"
                 }`
-              : "w-full justify-end max-w-[1600px] mx-auto py-2 px-0 bg-transparent border-transparent"
+              : "duration-0 w-full justify-end max-w-[1600px] mx-auto py-2 px-0 bg-transparent border-transparent"
           }`}
         >
           {isScrolled ? (
