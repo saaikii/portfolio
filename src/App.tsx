@@ -79,6 +79,7 @@ import { ChatInterface } from "./components/ChatInterface";
 import { MusicPlayerProfile } from "./components/MusicPlayerProfile";
 import { StarfieldWarp } from "./components/StarfieldWarp";
 import { Marquee } from "./components/Marquee";
+import { NotFound } from "./components/NotFound";
 
 import imgDark from "./assets/profile.jpg";
 import figmaLogo from "./assets/figma.png";
@@ -496,47 +497,7 @@ const ProjectCard = ({
                 </h3>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-4 mt-2">
-                {project.tags && project.tags.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {project.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className={`text-[9px] sm:text-[10px] font-mono uppercase tracking-wider px-2 py-1.5 rounded-sm border ${
-                          isDarkMode
-                            ? "bg-zinc-900 border-zinc-800 text-zinc-400"
-                            : "bg-zinc-100 border-zinc-200 text-zinc-600"
-                        }`}
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                )}
 
-                <div className="flex flex-wrap gap-1.5 md:gap-2">
-                  {project.technologies.slice(0, 3).map((tech) => (
-                    <div
-                      key={tech.name}
-                      title={tech.name}
-                      className={`flex items-center justify-center w-8 h-8 rounded-full transition-all duration-300 ${
-                        isDarkMode ? "bg-zinc-800 text-zinc-400" : "bg-zinc-100 text-zinc-500 hover:scale-110"
-                      }`}
-                    >
-                      {tech.icon}
-                    </div>
-                  ))}
-                  {project.technologies.length > 3 && (
-                    <div
-                      className={`flex items-center justify-center w-8 h-8 rounded-full font-mono text-[10px] md:text-xs ${
-                        isDarkMode ? "bg-zinc-800 text-zinc-400" : "bg-zinc-100 text-zinc-500"
-                      }`}
-                    >
-                      +{project.technologies.length - 3}
-                    </div>
-                  )}
-                </div>
-              </div>
             </div>
           </div>
         </motion.div>
@@ -1119,6 +1080,16 @@ export default function App() {
     localStorage.setItem("isDarkMode", JSON.stringify(isDarkMode));
   }, [isDarkMode]);
 
+  const [currentPath, setCurrentPath] = useState(() => window.location.pathname);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setCurrentPath(window.location.pathname);
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
   const LANGUAGES = [
     { code: "en", name: "English", enName: "English", initial: "EN" },
     { code: "es", name: "Español", enName: "Spanish", initial: "ES" },
@@ -1683,7 +1654,7 @@ export default function App() {
           // Track active section efficiently
           // Reverse order ensures deeper sections (like nested or overlapping ones) get priority
           const sections = ["experiences", "works", "about", "home"];
-          const viewportCenterY = window.innerHeight / 2;
+          const thresholdY = window.innerHeight * 0.3; // 30% from the viewport top represents when we have truly entered and landed on a section
           const viewportCenterX = window.innerWidth / 2;
 
           for (const sectionId of sections) {
@@ -1697,8 +1668,8 @@ export default function App() {
                 const rect = aboutContainer.getBoundingClientRect();
                 // Check if the overall horizontal section is in view
                 if (
-                  rect.top <= viewportCenterY &&
-                  rect.bottom >= viewportCenterY
+                  rect.top <= thresholdY &&
+                  rect.bottom >= thresholdY
                 ) {
                   // Inside the container, are we in the first half or second half?
                   const progress =
@@ -1716,7 +1687,7 @@ export default function App() {
 
             // 2D bounding box check handles both vertical sections and horizontal sliders correctly
             const isVerticallyInView =
-              rect.top <= viewportCenterY && rect.bottom >= viewportCenterY;
+              rect.top <= thresholdY && rect.bottom >= thresholdY;
             const isHorizontallyInView =
               rect.left <= viewportCenterX && rect.right >= viewportCenterX;
 
@@ -2457,6 +2428,19 @@ export default function App() {
     if (e) e.preventDefault();
     setIsMobileNavOpen(false);
 
+    if (window.location.pathname !== "/") {
+      window.history.pushState(null, "", "/");
+      setCurrentPath("/");
+      setTimeout(() => {
+        performScroll(id);
+      }, 100);
+      return;
+    }
+
+    performScroll(id);
+  };
+
+  const performScroll = (id: string) => {
     let targetY = 0;
 
     if (id === "about") {
@@ -2496,6 +2480,20 @@ export default function App() {
 
   const scrollToTop = () => {
     if (isScrollingToTopRef.current) return;
+
+    if (window.location.pathname !== "/") {
+      window.history.pushState(null, "", "/");
+      setCurrentPath("/");
+      setTimeout(() => {
+        performScrollToTop();
+      }, 100);
+      return;
+    }
+
+    performScrollToTop();
+  };
+
+  const performScrollToTop = () => {
     isScrollingToTopRef.current = true;
 
     const startY = window.scrollY;
@@ -2567,6 +2565,8 @@ export default function App() {
       window.removeEventListener("touchmove", handleTouchMove);
     };
   }, []);
+
+  const activeDisplaySection = currentPath !== "/" ? "404" : activeSection;
 
   return (
     <div
@@ -2796,7 +2796,7 @@ export default function App() {
           boxShadow: "0 0 10px rgba(0,0,0,0.2)",
         }}
       />
-      <MouseTrail activeSection={activeSection} />
+      <MouseTrail activeSection={activeDisplaySection} />
       <div
         className={`fixed top-0 left-0 right-0 z-50 flex justify-center px-4 md:px-6 transition-all ease-[cubic-bezier(0.16,1,0.3,1)] ${isScrolled ? "duration-700 py-4 lg:py-6" : "duration-0 py-6 lg:py-10"} ${isFooterInView ? "opacity-0 pointer-events-none" : "opacity-100"}`}
       >
@@ -2831,12 +2831,26 @@ export default function App() {
                 </span>
               </button>
 
-              {/* Current Active Section with simple transition */}
-              <span className={`text-[10px] sm:text-[11px] uppercase tracking-[0.2em] font-mono font-bold select-none min-w-[70px] sm:min-w-[85px] text-left transition-all duration-350 pr-1 ${
-                isDarkMode ? "text-zinc-400" : "text-zinc-500"
-              }`}>
-                {TRANSLATIONS[currentLang][activeSection] || activeSection}
-              </span>
+              {/* Current Active Section with dynamic scale up / pulse pop indicator feedback */}
+              <div className="relative min-w-[70px] sm:min-w-[85px] h-5 flex items-center select-none overflow-visible">
+                <AnimatePresence mode="popLayout">
+                  <motion.span
+                    key={activeDisplaySection}
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.8 }}
+                    transition={{
+                      scale: { type: "spring", stiffness: 480, damping: 13, mass: 0.6 },
+                      opacity: { duration: 0.16 }
+                    }}
+                    className={`absolute left-0 text-[10px] sm:text-[11px] uppercase tracking-[0.2em] font-mono font-bold text-left pr-1 ${
+                      isDarkMode ? "text-zinc-400" : "text-zinc-500"
+                    }`}
+                  >
+                    {TRANSLATIONS[currentLang][activeDisplaySection] || activeDisplaySection}
+                  </motion.span>
+                </AnimatePresence>
+              </div>
 
               {/* "=" Hamburger Trigger Button */}
               <button
@@ -3132,11 +3146,19 @@ export default function App() {
       </div>
 
       <main className="relative z-10 w-full">
-        <section
-          ref={heroContainerRef}
-          id="home"
-          className="h-[400vh] relative z-20"
-        >
+        {currentPath !== "/" ? (
+          <NotFound
+            isDarkMode={isDarkMode}
+            onReturn={() => scrollToTop()}
+            lang={currentLang}
+          />
+        ) : (
+          <>
+            <section
+              ref={heroContainerRef}
+              id="home"
+              className="h-[400vh] relative z-20"
+            >
           <div className="sticky top-0 h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-transparent pointer-events-none">
             <motion.div
               style={{
@@ -3571,13 +3593,15 @@ export default function App() {
           {/* Gradient overlay to seamlessly blend with the black footer */}
           <div className="absolute bottom-0 left-0 right-0 h-64 md:h-96 pointer-events-none bg-gradient-to-t from-black to-transparent z-30" />
         </section>
+          </>
+        )}
       </main>
 
       <footer
         ref={footerRef}
         onMouseMove={handleFooterMouseMove}
         onMouseLeave={handleFooterMouseLeave}
-        className="relative z-10 w-full h-screen overflow-hidden flex flex-col items-center justify-center bg-black cursor-crosshair text-white"
+        className={`relative z-10 w-full h-screen overflow-hidden flex flex-col items-center justify-center bg-black cursor-crosshair text-white ${currentPath !== "/" ? "hidden" : ""}`}
       >
         <StarfieldWarp />
 
@@ -4163,8 +4187,7 @@ export default function App() {
                   </div>
                 </div>
 
-                {(selectedProject.liveDemoUrl ||
-                  selectedProject.caseStudyUrl) && (
+                {selectedProject.liveDemoUrl && (
                   <div>
                     <h4
                       className={`font-mono text-[10px] sm:text-[11px] mb-6 uppercase tracking-widest font-semibold ${isDarkMode ? "text-zinc-600" : "text-zinc-400"}`}
@@ -4172,38 +4195,20 @@ export default function App() {
                       {TRANSLATIONS[currentLang].projectLinks || "Project Links"}
                     </h4>
                     <div className="flex flex-col gap-4">
-                      {selectedProject.liveDemoUrl && (
-                        <a
-                          href={selectedProject.liveDemoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={`group flex items-center justify-between border-b pb-4 transition-colors ${isDarkMode ? "border-zinc-800 hover:border-zinc-300 text-zinc-300 hover:text-white" : "border-zinc-200 hover:border-zinc-900 text-zinc-600 hover:text-black"}`}
-                        >
-                          <span className="text-sm md:text-base font-medium">
-                            {TRANSLATIONS[currentLang].liveWebsite || "Live Website"}
-                          </span>
-                          <ArrowUpRight
-                            size={18}
-                            className="transform group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"
-                          />
-                        </a>
-                      )}
-                      {selectedProject.caseStudyUrl && (
-                        <a
-                          href={selectedProject.caseStudyUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={`group flex items-center justify-between border-b pb-4 transition-colors ${isDarkMode ? "border-zinc-800 hover:border-zinc-300 text-zinc-300 hover:text-white" : "border-zinc-200 hover:border-zinc-900 text-zinc-600 hover:text-black"}`}
-                        >
-                          <span className="text-sm md:text-base font-medium">
-                            {TRANSLATIONS[currentLang].readCaseStudy || "Read Case Study"}
-                          </span>
-                          <ArrowUpRight
-                            size={18}
-                            className="transform group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"
-                          />
-                        </a>
-                      )}
+                      <a
+                        href={selectedProject.liveDemoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`group flex items-center justify-between border-b pb-4 transition-colors ${isDarkMode ? "border-zinc-800 hover:border-zinc-300 text-zinc-300 hover:text-white" : "border-zinc-200 hover:border-zinc-900 text-zinc-600 hover:text-black"}`}
+                      >
+                        <span className="text-sm md:text-base font-medium">
+                          {TRANSLATIONS[currentLang].liveWebsite || "Live Website"}
+                        </span>
+                        <ArrowUpRight
+                          size={18}
+                          className="transform group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"
+                        />
+                      </a>
                     </div>
                   </div>
                 )}
