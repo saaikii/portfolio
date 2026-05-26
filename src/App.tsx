@@ -2863,13 +2863,13 @@ export default function App() {
               <AnimatePresence>
                 {isCompactMenuOpen && (
                   <>
-                    {/* Beautiful, premium glass-blur backdrop modal overlay with fade-in animation */}
+                    {/* Invisible backdrop allowing click-outside to close without visual obstruction */}
                     <motion.div 
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.2 }}
-                      className="fixed inset-0 z-40 bg-zinc-950/20 dark:bg-black/45 backdrop-blur-[4px] cursor-pointer"
+                      className="fixed inset-0 z-40 bg-transparent cursor-pointer"
                       onClick={() => setIsCompactMenuOpen(false)}
                     />
                     <motion.div
@@ -2918,7 +2918,7 @@ export default function App() {
 
                             {/* Section Details */}
                             <div className="flex-1 min-w-0 flex flex-col justify-center">
-                              <span className="font-semibold text-sm sm:text-md tracking-tight flex items-center gap-1.5">
+                              <span className="font-semibold text-[16px] sm:text-[18px] tracking-tight flex items-center gap-1.5">
                                 <span className="capitalize">{TRANSLATIONS[currentLang][item.titleKey] || item.titleKey}</span>
                                 {activeSection === item.id && (
                                   <motion.span 
@@ -2927,7 +2927,7 @@ export default function App() {
                                   />
                                 )}
                               </span>
-                              <span className={`text-[10px] font-normal tracking-wide transition-opacity opacity-50 font-sans line-clamp-1`}>
+                              <span className={`text-[11px] sm:text-[12.5px] font-normal tracking-wide transition-opacity opacity-60 font-sans line-clamp-1`}>
                                 {item.desc}
                               </span>
                             </div>
