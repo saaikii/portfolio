@@ -80,6 +80,7 @@ import { MusicPlayerProfile } from "./components/MusicPlayerProfile";
 import { StarfieldWarp } from "./components/StarfieldWarp";
 import { Marquee } from "./components/Marquee";
 import { NotFound } from "./components/NotFound";
+import { VinylRecord } from "./components/VinylRecord";
 
 import imgDark from "./assets/profile.jpg";
 import figmaLogo from "./assets/figma.png";
@@ -1082,6 +1083,47 @@ export default function App() {
 
   const [currentPath, setCurrentPath] = useState(() => window.location.pathname);
 
+  const [isVinylDragging, setIsVinylDragging] = useState<boolean>(false);
+  const [isMusicPlayerDocked, setIsMusicPlayerDocked] = useState<boolean>(() => {
+    try {
+      const consent = localStorage.getItem("cookieConsent");
+      if (consent === "true") {
+        return localStorage.getItem("musicPlayerDocked") === "true";
+      }
+      return sessionStorage.getItem("musicPlayerDocked") === "true";
+    } catch {
+      return false;
+    }
+  });
+
+  const [isVinylAttached, setIsVinylAttached] = useState<boolean>(() => {
+    try {
+      const consent = localStorage.getItem("cookieConsent");
+      if (consent === "true") {
+        return localStorage.getItem("vinylAttached") === "true";
+      }
+      return sessionStorage.getItem("vinylAttached") === "true";
+    } catch {
+      return false;
+    }
+  });
+
+  const setVinylAttachedPersisted = (attached: boolean) => {
+    isVinylAttachedRef.current = attached;
+    setIsVinylAttached(attached);
+    try {
+      const consent = localStorage.getItem("cookieConsent");
+      const storage = consent === "true" ? localStorage : sessionStorage;
+      if (attached) {
+        storage.setItem("vinylAttached", "true");
+      } else {
+        storage.removeItem("vinylAttached");
+      }
+    } catch {
+      // safe fallback
+    }
+  };
+
   useEffect(() => {
     const handlePopState = () => {
       setCurrentPath(window.location.pathname);
@@ -1716,11 +1758,16 @@ export default function App() {
   }, []);
   const nameRef = useRef<HTMLHeadingElement>(null);
   const photoRef = useRef<HTMLDivElement>(null);
+  const vinylRef = useRef<HTMLDivElement>(null);
   const musicPlayerRef = useRef<any>(null);
   const physicsObjectsRef = useRef<{
     photoBody: any;
+    vinylBody: any;
     mouseConstraint: any;
   } | null>(null);
+
+  const isMusicPlayerDockedRef = useRef(false);
+  const isVinylAttachedRef = useRef(false);
 
   const heroContainerRef = useRef<HTMLDivElement>(null);
   const experiencesRef = useRef<HTMLDivElement>(null);
@@ -1775,6 +1822,7 @@ export default function App() {
         if (isActive) {
           // If we activate simulation, ensure the elements are visible since initialization might have been skipped
           if (photoRef.current) photoRef.current.style.opacity = "1";
+          if (vinylRef.current) vinylRef.current.style.opacity = "1";
         }
       }
     };
@@ -2036,8 +2084,22 @@ export default function App() {
     }
   };
 
+  const isVinylAttachedPersisted = (): boolean => {
+    try {
+      const consent = localStorage.getItem("cookieConsent");
+      if (consent === "true") {
+        return localStorage.getItem("vinylAttached") === "true";
+      }
+      return sessionStorage.getItem("vinylAttached") === "true";
+    } catch {
+      return false;
+    }
+  };
+
   // Helper to save music player docked state in persistent/session storage
   const setMusicPlayerDockedPersisted = (isDocked: boolean) => {
+    isMusicPlayerDockedRef.current = isDocked;
+    setIsMusicPlayerDocked(isDocked);
     try {
       const consent = localStorage.getItem("cookieConsent");
       if (consent === "true") {
@@ -2077,6 +2139,10 @@ export default function App() {
 
     const isMobile = window.innerWidth < 768;
     const initiallyDocked = isMusicPlayerDockedPersisted() && !isMobile;
+    const initiallyVinylAttached = isVinylAttachedPersisted() && initiallyDocked;
+
+    isMusicPlayerDockedRef.current = initiallyDocked;
+    isVinylAttachedRef.current = initiallyVinylAttached;
 
     const bodies = {
       photo: Bodies.rectangle(
@@ -2088,6 +2154,18 @@ export default function App() {
           restitution: 0.6,
           friction: 0.5,
           angle: initiallyDocked ? 0 : (Math.random() - 0.5) * 0.5,
+          isStatic: false,
+        },
+      ),
+      vinyl: Bodies.circle(
+        -550,
+        -550,
+        isMobile ? 64 : 80,
+        {
+          restitution: 0.7,
+          friction: 0.3,
+          frictionAir: 0.012,
+          angle: (Math.random() - 0.5) * 1.5,
           isStatic: false,
         },
       ),
@@ -2123,12 +2201,12 @@ export default function App() {
             musicPlayerRef.current.setIsDocked(true);
           }
         } else {
-          const segments = [0.5];
+          const startX = key === "photo" ? 0.35 : 0.65;
           Matter.Body.setPosition(body, {
             x:
               initialSceneRect.width *
-              (segments[0] + (Math.random() * 0.04 - 0.02)),
-            y: -100 - Math.random() * 200,
+              (startX + (Math.random() * 0.08 - 0.04)),
+            y: key === "photo" ? (-150 - Math.random() * 200) : (-250 - Math.random() * 200),
           });
         }
       });
@@ -2137,6 +2215,7 @@ export default function App() {
       if (!isSimulationActiveRef.current) return;
 
       if (photoRef.current) photoRef.current.style.opacity = "1";
+      if (vinylRef.current) vinylRef.current.style.opacity = "1";
     }, 100);
 
     const leftWall = Bodies.rectangle(
@@ -2185,6 +2264,7 @@ export default function App() {
 
     physicsObjectsRef.current = {
       photoBody: bodies.photo,
+      vinylBody: bodies.vinyl,
       mouseConstraint: mouseConstraint,
     };
 
@@ -2205,9 +2285,15 @@ export default function App() {
           }
         }
         setMusicPlayerDockedPersisted(false);
+        setVinylAttachedPersisted(false);
         if (!isMobileNow && dockStation) {
           dockStation.classList.add("dock-station-indicated");
         }
+      }
+
+      if (event.body === bodies.vinyl) {
+        setVinylAttachedPersisted(false);
+        setIsVinylDragging(true);
       }
     });
 
@@ -2255,6 +2341,38 @@ export default function App() {
         }
       }
 
+      if (event.body === bodies.vinyl) {
+        setIsVinylDragging(false);
+        const isMobileNow = window.innerWidth < 768;
+        const isMusicPlayerDocked = isMusicPlayerDockedRef.current && !isMobileNow;
+        const dockStation = document.getElementById("dock-station");
+        if (isMusicPlayerDocked && dockStation && sceneRef.current) {
+          const dockRect = dockStation.getBoundingClientRect();
+          const sceneRect = sceneRef.current.getBoundingClientRect();
+          const dockX = dockRect.left - sceneRect.left + dockRect.width / 2;
+          const dockY = dockRect.top - sceneRect.top + dockRect.height / 2;
+
+          const bodyX = event.body.position.x;
+          const bodyY = event.body.position.y;
+
+          // Target offset aligns vinyl center with the left edge of the music player for exactly 50% exposure
+          const offsetPlayer = isMobileNow ? 150 : 192;
+          const targetX = dockX - offsetPlayer;
+          const targetY = dockY;
+
+          const distToAttach = Math.sqrt(Math.pow(bodyX - targetX, 2) + Math.pow(bodyY - targetY, 2));
+
+          if (distToAttach < 150 || (Math.abs(bodyX - dockX) < 220 && Math.abs(bodyY - dockY) < 130)) {
+            Matter.Body.setPosition(event.body, { x: targetX, y: targetY });
+            Matter.Body.setVelocity(event.body, { x: 0, y: 0 });
+            Matter.Body.setAngle(event.body, 0);
+            Matter.Body.setAngularVelocity(event.body, 0);
+
+            setVinylAttachedPersisted(true);
+          }
+        }
+      }
+
       if (distance < 5) {
         // Just a click, do not block
         isDragging.current = false;
@@ -2274,7 +2392,7 @@ export default function App() {
 
       // Pin to dock if docked and not dragging
       const isMobileNow = window.innerWidth < 768;
-      const isCurrentlyDocked = isMusicPlayerDockedPersisted() && !isMobileNow;
+      const isCurrentlyDocked = isMusicPlayerDockedRef.current && !isMobileNow;
       const dockStation = document.getElementById("dock-station");
 
       if (isCurrentlyDocked && mouseConstraint.body !== body && dockStation && sceneRef.current) {
@@ -2289,10 +2407,33 @@ export default function App() {
         Matter.Body.setAngularVelocity(body, 0);
       }
 
+      // Detach immediately when the user starts grabbing/dragging the vinyl to prevent physical snapping/fights
+      if (mouseConstraint.body === bodies.vinyl && isVinylAttachedRef.current) {
+        setVinylAttachedPersisted(false);
+      }
+
+      // Pin vinyl to the left side of music player if music player is docked & vinyl is attached
+      const isVinylCurrentlyAttached = isVinylAttachedRef.current && isCurrentlyDocked;
+      if (isVinylCurrentlyAttached && mouseConstraint.body !== bodies.vinyl) {
+        const offsetPlayer = isMobileNow ? 150 : 192;
+        Matter.Body.setPosition(bodies.vinyl, {
+          x: bodies.photo.position.x - offsetPlayer,
+          y: bodies.photo.position.y
+        });
+        Matter.Body.setVelocity(bodies.vinyl, { x: 0, y: 0 });
+        Matter.Body.setAngle(bodies.vinyl, 0);
+        Matter.Body.setAngularVelocity(bodies.vinyl, 0);
+      }
+
       if (photoRef.current) {
         const offsetX = isMobileNow ? 150 : 192;
         const offsetY = isMobileNow ? 70 : 90;
         photoRef.current.style.transform = `translate(${body.position.x - offsetX}px, ${body.position.y - offsetY}px) rotate(${body.angle}rad)`;
+      }
+
+      if (vinylRef.current) {
+        const offset = isMobileNow ? 64 : 80;
+        vinylRef.current.style.transform = `translate(${bodies.vinyl.position.x - offset}px, ${bodies.vinyl.position.y - offset}px) rotate(${bodies.vinyl.angle}rad)`;
       }
 
       // Check if we are actively dragging the photo body
@@ -3176,7 +3317,7 @@ export default function App() {
             <section
               ref={heroContainerRef}
               id="home"
-              className="h-[400vh] relative z-20"
+              className="h-[400vh] relative z-20 md:cursor-none"
             >
           <div className="sticky top-0 h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-transparent pointer-events-none">
             <motion.div
@@ -3219,11 +3360,64 @@ export default function App() {
                     image={imgDark}
                     isDarkMode={isDarkMode}
                   />
+                  <AnimatePresence>
+                    {isMusicPlayerDocked && isVinylDragging && (
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.8 }}
+                        className="absolute top-[6px] md:top-[10px] left-[-64px] md:left-[-80px] w-32 md:w-40 h-32 md:h-40 rounded-full pointer-events-none z-[-1] flex items-center justify-center"
+                      >
+                        {/* Glowing multi-color overlay background mapping to the 5 hearts */}
+                        <div className="absolute inset-x-[-15px] inset-y-[-15px] rounded-full bg-gradient-to-r from-blue-500 via-pink-500 via-yellow-500 via-green-500 to-purple-500 opacity-20 blur-xl animate-pulse" />
+                        
+                        {/* Five color heart-themed orbit indicator rings */}
+                        <div className="absolute inset-0 rounded-full border-2 border-dashed border-zinc-500/35 animate-[spin_10s_linear_infinite]" />
+                        
+                        {/* Animated gradient ring representing the dock alignment */}
+                        <svg className="absolute w-full h-full animate-[spin_4s_linear_infinite]" viewBox="0 0 100 100">
+                          <defs>
+                            <linearGradient id="heartGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                              <stop offset="0%" stopColor="#3b82f6" />
+                              <stop offset="25%" stopColor="#ec4899" />
+                              <stop offset="50%" stopColor="#eab308" />
+                              <stop offset="75%" stopColor="#22c55e" />
+                              <stop offset="100%" stopColor="#a855f7" />
+                            </linearGradient>
+                          </defs>
+                          <circle
+                            cx="50"
+                            cy="50"
+                            r="46"
+                            fill="none"
+                            stroke="url(#heartGradient)"
+                            strokeWidth="3.5"
+                            strokeDasharray="8 6"
+                            className="opacity-90"
+                          />
+                        </svg>
+                        
+                        {/* Center target indicator alignment dot */}
+                        <div className="w-5 h-5 rounded-full bg-zinc-950/90 border border-zinc-700/60 shadow flex items-center justify-center">
+                          <div className="w-1.5 h-1.5 rounded-full bg-pink-500 animate-ping" />
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
                 <div
                   id="dock-station"
                   className={`hidden md:flex absolute bottom-20 right-20 w-[370px] h-[170px] border-2 border-dashed border-zinc-500 rounded-[24px] items-center justify-center opacity-50`}
                 >
+                </div>
+                <div
+                  ref={vinylRef}
+                  className={`absolute top-0 left-0 w-32 md:w-40 h-32 md:h-40 cursor-grab active:cursor-grabbing select-none opacity-0 pointer-events-auto ${isVinylAttached ? "z-30" : "z-45"}`}
+                  style={{
+                    transition: "opacity 1s",
+                  }}
+                >
+                  <VinylRecord isDarkMode={isDarkMode} isAttached={isVinylAttached} />
                 </div>
               </motion.div>
             </div>
