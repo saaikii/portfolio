@@ -2798,22 +2798,33 @@ export default function App() {
       />
       <MouseTrail activeSection={activeDisplaySection} />
       <div
-        className={`fixed top-0 left-0 right-0 z-50 flex justify-center px-4 md:px-6 transition-all ease-[cubic-bezier(0.16,1,0.3,1)] ${isScrolled ? "duration-700 py-4 lg:py-6" : "duration-0 py-6 lg:py-10"} ${isFooterInView ? "opacity-0 pointer-events-none" : "opacity-100"}`}
+        className={`fixed top-0 left-0 right-0 z-50 flex justify-center px-4 md:px-6 transition-[padding,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isScrolled ? "py-4 lg:py-6" : "py-6 lg:py-10"} ${isFooterInView ? "opacity-0 pointer-events-none" : "opacity-100"}`}
       >
-        <header
-          className={`pointer-events-auto flex items-center transition-all ease-[cubic-bezier(0.16,1,0.3,1)] relative ${
-            isScrolled
-              ? `duration-700 max-w-fit py-2.5 pl-6 sm:pl-8 pr-2.5 rounded-full shadow-2xl backdrop-blur-xl border ${
-                  isDarkMode
-                    ? "bg-zinc-950/50 border-zinc-800/40 text-zinc-100 shadow-black/30"
-                    : "bg-white/60 border-zinc-200/60 text-zinc-900 shadow-zinc-200/30"
-                }`
-              : "duration-0 w-full justify-end max-w-[1600px] mx-auto py-2 px-0 bg-transparent border-transparent"
-          }`}
-        >
+        <AnimatePresence mode="popLayout">
           {isScrolled ? (
             /* --- MINIMAL COMPACT PILL NAVIGATION (Waabi-inspired) --- */
-            <div className="flex items-center gap-4 sm:gap-6 md:gap-8">
+            <motion.header
+              key="compact-nav"
+              initial={{ y: -100, opacity: 0, scale: 0.82 }}
+              animate={{ 
+                y: 0, 
+                opacity: 1, 
+                scale: 1,
+              }}
+              exit={{ y: -100, opacity: 0, scale: 0.82 }}
+              transition={{
+                type: "spring",
+                stiffness: 420,
+                damping: 18,
+                mass: 0.7,
+              }}
+              className={`pointer-events-auto flex items-center py-2.5 pl-6 sm:pl-8 pr-2.5 rounded-full shadow-2xl backdrop-blur-xl border ${
+                isDarkMode
+                  ? "bg-zinc-950/50 border-zinc-800/40 text-zinc-100 shadow-black/30"
+                  : "bg-white/60 border-zinc-200/60 text-zinc-900 shadow-zinc-200/30"
+              }`}
+            >
+              <div className="flex items-center gap-4 sm:gap-6 md:gap-8">
               {/* Brand Logo wordmark */}
               <button 
                 onClick={(e) => {
@@ -3018,10 +3029,18 @@ export default function App() {
                   </>
                 )}
               </AnimatePresence>
-            </div>
+              </div>
+            </motion.header>
           ) : (
             /* --- CLASSIC HERO HEADER (UNSCROLLED) --- */
-            <>
+            <motion.header
+              key="classic-nav"
+              initial={{ y: -15, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -15, opacity: 0 }}
+              transition={{ duration: 0.18, ease: "easeOut" }}
+              className="pointer-events-auto flex items-center w-full justify-end max-w-[1600px] mx-auto py-2 px-0 bg-transparent border-transparent"
+            >
               {/* Logo Area */}
 
               {/* Center Navigation */}
@@ -3140,9 +3159,9 @@ export default function App() {
               <ArrowUpRight size={13} className="opacity-70 flex-shrink-0" />
             </button>
           </div>
-        </>
-      )}
-    </header>
+            </motion.header>
+          )}
+        </AnimatePresence>
       </div>
 
       <main className="relative z-10 w-full">
