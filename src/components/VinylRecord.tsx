@@ -12,6 +12,12 @@ export const VinylRecord: React.FC<VinylRecordProps> = ({ isDarkMode, isAttached
 
   const shouldSpin = isAttached;
 
+  // Unified high-fidelity grooves and highlights for both modes: extremely subtle to prevent harsh white lines near the edge
+  const whiteGrooveClass = "border-white/4";
+  const whiteGrooveStrongClass = "border-white/6";
+  const whiteGrooveSoftClass = "border-white/2";
+  const outerRimClass = "border-white/8";
+
   return (
     <motion.div
       onHoverStart={() => setIsHovered(true)}
@@ -37,20 +43,37 @@ export const VinylRecord: React.FC<VinylRecordProps> = ({ isDarkMode, isAttached
           className="relative w-32 h-32 md:w-40 md:h-40 rounded-full shadow-[0_0_35px_rgba(0,0,0,0.85)] border border-neutral-900/40 bg-radial from-zinc-900 via-zinc-950 to-black flex items-center justify-center overflow-hidden cursor-grab"
         >
           {/* Detailed vinyl record grooves & sheen simulation */}
-          <div className="absolute inset-1 rounded-full border border-zinc-800/20 opacity-85 pointer-events-none" />
-          <div className="absolute inset-2 rounded-full border border-zinc-800/10 opacity-70 pointer-events-none" />
-          <div className="absolute inset-4 rounded-full border border-black/50 pointer-events-none" />
-          <div className="absolute inset-6 rounded-full border border-zinc-800/15 opacity-70 pointer-events-none" />
-          <div className="absolute inset-8 rounded-full border border-zinc-800/10 opacity-60 pointer-events-none" />
-          <div className="absolute inset-10 rounded-full border border-black/40 pointer-events-none" />
-          <div className="absolute inset-13 rounded-full border border-zinc-800/20 opacity-60 pointer-events-none" />
-          <div className="absolute inset-16 rounded-full border border-zinc-800/10 opacity-50 pointer-events-none" />
-          <div className="absolute inset-20 rounded-full border border-black/30 pointer-events-none" />
-          <div className="absolute inset-24 rounded-full border border-zinc-800/15 opacity-55 pointer-events-none" />
+          {/* Deep center depression shadow to give realistic 3D depth */}
+          <div className="absolute inset-[24%] rounded-full bg-black/40 shadow-[inset_0_4px_12px_rgba(0,0,0,0.8)] pointer-events-none z-10" />
 
-          {/* Holographic light sheen slices (classic vinyl reflection) */}
-          <div className="absolute inset-0 bg-[conic-gradient(from_0deg,transparent_0deg,rgba(255,255,255,0.04)_45deg,transparent_90deg,transparent_180deg,rgba(255,255,255,0.04)_225deg,transparent_270deg)] pointer-events-none rounded-full" />
-          <div className="absolute inset-0 bg-[conic-gradient(from_120deg,transparent_0deg,rgba(255,255,255,0.03)_30deg,transparent_60deg,transparent_180deg,rgba(255,255,255,0.03)_210deg,transparent_240deg)] pointer-events-none mix-blend-overlay rounded-full" />
+          {/* Physical light-reflecting concentric groove tracks */}
+          <div className="absolute inset-1 rounded-full border border-zinc-900/40 opacity-90 pointer-events-none" />
+          <div className={`absolute inset-2 rounded-full border ${whiteGrooveClass} opacity-40 pointer-events-none`} />
+          <div className="absolute inset-[13px] rounded-full border border-black/80 pointer-events-none" />
+          <div className="absolute inset-4 rounded-full border border-zinc-800/40 pointer-events-none" />
+          <div className={`absolute inset-6 rounded-full border ${whiteGrooveSoftClass} opacity-50 pointer-events-none`} />
+          <div className="absolute inset-[30px] rounded-full border border-zinc-900 pointer-events-none" />
+          <div className={`absolute inset-8 rounded-full border ${whiteGrooveStrongClass} pointer-events-none`} />
+          <div className="absolute inset-10 rounded-full border border-zinc-800/30 pointer-events-none" />
+          <div className={`absolute inset-12 rounded-full border ${whiteGrooveClass} pointer-events-none`} />
+          <div className="absolute inset-[54px] rounded-full border border-black/90 pointer-events-none" />
+          <div className={`absolute inset-14 rounded-full border ${whiteGrooveSoftClass} opacity-30 pointer-events-none`} />
+          <div className="absolute inset-[62px] rounded-full border border-zinc-800/35 pointer-events-none" />
+          <div className={`absolute inset-16 rounded-full border ${whiteGrooveClass} pointer-events-none`} />
+          <div className="absolute inset-18 rounded-full border border-zinc-900 pointer-events-none" />
+          <div className={`absolute inset-20 rounded-full border ${whiteGrooveSoftClass} pointer-events-none`} />
+          <div className="absolute inset-22 rounded-full border border-zinc-800 pointer-events-none" />
+          <div className={`absolute inset-24 rounded-full border ${whiteGrooveStrongClass} pointer-events-none`} />
+          <div className="absolute inset-26 rounded-full border border-black/70 pointer-events-none" />
+          <div className={`absolute inset-28 rounded-full border ${whiteGrooveSoftClass} opacity-40 pointer-events-none`} />
+
+          {/* High-contrast glossy outer edge rim */}
+          <div className={`absolute inset-0 rounded-full border ${outerRimClass} pointer-events-none z-10`} />
+
+          {/* Bold holographic shiny light sheen slices (classic high-specular vinyl reflections) */}
+          <div className="absolute inset-0 bg-[conic-gradient(from_0deg,transparent_0deg,rgba(255,255,255,0.18)_35deg,transparent_75deg,transparent_180deg,rgba(255,255,255,0.18)_215deg,transparent_255deg)] pointer-events-none rounded-full mix-blend-screen opacity-95 z-10" />
+          <div className="absolute inset-0 bg-[conic-gradient(from_120deg,transparent_0deg,rgba(255,255,255,0.12)_25deg,transparent_55deg,transparent_180deg,rgba(255,255,255,0.12)_205deg,transparent_235deg)] pointer-events-none mix-blend-overlay rounded-full opacity-100 z-10" />
+          <div className="absolute inset-0 bg-[conic-gradient(from_270deg,transparent_0deg,rgba(255,255,255,0.08)_40deg,transparent_80deg)] pointer-events-none mix-blend-screen opacity-85 z-10" />
 
           {/* NewJeans Supernatural center label with custom graphic style */}
           <div className="w-14 h-14 md:w-16 md:h-16 rounded-full bg-black flex items-center justify-center shadow-lg relative overflow-hidden border border-black z-10 pointer-events-none">

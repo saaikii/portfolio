@@ -1768,6 +1768,8 @@ export default function App() {
 
   const isMusicPlayerDockedRef = useRef(false);
   const isVinylAttachedRef = useRef(false);
+  const lastAttachedRef = useRef(false);
+  const vinylAttachProgressRef = useRef(1.0);
 
   const heroContainerRef = useRef<HTMLDivElement>(null);
   const experiencesRef = useRef<HTMLDivElement>(null);
@@ -2416,13 +2418,33 @@ export default function App() {
       const isVinylCurrentlyAttached = isVinylAttachedRef.current && isCurrentlyDocked;
       if (isVinylCurrentlyAttached && mouseConstraint.body !== bodies.vinyl) {
         const offsetPlayer = isMobileNow ? 150 : 192;
+        
+        if (!lastAttachedRef.current) {
+          lastAttachedRef.current = true;
+          vinylAttachProgressRef.current = 0.0;
+        }
+
+        if (vinylAttachProgressRef.current < 1.0) {
+          vinylAttachProgressRef.current = Math.min(1.0, vinylAttachProgressRef.current + 0.045);
+        }
+
+        // Custom ease-out curve for natural physical slide inertia
+        const t = vinylAttachProgressRef.current;
+        const ease = 1 - Math.pow(1 - t, 3.5);
+
+        // Slide smoothly from the inside of the music player (0 offset) to the fully pulled out position (offsetPlayer)
+        const currentOffset = offsetPlayer * ease;
+
         Matter.Body.setPosition(bodies.vinyl, {
-          x: bodies.photo.position.x - offsetPlayer,
+          x: bodies.photo.position.x - currentOffset,
           y: bodies.photo.position.y
         });
         Matter.Body.setVelocity(bodies.vinyl, { x: 0, y: 0 });
         Matter.Body.setAngle(bodies.vinyl, 0);
         Matter.Body.setAngularVelocity(bodies.vinyl, 0);
+      } else {
+        lastAttachedRef.current = false;
+        vinylAttachProgressRef.current = 1.0;
       }
 
       if (photoRef.current) {
@@ -2434,6 +2456,7 @@ export default function App() {
       if (vinylRef.current) {
         const offset = isMobileNow ? 64 : 80;
         vinylRef.current.style.transform = `translate(${bodies.vinyl.position.x - offset}px, ${bodies.vinyl.position.y - offset}px) rotate(${bodies.vinyl.angle}rad)`;
+        vinylRef.current.style.zIndex = isVinylCurrentlyAttached ? "30" : "45";
       }
 
       // Check if we are actively dragging the photo body
@@ -4437,7 +4460,7 @@ export default function App() {
                   ease: [0.16, 1, 0.3, 1],
                 }}
                 className={`mt-10 pt-10 border-t ${
-                  isDarkMode ? "border-zinc-805 bg-transparent" : "border-zinc-200"
+                  isDarkMode ? "border-zinc-800 bg-transparent" : "border-zinc-200"
                 } ${isDarkMode ? "border-zinc-800/80" : "border-zinc-200"}`}
               >
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
