@@ -1111,6 +1111,16 @@ export default function App() {
   const setVinylAttachedPersisted = (attached: boolean) => {
     isVinylAttachedRef.current = attached;
     setIsVinylAttached(attached);
+    
+    // Sync music player play/pause state
+    if (musicPlayerRef.current) {
+      if (attached && isMusicPlayerDockedRef.current) {
+        musicPlayerRef.current.setIsPlaying(true);
+      } else {
+        musicPlayerRef.current.setIsPlaying(false);
+      }
+    }
+
     try {
       const consent = localStorage.getItem("cookieConsent");
       const storage = consent === "true" ? localStorage : sessionStorage;
@@ -2205,7 +2215,7 @@ export default function App() {
           );
 
           if (musicPlayerRef.current) {
-            musicPlayerRef.current.setIsPlaying(true);
+            musicPlayerRef.current.setIsPlaying(initiallyVinylAttached);
             musicPlayerRef.current.setIsDocked(true);
           }
         } else {
@@ -2333,7 +2343,7 @@ export default function App() {
             Matter.Body.setAngularVelocity(event.body, 0);
 
             if (musicPlayerRef.current) {
-              musicPlayerRef.current.setIsPlaying(true);
+              musicPlayerRef.current.setIsPlaying(isVinylAttachedRef.current);
               musicPlayerRef.current.setIsDocked(true);
             }
 
@@ -3469,6 +3479,7 @@ export default function App() {
                     ref={musicPlayerRef}
                     image={imgDark}
                     isDarkMode={isDarkMode}
+                    isVinylAttached={isVinylAttached}
                   />
                   <AnimatePresence>
                     {isMusicPlayerDocked && isVinylDragging && (

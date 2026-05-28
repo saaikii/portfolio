@@ -7,7 +7,18 @@ import React, {
 import { Play, Pause, SkipBack, SkipForward, Heart } from "lucide-react";
 
 export const MusicPlayerProfile = forwardRef(
-  ({ image, isDarkMode }: { image: string; isDarkMode: boolean }, ref) => {
+  (
+    {
+      image,
+      isDarkMode,
+      isVinylAttached,
+    }: {
+      image: string;
+      isDarkMode: boolean;
+      isVinylAttached: boolean;
+    },
+    ref,
+  ) => {
     const getInitialDocked = () => {
       try {
         const consent = localStorage.getItem("cookieConsent");
@@ -20,14 +31,50 @@ export const MusicPlayerProfile = forwardRef(
       }
     };
 
+    const getInitialPlaying = () => {
+      try {
+        const consent = localStorage.getItem("cookieConsent");
+        const isDockedLocal = consent === "true"
+          ? localStorage.getItem("musicPlayerDocked") === "true"
+          : sessionStorage.getItem("musicPlayerDocked") === "true";
+        const isVinylAttachedLocal = consent === "true"
+          ? localStorage.getItem("vinylAttached") === "true"
+          : sessionStorage.getItem("vinylAttached") === "true";
+        return isDockedLocal && isVinylAttachedLocal;
+      } catch (e) {
+        return false;
+      }
+    };
+
     const [isDocked, setIsDocked] = useState(getInitialDocked);
-    const [isPlaying, setIsPlaying] = useState(getInitialDocked);
+    const [isPlaying, setIsPlaying] = useState(getInitialPlaying);
     const [progress, setProgress] = useState(45);
 
+    const controlsRef = React.useRef<HTMLDivElement>(null);
+
     useImperativeHandle(ref, () => ({
-      setIsPlaying: (playing: boolean) => setIsPlaying(playing),
+      setIsPlaying: (playing: boolean) => {
+        setIsPlaying(playing);
+      },
       setIsDocked: (docked: boolean) => setIsDocked(docked),
     }));
+
+    useEffect(() => {
+      const controls = controlsRef.current;
+      if (!controls) return;
+
+      const stopPropagation = (e: Event) => {
+        e.stopPropagation();
+      };
+
+      controls.addEventListener("mousedown", stopPropagation);
+      controls.addEventListener("touchstart", stopPropagation);
+
+      return () => {
+        controls.removeEventListener("mousedown", stopPropagation);
+        controls.removeEventListener("touchstart", stopPropagation);
+      };
+    }, []);
 
     useEffect(() => {
       let interval: NodeJS.Timeout;
@@ -72,37 +119,49 @@ export const MusicPlayerProfile = forwardRef(
           </div>
         </div>
 
-        {/* Progress Bar */}
-        <div className="relative h-1 w-full bg-zinc-700/20 rounded-full mt-2 mb-2">
-          <div
-            className={`h-full rounded-full ${isDarkMode ? "bg-zinc-400" : "bg-zinc-600"}`}
-            style={{ width: `${progress}%` }}
-          ></div>
-          {/* The circular thumb */}
-          <div
-            className={`absolute top-0 -mt-[3px] w-[10px] h-[10px] rounded-full shadow ${isDarkMode ? "bg-white" : "bg-black"}`}
-            style={{ left: `calc(${progress}% - 5px)` }}
-          ></div>
-        </div>
+        {/* Progress & Controls Container */}
+        <div ref={controlsRef} className="flex flex-col w-full">
+          {/* Progress Bar */}
+          <div className="relative h-1 w-full bg-zinc-700/20 rounded-full mt-2 mb-2">
+            <div
+              className={`h-full rounded-full ${isDarkMode ? "bg-zinc-400" : "bg-zinc-600"}`}
+              style={{ width: `${progress}%` }}
+            ></div>
+            {/* The circular thumb */}
+            <div
+              className={`absolute top-0 -mt-[3px] w-[10px] h-[10px] rounded-full shadow ${isDarkMode ? "bg-white" : "bg-black"}`}
+              style={{ left: `calc(${progress}% - 5px)` }}
+            ></div>
+          </div>
 
-        {/* Controls */}
-        <div className="flex items-center justify-center gap-6">
-          <button className="opacity-70 hover:opacity-100 transition">
-            <SkipBack size={20} />
-          </button>
-          <button
-            onClick={() => setIsPlaying(!isPlaying)}
-            className={`p-2.5 rounded-full ${isDarkMode ? "bg-white text-black" : "bg-black text-white"}`}
-          >
-            {isPlaying ? (
-              <Pause size={20} fill="currentColor" />
-            ) : (
-              <Play size={20} fill="currentColor" />
-            )}
-          </button>
-          <button className="opacity-70 hover:opacity-100 transition">
-            <SkipForward size={20} />
-          </button>
+          {/* Controls */}
+          <div className="flex items-center justify-center gap-6">
+            <button className="opacity-70 hover:opacity-100 transition">
+              <SkipBack size={20} />
+            </button>
+            <button
+              onClick={() => {
+                if (isVinylAttached) {
+                  setIsPlaying(!isPlaying);
+                }
+              }}
+              className={`p-2.5 rounded-full transition-all duration-300 ${isDarkMode ? "bg-white text-black" : "bg-black text-white"} ${
+                !isVinylAttached
+                  ? "opacity-30 cursor-not-allowed"
+                  : "hover:scale-105 active:scale-95"
+              }`}
+              title={!isVinylAttached ? "Attach vinyl disc to play" : ""}
+            >
+              {isPlaying ? (
+                <Pause size={20} fill="currentColor" />
+              ) : (
+                <Play size={20} fill="currentColor" />
+              )}
+            </button>
+            <button className="opacity-70 hover:opacity-100 transition">
+              <SkipForward size={20} />
+            </button>
+          </div>
         </div>
       </div>
     );
