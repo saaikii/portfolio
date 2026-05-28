@@ -77,7 +77,7 @@ import { SafeImage } from "./components/SafeImage";
 import { ResumeModal } from "./components/ResumeModal";
 import { ChatInterface } from "./components/ChatInterface";
 import { MusicPlayerProfile } from "./components/MusicPlayerProfile";
-import { StarfieldWarp } from "./components/StarfieldWarp";
+import { InteractiveAsciiArt } from "./components/InteractiveAsciiArt";
 import { Marquee } from "./components/Marquee";
 import { NotFound } from "./components/NotFound";
 import { VinylRecord } from "./components/VinylRecord";
@@ -3935,103 +3935,124 @@ export default function App() {
         ref={footerRef}
         onMouseMove={handleFooterMouseMove}
         onMouseLeave={handleFooterMouseLeave}
-        className={`relative z-10 w-full h-screen overflow-hidden flex flex-col items-center justify-center bg-black cursor-crosshair text-white ${currentPath !== "/" ? "hidden" : ""}`}
+        className={`relative z-10 w-full h-screen overflow-hidden flex flex-col justify-between bg-black cursor-crosshair text-white px-8 md:px-16 lg:px-24 py-12 md:py-16 ${currentPath !== "/" ? "hidden" : ""}`}
       >
-        <StarfieldWarp />
+        <InteractiveAsciiArt />
 
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 md:px-12 pointer-events-none">
-          <div className="w-full flex-1 flex flex-col items-center justify-center gap-12 sm:gap-20 pointer-events-none mt-20">
-            {/* Headline */}
-            <motion.h2
-              className="text-5xl md:text-7xl lg:text-[7rem] xl:text-[8rem] font-light tracking-tighter leading-[1.05] text-center pointer-events-auto cursor-pointer"
-              onClick={handleContactAction}
-              whileHover={{ scale: 1.02 }}
-              animate={{
-                opacity: [0.7, 1, 0.7],
-                textShadow: [
-                  "0px 0px 10px rgba(255,255,255,0.1)",
-                  "0px 0px 40px rgba(255,255,255,0.6)",
-                  "0px 0px 10px rgba(255,255,255,0.1)",
-                ],
-              }}
-              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-              style={{ x: footerLogoX, y: footerLogoY }}
-            >
-              <span className="block text-white">Let's build</span>
-              <em className="block font-display italic text-zinc-500">
-                together.
-              </em>
-            </motion.h2>
-
-            {/* Footer Navigation */}
-            <motion.div
-              style={{ x: footerLinksX, y: footerLinksY }}
-              className="flex flex-col items-center gap-4 sm:gap-8 md:gap-12 pointer-events-none"
-            >
-              <nav className="flex flex-row flex-wrap justify-center gap-4 sm:gap-8 md:gap-12 pointer-events-auto">
-                {["home", "about", "works", "experiences"].map((section) => (
-                  <a
-                    key={section}
-                    href={`#${section}`}
-                    onClick={(e) => {
-                      scrollToSection(e, section);
-                    }}
-                    className="text-sm md:text-base font-mono uppercase tracking-widest text-zinc-400 hover:text-white transition-colors"
-                  >
-                    {TRANSLATIONS[currentLang][section]}
-                  </a>
-                ))}
-              </nav>
-
-              {/* Social Links under navigation */}
-              <div className="flex flex-row gap-8 pointer-events-auto mt-4">
-                <a
-                  href="https://x.com/saitokki13"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="X"
-                  className="text-zinc-500 hover:text-white transition-colors duration-300 hover:scale-110 transform"
-                >
-                  <svg viewBox="0 0 24 24" className="w-6 h-6 fill-current">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 22.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </a>
-                <a
-                  href="https://www.facebook.com/saikiiiiii/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Facebook"
-                  className="text-zinc-500 hover:text-[#1877F2] transition-colors duration-300 hover:scale-110 transform"
-                >
-                  <Facebook size={24} fill="currentColor" strokeWidth={0} />
-                </a>
-                <a
-                  href="https://github.com/saaikii"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="GitHub"
-                  className="text-zinc-500 hover:text-white transition-colors duration-300 hover:scale-110 transform"
-                >
-                  <Github size={24} />
-                </a>
-              </div>
-            </motion.div>
-
-            <motion.div
-              style={{ x: footerLogoX, y: footerLogoY }}
-              className="text-xs md:text-sm font-mono tracking-widest uppercase opacity-50 pointer-events-none text-center"
-            >
-              {TRANSLATIONS[currentLang].availableForWork}
-            </motion.div>
-          </div>
-
-          <motion.div
-            style={{ x: footerLinksX, y: footerLinksY }}
-            className="w-full pb-8 md:pb-12 text-center text-[10px] md:text-xs font-mono tracking-widest uppercase opacity-50 pointer-events-auto"
+        {/* Top Grid Area with Multi-Column Links */}
+        <div className="relative z-10 w-full grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 text-sm md:text-base font-mono pointer-events-auto">
+          {/* Column 1: Personal Coordinates */}
+          <motion.div 
+            style={{ x: footerLogoX, y: footerLogoY }}
+            className="flex flex-col gap-1 md:gap-2 leading-relaxed"
           >
-            © 2026 {TRANSLATIONS[currentLang].allRightsReserved}
+            <a 
+              href="mailto:imadummy72@gmail.com" 
+              className="text-white hover:text-zinc-300 transition-colors tracking-tight font-sans text-base md:text-lg lowercase"
+            >
+              imadummy72@gmail.com
+            </a>
+            <span className="text-zinc-500 text-xs md:text-sm tracking-widest uppercase">
+              © 2026
+            </span>
+          </motion.div>
+
+          {/* Column 2: Social Connectivity */}
+          <motion.div 
+            style={{ x: footerLinksX, y: footerLinksY }}
+            className="flex flex-col gap-2 md:gap-3"
+          >
+            <span className="text-zinc-600 text-xs tracking-widest uppercase mb-1">
+              Social
+            </span>
+            <a
+              href="https://github.com/saaikii"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-left self-start"
+            >
+              Github
+            </a>
+            <a
+              href="https://www.facebook.com/saikiiiiii/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-zinc-400 hover:text-[#1877F2] transition-colors duration-300 tracking-wider text-xs uppercase text-left self-start"
+            >
+              Facebook
+            </a>
+            <a
+              href="https://x.com/saitokki13"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-left self-start"
+            >
+              Twitter / X
+            </a>
+          </motion.div>
+
+          {/* Column 3: Site Navigation */}
+          <motion.div 
+            style={{ x: footerLinksX, y: footerLinksY }}
+            className="flex flex-col gap-2 md:gap-3 md:items-end"
+          >
+            <span className="text-zinc-600 text-xs tracking-widest uppercase mb-1">
+              Menu
+            </span>
+            <a
+              href="#home"
+              onClick={(e) => scrollToSection(e, "home")}
+              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-left md:text-right"
+            >
+              {TRANSLATIONS[currentLang].home?.toUpperCase() || "HOME"}
+            </a>
+            <a
+              href="#about"
+              onClick={(e) => scrollToSection(e, "about")}
+              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-left md:text-right"
+            >
+              {TRANSLATIONS[currentLang].about?.toUpperCase() || "ABOUT"}
+            </a>
+            <a
+              href="#works"
+              onClick={(e) => scrollToSection(e, "works")}
+              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-left md:text-right"
+            >
+              {TRANSLATIONS[currentLang].works?.toUpperCase() || "WORKS"}
+            </a>
+            <a
+              href="#experiences"
+              onClick={(e) => scrollToSection(e, "experiences")}
+              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-left md:text-right"
+            >
+              {TRANSLATIONS[currentLang].experiences?.toUpperCase() || "EXPERIENCES"}
+            </a>
+            <button
+              onClick={handleContactAction}
+              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase cursor-pointer text-left md:text-right"
+            >
+              {TRANSLATIONS[currentLang].letsTalk?.toUpperCase() || "CONTACT"}
+            </button>
           </motion.div>
         </div>
+
+        {/* Dynamic availability indicator */}
+        <div className="absolute inset-0 z-0 flex items-center justify-center pointer-events-none opacity-20">
+          <div className="text-zinc-900 border border-zinc-900/10 text-[10px] font-mono tracking-[0.5em] uppercase px-4 py-1.5 rounded-full select-none">
+            {TRANSLATIONS[currentLang].availableForWork}
+          </div>
+        </div>
+
+        {/* Bottom Editorial branding signature */}
+        <motion.div
+          style={{ x: footerLogoX, y: footerLogoY }}
+          className="relative z-10 w-full mt-auto select-none pointer-events-none"
+        >
+          <h2 className="text-[14vw] sm:text-[13vw] font-light tracking-tighter leading-none text-left select-none text-white w-full font-display italic lowercase">
+            <span>rafael</span>
+            <span className="text-[#06b6d4] font-sans font-light">.</span>
+          </h2>
+        </motion.div>
       </footer>
 
       <AnimatePresence>
