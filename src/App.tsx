@@ -1771,6 +1771,12 @@ export default function App() {
   const lastAttachedRef = useRef(false);
   const vinylAttachProgressRef = useRef(1.0);
 
+  const isVinylEjectingRef = useRef(false);
+  const isVinylAttachingRef = useRef(false);
+  const vinylAttachingProgressRef = useRef(0.0);
+  const vinylEjectProgressRef = useRef(0.0);
+  const vinylAttachStartPosRef = useRef({ x: 0, y: 0 });
+
   const heroContainerRef = useRef<HTMLDivElement>(null);
   const experiencesRef = useRef<HTMLDivElement>(null);
 
@@ -2294,7 +2300,6 @@ export default function App() {
       }
 
       if (event.body === bodies.vinyl) {
-        setVinylAttachedPersisted(false);
         setIsVinylDragging(true);
       }
     });
@@ -2347,30 +2352,46 @@ export default function App() {
         setIsVinylDragging(false);
         const isMobileNow = window.innerWidth < 768;
         const isMusicPlayerDocked = isMusicPlayerDockedRef.current && !isMobileNow;
-        const dockStation = document.getElementById("dock-station");
-        if (isMusicPlayerDocked && dockStation && sceneRef.current) {
-          const dockRect = dockStation.getBoundingClientRect();
-          const sceneRect = sceneRef.current.getBoundingClientRect();
-          const dockX = dockRect.left - sceneRect.left + dockRect.width / 2;
-          const dockY = dockRect.top - sceneRect.top + dockRect.height / 2;
+        
+        if (distance < 7) {
+          // Click detected! Trigger high-fidelity fluid custom CSS-like kinetic slide transitions
+          if (isVinylAttachedRef.current && isMusicPlayerDocked) {
+            isVinylEjectingRef.current = true;
+            isVinylAttachingRef.current = false;
+            vinylEjectProgressRef.current = 0.0;
+          } else if (isMusicPlayerDocked && !isVinylAttachedRef.current) {
+            isVinylAttachingRef.current = true;
+            isVinylEjectingRef.current = false;
+            vinylAttachingProgressRef.current = 0.0;
+            vinylAttachStartPosRef.current = { x: bodies.vinyl.position.x, y: bodies.vinyl.position.y };
+          }
+        } else {
+          // Standard physical dragging attachment check
+          const dockStation = document.getElementById("dock-station");
+          if (isMusicPlayerDocked && dockStation && sceneRef.current) {
+            const dockRect = dockStation.getBoundingClientRect();
+            const sceneRect = sceneRef.current.getBoundingClientRect();
+            const dockX = dockRect.left - sceneRect.left + dockRect.width / 2;
+            const dockY = dockRect.top - sceneRect.top + dockRect.height / 2;
 
-          const bodyX = event.body.position.x;
-          const bodyY = event.body.position.y;
+            const bodyX = event.body.position.x;
+            const bodyY = event.body.position.y;
 
-          // Target offset aligns vinyl center with the left edge of the music player for exactly 50% exposure
-          const offsetPlayer = isMobileNow ? 150 : 192;
-          const targetX = dockX - offsetPlayer;
-          const targetY = dockY;
+            // Target offset aligns vinyl center with the left edge of the music player for exactly 50% exposure
+            const offsetPlayer = isMobileNow ? 150 : 192;
+            const targetX = dockX - offsetPlayer;
+            const targetY = dockY;
 
-          const distToAttach = Math.sqrt(Math.pow(bodyX - targetX, 2) + Math.pow(bodyY - targetY, 2));
+            const distToAttach = Math.sqrt(Math.pow(bodyX - targetX, 2) + Math.pow(bodyY - targetY, 2));
 
-          if (distToAttach < 150 || (Math.abs(bodyX - dockX) < 220 && Math.abs(bodyY - dockY) < 130)) {
-            Matter.Body.setPosition(event.body, { x: targetX, y: targetY });
-            Matter.Body.setVelocity(event.body, { x: 0, y: 0 });
-            Matter.Body.setAngle(event.body, 0);
-            Matter.Body.setAngularVelocity(event.body, 0);
+            if (distToAttach < 150 || (Math.abs(bodyX - dockX) < 220 && Math.abs(bodyY - dockY) < 130)) {
+              Matter.Body.setPosition(event.body, { x: targetX, y: targetY });
+              Matter.Body.setVelocity(event.body, { x: 0, y: 0 });
+              Matter.Body.setAngle(event.body, 0);
+              Matter.Body.setAngularVelocity(event.body, 0);
 
-            setVinylAttachedPersisted(true);
+              setVinylAttachedPersisted(true);
+            }
           }
         }
       }
@@ -2409,15 +2430,80 @@ export default function App() {
         Matter.Body.setAngularVelocity(body, 0);
       }
 
-      // Detach immediately when the user starts grabbing/dragging the vinyl to prevent physical snapping/fights
-      if (mouseConstraint.body === bodies.vinyl && isVinylAttachedRef.current) {
-        setVinylAttachedPersisted(false);
+      // Cancel any automated transitions if the user is actively holding/dragging the vinyl disc
+      if (mouseConstraint.body === bodies.vinyl) {
+        isVinylEjectingRef.current = false;
+        isVinylAttachingRef.current = false;
       }
 
-      // Pin vinyl to the left side of music player if music player is docked & vinyl is attached
+      // Detach when the user dragging the vinyl moves beyond a small threshold to prevent physical snapping/fights
+      if (mouseConstraint.body === bodies.vinyl && isVinylAttachedRef.current) {
+        const dx = mouse.position.x - dragStartPos.current.x;
+        const dy = mouse.position.y - dragStartPos.current.y;
+        const dragDist = Math.sqrt(dx * dx + dy * dy);
+        if (dragDist > 8) {
+          setVinylAttachedPersisted(false);
+          isVinylEjectingRef.current = false;
+          isVinylAttachingRef.current = false;
+        }
+      }
+
+      // Pin vinyl to the left side of music player if music player is docked & vinyl is attached or transit animation is playing
       const isVinylCurrentlyAttached = isVinylAttachedRef.current && isCurrentlyDocked;
-      if (isVinylCurrentlyAttached && mouseConstraint.body !== bodies.vinyl) {
-        const offsetPlayer = isMobileNow ? 150 : 192;
+      const offsetPlayer = isMobileNow ? 150 : 192;
+
+      if (isVinylEjectingRef.current && mouseConstraint.body !== bodies.vinyl) {
+        // Smoothly slide out from the player sleeve (from offsetPlayer to offsetPlayer * 1.6) and then release
+        if (vinylEjectProgressRef.current < 1.0) {
+          vinylEjectProgressRef.current = Math.min(1.0, vinylEjectProgressRef.current + 0.05);
+        }
+
+        const t = vinylEjectProgressRef.current;
+        const ease = t * t; // quadratic ease-in for acceleration
+        const currentOffset = offsetPlayer + (offsetPlayer * 1.6 - offsetPlayer) * ease;
+
+        Matter.Body.setPosition(bodies.vinyl, {
+          x: bodies.photo.position.x - currentOffset,
+          y: bodies.photo.position.y
+        });
+        Matter.Body.setVelocity(bodies.vinyl, { x: 0, y: 0 });
+        Matter.Body.setAngle(bodies.vinyl, 0);
+        Matter.Body.setAngularVelocity(bodies.vinyl, 0);
+
+        if (vinylEjectProgressRef.current >= 1.0) {
+          isVinylEjectingRef.current = false;
+          setVinylAttachedPersisted(false);
+          // Gently eject it out to the sandbox with a dynamic outward velocity so it rolls away nicely
+          Matter.Body.setVelocity(bodies.vinyl, { x: -6, y: -1 });
+          Matter.Body.setAngularVelocity(bodies.vinyl, -0.15);
+        }
+      } else if (isVinylAttachingRef.current && mouseConstraint.body !== bodies.vinyl) {
+        // Smoothly slide from its current hand-released position straight to the attached playing position
+        if (vinylAttachingProgressRef.current < 1.0) {
+          vinylAttachingProgressRef.current = Math.min(1.0, vinylAttachingProgressRef.current + 0.06);
+        }
+
+        const t = vinylAttachingProgressRef.current;
+        const ease = 1 - Math.pow(1 - t, 3.5); // cubic ease-out
+        const targetX = bodies.photo.position.x - offsetPlayer;
+        const targetY = bodies.photo.position.y;
+
+        const currentX = vinylAttachStartPosRef.current.x + (targetX - vinylAttachStartPosRef.current.x) * ease;
+        const currentY = vinylAttachStartPosRef.current.y + (targetY - vinylAttachStartPosRef.current.y) * ease;
+
+        Matter.Body.setPosition(bodies.vinyl, { x: currentX, y: currentY });
+        Matter.Body.setVelocity(bodies.vinyl, { x: 0, y: 0 });
+        Matter.Body.setAngle(bodies.vinyl, 0);
+        Matter.Body.setAngularVelocity(bodies.vinyl, 0);
+
+        if (vinylAttachingProgressRef.current >= 1.0) {
+          isVinylAttachingRef.current = false;
+          setVinylAttachedPersisted(true);
+        }
+      } else if (isVinylCurrentlyAttached && mouseConstraint.body !== bodies.vinyl) {
+        // Standard attached pinning with clean slide-in animation
+        isVinylEjectingRef.current = false;
+        isVinylAttachingRef.current = false;
         
         if (!lastAttachedRef.current) {
           lastAttachedRef.current = true;
@@ -2456,7 +2542,8 @@ export default function App() {
       if (vinylRef.current) {
         const offset = isMobileNow ? 64 : 80;
         vinylRef.current.style.transform = `translate(${bodies.vinyl.position.x - offset}px, ${bodies.vinyl.position.y - offset}px) rotate(${bodies.vinyl.angle}rad)`;
-        vinylRef.current.style.zIndex = isVinylCurrentlyAttached ? "30" : "45";
+        const isBeneath = isVinylCurrentlyAttached || isVinylEjectingRef.current;
+        vinylRef.current.style.zIndex = isBeneath ? "30" : "45";
       }
 
       // Check if we are actively dragging the photo body
