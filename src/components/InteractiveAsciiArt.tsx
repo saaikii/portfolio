@@ -62,22 +62,23 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = () => {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const container = containerRef.current;
+    if (!canvas || !container) return;
     const ctx = canvas.getContext("2d", { alpha: false }); // Optimize performance
     if (!ctx) return;
 
     let animId: number;
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
+    let width = (canvas.width = container.clientWidth || window.innerWidth);
+    let height = (canvas.height = container.clientHeight || window.innerHeight);
 
     // Grid cell dimensions for clean spacing
     const cellW = 14; 
     const cellH = 18; 
 
     const handleResize = () => {
-      if (!canvas) return;
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+      if (!canvas || !container) return;
+      width = canvas.width = container.clientWidth || window.innerWidth;
+      height = canvas.height = container.clientHeight || window.innerHeight;
     };
     window.addEventListener("resize", handleResize);
 

@@ -1577,11 +1577,18 @@ export default function App() {
     message: "",
   });
   const [isEmailCopied, setIsEmailCopied] = useState(false);
+  const [showToast, setShowToast] = useState(false);
+  const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => setIsInitialLoad(false), 3000);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      if (toastTimeoutRef.current) {
+        clearTimeout(toastTimeoutRef.current);
+      }
+    };
   }, []);
 
   const handleContactAction = () => {
@@ -1633,11 +1640,22 @@ export default function App() {
   };
 
   const copyEmail = () => {
-    navigator.clipboard.writeText("imadummy72@gmail.com");
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText("imadummy72@gmail.com").catch((err) => {
+        console.error("Failed to copy email: ", err);
+      });
+    }
     setIsEmailCopied(true);
-    setTimeout(() => {
+    
+    if (toastTimeoutRef.current) {
+      clearTimeout(toastTimeoutRef.current);
+    }
+    setShowToast(true);
+    
+    toastTimeoutRef.current = setTimeout(() => {
       setIsEmailCopied(false);
-    }, 2000);
+      setShowToast(false);
+    }, 2500);
   };
 
   useEffect(() => {
@@ -3931,24 +3949,33 @@ export default function App() {
         )}
       </main>
 
-      <footer
+      <motion.footer
         ref={footerRef}
         onMouseMove={handleFooterMouseMove}
         onMouseLeave={handleFooterMouseLeave}
-        className={`relative z-10 w-full h-screen overflow-hidden flex flex-col justify-between bg-black cursor-crosshair text-white px-8 md:px-16 lg:px-24 py-12 md:py-16 ${currentPath !== "/" ? "hidden" : ""}`}
+        initial={{ y: "15%", opacity: 0 }}
+        whileInView={{ y: 0, opacity: 1 }}
+        viewport={{ once: true, amount: 0.1 }}
+        transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+        className={`relative z-10 w-full min-h-screen md:h-screen overflow-hidden flex flex-col justify-between bg-black cursor-crosshair text-white px-6 sm:px-12 md:px-16 lg:px-24 py-10 md:py-16 ${currentPath !== "/" ? "hidden" : ""}`}
       >
         <InteractiveAsciiArt />
 
         {/* Top Grid Area with Multi-Column Links */}
-        <div className="relative z-10 w-full grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 text-sm md:text-base font-mono pointer-events-auto">
+        <div className="relative z-10 w-full grid grid-cols-2 md:grid-cols-3 gap-y-10 gap-x-6 md:gap-12 text-sm md:text-base font-mono pointer-events-auto">
           {/* Column 1: Personal Coordinates */}
           <motion.div 
             style={{ x: footerLogoX, y: footerLogoY }}
-            className="flex flex-col gap-1 md:gap-2 leading-relaxed"
+            className="col-span-2 md:col-span-1 flex flex-col gap-1 md:gap-2 leading-relaxed"
           >
             <a 
               href="mailto:imadummy72@gmail.com" 
-              className="text-white hover:text-zinc-300 transition-colors tracking-tight font-sans text-base md:text-lg lowercase"
+              onClick={(e) => {
+                e.preventDefault();
+                copyEmail();
+              }}
+              title="Click to copy email"
+              className="text-white hover:text-cyan-400 transition-colors tracking-tight font-sans text-base md:text-lg lowercase cursor-pointer"
             >
               imadummy72@gmail.com
             </a>
@@ -3960,7 +3987,7 @@ export default function App() {
           {/* Column 2: Social Connectivity */}
           <motion.div 
             style={{ x: footerLinksX, y: footerLinksY }}
-            className="flex flex-col gap-2 md:gap-3"
+            className="col-span-1 flex flex-col gap-2 md:gap-3"
           >
             <span className="text-zinc-600 text-xs tracking-widest uppercase mb-1">
               Social
@@ -3994,7 +4021,7 @@ export default function App() {
           {/* Column 3: Site Navigation */}
           <motion.div 
             style={{ x: footerLinksX, y: footerLinksY }}
-            className="flex flex-col gap-2 md:gap-3 md:items-end"
+            className="col-span-1 flex flex-col gap-2 md:gap-3 items-end"
           >
             <span className="text-zinc-600 text-xs tracking-widest uppercase mb-1">
               Menu
@@ -4002,34 +4029,34 @@ export default function App() {
             <a
               href="#home"
               onClick={(e) => scrollToSection(e, "home")}
-              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-left md:text-right"
+              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-right"
             >
               {TRANSLATIONS[currentLang].home?.toUpperCase() || "HOME"}
             </a>
             <a
               href="#about"
               onClick={(e) => scrollToSection(e, "about")}
-              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-left md:text-right"
+              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-right"
             >
               {TRANSLATIONS[currentLang].about?.toUpperCase() || "ABOUT"}
             </a>
             <a
               href="#works"
               onClick={(e) => scrollToSection(e, "works")}
-              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-left md:text-right"
+              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-right"
             >
               {TRANSLATIONS[currentLang].works?.toUpperCase() || "WORKS"}
             </a>
             <a
               href="#experiences"
               onClick={(e) => scrollToSection(e, "experiences")}
-              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-left md:text-right"
+              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-right"
             >
               {TRANSLATIONS[currentLang].experiences?.toUpperCase() || "EXPERIENCES"}
             </a>
             <button
               onClick={handleContactAction}
-              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase cursor-pointer text-left md:text-right"
+              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase cursor-pointer text-right"
             >
               {TRANSLATIONS[currentLang].letsTalk?.toUpperCase() || "CONTACT"}
             </button>
@@ -4053,7 +4080,7 @@ export default function App() {
             <span className="text-[#06b6d4] font-sans font-light">.</span>
           </h2>
         </motion.div>
-      </footer>
+      </motion.footer>
 
       <AnimatePresence>
         {selectedProject && (
@@ -5263,6 +5290,31 @@ export default function App() {
               {langToast.initial}
             </span>
             <span className="text-sm font-medium tracking-tight">{TRANSLATIONS[currentLang].languageChangedTo}{langToast.name}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showToast && (
+          <motion.div
+            initial={{ opacity: 0, y: 30, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.95 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            className={`fixed bottom-6 m-auto left-0 right-0 w-max max-w-xs z-[60] flex items-center gap-3 px-5 py-3 rounded-full shadow-2xl border ${
+              isDarkMode 
+                ? "bg-zinc-950/90 border-cyan-800/60 text-white backdrop-blur-md" 
+                : "bg-white/90 border-cyan-200/80 text-black backdrop-blur-md"
+            }`}
+          >
+            <span className={`flex flex-shrink-0 items-center justify-center w-6 h-6 rounded-md ${
+              isDarkMode ? "bg-cyan-500 text-black" : "bg-cyan-500 text-white"
+            }`}>
+              <Check size={12} className="stroke-[3]" />
+            </span>
+            <span className="text-sm font-medium tracking-tight">
+              Email {TRANSLATIONS[currentLang].copied || "Copied"}!
+            </span>
           </motion.div>
         )}
       </AnimatePresence>
