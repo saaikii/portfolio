@@ -4047,7 +4047,7 @@ export default function App() {
         <InteractiveAsciiArt themeColorRgb={activeTheme.rgb} />
 
         {/* Top Grid Area with Multi-Column Links */}
-        <div className="relative z-10 w-full grid grid-cols-2 md:grid-cols-3 gap-y-10 gap-x-6 md:gap-12 text-sm md:text-base font-mono pointer-events-auto">
+        <div className="relative z-10 w-full grid grid-cols-2 md:grid-cols-3 gap-y-10 gap-x-6 md:gap-12 text-sm md:text-base font-mono pointer-events-none">
           {/* Column 1: Personal Coordinates & Color Themes */}
           <motion.div 
             style={{ x: footerLogoX, y: footerLogoY }}
@@ -4169,7 +4169,7 @@ export default function App() {
               href="https://github.com/saaikii"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-left self-start"
+              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-left self-start pointer-events-auto"
             >
               Github
             </a>
@@ -4177,7 +4177,7 @@ export default function App() {
               href="https://www.facebook.com/saikiiiiii/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-zinc-400 hover:text-[#1877F2] transition-colors duration-300 tracking-wider text-xs uppercase text-left self-start"
+              className="text-zinc-400 hover:text-[#1877F2] transition-colors duration-300 tracking-wider text-xs uppercase text-left self-start pointer-events-auto"
             >
               Facebook
             </a>
@@ -4185,7 +4185,7 @@ export default function App() {
               href="https://x.com/saitokki13"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-left self-start"
+              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-left self-start pointer-events-auto"
             >
               Twitter / X
             </a>
@@ -4202,34 +4202,34 @@ export default function App() {
             <a
               href="#home"
               onClick={(e) => scrollToSection(e, "home")}
-              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-right"
+              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-right pointer-events-auto"
             >
               {TRANSLATIONS[currentLang].home?.toUpperCase() || "HOME"}
             </a>
             <a
               href="#about"
               onClick={(e) => scrollToSection(e, "about")}
-              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-right"
+              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-right pointer-events-auto"
             >
               {TRANSLATIONS[currentLang].about?.toUpperCase() || "ABOUT"}
             </a>
             <a
               href="#works"
               onClick={(e) => scrollToSection(e, "works")}
-              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-right"
+              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-right pointer-events-auto"
             >
               {TRANSLATIONS[currentLang].works?.toUpperCase() || "WORKS"}
             </a>
             <a
               href="#experiences"
               onClick={(e) => scrollToSection(e, "experiences")}
-              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-right"
+              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-right pointer-events-auto"
             >
               {TRANSLATIONS[currentLang].experiences?.toUpperCase() || "EXPERIENCES"}
             </a>
             <button
               onClick={handleContactAction}
-              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase cursor-pointer text-right"
+              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase cursor-pointer text-right pointer-events-auto"
             >
               {TRANSLATIONS[currentLang].letsTalk?.toUpperCase() || "CONTACT"}
             </button>

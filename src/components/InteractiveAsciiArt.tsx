@@ -34,9 +34,24 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
 
     const handleMouseMove = (e: MouseEvent) => {
       const rect = container.getBoundingClientRect();
-      mouseRef.current.targetX = e.clientX - rect.left;
-      mouseRef.current.targetY = e.clientY - rect.top;
-      mouseRef.current.active = true;
+      const clientX = e.clientX;
+      const clientY = e.clientY;
+      
+      // Determine if mouse is over the container
+      if (
+        clientX >= rect.left &&
+        clientX <= rect.right &&
+        clientY >= rect.top &&
+        clientY <= rect.bottom
+      ) {
+        mouseRef.current.targetX = clientX - rect.left;
+        mouseRef.current.targetY = clientY - rect.top;
+        mouseRef.current.active = true;
+      } else {
+        mouseRef.current.targetX = -1000;
+        mouseRef.current.targetY = -1000;
+        mouseRef.current.active = false;
+      }
     };
 
     const handleMouseLeave = () => {
@@ -48,24 +63,38 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
     const handleTouchMove = (e: TouchEvent) => {
       if (e.touches.length > 0) {
         const rect = container.getBoundingClientRect();
-        mouseRef.current.targetX = e.touches[0].clientX - rect.left;
-        mouseRef.current.targetY = e.touches[0].clientY - rect.top;
-        mouseRef.current.active = true;
+        const clientX = e.touches[0].clientX;
+        const clientY = e.touches[0].clientY;
+        
+        if (
+          clientX >= rect.left &&
+          clientX <= rect.right &&
+          clientY >= rect.top &&
+          clientY <= rect.bottom
+        ) {
+          mouseRef.current.targetX = clientX - rect.left;
+          mouseRef.current.targetY = clientY - rect.top;
+          mouseRef.current.active = true;
+        } else {
+          mouseRef.current.targetX = -1000;
+          mouseRef.current.targetY = -1000;
+          mouseRef.current.active = false;
+        }
       }
     };
 
-    container.addEventListener("mousemove", handleMouseMove, { passive: true });
-    container.addEventListener("mouseleave", handleMouseLeave, { passive: true });
-    container.addEventListener("touchstart", handleTouchMove, { passive: true });
-    container.addEventListener("touchmove", handleTouchMove, { passive: true });
-    container.addEventListener("touchend", handleMouseLeave, { passive: true });
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    window.addEventListener("mouseleave", handleMouseLeave, { passive: true });
+    window.addEventListener("touchstart", handleTouchMove, { passive: true });
+    window.addEventListener("touchmove", handleTouchMove, { passive: true });
+    window.addEventListener("touchend", handleMouseLeave, { passive: true });
 
     return () => {
-      container.removeEventListener("mousemove", handleMouseMove);
-      container.removeEventListener("mouseleave", handleMouseLeave);
-      container.removeEventListener("touchstart", handleTouchMove);
-      container.removeEventListener("touchmove", handleTouchMove);
-      container.removeEventListener("touchend", handleMouseLeave);
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("mouseleave", handleMouseLeave);
+      window.removeEventListener("touchstart", handleTouchMove);
+      window.removeEventListener("touchmove", handleTouchMove);
+      window.removeEventListener("touchend", handleMouseLeave);
     };
   }, []);
 
