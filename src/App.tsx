@@ -40,6 +40,7 @@ import {
   Briefcase,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   ArrowLeft,
   ArrowRight,
   Play,
@@ -594,6 +595,13 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     chatReplyProjects: "Rafael has worked on highly polished interactive systems, 3D web visualizations, and elegant user interfaces. You can view all featured designs and case studies in the Projects section!",
     chatReplySkills: "Rafael is highly proficient in interactive Figma prototyping, React, TypeScript, Tailwind CSS, Framer Motion, Spline 3D, and Adobe Creative Suite. You can view his skills marquee and core stack directly under the Experiences section!",
     chatReplyFallback: "I am a helpful assistant for Rafael's portfolio, but I can only answer questions using the built-in shortcuts. Please click one of the suggestion tags below (About Rafael, Past Projects, or Technical Skills) to find more info, or navigate directly using the menu!",
+    themeLabel: "Theme",
+    cyan: "Cyan",
+    emerald: "Emerald",
+    amber: "Amber",
+    violet: "Violet",
+    rose: "Rose",
+    silver: "Silver",
   },
   es: {
     home: "inicio",
@@ -674,6 +682,13 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     chatReplyProjects: "Rafael ha trabajado en sistemas interactivos muy pulidos, visualizaciones web 3D e interfaces de usuario elegantes. ¡Puedes ver todos los diseños destacados y listados de casos de estudio en la sección Trabajos!",
     chatReplySkills: "Rafael es altamente competente en prototipado interactivo en Figma, React, TypeScript, Tailwind CSS, Framer Motion, Spline 3D y Adobe Creative Suite. ¡Puedes ver su carrusel de habilidades y stack principal directamente bajo la sección Experiencias!",
     chatReplyFallback: "Soy un asistente útil para el portfolio de Rafael, pero solo puedo responder preguntas mediante los atajos integrados. Por favor, haz clic en una de las sugerencias (Sobre Rafael, Proyectos anteriores, o Habilidades técnicas) para obtener más información, o navega directamente usando el menú.",
+    themeLabel: "Tema",
+    cyan: "Cian",
+    emerald: "Esmeralda",
+    amber: "Ámbar",
+    violet: "Violeta",
+    rose: "Rosa",
+    silver: "Plata",
   },
   fr: {
     home: "accueil",
@@ -754,6 +769,13 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     chatReplyProjects: "Rafael a développé des systèmes interactifs soignés, des visualisations web 3D et des interfaces utilisateur élégantes. Vous pouvez explorer ses travaux phares et études de cas dans la section Projets !",
     chatReplySkills: "Rafael maîtrise parfaitement le prototypage interactif sur Figma, React, TypeScript, Tailwind CSS, Framer Motion, Spline 3D ainsi que la suite Adobe Creative. Explorez son défilement de compétences et sa stack principale dans la section Expériences !",
     chatReplyFallback: "Je suis un assistant utile pour le portfolio de Rafael, mais je peux uniquement répondre avec les raccourcis configurés. Cliquez sur l'une des suggestions ci-dessous (À propos de Rafael, Projets passés, ou Compétences techniques) ou utilisez directement le menu de navigation !",
+    themeLabel: "Thème",
+    cyan: "Cyan",
+    emerald: "Émeraude",
+    amber: "Ambre",
+    violet: "Violet",
+    rose: "Rose",
+    silver: "Argent",
   },
   de: {
     home: "start",
@@ -834,6 +856,13 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     chatReplyProjects: "Rafael hat an hochentwickelten interaktiven Systemen, 3D-Webvisualisierungen und eleganten Benutzeroberflächen gearbeitet. Sie können alle vorgestellten Projekte und Fallstudien im Bereich Arbeiten einsehen!",
     chatReplySkills: "Rafael verfügt über fundierte Kenntnisse im interaktiven Prototyping mit Figma, React, TypeScript, Tailwind CSS, Framer Motion, Spline 3D und der Adobe Creative Suite. Sie können sein Skills-Marquee und seinen Core-Stack direkt im Bereich Erfahrungen sehen!",
     chatReplyFallback: "Ich bin ein nützlicher Assistent für Rafaels Portfolio, kann aber nur Fragen über die integrierten Shortcuts beantworten. Bitte klicke auf eines der vorgeschlagenen Tags unten (Über Rafael, Vergangene Projekte oder Technische Skills) oder nutze das Menü zur direkten Navigation!",
+    themeLabel: "Farbe",
+    cyan: "Türkis",
+    emerald: "Smaragd",
+    amber: "Bernstein",
+    violet: "Violett",
+    rose: "Rosa",
+    silver: "Silber",
   },
   ja: {
     home: "ホーム",
@@ -914,6 +943,13 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     chatReplyProjects: "洗練されたインタラクティブシステム、3Dウェブビジュアライゼーション、およびエレガントなユーザーインターフェースの実績があります。厳選されたデザインとケーススタディは実績セクションからご覧いただけます。",
     chatReplySkills: "Figmaの双方向プロトタイピング、React、TypeScript、Tailwind CSS、Framer Motion、Spline 3D、Adobe Creative Suiteを高度に使いこなします。経験セクションにて、取得技術などのマーキーがご覧いただけます。",
     chatReplyFallback: "ポートフォリオのアシスタントですが、現在はプリセットの選択肢のみ回答可能です。ラファエルについて、過去の実績、取得技術のいずれかを選択するか、メニューから遷移してください！",
+    themeLabel: "テーマ",
+    cyan: "シアン",
+    emerald: "エメラルド",
+    amber: "アンバー",
+    violet: "バイオレット",
+    rose: "ローズ",
+    silver: "シルバー",
   },
   zh: {
     home: "首页",
@@ -994,6 +1030,13 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     chatReplyProjects: "拉菲尔曾参与高度精细的交互系统、3D 网页可视化和优雅的用户界面。您可以在作品部分查看所有特色设计和案例研究！",
     chatReplySkills: "拉菲尔熟练掌握 Figma 交互式原型设计、React、TypeScript、Tailwind CSS、Framer Motion、Spline 3D 和 Adobe Creative Suite。您可以在经验部分下方直接查看他的技能卡和核心技术栈！",
     chatReplyFallback: "我是拉菲尔作品集的虚拟助手，但我只能使用内置选项解答问题。请点击下方的建议标签（关于拉菲尔，过往项目，或技术技能）以查找更多信息，或直接使用导航菜单！",
+    themeLabel: "主题",
+    cyan: "青色",
+    emerald: "翡翠绿",
+    amber: "琥珀黄",
+    violet: "紫罗兰",
+    rose: "玫瑰粉",
+    silver: "银灰色",
   }
 };
 
@@ -1071,6 +1114,15 @@ const MEGA_MENU_ITEMS = [
   }
 ];
 
+const FOOTER_THEMES = [
+  { id: "cyan", rgb: [6, 182, 212] as [number, number, number], hex: "#06b6d4" },
+  { id: "emerald", rgb: [16, 185, 129] as [number, number, number], hex: "#10b981" },
+  { id: "amber", rgb: [245, 158, 11] as [number, number, number], hex: "#f59e0b" },
+  { id: "violet", rgb: [168, 85, 247] as [number, number, number], hex: "#a855f7" },
+  { id: "rose", rgb: [236, 72, 153] as [number, number, number], hex: "#ec4899" },
+  { id: "silver", rgb: [148, 163, 184] as [number, number, number], hex: "#94a3b8" }
+];
+
 export default function App() {
   const [isDarkMode, setIsDarkMode] = useState(() => {
     const saved = localStorage.getItem("isDarkMode");
@@ -1080,6 +1132,39 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem("isDarkMode", JSON.stringify(isDarkMode));
   }, [isDarkMode]);
+
+  const [footerThemeId, setFooterThemeId] = useState<string>(() => {
+    try {
+      return localStorage.getItem("footerThemeId") || "cyan";
+    } catch {
+      return "cyan";
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("footerThemeId", footerThemeId);
+    } catch {
+      // Ignored
+    }
+  }, [footerThemeId]);
+
+  const activeTheme = FOOTER_THEMES.find(t => t.id === footerThemeId) || FOOTER_THEMES[0];
+  const [isHoveringFooterEmail, setIsHoveringFooterEmail] = useState(false);
+  const [isFooterThemeDropdownOpen, setIsFooterThemeDropdownOpen] = useState(false);
+  const footerDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (footerDropdownRef.current && !footerDropdownRef.current.contains(event.target as Node)) {
+        setIsFooterThemeDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   const [currentPath, setCurrentPath] = useState(() => window.location.pathname);
 
@@ -3959,29 +4044,117 @@ export default function App() {
         transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
         className={`relative z-10 w-full min-h-screen md:h-screen overflow-hidden flex flex-col justify-between bg-black cursor-crosshair text-white px-6 sm:px-12 md:px-16 lg:px-24 py-10 md:py-16 ${currentPath !== "/" ? "hidden" : ""}`}
       >
-        <InteractiveAsciiArt />
+        <InteractiveAsciiArt themeColorRgb={activeTheme.rgb} />
 
         {/* Top Grid Area with Multi-Column Links */}
         <div className="relative z-10 w-full grid grid-cols-2 md:grid-cols-3 gap-y-10 gap-x-6 md:gap-12 text-sm md:text-base font-mono pointer-events-auto">
-          {/* Column 1: Personal Coordinates */}
+          {/* Column 1: Personal Coordinates & Color Themes */}
           <motion.div 
             style={{ x: footerLogoX, y: footerLogoY }}
-            className="col-span-2 md:col-span-1 flex flex-col gap-1 md:gap-2 leading-relaxed"
+            className="col-span-2 md:col-span-1 flex flex-col gap-4 leading-relaxed"
           >
-            <a 
-              href="mailto:imadummy72@gmail.com" 
-              onClick={(e) => {
-                e.preventDefault();
-                copyEmail();
-              }}
-              title="Click to copy email"
-              className="text-white hover:text-cyan-400 transition-colors tracking-tight font-sans text-base md:text-lg lowercase cursor-pointer"
-            >
-              imadummy72@gmail.com
-            </a>
-            <span className="text-zinc-500 text-xs md:text-sm tracking-widest uppercase">
-              © 2026
-            </span>
+            <div className="flex flex-col gap-1">
+              <a 
+                href="mailto:imadummy72@gmail.com" 
+                onClick={(e) => {
+                  e.preventDefault();
+                  copyEmail();
+                }}
+                onMouseEnter={() => setIsHoveringFooterEmail(true)}
+                onMouseLeave={() => setIsHoveringFooterEmail(false)}
+                title="Click to copy email"
+                className="transition-colors duration-300 tracking-tight font-sans text-base md:text-lg lowercase cursor-pointer"
+                style={{ color: isHoveringFooterEmail ? activeTheme.hex : "#ffffff" }}
+              >
+                imadummy72@gmail.com
+              </a>
+              <span className="text-zinc-500 text-xs md:text-sm tracking-widest uppercase">
+                © 2026
+              </span>
+            </div>
+
+            {/* Premium Minimal Theme Dropdown Selector */}
+            <div className="mt-4 md:mt-6 flex flex-col gap-2 w-48 relative" ref={footerDropdownRef}>
+              <span className="text-zinc-600 text-[10px] tracking-widest uppercase font-semibold">
+                {TRANSLATIONS[currentLang].themeLabel}
+              </span>
+              
+              <div className="relative font-sans pointer-events-auto">
+                <button
+                  type="button"
+                  onClick={() => setIsFooterThemeDropdownOpen(!isFooterThemeDropdownOpen)}
+                  className="w-full flex items-center justify-between py-1.5 bg-transparent text-xs tracking-wide text-zinc-400 hover:text-zinc-200 transition-all duration-200 cursor-pointer focus:outline-none"
+                >
+                  <div className="flex items-center gap-2">
+                    <span 
+                      className="w-2 h-2 rounded-full shadow-lg" 
+                      style={{ 
+                        backgroundColor: activeTheme.hex,
+                        boxShadow: `0 0 10px ${activeTheme.hex}`
+                      }} 
+                    />
+                    <span className="font-medium text-[11px] uppercase tracking-wider text-zinc-200">
+                      {TRANSLATIONS[currentLang][activeTheme.id]}
+                    </span>
+                  </div>
+                  <motion.div
+                    animate={{ rotate: isFooterThemeDropdownOpen ? 180 : 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="text-zinc-500"
+                  >
+                    <ChevronDown size={12} />
+                  </motion.div>
+                </button>
+
+                <AnimatePresence>
+                  {isFooterThemeDropdownOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -6, scale: 0.97 }}
+                      transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
+                      className="absolute top-full left-0 right-0 mt-1.5 z-50 overflow-hidden rounded-md bg-zinc-950 shadow-2xl"
+                    >
+                      <div className="py-1">
+                        {FOOTER_THEMES.map((theme) => {
+                          const isSelected = theme.id === footerThemeId;
+                          return (
+                            <button
+                              key={theme.id}
+                              type="button"
+                              onClick={() => {
+                                setFooterThemeId(theme.id);
+                                setIsFooterThemeDropdownOpen(false);
+                              }}
+                              className="w-full flex items-center justify-between px-3 py-2.5 text-left text-[11px] uppercase tracking-wider transition-colors hover:bg-zinc-900/60 text-zinc-400 hover:text-white cursor-pointer"
+                            >
+                              <div className="flex items-center gap-2">
+                                <span 
+                                  className="w-1.5 h-1.5 rounded-full" 
+                                  style={{ 
+                                    backgroundColor: theme.hex,
+                                    boxShadow: isSelected ? `0 0 8px ${theme.hex}` : "none"
+                                  }} 
+                                />
+                                <span className={isSelected ? "font-semibold text-white" : "font-normal"}>
+                                  {TRANSLATIONS[currentLang][theme.id]}
+                                </span>
+                              </div>
+                              {isSelected && (
+                                <div 
+                                  className="w-1 h-1 rounded-full"
+                                  style={{ backgroundColor: theme.hex }}
+                                />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
           </motion.div>
 
           {/* Column 2: Social Connectivity */}
@@ -4077,7 +4250,7 @@ export default function App() {
         >
           <h2 className="text-[14vw] sm:text-[13vw] font-light tracking-tighter leading-none text-left select-none text-white w-full font-display italic lowercase">
             <span>rafael</span>
-            <span className="text-[#06b6d4] font-sans font-light">.</span>
+            <span className="font-sans font-light" style={{ color: activeTheme.hex }}>.</span>
           </h2>
         </motion.div>
       </motion.footer>

@@ -2,11 +2,20 @@ import React, { useEffect, useRef } from "react";
 
 interface InteractiveAsciiArtProps {
   isDarkMode?: boolean;
+  themeColorRgb?: [number, number, number];
 }
 
-export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = () => {
+export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
+  themeColorRgb = [6, 182, 212]
+}) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  
+  // Use a ref to keep the active theme color synced to avoid resetting requestAnimationFrame
+  const themeColorRef = useRef(themeColorRgb);
+  useEffect(() => {
+    themeColorRef.current = themeColorRgb;
+  }, [themeColorRgb]);
   
   // High-performance state ref for mouse/touch tracking
   const mouseRef = useRef({ 
@@ -163,17 +172,18 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = () => {
           let color = "rgba(45, 45, 50, 0.25)"; // default subtle shadow
 
           if (finalVal > 0.15) {
+            const [tr, tg, tb] = themeColorRef.current;
             if (warpFactor > 0.05) {
-              // Mouse contact glow: transitions from beautiful electric cyan (rgb 6, 182, 212) to glowing violet (rgb 168, 85, 247)
-              const rCol = Math.floor(6 + 162 * warpFactor);
-              const gCol = Math.floor(182 - 97 * warpFactor);
-              const bCol = Math.floor(212 + 35 * warpFactor);
+              // Mouse contact glow: transitions from core theme color to a vibrant spotlight white/glowing tint
+              const rCol = Math.floor(tr + (255 - tr) * warpFactor * 0.6);
+              const gCol = Math.floor(tg + (255 - tg) * warpFactor * 0.6);
+              const bCol = Math.floor(tb + (255 - tb) * warpFactor * 0.6);
               const opacity = Math.min(1.0, 0.3 + warpFactor * 0.7);
               color = `rgba(${rCol}, ${gCol}, ${bCol}, ${opacity * finalVal})`;
             } else {
-              // High-end portfolio default cobalt cyan-teal organic wave gradient
+              // High-end portfolio organic wave gradient using chosen theme color
               const baseOpacity = Math.min(0.65, 0.1 + finalVal * 0.5);
-              color = `rgba(6, 182, 212, ${baseOpacity})`;
+              color = `rgba(${tr}, ${tg}, ${tb}, ${baseOpacity})`;
             }
           }
 
@@ -184,7 +194,8 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = () => {
 
       // Smooth background particle stream to add extra cosmic depth
       const starAmt = 20;
-      ctx.fillStyle = "rgba(6, 182, 212, 0.1)";
+      const [tr, tg, tb] = themeColorRef.current;
+      ctx.fillStyle = `rgba(${tr}, ${tg}, ${tb}, 0.12)`;
       for (let i = 0; i < starAmt; i++) {
         const starX = (Math.sin(t * 0.08 + i * 37.2) * 0.5 + 0.5) * width;
         const starY = (Math.cos(t * 0.05 + i * 19.8) * 0.5 + 0.5) * height;
