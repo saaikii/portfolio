@@ -111,7 +111,7 @@ export const VinylRecord: React.FC<VinylRecordProps> = ({ isDarkMode, isAttached
             )}
             
             {/* Vinyl Center Spindle Hole */}
-            <div className="absolute w-1 h-1 md:w-1.5 md:h-1.5 bg-[#050506] rounded-full z-20 shadow-[inset_0_1px_2px_rgba(0,0,0,1)] flex items-center justify-center" />
+            <div className="absolute w-1 h-1 md:w-1.5 md:h-1.5 bg-white rounded-full z-20 shadow-[inset_0_0.5px_1px_rgba(0,0,0,0.5)] flex items-center justify-center" />
           </div>
         </motion.div>
 
