@@ -1156,15 +1156,105 @@ export default function App() {
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (footerDropdownRef.current && !footerDropdownRef.current.contains(event.target as Node)) {
-        setIsFooterThemeDropdownOpen(false);
+      const target = event.target as HTMLElement;
+      if (target && target.closest(".footer-theme-selector")) {
+        return;
       }
+      setIsFooterThemeDropdownOpen(false);
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
+
+  const renderThemeDropdown = (isMobile: boolean) => {
+    return (
+      <div 
+        className={`mt-4 md:mt-6 flex flex-col gap-2 w-36 sm:w-40 md:w-48 relative footer-theme-selector ${isMobile ? "flex md:hidden" : "hidden md:flex"}`}
+      >
+        <span className="text-zinc-600 text-[10px] tracking-widest uppercase font-semibold">
+          {TRANSLATIONS[currentLang].themeLabel}
+        </span>
+        
+        <div className="relative font-sans pointer-events-auto">
+          <button
+            type="button"
+            onClick={() => setIsFooterThemeDropdownOpen(!isFooterThemeDropdownOpen)}
+            className="w-full flex items-center justify-between py-1.5 bg-transparent text-xs tracking-wide text-zinc-400 hover:text-zinc-200 transition-all duration-200 cursor-pointer focus:outline-none"
+          >
+            <div className="flex items-center gap-2">
+              <span 
+                className="w-2 h-2 rounded-full shadow-lg transition-transform duration-300" 
+                style={{ 
+                  backgroundColor: activeTheme.hex,
+                  boxShadow: `0 0 10px ${activeTheme.hex}`
+                }} 
+              />
+              <span className="font-medium text-[11px] uppercase tracking-wider text-zinc-200">
+                {TRANSLATIONS[currentLang][activeTheme.id]}
+              </span>
+            </div>
+            <motion.div
+              animate={{ rotate: isFooterThemeDropdownOpen ? 180 : 0 }}
+              transition={{ duration: 0.2 }}
+              className="text-zinc-500"
+            >
+              <ChevronDown size={12} />
+            </motion.div>
+          </button>
+
+          <AnimatePresence>
+            {isFooterThemeDropdownOpen && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute top-full left-0 right-0 mt-1.5 z-50 overflow-hidden rounded-md bg-zinc-950 shadow-2xl border border-zinc-800"
+              >
+                <div className="py-1">
+                  {FOOTER_THEMES.map((theme) => {
+                    const isSelected = theme.id === footerThemeId;
+                    return (
+                      <button
+                        key={theme.id}
+                        type="button"
+                        onClick={() => {
+                          setFooterThemeId(theme.id);
+                          setIsFooterThemeDropdownOpen(false);
+                        }}
+                        className="w-full flex items-center justify-between px-3 py-2.5 text-left text-[11px] uppercase tracking-wider transition-colors hover:bg-zinc-900/60 text-zinc-400 hover:text-white cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2">
+                          <span 
+                            className="w-1.5 h-1.5 rounded-full" 
+                            style={{ 
+                              backgroundColor: theme.hex,
+                              boxShadow: isSelected ? `0 0 8px ${theme.hex}` : "none"
+                            }} 
+                          />
+                          <span className={isSelected ? "font-semibold text-white" : "font-normal"}>
+                            {TRANSLATIONS[currentLang][theme.id]}
+                          </span>
+                        </div>
+                        {isSelected && (
+                          <div 
+                            className="w-1 h-1 rounded-full"
+                            style={{ backgroundColor: theme.hex }}
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
+    );
+  };
 
   const [currentPath, setCurrentPath] = useState(() => window.location.pathname);
 
@@ -4048,10 +4138,10 @@ export default function App() {
 
         {/* Top Grid Area with Multi-Column Links */}
         <div className="relative z-10 w-full grid grid-cols-2 md:grid-cols-3 gap-y-10 gap-x-6 md:gap-12 text-sm md:text-base font-mono pointer-events-none">
-          {/* Column 1: Personal Coordinates & Color Themes */}
+          {/* Column 1: Personal Coordinates */}
           <motion.div 
             style={{ x: footerLogoX, y: footerLogoY }}
-            className="col-span-2 md:col-span-1 flex flex-col gap-4 leading-relaxed"
+            className="col-span-2 md:col-span-1 flex flex-col gap-4 leading-relaxed relative z-20"
           >
             <div className="flex flex-col gap-1">
               <a 
@@ -4063,7 +4153,7 @@ export default function App() {
                 onMouseEnter={() => setIsHoveringFooterEmail(true)}
                 onMouseLeave={() => setIsHoveringFooterEmail(false)}
                 title="Click to copy email"
-                className="transition-colors duration-300 tracking-tight font-sans text-base md:text-lg lowercase cursor-pointer"
+                className="transition-colors duration-300 tracking-tight font-sans text-base md:text-lg lowercase cursor-pointer pointer-events-auto"
                 style={{ color: isHoveringFooterEmail ? activeTheme.hex : "#ffffff" }}
               >
                 imadummy72@gmail.com
@@ -4072,95 +4162,13 @@ export default function App() {
                 © 2026
               </span>
             </div>
-
-            {/* Premium Minimal Theme Dropdown Selector */}
-            <div className="mt-4 md:mt-6 flex flex-col gap-2 w-48 relative" ref={footerDropdownRef}>
-              <span className="text-zinc-600 text-[10px] tracking-widest uppercase font-semibold">
-                {TRANSLATIONS[currentLang].themeLabel}
-              </span>
-              
-              <div className="relative font-sans pointer-events-auto">
-                <button
-                  type="button"
-                  onClick={() => setIsFooterThemeDropdownOpen(!isFooterThemeDropdownOpen)}
-                  className="w-full flex items-center justify-between py-1.5 bg-transparent text-xs tracking-wide text-zinc-400 hover:text-zinc-200 transition-all duration-200 cursor-pointer focus:outline-none"
-                >
-                  <div className="flex items-center gap-2">
-                    <span 
-                      className="w-2 h-2 rounded-full shadow-lg" 
-                      style={{ 
-                        backgroundColor: activeTheme.hex,
-                        boxShadow: `0 0 10px ${activeTheme.hex}`
-                      }} 
-                    />
-                    <span className="font-medium text-[11px] uppercase tracking-wider text-zinc-200">
-                      {TRANSLATIONS[currentLang][activeTheme.id]}
-                    </span>
-                  </div>
-                  <motion.div
-                    animate={{ rotate: isFooterThemeDropdownOpen ? 180 : 0 }}
-                    transition={{ duration: 0.2 }}
-                    className="text-zinc-500"
-                  >
-                    <ChevronDown size={12} />
-                  </motion.div>
-                </button>
-
-                <AnimatePresence>
-                  {isFooterThemeDropdownOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -6, scale: 0.97 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: -6, scale: 0.97 }}
-                      transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-                      className="absolute top-full left-0 right-0 mt-1.5 z-50 overflow-hidden rounded-md bg-zinc-950 shadow-2xl"
-                    >
-                      <div className="py-1">
-                        {FOOTER_THEMES.map((theme) => {
-                          const isSelected = theme.id === footerThemeId;
-                          return (
-                            <button
-                              key={theme.id}
-                              type="button"
-                              onClick={() => {
-                                setFooterThemeId(theme.id);
-                                setIsFooterThemeDropdownOpen(false);
-                              }}
-                              className="w-full flex items-center justify-between px-3 py-2.5 text-left text-[11px] uppercase tracking-wider transition-colors hover:bg-zinc-900/60 text-zinc-400 hover:text-white cursor-pointer"
-                            >
-                              <div className="flex items-center gap-2">
-                                <span 
-                                  className="w-1.5 h-1.5 rounded-full" 
-                                  style={{ 
-                                    backgroundColor: theme.hex,
-                                    boxShadow: isSelected ? `0 0 8px ${theme.hex}` : "none"
-                                  }} 
-                                />
-                                <span className={isSelected ? "font-semibold text-white" : "font-normal"}>
-                                  {TRANSLATIONS[currentLang][theme.id]}
-                                </span>
-                              </div>
-                              {isSelected && (
-                                <div 
-                                  className="w-1 h-1 rounded-full"
-                                  style={{ backgroundColor: theme.hex }}
-                                />
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            </div>
+            {renderThemeDropdown(false)}
           </motion.div>
 
           {/* Column 2: Social Connectivity */}
           <motion.div 
             style={{ x: footerLinksX, y: footerLinksY }}
-            className="col-span-1 flex flex-col gap-2 md:gap-3"
+            className="col-span-1 flex flex-col gap-2 md:gap-3 relative z-20"
           >
             <span className="text-zinc-600 text-xs tracking-widest uppercase mb-1">
               Social
@@ -4189,6 +4197,8 @@ export default function App() {
             >
               Twitter / X
             </a>
+
+            {renderThemeDropdown(true)}
           </motion.div>
 
           {/* Column 3: Site Navigation */}
