@@ -1676,18 +1676,45 @@ export default function App() {
   useEffect(() => {
     if (!isAppLoading) return;
 
-    // Simulate initial application hardware/assets loading
-    const interval = setInterval(() => {
+    let timerId: NodeJS.Timeout;
+
+    const updateProgress = () => {
       setProgress((prev) => {
         if (prev >= 100) {
-          clearInterval(interval);
           return 100;
         }
-        return prev + 1;
-      });
-    }, 25);
 
-    return () => clearInterval(interval);
+        // Random small organic step sizes to make the gauge increment smoothly
+        let step = 1;
+        if (prev < 20) step = Math.floor(Math.random() * 2) + 1;
+        else if (prev < 50) step = Math.random() > 0.7 ? 2 : 1; 
+        else if (prev < 80) step = Math.floor(Math.random() * 2) + 1;
+        else step = 1;
+
+        const next = Math.min(100, prev + step);
+
+        // Measured base tick rate (35ms - 80ms) to ensure excellent build presence
+        let delay = Math.floor(Math.random() * 45) + 35;
+
+        // Elegant pauses when spanning crucial loader milestones to emphasize the technical system compilation
+        if (
+          (prev < 15 && next >= 15) ||
+          (prev < 40 && next >= 40) ||
+          (prev < 70 && next >= 70) ||
+          (prev < 90 && next >= 90)
+        ) {
+          delay = Math.floor(Math.random() * 300) + 500; // Pause for 500ms - 800ms
+        }
+
+        if (next < 100) {
+          timerId = setTimeout(updateProgress, delay);
+        }
+        return next;
+      });
+    };
+
+    timerId = setTimeout(updateProgress, 100);
+    return () => clearTimeout(timerId);
   }, [isAppLoading]);
 
   const [isInitialLoad, setIsInitialLoad] = useState(true);
@@ -2983,81 +3010,222 @@ export default function App() {
       className={`relative min-h-screen font-sans transition-colors duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-x-clip ${isDarkMode ? "bg-zinc-950 text-zinc-100" : "bg-zinc-50 text-zinc-900"}`}
     >
       <AnimatePresence mode="wait">
-        {isAppLoading && (
-          <motion.div
-            key="app-loader"
-            initial={{ scaleX: 1 }}
-            animate={progress >= 100 ? { scaleX: 0 } : { scaleX: 1 }}
-            transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
-            style={{ originX: 1 }} // Wipe from right
-            onAnimationComplete={() => {
-              if (progress >= 100) setIsAppLoading(false);
-            }}
-            className={`fixed inset-0 z-[100] ${isDarkMode ? "bg-black text-white" : "bg-zinc-50 text-zinc-950"} font-sans overflow-hidden`}
-          >
-            {/* Ghost Text Marquee */}
-            <div className="absolute inset-0 flex items-center overflow-hidden">
-              <motion.div
-                initial={{ x: 0 }}
-                animate={{ x: "-50%" }}
-                transition={{ repeat: Infinity, duration: 20, ease: "linear" }}
-                className={`whitespace-nowrap text-[20vw] font-bold ${isDarkMode ? "text-[#111]" : "text-zinc-200"} select-none pointer-events-none`}
-              >
-                {"RAFAEL ".repeat(8)}
-              </motion.div>
-            </div>
+        {isAppLoading && (() => {
+          const radius = 60;
+          const circumference = 2 * Math.PI * radius;
+          const strokeDashoffset = circumference - (progress / 100) * circumference;
+          
+          const letterContainerVariants = {
+            initial: {},
+            animate: {
+              transition: {
+                staggerChildren: 0.05
+              }
+            }
+          };
 
-            {/* Progress Bar */}
-            <div
-              className={`absolute inset-x-0 top-1/2 -translate-y-1/2 max-w-[80%] mx-auto h-[1px] ${isDarkMode ? "bg-zinc-800" : "bg-zinc-200"}`}
-            >
+          const letterVariants = {
+            initial: { opacity: 0, y: 15 },
+            animate: { 
+              opacity: 1, 
+              y: 0,
+              transition: {
+                duration: 0.6,
+                ease: [0.16, 1, 0.3, 1]
+              }
+            }
+          };
+
+          return (
+            <div className="fixed inset-0 z-[100] font-sans overflow-hidden select-none pointer-events-auto">
+              {/* Overlapping Staggered Curtain Reveal Columns */}
+              <div className="absolute inset-0 flex z-[1] pointer-events-none">
+                {[...Array(5)].map((_, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ y: 0 }}
+                    animate={progress >= 100 ? { y: "-100%" } : { y: 0 }}
+                    transition={{
+                      duration: 0.85,
+                      ease: [0.76, 0, 0.24, 1],
+                      delay: i * 0.08
+                    }}
+                    style={{
+                      left: `${i * 20}%`,
+                      width: "20.2vw",
+                      position: "absolute",
+                      top: 0,
+                      height: "100%",
+                      borderRight: isDarkMode 
+                        ? "1px solid rgba(255,255,255,0.015)" 
+                        : "1px solid rgba(0,0,0,0.01)"
+                    }}
+                    className={`h-full ${isDarkMode ? "bg-zinc-950" : "bg-zinc-100"}`}
+                    onAnimationComplete={() => {
+                      if (progress >= 100 && i === 4) {
+                        setIsAppLoading(false);
+                      }
+                    }}
+                  />
+                ))}
+              </div>
+
+              {/* Foreground UI and Graphics Overlay */}
               <motion.div
-                className={`h-full relative ${isDarkMode ? "bg-white" : "bg-zinc-950"}`}
-                style={{ width: `${progress}%` }}
+                initial={{ opacity: 1 }}
+                animate={progress >= 100 ? { opacity: 0, y: -30, scale: 0.98 } : { opacity: 1, y: 0, scale: 1 }}
+                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute inset-0 flex flex-col items-center justify-center z-[10] pointer-events-none"
               >
-                {/* Arrow Head */}
-                <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-[4px] pointer-events-none flex items-center justify-center">
-                  <svg
-                    width="12"
-                    height="12"
-                    viewBox="0 0 12 12"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                    className={isDarkMode ? "text-white" : "text-zinc-950"}
-                  >
-                    <path
-                      d="M3.5 2.5L7.5 6L3.5 9.5"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
+                {/* Subtle Grid overlay background */}
+                <div 
+                  className="absolute inset-0 opacity-10"
+                  style={{
+                    backgroundImage: isDarkMode 
+                      ? "linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px)"
+                      : "linear-gradient(to right, rgba(0,0,0,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,0.05) 1px, transparent 1px)",
+                    backgroundSize: "40px 40px"
+                  }}
+                />
+
+                {/* Pulsing Theme-Glow Spotlight */}
+                <motion.div
+                  animate={{
+                    opacity: [0.4, 0.7, 0.4],
+                    scale: [0.95, 1.05, 0.95]
+                  }}
+                  transition={{
+                    duration: 4,
+                    repeat: Infinity,
+                    ease: "easeInOut"
+                  }}
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    background: `radial-gradient(circle 500px at center, rgba(${activeTheme.rgb[0]}, ${activeTheme.rgb[1]}, ${activeTheme.rgb[2]}, 0.05) 0%, transparent 100%)`
+                  }}
+                />
+
+                {/* Corner crosshairs for technical precision look */}
+                <div className={`absolute top-12 left-12 w-4 h-4 text-[10px] font-light font-mono ${isDarkMode ? "text-zinc-800" : "text-zinc-300"}`}>+</div>
+                <div className={`absolute top-12 right-12 w-4 h-4 text-[10px] font-light font-mono ${isDarkMode ? "text-zinc-800" : "text-zinc-300"} text-right`}>+</div>
+                <div className={`absolute bottom-12 left-12 w-4 h-4 text-[10px] font-light font-mono ${isDarkMode ? "text-zinc-800" : "text-zinc-300"}`}>+</div>
+                <div className={`absolute bottom-12 right-12 w-4 h-4 text-[10px] font-light font-mono ${isDarkMode ? "text-zinc-800" : "text-zinc-300"} text-right`}>+</div>
+
+                {/* Centered Circular Dashboard visualizer */}
+                <div className="relative flex flex-col items-center gap-8">
+                  <div className="relative w-[160px] h-[160px] flex items-center justify-center">
+                    {/* SVG Concentric Gauge */}
+                    <svg width="160" height="160" className="relative">
+                      {/* Outer subtle rotating dashed ring */}
+                      <motion.circle
+                        cx="80"
+                        cy="80"
+                        r="74"
+                        stroke={isDarkMode ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.03)"}
+                        strokeWidth="1"
+                        fill="transparent"
+                        strokeDasharray="3 9"
+                        animate={{ rotate: 360 }}
+                        transition={{ repeat: Infinity, duration: 25, ease: "linear" }}
+                        style={{ originX: "80px", originY: "80px" }}
+                      />
+                      
+                      {/* Base solid track */}
+                      <circle
+                        cx="80"
+                        cy="80"
+                        r={radius}
+                        stroke={isDarkMode ? "rgba(255,255,255,0.02)" : "rgba(0,0,0,0.015)"}
+                        strokeWidth="1.5"
+                        fill="transparent"
+                      />
+
+                      {/* Active progress arc colored dynamically with activeTheme.hex */}
+                      <motion.circle
+                        cx="80"
+                        cy="80"
+                        r={radius}
+                        stroke={activeTheme.hex}
+                        strokeWidth="2.5"
+                        fill="transparent"
+                        strokeDasharray={circumference}
+                        strokeDashoffset={strokeDashoffset}
+                        strokeLinecap="round"
+                        transform="rotate(-90 80 80)"
+                        transition={{ ease: "easeOut", duration: 0.1 }}
+                      />
+
+                      {/* Innermost pulsing grid ticks */}
+                      <motion.circle
+                        cx="80"
+                        cy="80"
+                        r="46"
+                        stroke={activeTheme.hex}
+                        strokeWidth="1"
+                        fill="transparent"
+                        strokeDasharray="2 10"
+                        opacity={0.35}
+                        animate={{ rotate: -360 }}
+                        transition={{ repeat: Infinity, duration: 12, ease: "linear" }}
+                        style={{ originX: "80px", originY: "80px" }}
+                      />
+                    </svg>
+
+                    {/* Numeric Counter inside circle */}
+                    <div className="absolute inset-0 flex flex-col items-center justify-center">
+                      <div className="flex items-baseline select-none">
+                        <span className={`font-sans font-light text-3xl tracking-tighter ${isDarkMode ? "text-zinc-100" : "text-zinc-900"}`}>
+                          {String(Math.floor(progress)).padStart(3, "0")}
+                        </span>
+                      </div>
+                      <span className={`font-mono text-[8px] tracking-widest uppercase mt-0.5 ${isDarkMode ? "text-zinc-650" : "text-zinc-400"}`}>
+                        progress
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Centered Typography layout */}
+                  <div className="flex flex-col items-center text-center gap-1.5 z-[12]">
+                    <motion.div 
+                      variants={letterContainerVariants}
+                      initial="initial"
+                      animate="animate"
+                      className={`font-sans text-[11px] md:text-xs tracking-[0.4em] font-medium uppercase ${isDarkMode ? "text-zinc-300" : "text-zinc-700"}`}
+                    >
+                      {"RAFAEL".split("").map((letter, index) => (
+                        <motion.span key={index} variants={letterVariants} className="inline-block">
+                          {letter}
+                        </motion.span>
+                      ))}
+                    </motion.div>
+                    
+                    <span className={`h-px w-8 my-1 ${isDarkMode ? "bg-zinc-800" : "bg-zinc-200"}`} />
+
+                    {/* Sleek literal status message */}
+                    <div className={`font-mono text-[9px] uppercase tracking-[0.2em] h-4 ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}>
+                      {progress < 20
+                        ? "Initializing Systems"
+                        : progress < 45
+                          ? "Configuring Typographic Grid"
+                          : progress < 70
+                            ? "Compiling WebGL Shaders"
+                            : progress < 90
+                              ? "Setting Up Canvas Dimensions"
+                              : progress < 100
+                                ? "Resolving Matter Physics"
+                                : "Systems Calibrated"}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Subtitle brand stamp at the bottom center */}
+                <div className={`absolute bottom-8 font-mono text-[8px] tracking-[0.3em] uppercase ${isDarkMode ? "text-zinc-700" : "text-zinc-400"}`}>
+                  design portfolio / built in React
                 </div>
               </motion.div>
             </div>
-
-            {/* Counter */}
-            <div
-              className={`absolute bottom-6 right-6 font-mono text-[11px] uppercase tracking-widest ${isDarkMode ? "text-white" : "text-zinc-950"}`}
-            >
-              {String(Math.floor(progress)).padStart(3, "0")}
-            </div>
-
-            {/* Status */}
-            <div
-              className={`absolute bottom-6 left-6 font-mono text-[11px] uppercase tracking-widest ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}
-            >
-              {progress < 25
-                ? "Initializing"
-                : progress < 50
-                  ? "Loading assets"
-                  : progress < 75
-                    ? "Building scene"
-                    : "Almost ready"}
-            </div>
-          </motion.div>
-        )}
+          );
+        })()}
       </AnimatePresence>
 
       {/* WebGL Fluid Background - Hidden globally only when footer is displayed to conserve GPU, and disabled on mobile for performance/scroll fixes */}
