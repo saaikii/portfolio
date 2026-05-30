@@ -79,6 +79,7 @@ import { ResumeModal } from "./components/ResumeModal";
 import { ChatInterface } from "./components/ChatInterface";
 import { MusicPlayerProfile } from "./components/MusicPlayerProfile";
 import { InteractiveAsciiArt } from "./components/InteractiveAsciiArt";
+import { AsciiLoaderRain } from "./components/AsciiLoaderRain";
 import { Marquee } from "./components/Marquee";
 import { NotFound } from "./components/NotFound";
 import { VinylRecord } from "./components/VinylRecord";
@@ -2986,75 +2987,132 @@ export default function App() {
         {isAppLoading && (
           <motion.div
             key="app-loader"
-            initial={{ scaleX: 1 }}
-            animate={progress >= 100 ? { scaleX: 0 } : { scaleX: 1 }}
-            transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
-            style={{ originX: 1 }} // Wipe from right
+            initial={{ y: 0 }}
+            animate={progress >= 100 ? { y: "-100%" } : { y: 0 }}
+            transition={{ duration: 1.0, ease: [0.85, 0, 0.15, 1] }}
             onAnimationComplete={() => {
               if (progress >= 100) setIsAppLoading(false);
             }}
-            className={`fixed inset-0 z-[100] ${isDarkMode ? "bg-black text-white" : "bg-zinc-50 text-zinc-950"} font-sans overflow-hidden`}
+            className={`fixed inset-0 z-[100] ${isDarkMode ? "bg-[#09090b] text-white" : "bg-[#f4f4f5] text-zinc-950"} font-sans flex flex-col justify-between items-center py-16 md:py-24 px-6 overflow-hidden select-none`}
           >
-            {/* Ghost Text Marquee */}
-            <div className="absolute inset-0 flex items-center overflow-hidden">
-              <motion.div
-                initial={{ x: 0 }}
-                animate={{ x: "-50%" }}
-                transition={{ repeat: Infinity, duration: 20, ease: "linear" }}
-                className={`whitespace-nowrap text-[20vw] font-bold ${isDarkMode ? "text-[#111]" : "text-zinc-200"} select-none pointer-events-none`}
-              >
-                {"RAFAEL ".repeat(8)}
-              </motion.div>
+            {/* Soft Ambient Cinematic Glow */}
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0">
+              <motion.div 
+                animate={{ 
+                  scale: [1, 1.1, 1], 
+                  opacity: isDarkMode ? [0.15, 0.25, 0.15] : [0.08, 0.14, 0.08] 
+                }} 
+                transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }} 
+                className="w-[450px] h-[450px] md:w-[600px] md:h-[600px] rounded-full blur-[100px] md:blur-[130px]" 
+                style={{ 
+                  background: `radial-gradient(circle, ${activeTheme.hex}35 0%, transparent 70%)` 
+                }} 
+              />
             </div>
 
-            {/* Progress Bar */}
-            <div
-              className={`absolute inset-x-0 top-1/2 -translate-y-1/2 max-w-[80%] mx-auto h-[1px] ${isDarkMode ? "bg-zinc-800" : "bg-zinc-200"}`}
-            >
-              <motion.div
-                className={`h-full relative ${isDarkMode ? "bg-white" : "bg-zinc-950"}`}
-                style={{ width: `${progress}%` }}
-              >
-                {/* Arrow Head */}
-                <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-[4px] pointer-events-none flex items-center justify-center">
-                  <svg
-                    width="12"
-                    height="12"
-                    viewBox="0 0 12 12"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                    className={isDarkMode ? "text-white" : "text-zinc-950"}
+            {/* Elegant matching ASCII pattern rain backdrop */}
+            <AsciiLoaderRain isDarkMode={isDarkMode} themeColorRgb={activeTheme.rgb} />
+
+            {/* Top tiny ornamental branding */}
+            <div className={`relative z-10 font-mono text-[8px] sm:text-[9px] tracking-[0.4em] uppercase opacity-40 ${isDarkMode ? "text-zinc-400" : "text-zinc-600"}`}>
+              {TRANSLATIONS[currentLang].availableForWork || "SYSTEM INITIALIZATION"}
+            </div>
+
+            {/* Centered branding reveal of the name "rafael" */}
+            <div className="relative z-10 flex flex-col items-center gap-5 my-auto">
+              <div className="relative flex items-center">
+                <h1 className={`text-[12vw] sm:text-[8vw] md:text-[6.5vw] lg:text-[5vw] font-display italic font-light tracking-tight flex items-baseline leading-none select-none ${isDarkMode ? "text-zinc-100" : "text-zinc-900"}`}>
+                  {["r", "a", "f", "a", "e", "l"].map((char, index) => (
+                    <motion.span
+                      key={index}
+                      initial={{ opacity: 0, y: 35, filter: "blur(8px)" }}
+                      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                      transition={{
+                        duration: 0.9,
+                        delay: index * 0.07,
+                        ease: [0.16, 1, 0.3, 1]
+                      }}
+                      className="inline-block"
+                    >
+                      {char}
+                    </motion.span>
+                  ))}
+                  <motion.span
+                    initial={{ opacity: 0, scale: 0 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{
+                      duration: 0.6,
+                      delay: 0.55,
+                      ease: "easeOut"
+                    }}
+                    className="font-sans font-light"
+                    style={{ color: activeTheme.hex }}
                   >
-                    <path
-                      d="M3.5 2.5L7.5 6L3.5 9.5"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </div>
+                    .
+                  </motion.span>
+                </h1>
+              </div>
+
+              {/* Tagline showing craftsmanship keywords */}
+              <motion.div
+                initial={{ opacity: 0, y: 8, letterSpacing: "0.15em" }}
+                animate={{ opacity: 0.5, y: 0, letterSpacing: "0.3em" }}
+                transition={{ duration: 1.1, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                className={`font-mono text-[9px] uppercase tracking-[0.3em] font-medium text-center ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}
+              >
+                portfolio • design • code
               </motion.div>
             </div>
 
-            {/* Counter */}
-            <div
-              className={`absolute bottom-6 right-6 font-mono text-[11px] uppercase tracking-widest ${isDarkMode ? "text-white" : "text-zinc-950"}`}
-            >
-              {String(Math.floor(progress)).padStart(3, "0")}
-            </div>
+            {/* Bottom: Modern minimal progress indicators */}
+            <div className="relative z-10 w-full max-w-sm flex flex-col items-center justify-center gap-3 px-4 bg-transparent mt-auto mx-auto text-center">
+              <div className="relative flex items-center justify-center">
+                {/* SVG Circle Progress Track & Bar */}
+                <svg width="44" height="44" className="transform -rotate-90">
+                  <circle
+                    cx="22"
+                    cy="22"
+                    r="19"
+                    className={isDarkMode ? "stroke-zinc-900/40" : "stroke-zinc-200/90"}
+                    strokeWidth="1.5"
+                    fill="transparent"
+                  />
+                  <motion.circle
+                    cx="22"
+                    cy="22"
+                    r="19"
+                    stroke={activeTheme.hex}
+                    strokeWidth="1.5"
+                    fill="transparent"
+                    strokeDasharray="119.38"
+                    animate={{ strokeDashoffset: 119.38 - (progress / 100) * 119.38 }}
+                    transition={{ ease: "easeOut", duration: 0.1 }}
+                  />
+                </svg>
+                {/* blinking core dot */}
+                <motion.div 
+                  className="absolute w-1.5 h-1.5 rounded-full"
+                  style={{ backgroundColor: activeTheme.hex }}
+                  animate={{ scale: [0.8, 1.2, 0.8], opacity: [0.5, 1, 0.5] }}
+                  transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
+                />
+              </div>
 
-            {/* Status */}
-            <div
-              className={`absolute bottom-6 left-6 font-mono text-[11px] uppercase tracking-widest ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}
-            >
-              {progress < 25
-                ? "Initializing"
-                : progress < 50
-                  ? "Loading assets"
-                  : progress < 75
-                    ? "Building scene"
-                    : "Almost ready"}
+              {/* Status information & numeric counter */}
+              <div className="flex flex-col items-center justify-center gap-1.5 select-none text-center">
+                <div className={`font-mono text-[14px] font-semibold leading-none tracking-tight ${isDarkMode ? "text-white" : "text-zinc-900"}`}>
+                  {String(Math.floor(progress)).padStart(3, "0")}%
+                </div>
+                <div className={`font-mono text-[9px] uppercase tracking-[0.18em] ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}>
+                  {progress < 25
+                    ? "Initializing cores"
+                    : progress < 50
+                      ? "Loading core assets"
+                      : progress < 75
+                        ? "Refining interactions"
+                        : "Readying workspace"}
+                </div>
+              </div>
             </div>
           </motion.div>
         )}
