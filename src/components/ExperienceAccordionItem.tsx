@@ -60,7 +60,7 @@ export const ExperienceAccordionItem: React.FC<ExperienceAccordionItemProps> = (
       onMouseMove={handleMouseMove}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className={`group flex flex-col py-6 md:py-8 border-b transition-all duration-700 cursor-pointer overflow-hidden relative ${isDarkMode ? 'border-zinc-800' : 'border-zinc-200'} ${isOpen && !isDarkMode ? 'bg-zinc-200/50' : ''} ${isOpen && isDarkMode ? 'bg-white/5' : ''}`}
+      className={`group flex flex-col py-4 sm:py-5 md:py-8 border-b transition-all duration-700 cursor-pointer overflow-hidden relative ${isDarkMode ? 'border-zinc-800' : 'border-zinc-200'} ${isOpen && !isDarkMode ? 'bg-zinc-200/50' : ''} ${isOpen && isDarkMode ? 'bg-white/5' : ''}`}
       onClick={handleToggle}
     >
       {/* Active state left accent indicator */}
@@ -108,9 +108,9 @@ export const ExperienceAccordionItem: React.FC<ExperienceAccordionItemProps> = (
             transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
             className="overflow-hidden"
           >
-            <div className="pt-4 pb-2 px-4 md:px-6 flex flex-col md:flex-row gap-4 md:gap-16">
+            <div className="pt-2 md:pt-4 pb-2 md:pb-4 px-4 md:px-6 flex flex-col md:flex-row gap-4 md:gap-16">
               <div className="w-32 shrink-0 hidden md:block" />
-              <div className="flex-1 max-w-3xl flex flex-col gap-8">
+              <div className="flex-1 max-w-3xl flex flex-col gap-4 md:gap-8">
                 <p className={`text-lg font-light leading-relaxed ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
                   {exp.description}
                 </p>

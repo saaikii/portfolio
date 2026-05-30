@@ -102,7 +102,7 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
     const canvas = canvasRef.current;
     const container = containerRef.current;
     if (!canvas || !container) return;
-    const ctx = canvas.getContext("2d", { alpha: false }); // Optimize performance
+    const ctx = canvas.getContext("2d"); // Support transparency for seamless background blending desaturated of seams
     if (!ctx) return;
 
     let animId: number;
@@ -124,9 +124,8 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
     const asciiRamp = " .:-=+*#%@".split("");
 
     const render = (timeFrame: number) => {
-      // Background clear
-      ctx.fillStyle = "#000000";
-      ctx.fillRect(0, 0, width, height);
+      // Clear transparently to integrate seamlessly with the footer background and overlap section transitions
+      ctx.clearRect(0, 0, width, height);
 
       // Smooth mouse tracking interpolation
       const m = mouseRef.current;
@@ -188,7 +187,11 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
           }
 
           // Normalize the final combined field strength [0 to 1]
-          const finalVal = Math.min(1.0, Math.max(0.0, (wave + 1.0) / 2.0));
+          let finalVal = Math.min(1.0, Math.max(0.0, (wave + 1.0) / 2.0));
+
+          // Smoothly fade characters approaching the top border of the canvas to completely prevent hard edges
+          const topFade = Math.min(1.0, ny * 5.0);
+          finalVal = finalVal * topFade;
 
           // Fetch matching character
           const rampIdx = Math.floor(finalVal * (asciiRamp.length - 1));
@@ -245,12 +248,17 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
   return (
     <div
       ref={containerRef}
-      className="absolute inset-0 w-full h-full pointer-events-auto overflow-hidden z-0"
+      className="absolute -top-32 md:-top-48 left-0 right-0 bottom-0 pointer-events-auto overflow-hidden z-0"
     >
       <canvas
         ref={canvasRef}
         className="w-full h-full block opacity-60 md:opacity-80 transition-opacity duration-500"
       />
+      {/* Atmosphere top gradient fade overlay to integrate with preceding experiences section seamlessly */}
+      <div className="absolute top-0 left-0 right-0 h-48 md:h-64 bg-gradient-to-b from-black via-black/40 to-transparent pointer-events-none z-10" />
+      
+      {/* Soft bottom gradient to gently fade canvas characters towards the bottom of the footer */}
+      <div className="absolute bottom-0 left-0 right-0 h-32 md:h-48 bg-gradient-to-t from-black via-black/20 to-transparent pointer-events-none z-10" />
     </div>
   );
 };

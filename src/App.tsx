@@ -3975,6 +3975,11 @@ export default function App() {
           id="experiences"
           ref={experiencesRef}
           className="h-[400vh] relative z-20"
+          style={{
+            background: isDarkMode
+              ? "linear-gradient(to bottom, #09090b 0%, #0c0c0e 100%)"
+              : "linear-gradient(to bottom, #f8f9fa 0%, #0c0c0e 100%)"
+          }}
         >
           <div className="sticky top-0 h-[100dvh] w-full flex flex-col justify-start px-6 md:px-12 lg:px-24 pt-16 md:pt-24 lg:pt-32 pb-6 md:pb-8 overflow-hidden">
             <div className="w-full max-w-[1600px] mx-auto flex flex-col justify-start">
@@ -3986,14 +3991,14 @@ export default function App() {
                     [
                       "0%",
                       "0%",
-                      isMobileDevice ? "-15%" : "-10%",
-                      isMobileDevice ? "-35%" : "-20%",
-                      isMobileDevice ? "-45%" : "-25%",
+                      isMobileDevice ? "-25%" : "-12%",
+                      isMobileDevice ? "-52%" : "-24%",
+                      isMobileDevice ? "-72%" : "-35%",
                     ],
                   ),
                 }}
               >
-                <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-8 md:mb-16 gap-4 md:gap-8">
+                <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-4 sm:mb-6 md:mb-10 lg:mb-16 gap-4 md:gap-8">
                   <motion.h2
                     initial={{
                       opacity: 0,
@@ -4072,9 +4077,11 @@ export default function App() {
                 </div>
               </motion.div>
             </div>
+            {/* Sticky bottom ambient gradient to fade contents in and out at the bottom viewport edge */}
+            <div className="absolute bottom-0 left-0 right-0 h-16 md:h-32 bg-gradient-to-t from-black via-black/80 to-transparent pointer-events-none z-30" />
           </div>
           {/* Gradient overlay to seamlessly blend with the black footer */}
-          <div className="absolute bottom-0 left-0 right-0 h-64 md:h-96 pointer-events-none bg-gradient-to-t from-black to-transparent z-30" />
+          <div className="absolute bottom-0 left-0 right-0 h-20 sm:h-32 md:h-48 lg:h-64 pointer-events-none bg-gradient-to-t from-black to-transparent z-30" />
         </section>
           </>
         )}
@@ -4084,11 +4091,11 @@ export default function App() {
         ref={footerRef}
         onMouseMove={handleFooterMouseMove}
         onMouseLeave={handleFooterMouseLeave}
-        initial={{ y: "15%", opacity: 0 }}
-        whileInView={{ y: 0, opacity: 1 }}
-        viewport={{ once: true, amount: 0.1 }}
-        transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-        className={`relative z-10 w-full min-h-screen md:h-screen overflow-hidden flex flex-col justify-between bg-black cursor-crosshair text-white px-6 sm:px-12 md:px-16 lg:px-24 py-10 md:py-16 ${currentPath !== "/" ? "hidden" : ""}`}
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true, amount: 0.05 }}
+        transition={{ duration: 0.8, ease: "easeOut" }}
+        className={`relative z-30 shadow-[0_-50px_100px_rgba(12,12,14,0.95)] w-full min-h-screen md:h-screen flex flex-col justify-between bg-black cursor-crosshair text-white px-6 sm:px-12 md:px-16 lg:px-24 py-10 md:py-16 ${currentPath !== "/" ? "hidden" : ""}`}
       >
         <InteractiveAsciiArt themeColorRgb={activeTheme.rgb} />
 
