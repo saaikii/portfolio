@@ -6,6 +6,7 @@ interface InteractiveAsciiArtProps {
 }
 
 export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
+  isDarkMode = true,
   themeColorRgb = [6, 182, 212]
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -16,6 +17,11 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
   useEffect(() => {
     themeColorRef.current = themeColorRgb;
   }, [themeColorRgb]);
+
+  const isDarkModeRef = useRef(isDarkMode);
+  useEffect(() => {
+    isDarkModeRef.current = isDarkMode;
+  }, [isDarkMode]);
   
   // High-performance state ref for mouse/touch tracking
   const mouseRef = useRef({ 
@@ -201,20 +207,31 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
           if (char === " " || char === ".") continue;
 
           // Color Scheme selection
-          let color = "rgba(45, 45, 50, 0.25)"; // default subtle shadow
+          let color = isDarkModeRef.current ? "rgba(45, 45, 50, 0.25)" : "rgba(180, 180, 185, 0.20)"; // default subtle shadow
 
           if (finalVal > 0.15) {
             const [tr, tg, tb] = themeColorRef.current;
             if (warpFactor > 0.05) {
-              // Mouse contact glow: transitions from core theme color to a vibrant spotlight white/glowing tint
-              const rCol = Math.floor(tr + (255 - tr) * warpFactor * 0.6);
-              const gCol = Math.floor(tg + (255 - tg) * warpFactor * 0.6);
-              const bCol = Math.floor(tb + (255 - tb) * warpFactor * 0.6);
-              const opacity = Math.min(1.0, 0.3 + warpFactor * 0.7);
-              color = `rgba(${rCol}, ${gCol}, ${bCol}, ${opacity * finalVal})`;
+              if (isDarkModeRef.current) {
+                // Mouse contact glow: transitions from core theme color to a vibrant spotlight white/glowing tint
+                const rCol = Math.floor(tr + (255 - tr) * warpFactor * 0.6);
+                const gCol = Math.floor(tg + (255 - tg) * warpFactor * 0.6);
+                const bCol = Math.floor(tb + (255 - tb) * warpFactor * 0.6);
+                const opacity = Math.min(1.0, 0.3 + warpFactor * 0.7);
+                color = `rgba(${rCol}, ${gCol}, ${bCol}, ${opacity * finalVal})`;
+              } else {
+                // Light mode: transition to a deeper, richer contrast shade when hovered
+                const rCol = Math.floor(tr * (1 - warpFactor * 0.35));
+                const gCol = Math.floor(tg * (1 - warpFactor * 0.35));
+                const bCol = Math.floor(tb * (1 - warpFactor * 0.35));
+                const opacity = Math.min(1.0, 0.5 + warpFactor * 0.5);
+                color = `rgba(${rCol}, ${gCol}, ${bCol}, ${opacity * finalVal})`;
+              }
             } else {
               // High-end portfolio organic wave gradient using chosen theme color
-              const baseOpacity = Math.min(0.65, 0.1 + finalVal * 0.5);
+              const baseOpacity = isDarkModeRef.current 
+                ? Math.min(0.65, 0.1 + finalVal * 0.5)
+                : Math.min(0.8, 0.25 + finalVal * 0.55);
               color = `rgba(${tr}, ${tg}, ${tb}, ${baseOpacity})`;
             }
           }
@@ -227,7 +244,9 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
       // Smooth background particle stream to add extra cosmic depth
       const starAmt = 20;
       const [tr, tg, tb] = themeColorRef.current;
-      ctx.fillStyle = `rgba(${tr}, ${tg}, ${tb}, 0.12)`;
+      ctx.fillStyle = isDarkModeRef.current 
+        ? `rgba(${tr}, ${tg}, ${tb}, 0.12)`
+        : `rgba(${tr}, ${tg}, ${tb}, 0.30)`;
       for (let i = 0; i < starAmt; i++) {
         const starX = (Math.sin(t * 0.08 + i * 37.2) * 0.5 + 0.5) * width;
         const starY = (Math.cos(t * 0.05 + i * 19.8) * 0.5 + 0.5) * height;
@@ -255,10 +274,14 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
         className="w-full h-full block opacity-60 md:opacity-80 transition-opacity duration-500"
       />
       {/* Atmosphere top gradient fade overlay to integrate with preceding experiences section seamlessly */}
-      <div className="absolute top-0 left-0 right-0 h-48 md:h-64 bg-gradient-to-b from-black via-black/40 to-transparent pointer-events-none z-10" />
+      <div className={`absolute top-0 left-0 right-0 h-48 md:h-64 bg-gradient-to-b ${
+        isDarkMode ? "from-black via-black/40" : "from-[#f8f9fa] via-[#f8f9fa]/40"
+      } to-transparent pointer-events-none z-10 transition-colors duration-500`} />
       
       {/* Soft bottom gradient to gently fade canvas characters towards the bottom of the footer */}
-      <div className="absolute bottom-0 left-0 right-0 h-32 md:h-48 bg-gradient-to-t from-black via-black/20 to-transparent pointer-events-none z-10" />
+      <div className={`absolute bottom-0 left-0 right-0 h-32 md:h-48 bg-gradient-to-t ${
+        isDarkMode ? "from-black via-black/20" : "from-[#f8f9fa] via-[#f8f9fa]/20"
+      } to-transparent pointer-events-none z-10 transition-colors duration-500`} />
     </div>
   );
 };

@@ -1197,7 +1197,7 @@ export default function App() {
                 
                 {/* Color Swatch Circle with micro-interactions */}
                 <motion.span 
-                  className="w-3 h-3 rounded-full transition-shadow duration-300 group-hover:shadow-[0_0_8px_rgba(255,255,255,0.4)]"
+                  className={`w-3 h-3 rounded-full transition-shadow duration-300 ${isDarkMode ? "group-hover:shadow-[0_0_8px_rgba(255,255,255,0.45)]" : "group-hover:shadow-[0_0_8px_rgba(0,0,0,0.2)]"}`}
                   style={{ 
                     backgroundColor: theme.hex,
                   }}
@@ -3978,7 +3978,7 @@ export default function App() {
           style={{
             background: isDarkMode
               ? "linear-gradient(to bottom, #09090b 0%, #0c0c0e 100%)"
-              : "linear-gradient(to bottom, #f8f9fa 0%, #0c0c0e 100%)"
+              : "linear-gradient(to bottom, #f8f9fa 0%, #f4f4f5 100%)"
           }}
         >
           <div className="sticky top-0 h-[100dvh] w-full flex flex-col justify-start px-6 md:px-12 lg:px-24 pt-16 md:pt-24 lg:pt-32 pb-6 md:pb-8 overflow-hidden">
@@ -4078,10 +4078,10 @@ export default function App() {
               </motion.div>
             </div>
             {/* Sticky bottom ambient gradient to fade contents in and out at the bottom viewport edge */}
-            <div className="absolute bottom-0 left-0 right-0 h-16 md:h-32 bg-gradient-to-t from-black via-black/80 to-transparent pointer-events-none z-30" />
+            <div className={`absolute bottom-0 left-0 right-0 h-16 md:h-32 bg-gradient-to-t ${isDarkMode ? "from-black via-black/80" : "from-[#f4f4f5] via-[#f4f4f5]/80"} to-transparent pointer-events-none z-30`} />
           </div>
-          {/* Gradient overlay to seamlessly blend with the black footer */}
-          <div className="absolute bottom-0 left-0 right-0 h-20 sm:h-32 md:h-48 lg:h-64 pointer-events-none bg-gradient-to-t from-black to-transparent z-30" />
+          {/* Gradient overlay to seamlessly blend with the footer */}
+          <div className={`absolute bottom-0 left-0 right-0 h-20 sm:h-32 md:h-48 lg:h-64 pointer-events-none bg-gradient-to-t ${isDarkMode ? "from-[#0c0c0e]" : "from-[#f4f4f5]"} to-transparent z-30`} />
         </section>
           </>
         )}
@@ -4095,9 +4095,13 @@ export default function App() {
         whileInView={{ opacity: 1 }}
         viewport={{ once: true, amount: 0.05 }}
         transition={{ duration: 0.8, ease: "easeOut" }}
-        className={`relative z-30 shadow-[0_-50px_100px_rgba(12,12,14,0.95)] w-full min-h-screen md:h-screen flex flex-col justify-between bg-black cursor-crosshair text-white px-6 sm:px-12 md:px-16 lg:px-24 py-10 md:py-16 ${currentPath !== "/" ? "hidden" : ""}`}
+        className={`relative z-30 ${
+          isDarkMode
+            ? "bg-black text-white shadow-[0_-50px_100px_rgba(12,12,14,0.95)]"
+            : "bg-[#f4f4f5] text-zinc-900 shadow-[0_-50px_100px_rgba(244,244,245,0.95)]"
+        } w-full min-h-screen md:h-screen flex flex-col justify-between cursor-crosshair px-6 sm:px-12 md:px-16 lg:px-24 py-10 md:py-16 transition-colors duration-500 ${currentPath !== "/" ? "hidden" : ""}`}
       >
-        <InteractiveAsciiArt themeColorRgb={activeTheme.rgb} />
+        <InteractiveAsciiArt isDarkMode={isDarkMode} themeColorRgb={activeTheme.rgb} />
 
         {/* Top Grid Area with Multi-Column Links */}
         <div className="relative z-10 w-full grid grid-cols-2 md:grid-cols-3 gap-y-10 gap-x-6 md:gap-12 text-sm md:text-base font-mono pointer-events-none">
@@ -4117,11 +4121,11 @@ export default function App() {
                 onMouseLeave={() => setIsHoveringFooterEmail(false)}
                 title="Click to copy email"
                 className="transition-colors duration-300 tracking-tight font-sans text-base md:text-lg lowercase cursor-pointer pointer-events-auto"
-                style={{ color: isHoveringFooterEmail ? activeTheme.hex : "#ffffff" }}
+                style={{ color: isHoveringFooterEmail ? activeTheme.hex : (isDarkMode ? "#ffffff" : "#18181b") }}
               >
                 imadummy72@gmail.com
               </a>
-              <span className="text-zinc-500 text-xs md:text-sm tracking-widest uppercase">
+              <span className="text-zinc-505 text-xs md:text-sm tracking-widest uppercase">
                 © 2026
               </span>
             </div>
@@ -4141,7 +4145,7 @@ export default function App() {
                 href="https://github.com/saaikii"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-zinc-400 hover:text-white transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110"
+                className={`text-zinc-400 ${isDarkMode ? "hover:text-white" : "hover:text-zinc-900"} transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110`}
                 title="Github"
               >
                 <Github size={18} />
@@ -4159,7 +4163,7 @@ export default function App() {
                 href="https://x.com/saitokki13"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-zinc-400 hover:text-white transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110"
+                className={`text-zinc-400 ${isDarkMode ? "hover:text-white" : "hover:text-zinc-900"} transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110`}
                 title="Twitter / X"
               >
                 <svg
@@ -4186,34 +4190,34 @@ export default function App() {
             <a
               href="#home"
               onClick={(e) => scrollToSection(e, "home")}
-              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-right pointer-events-auto"
+              className={`text-zinc-400 ${isDarkMode ? "hover:text-white" : "hover:text-zinc-900"} transition-colors duration-300 tracking-wider text-xs uppercase text-right pointer-events-auto`}
             >
               {TRANSLATIONS[currentLang].home?.toUpperCase() || "HOME"}
             </a>
             <a
               href="#about"
               onClick={(e) => scrollToSection(e, "about")}
-              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-right pointer-events-auto"
+              className={`text-zinc-400 ${isDarkMode ? "hover:text-white" : "hover:text-zinc-900"} transition-colors duration-300 tracking-wider text-xs uppercase text-right pointer-events-auto`}
             >
               {TRANSLATIONS[currentLang].about?.toUpperCase() || "ABOUT"}
             </a>
             <a
               href="#works"
               onClick={(e) => scrollToSection(e, "works")}
-              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-right pointer-events-auto"
+              className={`text-zinc-400 ${isDarkMode ? "hover:text-white" : "hover:text-zinc-900"} transition-colors duration-300 tracking-wider text-xs uppercase text-right pointer-events-auto`}
             >
               {TRANSLATIONS[currentLang].works?.toUpperCase() || "WORKS"}
             </a>
             <a
               href="#experiences"
               onClick={(e) => scrollToSection(e, "experiences")}
-              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-right pointer-events-auto"
+              className={`text-zinc-400 ${isDarkMode ? "hover:text-white" : "hover:text-zinc-900"} transition-colors duration-300 tracking-wider text-xs uppercase text-right pointer-events-auto`}
             >
               {TRANSLATIONS[currentLang].experiences?.toUpperCase() || "EXPERIENCES"}
             </a>
             <button
               onClick={handleContactAction}
-              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase cursor-pointer text-right pointer-events-auto"
+              className={`text-zinc-400 ${isDarkMode ? "hover:text-white" : "hover:text-zinc-900"} transition-colors duration-300 tracking-wider text-xs uppercase cursor-pointer text-right pointer-events-auto`}
             >
               {TRANSLATIONS[currentLang].letsTalk?.toUpperCase() || "CONTACT"}
             </button>
@@ -4222,7 +4226,11 @@ export default function App() {
 
         {/* Dynamic availability indicator */}
         <div className="absolute inset-0 z-0 flex items-center justify-center pointer-events-none opacity-20">
-          <div className="text-zinc-900 border border-zinc-900/10 text-[10px] font-mono tracking-[0.5em] uppercase px-4 py-1.5 rounded-full select-none">
+          <div className={`border text-[10px] font-mono tracking-[0.5em] uppercase px-4 py-1.5 rounded-full select-none ${
+            isDarkMode 
+              ? "text-zinc-200 border-zinc-800" 
+              : "text-zinc-800 border-zinc-300"
+          }`}>
             {TRANSLATIONS[currentLang].availableForWork}
           </div>
         </div>
@@ -4232,7 +4240,7 @@ export default function App() {
           style={{ x: footerLogoX, y: footerLogoY }}
           className="relative z-10 w-full mt-auto select-none pointer-events-none"
         >
-          <h2 className="text-[14vw] sm:text-[13vw] font-light tracking-tighter leading-none text-left select-none text-white w-full font-display italic lowercase">
+          <h2 className={`text-[14vw] sm:text-[13vw] font-light tracking-tighter leading-none text-left select-none ${isDarkMode ? "text-white" : "text-zinc-950"} w-full font-display italic lowercase`}>
             <span>rafael</span>
             <span className="font-sans font-light" style={{ color: activeTheme.hex }}>.</span>
           </h2>
