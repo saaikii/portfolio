@@ -4224,16 +4224,7 @@ export default function App() {
           </motion.div>
         </div>
 
-        {/* Dynamic availability indicator */}
-        <div className="absolute inset-0 z-0 flex items-center justify-center pointer-events-none opacity-20">
-          <div className={`border text-[10px] font-mono tracking-[0.5em] uppercase px-4 py-1.5 rounded-full select-none ${
-            isDarkMode 
-              ? "text-zinc-200 border-zinc-800" 
-              : "text-zinc-800 border-zinc-300"
-          }`}>
-            {TRANSLATIONS[currentLang].availableForWork}
-          </div>
-        </div>
+
 
         {/* Bottom Editorial branding signature */}
         <motion.div
