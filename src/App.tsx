@@ -376,14 +376,16 @@ interface ProjectCardProps {
   isDarkMode: any;
   setSelectedProject: (project: any) => void;
   setCurrentImageIndex: (idx: any) => void;
+  isVisible?: boolean;
 }
 
-const ProjectCard = ({
+const ProjectCardInner = ({
   project,
   index,
   isDarkMode,
   setSelectedProject,
   setCurrentImageIndex,
+  isVisible = true,
 }: ProjectCardProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
@@ -432,27 +434,34 @@ const ProjectCard = ({
                 isDarkMode ? "bg-zinc-900 border-zinc-800" : "bg-zinc-100 border-zinc-200"
               }`}
             >
-              <SafeImage
-                src={project.image}
-                alt={project.title}
-                style={{ scale: 1.05 }}
-                className={`absolute inset-0 w-full h-full object-cover group-hover:scale-[1.10] transition-transform duration-[1.5s] ease-out mix-blend-luminosity hover:mix-blend-normal opacity-80 group-hover:opacity-100 ${(project.video || project.videos?.length) ? "group-hover:opacity-0" : ""}`}
-                referrerPolicy="no-referrer"
-                loading="lazy"
-                aspectRatio="4/3"
-                containerClassName="w-full h-full"
-                fallbackSrc="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80"
-              />
-              
-              {(project.video || (project.videos && project.videos.length > 0)) && (
-                <video
-                  src={project.videos?.[0] || project.video}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  className="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 scale-105 group-hover:scale-100 transition-all duration-700"
-                />
+              {isVisible ? (
+                <>
+                  <SafeImage
+                    src={project.image}
+                    alt={project.title}
+                    style={{ scale: 1.05 }}
+                    className={`absolute inset-0 w-full h-full object-cover group-hover:scale-[1.10] transition-transform duration-[1.5s] ease-out mix-blend-luminosity hover:mix-blend-normal opacity-80 group-hover:opacity-100 ${(project.video || project.videos?.length) ? "group-hover:opacity-0" : ""}`}
+                    referrerPolicy="no-referrer"
+                    loading="lazy"
+                    aspectRatio="4/3"
+                    containerClassName="w-full h-full"
+                    fallbackSrc="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80"
+                  />
+                  
+                  {(project.video || (project.videos && project.videos.length > 0)) && (
+                    <video
+                      src={project.videos?.[0] || project.video}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      className="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 scale-105 group-hover:scale-100 transition-all duration-700"
+                    />
+                  )}
+                </>
+              ) : (
+                /* Sleek animated wireframe during virtualization */
+                <div className={`w-full h-full animate-pulse ${isDarkMode ? "bg-zinc-900/30" : "bg-zinc-250/30"}`} />
               )}
               
               <div className="absolute inset-0 border border-black/10 dark:border-white/10 pointer-events-none" />
@@ -504,6 +513,67 @@ const ProjectCard = ({
           </div>
         </motion.div>
       </motion.div>
+    </div>
+  );
+};
+
+// Memoize to prevent any parent triggers from cascading unnecessary calculations downstream
+const ProjectCard = React.memo(ProjectCardInner, (prevProps, nextProps) => {
+  return (
+    prevProps.project.id === nextProps.project.id &&
+    prevProps.index === nextProps.index &&
+    prevProps.isDarkMode === nextProps.isDarkMode &&
+    prevProps.isVisible === nextProps.isVisible &&
+    prevProps.setSelectedProject === nextProps.setSelectedProject &&
+    prevProps.setCurrentImageIndex === nextProps.setCurrentImageIndex
+  );
+});
+ProjectCard.displayName = "ProjectCard";
+
+// High-Performance Virtualization Wrapper implementing IntersectionObserver windowing
+const VirtualProjectCard = ({
+  project,
+  index,
+  isDarkMode,
+  setSelectedProject,
+  setCurrentImageIndex,
+}: ProjectCardProps) => {
+  const [isVisible, setIsVisible] = useState(false);
+  const elementRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsVisible(entry.isIntersecting);
+      },
+      {
+        rootMargin: "650px 0px 650px 0px", // Generous scrolling/rendering prefetch boundary
+        threshold: 0.01,
+      }
+    );
+
+    const el = elementRef.current;
+    if (el) {
+      observer.observe(el);
+    }
+
+    return () => {
+      if (el) {
+        observer.unobserve(el);
+      }
+    };
+  }, []);
+
+  return (
+    <div ref={elementRef} className="w-full relative">
+      <ProjectCard
+        project={project}
+        index={index}
+        isDarkMode={isDarkMode}
+        setSelectedProject={setSelectedProject}
+        setCurrentImageIndex={setCurrentImageIndex}
+        isVisible={isVisible}
+      />
     </div>
   );
 };
@@ -3088,22 +3158,30 @@ export default function App() {
                   }}
                 />
 
-                {/* Pulsing Theme-Glow Spotlight */}
-                <motion.div
-                  animate={{
-                    opacity: [0.4, 0.7, 0.4],
-                    scale: [0.95, 1.05, 0.95]
-                  }}
-                  transition={{
-                    duration: 4,
-                    repeat: Infinity,
-                    ease: "easeInOut"
-                  }}
-                  className="absolute inset-0 pointer-events-none"
-                  style={{
-                    background: `radial-gradient(circle 500px at center, rgba(${activeTheme.rgb[0]}, ${activeTheme.rgb[1]}, ${activeTheme.rgb[2]}, 0.05) 0%, transparent 100%)`
-                  }}
-                />
+                {/* Hardware-Accelerated Pulsing Theme-Glow Spotlight (Gaussian Blur Halo) */}
+                <div className="absolute inset-0 flex items-center justify-center overflow-hidden pointer-events-none z-[1]">
+                  <motion.div
+                    animate={{
+                      opacity: [0.12, 0.24, 0.12],
+                      scale: [0.93, 1.07, 0.93]
+                    }}
+                    transition={{
+                      duration: 6,
+                      repeat: Infinity,
+                      ease: "easeInOut"
+                    }}
+                    className="pointer-events-none"
+                    style={{
+                      width: "480px",
+                      height: "480px",
+                      borderRadius: "9999px",
+                      background: `rgba(${activeTheme.rgb[0]}, ${activeTheme.rgb[1]}, ${activeTheme.rgb[2]}, 0.35)`,
+                      filter: "blur(90px)",
+                      willChange: "transform, opacity",
+                      transform: "translate3d(0,0,0)"
+                    }}
+                  />
+                </div>
 
                 {/* Corner crosshairs for technical precision look */}
                 <div className={`absolute top-12 left-12 w-4 h-4 text-[10px] font-light font-mono ${isDarkMode ? "text-zinc-800" : "text-zinc-300"}`}>+</div>
@@ -3149,10 +3227,10 @@ export default function App() {
                         strokeWidth="2.5"
                         fill="transparent"
                         strokeDasharray={circumference}
-                        strokeDashoffset={strokeDashoffset}
+                        animate={{ strokeDashoffset }}
                         strokeLinecap="round"
                         transform="rotate(-90 80 80)"
-                        transition={{ ease: "easeOut", duration: 0.1 }}
+                        transition={{ ease: "easeOut", duration: 0.3 }}
                       />
 
                       {/* Innermost pulsing grid ticks */}
@@ -4126,7 +4204,7 @@ export default function App() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-x-12 md:gap-y-24 w-full">
               {PROJECTS.map((project, index) => (
-                <ProjectCard
+                <VirtualProjectCard
                   key={project.id}
                   project={project}
                   index={index}
