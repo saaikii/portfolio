@@ -379,6 +379,72 @@ interface ProjectCardProps {
   isVisible?: boolean;
 }
 
+interface GlitchTitleProps {
+  title: string;
+  isHovered: boolean;
+  isDarkMode: boolean;
+}
+
+const GlitchTitle = React.memo(({ title, isHovered, isDarkMode }: GlitchTitleProps) => {
+  const [displayText, setDisplayText] = useState(title);
+  const GLITCH_CHARS = "X01/*!_@#$&+?[]{}%=";
+
+  useEffect(() => {
+    if (isHovered) {
+      let iteration = 0;
+      let frameId: number;
+
+      const scramble = () => {
+        setDisplayText(
+          title
+            .split("")
+            .map((char, index) => {
+              if (char === " ") return " ";
+              if (index < iteration) {
+                return title[index];
+              }
+              return GLITCH_CHARS[Math.floor(Math.random() * GLITCH_CHARS.length)];
+            })
+            .join("")
+        );
+
+        if (iteration < title.length) {
+          iteration += 0.35;
+          frameId = requestAnimationFrame(scramble);
+        } else {
+          setDisplayText(title);
+        }
+      };
+
+      frameId = requestAnimationFrame(scramble);
+      return () => cancelAnimationFrame(frameId);
+    } else {
+      setDisplayText(title);
+    }
+  }, [isHovered, title]);
+
+  return (
+    <div className="relative inline-block overflow-visible select-none">
+      <motion.span
+        animate={isHovered ? {
+          x: [0, -1, 1, -0.5, 0.5, 0],
+          skewX: [0, -1, 1, 0]
+        } : {}}
+        transition={{ duration: 0.35, ease: "easeInOut" }}
+        className="relative z-10 block"
+        style={{
+          fontFamily: "inherit",
+          fontSize: "inherit",
+          lineHeight: "inherit",
+        }}
+      >
+        {displayText}
+      </motion.span>
+    </div>
+  );
+});
+GlitchTitle.displayName = "GlitchTitle";
+
 const ProjectCardInner = ({
   project,
   index,
@@ -392,6 +458,7 @@ const ProjectCardInner = ({
     target: containerRef,
     offset: ["start 90%", "end 10%"],
   });
+  const [isHovered, setIsHovered] = useState(false);
 
   return (
     <div id={`project-card-${project.id}`} ref={containerRef} className="w-full relative">
@@ -418,6 +485,8 @@ const ProjectCardInner = ({
           }}
           whileHover={{ scale: 0.98 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
         >
           {/* Scroll progress marker line along the left edge */}
           <div className="absolute left-0 top-2 bottom-2 w-[1.5px] rounded-full overflow-hidden bg-zinc-200/50 dark:bg-zinc-800/30">
@@ -504,7 +573,7 @@ const ProjectCardInner = ({
                     isDarkMode ? "text-zinc-100" : "text-zinc-900"
                   }`}
                 >
-                  {project.title}
+                  <GlitchTitle title={project.title} isHovered={isHovered} isDarkMode={isDarkMode} />
                 </h3>
               </div>
 
@@ -1380,6 +1449,7 @@ export default function App() {
   };
 
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isFooterLanded, setIsFooterLanded] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
   const [isPaused, setIsPaused] = useState(false);
   const [isContactAlert, setIsContactAlert] = useState(false);
@@ -1997,11 +2067,21 @@ export default function App() {
           }
 
           // Edge case: check if we've completely bottomed out the page
-          if (
+          const scrolledToBottom =
             window.innerHeight + window.scrollY >=
-            document.body.offsetHeight - 20
-          ) {
+            (document.documentElement.scrollHeight || document.body.offsetHeight) - 30;
+
+          if (scrolledToBottom) {
             setActiveSection("experiences");
+          }
+
+          // Check if footer has truly landed in view (e.g. at least covers 85% of viewport height, or scrolled to bottom)
+          if (footerRef.current) {
+            const footerRect = footerRef.current.getBoundingClientRect();
+            const landed = footerRect.top <= window.innerHeight * 0.15 || scrolledToBottom;
+            setIsFooterLanded(landed);
+          } else {
+            setIsFooterLanded(false);
           }
 
           isTicking = false;
@@ -3443,7 +3523,7 @@ export default function App() {
       </AnimatePresence>
 
       <motion.div
-        className="fixed top-0 left-0 right-0 h-1 origin-left z-[100]"
+        className={`fixed top-0 left-0 right-0 h-1 origin-left z-[100] transition-opacity duration-500 ${isFooterLanded ? "opacity-0 pointer-events-none" : "opacity-100"}`}
         style={{
           scaleX,
           background: isDarkMode
@@ -3454,7 +3534,7 @@ export default function App() {
       />
       <MouseTrail activeSection={activeDisplaySection} />
       <div
-        className={`fixed top-0 left-0 right-0 z-50 flex justify-center px-4 md:px-6 transition-[padding,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isScrolled ? "py-4 lg:py-6" : "py-6 lg:py-10"} ${isFooterInView ? "opacity-0 pointer-events-none" : "opacity-100"}`}
+        className={`fixed top-0 left-0 right-0 z-50 flex justify-center px-4 md:px-6 transition-[padding,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isScrolled ? "py-4 lg:py-6" : "py-6 lg:py-10"} ${isFooterLanded ? "opacity-0 pointer-events-none" : "opacity-100"}`}
       >
         <AnimatePresence mode="popLayout">
           {isScrolled ? (
@@ -5103,7 +5183,7 @@ export default function App() {
       </AnimatePresence>
 
       <AnimatePresence>
-        {isScrolled && !isFooterInView && (
+        {isScrolled && !isFooterLanded && (
           <motion.button
             initial={{ opacity: 0, scale: 0.8, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
