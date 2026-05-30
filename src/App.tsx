@@ -4173,30 +4173,41 @@ export default function App() {
             <span className="text-zinc-600 text-xs tracking-widest uppercase mb-1">
               Social
             </span>
-            <a
-              href="https://github.com/saaikii"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-left self-start pointer-events-auto"
-            >
-              Github
-            </a>
-            <a
-              href="https://www.facebook.com/saikiiiiii/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-zinc-400 hover:text-[#1877F2] transition-colors duration-300 tracking-wider text-xs uppercase text-left self-start pointer-events-auto"
-            >
-              Facebook
-            </a>
-            <a
-              href="https://x.com/saitokki13"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-zinc-400 hover:text-white transition-colors duration-300 tracking-wider text-xs uppercase text-left self-start pointer-events-auto"
-            >
-              Twitter / X
-            </a>
+            <div className="flex flex-row gap-4 items-center pointer-events-auto">
+              <a
+                href="https://github.com/saaikii"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-zinc-400 hover:text-white transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110"
+                title="Github"
+              >
+                <Github size={18} />
+              </a>
+              <a
+                href="https://www.facebook.com/saikiiiiii/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-zinc-400 hover:text-[#1877F2] transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110"
+                title="Facebook"
+              >
+                <Facebook size={18} />
+              </a>
+              <a
+                href="https://x.com/saitokki13"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-zinc-400 hover:text-white transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110"
+                title="Twitter / X"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  className="w-[16px] h-[16px] fill-current"
+                  aria-hidden="true"
+                >
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                </svg>
+              </a>
+            </div>
 
             {renderThemeDropdown(true)}
           </motion.div>
