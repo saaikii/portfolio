@@ -275,12 +275,12 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
       />
       {/* Atmosphere top gradient fade overlay to integrate with preceding experiences section seamlessly */}
       <div className={`absolute top-0 left-0 right-0 h-48 md:h-64 bg-gradient-to-b ${
-        isDarkMode ? "from-black via-black/40" : "from-[#f8f9fa] via-[#f8f9fa]/40"
+        isDarkMode ? "from-black via-black/40" : "from-[#f4f4f5] via-[#f4f4f5]/40"
       } to-transparent pointer-events-none z-10 transition-colors duration-500`} />
       
       {/* Soft bottom gradient to gently fade canvas characters towards the bottom of the footer */}
       <div className={`absolute bottom-0 left-0 right-0 h-32 md:h-48 bg-gradient-to-t ${
-        isDarkMode ? "from-black via-black/20" : "from-[#f8f9fa] via-[#f8f9fa]/20"
+        isDarkMode ? "from-black via-black/20" : "from-[#f4f4f5] via-[#f4f4f5]/20"
       } to-transparent pointer-events-none z-10 transition-colors duration-500`} />
     </div>
   );
