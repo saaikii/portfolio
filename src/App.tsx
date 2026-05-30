@@ -1958,14 +1958,21 @@ export default function App() {
 
   useEffect(() => {
     const lenis = new Lenis({
-      lerp: 0.1,
+      duration: 1.1,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // easeOutExpo
+      orientation: "vertical",
+      gestureOrientation: "vertical",
+      smoothWheel: true,
+      wheelMultiplier: 1.0,
+      touchMultiplier: 1.5,
     });
 
+    let rafId: number;
     function raf(time: number) {
       lenis.raf(time);
-      requestAnimationFrame(raf);
+      rafId = requestAnimationFrame(raf);
     }
-    requestAnimationFrame(raf);
+    rafId = requestAnimationFrame(raf);
 
     // Prevent browser from restoring scroll position on reload
     if ("scrollRestoration" in window.history) {
@@ -1974,6 +1981,7 @@ export default function App() {
 
     return () => {
       lenis.destroy();
+      cancelAnimationFrame(rafId);
     };
   }, []);
 
@@ -2014,9 +2022,11 @@ export default function App() {
           const aboutEl = document.getElementById("about-wrapper");
           if (aboutEl) {
             const rect = aboutEl.getBoundingClientRect();
-            setIsScrolled(rect.top <= 100);
+            const nextScrolled = rect.top <= 100;
+            setIsScrolled((prev) => (prev !== nextScrolled ? nextScrolled : prev));
           } else {
-            setIsScrolled(window.scrollY > 50);
+            const nextScrolled = window.scrollY > 50;
+            setIsScrolled((prev) => (prev !== nextScrolled ? nextScrolled : prev));
           }
 
           // Track active section efficiently
@@ -2043,7 +2053,7 @@ export default function App() {
                   const progress =
                     -rect.top / (rect.height - window.innerHeight);
                   if (sectionId === "about" && progress < 0.5) {
-                    setActiveSection("about");
+                    setActiveSection((prev) => (prev !== sectionId ? sectionId : prev));
                     break;
                   }
                 }
@@ -2060,8 +2070,7 @@ export default function App() {
               rect.left <= viewportCenterX && rect.right >= viewportCenterX;
 
             if (isVerticallyInView && isHorizontallyInView) {
-              // React automatically ignores identical state updates, so we can just call it
-              setActiveSection(sectionId);
+              setActiveSection((prev) => (prev !== sectionId ? sectionId : prev));
               break;
             }
           }
@@ -2072,16 +2081,16 @@ export default function App() {
             (document.documentElement.scrollHeight || document.body.offsetHeight) - 30;
 
           if (scrolledToBottom) {
-            setActiveSection("experiences");
+            setActiveSection((prev) => (prev !== "experiences" ? "experiences" : prev));
           }
 
           // Check if footer has truly landed in view (e.g. at least covers 85% of viewport height, or scrolled to bottom)
           if (footerRef.current) {
             const footerRect = footerRef.current.getBoundingClientRect();
             const landed = footerRect.top <= window.innerHeight * 0.15 || scrolledToBottom;
-            setIsFooterLanded(landed);
+            setIsFooterLanded((prev) => (prev !== landed ? landed : prev));
           } else {
-            setIsFooterLanded(false);
+            setIsFooterLanded((prev) => (prev !== false ? false : prev));
           }
 
           isTicking = false;
@@ -2089,7 +2098,7 @@ export default function App() {
         isTicking = true;
       }
     };
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
   const nameRef = useRef<HTMLHeadingElement>(null);
@@ -2133,15 +2142,17 @@ export default function App() {
   // Automatically open timelines as you scroll through them
   useMotionValueEvent(experienceProgress, "change", (latest) => {
     // latest goes from 0.0 to 1.0 as the user scrolls through the section
+    let nextIndex: number | null = null;
     if (latest < 0.1) {
-      setOpenExperienceIndex(null);
+      nextIndex = null;
     } else if (latest < 0.45) {
-      setOpenExperienceIndex(0);
+      nextIndex = 0;
     } else if (latest < 0.75) {
-      setOpenExperienceIndex(1);
+      nextIndex = 1;
     } else {
-      setOpenExperienceIndex(2);
+      nextIndex = 2;
     }
+    setOpenExperienceIndex((prev) => (prev !== nextIndex ? nextIndex : prev));
   });
 
   // Performance optimization: disable WebGL and physics simulation when not needed
@@ -2872,12 +2883,12 @@ export default function App() {
       if (photoRef.current) {
         const offsetX = isMobileNow ? 150 : 192;
         const offsetY = isMobileNow ? 70 : 90;
-        photoRef.current.style.transform = `translate(${body.position.x - offsetX}px, ${body.position.y - offsetY}px) rotate(${body.angle}rad)`;
+        photoRef.current.style.transform = `translate3d(${body.position.x - offsetX}px, ${body.position.y - offsetY}px, 0px) rotate(${body.angle}rad)`;
       }
 
       if (vinylRef.current) {
         const offset = isMobileNow ? 64 : 80;
-        vinylRef.current.style.transform = `translate(${bodies.vinyl.position.x - offset}px, ${bodies.vinyl.position.y - offset}px) rotate(${bodies.vinyl.angle}rad)`;
+        vinylRef.current.style.transform = `translate3d(${bodies.vinyl.position.x - offset}px, ${bodies.vinyl.position.y - offset}px, 0px) rotate(${bodies.vinyl.angle}rad)`;
         const isBeneath = isVinylCurrentlyAttached || isVinylEjectingRef.current;
         vinylRef.current.style.zIndex = isBeneath ? "30" : "45";
       }
@@ -3912,7 +3923,7 @@ export default function App() {
             <section
               ref={heroContainerRef}
               id="home"
-              className="h-[400vh] relative z-20 md:cursor-none"
+              className="h-[400vh] relative z-20"
             >
           <div className="sticky top-0 h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-transparent pointer-events-none">
             <motion.div

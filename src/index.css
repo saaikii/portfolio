@@ -5,12 +5,7 @@ html {
   /* scroll-behavior: smooth; */
 }
 
-/* Hide default cursor on desktop/hover devices so the custom cursor/trail takes over */
-@media (hover: hover) {
-  html, body, a, button, select, input, textarea, [role="button"], .cursor-pointer, .cursor-grab, .cursor-grabbing {
-    cursor: none !important;
-  }
-}
+/* Use default/native browser cursor across all sections */
 
 @theme {
   --font-display: "Playfair Display", serif;
