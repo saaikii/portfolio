@@ -3041,73 +3041,38 @@ export default function App() {
   };
 
   const performScroll = (id: string) => {
-    let targetY = 0;
-
-    if (id === "about") {
-      const aboutEl = document.getElementById("about-wrapper");
-      if (aboutEl) {
-        // about
-        targetY = aboutEl.getBoundingClientRect().top + window.scrollY;
-      }
-    } else {
-      const element = document.getElementById(id);
-      if (!element) return;
-      targetY = element.getBoundingClientRect().top + window.scrollY;
-    }
-
-    const startY = window.scrollY;
-    const distance = targetY - startY;
-    const duration = 800; // ms
-    const startTime = performance.now();
-
-    const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
-
-    const animateScroll = (currentTime: number) => {
-      const timeElapsed = currentTime - startTime;
-      const progress = Math.min(timeElapsed / duration, 1);
-
-      window.scrollTo(0, startY + distance * easeOutCubic(progress));
-
-      if (progress < 1) {
-        requestAnimationFrame(animateScroll);
-      }
-    };
-
-    requestAnimationFrame(animateScroll);
-  };
-
-  const isScrollingToTopRef = useRef(false);
-
-  const scrollToTop = () => {
     if (isScrollingToTopRef.current || scrollCurtainPhase !== "idle") return;
 
-    if (window.location.pathname !== "/") {
-      window.history.pushState(null, "", "/");
-      setCurrentPath("/");
-      setTimeout(() => {
-        performScrollToTop();
-      }, 100);
-      return;
-    }
-
-    performScrollToTop();
-  };
-
-  const performScrollToTop = () => {
     isScrollingToTopRef.current = true;
-    setIsScrollToTopTransitioning(true);
+    if (id === "home") {
+      setIsScrollToTopTransitioning(true);
+    }
     setScrollCurtainPhase("incoming");
 
-    // The incoming animation takes: duration (0.6s) + max delay (4 * 0.05 = 0.2s) = 0.8s
+    // The incoming curtain animation takes: duration (0.6s) + max delay (4 * 0.05 = 0.2s) = 0.8s
     setTimeout(() => {
-      // 1. Instant jump to top (covered cleanly by curtains)
-      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      // 1. Calculate target scroll Y
+      let targetScrollY = 0;
+      if (id === "about") {
+        const aboutEl = document.getElementById("about-wrapper");
+        if (aboutEl) {
+          targetScrollY = aboutEl.getBoundingClientRect().top + window.scrollY;
+        }
+      } else if (id !== "home") {
+        const element = document.getElementById(id);
+        if (element) {
+          targetScrollY = element.getBoundingClientRect().top + window.scrollY;
+        }
+      }
 
-      // 2. Clear mobile nav if open
+      // 2. Perform the instant jump (covered cleanly by curtains)
+      window.scrollTo({ top: targetScrollY, left: 0, behavior: "instant" as ScrollBehavior });
+
+      // 3. Clear mobile nav if open
       setIsMobileNavOpen(false);
 
-      // 3. Reset physics bodies
-      if (physicsObjectsRef.current) {
+      // 4. Reset physics bodies if we scrolled back to home/hero
+      if (id === "home" && physicsObjectsRef.current) {
         const { photoBody, vinylBody } = physicsObjectsRef.current;
         const rect = sceneRef.current?.getBoundingClientRect() || { width: window.innerWidth, height: window.innerHeight };
         const isMobile = window.innerWidth < 768;
@@ -3136,11 +3101,13 @@ export default function App() {
         }
       }
 
-      // 4. Trigger revealing phase (which starts sliding up the columns)
+      // 5. Trigger revealing phase (which starts sliding up the columns)
       setScrollCurtainPhase("revealing");
       
-      // 5. Trigger the text animations to slide in
-      setIsScrollToTopTransitioning(false);
+      // 6. Trigger the text animations to slide in
+      if (id === "home") {
+        setIsScrollToTopTransitioning(false);
+      }
 
       // Revealing animation takes: duration (0.85s) + max delay (4 * 0.08 = 0.32s) = 1.17s
       setTimeout(() => {
@@ -3148,6 +3115,23 @@ export default function App() {
         isScrollingToTopRef.current = false;
       }, 1250);
     }, 800);
+  };
+
+  const isScrollingToTopRef = useRef(false);
+
+  const scrollToTop = () => {
+    if (isScrollingToTopRef.current || scrollCurtainPhase !== "idle") return;
+
+    if (window.location.pathname !== "/") {
+      window.history.pushState(null, "", "/");
+      setCurrentPath("/");
+      setTimeout(() => {
+        performScroll("home");
+      }, 100);
+      return;
+    }
+
+    performScroll("home");
   };
 
   // Back to top triggered by scrolling down at the end of the page
