@@ -1753,6 +1753,8 @@ export default function App() {
   const [isImageLoading, setIsImageLoading] = useState(true);
   const [isDataLoading, setIsDataLoading] = useState(true);
   const [isAppLoading, setIsAppLoading] = useState(true);
+  const [scrollCurtainPhase, setScrollCurtainPhase] = useState<"idle" | "incoming" | "revealing">("idle");
+  const [isScrollToTopTransitioning, setIsScrollToTopTransitioning] = useState(false);
   const [progress, setProgress] = useState(0);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
   const [currentTestimonial, setCurrentTestimonial] = useState(0);
@@ -3077,7 +3079,7 @@ export default function App() {
   const isScrollingToTopRef = useRef(false);
 
   const scrollToTop = () => {
-    if (isScrollingToTopRef.current) return;
+    if (isScrollingToTopRef.current || scrollCurtainPhase !== "idle") return;
 
     if (window.location.pathname !== "/") {
       window.history.pushState(null, "", "/");
@@ -3093,33 +3095,59 @@ export default function App() {
 
   const performScrollToTop = () => {
     isScrollingToTopRef.current = true;
+    setIsScrollToTopTransitioning(true);
+    setScrollCurtainPhase("incoming");
 
-    const startY = window.scrollY;
-    const duration = 1500; // Increased duration for a smoother transition
-    const startTime = performance.now();
+    // The incoming animation takes: duration (0.6s) + max delay (4 * 0.05 = 0.2s) = 0.8s
+    setTimeout(() => {
+      // 1. Instant jump to top (covered cleanly by curtains)
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
 
-    const easeInOutQuint = (t: number) => {
-      // Smoother starting and ending using Quintic easing (t^5)
-      return t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
-    };
+      // 2. Clear mobile nav if open
+      setIsMobileNavOpen(false);
 
-    const animateScroll = (currentTime: number) => {
-      const timeElapsed = currentTime - startTime;
-      const progress = Math.min(timeElapsed / duration, 1);
+      // 3. Reset physics bodies
+      if (physicsObjectsRef.current) {
+        const { photoBody, vinylBody } = physicsObjectsRef.current;
+        const rect = sceneRef.current?.getBoundingClientRect() || { width: window.innerWidth, height: window.innerHeight };
+        const isMobile = window.innerWidth < 768;
+        const dockStation = document.getElementById("dock-station");
+        const isCurrentlyDocked = isMusicPlayerDockedPersisted() && !isMobile && dockStation;
 
-      window.scrollTo(0, startY * (1 - easeInOutQuint(progress)));
-
-      if (progress < 1) {
-        requestAnimationFrame(animateScroll);
-      } else {
-        // Reset flag once animation finishes
-        setTimeout(() => {
-          isScrollingToTopRef.current = false;
-        }, 100);
+        if (!isCurrentlyDocked) {
+          if (photoBody) {
+            Matter.Body.setPosition(photoBody, {
+              x: rect.width * (0.35 + (Math.random() * 0.08 - 0.04)),
+              y: -150 - Math.random() * 200,
+            });
+            Matter.Body.setVelocity(photoBody, { x: 0, y: 0 });
+            Matter.Body.setAngle(photoBody, (Math.random() - 0.5) * 0.5);
+            Matter.Body.setAngularVelocity(photoBody, 0);
+          }
+          if (vinylBody) {
+            Matter.Body.setPosition(vinylBody, {
+              x: rect.width * (0.65 + (Math.random() * 0.08 - 0.04)),
+              y: -250 - Math.random() * 200,
+            });
+            Matter.Body.setVelocity(vinylBody, { x: 0, y: 0 });
+            Matter.Body.setAngle(vinylBody, (Math.random() - 0.5) * 1.5);
+            Matter.Body.setAngularVelocity(vinylBody, 0);
+          }
+        }
       }
-    };
 
-    requestAnimationFrame(animateScroll);
+      // 4. Trigger revealing phase (which starts sliding up the columns)
+      setScrollCurtainPhase("revealing");
+      
+      // 5. Trigger the text animations to slide in
+      setIsScrollToTopTransitioning(false);
+
+      // Revealing animation takes: duration (0.85s) + max delay (4 * 0.08 = 0.32s) = 1.17s
+      setTimeout(() => {
+        setScrollCurtainPhase("idle");
+        isScrollingToTopRef.current = false;
+      }, 1250);
+    }, 800);
   };
 
   // Back to top triggered by scrolling down at the end of the page
@@ -3170,6 +3198,41 @@ export default function App() {
     <div
       className={`relative min-h-screen font-sans transition-colors duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-x-clip ${isDarkMode ? "bg-zinc-950 text-zinc-100" : "bg-zinc-50 text-zinc-900"}`}
     >
+      {/* Scroll to Top Curtain Overlay */}
+      <AnimatePresence>
+        {scrollCurtainPhase !== "idle" && (
+          <div className="fixed inset-0 z-[99] font-sans overflow-hidden select-none pointer-events-none">
+            <div className="absolute inset-0 flex pointer-events-none">
+              {[...Array(5)].map((_, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ y: "-100%" }}
+                  animate={{
+                    y: scrollCurtainPhase === "incoming" ? "0%" : "-100%",
+                  }}
+                  transition={{
+                    duration: scrollCurtainPhase === "incoming" ? 0.6 : 0.85,
+                    ease: [0.76, 0, 0.24, 1],
+                    delay: scrollCurtainPhase === "incoming" ? (4 - i) * 0.05 : i * 0.08,
+                  }}
+                  style={{
+                    left: `${i * 20}%`,
+                    width: "20.2vw",
+                    position: "absolute",
+                    top: 0,
+                    height: "100%",
+                    borderRight: isDarkMode 
+                      ? "1px solid rgba(255,255,255,0.015)" 
+                      : "1px solid rgba(0,0,0,0.01)"
+                  }}
+                  className={`h-full ${isDarkMode ? "bg-zinc-950" : "bg-zinc-100"}`}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+      </AnimatePresence>
+
       <AnimatePresence mode="wait">
         {isAppLoading && (() => {
           const radius = 60;
@@ -4044,7 +4107,7 @@ export default function App() {
                   isDarkMode ? "text-zinc-500/90" : "text-zinc-400"
                 }`}
                 initial="hidden"
-                animate={progress >= 100 ? "visible" : "hidden"}
+                animate={progress >= 100 && !isScrollToTopTransitioning ? "visible" : "hidden"}
                 variants={{
                   visible: {
                     opacity: 0.8,
@@ -4075,7 +4138,7 @@ export default function App() {
                 }}
                 className="relative text-[28vw] md:text-[32vw] font-display font-light tracking-tighter leading-none italic scale-x-105 md:scale-x-110 origin-center whitespace-nowrap pointer-events-none z-[-1]"
                 initial="hidden"
-                animate={progress >= 100 ? "visible" : "hidden"}
+                animate={progress >= 100 && !isScrollToTopTransitioning ? "visible" : "hidden"}
                 variants={{
                   visible: {
                     opacity: 1,
