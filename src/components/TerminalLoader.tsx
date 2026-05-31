@@ -51,9 +51,9 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex }: Te
           setStep(1);
           setLogs([{ text: `./init_portfolio.sh`, color: "white", isCommand: true }]);
           setProgress(5);
-        }, 400);
+        }, 150);
       }
-    }, 45);
+    }, 25);
 
     return () => clearInterval(typingInterval);
   }, [setProgress]);
@@ -66,21 +66,21 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex }: Te
       const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
       // --- ENVIRONMENT CHECKS (Cyan) ---
-      await wait(300);
+      await wait(100);
       setLogs((prev) => [
         ...prev,
         { text: "✓ System node verified: v20.11.0", color: "cyan" },
       ]);
       setProgress(12);
 
-      await wait(220);
+      await wait(80);
       setLogs((prev) => [
         ...prev,
         { text: "✓ Package manager bun verified: v1.0.30", color: "cyan" },
       ]);
       setProgress(20);
 
-      await wait(180);
+      await wait(60);
       setLogs((prev) => [
         ...prev,
         { text: "✓ Version control git verified: v2.43.0", color: "cyan" },
@@ -88,7 +88,7 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex }: Te
       setProgress(28);
 
       // --- DEPS SCAN HEADER ---
-      await wait(300);
+      await wait(100);
       setLogs((prev) => [
         ...prev,
         { text: "\n[SYSTEM] Scanning client-side kernel dependencies...", color: "white" },
@@ -96,44 +96,44 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex }: Te
 
       // --- ANIMATING BARS ---
       // We'll increment react progress
-      await wait(150);
-      for (let i = 0; i <= 100; i += 10) {
+      await wait(50);
+      for (let i = 0; i <= 100; i += 20) {
         setReactProgress(i);
-        setProgress((prev) => Math.min(60, prev + 0.3));
-        await wait(20);
+        setProgress((prev) => Math.min(60, prev + 0.6));
+        await wait(10);
       }
       setLogs((prev) => [
         ...prev,
         { text: "  ↳ react             [████████████████████] 100% (v18.2.0)", color: "cyan" },
       ]);
 
-      await wait(100);
-      for (let i = 0; i <= 100; i += 10) {
+      await wait(40);
+      for (let i = 0; i <= 100; i += 20) {
         setThreeProgress(i);
-        setProgress((prev) => Math.min(60, prev + 0.3));
-        await wait(30);
+        setProgress((prev) => Math.min(60, prev + 0.6));
+        await wait(10);
       }
       setLogs((prev) => [
         ...prev,
         { text: "  ↳ three.js          [████████████████████] 100% (v0.160.0)", color: "cyan" },
       ]);
 
-      await wait(100);
-      for (let i = 0; i <= 100; i += 10) {
+      await wait(40);
+      for (let i = 0; i <= 100; i += 20) {
         setGsapProgress(i);
-        setProgress((prev) => Math.min(60, prev + 0.3));
-        await wait(15);
+        setProgress((prev) => Math.min(60, prev + 0.6));
+        await wait(10);
       }
       setLogs((prev) => [
         ...prev,
         { text: "  ↳ gsap              [████████████████████] 100% (v3.12.5)", color: "cyan" },
       ]);
 
-      await wait(100);
-      for (let i = 0; i <= 100; i += 10) {
+      await wait(40);
+      for (let i = 0; i <= 100; i += 20) {
         setMotionProgress(i);
-        setProgress((prev) => Math.min(60, prev + 0.3));
-        await wait(20);
+        setProgress((prev) => Math.min(60, prev + 0.6));
+        await wait(10);
       }
       setLogs((prev) => [
         ...prev,
@@ -141,27 +141,27 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex }: Te
       ]);
 
       // --- ASSET VERIFICATION (Yellow) ---
-      await wait(350);
+      await wait(100);
       setLogs((prev) => [
         ...prev,
         { text: "\n[ASSET] Verification of frontend components and localized data packs:", color: "white" },
       ]);
 
-      await wait(250);
+      await wait(100);
       setLogs((prev) => [
         ...prev,
         { text: "  ❯ Verifying projects configuration data... SUCCESS", color: "yellow" },
       ]);
       setProgress(68);
 
-      await wait(220);
+      await wait(80);
       setLogs((prev) => [
         ...prev,
         { text: "  ❯ Validating responsive layout profiles... SUCCESS", color: "yellow" },
       ]);
       setProgress(75);
 
-      await wait(200);
+      await wait(80);
       setLogs((prev) => [
         ...prev,
         { text: "  ❯ Preloading display typography & vectors... SUCCESS", color: "yellow" },
@@ -169,27 +169,27 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex }: Te
       setProgress(82);
 
       // --- PREFLIGHT CHECKS (Blue) ---
-      await wait(300);
+      await wait(100);
       setLogs((prev) => [
         ...prev,
         { text: "\n[NET] Undertaking secure communication checklines...", color: "white" },
       ]);
 
-      await wait(250);
+      await wait(100);
       setLogs((prev) => [
         ...prev,
         { text: "  ℹ SECURE SSL/TLS certificate signature valid", color: "blue" },
       ]);
       setProgress(88);
 
-      await wait(180);
+      await wait(80);
       setLogs((prev) => [
         ...prev,
         { text: "  ℹ Client-side telemetry and analytics sandbox active", color: "blue" },
       ]);
       setProgress(92);
 
-      await wait(150);
+      await wait(80);
       setLogs((prev) => [
         ...prev,
         { text: "  ℹ Verification API route /api/contact integrated", color: "blue" },
@@ -197,7 +197,7 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex }: Te
       setProgress(96);
 
       // --- FINAL SYSTEM NOMINAL (Theme Greenized/Custom color) ---
-      await wait(400);
+      await wait(150);
       setLogs((prev) => [
         ...prev,
         { text: "\n✔ ALL SYSTEMS NOMINAL → LAUNCHING PORTFOLIO CORE ENVIRONMENT...", color: "green" },
@@ -205,7 +205,7 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex }: Te
       setProgress(99);
 
       // Short delay, then transition to full ASCII Name reveal
-      await wait(1200);
+      await wait(420);
       setShowAscii(true);
     };
 
@@ -218,12 +218,12 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex }: Te
 
     const timer = setTimeout(() => {
       setAsciiTyped(true);
-      // Wait details before letting curtains open
+      // Wait details before letting curtains open (1.2 seconds highlights the theme)
       setTimeout(() => {
         setProgress(100);
         onComplete();
-      }, 1800);
-    }, 150);
+      }, 1200);
+    }, 100);
 
     return () => clearTimeout(timer);
   }, [showAscii, onComplete, setProgress]);
