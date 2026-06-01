@@ -52,6 +52,11 @@ import {
   Maximize,
   Minimize,
   Languages,
+  GitFork,
+  Star,
+  RefreshCw,
+  Trash2,
+  RotateCcw,
 } from "lucide-react";
 import React, { useEffect, useRef, useState, useMemo } from "react";
 import Matter from "matter-js";
@@ -112,6 +117,10 @@ interface Project {
   tags: string[];
   liveDemoUrl?: string;
   caseStudyUrl?: string;
+  stargazersCount?: number;
+  forksCount?: number;
+  watchersCount?: number;
+  fullName?: string;
 }
 
 const Skeleton = ({ className }: { className?: string }) => (
@@ -1459,6 +1468,88 @@ export default function App() {
   const [clickAnimation, setClickAnimation] = useState(false);
   const [showCookieConsent, setShowCookieConsent] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [projects, setProjects] = useState<Project[]>(PROJECTS);
+  const [showcaseMode, setShowcaseMode] = useState<"featured" | "github">(() => {
+    try {
+      return (localStorage.getItem("portfolio_showcase_mode") as any) || "featured";
+    } catch {
+      return "featured";
+    }
+  });
+  const [githubUsername, setGithubUsername] = useState("saaikii");
+  const [isFetchingGitHub, setIsFetchingGitHub] = useState(false);
+  const [githubError, setGithubError] = useState<string | null>(null);
+  const [isGitHubPlaceholder, setIsGitHubPlaceholder] = useState(false);
+
+  // Eradicate any old legacy local storage cached usernames (typos or falbacks) on mount
+  useEffect(() => {
+    try {
+      localStorage.removeItem("portfolio_github_username");
+    } catch (e) {}
+  }, []);
+
+  const fetchGitHubProjects = async (usernameToFetch: string) => {
+    const target = usernameToFetch.trim();
+    const timestamp = Date.now();
+    const queryUrl = target 
+      ? `/api/github-projects?username=${encodeURIComponent(target)}&_t=${timestamp}` 
+      : `/api/github-projects?_t=${timestamp}`;
+
+    setIsFetchingGitHub(true);
+    setGithubError(null);
+    setIsGitHubPlaceholder(false);
+    try {
+      const res = await fetch(queryUrl);
+      if (!res.ok) {
+        const body = await res.json();
+        throw new Error(body.error || `Failed to fetch (Status: ${res.status})`);
+      }
+      const data = await res.json();
+      if (!data.projects || data.projects.length === 0) {
+        throw new Error("No repositories found.");
+      }
+      setProjects(data.projects);
+      setIsGitHubPlaceholder(!!data.isPlaceholder);
+      
+      const resolvedUser = data.username || target;
+      if (resolvedUser) {
+        setGithubUsername(resolvedUser);
+      }
+    } catch (err: any) {
+      console.error("Error fetching repos:", err);
+      setGithubError(err.message || "Failed to load GitHub repositories.");
+      setGithubUsername("saaikii");
+      setIsGitHubPlaceholder(false);
+    } finally {
+      setIsFetchingGitHub(false);
+    }
+  };
+
+  const clearGitHubCache = () => {
+    try {
+      localStorage.removeItem("portfolio_github_username");
+    } catch (e) {}
+    setGithubUsername("saaikii");
+    setGithubError(null);
+    fetchGitHubProjects("saaikii");
+  };
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("portfolio_showcase_mode", showcaseMode);
+    } catch (e) {
+      // safe fallback
+    }
+    if (showcaseMode === "github") {
+      // If the cached username is empty or matches the old fallback 'alyanarafael',
+      // skip passing a specific user so the server backend uses the master GITHUB_USERNAME secret instead.
+      const activeUser = (!githubUsername || githubUsername === "alyanarafael") ? "saaikii" : githubUsername;
+      fetchGitHubProjects(activeUser);
+    } else {
+      setProjects(PROJECTS);
+      setGithubError(null);
+    }
+  }, [showcaseMode]);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isVideoMuted, setIsVideoMuted] = useState(true);
   const [videoVolume, setVideoVolume] = useState(0.8);
@@ -1732,23 +1823,23 @@ export default function App() {
 
   const handlePrevProject = () => {
     if (!selectedProject) return;
-    const currentIndex = PROJECTS.findIndex((p) => p.id === selectedProject.id);
+    const currentIndex = projects.findIndex((p) => p.id === selectedProject.id);
     if (currentIndex !== -1) {
       const prevIndex =
-        currentIndex === 0 ? PROJECTS.length - 1 : currentIndex - 1;
+        currentIndex === 0 ? projects.length - 1 : currentIndex - 1;
       setCurrentImageIndex(0);
-      setSelectedProject(PROJECTS[prevIndex]);
+      setSelectedProject(projects[prevIndex]);
     }
   };
 
   const handleNextProject = () => {
     if (!selectedProject) return;
-    const currentIndex = PROJECTS.findIndex((p) => p.id === selectedProject.id);
+    const currentIndex = projects.findIndex((p) => p.id === selectedProject.id);
     if (currentIndex !== -1) {
       const nextIndex =
-        currentIndex === PROJECTS.length - 1 ? 0 : currentIndex + 1;
+        currentIndex === projects.length - 1 ? 0 : currentIndex + 1;
       setCurrentImageIndex(0);
-      setSelectedProject(PROJECTS[nextIndex]);
+      setSelectedProject(projects[nextIndex]);
     }
   };
   const [isImageLoading, setIsImageLoading] = useState(true);
@@ -3317,12 +3408,12 @@ export default function App() {
               {/* Quick Links Section */}
               <div className="mt-8 pt-6">
                 <div className="grid grid-cols-2 gap-3">
-                  {PROJECTS.map((proj, idx) => {
+                  {projects.slice(0, 4).map((proj, idx) => {
                     let categoryIcon = <Layers size={12} />;
-                    if (proj.category === "Product Design") categoryIcon = <Layout size={12} />;
-                    if (proj.category === "UX/UI Design") categoryIcon = <MonitorSmartphone size={12} />;
-                    if (proj.category === "Mobile Design") categoryIcon = <Smartphone size={12} />;
-                    if (proj.category === "Visual Design") categoryIcon = <Palette size={12} />;
+                    if (proj.category.includes("Product")) categoryIcon = <Layout size={12} />;
+                    if (proj.category.includes("UX/UI") || proj.category.includes("Repo")) categoryIcon = <MonitorSmartphone size={12} />;
+                    if (proj.category.includes("Mobile")) categoryIcon = <Smartphone size={12} />;
+                    if (proj.category.includes("Visual") || proj.category.includes("Graphics")) categoryIcon = <Palette size={12} />;
 
                     return (
                       <motion.button
@@ -4119,8 +4210,145 @@ export default function App() {
               <em className="font-display italic text-zinc-500">{TRANSLATIONS[currentLang].worksTitle || "Works"}</em>
             </motion.h2>
 
+            <div className="mb-12 max-w-2xl">
+              <div className="flex gap-2 p-[3px] rounded-full border max-w-xs md:max-w-md bg-zinc-100/50 dark:bg-zinc-900/30 border-zinc-200/80 dark:border-zinc-800/80 mb-6">
+                <button
+                  type="button"
+                  onClick={() => setShowcaseMode("featured")}
+                  className={`flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-full text-xs font-mono uppercase tracking-wider font-medium transition-all duration-300 ${
+                    showcaseMode === "featured"
+                      ? isDarkMode
+                        ? "bg-zinc-100 text-zinc-950 font-semibold shadow-md"
+                        : "bg-zinc-950 text-zinc-100 font-semibold shadow-md"
+                      : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200"
+                  }`}
+                >
+                  <AppWindow size={12} />
+                  <span>Featured</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowcaseMode("github")}
+                  className={`flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-full text-xs font-mono uppercase tracking-wider font-medium transition-all duration-300 ${
+                    showcaseMode === "github"
+                      ? isDarkMode
+                        ? "bg-zinc-100 text-zinc-950 font-semibold shadow-md"
+                        : "bg-zinc-950 text-zinc-100 font-semibold shadow-md"
+                      : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200"
+                  }`}
+                >
+                  <Github size={12} />
+                  <span>Live GitHub</span>
+                </button>
+              </div>
+
+              <AnimatePresence>
+                {showcaseMode === "github" && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0, y: -10 }}
+                    animate={{ opacity: 1, height: "auto", y: 0 }}
+                    exit={{ opacity: 0, height: 0, y: -10 }}
+                    transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                    className="overflow-hidden"
+                  >
+                    <div className="flex flex-col gap-3 p-4 sm:p-5 rounded-2xl border border-dashed border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-950/20 mb-8">
+                      <p className={`text-xs font-mono uppercase tracking-wider ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}>
+                        Sync your actual projects directly from GitHub API
+                      </p>
+                      
+                      <form 
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const data = new FormData(e.currentTarget);
+                          const userVal = data.get("username") as string;
+                          if (userVal) fetchGitHubProjects(userVal);
+                        }}
+                        className="flex flex-col sm:flex-row gap-2"
+                      >
+                        <div className="relative flex-1">
+                          <input
+                            type="text"
+                            name="username"
+                            key={githubUsername}
+                            defaultValue={githubUsername}
+                            placeholder="Enter GitHub Username (e.g. saaikii)"
+                            className={`w-full py-2.5 pl-4 pr-10 rounded-xl text-sm font-medium border transition-all duration-300 outline-none ${
+                              isDarkMode 
+                                ? "bg-zinc-950 border-zinc-800 focus:border-zinc-400 text-zinc-100" 
+                                : "bg-white border-zinc-200 focus:border-zinc-950 text-zinc-900"
+                            }`}
+                          />
+                          <span className="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[10px] text-zinc-500">
+                            @
+                          </span>
+                        </div>
+                        <button
+                          type="submit"
+                          disabled={isFetchingGitHub}
+                          className={`flex items-center justify-center gap-2 py-2.5 px-6 rounded-xl font-mono text-xs uppercase tracking-widest font-semibold transition-all duration-300 disabled:opacity-50 ${
+                            isDarkMode
+                              ? "bg-zinc-100 text-zinc-950 hover:bg-zinc-200"
+                              : "bg-zinc-950 text-zinc-100 hover:bg-zinc-800"
+                          }`}
+                        >
+                          {isFetchingGitHub ? (
+                            <RefreshCw size={12} className="animate-spin" />
+                          ) : (
+                            <RefreshCw size={12} />
+                          )}
+                          <span>Sync</span>
+                        </button>
+                      </form>
+
+                      {githubError && (
+                        <div className="mt-2 text-xs font-mono text-red-500 flex items-center gap-1.5 leading-snug">
+                          <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
+                          <span>{githubError}</span>
+                        </div>
+                      )}
+
+                      {/* Cache Clearing & Status Row */}
+                      <div className="flex flex-wrap items-center justify-between gap-4 mt-2 pt-2 border-t border-dashed border-zinc-200 dark:border-zinc-800">
+                        <button
+                          type="button"
+                          onClick={clearGitHubCache}
+                          className={`flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider transition-all duration-200 border-none bg-transparent cursor-pointer p-0 select-none ${
+                            isDarkMode 
+                              ? "text-zinc-500 hover:text-zinc-300" 
+                              : "text-zinc-400 hover:text-zinc-700"
+                          }`}
+                          title="Flush cached username and reload portfolio configuration"
+                        >
+                          <RotateCcw size={10} />
+                          <span>Clear Search Cache</span>
+                        </button>
+                        
+                        {!githubError && !isFetchingGitHub && projects.length > 0 && (
+                          <div className="flex items-center gap-2 text-[10px] font-mono lowercase">
+                            {isGitHubPlaceholder ? (
+                              <>
+                                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                                <span className="text-amber-500 font-semibold uppercase tracking-wider">
+                                  Note: @{githubUsername} has no public repos. Showing curated showcases!
+                                </span>
+                              </>
+                            ) : (
+                              <>
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                <span className="text-emerald-500">Loaded {projects.length} showcases for @{githubUsername || "user"}</span>
+                              </>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-x-12 md:gap-y-24 w-full">
-              {PROJECTS.map((project, index) => (
+              {projects.map((project, index) => (
                 <VirtualProjectCard
                   key={project.id}
                   project={project}
@@ -4876,7 +5104,7 @@ export default function App() {
                         <span
                           className={`p-1.5 rounded-lg border ${isDarkMode ? "bg-zinc-900 border-zinc-800 text-zinc-300" : "bg-zinc-50 border-zinc-200 text-zinc-700"}`}
                         >
-                          {tech.icon}
+                          {tech.icon || <Code size={14} />}
                         </span>
                         <span
                           className={`text-sm font-medium ${isDarkMode ? "text-zinc-300" : "text-zinc-700"}`}
@@ -4903,13 +5131,33 @@ export default function App() {
                         className={`group flex items-center justify-between border-b pb-4 transition-colors ${isDarkMode ? "border-zinc-800 hover:border-zinc-300 text-zinc-300 hover:text-white" : "border-zinc-200 hover:border-zinc-900 text-zinc-600 hover:text-black"}`}
                       >
                         <span className="text-sm md:text-base font-medium">
-                          {TRANSLATIONS[currentLang].liveWebsite || "Live Website"}
+                          {selectedProject.stargazersCount !== undefined ? "View on GitHub" : (TRANSLATIONS[currentLang].liveWebsite || "Live Website")}
                         </span>
                         <ArrowUpRight
                           size={18}
                           className="transform group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"
                         />
                       </a>
+                    </div>
+                  </div>
+                )}
+
+                {selectedProject.stargazersCount !== undefined && (
+                  <div>
+                    <h4
+                      className={`font-mono text-[10px] sm:text-[11px] mb-6 uppercase tracking-widest font-semibold ${isDarkMode ? "text-zinc-600" : "text-zinc-400"}`}
+                    >
+                      Repository Metrics
+                    </h4>
+                    <div className="flex gap-3">
+                      <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border ${isDarkMode ? "bg-zinc-905 border-zinc-800 text-zinc-400" : "bg-zinc-50 border-zinc-200 text-zinc-600"}`}>
+                        <Star size={12} className="text-amber-500 fill-amber-500" />
+                        <span className="text-xs font-mono font-medium">{selectedProject.stargazersCount} Stars</span>
+                      </div>
+                      <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border ${isDarkMode ? "bg-zinc-905 border-zinc-800 text-zinc-400" : "bg-zinc-50 border-zinc-200 text-zinc-600"}`}>
+                        <GitFork size={12} className="text-zinc-500" />
+                        <span className="text-xs font-mono font-medium">{selectedProject.forksCount} Forks</span>
+                      </div>
                     </div>
                   </div>
                 )}
@@ -4962,8 +5210,8 @@ export default function App() {
                       >
                         {
                           (() => {
-                            const idx = PROJECTS.findIndex((p) => p.id === selectedProject.id);
-                            const prevItem = PROJECTS[idx === 0 ? PROJECTS.length - 1 : idx - 1];
+                            const idx = projects.findIndex((p) => p.id === selectedProject.id);
+                            const prevItem = projects[idx === 0 ? projects.length - 1 : idx - 1];
                             return prevItem ? prevItem.title : "";
                           })()
                         }
@@ -4995,8 +5243,8 @@ export default function App() {
                       >
                         {
                           (() => {
-                            const idx = PROJECTS.findIndex((p) => p.id === selectedProject.id);
-                            const nextItem = PROJECTS[idx === PROJECTS.length - 1 ? 0 : idx + 1];
+                            const idx = projects.findIndex((p) => p.id === selectedProject.id);
+                            const nextItem = projects[idx === projects.length - 1 ? 0 : idx + 1];
                             return nextItem ? nextItem.title : "";
                           })()
                         }
