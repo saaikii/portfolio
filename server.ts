@@ -4,7 +4,20 @@ import { fileURLToPath } from "url";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+// Cross-compatible __dirname helper for both dev (ESM via tsx) and production (CJS via esbuild)
+let __dirname = "";
+try {
+  // @ts-ignore
+  if (typeof __filename !== "undefined" && __filename) {
+    // @ts-ignore
+    __dirname = path.dirname(__filename);
+  } else {
+    // @ts-ignore
+    __dirname = path.dirname(fileURLToPath(import.meta.url));
+  }
+} catch (e) {
+  __dirname = process.cwd();
+}
 
 async function startServer() {
   const app = express();

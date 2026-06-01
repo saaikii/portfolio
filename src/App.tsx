@@ -1500,11 +1500,15 @@ export default function App() {
     setIsGitHubPlaceholder(false);
     try {
       const res = await fetch(queryUrl);
-      if (!res.ok) {
-        const body = await res.json();
-        throw new Error(body.error || `Failed to fetch (Status: ${res.status})`);
+      const contentType = res.headers.get("content-type") || "";
+      if (!contentType.includes("application/json")) {
+        throw new Error(`The server returned an unexpected response (Status: ${res.status}). The application might be compiling or restarting.`);
       }
+      
       const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || `Failed to fetch (Status: ${res.status})`);
+      }
       if (!data.projects || data.projects.length === 0) {
         throw new Error("No repositories found.");
       }
