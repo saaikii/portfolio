@@ -130,53 +130,20 @@ const Skeleton = ({ className }: { className?: string }) => (
 const PROJECTS: Project[] = [
   {
     id: 1,
-    title: "E-commerce Redesign",
+    title: "Cemcdo Tourism",
     year: "2025",
-    category: "Product Design",
-    image: "https://picsum.photos/seed/work1/1200/800",
+    category: "Interactive Tourism Platform",
+    image: "https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&w=1200&q=80",
     images: [
-      "https://picsum.photos/seed/work1/1200/800",
-      "https://picsum.photos/seed/work1a/1200/800",
-      "https://picsum.photos/seed/work1b/1200/800",
+      "https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1200&q=80",
     ],
     video: "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4",
     videos: [
-      "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4",
-      "https://test-videos.co.uk/vids/sintel/mp4/h264/720/Sintel_720_10s_1MB.mp4"
+      "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4"
     ],
     description:
-      "A complete overhaul of a major e-commerce platform, focusing on improving the checkout conversion rate and creating a more intuitive product discovery experience. The new design resulted in a 24% increase in sales within the first quarter.",
-    technologies: [
-      {
-        name: "Figma",
-        icon: (
-          <img src={figmaLogo} alt="Figma" className="w-4 h-4 object-contain" />
-        ),
-      },
-      { name: "Protopie", icon: <Layers size={16} /> },
-      { name: "User Testing", icon: <MonitorSmartphone size={16} /> },
-    ],
-    tags: ["E-commerce", "UX/UI", "Conversion", "Redesign"],
-    liveDemoUrl: "https://example.com/demo",
-    caseStudyUrl: "https://example.com/case-study",
-  },
-  {
-    id: 2,
-    title: "Fintech Dashboard",
-    year: "2024",
-    category: "UX/UI Design",
-    image: "https://picsum.photos/seed/work2/1200/800",
-    images: [
-      "https://picsum.photos/seed/work2/1200/800",
-      "https://picsum.photos/seed/work2a/1200/800",
-    ],
-    video: "https://test-videos.co.uk/vids/sintel/mp4/h264/720/Sintel_720_10s_1MB.mp4",
-    videos: [
-      "https://test-videos.co.uk/vids/sintel/mp4/h264/720/Sintel_720_10s_1MB.mp4",
-      "https://test-videos.co.uk/vids/tears-of-steel/mp4/h264/720/Tears_of_Steel_720_10s_1MB.mp4"
-    ],
-    description:
-      "Designed a comprehensive dashboard for a fintech startup that allows users to track their investments, analyze spending habits, and set financial goals. The interface simplifies complex data into easily digestible visualizations.",
+      "An immersive digital tourism portal and localized guide system designed to highlight cultural heritage, local attractions, and travel points of interest. Formulated with fluid scroll micro-animations, multi-category search indices, and modern UX flows that drive community and local business engagements.",
     technologies: [
       {
         name: "Figma",
@@ -190,37 +157,6 @@ const PROJECTS: Project[] = [
           <img src={reactLogo} alt="React" className="w-4 h-4 object-contain" />
         ),
       },
-      { name: "D3.js", icon: <Layout size={16} /> },
-    ],
-    tags: ["Fintech", "Dashboard", "Data Viz"],
-    liveDemoUrl: "https://example.com/demo",
-  },
-  {
-    id: 3,
-    title: "Healthcare App",
-    year: "2024",
-    category: "Mobile Design",
-    image: "https://picsum.photos/seed/work3/1200/800",
-    images: [
-      "https://picsum.photos/seed/work3/1200/800",
-      "https://picsum.photos/seed/work3a/1200/800",
-      "https://picsum.photos/seed/work3b/1200/800",
-      "https://picsum.photos/seed/work3c/1200/800",
-    ],
-    video: "https://test-videos.co.uk/vids/tears-of-steel/mp4/h264/720/Tears_of_Steel_720_10s_1MB.mp4",
-    videos: [
-      "https://test-videos.co.uk/vids/tears-of-steel/mp4/h264/720/Tears_of_Steel_720_10s_1MB.mp4",
-      "https://test-videos.co.uk/vids/jellyfish/mp4/h264/720/Jellyfish_720_10s_1MB.mp4"
-    ],
-    description:
-      "Created a patient-centric mobile application that streamlines appointment scheduling, prescription refills, and telemedicine consultations. The design prioritizes accessibility and ease of use for elderly patients.",
-    technologies: [
-      {
-        name: "Figma",
-        icon: (
-          <img src={figmaLogo} alt="Figma" className="w-4 h-4 object-contain" />
-        ),
-      },
       {
         name: "Framer",
         icon: (
@@ -231,61 +167,119 @@ const PROJECTS: Project[] = [
           />
         ),
       },
-      { name: "iOS Guidelines", icon: <Smartphone size={16} /> },
     ],
-    tags: ["Healthcare", "Mobile App", "Accessibility"],
+    tags: ["Tourism", "Travel Guide", "Interaction", "Redesign"],
+    liveDemoUrl: "https://example.com/demo",
+    caseStudyUrl: "https://example.com/case-study",
+  },
+  {
+    id: 2,
+    title: "GenSantos Portal",
+    year: "2024",
+    category: "Web & Municipal Portal",
+    image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1541462608141-2ff01dd914e0?auto=format&fit=crop&w=1200&q=80",
+    ],
+    video: "https://test-videos.co.uk/vids/sintel/mp4/h264/720/Sintel_720_10s_1MB.mp4",
+    videos: [
+      "https://test-videos.co.uk/vids/sintel/mp4/h264/720/Sintel_720_10s_1MB.mp4"
+    ],
+    description:
+      "A comprehensive municipal web platform and public information hub built for the city of General Santos. Integrates regional services, community registrations, and civic newsboards using an eye-safe, high-contrast dashboard system built for speed and seamless interactions.",
+    technologies: [
+      {
+        name: "Figma",
+        icon: (
+          <img src={figmaLogo} alt="Figma" className="w-4 h-4 object-contain" />
+        ),
+      },
+      {
+        name: "React",
+        icon: (
+          <img src={reactLogo} alt="React" className="w-4 h-4 object-contain" />
+        ),
+      },
+      { name: "Tailwind CSS", icon: <Layout size={16} /> },
+    ],
+    tags: ["City Portal", "Civic Tech", "UX/UI", "Community"],
+    liveDemoUrl: "https://example.com/demo",
+  },
+  {
+    id: 3,
+    title: "ABTC Capstone",
+    year: "2024",
+    category: "Full-Stack Dashboard System",
+    image: "https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=1200&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?auto=format&fit=crop&w=1200&q=80",
+    ],
+    video: "https://test-videos.co.uk/vids/tears-of-steel/mp4/h264/720/Tears_of_Steel_720_10s_1MB.mp4",
+    videos: [
+      "https://test-videos.co.uk/vids/tears-of-steel/mp4/h264/720/Tears_of_Steel_720_10s_1MB.mp4"
+    ],
+    description:
+      "Our premier engineering capstone and control system built to manage complex diagnostics, academic evaluations, and secure data pipelines. Designed with rich canvas trackers, micro-charts and interactive stats layouts to convert legacy spreadsheets into a unified workspace.",
+    technologies: [
+      {
+        name: "React",
+        icon: (
+          <img src={reactLogo} alt="React" className="w-4 h-4 object-contain" />
+        ),
+      },
+      {
+        name: "TypeScript",
+        icon: (
+          <img
+            src={tsLogo}
+            alt="TypeScript"
+            className="w-4 h-4 object-contain"
+          />
+        ),
+      },
+      { name: "D3.js", icon: <Layers size={16} /> },
+    ],
+    tags: ["Capstone", "Diagnostics", "Charts", "Management"],
     caseStudyUrl: "https://example.com/case-study",
   },
   {
     id: 4,
-    title: "Brand Identity System",
-    year: "2023",
-    category: "Visual Design",
-    image: "https://picsum.photos/seed/work4/1200/800",
+    title: "Fashion Store",
+    year: "2025",
+    category: "Luxury E-Commerce Experience",
+    image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80",
     images: [
-      "https://picsum.photos/seed/work4/1200/800",
-      "https://picsum.photos/seed/work4a/1200/800"
+      "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=80"
     ],
     video: "https://test-videos.co.uk/vids/jellyfish/mp4/h264/720/Jellyfish_720_10s_1MB.mp4",
     videos: [
-      "https://test-videos.co.uk/vids/jellyfish/mp4/h264/720/Jellyfish_720_10s_1MB.mp4",
-      "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4"
+      "https://test-videos.co.uk/vids/jellyfish/mp4/h264/720/Jellyfish_720_10s_1MB.mp4"
     ],
     description:
-      "Developed a cohesive brand identity system for a sustainable energy company, including logo design, typography, color palette, and marketing materials. The new identity reflects their commitment to a greener future.",
+      "An upscale fashion retail application engineered to serve as an immersive digital runway. Merges elegant minimalist layouts, product display interactions, stripe integrations, and fluid micro-transitions to present curated garment lines flawlessly.",
     technologies: [
       {
-        name: "Illustrator",
+        name: "Framer",
         icon: (
           <img
-            src={adobeLogo}
-            alt="Adobe CC"
+            src={framerLogo}
+            alt="Framer"
             className="w-4 h-4 object-contain"
           />
         ),
       },
       {
-        name: "Photoshop",
+        name: "React",
         icon: (
-          <img
-            src={adobeLogo}
-            alt="Adobe CC"
-            className="w-4 h-4 object-contain"
-          />
+          <img src={reactLogo} alt="React" className="w-4 h-4 object-contain" />
         ),
       },
-      {
-        name: "InDesign",
-        icon: (
-          <img
-            src={adobeLogo}
-            alt="Adobe CC"
-            className="w-4 h-4 object-contain"
-          />
-        ),
-      },
+      { name: "Stripe", icon: <Smartphone size={16} /> },
     ],
-    tags: ["Branding", "Identity", "Visual Design"],
+    tags: ["E-commerce", "High Fashion", "Visual Design", "Checkout"],
   },
 ];
 
@@ -556,16 +550,6 @@ const ProjectCardInner = ({
                     }`}
                   >
                     {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span
-                    className={`h-px w-6 md:w-8 ${isDarkMode ? "bg-zinc-700" : "bg-zinc-300"}`}
-                  />
-                  <span
-                    className={`font-mono text-[10px] md:text-xs uppercase tracking-widest ${
-                      isDarkMode ? "text-zinc-500" : "text-zinc-400"
-                    }`}
-                  >
-                    {project.year}
                   </span>
                   <span
                     className={`h-px flex-1 ${isDarkMode ? "bg-zinc-800" : "bg-zinc-200"}`}
@@ -5032,16 +5016,6 @@ export default function App() {
                 <div
                   className={`h-px w-8 ${isDarkMode ? "bg-zinc-700" : "bg-zinc-300"}`}
                 />
-                <span
-                  className={`font-mono text-[10px] uppercase tracking-widest font-semibold ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}
-                >
-                  {selectedProject.year}
-                </span>
-                <span
-                  className={`font-mono text-[10px] uppercase tracking-widest font-semibold ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}
-                >
-                  /
-                </span>
                 <span
                   className={`font-mono text-[10px] uppercase tracking-widest font-semibold ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}
                 >
