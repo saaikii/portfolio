@@ -79,6 +79,75 @@ async function startServer() {
     return res.json({ reply: mockReply });
   });
 
+  function detectTechnologies(repo: any): { name: string; icon: null }[] {
+    const detected = new Set<string>();
+    
+    if (repo.language) {
+      detected.add(repo.language);
+    }
+
+    const techMap = [
+      { name: "React", patterns: ["react", "reactjs", "react-native"] },
+      { name: "TypeScript", patterns: ["typescript", "ts"] },
+      { name: "JavaScript", patterns: ["javascript", "js", "node"] },
+      { name: "Next.js", patterns: ["nextjs", "next.js", "next-"] },
+      { name: "Vue", patterns: ["vue", "vuejs", "vue.js", "nuxt"] },
+      { name: "Svelte", patterns: ["svelte", "sveltekit"] },
+      { name: "Angular", patterns: ["angular", "angularjs"] },
+      { name: "Tailwind CSS", patterns: ["tailwind", "tailwindcss", "tailwind-css"] },
+      { name: "Node.js", patterns: ["nodejs", "node.js"] },
+      { name: "Express", patterns: ["express", "expressjs"] },
+      { name: "FastAPI", patterns: ["fastapi"] },
+      { name: "Python", patterns: ["python", "django", "flask"] },
+      { name: "Go", patterns: ["go", "golang"] },
+      { name: "Rust", patterns: ["rust", "cargo"] },
+      { name: "Ruby on Rails", patterns: ["ruby", "rails"] },
+      { name: "PHP", patterns: ["php", "laravel", "symfony"] },
+      { name: "Docker", patterns: ["docker", "dockerfile", "kubernetes"] },
+      { name: "PostgreSQL", patterns: ["postgres", "postgresql", "psql"] },
+      { name: "MongoDB", patterns: ["mongodb", "mongo"] },
+      { name: "Firebase", patterns: ["firebase", "firestore"] },
+      { name: "Supabase", patterns: ["supabase"] },
+      { name: "GraphQL", patterns: ["graphql", "apollo"] },
+      { name: "Prisma", patterns: ["prisma"] },
+      { name: "Vite", patterns: ["vite", "vitejs"] },
+      { name: "Figma", patterns: ["figma", "design-system", "ui/ux"] },
+      { name: "Stripe", patterns: ["stripe", "payment"] },
+      { name: "Framer Motion", patterns: ["framer", "framer-motion", "motion"] },
+      { name: "Three.js", patterns: ["three", "threejs", "webgl"] },
+      { name: "D3.js", patterns: ["d3", "d3js"] },
+    ];
+
+    const searchString = `${repo.name || ""} ${repo.description || ""}`.toLowerCase();
+    const topics = (repo.topics && Array.isArray(repo.topics)) 
+      ? repo.topics.map((t: string) => t.toLowerCase()) 
+      : [];
+
+    for (const tech of techMap) {
+      if (detected.has(tech.name)) continue;
+
+      const isMatched = tech.patterns.some(pattern => {
+        if (topics.some((topic: string) => topic === pattern || topic.includes(pattern))) {
+          return true;
+        }
+        return searchString.includes(pattern);
+      });
+
+      if (isMatched) {
+        detected.add(tech.name);
+      }
+    }
+
+    if (detected.size === 0) {
+      detected.add("Web Technology");
+    }
+
+    return Array.from(detected).slice(0, 5).map(name => ({
+      name,
+      icon: null
+    }));
+  }
+
   // Fetch GitHub repositories dynamically and map them to our Project schema
   app.get("/api/github-projects", async (req, res) => {
     const rawUsername = req.query.username as string;
@@ -224,7 +293,8 @@ async function startServer() {
           watchers_count: 142,
           homepage: `https://github.com/${username}/design-system-core`,
           html_url: `https://github.com/${username}/design-system-core`,
-          updated_at: new Date().toISOString()
+          updated_at: new Date().toISOString(),
+          languageStats: { "TypeScript": 154020, "CSS": 34912, "HTML": 10521 }
         },
         {
           id: 900002,
@@ -238,7 +308,8 @@ async function startServer() {
           watchers_count: 89,
           homepage: `https://github.com/${username}/interactive-physics-canvas`,
           html_url: `https://github.com/${username}/interactive-physics-canvas`,
-          updated_at: new Date().toISOString()
+          updated_at: new Date().toISOString(),
+          languageStats: { "TypeScript": 98402, "JavaScript": 15410, "HTML": 3410 }
         },
         {
           id: 900003,
@@ -252,7 +323,8 @@ async function startServer() {
           watchers_count: 76,
           homepage: `https://github.com/${username}/framer-motion-sandbox`,
           html_url: `https://github.com/${username}/framer-motion-sandbox`,
-          updated_at: new Date().toISOString()
+          updated_at: new Date().toISOString(),
+          languageStats: { "TypeScript": 52104, "CSS": 12040, "HTML": 2100 }
         },
         {
           id: 900004,
@@ -266,61 +338,93 @@ async function startServer() {
           watchers_count: 65,
           homepage: `https://github.com/${username}/portfolio-showcase-v3`,
           html_url: `https://github.com/${username}/portfolio-showcase-v3`,
-          updated_at: new Date().toISOString()
+          updated_at: new Date().toISOString(),
+          languageStats: { "TypeScript": 210452, "CSS": 54210, "HTML": 12450 }
         }
       ];
     }
 
     // Filter out forks so we display the user's original work, but fallback to all if none exist
     let filteredRepos = repos.filter(repo => !repo.fork);
-      if (filteredRepos.length === 0) {
-        filteredRepos = repos;
+    if (filteredRepos.length === 0) {
+      filteredRepos = repos;
+    }
+
+    // Limit language fetching to first 15 repos for swift API speed and rate-limit guard
+    const targetRepos = filteredRepos.slice(0, 15);
+
+    const projects = await Promise.all(targetRepos.map(async (repo, idx) => {
+      // Map language to dynamic technology entries using a real detector
+      const techList = detectTechnologies(repo);
+
+      // Fetch dynamic languages from the repository's languages_url
+      let languageStats: Record<string, number> = repo.languageStats || {};
+      
+      if (!isPlaceholder && repo.languages_url) {
+        try {
+          const authValue = cleanToken && hasToken
+            ? (cleanToken.toLowerCase().startsWith("bearer ") || cleanToken.toLowerCase().startsWith("token ") 
+                ? cleanToken 
+                : `Bearer ${cleanToken}`)
+            : null;
+
+          const langRes = await fetch(repo.languages_url, {
+            headers: authValue ? {
+              "Accept": "application/vnd.github.v3+json",
+              "User-Agent": "aistudio-portfolio-agent",
+              "Authorization": authValue
+            } : {
+              "Accept": "application/vnd.github.v3+json",
+              "User-Agent": "aistudio-portfolio-agent"
+            }
+          });
+          if (langRes.ok) {
+            languageStats = (await langRes.json()) as Record<string, number>;
+          }
+        } catch (e) {
+          console.warn(`Error fetching languages for ${repo.name}:`, e);
+        }
       }
 
-      const projects = filteredRepos.map((repo, idx) => {
-        // Map language to dynamic technology entry
-        const techList: any[] = [];
-        if (repo.language) {
-          techList.push({
-            name: repo.language,
-            icon: null
-          });
-        }
+      // Fallback in case languages_url is empty
+      if (Object.keys(languageStats).length === 0 && repo.language) {
+        languageStats = { [repo.language]: 100 };
+      }
 
-        const tags = [repo.language || "Open Source"];
-        if (repo.topics && Array.isArray(repo.topics)) {
-          tags.push(...repo.topics.slice(0, 3));
-        }
+      const tags = [repo.language || "Open Source"];
+      if (repo.topics && Array.isArray(repo.topics)) {
+        tags.push(...repo.topics.slice(0, 3));
+      }
 
-        const year = repo.updated_at ? new Date(repo.updated_at).getFullYear().toString() : "2025";
+      const year = repo.updated_at ? new Date(repo.updated_at).getFullYear().toString() : "2025";
 
-        // Seed with Unsplash/Picsum to make sure every project looks absolutely gorgeous and themed
-        const imageSeed = encodeURIComponent(repo.name.toLowerCase());
-        const imageUrl = `https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80&sig=${repo.id || idx}`;
+      // Seed with Unsplash/Picsum to make sure every project looks absolutely gorgeous and themed
+      const imageUrl = `https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80&sig=${repo.id || idx}`;
 
-        return {
-          id: repo.id || idx + 1000,
-          title: repo.name.replace(/[-_]/g, " ").replace(/\w\S*/g, (txt: string) => {
-            return txt.charAt(0).toUpperCase() + txt.substring(1).toLowerCase();
-          }),
-          year,
-          category: repo.language ? `${repo.language} Repo` : "Open Source Project",
-          image: imageUrl,
-          images: [
-            imageUrl,
-            `https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&w=1200&q=80&sig=${(repo.id || idx) + 1}`,
-          ],
-          description: repo.description || `A dynamic open-source project hosted on GitHub: ${repo.name}. Fully open for contribution, testing, and sharing. Star the repository to show support!`,
-          technologies: techList,
-          tags: Array.from(new Set(tags)),
-          liveDemoUrl: repo.homepage || repo.html_url,
-          caseStudyUrl: repo.html_url,
-          stargazersCount: repo.stargazers_count,
-          forksCount: repo.forks_count,
-          watchersCount: repo.watchers_count,
-          fullName: repo.full_name
-        };
-      });
+      return {
+        id: repo.id || idx + 1000,
+        title: repo.name.replace(/[-_]/g, " ").replace(/\w\S*/g, (txt: string) => {
+          return txt.charAt(0).toUpperCase() + txt.substring(1).toLowerCase();
+        }),
+        year,
+        category: repo.language ? `${repo.language} Repo` : "Open Source Project",
+        image: imageUrl,
+        images: [
+          imageUrl,
+          `https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&w=1200&q=80&sig=${(repo.id || idx) + 1}`,
+        ],
+        description: repo.description || `A dynamic open-source project hosted on GitHub: ${repo.name}. Fully open for contribution, testing, and sharing. Star the repository to show support!`,
+        technologies: techList,
+        tags: Array.from(new Set(tags)),
+        liveDemoUrl: repo.homepage || repo.html_url,
+        caseStudyUrl: repo.html_url,
+        stargazersCount: repo.stargazers_count,
+        forksCount: repo.forks_count,
+        watchersCount: repo.watchers_count,
+        fullName: repo.full_name,
+        languageStats
+      };
+    }));
 
       return res.json({ 
         projects, 

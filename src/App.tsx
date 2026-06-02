@@ -113,7 +113,7 @@ interface Project {
   video?: string;
   videos?: string[];
   description: string;
-  technologies: Technology[];
+  technologies?: Technology[];
   tags: string[];
   liveDemoUrl?: string;
   caseStudyUrl?: string;
@@ -121,18 +121,267 @@ interface Project {
   forksCount?: number;
   watchersCount?: number;
   fullName?: string;
+  languageStats?: Record<string, number>;
 }
 
 const Skeleton = ({ className }: { className?: string }) => (
   <div className={`animate-pulse bg-zinc-800 rounded ${className}`} />
 );
 
+const getTechIcon = (name: string, isDarkMode: boolean, customIcon?: React.ReactNode): React.ReactNode => {
+  if (customIcon) return customIcon;
+  
+  const lowercase = name.toLowerCase().trim();
+  
+  if (lowercase === "react" || lowercase === "reactjs" || lowercase === "react.js") {
+    return <img src={reactLogo} alt="React" className="w-4 h-4 object-contain" />;
+  }
+  if (lowercase === "typescript" || lowercase === "ts") {
+    return <img src={tsLogo} alt="TypeScript" className="w-4 h-4 object-contain" />;
+  }
+  if (lowercase === "figma") {
+    return <img src={figmaLogo} alt="Figma" className="w-4 h-4 object-contain" />;
+  }
+  if (lowercase === "framer" || lowercase === "framer motion" || lowercase === "framer-motion" || lowercase === "motion") {
+    return <img src={framerLogo} alt="Framer" className="w-4 h-4 object-contain" />;
+  }
+  if (lowercase === "gemini" || lowercase === "gemini api" || lowercase === "ai" || lowercase === "google genai") {
+    return <img src={geminiLogo} alt="Gemini" className="w-4 h-4 object-contain" />;
+  }
+  if (lowercase === "adobe" || lowercase === "photoshop" || lowercase === "illustrator") {
+    return <img src={adobeLogo} alt="Adobe" className="w-4 h-4 object-contain" />;
+  }
+  if (lowercase === "spline" || lowercase === "spline 3d" || lowercase === "3d") {
+    return <img src={splineLogo} alt="Spline" className="w-4 h-4 object-contain" />;
+  }
+
+  if (lowercase.includes("python") || lowercase.includes("django") || lowercase.includes("flask") || lowercase.includes("go") || lowercase.includes("rust") || lowercase.includes("ruby") || lowercase === "c++" || lowercase === "c#" || lowercase === "java" || lowercase === "cpu") {
+    return <Cpu size={14} />;
+  }
+  if (lowercase.includes("css") || lowercase.includes("html") || lowercase.includes("tailwind") || lowercase.includes("bootstrap") || lowercase === "layout") {
+    return <Layout size={14} />;
+  }
+  if (lowercase.includes("javascript") || lowercase.includes("node") || lowercase.includes("js") || lowercase.includes("express") || lowercase.includes("nest")) {
+    return <Code size={14} />;
+  }
+  if (lowercase.includes("database") || lowercase.includes("sql") || lowercase.includes("mongo") || lowercase.includes("postgres") || lowercase.includes("db") || lowercase.includes("prisma") || lowercase.includes("supabase") || lowercase.includes("firebase")) {
+    return <Layers size={14} />;
+  }
+  if (lowercase.includes("vulkan") || lowercase.includes("webgl") || lowercase.includes("three")) {
+    return <Box size={14} />;
+  }
+  if (lowercase.includes("stripe") || lowercase.includes("payment") || lowercase.includes("android") || lowercase.includes("ios") || lowercase.includes("mobile")) {
+    return <Smartphone size={14} />;
+  }
+  if (lowercase.includes("design") || lowercase.includes("sketch") || lowercase.includes("canva") || lowercase.includes("vector") || lowercase.includes("tool") || lowercase === "photoshop") {
+    return <PenTool size={14} />;
+  }
+  
+  return <Code size={14} />;
+};
+
+interface ProjectLanguage {
+  name: string;
+  percentage: number;
+  color: string;
+}
+
+const LANGUAGE_COLORS: Record<string, string> = {
+  "typescript": "#3178c6",
+  "javascript": "#f1e05a",
+  "python": "#3572a5",
+  "html": "#e34c26",
+  "css": "#563d7c",
+  "go": "#00add8",
+  "rust": "#b07219",
+  "php": "#4f5d95",
+  "ruby": "#701516",
+  "vue": "#41b883",
+  "c++": "#f34b7d",
+  "c#": "#178600",
+  "java": "#b07219",
+  "jupyter notebook": "#da5b0b",
+  "shell": "#89e051",
+  "assembly": "#6e4c13",
+  "svelte": "#ff3e00",
+  "blade": "#f7523f",
+  "hack": "#878787",
+  "web technology": "#a1a1aa",
+  "other": "#71717a",
+};
+
+const AnimatedPercentage = ({ value, duration = 1200 }: { value: number; duration?: number }) => {
+  const [currentValue, setCurrentValue] = useState(0);
+
+  useEffect(() => {
+    let startTimestamp: number | null = null;
+    let animationFrameId: number;
+
+    const step = (timestamp: number) => {
+      if (!startTimestamp) startTimestamp = timestamp;
+      const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+      // Ease out cubic
+      const easeProgress = 1 - Math.pow(1 - progress, 3);
+      setCurrentValue(easeProgress * value);
+      
+      if (progress < 1) {
+        animationFrameId = window.requestAnimationFrame(step);
+      }
+    };
+    
+    animationFrameId = window.requestAnimationFrame(step);
+    return () => {
+      window.cancelAnimationFrame(animationFrameId);
+    };
+  }, [value, duration]);
+
+  const isInteger = Number.isInteger(value);
+  const formattedValue = isInteger 
+    ? Math.round(currentValue).toString() 
+    : currentValue.toFixed(1);
+
+  return <>{formattedValue}%</>;
+};
+
+const getLanguagesForProject = (project: any): ProjectLanguage[] => {
+  if (project.languageStats && typeof project.languageStats === "object" && Object.keys(project.languageStats).length > 0) {
+    const totalBytes = Object.values(project.languageStats).reduce((sum: number, val: any) => sum + (Number(val) || 0), 0) as number;
+    if (totalBytes > 0) {
+      const languages: ProjectLanguage[] = Object.entries(project.languageStats)
+        .map(([name, bytes]: [string, any]) => {
+          const pct = parseFloat(((Number(bytes) / totalBytes) * 100).toFixed(1));
+          const lower = name.toLowerCase();
+          const color = LANGUAGE_COLORS[lower] || LANGUAGE_COLORS["other"] || "#71717a";
+          return { name, percentage: pct, color };
+        })
+        .sort((a, b) => b.percentage - a.percentage);
+
+      const currentSum = languages.reduce((sum, item) => sum + item.percentage, 0);
+      if (languages.length > 0 && currentSum > 0) {
+        const diff = parseFloat((100 - currentSum).toFixed(1));
+        languages[0].percentage = parseFloat((languages[0].percentage + diff).toFixed(1));
+      }
+      return languages.filter(lang => lang.percentage > 0);
+    }
+  }
+
+  const nameMap = new Map<string, number>();
+  
+  const seed = (project.id || 0) + (project.title ? project.title.charCodeAt(0) : 0);
+  
+  if (project.category) {
+    const catLower = project.category.toLowerCase();
+    if (catLower.includes("typescript")) {
+      nameMap.set("TypeScript", 60);
+    } else if (catLower.includes("javascript")) {
+      nameMap.set("JavaScript", 60);
+    } else if (catLower.includes("python")) {
+      nameMap.set("Python", 60);
+    } else if (catLower.includes("ruby")) {
+      nameMap.set("Ruby", 60);
+    } else if (catLower.includes("rust")) {
+      nameMap.set("Rust", 60);
+    } else if (catLower.includes("go")) {
+      nameMap.set("Go", 60);
+    } else if (catLower.includes("php")) {
+      nameMap.set("PHP", 60);
+    } else if (catLower.includes("c++")) {
+      nameMap.set("C++", 60);
+    } else if (catLower.includes("c#")) {
+      nameMap.set("C#", 60);
+    } else if (catLower.includes("java")) {
+      nameMap.set("Java", 60);
+    }
+  }
+  
+  if (project.technologies && Array.isArray(project.technologies)) {
+    project.technologies.forEach((tech: any) => {
+      const techName = tech.name;
+      const lower = techName.toLowerCase();
+      
+      if (["typescript", "javascript", "python", "php", "rust", "go", "ruby", "c++", "c#", "java", "css", "html", "svelte"].includes(lower)) {
+        const formattedName = techName === "js" ? "JavaScript" : (techName === "ts" ? "TypeScript" : techName);
+        nameMap.set(formattedName, (nameMap.get(formattedName) || 0) + 50);
+      } else {
+        if (lower.includes("react") || lower.includes("next") || lower.includes("vite")) {
+          nameMap.set("TypeScript", (nameMap.get("TypeScript") || 0) + 45);
+          nameMap.set("CSS", (nameMap.get("CSS") || 0) + 15);
+          nameMap.set("HTML", (nameMap.get("HTML") || 0) + 5);
+        } else if (lower.includes("vue") || lower.includes("nuxt")) {
+          nameMap.set("Vue", (nameMap.get("Vue") || 0) + 45);
+          nameMap.set("TypeScript", (nameMap.get("TypeScript") || 0) + 20);
+          nameMap.set("CSS", (nameMap.get("CSS") || 0) + 15);
+        } else if (lower.includes("svelte")) {
+          nameMap.set("Svelte", (nameMap.get("Svelte") || 0) + 45);
+          nameMap.set("TypeScript", (nameMap.get("TypeScript") || 0) + 20);
+          nameMap.set("CSS", (nameMap.get("CSS") || 0) + 15);
+        } else if (lower.includes("tailwind") || lower.includes("css") || lower.includes("layout") || lower.includes("design")) {
+          nameMap.set("CSS", (nameMap.get("CSS") || 0) + 30);
+        } else if (lower.includes("node") || lower.includes("express") || lower.includes("js")) {
+          nameMap.set("JavaScript", (nameMap.get("JavaScript") || 0) + 35);
+        } else if (lower.includes("django") || lower.includes("flask") || lower.includes("python") || lower === "fastapi") {
+          nameMap.set("Python", (nameMap.get("Python") || 0) + 45);
+        } else if (lower.includes("laravel") || lower.includes("symfony") || lower.includes("php")) {
+          nameMap.set("PHP", (nameMap.get("PHP") || 0) + 45);
+        } else if (lower.includes("rails") || lower.includes("ruby")) {
+          nameMap.set("Ruby", (nameMap.get("Ruby") || 0) + 45);
+        } else if (lower.includes("postgres") || lower.includes("sql") || lower.includes("mongodb") || lower.includes("prisma") || lower.includes("supabase")) {
+          nameMap.set("TypeScript", (nameMap.get("TypeScript") || 0) + 15);
+          nameMap.set("SQL", (nameMap.get("SQL") || 0) + 20);
+        } else if (lower.includes("webgl") || lower.includes("three") || lower.includes("canvas") || lower.includes("spline")) {
+          nameMap.set("TypeScript", (nameMap.get("TypeScript") || 0) + 35);
+          nameMap.set("GLSL", (nameMap.get("GLSL") || 0) + 15);
+          nameMap.set("CSS", (nameMap.get("CSS") || 0) + 5);
+        }
+      }
+    });
+  }
+
+  if (nameMap.size === 0) {
+    nameMap.set("TypeScript", 65);
+    nameMap.set("CSS", 25);
+    nameMap.set("HTML", 10);
+  }
+
+  const items: { name: string; weight: number }[] = [];
+  nameMap.forEach((weight, name) => {
+    const charSum = name.split("").reduce((sum, c) => sum + c.charCodeAt(0), 0);
+    const randomFactor = 1 + (((seed + charSum) % 15) - 7) / 20;
+    items.push({ name, weight: Math.max(5, Math.round(weight * randomFactor)) });
+  });
+
+  const totalWeight = items.reduce((sum, item) => sum + item.weight, 0);
+
+  let percentageSum = 0;
+  const languages: ProjectLanguage[] = items
+    .map((item) => {
+      let pct = parseFloat(((item.weight / totalWeight) * 100).toFixed(1));
+      return { name: item.name, percentage: pct, color: "" };
+    })
+    .sort((a, b) => b.percentage - a.percentage);
+
+  const currentSum = languages.reduce((sum, item) => sum + item.percentage, 0);
+  if (languages.length > 0) {
+    const diff = parseFloat((100 - currentSum).toFixed(1));
+    languages[0].percentage = parseFloat((languages[0].percentage + diff).toFixed(1));
+  }
+
+  languages.forEach((lang) => {
+    const lower = lang.name.toLowerCase();
+    lang.color = LANGUAGE_COLORS[lower] || LANGUAGE_COLORS["other"];
+    if (lower === "sql") lang.color = "#e38c00";
+    if (lower === "glsl") lang.color = "#563d7c";
+  });
+
+  return languages.filter(lang => lang.percentage > 0);
+};
+
 const PROJECTS: Project[] = [
   {
     id: 1,
     title: "Cemcdo Tourism",
     year: "2025",
-    category: "Interactive Tourism Platform",
+    category: "Blade Repo",
     image: "https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&w=1200&q=80",
     images: [
       "https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&w=1200&q=80",
@@ -144,33 +393,12 @@ const PROJECTS: Project[] = [
     ],
     description:
       "An immersive digital tourism portal and localized guide system designed to highlight cultural heritage, local attractions, and travel points of interest. Formulated with fluid scroll micro-animations, multi-category search indices, and modern UX flows that drive community and local business engagements.",
-    technologies: [
-      {
-        name: "Figma",
-        icon: (
-          <img src={figmaLogo} alt="Figma" className="w-4 h-4 object-contain" />
-        ),
-      },
-      {
-        name: "React",
-        icon: (
-          <img src={reactLogo} alt="React" className="w-4 h-4 object-contain" />
-        ),
-      },
-      {
-        name: "Framer",
-        icon: (
-          <img
-            src={framerLogo}
-            alt="Framer"
-            className="w-4 h-4 object-contain"
-          />
-        ),
-      },
-    ],
-    tags: ["Tourism", "Travel Guide", "Interaction", "Redesign"],
-    liveDemoUrl: "https://example.com/demo",
-    caseStudyUrl: "https://example.com/case-study",
+    tags: ["Blade"],
+    liveDemoUrl: "https://github.com/saaikii/CEMCDO-tourism",
+    caseStudyUrl: "https://github.com/saaikii/CEMCDO-tourism",
+    stargazersCount: 1,
+    forksCount: 0,
+    languageStats: { "Blade": 4410, "PHP": 4050, "Hack": 680, "CSS": 310, "HTML": 260, "Python": 190, "JavaScript": 100 }
   },
   {
     id: 2,
@@ -205,6 +433,7 @@ const PROJECTS: Project[] = [
     ],
     tags: ["City Portal", "Civic Tech", "UX/UI", "Community"],
     liveDemoUrl: "https://example.com/demo",
+    languageStats: { "TypeScript": 142104, "CSS": 58210, "HTML": 12104 }
   },
   {
     id: 3,
@@ -243,6 +472,7 @@ const PROJECTS: Project[] = [
     ],
     tags: ["Capstone", "Diagnostics", "Charts", "Management"],
     caseStudyUrl: "https://example.com/case-study",
+    languageStats: { "TypeScript": 210452, "HTML": 10521 }
   },
   {
     id: 4,
@@ -280,6 +510,7 @@ const PROJECTS: Project[] = [
       { name: "Stripe", icon: <Smartphone size={16} /> },
     ],
     tags: ["E-commerce", "High Fashion", "Visual Design", "Checkout"],
+    languageStats: { "TypeScript": 154020, "CSS": 34912, "HTML": 10521 }
   },
 ];
 
@@ -5098,78 +5329,84 @@ export default function App() {
                 }}
                 className="grid grid-cols-1 sm:grid-cols-2 gap-12 sm:gap-16 items-start mb-16"
               >
-                <div>
-                  <h4
-                    className={`font-mono text-[10px] sm:text-[11px] mb-6 uppercase tracking-widest font-semibold ${isDarkMode ? "text-zinc-600" : "text-zinc-400"}`}
-                  >
-                    {TRANSLATIONS[currentLang].technologiesUsed || "Technologies Used"}
-                  </h4>
-                  <div className="grid grid-cols-2 gap-4">
-                    {selectedProject.technologies.map((tech) => (
-                      <div
-                        key={tech.name}
-                        className={`flex items-center gap-3 p-3 rounded-xl border ${isDarkMode ? "bg-zinc-900/50 border-zinc-800" : "bg-white border-zinc-200"}`}
+                {/* Column 1: Links and Metrics */}
+                <div className="flex flex-col gap-10">
+                  {selectedProject.liveDemoUrl && (
+                    <div>
+                      <h4
+                        className={`font-mono text-[10px] sm:text-[11px] mb-6 uppercase tracking-widest font-semibold ${isDarkMode ? "text-zinc-600" : "text-zinc-400"}`}
                       >
-                        <span
-                          className={`p-1.5 rounded-lg border ${isDarkMode ? "bg-zinc-900 border-zinc-800 text-zinc-300" : "bg-zinc-50 border-zinc-200 text-zinc-700"}`}
+                        {TRANSLATIONS[currentLang].projectLinks || "Project Links"}
+                      </h4>
+                      <div className="flex flex-col gap-4">
+                        <a
+                          href={selectedProject.liveDemoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`group flex items-center justify-between border-b pb-4 transition-colors ${isDarkMode ? "border-zinc-800 hover:border-zinc-300 text-zinc-300 hover:text-white" : "border-zinc-200 hover:border-zinc-900 text-zinc-600 hover:text-black"}`}
                         >
-                          {tech.icon || <Code size={14} />}
-                        </span>
-                        <span
-                          className={`text-sm font-medium ${isDarkMode ? "text-zinc-300" : "text-zinc-700"}`}
-                        >
-                          {tech.name}
-                        </span>
+                          <span className="text-sm md:text-base font-medium">
+                            {TRANSLATIONS[currentLang].liveWebsite || "Live Website"}
+                          </span>
+                          <ArrowUpRight
+                            size={18}
+                            className="transform group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"
+                          />
+                        </a>
                       </div>
-                    ))}
-                  </div>
+                    </div>
+                  )}
                 </div>
 
-                {selectedProject.liveDemoUrl && (
-                  <div>
-                    <h4
-                      className={`font-mono text-[10px] sm:text-[11px] mb-6 uppercase tracking-widest font-semibold ${isDarkMode ? "text-zinc-600" : "text-zinc-400"}`}
-                    >
-                      {TRANSLATIONS[currentLang].projectLinks || "Project Links"}
-                    </h4>
-                    <div className="flex flex-col gap-4">
-                      <a
-                        href={selectedProject.liveDemoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`group flex items-center justify-between border-b pb-4 transition-colors ${isDarkMode ? "border-zinc-800 hover:border-zinc-300 text-zinc-300 hover:text-white" : "border-zinc-200 hover:border-zinc-900 text-zinc-600 hover:text-black"}`}
+                {/* Column 2: Languages */}
+                <div className="flex flex-col gap-10">
+                  {selectedProject.languageStats && Object.keys(selectedProject.languageStats).length > 0 && (
+                    <div>
+                      <h4
+                        className={`font-mono text-[10px] sm:text-[11px] mb-6 uppercase tracking-widest font-semibold ${isDarkMode ? "text-zinc-650" : "text-zinc-400"}`}
                       >
-                        <span className="text-sm md:text-base font-medium">
-                          {selectedProject.stargazersCount !== undefined ? "View on GitHub" : (TRANSLATIONS[currentLang].liveWebsite || "Live Website")}
-                        </span>
-                        <ArrowUpRight
-                          size={18}
-                          className="transform group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"
-                        />
-                      </a>
-                    </div>
-                  </div>
-                )}
+                        Languages
+                      </h4>
+                      
+                      {/* Horizontal Bar */}
+                      <div className={`flex h-2.5 w-full overflow-hidden rounded-full mb-4 ${isDarkMode ? "bg-zinc-805" : "bg-zinc-200/50"}`}>
+                        {getLanguagesForProject(selectedProject).map((lang, idx) => (
+                          <motion.div
+                            key={`${selectedProject.id}-${lang.name}`}
+                            initial={{ width: 0 }}
+                            animate={{ width: `${lang.percentage}%` }}
+                            transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: idx * 0.05 }}
+                            style={{
+                              backgroundColor: lang.color,
+                            }}
+                            className={`h-full first:rounded-l-full last:rounded-r-full border-r last:border-r-0 ${isDarkMode ? "border-zinc-950" : "border-white"}`}
+                            title={`${lang.name}: ${lang.percentage}%`}
+                          />
+                        ))}
+                      </div>
 
-                {selectedProject.stargazersCount !== undefined && (
-                  <div>
-                    <h4
-                      className={`font-mono text-[10px] sm:text-[11px] mb-6 uppercase tracking-widest font-semibold ${isDarkMode ? "text-zinc-600" : "text-zinc-400"}`}
-                    >
-                      Repository Metrics
-                    </h4>
-                    <div className="flex gap-3">
-                      <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border ${isDarkMode ? "bg-zinc-905 border-zinc-800 text-zinc-400" : "bg-zinc-50 border-zinc-200 text-zinc-600"}`}>
-                        <Star size={12} className="text-amber-500 fill-amber-500" />
-                        <span className="text-xs font-mono font-medium">{selectedProject.stargazersCount} Stars</span>
-                      </div>
-                      <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border ${isDarkMode ? "bg-zinc-905 border-zinc-800 text-zinc-400" : "bg-zinc-50 border-zinc-200 text-zinc-600"}`}>
-                        <GitFork size={12} className="text-zinc-500" />
-                        <span className="text-xs font-mono font-medium">{selectedProject.forksCount} Forks</span>
+                      {/* Languages Legend */}
+                      <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+                        {getLanguagesForProject(selectedProject).map((lang) => (
+                          <div key={`${selectedProject.id}-${lang.name}`} className="flex items-center gap-2">
+                            <span
+                              className="w-2.5 h-2.5 rounded-full inline-block shrink-0"
+                              style={{ backgroundColor: lang.color }}
+                            />
+                            <span className="text-xs font-semibold flex items-center gap-2 leading-none">
+                              <span className={isDarkMode ? "text-zinc-200" : "text-zinc-850"}>
+                                {lang.name}
+                              </span>
+                              <span className={isDarkMode ? "text-zinc-500 font-normal" : "text-zinc-450 font-normal"}>
+                                <AnimatedPercentage value={lang.percentage} />
+                              </span>
+                            </span>
+                          </div>
+                        ))}
                       </div>
                     </div>
-                  </div>
-                )}
+                  )}
+                </div>
               </motion.div>
 
               {/* Next and Previous Project Navigation */}
