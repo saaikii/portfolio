@@ -1517,6 +1517,26 @@ export default function App() {
   const [isHoveringFooterEmail, setIsHoveringFooterEmail] = useState(false);
   const [isFooterThemeDropdownOpen, setIsFooterThemeDropdownOpen] = useState(false);
 
+  const [themeCurtainPhase, setThemeCurtainPhase] = useState<"idle" | "incoming" | "revealing">("idle");
+  const [themeCurtainColorMode, setThemeCurtainColorMode] = useState<"dark" | "light">("dark");
+
+  const toggleTheme = () => {
+    if (themeCurtainPhase !== "idle" || scrollCurtainPhase !== "idle" || contactCurtainPhase !== "idle") return;
+
+    const targetTheme = isDarkMode ? "light" : "dark";
+    setThemeCurtainColorMode(targetTheme);
+    setThemeCurtainPhase("incoming");
+
+    setTimeout(() => {
+      setIsDarkMode(!isDarkMode);
+      setThemeCurtainPhase("revealing");
+
+      setTimeout(() => {
+        setThemeCurtainPhase("idle");
+      }, 1250);
+    }, 650);
+  };
+
   const renderThemeSwatches = (isMobile: boolean) => {
     return (
       <div 
@@ -2166,11 +2186,45 @@ export default function App() {
     };
   }, []);
 
+  const [contactCurtainPhase, setContactCurtainPhase] = useState<"idle" | "incoming" | "revealing">("idle");
+  const [contactCurtainColorMode, setContactCurtainColorMode] = useState<"dark" | "light">("dark");
+
   const handleContactAction = () => {
+    if (contactCurtainPhase !== "idle" || themeCurtainPhase !== "idle" || scrollCurtainPhase !== "idle") return;
+
     setContactFormErrors({});
     setContactFormTouched({});
     setContactFormData({ name: "", email: "", message: "" });
-    setIsContactModalOpen(true);
+
+    const targetMode = isDarkMode ? "dark" : "light";
+    setContactCurtainColorMode(targetMode);
+    setContactCurtainPhase("incoming");
+
+    setTimeout(() => {
+      setIsContactModalOpen(true);
+      setContactCurtainPhase("revealing");
+
+      setTimeout(() => {
+        setContactCurtainPhase("idle");
+      }, 1250);
+    }, 650);
+  };
+
+  const handleContactClose = () => {
+    if (contactCurtainPhase !== "idle" || themeCurtainPhase !== "idle" || scrollCurtainPhase !== "idle") return;
+
+    const targetMode = isDarkMode ? "dark" : "light";
+    setContactCurtainColorMode(targetMode);
+    setContactCurtainPhase("incoming");
+
+    setTimeout(() => {
+      setIsContactModalOpen(false);
+      setContactCurtainPhase("revealing");
+
+      setTimeout(() => {
+        setContactCurtainPhase("idle");
+      }, 1250);
+    }, 650);
   };
 
   const validateField = (name: string, value: string) => {
@@ -2666,11 +2720,26 @@ export default function App() {
       const handleClickOutside = (event: MouseEvent) => {
         const menuElement = document.getElementById("compact-mega-menu");
         const triggerButton = document.getElementById("compact-menu-trigger");
+        
+        const target = event.target as Node;
+        
+        // Prevent closing if the clicked element has been unmounted or detached during React updates
+        if (target && !target.isConnected) {
+          return;
+        }
+
+        // Prevent closing if the click is inside the menu or trigger using .closest for resilience
+        if (target instanceof Element) {
+          if (target.closest("#compact-mega-menu") || target.closest("#compact-menu-trigger")) {
+            return;
+          }
+        }
+
         if (
           menuElement &&
-          !menuElement.contains(event.target as Node) &&
+          !menuElement.contains(target) &&
           triggerButton &&
-          !triggerButton.contains(event.target as Node)
+          !triggerButton.contains(target)
         ) {
           setIsCompactMenuOpen(false);
         }
@@ -3316,7 +3385,7 @@ export default function App() {
   };
 
   const performScroll = (id: string) => {
-    if (isScrollingToTopRef.current || scrollCurtainPhase !== "idle") return;
+    if (isScrollingToTopRef.current || scrollCurtainPhase !== "idle" || contactCurtainPhase !== "idle") return;
 
     isScrollingToTopRef.current = true;
     if (id === "home") {
@@ -3485,6 +3554,76 @@ export default function App() {
                       : "1px solid rgba(0,0,0,0.01)"
                   }}
                   className={`h-full ${isDarkMode ? "bg-zinc-950" : "bg-zinc-100"}`}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Theme Toggle Curtain Overlay */}
+      <AnimatePresence>
+        {themeCurtainPhase !== "idle" && (
+          <div className="fixed inset-0 z-[99] font-sans overflow-hidden select-none pointer-events-none">
+            <div className="absolute inset-0 flex pointer-events-none">
+              {[...Array(5)].map((_, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ y: "-100%" }}
+                  animate={{
+                    y: themeCurtainPhase === "incoming" ? "0%" : "-100%",
+                  }}
+                  transition={{
+                    duration: themeCurtainPhase === "incoming" ? 0.6 : 0.85,
+                    ease: [0.76, 0, 0.24, 1],
+                    delay: themeCurtainPhase === "incoming" ? (4 - i) * 0.05 : i * 0.08,
+                  }}
+                  style={{
+                    left: `${i * 20}%`,
+                    width: "20.2vw",
+                    position: "absolute",
+                    top: 0,
+                    height: "100%",
+                    borderRight: themeCurtainColorMode === "dark" 
+                      ? "1px solid rgba(255,255,255,0.015)" 
+                      : "1px solid rgba(0,0,0,0.01)"
+                  }}
+                  className={`h-full ${themeCurtainColorMode === "dark" ? "bg-zinc-950" : "bg-zinc-100"}`}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Contact Curtain Overlay */}
+      <AnimatePresence>
+        {contactCurtainPhase !== "idle" && (
+          <div className="fixed inset-0 z-[101] font-sans overflow-hidden select-none pointer-events-none">
+            <div className="absolute inset-0 flex pointer-events-none">
+              {[...Array(5)].map((_, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ y: "-100%" }}
+                  animate={{
+                    y: contactCurtainPhase === "incoming" ? "0%" : "-100%",
+                  }}
+                  transition={{
+                    duration: contactCurtainPhase === "incoming" ? 0.6 : 0.85,
+                    ease: [0.76, 0, 0.24, 1],
+                    delay: contactCurtainPhase === "incoming" ? (4 - i) * 0.05 : i * 0.08,
+                  }}
+                  style={{
+                    left: `${i * 20}%`,
+                    width: "20.2vw",
+                    position: "absolute",
+                    top: 0,
+                    height: "100%",
+                    borderRight: contactCurtainColorMode === "dark" 
+                      ? "1px solid rgba(255,255,255,0.015)" 
+                      : "1px solid rgba(0,0,0,0.01)"
+                  }}
+                  className={`h-full ${contactCurtainColorMode === "dark" ? "bg-zinc-950" : "bg-zinc-100"}`}
                 />
               ))}
             </div>
@@ -3710,215 +3849,215 @@ export default function App() {
               }}
               className={`pointer-events-auto flex items-center py-2.5 pl-6 sm:pl-8 pr-2.5 rounded-full shadow-2xl backdrop-blur-xl border ${
                 isDarkMode
-                  ? "bg-zinc-950/50 border-zinc-800/40 text-zinc-100 shadow-black/30"
-                  : "bg-white/60 border-zinc-200/60 text-zinc-900 shadow-zinc-200/30"
+                  ? "bg-white/95 border-zinc-200/60 text-zinc-950 shadow-white/5"
+                  : "bg-zinc-950/95 border-zinc-800/60 text-zinc-100 shadow-black/40"
               }`}
             >
               <div className="flex items-center gap-4 sm:gap-6 md:gap-8">
-              {/* Brand Logo wordmark */}
-              <button 
-                onClick={(e) => {
-                  scrollToSection(e, "home");
-                  setIsCompactMenuOpen(false);
-                }}
-                className="flex items-center focus:outline-none select-none group/logo -translate-y-[1.5px]"
-              >
-                <span className={`font-display italic text-2xl md:text-3xl tracking-tight transition-colors duration-300 ${
-                  isDarkMode 
-                    ? "text-zinc-100 group-hover/logo:text-white" 
-                    : "text-zinc-900 group-hover/logo:text-black"
-                }`}>
-                  rafael
-                </span>
-              </button>
+                {/* Brand Logo wordmark */}
+                <button 
+                  onClick={(e) => {
+                    scrollToSection(e, "home");
+                    setIsCompactMenuOpen(false);
+                  }}
+                  className="flex items-center focus:outline-none select-none group/logo -translate-y-[1.5px]"
+                >
+                  <span className={`font-display italic text-2xl md:text-3xl tracking-tight transition-colors duration-300 ${
+                    isDarkMode 
+                      ? "text-zinc-950 group-hover/logo:text-black" 
+                      : "text-zinc-100 group-hover/logo:text-white"
+                  }`}>
+                    rafael
+                  </span>
+                </button>
 
-              {/* Current Active Section with dynamic scale up / pulse pop indicator feedback */}
-              <div className="relative min-w-[70px] sm:min-w-[85px] h-5 flex items-center select-none overflow-visible">
-                <AnimatePresence mode="popLayout">
-                  <motion.span
-                    key={activeDisplaySection}
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.8 }}
-                    transition={{
-                      scale: { type: "spring", stiffness: 480, damping: 13, mass: 0.6 },
-                      opacity: { duration: 0.16 }
-                    }}
-                    className={`absolute left-0 text-[10px] sm:text-[11px] uppercase tracking-[0.2em] font-mono font-bold text-left pr-1 ${
-                      isDarkMode ? "text-zinc-400" : "text-zinc-500"
-                    }`}
-                  >
-                    {TRANSLATIONS[currentLang][activeDisplaySection] || activeDisplaySection}
-                  </motion.span>
-                </AnimatePresence>
-              </div>
-
-              {/* "=" Hamburger Trigger Button */}
-              <button
-                id="compact-menu-trigger"
-                onClick={() => setIsCompactMenuOpen(!isCompactMenuOpen)}
-                className={`flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full transition-all duration-300 hover:scale-105 active:scale-95 ${
-                  isDarkMode
-                    ? "hover:bg-zinc-800 text-zinc-300"
-                    : "hover:bg-zinc-150/40 text-zinc-600"
-                }`}
-                aria-label="Toggle navigation menu"
-              >
-                {isCompactMenuOpen ? (
-                  <X size={15} className="sm:w-4.5 sm:h-4.5" />
-                ) : (
-                  <div className="flex flex-col gap-[3.5px] w-[12px] sm:w-[14px]">
-                    <div className={`h-[1.5px] w-full rounded-full transition-all duration-300 ${isDarkMode ? "bg-zinc-300" : "bg-zinc-600"}`} />
-                    <div className={`h-[1.5px] w-4/5 rounded-full transition-all duration-300 ${isDarkMode ? "bg-zinc-300" : "bg-zinc-600"}`} />
-                  </div>
-                )}
-              </button>
-
-              {/* --- MEGA MENU DROPDOWN PANEL (Waabi-inspired) --- */}
-              <AnimatePresence>
-                {isCompactMenuOpen && (
-                  <>
-                    {/* Invisible backdrop allowing click-outside to close without visual obstruction */}
-                    <motion.div 
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="fixed inset-0 z-40 bg-transparent cursor-pointer"
-                      onClick={() => setIsCompactMenuOpen(false)}
-                    />
-                    <motion.div
-                      id="compact-mega-menu"
-                      initial={{ opacity: 0, scale: 0.96, y: 15 }}
-                      animate={{ opacity: 1, scale: 1, y: 0 }}
-                      exit={{ opacity: 0, scale: 0.96, y: 15 }}
-                      transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                      className={`absolute top-full left-1/2 -translate-x-1/2 mt-4 p-4 w-[290px] sm:w-[365px] md:w-[410px] rounded-[24px] border z-50 shadow-2xl ${
-                        isDarkMode
-                          ? "bg-zinc-950/75 border-zinc-800/60 shadow-black/60 backdrop-blur-xl"
-                          : "bg-white/75 border-zinc-200/80 shadow-zinc-200/40 backdrop-blur-xl"
+                {/* Current Active Section with dynamic scale up / pulse pop indicator feedback */}
+                <div className="relative min-w-[70px] sm:min-w-[85px] h-5 flex items-center select-none overflow-visible">
+                  <AnimatePresence mode="popLayout">
+                    <motion.span
+                      key={activeDisplaySection}
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.8 }}
+                      transition={{
+                        scale: { type: "spring", stiffness: 480, damping: 13, mass: 0.6 },
+                        opacity: { duration: 0.16 }
+                      }}
+                      className={`absolute left-0 text-[10px] sm:text-[11px] uppercase tracking-[0.2em] font-mono font-bold text-left pr-1 ${
+                        isDarkMode ? "text-zinc-500" : "text-zinc-400"
                       }`}
                     >
-                      {/* Mega Menu Label */}
-                      <div className="flex items-center justify-between mb-3 px-1">
-                        <span className={`text-[9px] uppercase tracking-widest font-mono font-bold opacity-45 ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}>
-                          Navigation Menu
-                        </span>
-                        <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${isDarkMode ? "bg-teal-400" : "bg-teal-500"}`} />
-                      </div>
+                      {TRANSLATIONS[currentLang][activeDisplaySection] || activeDisplaySection}
+                    </motion.span>
+                  </AnimatePresence>
+                </div>
 
-                      {/* Main Navigation Row List */}
-                      <div className="flex flex-col gap-1.5">
-                        {MEGA_MENU_ITEMS.map((item) => (
-                          <button
-                            key={item.id}
-                            onClick={(e) => {
-                              scrollToSection(e, item.id);
-                              setIsCompactMenuOpen(false);
-                            }}
-                            className={`group w-full flex items-center gap-3 p-2 rounded-2xl text-left border border-transparent transition-all duration-300 ${
-                              activeSection === item.id
-                                ? isDarkMode
-                                  ? "bg-zinc-900 border-zinc-800 text-white"
-                                  : "bg-zinc-50 border-zinc-200 text-black shadow-sm"
-                                : isDarkMode
-                                  ? "text-zinc-400 hover:bg-zinc-900/40 hover:text-zinc-200"
-                                  : "text-zinc-550 hover:bg-zinc-50 hover:text-black"
-                            }`}
-                          >
-                            {/* Animated Mini Visual Visualizer Preview */}
-                            <div className="w-13 h-9 sm:w-15 sm:h-10 flex-shrink-0 transition-transform duration-500 group-hover:scale-105">
-                              {item.visual(isDarkMode)}
-                            </div>
+                {/* "=" Hamburger Trigger Button */}
+                <button
+                  id="compact-menu-trigger"
+                  onClick={() => setIsCompactMenuOpen(!isCompactMenuOpen)}
+                  className={`flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full transition-all duration-300 hover:scale-105 active:scale-95 ${
+                    isDarkMode
+                      ? "hover:bg-zinc-100 text-zinc-700"
+                      : "hover:bg-zinc-850 text-zinc-300"
+                  }`}
+                  aria-label="Toggle navigation menu"
+                >
+                  {isCompactMenuOpen ? (
+                    <X size={15} className="sm:w-4.5 sm:h-4.5" />
+                  ) : (
+                    <div className="flex flex-col gap-[3.5px] w-[12px] sm:w-[14px]">
+                      <div className={`h-[1.5px] w-full rounded-full transition-all duration-300 ${isDarkMode ? "bg-zinc-800" : "bg-zinc-300"}`} />
+                      <div className={`h-[1.5px] w-4/5 rounded-full transition-all duration-300 ${isDarkMode ? "bg-zinc-800" : "bg-zinc-300"}`} />
+                    </div>
+                  )}
+                </button>
 
-                            {/* Section Details */}
-                            <div className="flex-1 min-w-0 flex flex-col justify-center">
-                              <span className="font-semibold text-[16px] sm:text-[18px] tracking-tight flex items-center gap-1.5">
-                                <span className="capitalize">{TRANSLATIONS[currentLang][item.titleKey] || item.titleKey}</span>
-                                {activeSection === item.id && (
-                                  <motion.span 
-                                    layoutId="menuActiveDot" 
-                                    className={`w-1 h-1 rounded-full ${isDarkMode ? "bg-white" : "bg-black"}`} 
-                                  />
-                                )}
-                              </span>
-                              <span className={`text-[11px] sm:text-[12.5px] font-normal tracking-wide transition-opacity opacity-60 font-sans line-clamp-1`}>
-                                {item.desc}
-                              </span>
-                            </div>
+                {/* --- MEGA MENU DROPDOWN PANEL (Waabi-inspired) --- */}
+                <AnimatePresence>
+                  {isCompactMenuOpen && (
+                    <>
+                      {/* Invisible backdrop allowing click-outside to close without visual obstruction */}
+                      <motion.div 
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="fixed inset-0 z-40 bg-transparent cursor-pointer"
+                        onClick={() => setIsCompactMenuOpen(false)}
+                      />
+                      <motion.div
+                        id="compact-mega-menu"
+                        initial={{ opacity: 0, scale: 0.96, y: 15 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.96, y: 15 }}
+                        transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                        className={`absolute top-full left-1/2 -translate-x-1/2 mt-4 p-4 w-[290px] sm:w-[365px] md:w-[410px] rounded-[24px] border z-50 shadow-2xl ${
+                          isDarkMode
+                            ? "bg-white/95 border-zinc-200/60 shadow-white/5 backdrop-blur-xl text-zinc-950"
+                            : "bg-zinc-950/95 border-zinc-800/60 shadow-black/40 backdrop-blur-xl text-zinc-100"
+                        }`}
+                      >
+                        {/* Mega Menu Label */}
+                        <div className="flex items-center justify-between mb-3 px-1">
+                          <span className={`text-[9px] uppercase tracking-widest font-mono font-bold opacity-45 ${isDarkMode ? "text-zinc-600" : "text-zinc-400"}`}>
+                            Navigation Menu
+                          </span>
+                          <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${isDarkMode ? "bg-teal-500" : "bg-teal-400"}`} />
+                        </div>
 
-                            {/* Arrow Indicator */}
-                            <ArrowUpRight 
-                              size={14} 
-                              className={`flex-shrink-0 opacity-0 -translate-x-1 group-hover:opacity-60 group-hover:translate-x-0 transition-all duration-300 ${
-                                isDarkMode ? "text-white" : "text-black"
-                              }`} 
-                            />
-                          </button>
-                        ))}
-                      </div>
-
-                      {/* Mega Menu Footer Controls: Languages, Theme Toggle, Lets Talk CTA */}
-                      <div className={`mt-4 pt-3 border-t flex items-center justify-between gap-2.5 ${
-                        isDarkMode ? "border-zinc-800/80" : "border-zinc-200/80"
-                      }`}>
-                        {/* Direct Languages Trigger Grid */}
-                        <div className="flex flex-wrap items-center gap-1">
-                          {LANGUAGES.map((lang) => (
+                        {/* Main Navigation Row List */}
+                        <div className="flex flex-col gap-1.5">
+                          {MEGA_MENU_ITEMS.map((item) => (
                             <button
-                              key={lang.code}
-                              onClick={() => handleLangChange(lang)}
-                              className={`px-1.5 py-0.5 sm:px-2 sm:py-0.5 rounded-md text-[9px] font-mono font-extrabold tracking-wider transition-all ${
-                                currentLang === lang.code
+                              key={item.id}
+                              onClick={(e) => {
+                                scrollToSection(e, item.id);
+                                setIsCompactMenuOpen(false);
+                              }}
+                              className={`group w-full flex items-center gap-3 p-2 rounded-2xl text-left border border-transparent transition-all duration-300 ${
+                                activeSection === item.id
                                   ? isDarkMode
-                                    ? "bg-white text-black"
-                                    : "bg-black text-white"
+                                    ? "bg-zinc-50 border-zinc-200 text-black shadow-sm"
+                                    : "bg-zinc-900 border-zinc-800 text-white"
                                   : isDarkMode
-                                    ? "bg-zinc-900 text-zinc-400 hover:text-zinc-200"
-                                    : "bg-zinc-100 text-zinc-500 hover:text-zinc-950"
+                                    ? "text-zinc-550 hover:bg-zinc-50 hover:text-black"
+                                    : "text-zinc-400 hover:bg-zinc-900/40 hover:text-zinc-200"
                               }`}
                             >
-                              {lang.initial}
+                              {/* Animated Mini Visual Visualizer Preview */}
+                              <div className="w-13 h-9 sm:w-15 sm:h-10 flex-shrink-0 transition-transform duration-500 group-hover:scale-105">
+                                {item.visual(!isDarkMode)}
+                              </div>
+
+                              {/* Section Details */}
+                              <div className="flex-1 min-w-0 flex flex-col justify-center">
+                                <span className="font-semibold text-[16px] sm:text-[18px] tracking-tight flex items-center gap-1.5">
+                                  <span className="capitalize">{TRANSLATIONS[currentLang][item.titleKey] || item.titleKey}</span>
+                                  {activeSection === item.id && (
+                                    <motion.span 
+                                      layoutId="menuActiveDot" 
+                                      className={`w-1 h-1 rounded-full ${isDarkMode ? "bg-black" : "bg-white"}`} 
+                                    />
+                                  )}
+                                </span>
+                                <span className={`text-[11px] sm:text-[12.5px] font-normal tracking-wide transition-opacity opacity-60 font-sans line-clamp-1`}>
+                                  {item.desc}
+                                </span>
+                              </div>
+
+                              {/* Arrow Indicator */}
+                              <ArrowUpRight 
+                                size={14} 
+                                className={`flex-shrink-0 opacity-0 -translate-x-1 group-hover:opacity-60 group-hover:translate-x-0 transition-all duration-300 ${
+                                  isDarkMode ? "text-black" : "text-white"
+                                }`} 
+                              />
                             </button>
                           ))}
                         </div>
 
-                        {/* Theme Switcher & Let's Talk CTA */}
-                        <div className="flex items-center gap-1.5">
-                          {/* Theme Mode Toggle Button */}
-                          <button
-                            onClick={() => setIsDarkMode(!isDarkMode)}
-                            className={`p-1.5 rounded-lg transition-all duration-300 hover:scale-105 active:scale-95 border ${
-                              isDarkMode
-                                ? "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-white"
-                                : "bg-zinc-50 border-zinc-200 text-zinc-500 hover:text-black"
-                            }`}
-                            aria-label="Toggle theme"
-                          >
-                            {isDarkMode ? <Moon size={11} className="flex-shrink-0" /> : <Sun size={11} className="flex-shrink-0" />}
-                          </button>
+                        {/* Mega Menu Footer Controls: Languages, Theme Toggle, Lets Talk CTA */}
+                        <div className={`mt-4 pt-3 border-t flex items-center justify-between gap-2.5 ${
+                          isDarkMode ? "border-zinc-200/80" : "border-zinc-800/80"
+                        }`}>
+                          {/* Direct Languages Trigger Grid */}
+                          <div className="flex flex-wrap items-center gap-1">
+                            {LANGUAGES.map((lang) => (
+                              <button
+                                key={lang.code}
+                                onClick={() => handleLangChange(lang)}
+                                className={`px-1.5 py-0.5 sm:px-2 sm:py-0.5 rounded-md text-[9px] font-mono font-extrabold tracking-wider transition-all ${
+                                  currentLang === lang.code
+                                    ? isDarkMode
+                                      ? "bg-black text-white"
+                                      : "bg-white text-black"
+                                    : isDarkMode
+                                      ? "bg-zinc-100 text-zinc-500 hover:text-zinc-950"
+                                      : "bg-zinc-900 text-zinc-400 hover:text-zinc-200"
+                                }`}
+                              >
+                                {lang.initial}
+                              </button>
+                            ))}
+                          </div>
 
-                          {/* CTA Button */}
-                          <button
-                            onClick={() => {
-                              setIsCompactMenuOpen(false);
-                              handleContactAction();
-                            }}
-                            className={`flex items-center gap-1 px-2.5 py-1.5 sm:px-3 rounded-full font-mono text-[8.5px] font-bold tracking-widest uppercase transition-all duration-300 hover:scale-105 active:scale-95 shadow-sm ${
-                              isDarkMode
-                                ? "bg-white text-black hover:bg-zinc-200 shadow-white/5"
-                                : "bg-black text-white hover:bg-zinc-800 shadow-black/5"
-                            }`}
-                          >
-                            <span>{TRANSLATIONS[currentLang].letsTalk}</span>
-                            <ArrowUpRight size={10} className="opacity-75 flex-shrink-0" />
-                          </button>
+                          {/* Theme Switcher & Let's Talk CTA */}
+                          <div className="flex items-center gap-1.5">
+                            {/* Theme Mode Toggle Button */}
+                            <button
+                              onClick={toggleTheme}
+                              className={`p-1.5 rounded-lg transition-all duration-300 hover:scale-105 active:scale-95 border ${
+                                isDarkMode
+                                  ? "bg-zinc-50 border-zinc-200 text-zinc-500 hover:text-black"
+                                  : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-white"
+                              }`}
+                              aria-label="Toggle theme"
+                            >
+                              {isDarkMode ? <Moon size={11} className="flex-shrink-0" /> : <Sun size={11} className="flex-shrink-0" />}
+                            </button>
+
+                            {/* CTA Button */}
+                            <button
+                              onClick={() => {
+                                setIsCompactMenuOpen(false);
+                                handleContactAction();
+                              }}
+                              className={`flex items-center gap-1 px-2.5 py-1.5 sm:px-3 rounded-full font-mono text-[8.5px] font-bold tracking-widest uppercase transition-all duration-300 hover:scale-105 active:scale-95 shadow-sm ${
+                                isDarkMode
+                                  ? "bg-black text-white hover:bg-zinc-800 shadow-black/5"
+                                  : "bg-white text-black hover:bg-zinc-200 shadow-white/5"
+                              }`}
+                            >
+                              <span>{TRANSLATIONS[currentLang].letsTalk}</span>
+                              <ArrowUpRight size={10} className="opacity-75 flex-shrink-0" />
+                            </button>
+                          </div>
                         </div>
-                      </div>
-                    </motion.div>
-                  </>
-                )}
-              </AnimatePresence>
+                      </motion.div>
+                    </>
+                  )}
+                </AnimatePresence>
               </div>
             </motion.header>
           ) : (
@@ -4014,7 +4153,7 @@ export default function App() {
             </div>
 
             <button
-              onClick={() => setIsDarkMode(!isDarkMode)}
+              onClick={toggleTheme}
               className={`relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full transition-all duration-300 hover:scale-110 ${
                 isScrolled
                   ? isDarkMode
@@ -4479,118 +4618,57 @@ export default function App() {
               <AnimatePresence>
                 {showcaseMode === "github" && (
                   <motion.div
-                    initial={{ opacity: 0, height: 0, y: -10 }}
+                    initial={{ opacity: 0, height: 0, y: -5 }}
                     animate={{ opacity: 1, height: "auto", y: 0 }}
-                    exit={{ opacity: 0, height: 0, y: -10 }}
-                    transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-                    className="overflow-hidden"
+                    exit={{ opacity: 0, height: 0, y: -5 }}
+                    transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                    className="overflow-hidden mb-8"
                   >
-                    <div className={`flex flex-col gap-3 p-4 sm:p-5 rounded-2xl border transition-all duration-300 mb-8 ${
-                      isDarkMode 
-                        ? "border-dashed border-zinc-805 bg-zinc-950/20" 
-                        : "border-solid border-zinc-200 bg-white shadow-xs"
-                    }`}>
-                      <p className={`text-xs font-mono uppercase tracking-wider ${isDarkMode ? "text-zinc-500" : "text-zinc-650"}`}>
-                        Sync your actual projects directly from GitHub API
-                      </p>
-                      
-                      <form 
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          const data = new FormData(e.currentTarget);
-                          const userVal = data.get("username") as string;
-                          if (userVal) fetchGitHubProjects(userVal);
+                    <div className="flex flex-wrap items-center gap-4">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (githubUsername) {
+                            fetchGitHubProjects(githubUsername);
+                          }
                         }}
-                        className="flex flex-col sm:flex-row gap-2"
+                        disabled={isFetchingGitHub}
+                        className={`flex items-center gap-2 py-2 px-5 rounded-full font-mono text-xs uppercase tracking-widest font-bold transition-all duration-300 disabled:opacity-50 border ${
+                          isDarkMode
+                            ? "bg-zinc-900 border-zinc-800 text-zinc-100 hover:bg-zinc-800 hover:border-zinc-700"
+                            : "bg-white border-zinc-200 text-zinc-805 hover:bg-zinc-50 shadow-xs"
+                        }`}
                       >
-                        <div className="relative flex-1">
-                          <input
-                            type="text"
-                            name="username"
-                            key={githubUsername}
-                            defaultValue={githubUsername}
-                            placeholder="Enter GitHub Username (e.g. saaikii)"
-                            className={`w-full py-2.5 pl-4 pr-10 rounded-xl text-sm font-medium border transition-all duration-300 outline-none ${
-                              isDarkMode 
-                                ? "bg-zinc-950 border-zinc-800 focus:border-zinc-400 text-zinc-100" 
-                                : "bg-zinc-50/80 border-zinc-200 focus:border-zinc-950 focus:bg-white text-zinc-900"
-                            }`}
-                          />
-                          <span className="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[10px] text-zinc-500">
-                            @
-                          </span>
-                        </div>
-                        <button
-                          type="submit"
-                          disabled={isFetchingGitHub}
-                          className={`flex items-center justify-center gap-2 py-2.5 px-6 rounded-xl font-mono text-xs uppercase tracking-widest font-bold transition-all duration-300 disabled:opacity-50 ${
-                            isDarkMode
-                              ? "bg-zinc-100 text-zinc-950 hover:bg-zinc-200"
-                              : "bg-zinc-950 text-zinc-100 hover:bg-zinc-800 shadow-sm"
-                          }`}
-                        >
-                          {isFetchingGitHub ? (
-                            <RefreshCw size={12} className="animate-spin" />
-                          ) : (
-                            <RefreshCw size={12} />
-                          )}
-                          <span>Sync</span>
-                        </button>
-                      </form>
+                        <RefreshCw size={12} className={isFetchingGitHub ? "animate-spin" : ""} />
+                        <span>{isFetchingGitHub ? "Syncing..." : "Sync Projects"}</span>
+                      </button>
 
                       {githubError && (
-                        <div className="mt-2 text-xs font-mono text-red-500 flex items-center gap-1.5 leading-snug">
+                        <div className="text-xs font-mono text-red-500 flex items-center gap-1.5 leading-none">
                           <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
                           <span>{githubError}</span>
                         </div>
                       )}
 
-                      {/* Cache Clearing & Status Row */}
-                      <div className={`flex flex-wrap items-center justify-between gap-4 mt-2 pt-2 border-t border-dashed ${isDarkMode ? "border-zinc-800" : "border-zinc-200"}`}>
-                        <button
-                          type="button"
-                          onClick={clearGitHubCache}
-                          className={`flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider transition-all duration-200 border-none bg-transparent cursor-pointer p-0 select-none ${
-                            isDarkMode 
-                              ? "text-zinc-500 hover:text-zinc-300" 
-                              : "text-zinc-400 hover:text-zinc-700"
-                          }`}
-                          title="Flush cached username and reload portfolio configuration"
-                        >
-                          <RotateCcw size={10} />
-                          <span>Clear Search Cache</span>
-                        </button>
-                        
-                        {!githubError && !isFetchingGitHub && projects.length > 0 && (
-                          <div className="flex items-center gap-2 text-[10px] font-mono lowercase">
-                            {isGitHubPlaceholder ? (
-                              <div className="flex flex-col items-end gap-1 text-right">
-                                <div className="flex items-center gap-2">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-                                  <span className="text-amber-500 font-semibold uppercase tracking-wider text-[10px]">
-                                    Note: @{githubUsername} has no public repos. Showing curated showcases!
-                                  </span>
-                                </div>
-                                {githubHasToken === false && (
-                                  <span className="text-[9px] text-amber-500/80 font-normal normal-case leading-relaxed">
-                                    💡 Tip: To query private repos on Vercel, please add <code className="bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/50 dark:border-zinc-800/50 px-1 py-0.5 rounded text-[8px] font-mono select-all">GITHUB_TOKEN</code> in your Vercel Project Environment Variables, then redeploy!
-                                  </span>
-                                )}
-                                {githubHasToken === true && githubDebug && (
-                                  <span className="text-[9px] text-amber-500/80 font-normal normal-case leading-relaxed">
-                                    ⚠️ API Diagnostics: {githubDebug}
-                                  </span>
-                                )}
-                              </div>
-                            ) : (
-                              <>
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                                <span className="text-emerald-500">Loaded {projects.length} showcases for @{githubUsername || "user"}</span>
-                              </>
-                            )}
-                          </div>
-                        )}
-                      </div>
+                      {!githubError && !isFetchingGitHub && projects.length > 0 && (
+                        <div className="flex items-center gap-2 text-[10px] font-mono lowercase">
+                          {isGitHubPlaceholder ? (
+                            <div className="flex items-center gap-2">
+                              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                              <span className="text-amber-500 font-semibold uppercase tracking-wider text-[10px]">
+                                Curated Showcases Active
+                              </span>
+                            </div>
+                          ) : (
+                            <>
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                              <span className={isDarkMode ? "text-zinc-505" : "text-zinc-600"}>
+                                synchronized with github @{githubUsername} ({projects.length} repos)
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </motion.div>
                 )}
@@ -5579,7 +5657,7 @@ export default function App() {
                 </span>
               </div>
               <button
-                onClick={() => setIsContactModalOpen(false)}
+                onClick={handleContactClose}
                 className={`flex items-center gap-2 group text-xs sm:text-sm font-medium tracking-widest uppercase px-5 py-2.5 sm:px-6 sm:py-3 border rounded-full transition-colors ${isDarkMode ? "border-zinc-800 hover:border-zinc-600 bg-zinc-900" : "border-zinc-300 hover:border-zinc-500 bg-white"}`}
               >
                 {TRANSLATIONS[currentLang].close}{" "}
@@ -5810,7 +5888,7 @@ export default function App() {
                     );
                     window.location.href = `mailto:imadummy72@gmail.com?subject=${subject}&body=${body}`;
 
-                    setIsContactModalOpen(false);
+                    handleContactClose();
                   }}
                   className="flex flex-col gap-6 sm:gap-8 pt-4 pb-12 lg:pb-0"
                 >
