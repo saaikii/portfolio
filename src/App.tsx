@@ -3302,6 +3302,7 @@ export default function App() {
                 onComplete={() => setProgress(100)} 
                 setProgress={setProgress} 
                 themeHex={activeTheme.hex}
+                isDarkMode={isDarkMode}
               />
             )}
           </div>
@@ -4205,16 +4206,22 @@ export default function App() {
             </motion.h2>
 
             <div className="mb-12 max-w-2xl">
-              <div className="flex gap-2 p-[3px] rounded-full border max-w-xs md:max-w-md bg-zinc-100/50 dark:bg-zinc-900/30 border-zinc-200/80 dark:border-zinc-800/80 mb-6">
+              <div className={`flex gap-2 p-[3px] rounded-full border max-w-xs md:max-w-md mb-6 transition-all duration-300 ${
+                isDarkMode 
+                  ? "bg-zinc-900/30 border-zinc-800/80 shadow-black/20" 
+                  : "bg-zinc-100/80 border-zinc-200/80 shadow-xs"
+              }`}>
                 <button
                   type="button"
                   onClick={() => setShowcaseMode("featured")}
-                  className={`flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-full text-xs font-mono uppercase tracking-wider font-medium transition-all duration-300 ${
+                  className={`flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-full text-xs font-mono uppercase tracking-wider transition-all duration-300 ${
                     showcaseMode === "featured"
                       ? isDarkMode
-                        ? "bg-zinc-100 text-zinc-950 font-semibold shadow-md"
-                        : "bg-zinc-950 text-zinc-100 font-semibold shadow-md"
-                      : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200"
+                        ? "bg-zinc-100 text-zinc-950 font-bold shadow-md"
+                        : "bg-white text-zinc-950 font-bold shadow-sm border border-zinc-200/85"
+                      : isDarkMode
+                        ? "text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800/10"
+                        : "text-zinc-500 hover:text-zinc-900 hover:bg-white/40"
                   }`}
                 >
                   <AppWindow size={12} />
@@ -4223,12 +4230,14 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setShowcaseMode("github")}
-                  className={`flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-full text-xs font-mono uppercase tracking-wider font-medium transition-all duration-300 ${
+                  className={`flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-full text-xs font-mono uppercase tracking-wider transition-all duration-300 ${
                     showcaseMode === "github"
                       ? isDarkMode
-                        ? "bg-zinc-100 text-zinc-950 font-semibold shadow-md"
-                        : "bg-zinc-950 text-zinc-100 font-semibold shadow-md"
-                      : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200"
+                        ? "bg-zinc-100 text-zinc-950 font-bold shadow-md"
+                        : "bg-white text-zinc-950 font-bold shadow-sm border border-zinc-200/85"
+                      : isDarkMode
+                        ? "text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800/10"
+                        : "text-zinc-500 hover:text-zinc-900 hover:bg-white/40"
                   }`}
                 >
                   <Github size={12} />
@@ -4245,8 +4254,12 @@ export default function App() {
                     transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                     className="overflow-hidden"
                   >
-                    <div className="flex flex-col gap-3 p-4 sm:p-5 rounded-2xl border border-dashed border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-950/20 mb-8">
-                      <p className={`text-xs font-mono uppercase tracking-wider ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}>
+                    <div className={`flex flex-col gap-3 p-4 sm:p-5 rounded-2xl border transition-all duration-300 mb-8 ${
+                      isDarkMode 
+                        ? "border-dashed border-zinc-805 bg-zinc-950/20" 
+                        : "border-solid border-zinc-200 bg-white shadow-xs"
+                    }`}>
+                      <p className={`text-xs font-mono uppercase tracking-wider ${isDarkMode ? "text-zinc-500" : "text-zinc-650"}`}>
                         Sync your actual projects directly from GitHub API
                       </p>
                       
@@ -4269,7 +4282,7 @@ export default function App() {
                             className={`w-full py-2.5 pl-4 pr-10 rounded-xl text-sm font-medium border transition-all duration-300 outline-none ${
                               isDarkMode 
                                 ? "bg-zinc-950 border-zinc-800 focus:border-zinc-400 text-zinc-100" 
-                                : "bg-white border-zinc-200 focus:border-zinc-950 text-zinc-900"
+                                : "bg-zinc-50/80 border-zinc-200 focus:border-zinc-950 focus:bg-white text-zinc-900"
                             }`}
                           />
                           <span className="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[10px] text-zinc-500">
@@ -4279,10 +4292,10 @@ export default function App() {
                         <button
                           type="submit"
                           disabled={isFetchingGitHub}
-                          className={`flex items-center justify-center gap-2 py-2.5 px-6 rounded-xl font-mono text-xs uppercase tracking-widest font-semibold transition-all duration-300 disabled:opacity-50 ${
+                          className={`flex items-center justify-center gap-2 py-2.5 px-6 rounded-xl font-mono text-xs uppercase tracking-widest font-bold transition-all duration-300 disabled:opacity-50 ${
                             isDarkMode
                               ? "bg-zinc-100 text-zinc-950 hover:bg-zinc-200"
-                              : "bg-zinc-950 text-zinc-100 hover:bg-zinc-800"
+                              : "bg-zinc-950 text-zinc-100 hover:bg-zinc-800 shadow-sm"
                           }`}
                         >
                           {isFetchingGitHub ? (
@@ -4302,7 +4315,7 @@ export default function App() {
                       )}
 
                       {/* Cache Clearing & Status Row */}
-                      <div className="flex flex-wrap items-center justify-between gap-4 mt-2 pt-2 border-t border-dashed border-zinc-200 dark:border-zinc-800">
+                      <div className={`flex flex-wrap items-center justify-between gap-4 mt-2 pt-2 border-t border-dashed ${isDarkMode ? "border-zinc-800" : "border-zinc-200"}`}>
                         <button
                           type="button"
                           onClick={clearGitHubCache}

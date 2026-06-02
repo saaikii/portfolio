@@ -5,6 +5,7 @@ interface TerminalLoaderProps {
   onComplete: () => void;
   setProgress: React.Dispatch<React.SetStateAction<number>>;
   themeHex: string;
+  isDarkMode?: boolean;
 }
 
 interface LogLine {
@@ -13,7 +14,7 @@ interface LogLine {
   isCommand?: boolean;
 }
 
-export default function TerminalLoader({ onComplete, setProgress, themeHex }: TerminalLoaderProps) {
+export default function TerminalLoader({ onComplete, setProgress, themeHex, isDarkMode = true }: TerminalLoaderProps) {
   const [typedCommand, setTypedCommand] = useState("");
   const [step, setStep] = useState(0);
   const [logs, setLogs] = useState<LogLine[]>([]);
@@ -246,7 +247,7 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex }: Te
 `;
 
   return (
-    <div className="fixed inset-0 z-[110] bg-zinc-950 flex flex-col font-mono select-none overflow-hidden">
+    <div className={`fixed inset-0 z-[110] ${isDarkMode ? "bg-zinc-950 text-zinc-300" : "bg-zinc-50 text-zinc-800"} flex flex-col font-mono select-none overflow-hidden`}>
       <AnimatePresence mode="wait">
         {!showAscii ? (
           <motion.div
@@ -254,17 +255,17 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex }: Te
             initial={{ opacity: 1 }}
             exit={{ opacity: 0, scale: 0.98 }}
             transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full h-full flex flex-col bg-zinc-950 p-6 md:p-12 select-none"
+            className={`w-full h-full flex flex-col ${isDarkMode ? "bg-zinc-950" : "bg-zinc-50"} p-6 md:p-12 select-none`}
           >
             {/* Immersive status dashboard line and overlay */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-zinc-900 pb-4 mb-6 gap-2">
+            <div className={`flex flex-col md:flex-row md:items-center justify-between border-b ${isDarkMode ? "border-zinc-900" : "border-zinc-200"} pb-4 mb-6 gap-2`}>
               <div className="flex items-center gap-3">
                 <span className="w-2.5 h-2.5 rounded-full animate-pulse" style={{ backgroundColor: themeHex }} />
-                <span className="text-[10px] md:text-xs text-zinc-400 tracking-widest uppercase font-semibold">
+                <span className={`text-[10px] md:text-xs ${isDarkMode ? "text-zinc-400" : "text-zinc-650"} tracking-widest uppercase font-semibold`}>
                   CORE SYSTEM INTERFACE v1.0.3
                 </span>
               </div>
-              <div className="text-[10px] md:text-xs text-zinc-500 font-mono flex items-center gap-4">
+              <div className={`text-[10px] md:text-xs ${isDarkMode ? "text-zinc-500" : "text-zinc-400"} font-mono flex items-center gap-4`}>
                 <span>HOST: rafael.portfolio</span>
                 <span>OS: KERNEL-JS</span>
                 <span className="animate-pulse" style={{ color: themeHex }}>STATUS: LOADING</span>
@@ -274,27 +275,27 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex }: Te
             {/* Scrollable Output Terminal Logs */}
             <div
               ref={containerRef}
-              className="flex-1 overflow-y-auto space-y-2 scrollbar-none text-xs md:text-sm leading-relaxed text-zinc-300"
+              className={`flex-1 overflow-y-auto space-y-2 scrollbar-none text-xs md:text-sm leading-relaxed ${isDarkMode ? "text-zinc-300" : "text-zinc-800"}`}
             >
               {step === 0 && (
-                <div className="flex items-center gap-1.5 select-text selection:bg-zinc-800 selection:text-white">
-                  <span className="text-zinc-500">rafael@portfolio:~$</span>
+                <div className={`flex items-center gap-1.5 select-text ${isDarkMode ? "selection:bg-zinc-800 selection:text-white" : "selection:bg-zinc-200 selection:text-black"}`}>
+                  <span className={isDarkMode ? "text-zinc-500" : "text-zinc-400"}>rafael@portfolio:~$</span>
                   <span>{typedCommand}</span>
                   <span className="w-1.5 h-4 animate-pulse inline-block align-middle" style={{ backgroundColor: themeHex }} />
                 </div>
               )}
 
               {logs.map((log, index) => {
-                let colorClass = "text-zinc-350";
+                let colorClass = isDarkMode ? "text-zinc-300" : "text-zinc-750";
                 let style: React.CSSProperties = {};
 
-                if (log.color === "cyan") colorClass = "text-cyan-400";
-                else if (log.color === "yellow") colorClass = "text-yellow-400 font-medium";
-                else if (log.color === "blue") colorClass = "text-blue-400";
+                if (log.color === "cyan") colorClass = isDarkMode ? "text-cyan-400" : "text-cyan-600 font-medium";
+                else if (log.color === "yellow") colorClass = isDarkMode ? "text-yellow-400 font-medium" : "text-amber-600 font-semibold";
+                else if (log.color === "blue") colorClass = isDarkMode ? "text-blue-400" : "text-blue-600 font-medium";
                 else if (log.color === "green") {
-                  style = { color: themeHex, fontWeight: 500 };
+                  style = { color: themeHex, fontWeight: 600 };
                 }
-                else if (log.color === "gray") colorClass = "text-zinc-650";
+                else if (log.color === "gray") colorClass = isDarkMode ? "text-zinc-600" : "text-zinc-450";
 
                 return (
                   <motion.div
@@ -306,7 +307,7 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex }: Te
                     style={style}
                   >
                     {log.isCommand ? (
-                      <span className="text-zinc-500 mr-2">rafael@portfolio:~$</span>
+                      <span className={`${isDarkMode ? "text-zinc-500" : "text-zinc-400"} mr-2`}>rafael@portfolio:~$</span>
                     ) : null}
                     {log.text}
                   </motion.div>
@@ -315,22 +316,22 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex }: Te
 
               {/* In-Place live compiling modules bars */}
               {step > 0 && reactProgress < 100 && (
-                <div className="text-cyan-400 font-mono">
+                <div className={`${isDarkMode ? "text-cyan-400" : "text-cyan-600 font-medium"} font-mono`}>
                   {"  ↳ react             " + renderProgressBar(reactProgress)}
                 </div>
               )}
               {step > 0 && reactProgress === 100 && threeProgress < 100 && (
-                <div className="text-cyan-400 font-mono">
+                <div className={`${isDarkMode ? "text-cyan-400" : "text-cyan-600 font-medium"} font-mono`}>
                   {"  ↳ three.js          " + renderProgressBar(threeProgress)}
                 </div>
               )}
               {step > 0 && threeProgress === 100 && gsapProgress < 100 && (
-                <div className="text-cyan-400 font-mono">
+                <div className={`${isDarkMode ? "text-cyan-400" : "text-cyan-600 font-medium"} font-mono`}>
                   {"  ↳ gsap              " + renderProgressBar(gsapProgress)}
                 </div>
               )}
               {step > 0 && gsapProgress === 100 && motionProgress < 100 && (
-                <div className="text-cyan-400 font-mono">
+                <div className={`${isDarkMode ? "text-cyan-400" : "text-cyan-600 font-medium"} font-mono`}>
                   {"  ↳ motion/react      " + renderProgressBar(motionProgress)}
                 </div>
               )}
@@ -342,7 +343,7 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex }: Te
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full h-full flex flex-col items-center justify-center text-center space-y-12 font-mono bg-zinc-950 px-4 select-none relative"
+            className={`w-full h-full flex flex-col items-center justify-center text-center space-y-12 font-mono ${isDarkMode ? "bg-zinc-950" : "bg-zinc-50"} px-4 select-none relative`}
           >
             {/* Blinking Prompt Cursor first */}
             <div className="flex flex-col items-center space-y-6">
@@ -359,7 +360,7 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex }: Te
               {/* Huge ASCII Art block lettering */}
               <pre 
                 className="leading-tight font-bold select-none text-[1.8vw] min-[450px]:text-[2.2vw] md:text-[0.9vw] lg:text-[0.85vw] whitespace-pre p-4"
-                style={{ color: themeHex, textShadow: `0 0 25px ${themeHex}25` }}
+                style={{ color: themeHex, textShadow: isDarkMode ? `0 0 25px ${themeHex}25` : "none" }}
               >
                 {asciiArt}
               </pre>
@@ -369,7 +370,7 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex }: Te
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.4, duration: 0.5 }}
-                  className="text-zinc-400 font-medium tracking-[0.5em] text-[10px] md:text-xs uppercase"
+                  className={`${isDarkMode ? "text-zinc-400" : "text-zinc-650"} font-medium tracking-[0.5em] text-[10px] md:text-xs uppercase`}
                 >
                   SYSTEMS ONLINE
                 </motion.div>
@@ -378,7 +379,7 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex }: Te
                   initial={{ opacity: 0, y: 5 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.8, duration: 0.5 }}
-                  className="text-zinc-500 text-[11px] md:text-xs font-mono"
+                  className={`${isDarkMode ? "text-zinc-500" : "text-zinc-400"} text-[11px] md:text-xs font-mono`}
                 >
                   rafael@portfolio:~$ <span style={{ color: themeHex }}>./launch_portfolio.sh</span>
                   <span className="w-1.5 h-3.5 animate-pulse inline-block align-middle ml-1" style={{ backgroundColor: themeHex }} />
