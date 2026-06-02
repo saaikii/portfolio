@@ -1480,6 +1480,8 @@ export default function App() {
   const [isFetchingGitHub, setIsFetchingGitHub] = useState(false);
   const [githubError, setGithubError] = useState<string | null>(null);
   const [isGitHubPlaceholder, setIsGitHubPlaceholder] = useState(false);
+  const [githubHasToken, setGithubHasToken] = useState<boolean | null>(null);
+  const [githubDebug, setGithubDebug] = useState<string | null>(null);
 
   // Eradicate any old legacy local storage cached usernames (typos or falbacks) on mount
   useEffect(() => {
@@ -1514,6 +1516,8 @@ export default function App() {
       }
       setProjects(data.projects);
       setIsGitHubPlaceholder(!!data.isPlaceholder);
+      setGithubHasToken(data.hasToken !== undefined ? data.hasToken : null);
+      setGithubDebug(data.debug || null);
       
       const resolvedUser = data.username || target;
       if (resolvedUser) {
@@ -1524,6 +1528,8 @@ export default function App() {
       setGithubError(err.message || "Failed to load GitHub repositories.");
       setGithubUsername("saaikii");
       setIsGitHubPlaceholder(false);
+      setGithubHasToken(null);
+      setGithubDebug(null);
     } finally {
       setIsFetchingGitHub(false);
     }
@@ -4330,12 +4336,24 @@ export default function App() {
                         {!githubError && !isFetchingGitHub && projects.length > 0 && (
                           <div className="flex items-center gap-2 text-[10px] font-mono lowercase">
                             {isGitHubPlaceholder ? (
-                              <>
-                                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-                                <span className="text-amber-500 font-semibold uppercase tracking-wider">
-                                  Note: @{githubUsername} has no public repos. Showing curated showcases!
-                                </span>
-                              </>
+                              <div className="flex flex-col items-end gap-1 text-right">
+                                <div className="flex items-center gap-2">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                                  <span className="text-amber-500 font-semibold uppercase tracking-wider text-[10px]">
+                                    Note: @{githubUsername} has no public repos. Showing curated showcases!
+                                  </span>
+                                </div>
+                                {githubHasToken === false && (
+                                  <span className="text-[9px] text-amber-500/80 font-normal normal-case leading-relaxed">
+                                    💡 Tip: To query private repos on Vercel, please add <code className="bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/50 dark:border-zinc-800/50 px-1 py-0.5 rounded text-[8px] font-mono select-all">GITHUB_TOKEN</code> in your Vercel Project Environment Variables, then redeploy!
+                                  </span>
+                                )}
+                                {githubHasToken === true && githubDebug && (
+                                  <span className="text-[9px] text-amber-500/80 font-normal normal-case leading-relaxed">
+                                    ⚠️ API Diagnostics: {githubDebug}
+                                  </span>
+                                )}
+                              </div>
                             ) : (
                               <>
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />

@@ -252,7 +252,13 @@ export default async function handler(req: any, res: any) {
       };
     });
 
-    return res.status(200).json({ projects, username, isPlaceholder });
+    return res.status(200).json({ 
+      projects, 
+      username, 
+      isPlaceholder,
+      hasToken,
+      debug: fallbackCause || (repos.length === 0 ? "GitHub returned 0 repositories matching search." : null)
+    });
   } catch (err: any) {
     console.error("Vercel Serverless Function Error fetching GitHub projects:", err);
     return res.status(500).json({ error: err.message || "Internal server error" });

@@ -322,7 +322,13 @@ async function startServer() {
         };
       });
 
-      return res.json({ projects, username, isPlaceholder });
+      return res.json({ 
+        projects, 
+        username, 
+        isPlaceholder,
+        hasToken,
+        debug: fallbackCause || (repos.length === 0 ? "GitHub returned 0 repositories matching search." : null)
+      });
     } catch (err: any) {
       console.error("Error fetching GitHub projects:", err);
       return res.status(500).json({ error: err.message || "Internal server error" });
