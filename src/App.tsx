@@ -4472,7 +4472,7 @@ export default function App() {
                   }`}
                 >
                   <Github size={12} />
-                  <span>Live GitHub</span>
+                  <span>All Projects</span>
                 </button>
               </div>
 
