@@ -900,6 +900,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     tellMeWhat: "Tell me what you're building, what's broken, or what you want to achieve.",
     directConnection: "Direct Connection",
     copied: "Copied",
+    inquirySuccess: "Inquiry draft created! Check your email.",
     readyToPaste: "Ready to paste",
     fullName: "Full Name",
     emailAddress: "Email Address",
@@ -987,6 +988,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     tellMeWhat: "Dime qué estás construyendo, qué está roto o qué quieres lograr.",
     directConnection: "Conexión directa",
     copied: "Copiado",
+    inquirySuccess: "¡Borrador creado! Revisa tu correo.",
     readyToPaste: "Listo para pegar",
     fullName: "Nombre completo",
     emailAddress: "Dirección de correo electrónico",
@@ -1074,6 +1076,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     tellMeWhat: "Dites-moi ce que vous construisez, ce qui est cassé ou ce que vous souhaitez accomplir.",
     directConnection: "Connexion directe",
     copied: "Copié",
+    inquirySuccess: "Brouillon créé ! Consultez votre e-mail.",
     readyToPaste: "Prêt à coller",
     fullName: "Nom complet",
     emailAddress: "Adresse e-mail",
@@ -1161,6 +1164,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     tellMeWhat: "Erzähl mir, was du baust, was kaputt ist oder was du erreichen möchtest.",
     directConnection: "Direkte Verbindung",
     copied: "Kopiert",
+    inquirySuccess: "Entwurf erstellt! Überprüfen Sie Ihre E-Mail.",
     readyToPaste: "Bereit zum Einfügen",
     fullName: "Volls. Name",
     emailAddress: "E-Mail-Adresse",
@@ -1248,6 +1252,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     tellMeWhat: "あなたが作っているもの、今壊れているもの、または達成したいことについて教えてください。",
     directConnection: "直接のご連絡",
     copied: "コピーしました",
+    inquirySuccess: "下書きが作成されました！メールアプリをご確認ください。",
     readyToPaste: "貼り付け可能",
     fullName: "氏名",
     emailAddress: "メールアドレス",
@@ -1335,6 +1340,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     tellMeWhat: "告诉我你正在构建什么，什么是坏的，或者你想实现什么。",
     directConnection: "直接联系",
     copied: "已复制",
+    inquirySuccess: "询价草稿已创建！请检查您的邮箱。",
     readyToPaste: "准备粘贴",
     fullName: "全名",
     emailAddress: "电子邮件",
@@ -1486,6 +1492,15 @@ const FOOTER_THEMES = [
   { id: "rose", rgb: [236, 72, 153] as [number, number, number], hex: "#ec4899" },
   { id: "silver", rgb: [148, 163, 184] as [number, number, number], hex: "#94a3b8" }
 ];
+
+const SENDING_TRANSLATIONS: Record<string, string> = {
+  en: "Sending...",
+  es: "Enviando...",
+  fr: "Envoi...",
+  de: "Wird gesendet...",
+  ja: "送信中...",
+  zh: "发送中...",
+};
 
 export default function App() {
   const [isDarkMode, setIsDarkMode] = useState(() => {
@@ -2156,6 +2171,7 @@ export default function App() {
 
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
+  const [isContactSubmitting, setIsContactSubmitting] = useState(false);
   const [contactFormErrors, setContactFormErrors] = useState<{
     name?: string;
     email?: string;
@@ -2174,6 +2190,8 @@ export default function App() {
   const [isEmailCopied, setIsEmailCopied] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const [showInquiryToast, setShowInquiryToast] = useState(false);
+  const inquiryToastTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -2182,6 +2200,9 @@ export default function App() {
       clearTimeout(timer);
       if (toastTimeoutRef.current) {
         clearTimeout(toastTimeoutRef.current);
+      }
+      if (inquiryToastTimeoutRef.current) {
+        clearTimeout(inquiryToastTimeoutRef.current);
       }
     };
   }, []);
@@ -2195,6 +2216,7 @@ export default function App() {
     setContactFormErrors({});
     setContactFormTouched({});
     setContactFormData({ name: "", email: "", message: "" });
+    setIsContactSubmitting(false);
 
     const targetMode = isDarkMode ? "dark" : "light";
     setContactCurtainColorMode(targetMode);
@@ -5858,6 +5880,7 @@ export default function App() {
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
+                    if (isContactSubmitting) return;
 
                     const nameValid = validateField(
                       "name",
@@ -5880,23 +5903,36 @@ export default function App() {
 
                     if (!nameValid || !emailValid || !messageValid) return;
 
-                    const subject = encodeURIComponent(
-                      `New Inquiry from ${contactFormData.name}`,
-                    );
-                    const body = encodeURIComponent(
-                      `Name: ${contactFormData.name}\nEmail: ${contactFormData.email}\n\nMessage:\n${contactFormData.message}`,
-                    );
-                    window.location.href = `mailto:imadummy72@gmail.com?subject=${subject}&body=${body}`;
+                    setIsContactSubmitting(true);
 
-                    handleContactClose();
+                    setTimeout(() => {
+                      const subject = encodeURIComponent(
+                        `New Inquiry from ${contactFormData.name}`,
+                      );
+                      const body = encodeURIComponent(
+                        `Name: ${contactFormData.name}\nEmail: ${contactFormData.email}\n\nMessage:\n${contactFormData.message}`,
+                      );
+                      window.location.href = `mailto:imadummy72@gmail.com?subject=${subject}&body=${body}`;
+
+                      setIsContactSubmitting(false);
+                      handleContactClose();
+
+                      if (inquiryToastTimeoutRef.current) {
+                        clearTimeout(inquiryToastTimeoutRef.current);
+                      }
+                      setShowInquiryToast(true);
+                      inquiryToastTimeoutRef.current = setTimeout(() => {
+                        setShowInquiryToast(false);
+                      }, 4000);
+                    }, 1500);
                   }}
                   className="flex flex-col gap-6 sm:gap-8 pt-4 pb-12 lg:pb-0"
                 >
                   <motion.div
                     animate={
-                      contactFormErrors.name ? { x: [-4, 4, -4, 4, 0] } : {}
+                      contactFormErrors.name ? { x: [-4, 4, -4, 4, 0], scale: [1, 0.97, 1.03, 0.98, 1.01, 1] } : { scale: 1 }
                     }
-                    transition={{ duration: 0.4 }}
+                    transition={{ duration: 0.45 }}
                     className="flex flex-col gap-2 relative"
                   >
                     <div className="flex justify-between items-center">
@@ -5925,12 +5961,15 @@ export default function App() {
                       value={contactFormData.name}
                       onChange={handleInputChange}
                       onBlur={handleBlur}
+                      disabled={isContactSubmitting}
                       className={`w-full bg-transparent border-b sm:border py-3 px-1 sm:px-5 text-base sm:text-lg font-light outline-none transition-all duration-300 rounded-none sm:rounded placeholder:opacity-30 ${
-                        contactFormErrors.name
-                          ? "border-red-500 text-red-500 focus:border-red-500"
-                          : isDarkMode
-                            ? "border-zinc-800 text-white focus:border-zinc-100"
-                            : "border-zinc-300 text-black focus:border-zinc-900"
+                        isContactSubmitting
+                          ? "opacity-50 cursor-not-allowed border-zinc-700/50"
+                          : contactFormErrors.name
+                            ? "border-red-500 text-red-500 focus:border-red-500"
+                            : isDarkMode
+                              ? "border-zinc-800 text-white focus:border-zinc-100"
+                              : "border-zinc-300 text-black focus:border-zinc-900"
                       }`}
                       placeholder={TRANSLATIONS[currentLang].placeholderName}
                     />
@@ -5953,9 +5992,9 @@ export default function App() {
 
                   <motion.div
                     animate={
-                      contactFormErrors.email ? { x: [-4, 4, -4, 4, 0] } : {}
+                      contactFormErrors.email ? { x: [-4, 4, -4, 4, 0], scale: [1, 0.97, 1.03, 0.98, 1.01, 1] } : { scale: 1 }
                     }
-                    transition={{ duration: 0.4 }}
+                    transition={{ duration: 0.45 }}
                     className="flex flex-col gap-2 relative"
                   >
                     <div className="flex justify-between items-center">
@@ -5984,12 +6023,15 @@ export default function App() {
                       value={contactFormData.email}
                       onChange={handleInputChange}
                       onBlur={handleBlur}
+                      disabled={isContactSubmitting}
                       className={`w-full bg-transparent border-b sm:border py-3 px-1 sm:px-5 text-base sm:text-lg font-light outline-none transition-all duration-300 rounded-none sm:rounded placeholder:opacity-30 ${
-                        contactFormErrors.email
-                          ? "border-red-500 text-red-500 focus:border-red-500"
-                          : isDarkMode
-                            ? "border-zinc-800 text-white focus:border-zinc-100"
-                            : "border-zinc-300 text-black focus:border-zinc-900"
+                        isContactSubmitting
+                          ? "opacity-50 cursor-not-allowed border-zinc-700/50"
+                          : contactFormErrors.email
+                            ? "border-red-500 text-red-500 focus:border-red-500"
+                            : isDarkMode
+                              ? "border-zinc-800 text-white focus:border-zinc-100"
+                              : "border-zinc-300 text-black focus:border-zinc-900"
                       }`}
                       placeholder={TRANSLATIONS[currentLang].placeholderEmail}
                     />
@@ -6012,9 +6054,9 @@ export default function App() {
 
                   <motion.div
                     animate={
-                      contactFormErrors.message ? { x: [-4, 4, -4, 4, 0] } : {}
+                      contactFormErrors.message ? { x: [-4, 4, -4, 4, 0], scale: [1, 0.97, 1.03, 0.98, 1.01, 1] } : { scale: 1 }
                     }
-                    transition={{ duration: 0.4 }}
+                    transition={{ duration: 0.45 }}
                     className="flex flex-col gap-2 relative"
                   >
                     <div className="flex justify-between items-center">
@@ -6043,12 +6085,15 @@ export default function App() {
                       value={contactFormData.message}
                       onChange={handleInputChange}
                       onBlur={handleBlur}
+                      disabled={isContactSubmitting}
                       className={`w-full bg-transparent border-b sm:border py-3 px-1 sm:px-5 text-base sm:text-lg font-light outline-none transition-all duration-300 rounded-none sm:rounded resize-none placeholder:opacity-30 ${
-                        contactFormErrors.message
-                          ? "border-red-500 text-red-500 focus:border-red-500"
-                          : isDarkMode
-                            ? "border-zinc-800 text-white focus:border-zinc-100"
-                            : "border-zinc-300 text-black focus:border-zinc-900"
+                        isContactSubmitting
+                          ? "opacity-50 cursor-not-allowed border-zinc-700/50"
+                          : contactFormErrors.message
+                            ? "border-red-500 text-red-500 focus:border-red-500"
+                            : isDarkMode
+                              ? "border-zinc-800 text-white focus:border-zinc-100"
+                              : "border-zinc-300 text-black focus:border-zinc-900"
                       }`}
                       placeholder={TRANSLATIONS[currentLang].placeholderProject}
                     />
@@ -6071,19 +6116,31 @@ export default function App() {
 
                   <button
                     type="submit"
+                    disabled={isContactSubmitting}
                     className={`group flex items-center justify-center gap-2 font-mono text-xs sm:text-sm tracking-[0.2em] uppercase py-4 mt-2 rounded-full transition-all duration-500 relative overflow-hidden ${
-                      isDarkMode
-                        ? "bg-white text-zinc-900 hover:bg-zinc-200"
-                        : "bg-zinc-900 text-white hover:bg-black shadow-xl shadow-black/10"
+                      isContactSubmitting
+                        ? "opacity-80 cursor-not-allowed bg-zinc-500/35 text-zinc-400"
+                        : isDarkMode
+                          ? "bg-white text-zinc-900 hover:bg-zinc-200"
+                          : "bg-zinc-900 text-white hover:bg-black shadow-xl shadow-black/10"
                     }`}
                   >
-                    <span className="relative z-10 transition-transform group-hover:-translate-x-1">
-                      {TRANSLATIONS[currentLang].sendInquiry}
-                    </span>
-                    <ArrowUpRight
-                      size={18}
-                      className="relative z-10 transition-all group-hover:translate-x-1 group-hover:-translate-y-1"
-                    />
+                    {isContactSubmitting ? (
+                      <>
+                        <Loader2 size={16} className="animate-spin text-current" />
+                        <span className="relative z-10">{SENDING_TRANSLATIONS[currentLang] || "Sending..."}</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="relative z-10 transition-transform group-hover:-translate-x-1">
+                          {TRANSLATIONS[currentLang].sendInquiry}
+                        </span>
+                        <ArrowUpRight
+                          size={18}
+                          className="relative z-10 transition-all group-hover:translate-x-1 group-hover:-translate-y-1"
+                        />
+                      </>
+                    )}
                   </button>
                 </form>
               </motion.div>
@@ -6205,6 +6262,31 @@ export default function App() {
             </span>
             <span className="text-sm font-medium tracking-tight">
               Email {TRANSLATIONS[currentLang].copied || "Copied"}!
+            </span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showInquiryToast && (
+          <motion.div
+            initial={{ opacity: 0, y: 30, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.95 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            className={`fixed bottom-6 m-auto left-0 right-0 w-max max-w-sm z-[60] flex items-center gap-3 px-5 py-3 rounded-full shadow-2xl border ${
+              isDarkMode 
+                ? "bg-zinc-950/90 border-emerald-800/60 text-white backdrop-blur-md" 
+                : "bg-white/90 border-emerald-200/80 text-black backdrop-blur-md"
+            }`}
+          >
+            <span className={`flex flex-shrink-0 items-center justify-center w-6 h-6 rounded-md ${
+              isDarkMode ? "bg-emerald-500 text-black" : "bg-emerald-500 text-white"
+            }`}>
+              <Check size={12} className="stroke-[3]" />
+            </span>
+            <span className="text-sm font-medium tracking-tight">
+              {TRANSLATIONS[currentLang].inquirySuccess}
             </span>
           </motion.div>
         )}
