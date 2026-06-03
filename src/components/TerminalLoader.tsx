@@ -237,15 +237,6 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex, isDa
     return `[${filled}${empty}] ${value}%`;
   };
 
-  const asciiArt = `
- ██████╗  █████╗ ███████╗ █████╗ ███████╗██╗     
- ██╔══██╗██╔══██╗██╔════╝██╔══██╗██╔════╝██║     
- ██████╔╝███████║█████╗  ███████║█████╗  ██║     
- ██╔══██╗██╔══██║██╔══╝  ██╔══██║██╔══╝  ██║     
- ██║  ██║██║  ██║██║     ██║  ██║███████╗███████╗
- ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝     ╚═╝  ╚═╝╚══════╝╚══════╝
-`;
-
   return (
     <div className={`fixed inset-0 z-[110] ${isDarkMode ? "bg-zinc-950 text-zinc-300" : "bg-zinc-50 text-zinc-800"} flex flex-col font-mono select-none overflow-hidden`}>
       <AnimatePresence mode="wait">
@@ -356,14 +347,6 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex, isDa
               >
                 [ ALL SYSTEMS NOMINAL ]
               </motion.div>
-
-              {/* Huge ASCII Art block lettering */}
-              <pre 
-                className="leading-tight font-bold select-none text-[1.8vw] min-[450px]:text-[2.2vw] md:text-[0.9vw] lg:text-[0.85vw] whitespace-pre p-4"
-                style={{ color: themeHex, textShadow: isDarkMode ? `0 0 25px ${themeHex}25` : "none" }}
-              >
-                {asciiArt}
-              </pre>
 
               <div className="space-y-3 mt-4 flex flex-col items-center">
                 <motion.div
