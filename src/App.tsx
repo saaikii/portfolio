@@ -3571,9 +3571,15 @@ export default function App() {
                     position: "absolute",
                     top: 0,
                     height: "100%",
+                    borderLeft: isDarkMode 
+                      ? "1px solid rgba(255,255,255,0.18)" 
+                      : "1px solid rgba(0,0,0,0.15)",
                     borderRight: isDarkMode 
-                      ? "1px solid rgba(255,255,255,0.015)" 
-                      : "1px solid rgba(0,0,0,0.01)"
+                      ? "1px solid rgba(255,255,255,0.18)" 
+                      : "1px solid rgba(0,0,0,0.15)",
+                    borderBottom: isDarkMode 
+                      ? "1px solid rgba(255,255,255,0.18)" 
+                      : "1px solid rgba(0,0,0,0.15)"
                   }}
                   className={`h-full ${isDarkMode ? "bg-zinc-950" : "bg-zinc-100"}`}
                 />
@@ -3606,9 +3612,15 @@ export default function App() {
                     position: "absolute",
                     top: 0,
                     height: "100%",
+                    borderLeft: themeCurtainColorMode === "dark" 
+                      ? "1px solid rgba(255,255,255,0.18)" 
+                      : "1px solid rgba(0,0,0,0.15)",
                     borderRight: themeCurtainColorMode === "dark" 
-                      ? "1px solid rgba(255,255,255,0.015)" 
-                      : "1px solid rgba(0,0,0,0.01)"
+                      ? "1px solid rgba(255,255,255,0.18)" 
+                      : "1px solid rgba(0,0,0,0.15)",
+                    borderBottom: themeCurtainColorMode === "dark" 
+                      ? "1px solid rgba(255,255,255,0.18)" 
+                      : "1px solid rgba(0,0,0,0.15)"
                   }}
                   className={`h-full ${themeCurtainColorMode === "dark" ? "bg-zinc-950" : "bg-zinc-100"}`}
                 />
@@ -3641,9 +3653,15 @@ export default function App() {
                     position: "absolute",
                     top: 0,
                     height: "100%",
+                    borderLeft: contactCurtainColorMode === "dark" 
+                      ? "1px solid rgba(255,255,255,0.18)" 
+                      : "1px solid rgba(0,0,0,0.15)",
                     borderRight: contactCurtainColorMode === "dark" 
-                      ? "1px solid rgba(255,255,255,0.015)" 
-                      : "1px solid rgba(0,0,0,0.01)"
+                      ? "1px solid rgba(255,255,255,0.18)" 
+                      : "1px solid rgba(0,0,0,0.15)",
+                    borderBottom: contactCurtainColorMode === "dark" 
+                      ? "1px solid rgba(255,255,255,0.18)" 
+                      : "1px solid rgba(0,0,0,0.15)"
                   }}
                   className={`h-full ${contactCurtainColorMode === "dark" ? "bg-zinc-950" : "bg-zinc-100"}`}
                 />
@@ -3674,9 +3692,15 @@ export default function App() {
                     position: "absolute",
                     top: 0,
                     height: "100%",
+                    borderLeft: isDarkMode 
+                      ? "1px solid rgba(255,255,255,0.18)" 
+                      : "1px solid rgba(0,0,0,0.15)",
                     borderRight: isDarkMode 
-                      ? "1px solid rgba(255,255,255,0.015)" 
-                      : "1px solid rgba(0,0,0,0.01)"
+                      ? "1px solid rgba(255,255,255,0.18)" 
+                      : "1px solid rgba(0,0,0,0.15)",
+                    borderBottom: isDarkMode 
+                      ? "1px solid rgba(255,255,255,0.18)" 
+                      : "1px solid rgba(0,0,0,0.15)"
                   }}
                   className={`h-full ${isDarkMode ? "bg-zinc-950" : "bg-zinc-100"}`}
                   onAnimationComplete={() => {
