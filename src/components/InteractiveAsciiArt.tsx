@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 interface InteractiveAsciiArtProps {
   isDarkMode?: boolean;
@@ -11,6 +11,28 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [isInView, setIsInView] = useState(false);
+  
+  // Setup intersection observer to track visibility
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsInView(entry.isIntersecting);
+      },
+      {
+        rootMargin: "250px 0px 250px 0px", // Run slightly before/after scroll margins
+        threshold: 0.01,
+      }
+    );
+
+    observer.observe(container);
+    return () => {
+      observer.unobserve(container);
+    };
+  }, []);
   
   // Use a ref to keep the active theme color synced to avoid resetting requestAnimationFrame
   const themeColorRef = useRef(themeColorRgb);
@@ -105,6 +127,8 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
   }, []);
 
   useEffect(() => {
+    if (!isInView) return;
+
     const canvas = canvasRef.current;
     const container = containerRef.current;
     if (!canvas || !container) return;
@@ -262,7 +286,7 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
       window.removeEventListener("resize", handleResize);
       cancelAnimationFrame(animId);
     };
-  }, []);
+  }, [isInView]);
 
   return (
     <div

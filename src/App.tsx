@@ -752,14 +752,14 @@ const ProjectCardInner = ({
                     fallbackSrc="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80"
                   />
                   
-                  {(project.video || (project.videos && project.videos.length > 0)) && (
+                  {isHovered && (project.video || (project.videos && project.videos.length > 0)) && (
                     <video
                       src={project.videos?.[0] || project.video}
                       autoPlay
                       loop
                       muted
                       playsInline
-                      className="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 scale-105 group-hover:scale-100 transition-all duration-700"
+                      className="absolute inset-0 w-full h-full object-cover opacity-100 scale-105 hover:scale-100 transition-all duration-700 pointer-events-none"
                     />
                   )}
                 </>
@@ -824,6 +824,53 @@ const ProjectCard = React.memo(ProjectCardInner, (prevProps, nextProps) => {
 });
 ProjectCard.displayName = "ProjectCard";
 
+// Minimalist, extremely high-performance static placeholder to prevent layout shifts while keeping DOM/JS overhead at zero offscreen
+const PlaceholderProjectCard = ({
+  project,
+  index,
+  isDarkMode
+}: {
+  project: Project;
+  index: number;
+  isDarkMode: boolean;
+}) => {
+  return (
+    <div className={`w-full relative pl-6 md:pl-8 ${index % 2 === 1 ? "md:mt-32" : ""}`}>
+      {/* Scroll progress marker line placeholder */}
+      <div className="absolute left-0 top-2 bottom-2 w-[1.5px] rounded-full bg-zinc-250 dark:bg-zinc-850/40" />
+      
+      <div className="flex flex-col gap-4 md:gap-8">
+        {/* Image Container Placeholder */}
+        <div
+          className={`aspect-[4/3] rounded-sm overflow-hidden relative ${
+            isDarkMode ? "bg-zinc-900/30 border border-zinc-800/50" : "bg-zinc-100/30 border border-zinc-200/50"
+          }`}
+        >
+          <div className="w-full h-full" />
+        </div>
+
+        {/* Content Container Placeholder */}
+        <div className="flex flex-col gap-4 px-1">
+          <div>
+            <div className="flex items-center gap-3 mb-2 md:mb-3">
+              <span className={`font-mono text-[10px] md:text-xs uppercase tracking-widest ${isDarkMode ? "text-zinc-550" : "text-zinc-400"}`}>
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <span className={`h-px flex-1 ${isDarkMode ? "bg-zinc-805" : "bg-zinc-205"}`} />
+              <p className={`text-[10px] md:text-xs font-mono uppercase tracking-widest ${isDarkMode ? "text-zinc-550" : "text-zinc-400"}`}>
+                {project.category}
+              </p>
+            </div>
+            <h3 className={`text-2xl sm:text-3xl md:text-4xl font-light tracking-tighter ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}>
+              {project.title}
+            </h3>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 // High-Performance Virtualization Wrapper implementing IntersectionObserver windowing
 const VirtualProjectCard = ({
   project,
@@ -841,7 +888,7 @@ const VirtualProjectCard = ({
         setIsVisible(entry.isIntersecting);
       },
       {
-        rootMargin: "650px 0px 650px 0px", // Generous scrolling/rendering prefetch boundary
+        rootMargin: "350px 0px 350px 0px", // Prefetch 350px above/below viewport to ensure smooth visual entry
         threshold: 0.01,
       }
     );
@@ -860,14 +907,22 @@ const VirtualProjectCard = ({
 
   return (
     <div ref={elementRef} className="w-full relative">
-      <ProjectCard
-        project={project}
-        index={index}
-        isDarkMode={isDarkMode}
-        setSelectedProject={setSelectedProject}
-        setCurrentImageIndex={setCurrentImageIndex}
-        isVisible={isVisible}
-      />
+      {isVisible ? (
+        <ProjectCard
+          project={project}
+          index={index}
+          isDarkMode={isDarkMode}
+          setSelectedProject={setSelectedProject}
+          setCurrentImageIndex={setCurrentImageIndex}
+          isVisible={true}
+        />
+      ) : (
+        <PlaceholderProjectCard
+          project={project}
+          index={index}
+          isDarkMode={isDarkMode}
+        />
+      )}
     </div>
   );
 };

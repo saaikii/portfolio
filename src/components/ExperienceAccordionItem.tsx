@@ -27,8 +27,6 @@ export const ExperienceAccordionItem: React.FC<ExperienceAccordionItemProps> = (
   onToggle 
 }) => {
   const [internalIsOpen, setInternalIsOpen] = useState(false);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [isHovered, setIsHovered] = useState(false);
   const containerRef = React.useRef<HTMLDivElement>(null);
 
   const isOpen = externalIsOpen !== undefined ? externalIsOpen : internalIsOpen;
@@ -42,12 +40,13 @@ export const ExperienceAccordionItem: React.FC<ExperienceAccordionItemProps> = (
   };
 
   const handleMouseMove = (e: React.MouseEvent) => {
-    if (!containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    setMousePos({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    });
+    const el = containerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    el.style.setProperty("--mouse-x", `${x}px`);
+    el.style.setProperty("--mouse-y", `${y}px`);
   };
 
   return (
@@ -58,22 +57,18 @@ export const ExperienceAccordionItem: React.FC<ExperienceAccordionItemProps> = (
       viewport={{ once: true, margin: "-50px" }}
       transition={{ duration: 0.8, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
       onMouseMove={handleMouseMove}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
       className={`group flex flex-col py-4 sm:py-5 md:py-8 border-b transition-all duration-700 cursor-pointer overflow-hidden relative ${isDarkMode ? 'border-zinc-800' : 'border-zinc-200'} ${isOpen && !isDarkMode ? 'bg-zinc-200/50' : ''} ${isOpen && isDarkMode ? 'bg-white/5' : ''}`}
       onClick={handleToggle}
     >
       {/* Active state left accent indicator */}
       <div className={`absolute left-0 top-0 bottom-0 w-[4px] transition-transform duration-500 origin-left ${isOpen ? 'scale-x-100' : 'scale-x-0'} ${isDarkMode ? 'bg-white' : 'bg-zinc-900'}`} />
 
-      {/* Subtle Mouse Follower Highlight */}
-      <motion.div 
-        animate={{ 
-          opacity: isHovered ? (isDarkMode ? 0.07 : 0.4) : 0,
-          background: `radial-gradient(400px circle at ${mousePos.x}px ${mousePos.y}px, ${isDarkMode ? '#fafafc' : '#0c0c0e'}, transparent 80%)`
+      {/* Subtle Mouse Follower Highlight - Optimized via CSS Variables to avoid react renders */}
+      <div 
+        className="absolute inset-0 pointer-events-none z-0 transition-opacity duration-300 opacity-0 group-hover:opacity-100"
+        style={{ 
+          background: `radial-gradient(400px circle at var(--mouse-x, 0px) var(--mouse-y, 0px), ${isDarkMode ? 'rgba(250, 250, 252, 0.07)' : 'rgba(12, 12, 14, 0.12)'}, transparent 80%)`
         }}
-        transition={{ duration: 0.3 }}
-        className="absolute inset-0 pointer-events-none z-0"
       />
 
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center w-full relative z-10 px-4 md:px-6">
