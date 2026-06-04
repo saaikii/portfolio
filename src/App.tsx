@@ -628,23 +628,29 @@ const GlitchTitle = React.memo(({ title, isHovered, isDarkMode }: GlitchTitlePro
     if (isHovered) {
       let iteration = 0;
       let frameId: number;
+      let tick = 0;
 
       const scramble = () => {
-        setDisplayText(
-          title
-            .split("")
-            .map((char, index) => {
-              if (char === " ") return " ";
-              if (index < iteration) {
-                return title[index];
-              }
-              return GLITCH_CHARS[Math.floor(Math.random() * GLITCH_CHARS.length)];
-            })
-            .join("")
-        );
+        tick++;
+        // Throttle updates: only calculate and set text every 2 frames
+        if (tick % 2 === 0) {
+          setDisplayText(
+            title
+              .split("")
+              .map((char, index) => {
+                if (char === " ") return " ";
+                if (index < iteration) {
+                  return title[index];
+                }
+                return GLITCH_CHARS[Math.floor(Math.random() * GLITCH_CHARS.length)];
+              })
+              .join("")
+          );
+          // Speed up the iteration completion to end faster, reducing state recalculation periods
+          iteration += 0.85;
+        }
 
         if (iteration < title.length) {
-          iteration += 0.35;
           frameId = requestAnimationFrame(scramble);
         } else {
           setDisplayText(title);
@@ -662,15 +668,16 @@ const GlitchTitle = React.memo(({ title, isHovered, isDarkMode }: GlitchTitlePro
     <div className="relative inline-block overflow-visible select-none">
       <motion.span
         animate={isHovered ? {
-          x: [0, -1, 1, -0.5, 0.5, 0],
-          skewX: [0, -1, 1, 0]
+          x: [0, -0.5, 0.5, -0.2, 0.2, 0],
+          skewX: [0, -0.5, 0.5, 0]
         } : {}}
-        transition={{ duration: 0.35, ease: "easeInOut" }}
+        transition={{ duration: 0.25, ease: "easeInOut" }}
         className="relative z-10 block"
         style={{
           fontFamily: "inherit",
           fontSize: "inherit",
           lineHeight: "inherit",
+          willChange: "transform"
         }}
       >
         {displayText}
@@ -698,16 +705,16 @@ const ProjectCardInner = ({
   return (
     <div id={`project-card-${project.id}`} ref={containerRef} className="w-full relative">
       <motion.div
-        initial={{ opacity: 0, x: index % 2 === 0 ? -120 : 120, y: 60, scale: 0.95 }}
-        whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-        viewport={{ once: true, amount: 0.1 }}
+        initial={{ opacity: 0, x: index % 2 === 0 ? -25 : 25, y: 15 }}
+        whileInView={{ opacity: 1, x: 0, y: 0 }}
+        viewport={{ once: true, amount: 0.05 }}
         transition={{
-          type: "spring",
-          stiffness: 85,
-          damping: 14,
-          mass: 1.1,
-          delay: index % 2 === 0 ? 0 : 0.1,
+          type: "tween",
+          ease: [0.16, 1, 0.3, 1],
+          duration: 0.65,
+          delay: Math.min(index * 0.05, 0.15),
         }}
+        style={{ willChange: "transform, opacity" }}
       >
         <motion.div
           layoutId={`project-${project.id}`}
@@ -718,10 +725,11 @@ const ProjectCardInner = ({
             setSelectedProject(project);
             setCurrentImageIndex(0);
           }}
-          whileHover={{ scale: 0.98 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          whileHover={{ scale: 0.985 }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
+          style={{ willChange: "transform" }}
         >
           {/* Scroll progress marker line along the left edge */}
           <div className="absolute left-0 top-2 bottom-2 w-[1.5px] rounded-full overflow-hidden bg-zinc-200/50 dark:bg-zinc-800/30">
@@ -3606,7 +3614,7 @@ export default function App() {
       {/* Scroll to Top Curtain Overlay */}
       <AnimatePresence>
         {scrollCurtainPhase !== "idle" && (
-          <div className="fixed inset-0 z-[99] font-sans overflow-hidden select-none pointer-events-none">
+          <div className="fixed inset-0 z-[110] font-sans overflow-hidden select-none pointer-events-none">
             <div className="absolute inset-0 flex pointer-events-none">
               {[...Array(5)].map((_, i) => (
                 <motion.div
@@ -3647,7 +3655,7 @@ export default function App() {
       {/* Theme Toggle Curtain Overlay */}
       <AnimatePresence>
         {themeCurtainPhase !== "idle" && (
-          <div className="fixed inset-0 z-[99] font-sans overflow-hidden select-none pointer-events-none">
+          <div className="fixed inset-0 z-[110] font-sans overflow-hidden select-none pointer-events-none">
             <div className="absolute inset-0 flex pointer-events-none">
               {[...Array(5)].map((_, i) => (
                 <motion.div
@@ -3688,7 +3696,7 @@ export default function App() {
       {/* Contact Curtain Overlay */}
       <AnimatePresence>
         {contactCurtainPhase !== "idle" && (
-          <div className="fixed inset-0 z-[101] font-sans overflow-hidden select-none pointer-events-none">
+          <div className="fixed inset-0 z-[110] font-sans overflow-hidden select-none pointer-events-none">
             <div className="absolute inset-0 flex pointer-events-none">
               {[...Array(5)].map((_, i) => (
                 <motion.div
