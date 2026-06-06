@@ -162,10 +162,10 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose, isDar
                   <div className="space-y-6">
                     <div>
                       <h4 className="font-medium tracking-tight">
-                        {translations?.designAndHuman || "Design & Human Interaction"}
+                        {translations?.designAndHuman || "B.S. in Information Technology"}
                       </h4>
                       <p className={`text-sm ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>
-                        {translations?.academyOfArt || "Academy of Art — 2017"}
+                        {translations?.academyOfArt || "Bachelor of Science in Information Technology"}
                       </p>
                     </div>
                   </div>
@@ -175,15 +175,15 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose, isDar
                   <div className="flex items-center gap-3 border-b pb-4 border-zinc-800/50">
                     <Award size={20} className="text-zinc-500" />
                     <h3 className="font-mono text-xs uppercase tracking-[0.2em] font-medium">
-                      {translations?.achievements || "Achievements"}
+                      {translations?.achievements || "Certifications"}
                     </h3>
                   </div>
                   <div className="space-y-6 text-sm font-light leading-relaxed">
                     <p className={isDarkMode ? 'text-zinc-400' : 'text-zinc-600'}>
-                      {translations?.ach1 || "Featured on Awwwards & SiteInspire for Creative Engineering Excellence (2025)."}
+                      {translations?.ach1 || "CompTIA Security+ & Cisco Certified Network Associate (CCNA) — Credentialed in enterprise cryptography, network defensive design, routing protocols, and systems defenses."}
                     </p>
                     <p className={isDarkMode ? 'text-zinc-400' : 'text-zinc-600'}>
-                      {translations?.ach2 || "Reduced design-to-live latency by 40% through systematic tokenization."}
+                      {translations?.ach2 || "AWS Certified Cloud Practitioner & Google IT Support — Validated in core AWS cloud infrastructures, PostgreSQL/SQL schemas, and system administration services."}
                     </p>
                   </div>
                 </div>

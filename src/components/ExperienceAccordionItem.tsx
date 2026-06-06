@@ -109,16 +109,18 @@ export const ExperienceAccordionItem: React.FC<ExperienceAccordionItemProps> = (
                 <p className={`text-lg font-light leading-relaxed ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
                   {exp.description}
                 </p>
-                <div className="flex flex-wrap gap-3">
-                  {exp.skills.map((skill, idx) => (
-                    <span 
-                      key={idx}
-                      className={`px-3 py-1.5 rounded-full text-xs font-mono uppercase tracking-widest ${isDarkMode ? 'bg-zinc-800/50 text-zinc-300 border border-zinc-700/50' : 'bg-zinc-100 text-zinc-600 border border-zinc-200'}`}
-                    >
-                      {skill}
-                    </span>
-                  ))}
-                </div>
+                {exp.skills && exp.skills.length > 0 && (
+                  <div className="flex flex-wrap gap-3">
+                    {exp.skills.map((skill, idx) => (
+                      <span 
+                        key={idx}
+                        className={`px-3 py-1.5 rounded-full text-xs font-mono uppercase tracking-widest ${isDarkMode ? 'bg-zinc-800/50 text-zinc-300 border border-zinc-700/50' : 'bg-zinc-100 text-zinc-600 border border-zinc-200'}`}
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </motion.div>

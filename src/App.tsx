@@ -79,6 +79,10 @@ import {
   ExperienceAccordionItem,
   type Experience,
 } from "./components/ExperienceAccordionItem";
+import {
+  CertificationAccordionItem,
+  type Certification,
+} from "./components/CertificationAccordionItem";
 import Lenis from "lenis";
 import { SafeImage } from "./components/SafeImage";
 import { ResumeModal } from "./components/ResumeModal";
@@ -517,35 +521,12 @@ const PROJECTS: Project[] = [
 const EXPERIENCES: Experience[] = [
   {
     id: 1,
-    year: "2023 — PRES",
-    role: "Senior Product Designer",
-    company: "Tech Corp",
+    year: "2020 — 2024",
+    role: "B.S. in Information Technology",
+    company: "Holy Trinity College of General Santos City",
     description:
-      "Leading end-to-end product design lifecycle for enterprise SaaS solutions. Spearheaded an initiative to rebuild the core design system, reducing design-to-engineering handoff time by 40%.",
-    skills: ["Figma", "Prototyping", "Design Systems", "User Research"],
-  },
-  {
-    id: 2,
-    year: "2021 — 2023",
-    role: "Product Designer",
-    company: "Design Studio",
-    description:
-      "Collaborated with cross-functional teams to design and ship consumer-facing mobile applications reaching over 1 million active users. Conducted extensive usability testing rounds.",
-    skills: ["UI/UX", "Interaction Design", "Framer", "User Testing"],
-  },
-  {
-    id: 3,
-    year: "2019 — 2021",
-    role: "UX/UI Designer",
-    company: "Digital Agency",
-    description:
-      "Designed web and mobile interfaces for multiple client projects across fintech and healthcare sectors. Created detailed wireframes, high-fidelity mockups, and interactive prototypes.",
-    skills: [
-      "Wireframing",
-      "Web Design",
-      "Client Collaboration",
-      "Illustrator",
-    ],
+      "Successfully graduated with a Bachelor of Science in Information Technology. Focused on enterprise software systems, data network design, advanced computer programming, and full-stack system architecture. Acquired core competencies in designing, developing, deploying, and maintaining secure database models and robust interactive terminal applications.",
+    skills: [],
   },
 ];
 
@@ -982,14 +963,14 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     seniorProductDesigner: "Senior Product Designer",
     globalRemote: "Global Remote",
     portfolioResumeSub: "Specializing in the intersection of motion design, typographic systems, and advanced interaction models to craft digital products that leave a lasting impression.",
-    professionalExperience: "Professional Experience",
+    professionalExperience: "IT Academic Curriculum",
     education: "Education",
-    achievements: "Achievements",
-    designAndHuman: "Design & Human Interaction",
-    academyOfArt: "Academy of Art — 2017",
-    ach1: "Featured on Awwwards & SiteInspire for Creative Engineering Excellence (2025).",
-    ach2: "Reduced design-to-live latency by 40% through systematic tokenization.",
-    cvFooterText: "Created for Digital Excellence",
+    achievements: "Certifications",
+    designAndHuman: "B.S. in Information Technology",
+    academyOfArt: "Bachelor of Science in Information Technology",
+    ach1: "CompTIA Security+ & Cisco Certified Network Associate (CCNA) — Credentialed in enterprise cryptography, network defensive design, routing protocols, and systems defenses.",
+    ach2: "AWS Certified Cloud Practitioner & Google IT Support — Validated in core AWS cloud infrastructures, PostgreSQL/SQL schemas, and system administration services.",
+    cvFooterText: "Created for Academic & Technical Excellence",
     backToWorks: "Back to Works",
     technologiesUsed: "Technologies Used",
     projectLinks: "Project Links",
@@ -999,29 +980,29 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     nextWork: "Next Work",
     selected: "Selected",
     worksTitle: "Works",
-    professional: "Professional",
+    professional: "Academic",
     timeline: "Timeline",
-    timelineDesc: "A chronological overview of my structural roles, combining deep product thinking with high-craft execution.",
-    exp1_year: "2023 — PRES",
-    exp1_role: "Senior Product Designer",
-    exp1_company: "Tech Corp",
-    exp1_desc: "Leading end-to-end product design lifecycle for enterprise SaaS solutions. Spearheaded an initiative to rebuild the core design system, reducing design-to-engineering handoff time by 40%.",
-    exp2_year: "2021 — 2023",
-    exp2_role: "Product Designer",
-    exp2_company: "Design Studio",
-    exp2_desc: "Collaborated with cross-functional teams to design and ship consumer-facing mobile applications reaching over 1 million active users. Conducted extensive usability testing rounds.",
-    exp3_year: "2019 — 2021",
-    exp3_role: "UX/UI Designer",
-    exp3_company: "Digital Agency",
-    exp3_desc: "Designed web and mobile interfaces for multiple client projects across fintech and healthcare sectors. Created detailed wireframes, high-fidelity mockups, and interactive prototypes.",
+    timelineDesc: "A chronological overview of my structural study paths, combining system engineering with cloud and database deployments.",
+    exp1_year: "2020 — 2024",
+    exp1_role: "B.S. in Information Technology",
+    exp1_company: "Holy Trinity College of General Santos City",
+    exp1_desc: "Successfully graduated with a Bachelor of Science in Information Technology. Focused on enterprise software systems, data network design, advanced computer programming, and full-stack system architecture. Acquired core competencies in designing, developing, deploying, and maintaining secure database models and robust interactive terminal applications.",
+    exp2_year: "",
+    exp2_role: "",
+    exp2_company: "",
+    exp2_desc: "",
+    exp3_year: "",
+    exp3_role: "",
+    exp3_company: "",
+    exp3_desc: "",
     chatPlaceholder: "Ask me something...",
     chatSuggestion1: "About Rafael",
     chatSuggestion2: "Past Projects",
     chatSuggestion3: "Technical Skills",
-    chatWelcome: "Hi! I'm Rafael's virtual assistant. Ask me anything about my projects or background!",
-    chatReplyAbout: "Rafael is a Senior Product Designer who crafts high-performance digital products and memorable interactive experiences. He specializes in bridging the gap between pixel-perfect visual design, interactive motion, and technical implementation. View more about him in the About section!",
-    chatReplyProjects: "Rafael has worked on highly polished interactive systems, 3D web visualizations, and elegant user interfaces. You can view all featured designs and case studies in the Projects section!",
-    chatReplySkills: "Rafael is highly proficient in interactive Figma prototyping, React, TypeScript, Tailwind CSS, Framer Motion, Spline 3D, and Adobe Creative Suite. You can view his skills marquee and core stack directly under the Experiences section!",
+    chatWelcome: "Hi! I'm Rafael's virtual assistant. Ask me anything about my projects or backend credentials!",
+    chatReplyAbout: "Rafael holds a Bachelor of Science in Information Technology. She is skilled in enterprise network protocols, server administration, secure database designs, and full-stack software development. View more in the About section!",
+    chatReplyProjects: "Rafael has worked on highly polished interactive systems, 3D web visualizations, and elegant database interfaces. You can view all featured designs and case studies in the Projects section!",
+    chatReplySkills: "Rafael is highly proficient in PostgreSQL/SQL, terminal bash scripting, containerized virtual environments, CCNA, and AWS services. You can view her academic timeline directly in the Education section!",
     chatReplyFallback: "I am a helpful assistant for Rafael's portfolio, but I can only answer questions using the built-in shortcuts. Please click one of the suggestion tags below (About Rafael, Past Projects, or Technical Skills) to find more info, or navigate directly using the menu!",
     themeLabel: "Theme",
     cyan: "Cyan",
@@ -1072,12 +1053,12 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     portfolioResumeSub: "Especializado en la intersección del diseño de movimiento, sistemas tipográficos y modelos de interacción avanzados para crear productos digitales que dejen una impresión duradera.",
     professionalExperience: "Experiencia profesional",
     education: "Educación",
-    achievements: "Logros",
-    designAndHuman: "Diseño e interacción humana",
-    academyOfArt: "Academia de Arte — 2017",
-    ach1: "Destacado en Awwwards y SiteInspire por su excelencia en ingeniería creativa (2025).",
-    ach2: "Disminución de la latencia del diseño al desarrollo en un 40% a través de una tokenización sistemática.",
-    cvFooterText: "Creado para la excelencia digital",
+    achievements: "Certificaciones",
+    designAndHuman: "Graduada de TI",
+    academyOfArt: "Grado en Tecnología de la Información",
+    ach1: "CompTIA Security+ y Cisco Certified Network Associate (CCNA) — Credenciales en criptografía corporativa, diseño defensivo de redes, enrutamiento y defensas de sistemas.",
+    ach2: "AWS Certified Cloud Practitioner y Google IT Support — Validadas en infraestructura de nube AWS, bases de datos PostgreSQL y administración de sistemas.",
+    cvFooterText: "Creado para la excelencia académica y técnica",
     backToWorks: "Volver a trabajos",
     technologiesUsed: "Tecnologías utilizadas",
     projectLinks: "Enlaces del proyecto",
@@ -1087,29 +1068,29 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     nextWork: "Siguiente trabajo",
     selected: "Seleccionados",
     worksTitle: "trabajos",
-    professional: "Línea de tiempo",
-    timeline: "profesional",
-    timelineDesc: "Una descripción cronológica de mis roles estructurales, combinando el pensamiento profundo sobre el producto con una ejecución de gran nivel.",
-    exp1_year: "2023 — PRES",
-    exp1_role: "Diseñador de producto sénior",
-    exp1_company: "Tech Corp",
-    exp1_desc: "Liderar el ciclo de vida del diseño de productos de extremo a extremo para soluciones SaaS empresariales. Liderar la iniciativa para reconstruir el sistema de diseño central, reduciendo el tiempo de transferencia al equipo de ingeniería en un 40%.",
-    exp2_year: "2021 — 2023",
-    exp2_role: "Diseñador de producto",
-    exp2_company: "Design Studio",
-    exp2_desc: "Colaborar con equipos multifuncionales para diseñar y lanzar aplicaciones móviles orientadas al consumidor que alcanzaron más de 1 millón de usuarios activos. Realización de extensas rondas de pruebas de usabilidad.",
-    exp3_year: "2019 — 2021",
-    exp3_role: "Diseñador UX/UI",
-    exp3_company: "Digital Agency",
-    exp3_desc: "Diseño de interfaces web y móviles para múltiples proyectos de clientes en los sectores de tecnología financiera y salud. Creación de esquemas detallados, maquetas de alta fidelidad y prototipos interactivos.",
+    professional: "Académica",
+    timeline: "Trayectoria",
+    timelineDesc: "Un resumen cronológico de mis etapas de estudio, combinando ingeniería de sistemas con despliegues en la nube y bases de datos.",
+    exp1_year: "2020 — 2024",
+    exp1_role: "Grado en Tecnología de la Información",
+    exp1_company: "Holy Trinity College of General Santos City",
+    exp1_desc: "Graduada con éxito con el título de Licenciada en Tecnología de la Información. Centrada en sistemas de software empresarial, diseño de redes de datos, programación informática avanzada y arquitectura de sistemas full-stack.",
+    exp2_year: "",
+    exp2_role: "",
+    exp2_company: "",
+    exp2_desc: "",
+    exp3_year: "",
+    exp3_role: "",
+    exp3_company: "",
+    exp3_desc: "",
     chatPlaceholder: "Pregúntame algo...",
     chatSuggestion1: "Sobre Rafael",
     chatSuggestion2: "Proyectos anteriores",
     chatSuggestion3: "Habilidades técnicas",
-    chatWelcome: "¡Hola! Soy el asistente virtual de Rafael. ¡Pregúntame lo que quieras sobre mis proyectos o trayectoria!",
-    chatReplyAbout: "Rafael es un Diseñador de Producto Sénior que crea productos digitales de alto rendimiento y experiencias interactivas memorables. Se especializa en tender un puente entre un diseño visual pixel-perfect, el movimiento interactivo y la implementación técnica. ¡Conoce más sobre él en la sección Sobre mí!",
-    chatReplyProjects: "Rafael ha trabajado en sistemas interactivos muy pulidos, visualizaciones web 3D e interfaces de usuario elegantes. ¡Puedes ver todos los diseños destacados y listados de casos de estudio en la sección Trabajos!",
-    chatReplySkills: "Rafael es altamente competente en prototipado interactivo en Figma, React, TypeScript, Tailwind CSS, Framer Motion, Spline 3D y Adobe Creative Suite. ¡Puedes ver su carrusel de habilidades y stack principal directamente bajo la sección Experiencias!",
+    chatWelcome: "¡Hola! Soy el asistente virtual de Rafael. ¡Pregúntame sobre mis proyectos, estudios o certificaciones!",
+    chatReplyAbout: "Rafael tiene un Grado en Tecnología de la Información. Tiene capacidades en redes empresariales de gran escala, administración de servidores de misión crítica y bases de datos relacionales. ¡Saber más en la sección Sobre mí!",
+    chatReplyProjects: "Rafael ha colaborado en sistemas interactivos de alto nivel, visualizaciones 3D y bases de datos óptimas. ¡Mira más en Trabajos!",
+    chatReplySkills: "Rafael domina SQL/Postgres, scripting para terminal de comando bash, entornos virtuales seguros, redes Cisco (CCNA) y Amazon Web Services. ¡Ver más abajo!",
     chatReplyFallback: "Soy un asistente útil para el portfolio de Rafael, pero solo puedo responder preguntas mediante los atajos integrados. Por favor, haz clic en una de las sugerencias (Sobre Rafael, Proyectos anteriores, o Habilidades técnicas) para obtener más información, o navega directamente usando el menú.",
     themeLabel: "Tema",
     cyan: "Cian",
@@ -1178,18 +1159,18 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     professional: "Parcours",
     timeline: "professionnel",
     timelineDesc: "Un aperçu chronologique de mes rôles structurels, alliant réflexion produit approfondie et exécution de haut niveau.",
-    exp1_year: "2023 — PRÉSENT",
-    exp1_role: "Designer de produit senior",
-    exp1_company: "Tech Corp",
-    exp1_desc: "Direction du cycle de vie de la conception de produits de bout en bout pour les solutions SaaS d'entreprise. Initiative menée pour reconstruire le système de conception de base, réducing le temps de transfert design-ingénierie de 40%.",
-    exp2_year: "2021 — 2023",
-    exp2_role: "Designer de produit",
-    exp2_company: "Design Studio",
-    exp2_desc: "Collaboration avec des équipes pluridisciplinaires pour concevoir et déployer des applications mobiles grand public comptant plus d'un million d'utilisateurs actifs. Conduite de nombreuses sessions de tests utilisateurs.",
-    exp3_year: "2019 — 2021",
-    exp3_role: "Designer UX/UI",
-    exp3_company: "Digital Agency",
-    exp3_desc: "Conception d'interfaces web et mobiles pour divers projets clients dans les secteurs de la fintech et de la santé. Création de structures de fil defer détaillées, de maquettes haute fidélité et de prototypes interactifs.",
+    exp1_year: "2020 — 2024",
+    exp1_role: "Bachelor en Technologie de l'Information",
+    exp1_company: "Holy Trinity College of General Santos City",
+    exp1_desc: "Diplômée avec succès d'un diplôme de Bachelor en technologie de l'information. Axée sur les logiciels d'entreprise, les réseaux informatiques et de bases de données, et l'ingénierie logicielle d'architecture complète.",
+    exp2_year: "",
+    exp2_role: "",
+    exp2_company: "",
+    exp2_desc: "",
+    exp3_year: "",
+    exp3_role: "",
+    exp3_company: "",
+    exp3_desc: "",
     chatPlaceholder: "Demandez-moi quelque chose...",
     chatSuggestion1: "À propos de Rafael",
     chatSuggestion2: "Projets passés",
@@ -1266,18 +1247,18 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     professional: "Werdegang",
     timeline: "Beruflicher",
     timelineDesc: "Ein chronologischer Überblick über meine strukturellen Aufgaben, der tiefes Produktdenken mit handwerklicher Präzision verbindet.",
-    exp1_year: "2023 — HEUTE",
-    exp1_role: "Senior Product Designer",
-    exp1_company: "Tech Corp",
-    exp1_desc: "Leitung des End-to-End-Produktdesignlebenszyklus für SaaS-Lösungen in Unternehmen. Federführend bei einer initiative zum Wiederaufbau des Core Design Systems, was die Übergabezeit vom Design an die Entwicklung um 40 % verkürzte.",
-    exp2_year: "2021 — 2023",
-    exp2_role: "Product Designer",
-    exp2_company: "Design Studio",
-    exp2_desc: "Zusammenarbeit mit funktionsübergreifenden Teams bei der Entwicklung und Einführung von kundenorientierten mobilen Anwendungen, die über 1 Million aktive Nutzer erreichen. Durchführung von umfangreichen Usability-Tests.",
-    exp3_year: "2019 — 2021",
-    exp3_role: "UX/UI Designer",
-    exp3_company: "Digital Agency",
-    exp3_desc: "Entwurf von Web- und mobilen Benutzeroberflächen für mehrere Kundenprojekte in den Bereichen Fintech und Gesundheitswesen. Erstellung von detaillierten Wireframes, High-Fidelity-Mockups und interaktiven Prototypen.",
+    exp1_year: "2020 — 2024",
+    exp1_role: "B.S. in Informationstechnologie",
+    exp1_company: "Holy Trinity College of General Santos City",
+    exp1_desc: "Erfolgreicher Abschluss des Studiums der Informationstechnologie. Zu den Schwerpunkten gehörten Unternehmenssoftwaresysteme, Datennetzwerkdesign, fortgeschrittene Programmierung und Full-Stack-Systemarchitektur.",
+    exp2_year: "",
+    exp2_role: "",
+    exp2_company: "",
+    exp2_desc: "",
+    exp3_year: "",
+    exp3_role: "",
+    exp3_company: "",
+    exp3_desc: "",
     chatPlaceholder: "Frage mich etwas...",
     chatSuggestion1: "Über Rafael",
     chatSuggestion2: "Vergangene Projekte",
@@ -1354,18 +1335,18 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     professional: "経歴の",
     timeline: "タイムライン",
     timelineDesc: "実直なプロダクト思考と優れた実装力を組み合わせた、職歴のタイムラインです。",
-    exp1_year: "2023 — 現在",
-    exp1_role: "シニアプロダクトデザイナー",
-    exp1_company: "Tech Corp",
-    exp1_desc: "エンタープライズSaaS層ソリューション向けの全設計フェーズを統括。コアデザインシステムの再構築を牽引し、設計から実装への引き継ぎ時間を40%短縮。",
-    exp2_year: "2021 — 2023",
-    exp2_role: "プロダクトデザイナー",
-    exp2_company: "Design Studio",
-    exp2_desc: "複数の職能横断チームと協力し、100万人以上のアクティブユーザーに届く一般向けモバイルアプリを設計・リリース。大規模なユーザビリティテストを実施。",
-    exp3_year: "2019 — 2021",
-    exp3_role: "UX/UI デザイナー",
-    exp3_company: "Digital Agency",
-    exp3_desc: "フィンテックおよびヘルスケア業界にまたがる複数のクライアントプロジェクト向けに、Webおよびモバイルインターフェースを設計。詳細なワイヤーフレーム、高精度なモックアップ、およびインタラクティブな開発プロトタイプを構築。",
+    exp1_year: "2020 — 2024",
+    exp1_role: "情報技術学士（B.S. in IT）",
+    exp1_company: "Holy Trinity College of General Santos City",
+    exp1_desc: "情報技術の学士課程を優秀な成績で卒業。企業向けソフトウェアシステム、データネットワーク構築、高度なプログラミング、およびフルスタック型システムアーキテクチャの設計開発に精通しています。",
+    exp2_year: "",
+    exp2_role: "",
+    exp2_company: "",
+    exp2_desc: "",
+    exp3_year: "",
+    exp3_role: "",
+    exp3_company: "",
+    exp3_desc: "",
     chatPlaceholder: "質問を入力してください...",
     chatSuggestion1: "ラファエルについて",
     chatSuggestion2: "過去の実績",
@@ -1442,18 +1423,18 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     professional: "专业",
     timeline: "时间线",
     timelineDesc: "我的职业角色的编年史概述，结合了深刻的产品思维和高水准的执行力。",
-    exp1_year: "2023 — 至今",
-    exp1_role: "高级产品设计师",
-    exp1_company: "Tech Corp",
-    exp1_desc: "领导企业级 SaaS 解决方案的端到端产品设计生命周期。牵头重建核心设计系统，将设计到工程的交付时间缩短了 40%。",
-    exp2_year: "2021 — 2023",
-    exp2_role: "产品设计师",
-    exp2_company: "Design Studio",
-    exp2_desc: "与跨职能团队合作，设计并发布了覆盖超过 100 万活跃用户的面向消费者的移动应用程序。进行了深入的可用性测试。",
-    exp3_year: "2019 — 2021",
-    exp3_role: "UX/UI 设计师",
-    exp3_company: "Digital Agency",
-    exp3_desc: "为金融科技和医疗保健领域的多个客户项目设计网页和移动界面。创建了详细的线框图、高保真模型和交互式原型。",
+    exp1_year: "2020 — 2024",
+    exp1_role: "信息技术学士学位",
+    exp1_company: "Holy Trinity College of General Santos City",
+    exp1_desc: "成功毕业并获得信息技术学士学位。主要研究方向包括企业软件系统、数据网络设计、高级计算机编程和全链条系统架构。",
+    exp2_year: "",
+    exp2_role: "",
+    exp2_company: "",
+    exp2_desc: "",
+    exp3_year: "",
+    exp3_role: "",
+    exp3_company: "",
+    exp3_desc: "",
     chatPlaceholder: "向我提问...",
     chatSuggestion1: "关于拉菲尔",
     chatSuggestion2: "过往项目",
@@ -2555,20 +2536,32 @@ export default function App() {
     null,
   );
 
+  const [openCertificationIndex, setOpenCertificationIndex] = useState<number | null>(
+    null,
+  );
+
   // Automatically open timelines as you scroll through them
   useMotionValueEvent(experienceProgress, "change", (latest) => {
     // latest goes from 0.0 to 1.0 as the user scrolls through the section
-    let nextIndex: number | null = null;
-    if (latest < 0.1) {
-      nextIndex = null;
-    } else if (latest < 0.45) {
-      nextIndex = 0;
-    } else if (latest < 0.75) {
-      nextIndex = 1;
-    } else {
-      nextIndex = 2;
+    let nextExpIndex: number | null = null;
+    let nextCertIndex: number | null = null;
+
+    if (latest >= 0.05 && latest < 0.24) {
+      nextExpIndex = 0;
     }
-    setOpenExperienceIndex((prev) => (prev !== nextIndex ? nextIndex : prev));
+
+    if (latest >= 0.24 && latest < 0.43) {
+      nextCertIndex = 0;
+    } else if (latest >= 0.43 && latest < 0.62) {
+      nextCertIndex = 1;
+    } else if (latest >= 0.62 && latest < 0.81) {
+      nextCertIndex = 2;
+    } else if (latest >= 0.81) {
+      nextCertIndex = 3;
+    }
+
+    setOpenExperienceIndex((prev) => (prev !== nextExpIndex ? nextExpIndex : prev));
+    setOpenCertificationIndex((prev) => (prev !== nextCertIndex ? nextCertIndex : prev));
   });
 
   // Performance optimization: disable WebGL and physics simulation when not needed
@@ -4745,7 +4738,7 @@ export default function App() {
                         className={`flex items-center gap-2 py-2 px-5 rounded-full font-mono text-xs uppercase tracking-widest font-bold transition-all duration-300 disabled:opacity-50 border ${
                           isDarkMode
                             ? "bg-zinc-900 border-zinc-800 text-zinc-100 hover:bg-zinc-800 hover:border-zinc-700"
-                            : "bg-white border-zinc-200 text-zinc-805 hover:bg-zinc-50 shadow-xs"
+                            : "bg-white border-zinc-200 text-zinc-900 hover:bg-zinc-50 shadow-xs"
                         }`}
                       >
                         <RefreshCw size={12} className={isFetchingGitHub ? "animate-spin" : ""} />
@@ -4802,7 +4795,7 @@ export default function App() {
         <section
           id="experiences"
           ref={experiencesRef}
-          className="h-[400vh] relative z-20"
+          className="h-[600vh] relative z-20"
           style={{
             background: isDarkMode
               ? "linear-gradient(to bottom, #09090b 0%, #0c0c0e 100%)"
@@ -4815,13 +4808,15 @@ export default function App() {
                 style={{
                   y: useTransform(
                     experienceProgress,
-                    [0, 0.2, 0.5, 0.8, 1],
+                    [0, 0.05, 0.24, 0.43, 0.62, 0.81, 1],
                     [
                       "0%",
                       "0%",
-                      isMobileDevice ? "-25%" : "-12%",
-                      isMobileDevice ? "-52%" : "-24%",
-                      isMobileDevice ? "-72%" : "-35%",
+                      isMobileDevice ? "-18%" : "-14%",
+                      isMobileDevice ? "-35%" : "-28%",
+                      isMobileDevice ? "-52%" : "-41%",
+                      isMobileDevice ? "-66%" : "-54%",
+                      isMobileDevice ? "-66%" : "-54%",
                     ],
                   ),
                 }}
@@ -4844,7 +4839,7 @@ export default function App() {
                     transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
                     className={`text-4xl md:text-5xl lg:text-[4.5rem] leading-[1.05] font-light tracking-tighter`}
                   >
-                    {TRANSLATIONS[currentLang].professional || "Professional"} <br className="hidden md:block" />
+                    {TRANSLATIONS[currentLang].professional || "Academic"} <br className="hidden md:block" />
                     <em className="font-display italic text-zinc-500">
                       {TRANSLATIONS[currentLang].timeline || "Timeline"}
                     </em>
@@ -4853,7 +4848,7 @@ export default function App() {
                     <p
                       className={`max-w-md text-lg lg:text-xl font-light md:text-right ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}
                     >
-                      {TRANSLATIONS[currentLang].timelineDesc || "A chronological overview of my structural roles, combining deep product thinking with high-craft execution."}
+                      {TRANSLATIONS[currentLang].timelineDesc || "A chronological overview of my structural study paths, combining system engineering with cloud and database deployments."}
                     </p>
                     <div className="relative group p-[2px] rounded-full overflow-hidden transition-transform duration-300 hover:scale-[1.02] shadow-lg">
                       {/* Interactive RGB Strip Border - Always active for visibility */}
@@ -4864,7 +4859,7 @@ export default function App() {
 
                       <button
                         onClick={() => setIsResumeOpen(true)}
-                        className={`relative z-10 flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${isDarkMode ? "bg-zinc-950 text-zinc-300 group-hover:text-white" : "bg-white text-zinc-600 group-hover:text-black"}`}
+                        className={`relative z-10 flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${isDarkMode ? "bg-zinc-950 text-zinc-300 group-hover:text-white" : "bg-white text-zinc-650 group-hover:text-black"}`}
                       >
                         <Briefcase
                           size={16}
@@ -4903,11 +4898,238 @@ export default function App() {
                     );
                   })}
                 </div>
+
+                {/* Professional IT Certifications Redesign */}
+                <motion.div
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.8, delay: 0.15 }}
+                  className="mt-12 sm:mt-16 md:mt-20 border-t border-dashed border-zinc-800/60 dark:border-zinc-800/40 pt-10"
+                >
+                  <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+                    <div>
+                      <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-zinc-500 font-medium">
+                        {TRANSLATIONS[currentLang].achievements || "Certifications"}
+                      </h3>
+                      <p className={`text-sm mt-1 ${isDarkMode ? "text-zinc-400" : "text-zinc-600"}`}>
+                        {currentLang === "en" 
+                          ? "Professional industry credentials validating masteries in systems, clouds, and routing defenses."
+                          : "Credenciales de la industria profesional que validan maestría en sistemas, nubes y defensas."
+                        }
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col pt-6 border-t border-zinc-800/20 dark:border-zinc-800/10">
+                    {(() => {
+                      const list = {
+                        en: [
+                          {
+                            id: "01",
+                            code: "SEC+",
+                            title: "CompTIA Security+",
+                            issuer: "CompTIA",
+                            desc: "Technical mastery in threat mitigation, cryptographic implementation, network defensive design, and enterprise-wide host security management."
+                          },
+                          {
+                            id: "02",
+                            code: "CCNA",
+                            title: "Cisco Certified Network Associate",
+                            issuer: "Cisco Systems",
+                            desc: "Hands-on capabilities in switching architectures, IP routers, subnet subnetting strategies, and secure network infrastructure routing."
+                          },
+                          {
+                            id: "03",
+                            code: "AWS-CP",
+                            title: "AWS Certified Practitioner",
+                            issuer: "Amazon Web Services",
+                            desc: "Validated understanding of the global AWS Cloud framework, default cloud security compliance, IAM accounts, and elastic infrastructure."
+                          },
+                          {
+                            id: "04",
+                            code: "Google-IT",
+                            title: "Google IT Support Professional",
+                            issuer: "Google",
+                            desc: "Foundation in Linux command line workflows, advanced systems repair, directory administration, and scalable network diagnostics."
+                          }
+                        ],
+                        es: [
+                          {
+                            id: "01",
+                            code: "SEC+",
+                            title: "CompTIA Security+",
+                            issuer: "CompTIA",
+                            desc: "Dominio técnico en mitigación de amenazas, implementación criptográfica, diseño de red defensiva y control de accesos."
+                          },
+                          {
+                            id: "02",
+                            code: "CCNA",
+                            title: "Cisco Certified Network Associate",
+                            issuer: "Cisco Systems",
+                            desc: "Capacidades prácticas en infraestructuras de enrutamiento y conmutación Cisco, redes LAN/WAN y subredes IP."
+                          },
+                          {
+                            id: "03",
+                            code: "AWS-CP",
+                            title: "AWS Certified Practitioner",
+                            issuer: "Amazon Web Services",
+                            desc: "Comprensión de la infraestructura global de la nube de AWS, políticas de seguridad federada, IAM y servicios elásticos."
+                          },
+                          {
+                            id: "04",
+                            code: "Google-IT",
+                            title: "Google IT Support Professional",
+                            issuer: "Google",
+                            desc: "Fundamentos sólidos en la terminal de Linux, reparación del hardware/software, redes y soporte técnico empresarial."
+                          }
+                        ],
+                        fr: [
+                          {
+                            id: "01",
+                            code: "SEC+",
+                            title: "CompTIA Security+",
+                            issuer: "CompTIA",
+                            desc: "Compétences techniques en cryptographie, sécurité informatique des infrastructures et mitigation des cyber-menaces."
+                          },
+                          {
+                            id: "02",
+                            code: "CCNA",
+                            title: "Cisco Certified Network Associate",
+                            issuer: "Cisco Systems",
+                            desc: "Maîtrise de l'administration réseau, configuration des protocoles de routage IP Cisco et structuration des sous-réseaux."
+                          },
+                          {
+                            id: "03",
+                            code: "AWS-CP",
+                            title: "AWS Certified Practitioner",
+                            issuer: "Amazon Web Services",
+                            desc: "Validation des connaissances du Cloud AWS, de la sécurité par politique IAM, du stockage et des bases de données."
+                          },
+                          {
+                            id: "04",
+                            code: "Google-IT",
+                            title: "Google IT Support Professional",
+                            issuer: "Google",
+                            desc: "Compétences professionnelles sur le shell Linux, l'administration système et la maintenance informatique avancée."
+                          }
+                        ],
+                        de: [
+                          {
+                            id: "01",
+                            code: "SEC+",
+                            title: "CompTIA Security+",
+                            issuer: "CompTIA",
+                            desc: "Technische Qualifikation in Netzwerksicherheit, Gefahrenabwehr, Kryptografie und Systemsicherung in Unternehmen."
+                          },
+                          {
+                            id: "02",
+                            code: "CCNA",
+                            title: "Cisco Certified Network Associate",
+                            issuer: "Cisco Systems",
+                            desc: "Ziele in Switching-Systemen, Routing-Protokollen, IP-Subnetzstrukturen und modernen Transportprotokollen."
+                          },
+                          {
+                            id: "03",
+                            code: "AWS-CP",
+                            title: "AWS Certified Practitioner",
+                            issuer: "Amazon Web Services",
+                            desc: "Kenntnisse der globalen AWS-Cloud-Infrastruktur, Sicherheitsstandards, IAM-Ressourcenverwaltung und Cloud-Dienste."
+                          },
+                          {
+                            id: "04",
+                            code: "Google-IT",
+                            title: "Google IT Support Professional",
+                            issuer: "Google",
+                            desc: "Fähigkeiten in Linux-Befehlszeilen, Systemadministration, lokaler Hardwarekonfiguration und IT-Troubleshooting."
+                          }
+                        ],
+                        ja: [
+                          {
+                            id: "01",
+                            code: "SEC+",
+                            title: "CompTIA Security+",
+                            issuer: "CompTIA",
+                            desc: "暗号化の実装、脆弱性対策、データ機密性、およびエンタープライズの防衛システムのコントロールを総合的に証明。"
+                          },
+                          {
+                            id: "02",
+                            code: "CCNA",
+                            title: "Cisco Certified Network Associate",
+                            issuer: "Cisco Systems",
+                            desc: "ルーターおよびレイヤー2/3スイッチ設計、VLANルーティング、IPアドレッシング、トラブルシューティングを証明。"
+                          },
+                          {
+                            id: "03",
+                            code: "AWS-CP",
+                            title: "AWS Certified Practitioner",
+                            issuer: "Amazon Web Services",
+                            desc: "AWS クラウドプラットフォーム、データセキュリティ基本原則、ロール設計（IAM）、および主要リソース概念の証明。"
+                          },
+                          {
+                            id: "04",
+                            code: "Google-IT",
+                            title: "Google IT Support Professional",
+                            issuer: "Google",
+                            desc: "Linuxコマンドライン操作、システム管理自動化、トラブルシュート、および network インフラの基本的整備力。"
+                          }
+                        ],
+                        zh: [
+                          {
+                            id: "01",
+                            code: "SEC+",
+                            title: "CompTIA Security+",
+                            issuer: "CompTIA",
+                            desc: "认证在密码学防御、网络架构加固、威胁分析与企业级系统脆弱性安全防护中的专家级实践技能。"
+                          },
+                          {
+                            id: "02",
+                            code: "CCNA",
+                            title: "Cisco Certified Network Associate",
+                            issuer: "Cisco Systems",
+                            desc: "验证在 IP 路由协议、子网配置、Cisco 网元交换和分层企业级网络基础设施维护中的核心技能。"
+                          },
+                          {
+                            id: "03",
+                            code: "AWS-CP",
+                            title: "AWS Certified Practitioner",
+                            issuer: "Amazon Web Services",
+                            desc: "验证对 AWS 安全运营策略、责任共担模型、多维虚拟专有云环境及弹性算力负载的体系性理解。"
+                          },
+                          {
+                            id: "04",
+                            code: "Google-IT",
+                            title: "Google IT Support Professional",
+                            issuer: "Google",
+                            desc: "掌握在 Linux CLI 环境管理、多租户网络寻址维护、主流客户端架构调试以及系统生命周期中的技术技能。"
+                          }
+                        ]
+                      };
+                      const certs = list[currentLang as keyof typeof list] || list.en;
+                      return certs.map((cert, idx) => (
+                        <CertificationAccordionItem
+                          key={cert.title}
+                          cert={cert}
+                          i={idx}
+                          isDarkMode={isDarkMode}
+                          isOpen={openCertificationIndex === idx}
+                          onToggle={() =>
+                            setOpenCertificationIndex(
+                              openCertificationIndex === idx ? null : idx
+                            )
+                          }
+                        />
+                      ));
+                    })()}
+                  </div>
+                  {/* Generous bottom spacer to prevent overlap from absolute gradient overlays */}
+                  <div className="h-4 sm:h-6 md:h-10 lg:h-16 pointer-events-none" />
+                </motion.div>
               </motion.div>
             </div>
+          </div>
             {/* Sticky bottom ambient gradient to fade contents in and out at the bottom viewport edge */}
             <div className={`absolute bottom-0 left-0 right-0 h-16 md:h-32 bg-gradient-to-t ${isDarkMode ? "from-black via-black/80" : "from-[#f4f4f5] via-[#f4f4f5]/80"} to-transparent pointer-events-none z-30`} />
-          </div>
           {/* Gradient overlay to seamlessly blend with the footer */}
           <div className={`absolute bottom-0 left-0 right-0 h-20 sm:h-32 md:h-48 lg:h-64 pointer-events-none bg-gradient-to-t ${isDarkMode ? "from-[#0c0c0e]" : "from-[#f4f4f5]"} to-transparent z-30`} />
         </section>
