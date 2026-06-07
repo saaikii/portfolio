@@ -585,6 +585,38 @@ const HoppingText = ({ text }: { text: string }) => (
   </span>
 );
 
+interface ScrollSegmentProps {
+  key?: any;
+  index: number;
+  activeIndex: number;
+  sectionProgress: any;
+  isDarkMode: boolean;
+}
+
+const ScrollSegment = ({ index, activeIndex, sectionProgress, isDarkMode }: ScrollSegmentProps) => {
+  const scale = useTransform(sectionProgress, (val: number) => {
+    if (activeIndex > index) return 1;
+    if (activeIndex < index) return 0;
+    return typeof val === "number" ? val : 0;
+  });
+
+  return (
+    <div
+      id={`scroll-segment-${index}`}
+      className={`h-[2px] md:h-[2.5px] flex-1 rounded-full relative overflow-hidden transition-all duration-300 ${
+        isDarkMode ? "bg-white/10" : "bg-black/10"
+      }`}
+    >
+      <motion.div
+        className={`absolute inset-y-0 left-0 right-0 origin-left ${
+          isDarkMode ? "bg-white" : "bg-black"
+        }`}
+        style={{ scaleX: scale }}
+      />
+    </div>
+  );
+};
+
 interface ProjectCardProps {
   key?: any;
   project: Project;
@@ -2521,6 +2553,7 @@ export default function App() {
 
   const heroContainerRef = useRef<HTMLDivElement>(null);
   const experiencesRef = useRef<HTMLDivElement>(null);
+  const worksRef = useRef<HTMLElement>(null);
 
   const heroScroll = useScroll({
     target: heroContainerRef,
@@ -2529,6 +2562,11 @@ export default function App() {
 
   const { scrollYProgress: experienceProgress } = useScroll({
     target: experiencesRef,
+    offset: ["start start", "end end"],
+  });
+
+  const { scrollYProgress: worksScrollProgress } = useScroll({
+    target: worksRef,
     offset: ["start start", "end end"],
   });
 
@@ -3917,16 +3955,39 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      <motion.div
-        className={`fixed top-0 left-0 right-0 h-1 origin-left z-[100] transition-opacity duration-500 ${isFooterLanded ? "opacity-0 pointer-events-none" : "opacity-100"}`}
-        style={{
-          scaleX,
-          background: isDarkMode
-            ? "linear-gradient(to right, #fafafc, #a1a1aa)"
-            : "linear-gradient(to right, #0c0c0e, #525252)",
-          boxShadow: "0 0 10px rgba(0,0,0,0.2)",
-        }}
-      />
+      {(() => {
+        const sectionMapping: Record<string, number> = {
+          "about": 0,
+          "works": 1,
+          "experiences": 2,
+        };
+        const activeIdx = sectionMapping[activeSection] !== undefined ? sectionMapping[activeSection] : -1;
+        const isProgressVisible = activeSection !== "home" && !isFooterLanded;
+        const segmentProgresses = [
+          aboutScrollProgress,
+          worksScrollProgress,
+          experienceProgress,
+        ];
+
+        return (
+          <div
+            id="scroll-progress-segmented"
+            className={`fixed top-0 left-0 right-0 z-[100] flex gap-[4px] px-[4px] py-[4px] md:gap-[6px] md:px-[6px] md:py-[5px] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none ${
+              isProgressVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-[-10px]"
+            }`}
+          >
+            {segmentProgresses.map((prog, idx) => (
+              <ScrollSegment
+                key={idx}
+                index={idx}
+                activeIndex={activeIdx}
+                sectionProgress={prog}
+                isDarkMode={isDarkMode}
+              />
+            ))}
+          </div>
+        );
+      })()}
       <MouseTrail activeSection={activeDisplaySection} />
       <div
         className={`fixed top-0 left-0 right-0 z-50 flex justify-center px-4 md:px-6 transition-[padding,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isScrolled ? "py-4 lg:py-6" : "py-6 lg:py-10"} ${isFooterLanded ? "opacity-0 pointer-events-none" : "opacity-100"}`}
@@ -4653,6 +4714,7 @@ export default function App() {
 
         <section
           id="works"
+          ref={worksRef}
           className="relative z-20 px-6 md:px-12 lg:px-24 pt-16 md:pt-24 lg:pt-32 pb-0 md:pb-0 pointer-events-auto w-full"
         >
           <div className="w-full max-w-7xl mx-auto flex flex-col">
