@@ -311,4 +311,20 @@ html {
   .sticky, .controls, button, [role="button"], #chat-widget-container {
     display: none !important;
   }
+
+  /* Reset parent overflow, fixed positions, and height restrictions when printing to ensure multi-page PDFs flow continuously */
+  .fixed, [class*="fixed"], [class*="overflow-y-auto"] {
+    position: relative !important;
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    transform: none !important;
+  }
+
+  div {
+    overflow: visible !important;
+  }
 }

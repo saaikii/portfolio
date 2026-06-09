@@ -530,6 +530,189 @@ const EXPERIENCES: Experience[] = [
   },
 ];
 
+const CERTIFICATIONS_LIST: Record<string, Certification[]> = {
+  en: [
+    {
+      id: "01",
+      code: "SEC+",
+      title: "CompTIA Security+",
+      issuer: "CompTIA",
+      desc: "Technical mastery in threat mitigation, cryptographic implementation, network defensive design, and enterprise-wide host security management."
+    },
+    {
+      id: "02",
+      code: "CCNA",
+      title: "Cisco Certified Network Associate",
+      issuer: "Cisco Systems",
+      desc: "Hands-on capabilities in switching architectures, IP routers, subnet subnetting strategies, and secure network infrastructure routing."
+    },
+    {
+      id: "03",
+      code: "AWS-CP",
+      title: "AWS Certified Practitioner",
+      issuer: "Amazon Web Services",
+      desc: "Validated understanding of the global AWS Cloud framework, default cloud security compliance, IAM accounts, and elastic infrastructure."
+    },
+    {
+      id: "04",
+      code: "Google-IT",
+      title: "Google IT Support Professional",
+      issuer: "Google",
+      desc: "Foundation in Linux command line workflows, advanced systems repair, directory administration, and scalable network diagnostics."
+    }
+  ],
+  es: [
+    {
+      id: "01",
+      code: "SEC+",
+      title: "CompTIA Security+",
+      issuer: "CompTIA",
+      desc: "Dominio técnico en mitigación de amenazas, implementación criptográfica, diseño de red defensiva y control de accesos."
+    },
+    {
+      id: "02",
+      code: "CCNA",
+      title: "Cisco Certified Network Associate",
+      issuer: "Cisco Systems",
+      desc: "Capacidades prácticas en infraestructuras de enrutamiento y conmutación Cisco, redes LAN/WAN y subredes IP."
+    },
+    {
+      id: "03",
+      code: "AWS-CP",
+      title: "AWS Certified Practitioner",
+      issuer: "Amazon Web Services",
+      desc: "Comprensión de la infraestructura global de la nube de AWS, políticas de seguridad federada, IAM y servicios elásticos."
+    },
+    {
+      id: "04",
+      code: "Google-IT",
+      title: "Google IT Support Professional",
+      issuer: "Google",
+      desc: "Fundamentos sólidos en la terminal de Linux, reparación del hardware/software, redes y soporte técnico empresarial."
+    }
+  ],
+  fr: [
+    {
+      id: "01",
+      code: "SEC+",
+      title: "CompTIA Security+",
+      issuer: "CompTIA",
+      desc: "Compétences techniques en cryptographie, sécurité informatique des infrastructures et mitigation des cyber-menaces."
+    },
+    {
+      id: "02",
+      code: "CCNA",
+      title: "Cisco Certified Network Associate",
+      issuer: "Cisco Systems",
+      desc: "Maîtrise de l'administration réseau, configuration des protocoles de routage IP Cisco et structuration des sous-réseaux."
+    },
+    {
+      id: "03",
+      code: "AWS-CP",
+      title: "AWS Certified Practitioner",
+      issuer: "Amazon Web Services",
+      desc: "Validation des connaissances du Cloud AWS, de la sécurité par politique IAM, du stockage et des bases de données."
+    },
+    {
+      id: "04",
+      code: "Google-IT",
+      title: "Google IT Support Professional",
+      issuer: "Google",
+      desc: "Compétences professionnelles sur le shell Linux, l'administration système et la maintenance informatique avancée."
+    }
+  ],
+  de: [
+    {
+      id: "01",
+      code: "SEC+",
+      title: "CompTIA Security+",
+      issuer: "CompTIA",
+      desc: "Technische Qualifikation in Netzwerksicherheit, Gefahrenabwehr, Kryptografie und Systemsicherung in Unternehmen."
+    },
+    {
+      id: "02",
+      code: "CCNA",
+      title: "Cisco Certified Network Associate",
+      issuer: "Cisco Systems",
+      desc: "Ziele in Switching-Systemen, Routing-Protokollen, IP-Subnetzstrukturen und modernen Transportprotokollen."
+    },
+    {
+      id: "03",
+      code: "AWS-CP",
+      title: "AWS Certified Practitioner",
+      issuer: "Amazon Web Services",
+      desc: "Kenntnisse der globalen AWS-Cloud-Infrastruktur, Sicherheitsstandards, IAM-Ressourcenverwaltung und Cloud-Dienste."
+    },
+    {
+      id: "04",
+      code: "Google-IT",
+      title: "Google IT Support Professional",
+      issuer: "Google",
+      desc: "Fähigkeiten in Linux-Befehlszeilen, Systemadministration, lokaler Hardwarekonfiguration und IT-Troubleshooting."
+    }
+  ],
+  ja: [
+    {
+      id: "01",
+      code: "SEC+",
+      title: "CompTIA Security+",
+      issuer: "CompTIA",
+      desc: "暗号化の実装、脆弱性対策、データ機密性、およびエンタープライズの防衛システムのコントロールを総合的に証明。"
+    },
+    {
+      id: "02",
+      code: "CCNA",
+      title: "Cisco Certified Network Associate",
+      issuer: "Cisco Systems",
+      desc: "ルーターおよびレイヤー2/3スイッチ設計、VLANルーティング、IPアドレッシング、トラブルシューティングを証明。"
+    },
+    {
+      id: "03",
+      code: "AWS-CP",
+      title: "AWS Certified Practitioner",
+      issuer: "Amazon Web Services",
+      desc: "AWS クラウドプラットフォーム、データセキュリティ基本原則、ロール設計（IAM）、および主要リソース概念の証明。"
+    },
+    {
+      id: "04",
+      code: "Google-IT",
+      title: "Google IT Support Professional",
+      issuer: "Google",
+      desc: "Linuxコマンドライン操作、システム管理自動化、トラブルシュート、および network インフラの基本的整備力。"
+    }
+  ],
+  zh: [
+    {
+      id: "01",
+      code: "SEC+",
+      title: "CompTIA Security+",
+      issuer: "CompTIA",
+      desc: "认证在密码学防御、网络架构加固、威胁分析与企业级系统脆弱性安全防护中的专家级实践技能。"
+    },
+    {
+      id: "02",
+      code: "CCNA",
+      title: "Cisco Certified Network Associate",
+      issuer: "Cisco Systems",
+      desc: "验证在 IP 路由协议、子网配置、Cisco 网元交换和分层企业级网络基础设施维护中的核心技能。"
+    },
+    {
+      id: "03",
+      code: "AWS-CP",
+      title: "AWS Certified Practitioner",
+      issuer: "Amazon Web Services",
+      desc: "验证对 AWS 安全运营策略、责任共担模型、多维虚拟专公有网络环境建设及安全维护相关的核心技能。"
+    },
+    {
+      id: "04",
+      code: "Google-IT",
+      title: "Google IT Support Professional",
+      issuer: "Google",
+      desc: "掌握在 Linux CLI 环境管理、多租户网络寻址维护、主流客户端架构调试以及系统生命周期中的技术技能。"
+    }
+  ]
+};
+
 interface Testimonial {
   id: number;
   quote: string;
@@ -1174,11 +1357,11 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     professionalExperience: "Expérience professionnelle",
     education: "Éducation",
     achievements: "Distinctions",
-    designAndHuman: "Design et interaction humaine",
-    academyOfArt: "Académie d'Art — 2017",
-    ach1: "Présenté sur Awwwards & SiteInspire pour l'aide d'excellence en ingénierie créative (2025).",
-    ach2: "Réduction de la latence du design au lancement de 40% grâce à une tokenisation systématique.",
-    cvFooterText: "Créé pour l'excellence numérique",
+    designAndHuman: "B.S. en Informatique et Réseaux",
+    academyOfArt: "Holy Trinity College de General Santos City",
+    ach1: "CompTIA Security+ & Cisco Certified Network Associate (CCNA) — Certifié en cryptographie d'entreprise, conception défensive de réseau, protocoles de routage et systèmes de défense.",
+    ach2: "AWS Certified Cloud Practitioner & Google IT Support — Compétences validées dans l'infrastructure cloud AWS, les schémas de bases de données PostgreSQL/SQL et l'administration système.",
+    cvFooterText: "Créé pour l'excellence académique et technique",
     backToWorks: "Retour aux projets",
     technologiesUsed: "Technologies utilisées",
     projectLinks: "Liens du projet",
@@ -1262,11 +1445,11 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     professionalExperience: "Berufserfahrung",
     education: "Ausbildung",
     achievements: "Erfolge",
-    designAndHuman: "Design & Menschliche Interaktion",
-    academyOfArt: "Academy of Art — 2017",
-    ach1: "Präsentiert auf Awwwards & SiteInspire für kreative technische Exzellenz (2025).",
-    ach2: "Reduzierung der Design-to-Live-Latenz um 40% durch systematische Tokenisierung.",
-    cvFooterText: "Erstellt für digitale Exzellenz",
+    designAndHuman: "B.S. in Informationstechnologie",
+    academyOfArt: "Holy Trinity College of General Santos City",
+    ach1: "CompTIA Security+ & Cisco Certified Network Associate (CCNA) — Zertifiziert in Unternehmens-Kryptographie, defensivem Netzwerkdesign, Routing-Protokollen und Systemverteidigung.",
+    ach2: "AWS Certified Cloud Practitioner & Google IT Support — Validierte Kompetenzen in AWS-Cloud-Infrastruktur, PostgreSQL/SQL-Schemas und Systemadministration.",
+    cvFooterText: "Erstellt für akademische und technische Exzellenz",
     backToWorks: "Zurück zu Arbeiten",
     technologiesUsed: "Verwendete Technologien",
     projectLinks: "Projekt-Links",
@@ -1350,11 +1533,11 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     professionalExperience: "職歴",
     education: "学歴",
     achievements: "実績",
-    designAndHuman: "デザイン＆ヒューマンインタラクション",
-    academyOfArt: "アカデミー・オブ・アート — 2017年",
-    ach1: "Creative Engineering Excellence（2025年）においてAwwwardsおよびSiteInspireで選出。",
-    ach2: "体系的なトークン化（Tokenization）により、デザインから本番公開までのタイムラグを40%削減。",
-    cvFooterText: "デジタル・エクセレンスのために作成",
+    designAndHuman: "情報技術学士 (B.S. in Information Technology)",
+    academyOfArt: "ホーリー・トリニティ・カレッジ (Holy Trinity College of General Santos City)",
+    ach1: "CompTIA Security+ および Cisco Certified Network Associate (CCNA) 認定 — 企業向け暗号化、防御的ネットワーク設計、ルーティングプロトコル、およびシステム防衛の専門スキル。",
+    ach2: "AWS Certified Cloud Practitioner および Google IT Support 認定 — AWSクラウドインフラストラクチャ、PostgreSQL/SQLデータベース設計、およびシステム管理スキルへの適合。",
+    cvFooterText: "学術的および技術的卓越性のために構築",
     backToWorks: "実績一覧に戻る",
     technologiesUsed: "使用テクノロジ",
     projectLinks: "プロジェクトリンク",
@@ -1438,11 +1621,11 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     professionalExperience: "专业经验",
     education: "教育经历",
     achievements: "主要成就",
-    designAndHuman: "设计与人机交互",
-    academyOfArt: "艺术学院 — 2017",
-    ach1: "因创意工程卓越性荣登 Awwwards 和 SiteInspire 榜单 (2025)。",
-    ach2: "通过系统化的设计Token将从设计到上线的延迟降低了 40%。",
-    cvFooterText: "为数字化卓越而打造",
+    designAndHuman: "信息技术理学学士",
+    academyOfArt: "桑托斯将军城圣三一学院 (Holy Trinity College of General Santos City)",
+    ach1: "CompTIA Security+ 与 Cisco Certified Network Associate (CCNA) 认证 — 具备企业级密码学、防御性网络设计、路由协议以及系统安全防御方面的专业技术凭证。",
+    ach2: "AWS Certified Cloud Practitioner 与 Google IT Support 认证 — 验证在 AWS 云计算基础设施、PostgreSQL/SQL 数据库架构以及系统管理服务方面的核心能力。",
+    cvFooterText: "为学术与技术卓越而打造",
     backToWorks: "返回作品",
     technologiesUsed: "使用的技术",
     projectLinks: "项目链接",
@@ -4985,189 +5168,8 @@ export default function App() {
 
                   <div className="flex flex-col pt-6 border-t border-zinc-800/20 dark:border-zinc-800/10">
                     {(() => {
-                      const list = {
-                        en: [
-                          {
-                            id: "01",
-                            code: "SEC+",
-                            title: "CompTIA Security+",
-                            issuer: "CompTIA",
-                            desc: "Technical mastery in threat mitigation, cryptographic implementation, network defensive design, and enterprise-wide host security management."
-                          },
-                          {
-                            id: "02",
-                            code: "CCNA",
-                            title: "Cisco Certified Network Associate",
-                            issuer: "Cisco Systems",
-                            desc: "Hands-on capabilities in switching architectures, IP routers, subnet subnetting strategies, and secure network infrastructure routing."
-                          },
-                          {
-                            id: "03",
-                            code: "AWS-CP",
-                            title: "AWS Certified Practitioner",
-                            issuer: "Amazon Web Services",
-                            desc: "Validated understanding of the global AWS Cloud framework, default cloud security compliance, IAM accounts, and elastic infrastructure."
-                          },
-                          {
-                            id: "04",
-                            code: "Google-IT",
-                            title: "Google IT Support Professional",
-                            issuer: "Google",
-                            desc: "Foundation in Linux command line workflows, advanced systems repair, directory administration, and scalable network diagnostics."
-                          }
-                        ],
-                        es: [
-                          {
-                            id: "01",
-                            code: "SEC+",
-                            title: "CompTIA Security+",
-                            issuer: "CompTIA",
-                            desc: "Dominio técnico en mitigación de amenazas, implementación criptográfica, diseño de red defensiva y control de accesos."
-                          },
-                          {
-                            id: "02",
-                            code: "CCNA",
-                            title: "Cisco Certified Network Associate",
-                            issuer: "Cisco Systems",
-                            desc: "Capacidades prácticas en infraestructuras de enrutamiento y conmutación Cisco, redes LAN/WAN y subredes IP."
-                          },
-                          {
-                            id: "03",
-                            code: "AWS-CP",
-                            title: "AWS Certified Practitioner",
-                            issuer: "Amazon Web Services",
-                            desc: "Comprensión de la infraestructura global de la nube de AWS, políticas de seguridad federada, IAM y servicios elásticos."
-                          },
-                          {
-                            id: "04",
-                            code: "Google-IT",
-                            title: "Google IT Support Professional",
-                            issuer: "Google",
-                            desc: "Fundamentos sólidos en la terminal de Linux, reparación del hardware/software, redes y soporte técnico empresarial."
-                          }
-                        ],
-                        fr: [
-                          {
-                            id: "01",
-                            code: "SEC+",
-                            title: "CompTIA Security+",
-                            issuer: "CompTIA",
-                            desc: "Compétences techniques en cryptographie, sécurité informatique des infrastructures et mitigation des cyber-menaces."
-                          },
-                          {
-                            id: "02",
-                            code: "CCNA",
-                            title: "Cisco Certified Network Associate",
-                            issuer: "Cisco Systems",
-                            desc: "Maîtrise de l'administration réseau, configuration des protocoles de routage IP Cisco et structuration des sous-réseaux."
-                          },
-                          {
-                            id: "03",
-                            code: "AWS-CP",
-                            title: "AWS Certified Practitioner",
-                            issuer: "Amazon Web Services",
-                            desc: "Validation des connaissances du Cloud AWS, de la sécurité par politique IAM, du stockage et des bases de données."
-                          },
-                          {
-                            id: "04",
-                            code: "Google-IT",
-                            title: "Google IT Support Professional",
-                            issuer: "Google",
-                            desc: "Compétences professionnelles sur le shell Linux, l'administration système et la maintenance informatique avancée."
-                          }
-                        ],
-                        de: [
-                          {
-                            id: "01",
-                            code: "SEC+",
-                            title: "CompTIA Security+",
-                            issuer: "CompTIA",
-                            desc: "Technische Qualifikation in Netzwerksicherheit, Gefahrenabwehr, Kryptografie und Systemsicherung in Unternehmen."
-                          },
-                          {
-                            id: "02",
-                            code: "CCNA",
-                            title: "Cisco Certified Network Associate",
-                            issuer: "Cisco Systems",
-                            desc: "Ziele in Switching-Systemen, Routing-Protokollen, IP-Subnetzstrukturen und modernen Transportprotokollen."
-                          },
-                          {
-                            id: "03",
-                            code: "AWS-CP",
-                            title: "AWS Certified Practitioner",
-                            issuer: "Amazon Web Services",
-                            desc: "Kenntnisse der globalen AWS-Cloud-Infrastruktur, Sicherheitsstandards, IAM-Ressourcenverwaltung und Cloud-Dienste."
-                          },
-                          {
-                            id: "04",
-                            code: "Google-IT",
-                            title: "Google IT Support Professional",
-                            issuer: "Google",
-                            desc: "Fähigkeiten in Linux-Befehlszeilen, Systemadministration, lokaler Hardwarekonfiguration und IT-Troubleshooting."
-                          }
-                        ],
-                        ja: [
-                          {
-                            id: "01",
-                            code: "SEC+",
-                            title: "CompTIA Security+",
-                            issuer: "CompTIA",
-                            desc: "暗号化の実装、脆弱性対策、データ機密性、およびエンタープライズの防衛システムのコントロールを総合的に証明。"
-                          },
-                          {
-                            id: "02",
-                            code: "CCNA",
-                            title: "Cisco Certified Network Associate",
-                            issuer: "Cisco Systems",
-                            desc: "ルーターおよびレイヤー2/3スイッチ設計、VLANルーティング、IPアドレッシング、トラブルシューティングを証明。"
-                          },
-                          {
-                            id: "03",
-                            code: "AWS-CP",
-                            title: "AWS Certified Practitioner",
-                            issuer: "Amazon Web Services",
-                            desc: "AWS クラウドプラットフォーム、データセキュリティ基本原則、ロール設計（IAM）、および主要リソース概念の証明。"
-                          },
-                          {
-                            id: "04",
-                            code: "Google-IT",
-                            title: "Google IT Support Professional",
-                            issuer: "Google",
-                            desc: "Linuxコマンドライン操作、システム管理自動化、トラブルシュート、および network インフラの基本的整備力。"
-                          }
-                        ],
-                        zh: [
-                          {
-                            id: "01",
-                            code: "SEC+",
-                            title: "CompTIA Security+",
-                            issuer: "CompTIA",
-                            desc: "认证在密码学防御、网络架构加固、威胁分析与企业级系统脆弱性安全防护中的专家级实践技能。"
-                          },
-                          {
-                            id: "02",
-                            code: "CCNA",
-                            title: "Cisco Certified Network Associate",
-                            issuer: "Cisco Systems",
-                            desc: "验证在 IP 路由协议、子网配置、Cisco 网元交换和分层企业级网络基础设施维护中的核心技能。"
-                          },
-                          {
-                            id: "03",
-                            code: "AWS-CP",
-                            title: "AWS Certified Practitioner",
-                            issuer: "Amazon Web Services",
-                            desc: "验证对 AWS 安全运营策略、责任共担模型、多维虚拟专有云环境及弹性算力负载的体系性理解。"
-                          },
-                          {
-                            id: "04",
-                            code: "Google-IT",
-                            title: "Google IT Support Professional",
-                            issuer: "Google",
-                            desc: "掌握在 Linux CLI 环境管理、多租户网络寻址维护、主流客户端架构调试以及系统生命周期中的技术技能。"
-                          }
-                        ]
-                      };
-                      const certs = list[currentLang as keyof typeof list] || list.en;
+                      const list = CERTIFICATIONS_LIST;
+                      const certs = list[currentLang] || list.en;
                       return certs.map((cert, idx) => (
                         <CertificationAccordionItem
                           key={cert.title}
@@ -6010,6 +6012,7 @@ export default function App() {
           company: TRANSLATIONS[currentLang][`exp${exp.id}_company`] || exp.company,
           description: TRANSLATIONS[currentLang][`exp${exp.id}_desc`] || exp.description,
         }))}
+        certifications={CERTIFICATIONS_LIST[currentLang] || CERTIFICATIONS_LIST.en}
         profileImageUrl={imgDark}
         translations={TRANSLATIONS[currentLang]}
       />
