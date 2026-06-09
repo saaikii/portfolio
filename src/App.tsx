@@ -126,6 +126,7 @@ interface Project {
   watchersCount?: number;
   fullName?: string;
   languageStats?: Record<string, number>;
+  updatedAt?: string;
 }
 
 const Skeleton = ({ className }: { className?: string }) => (
@@ -380,6 +381,75 @@ const getLanguagesForProject = (project: any): ProjectLanguage[] => {
   return languages.filter(lang => lang.percentage > 0);
 };
 
+const formatLastUpdated = (dateString?: string, lang?: string) => {
+  if (!dateString) return "";
+  try {
+    const d = new Date(dateString);
+    if (isNaN(d.getTime())) return "";
+    
+    const options: Intl.DateTimeFormatOptions = { year: "numeric", month: "short", day: "numeric" };
+    
+    let locale = "en-US";
+    if (lang === "es") locale = "es-ES";
+    else if (lang === "fr") locale = "fr-FR";
+    else if (lang === "de") locale = "de-DE";
+    else if (lang === "ja") locale = "ja-JP";
+    else if (lang === "zh") locale = "zh-CN";
+    
+    return d.toLocaleDateString(locale, options);
+  } catch (e) {
+    return "";
+  }
+};
+
+const isProjectMatch = (featured: Project, githubRepo: Project) => {
+  const featuredUrls = [featured.caseStudyUrl, featured.liveDemoUrl].filter(Boolean) as string[];
+  const githubUrls = [githubRepo.caseStudyUrl, githubRepo.liveDemoUrl].filter(Boolean) as string[];
+  
+  for (const fUrl of featuredUrls) {
+    if (githubRepo.fullName && fUrl.toLowerCase().includes(githubRepo.fullName.toLowerCase())) {
+      return true;
+    }
+    for (const gUrl of githubUrls) {
+      if (fUrl.toLowerCase().replace(/\/$/, '') === gUrl.toLowerCase().replace(/\/$/, '')) {
+        return true;
+      }
+    }
+  }
+
+  const cleanString = (str?: string) => {
+    if (!str) return "";
+    return str.toLowerCase().replace(/[-_\s]/g, "");
+  };
+
+  const cleanFeaturedTitle = cleanString(featured.title);
+  const cleanGithubTitle = cleanString(githubRepo.title);
+
+  if (cleanFeaturedTitle && cleanFeaturedTitle === cleanGithubTitle) {
+    return true;
+  }
+
+  const featuredTitleLower = featured.title.toLowerCase().trim();
+  const githubTitleLower = githubRepo.title.toLowerCase().trim();
+
+  if (
+    (featuredTitleLower === "gensantos portal" && githubTitleLower === "gensantos") ||
+    (featuredTitleLower === "gensantos" && githubTitleLower === "gensantos portal")
+  ) {
+    return true;
+  }
+
+  if (githubRepo.fullName) {
+    const parts = githubRepo.fullName.split("/");
+    const repoSlug = parts[parts.length - 1];
+    if (cleanString(repoSlug) === cleanFeaturedTitle) {
+      return true;
+    }
+  }
+
+  return false;
+};
+
 const PROJECTS: Project[] = [
   {
     id: 1,
@@ -402,7 +472,8 @@ const PROJECTS: Project[] = [
     caseStudyUrl: "https://github.com/saaikii/CEMCDO-tourism",
     stargazersCount: 1,
     forksCount: 0,
-    languageStats: { "Blade": 4410, "PHP": 4050, "Hack": 680, "CSS": 310, "HTML": 260, "Python": 190, "JavaScript": 100 }
+    languageStats: { "Blade": 4410, "PHP": 4050, "Hack": 680, "CSS": 310, "HTML": 260, "Python": 190, "JavaScript": 100 },
+    updatedAt: "2025-05-12T14:30:22Z"
   },
   {
     id: 2,
@@ -437,7 +508,8 @@ const PROJECTS: Project[] = [
     ],
     tags: ["City Portal", "Civic Tech", "UX/UI", "Community"],
     liveDemoUrl: "https://example.com/demo",
-    languageStats: { "TypeScript": 142104, "CSS": 58210, "HTML": 12104 }
+    languageStats: { "TypeScript": 142104, "CSS": 58210, "HTML": 12104 },
+    updatedAt: "2024-11-20T09:15:00Z"
   },
   {
     id: 3,
@@ -476,7 +548,8 @@ const PROJECTS: Project[] = [
     ],
     tags: ["Capstone", "Diagnostics", "Charts", "Management"],
     caseStudyUrl: "https://example.com/case-study",
-    languageStats: { "TypeScript": 210452, "HTML": 10521 }
+    languageStats: { "TypeScript": 210452, "HTML": 10521 },
+    updatedAt: "2024-08-04T16:45:10Z"
   },
   {
     id: 4,
@@ -514,7 +587,8 @@ const PROJECTS: Project[] = [
       { name: "Stripe", icon: <Smartphone size={16} /> },
     ],
     tags: ["E-commerce", "High Fashion", "Visual Design", "Checkout"],
-    languageStats: { "TypeScript": 154020, "CSS": 34912, "HTML": 10521 }
+    languageStats: { "TypeScript": 154020, "CSS": 34912, "HTML": 10521 },
+    updatedAt: "2025-01-22T10:10:00Z"
   },
 ];
 
@@ -774,28 +848,73 @@ interface ScrollSegmentProps {
   activeIndex: number;
   sectionProgress: any;
   isDarkMode: boolean;
+  sectionId: string;
+  currentLang: string;
+  onClick: () => void;
 }
 
-const ScrollSegment = ({ index, activeIndex, sectionProgress, isDarkMode }: ScrollSegmentProps) => {
+const ScrollSegment = ({
+  index,
+  activeIndex,
+  sectionProgress,
+  isDarkMode,
+  sectionId,
+  currentLang,
+  onClick,
+}: ScrollSegmentProps) => {
+  const [isHovered, setIsHovered] = useState(false);
+
   const scale = useTransform(sectionProgress, (val: number) => {
     if (activeIndex > index) return 1;
     if (activeIndex < index) return 0;
     return typeof val === "number" ? val : 0;
   });
 
+  const translatedName =
+    (TRANSLATIONS[currentLang] || TRANSLATIONS.en)[sectionId] || sectionId;
+
   return (
     <div
-      id={`scroll-segment-${index}`}
-      className={`h-[2px] md:h-[2.5px] flex-1 rounded-full relative overflow-hidden transition-all duration-300 ${
-        isDarkMode ? "bg-white/10" : "bg-black/10"
-      }`}
+      id={`scroll-segment-hitbox-${index}`}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onClick={onClick}
+      className="relative h-full flex-1 flex items-center justify-end group pointer-events-auto cursor-pointer px-4 -mx-4 transition-all duration-300"
     >
-      <motion.div
-        className={`absolute inset-y-0 left-0 right-0 origin-left ${
-          isDarkMode ? "bg-white" : "bg-black"
+      <AnimatePresence>
+        {isHovered && (
+          <motion.div
+            initial={{ opacity: 0, x: -8, scale: 0.95 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            exit={{ opacity: 0, x: -8, scale: 0.95 }}
+            transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
+            className={`absolute right-7 px-2.5 py-1 rounded-sm text-[9px] font-mono uppercase tracking-widest pointer-events-none shadow-md border backdrop-blur-md select-none whitespace-nowrap ${
+              isDarkMode
+                ? "bg-zinc-950/90 border-zinc-800 text-zinc-100"
+                : "bg-white/90 border-zinc-200 text-zinc-900"
+            }`}
+          >
+            {translatedName}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div
+        className={`w-[3px] md:w-[4px] h-full rounded-full relative overflow-hidden transition-all duration-300 origin-center ${
+          isDarkMode ? "bg-white/10" : "bg-black/10"
+        } ${
+          isHovered
+            ? "scale-x-[2] md:scale-x-[2.2] scale-y-[1.03]"
+            : ""
         }`}
-        style={{ scaleX: scale }}
-      />
+      >
+        <motion.div
+          className={`absolute inset-x-0 top-0 bottom-0 origin-top ${
+            isDarkMode ? "bg-white" : "bg-black"
+          }`}
+          style={{ scaleY: scale }}
+        />
+      </div>
     </div>
   );
 };
@@ -808,6 +927,7 @@ interface ProjectCardProps {
   setSelectedProject: (project: any) => void;
   setCurrentImageIndex: (idx: any) => void;
   isVisible?: boolean;
+  currentLang?: string;
 }
 
 interface GlitchTitleProps {
@@ -890,6 +1010,7 @@ const ProjectCardInner = ({
   setSelectedProject,
   setCurrentImageIndex,
   isVisible = true,
+  currentLang = "en",
 }: ProjectCardProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
@@ -1004,6 +1125,14 @@ const ProjectCardInner = ({
                 >
                   <GlitchTitle title={project.title} isHovered={isHovered} isDarkMode={isDarkMode} />
                 </h3>
+                {project.updatedAt && (
+                  <div className="flex items-center gap-1.5 mt-2 md:mt-3 font-mono text-[10px] uppercase tracking-wider">
+                    <span className={`w-1 h-1 rounded-full ${isDarkMode ? "bg-zinc-600" : "bg-zinc-400"}`} />
+                    <span className={isDarkMode ? "text-zinc-500" : "text-zinc-400"}>
+                      {(TRANSLATIONS[currentLang] || TRANSLATIONS.en).lastUpdated || "Last Updated"}: {formatLastUpdated(project.updatedAt, currentLang)}
+                    </span>
+                  </div>
+                )}
               </div>
 
 
@@ -1022,6 +1151,7 @@ const ProjectCard = React.memo(ProjectCardInner, (prevProps, nextProps) => {
     prevProps.index === nextProps.index &&
     prevProps.isDarkMode === nextProps.isDarkMode &&
     prevProps.isVisible === nextProps.isVisible &&
+    prevProps.currentLang === nextProps.currentLang &&
     prevProps.setSelectedProject === nextProps.setSelectedProject &&
     prevProps.setCurrentImageIndex === nextProps.setCurrentImageIndex
   );
@@ -1068,6 +1198,12 @@ const PlaceholderProjectCard = ({
             <h3 className={`text-2xl sm:text-3xl md:text-4xl font-light tracking-tighter ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}>
               {project.title}
             </h3>
+            {project.updatedAt && (
+              <div className="flex items-center gap-1.5 mt-2 md:mt-3 font-mono text-[10px] opacity-0 select-none">
+                <span className="w-1 h-1 rounded-full" />
+                <span>LAST UPDATED placeholder</span>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -1082,6 +1218,7 @@ const VirtualProjectCard = ({
   isDarkMode,
   setSelectedProject,
   setCurrentImageIndex,
+  currentLang,
 }: ProjectCardProps) => {
   const [isVisible, setIsVisible] = useState(false);
   const elementRef = useRef<HTMLDivElement>(null);
@@ -1119,6 +1256,7 @@ const VirtualProjectCard = ({
           setSelectedProject={setSelectedProject}
           setCurrentImageIndex={setCurrentImageIndex}
           isVisible={true}
+          currentLang={currentLang}
         />
       ) : (
         <PlaceholderProjectCard
@@ -1226,6 +1364,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     violet: "Violet",
     rose: "Rose",
     silver: "Silver",
+    lastUpdated: "Last Updated",
   },
   es: {
     home: "inicio",
@@ -1314,6 +1453,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     violet: "Violeta",
     rose: "Rosa",
     silver: "Plata",
+    lastUpdated: "Última actualización",
   },
   fr: {
     home: "accueil",
@@ -1402,6 +1542,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     violet: "Violet",
     rose: "Rose",
     silver: "Argent",
+    lastUpdated: "Mis à jour",
   },
   de: {
     home: "start",
@@ -1490,6 +1631,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     violet: "Violett",
     rose: "Rosa",
     silver: "Silber",
+    lastUpdated: "Zuletzt aktualisiert",
   },
   ja: {
     home: "ホーム",
@@ -1578,6 +1720,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     violet: "バイオレット",
     rose: "ローズ",
     silver: "シルバー",
+    lastUpdated: "最終更新日",
   },
   zh: {
     home: "首页",
@@ -1666,6 +1809,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     violet: "紫罗兰",
     rose: "玫瑰粉",
     silver: "银灰色",
+    lastUpdated: "最后更新",
   }
 };
 
@@ -1977,6 +2121,7 @@ export default function App() {
   const [clickAnimation, setClickAnimation] = useState(false);
   const [showCookieConsent, setShowCookieConsent] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [featuredProjects, setFeaturedProjects] = useState<Project[]>(PROJECTS);
   const [projects, setProjects] = useState<Project[]>(PROJECTS);
   const [showcaseMode, setShowcaseMode] = useState<"featured" | "github">(() => {
     try {
@@ -2023,7 +2168,32 @@ export default function App() {
       if (!data.projects || data.projects.length === 0) {
         throw new Error("No repositories found.");
       }
-      setProjects(data.projects);
+
+      // Sync fetched GitHub repos to hydrate featured projects real dates and stats
+      if (data.projects && data.projects.length > 0) {
+        setFeaturedProjects((prevFeatured) => {
+          return prevFeatured.map((featured) => {
+            const match = data.projects.find((repo: any) => isProjectMatch(featured, repo));
+            if (match) {
+              console.log(`[GitHub Sync] Found matching live repo for "${featured.title}" (${match.fullName}). Updating date to: ${match.updatedAt}`);
+              return {
+                ...featured,
+                updatedAt: match.updatedAt || featured.updatedAt,
+                stargazersCount: match.stargazersCount !== undefined ? match.stargazersCount : featured.stargazersCount,
+                forksCount: match.forksCount !== undefined ? match.forksCount : featured.forksCount,
+                watchersCount: match.watchersCount !== undefined ? match.watchersCount : featured.watchersCount,
+                languageStats: match.languageStats && Object.keys(match.languageStats).length > 0 ? match.languageStats : featured.languageStats,
+              };
+            }
+            return featured;
+          });
+        });
+      }
+
+      if (showcaseMode === "github") {
+        setProjects(data.projects);
+      }
+      
       setIsGitHubPlaceholder(!!data.isPlaceholder);
       setGithubHasToken(data.hasToken !== undefined ? data.hasToken : null);
       setGithubDebug(data.debug || null);
@@ -2059,16 +2229,15 @@ export default function App() {
     } catch (e) {
       // safe fallback
     }
-    if (showcaseMode === "github") {
-      // If the cached username is empty or matches the old fallback 'alyanarafael',
-      // skip passing a specific user so the server backend uses the master GITHUB_USERNAME secret instead.
-      const activeUser = (!githubUsername || githubUsername === "alyanarafael") ? "saaikii" : githubUsername;
-      fetchGitHubProjects(activeUser);
-    } else {
-      setProjects(PROJECTS);
-      setGithubError(null);
-    }
+    const activeUser = (!githubUsername || githubUsername === "alyanarafael") ? "saaikii" : githubUsername;
+    fetchGitHubProjects(activeUser);
   }, [showcaseMode]);
+
+  useEffect(() => {
+    if (showcaseMode === "featured") {
+      setProjects(featuredProjects);
+    }
+  }, [featuredProjects, showcaseMode]);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isVideoMuted, setIsVideoMuted] = useState(true);
   const [videoVolume, setVideoVolume] = useState(0.8);
@@ -4151,12 +4320,13 @@ export default function App() {
           worksScrollProgress,
           experienceProgress,
         ];
+        const sectionIds = ["about", "works", "experiences"];
 
         return (
           <div
             id="scroll-progress-segmented"
-            className={`fixed top-0 left-0 right-0 z-[100] flex gap-[4px] px-[4px] py-[4px] md:gap-[6px] md:px-[6px] md:py-[5px] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none ${
-              isProgressVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-[-10px]"
+            className={`fixed top-0 bottom-0 right-3 z-[100] flex flex-col gap-[6px] py-[12vh] w-[3px] md:w-[4px] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none ${
+              isProgressVisible ? "opacity-100 translate-x-0" : "opacity-0 translate-x-[10px]"
             }`}
           >
             {segmentProgresses.map((prog, idx) => (
@@ -4166,6 +4336,9 @@ export default function App() {
                 activeIndex={activeIdx}
                 sectionProgress={prog}
                 isDarkMode={isDarkMode}
+                sectionId={sectionIds[idx]}
+                currentLang={currentLang}
+                onClick={() => scrollToSection(null, sectionIds[idx])}
               />
             ))}
           </div>
@@ -5031,6 +5204,7 @@ export default function App() {
                   isDarkMode={isDarkMode}
                   setSelectedProject={setSelectedProject}
                   setCurrentImageIndex={setCurrentImageIndex}
+                  currentLang={currentLang}
                 />
               ))}
             </div>
@@ -5752,6 +5926,24 @@ export default function App() {
               >
                 {selectedProject.title}
               </motion.h3>
+
+              {selectedProject.updatedAt && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    delay: 0.33,
+                    duration: 0.8,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  className="flex items-center gap-1.5 -mt-3 md:-mt-4 mb-8 md:mb-10 font-mono text-[10px] md:text-xs uppercase tracking-wider"
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full ${isDarkMode ? "bg-zinc-650" : "bg-zinc-450"}`} />
+                  <span className={isDarkMode ? "text-zinc-500" : "text-zinc-450"}>
+                    {(TRANSLATIONS[currentLang] || TRANSLATIONS.en).lastUpdated || "Last Updated"}: {formatLastUpdated(selectedProject.updatedAt, currentLang)}
+                  </span>
+                </motion.div>
+              )}
 
               {selectedProject.tags && selectedProject.tags.length > 0 && (
                 <motion.div

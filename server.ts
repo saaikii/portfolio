@@ -422,7 +422,8 @@ async function startServer() {
         forksCount: repo.forks_count,
         watchersCount: repo.watchers_count,
         fullName: repo.full_name,
-        languageStats
+        languageStats,
+        updatedAt: repo.pushed_at || repo.updated_at || new Date().toISOString()
       };
     }));
 
