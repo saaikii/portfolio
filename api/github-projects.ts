@@ -353,7 +353,8 @@ export default async function handler(req: any, res: any) {
         forksCount: repo.forks_count,
         watchersCount: repo.watchers_count,
         fullName: repo.full_name,
-        languageStats
+        languageStats,
+        updatedAt: repo.updated_at
       };
     }));
 

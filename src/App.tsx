@@ -1148,6 +1148,10 @@ const ProjectCardInner = ({
 const ProjectCard = React.memo(ProjectCardInner, (prevProps, nextProps) => {
   return (
     prevProps.project.id === nextProps.project.id &&
+    prevProps.project.updatedAt === nextProps.project.updatedAt &&
+    prevProps.project.stargazersCount === nextProps.project.stargazersCount &&
+    prevProps.project.forksCount === nextProps.project.forksCount &&
+    prevProps.project.watchersCount === nextProps.project.watchersCount &&
     prevProps.index === nextProps.index &&
     prevProps.isDarkMode === nextProps.isDarkMode &&
     prevProps.isVisible === nextProps.isVisible &&
