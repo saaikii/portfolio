@@ -209,16 +209,11 @@ body::-webkit-scrollbar {
 @media print {
   @page {
     size: A4 portrait;
-    margin: 10mm 12mm 10mm 12mm;
+    margin: 8mm 10mm 8mm 10mm;
   }
 
-  /* Completely hide all main screen elements, dynamic widgets, cursor trails, etc. */
-  #root,
-  #chat-widget-container,
-  #theme-switcher-container,
-  #cursor-trail-container,
-  .mouse-trail,
-  .print\:hidden {
+  /* Completely hide all main screen elements except the resume modal panel */
+  body > *:not(.cv-modal-print-panel) {
     display: none !important;
     visibility: hidden !important;
     height: 0 !important;
@@ -239,7 +234,7 @@ body::-webkit-scrollbar {
     print-color-adjust: exact !important;
   }
 
-  /* Make modal panel render static and full size */
+  /* Make modal panel render static and full size on the page */
   .cv-modal-print-panel {
     display: block !important;
     position: static !important;
@@ -268,13 +263,13 @@ body::-webkit-scrollbar {
     color: #111111 !important;
   }
 
-  /* Compact and high-contrast typesetting */
+  /* Compact typography with specific font-sizes to fit inside a single A4 page */
   #print-cv-container h1 {
     color: #000000 !important;
-    font-size: 21pt !important;
+    font-size: 20pt !important;
     font-weight: 700 !important;
     line-height: 1.1 !important;
-    margin: 0 0 4px 0 !important;
+    margin: 0 0 2px 0 !important;
     letter-spacing: -0.02em !important;
   }
 
@@ -283,15 +278,15 @@ body::-webkit-scrollbar {
   #print-cv-container div,
   #print-cv-container a {
     color: #27272a !important;
-    font-size: 9.5pt !important;
-    line-height: 1.35 !important;
+    font-size: 8.5pt !important;
+    line-height: 1.3 !important;
   }
 
   /* Profile Overview compact sizing */
   #print-cv-container .profile-image-container {
-    width: 75px !important;
-    height: 100px !important;
-    border-radius: 6px !important;
+    width: 60px !important;
+    height: 80px !important;
+    border-radius: 4px !important;
     border: 1px solid #d4d4d8 !important;
     flex-shrink: 0 !important;
   }
@@ -305,69 +300,70 @@ body::-webkit-scrollbar {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: wrap !important;
-    gap: 12px !important;
-    margin-top: 4px !important;
+    gap: 10px !important;
+    margin-top: 2px !important;
   }
   
   #print-cv-container .flex-wrap > * {
-    font-size: 8.5pt !important;
+    font-size: 8pt !important;
   }
 
   #print-cv-container .text-lg.font-light.leading-relaxed {
-    font-size: 10pt !important;
-    line-height: 1.35 !important;
+    font-size: 9pt !important;
+    line-height: 1.3 !important;
     color: #18181b !important;
-    margin-top: 10px !important;
-    margin-bottom: 10px !important;
+    margin-top: 6px !important;
+    margin-bottom: 6px !important;
   }
 
-  /* Tighter Top-Level Spacings */
+  /* Tailored top-level and section spacings */
   #print-cv-container.space-y-12,
   #print-cv-container.space-y-16 {
-    margin-top: 15px !important;
+    margin-top: 10px !important;
   }
   #print-cv-container.space-y-12 > * + *,
   #print-cv-container.space-y-16 > * + * {
-    margin-top: 10px !important;
+    margin-top: 8px !important;
   }
 
   #print-cv-container .space-y-12 > * + *,
   #print-cv-container .space-y-16 > * + * {
-    margin-top: 10px !important;
+    margin-top: 8px !important;
   }
 
   #print-cv-container .space-y-6 > * + * {
-    margin-top: 6px !important;
+    margin-top: 4px !important;
   }
 
   #print-cv-container .space-y-8 > * + * {
-    margin-top: 6px !important;
+    margin-top: 4px !important;
   }
 
-  /* Section heading lines */
+  /* Compact section header styling */
   #print-cv-container h3 {
     color: #111111 !important;
-    border-bottom: 2px solid #27272a !important;
-    padding-bottom: 3px !important;
-    margin-bottom: 10px !important;
-    font-size: 8.5pt !important;
+    border-bottom: 1.5px solid #27272a !important;
+    padding-bottom: 2px !important;
+    margin-top: 10px !important;
+    margin-bottom: 6px !important;
+    font-size: 8pt !important;
     font-weight: 600 !important;
-    letter-spacing: 0.15em !important;
+    letter-spacing: 0.12em !important;
   }
 
   #print-cv-container h4 {
     color: #000000 !important;
-    font-size: 11pt !important;
+    font-size: 10pt !important;
     font-weight: 600 !important;
-    line-height: 1.2 !important;
+    line-height: 1.15 !important;
     margin-bottom: 1px !important;
   }
 
-  /* Grid Layout configurations for print */
+  /* Formulated grid setups */
   #print-cv-container .grid {
     display: grid !important;
     align-items: start !important;
-    row-gap: 8px !important;
+    row-gap: 4px !important;
   }
 
   #print-cv-container .md\:grid-cols-4 {
@@ -380,40 +376,41 @@ body::-webkit-scrollbar {
     column-gap: 12px !important;
   }
 
-  /* Left columns for years/codes */
+  /* Year / role metadata column */
   #print-cv-container .font-mono.text-sm {
-    font-size: 9pt !important;
+    font-size: 8pt !important;
     color: #52525b !important;
-    margin-top: 2px !important;
+    margin-top: 1px !important;
   }
 
-  /* Tag lists */
+  /* Mini Skill Capsules */
   #print-cv-container span.bg-zinc-900,
   #print-cv-container span.bg-zinc-50 {
     background: #f4f4f5 !important;
-    border: 1px solid #d4d4d8 !important;
+    border: 1px solid #e4e4e7 !important;
     color: #18181b !important;
     border-radius: 3px !important;
-    padding: 2px 6px !important;
-    font-size: 7.5pt !important;
+    padding: 1px 4px !important;
+    font-size: 7pt !important;
     display: inline-block !important;
     font-family: inherit !important;
   }
 
   #print-cv-container .flex.flex-wrap.gap-2.pt-2 {
-    gap: 4px !important;
-    padding-top: 4px !important;
+    gap: 3px !important;
+    padding-top: 2px !important;
   }
 
-  /* Footer styling */
+  /* CV Footer */
   #print-cv-container .pt-12 {
-    padding-top: 8px !important;
-    margin-top: 12px !important;
+    padding-top: 6px !important;
+    margin-top: 8px !important;
     border-top: 1px solid #e4e4e7 !important;
-    font-size: 7.5pt !important;
+    font-size: 7pt !important;
   }
 
-  #print-cv-container * {
+  /* Prevent split of block items */
+  .print-item-block {
     page-break-inside: avoid !important;
     break-inside: avoid !important;
   }

@@ -141,7 +141,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
                 </div>
                 <div className="space-y-12">
                   {experiences.map((exp) => (
-                    <div key={exp.id} className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div key={exp.id} className="grid grid-cols-1 md:grid-cols-4 gap-4 print-item-block">
                       <div className={`font-mono text-sm ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>
                         {exp.year}
                       </div>
@@ -179,7 +179,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
                     {translations?.education || "Education"}
                   </h3>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 print-item-block">
                   <div className={`font-mono text-sm ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>
                     {translations?.exp1_year || "2020 — 2024"}
                   </div>
@@ -187,7 +187,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
                     <h4 className="text-xl font-medium tracking-tight">
                       {translations?.designAndHuman || "B.S. in Information Technology"}
                     </h4>
-                    <p className={`font-medium ${isDarkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
+                    <p className={`font-medium ${isDarkMode ? 'text-zinc-400' : 'text-zinc-650'}`}>
                       {translations?.exp1_company || "Holy Trinity College of General Santos City"}
                     </p>
                     <p className={`text-sm font-light leading-relaxed ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>
@@ -208,7 +208,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
                 <div className="space-y-12">
                   {certifications && certifications.length > 0 ? (
                     certifications.map((cert) => (
-                      <div key={cert.id} className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                      <div key={cert.id} className="grid grid-cols-1 md:grid-cols-4 gap-4 print-item-block">
                         <div className={`font-mono text-sm ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>
                           {cert.code}
                         </div>
