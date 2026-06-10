@@ -207,132 +207,214 @@ body::-webkit-scrollbar {
 
 /* Print Styles for Professional CV PDF Export */
 @media print {
-  /* Hide all main portfolio interface elements, chatbot widgets, mouse trails, scroll trackers, etc. */
-  body * {
-    visibility: hidden !important;
-  }
-  
-  /* Show only the targeted CV Content container and its sub-elements */
-  #print-cv-container,
-  #print-cv-container * {
-    visibility: visible !important;
+  @page {
+    size: A4 portrait;
+    margin: 10mm 12mm 10mm 12mm;
   }
 
-  /* Position containment and absolute layout for full-page PDF printing */
+  /* Completely hide all main screen elements, dynamic widgets, cursor trails, etc. */
+  #root,
+  #chat-widget-container,
+  #theme-switcher-container,
+  #cursor-trail-container,
+  .mouse-trail,
+  .print\:hidden {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  html, body {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #111111 !important;
+    height: auto !important;
+    min-height: 100% !important;
+    overflow: visible !important;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Make modal panel render static and full size */
+  .cv-modal-print-panel {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #111111 !important;
+    border: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
   #print-cv-container {
-    position: absolute !important;
-    left: 0 !important;
-    top: 0 !important;
+    position: static !important;
     width: 100% !important;
     max-width: 100% !important;
     margin: 0 !important;
-    padding: 24px 32px !important;
+    padding: 0 !important;
     background: #ffffff !important;
     color: #111111 !important;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
   }
 
-  /* Reset layout viewport backgrounds and scroll constraints */
-  html, body {
-    background: #ffffff !important;
-    color: #111111 !important;
-    height: auto !important;
-    overflow: visible !important;
-  }
-
-  /* High contrast typesetting */
+  /* Compact and high-contrast typesetting */
   #print-cv-container h1 {
     color: #000000 !important;
-    font-size: 28pt !important;
-    margin-bottom: 6px !important;
+    font-size: 21pt !important;
     font-weight: 700 !important;
-    letter-spacing: -0.02e !important;
-  }
-
-  #print-cv-container h3 {
-    color: #111111 !important;
-    border-bottom: 2px solid #111111 !important;
-    padding-bottom: 6px !important;
-    margin-bottom: 18px !important;
-  }
-
-  #print-cv-container h4 {
-    color: #000000 !important;
-    font-size: 14pt !important;
-    font-weight: 600 !important;
+    line-height: 1.1 !important;
+    margin: 0 0 4px 0 !important;
+    letter-spacing: -0.02em !important;
   }
 
   #print-cv-container p,
   #print-cv-container span,
-  #print-cv-container div {
+  #print-cv-container div,
+  #print-cv-container a {
     color: #27272a !important;
+    font-size: 9.5pt !important;
+    line-height: 1.35 !important;
   }
 
-  /* Restructure spacing and layouts */
-  #print-cv-container .space-y-12 > * + * {
-    margin-top: 24px !important;
+  /* Profile Overview compact sizing */
+  #print-cv-container .profile-image-container {
+    width: 75px !important;
+    height: 100px !important;
+    border-radius: 6px !important;
+    border: 1px solid #d4d4d8 !important;
+    flex-shrink: 0 !important;
   }
+
+  #print-cv-container .space-y-4 {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  #print-cv-container .flex-wrap {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    gap: 12px !important;
+    margin-top: 4px !important;
+  }
+  
+  #print-cv-container .flex-wrap > * {
+    font-size: 8.5pt !important;
+  }
+
+  #print-cv-container .text-lg.font-light.leading-relaxed {
+    font-size: 10pt !important;
+    line-height: 1.35 !important;
+    color: #18181b !important;
+    margin-top: 10px !important;
+    margin-bottom: 10px !important;
+  }
+
+  /* Tighter Top-Level Spacings */
+  #print-cv-container.space-y-12,
+  #print-cv-container.space-y-16 {
+    margin-top: 15px !important;
+  }
+  #print-cv-container.space-y-12 > * + *,
+  #print-cv-container.space-y-16 > * + * {
+    margin-top: 10px !important;
+  }
+
+  #print-cv-container .space-y-12 > * + *,
   #print-cv-container .space-y-16 > * + * {
-    margin-top: 32px !important;
-  }
-  #print-cv-container .space-y-6 > * + * {
-    margin-top: 12px !important;
+    margin-top: 10px !important;
   }
 
-  /* Responsive printed grid columns */
+  #print-cv-container .space-y-6 > * + * {
+    margin-top: 6px !important;
+  }
+
+  #print-cv-container .space-y-8 > * + * {
+    margin-top: 6px !important;
+  }
+
+  /* Section heading lines */
+  #print-cv-container h3 {
+    color: #111111 !important;
+    border-bottom: 2px solid #27272a !important;
+    padding-bottom: 3px !important;
+    margin-bottom: 10px !important;
+    font-size: 8.5pt !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.15em !important;
+  }
+
+  #print-cv-container h4 {
+    color: #000000 !important;
+    font-size: 11pt !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
+    margin-bottom: 1px !important;
+  }
+
+  /* Grid Layout configurations for print */
   #print-cv-container .grid {
     display: grid !important;
-    grid-template-columns: 1fr !important;
-    gap: 16px !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
+    align-items: start !important;
+    row-gap: 8px !important;
   }
 
   #print-cv-container .md\:grid-cols-4 {
-    grid-template-columns: 100px 1fr !important;
+    grid-template-columns: 80px 1fr !important;
+    column-gap: 12px !important;
   }
 
   #print-cv-container .md\:grid-cols-2 {
     grid-template-columns: 1fr 1fr !important;
+    column-gap: 12px !important;
   }
 
-  /* Page break rules to prevent clipping in rows */
-  #print-cv-container .space-y-12 > div,
-  #print-cv-container .grid > div {
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
+  /* Left columns for years/codes */
+  #print-cv-container .font-mono.text-sm {
+    font-size: 9pt !important;
+    color: #52525b !important;
+    margin-top: 2px !important;
   }
 
-  /* Monospace Skills styling inside print - clean border capsules */
+  /* Tag lists */
   #print-cv-container span.bg-zinc-900,
   #print-cv-container span.bg-zinc-50 {
     background: #f4f4f5 !important;
     border: 1px solid #d4d4d8 !important;
-    color: #27272a !important;
-    border-radius: 4px !important;
-    padding: 3px 8px !important;
-    font-size: 8.5pt !important;
+    color: #18181b !important;
+    border-radius: 3px !important;
+    padding: 2px 6px !important;
+    font-size: 7.5pt !important;
     display: inline-block !important;
+    font-family: inherit !important;
   }
 
-  /* Completely hide control headers, scroll indicators, chat interfaces on printing */
-  .sticky, .controls, button, [role="button"], #chat-widget-container {
-    display: none !important;
+  #print-cv-container .flex.flex-wrap.gap-2.pt-2 {
+    gap: 4px !important;
+    padding-top: 4px !important;
   }
 
-  /* Reset parent overflow, fixed positions, and height restrictions when printing to ensure multi-page PDFs flow continuously */
-  .fixed, [class*="fixed"], [class*="overflow-y-auto"] {
-    position: relative !important;
-    width: auto !important;
-    height: auto !important;
-    overflow: visible !important;
-    border: none !important;
-    box-shadow: none !important;
-    background: transparent !important;
-    transform: none !important;
+  /* Footer styling */
+  #print-cv-container .pt-12 {
+    padding-top: 8px !important;
+    margin-top: 12px !important;
+    border-top: 1px solid #e4e4e7 !important;
+    font-size: 7.5pt !important;
   }
 
-  div {
-    overflow: visible !important;
+  #print-cv-container * {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
 }

@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Download, Mail, Github, MapPin, Briefcase, GraduationCap, Award } from 'lucide-react';
 import { type Experience } from './ExperienceAccordionItem';
@@ -27,7 +28,9 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
     window.print();
   };
 
-  return (
+  if (typeof window === "undefined") return null;
+
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
         <>
@@ -37,7 +40,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 z-[110] bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 z-[110] bg-black/60 backdrop-blur-sm print:hidden"
           />
 
           {/* Modal Panel */}
@@ -46,7 +49,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-            className={`fixed top-0 right-0 bottom-0 z-[120] w-full max-w-2xl overflow-y-auto border-l shadow-2xl overscroll-behavior-contain ${
+            className={`fixed top-0 right-0 bottom-0 z-[120] w-full max-w-2xl overflow-y-auto border-l shadow-2xl overscroll-behavior-contain cv-modal-print-panel ${
               isDarkMode ? 'bg-zinc-950 border-zinc-800 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-900'
             }`}
             data-lenis-prevent
@@ -87,7 +90,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
               {/* Profile Overview */}
               <div className="flex flex-col sm:flex-row gap-6 items-start sm:items-center">
                 {profileImageUrl && (
-                  <div className="w-24 h-32 sm:w-32 sm:h-44 rounded-xl overflow-hidden shrink-0 border-2 border-zinc-800 shadow-md">
+                  <div className="profile-image-container w-24 h-32 sm:w-32 sm:h-44 rounded-xl overflow-hidden shrink-0 border-2 border-zinc-800 shadow-md">
                     <img src={profileImageUrl} alt="Rafael" className="w-full h-full object-cover object-center" />
                   </div>
                 )}
@@ -244,6 +247,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
           </motion.div>
         </>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 };
