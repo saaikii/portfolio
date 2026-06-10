@@ -4650,13 +4650,22 @@ export default function App() {
                   }}
                   className="flex items-center focus:outline-none select-none group/logo -translate-y-[1.5px]"
                 >
-                  <span className={`font-display italic text-2xl md:text-3xl tracking-tight transition-colors duration-300 ${
-                    isDarkMode 
-                      ? "text-zinc-950 group-hover/logo:text-black" 
-                      : "text-zinc-100 group-hover/logo:text-white"
-                  }`}>
+                  <motion.span 
+                    whileHover={{ scale: 1.08 }}
+                    whileTap={{ scale: 0.96 }}
+                    transition={{ 
+                      type: "tween", 
+                      ease: [0.4, 0, 0.2, 1], 
+                      duration: 0.3 
+                    }}
+                    className={`inline-block font-display italic text-2xl md:text-3xl tracking-tight transition-colors duration-300 ${
+                      isDarkMode 
+                        ? "text-zinc-950 group-hover/logo:text-black" 
+                        : "text-zinc-100 group-hover/logo:text-white"
+                    }`}
+                  >
                     rafael
-                  </span>
+                  </motion.span>
                 </button>
 
                 {/* Current Active Section with dynamic scale up / pulse pop indicator feedback */}
