@@ -87,8 +87,8 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
               {/* Profile Overview */}
               <div className="flex flex-col sm:flex-row gap-6 items-start sm:items-center">
                 {profileImageUrl && (
-                  <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full overflow-hidden shrink-0 border-2 border-zinc-800">
-                    <img src={profileImageUrl} alt="Rafael" className="w-full h-full object-cover" />
+                  <div className="w-24 h-32 sm:w-32 sm:h-44 rounded-xl overflow-hidden shrink-0 border-2 border-zinc-800 shadow-md">
+                    <img src={profileImageUrl} alt="Rafael" className="w-full h-full object-cover object-center" />
                   </div>
                 )}
                 <div className="space-y-4 sm:space-y-6">
