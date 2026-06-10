@@ -52,6 +52,7 @@ import {
   Maximize,
   Minimize,
   Languages,
+  MousePointer,
   GitFork,
   Star,
   RefreshCw,
@@ -101,6 +102,40 @@ import framerLogo from "./assets/framer.png";
 import adobeLogo from "./assets/adobe.png";
 import splineLogo from "./assets/spline.png";
 import geminiLogo from "./assets/gemini.png";
+
+const FluidToggleIcon = ({ enabled, className = "" }: { enabled: boolean; className?: string }) => {
+  return (
+    <div className={`relative flex items-center justify-center overflow-visible ${className}`}>
+      {/* The Mouse Pointer Icon */}
+      <motion.div
+        animate={{
+          x: enabled ? -1 : 0,
+          y: enabled ? -1 : 0,
+          rotate: enabled ? 0 : -25,
+          scale: enabled ? 1 : 0.85
+        }}
+        transition={{ type: "spring", stiffness: 450, damping: 15 }}
+        className="relative flex items-center justify-center overflow-visible w-full h-full"
+      >
+        <MousePointer className={`w-full h-full flex-shrink-0 ${enabled ? "rainbow-active-icon" : "opacity-45"}`} />
+      </motion.div>
+
+      {/* diagonal cross line overlay when disabled */}
+      <AnimatePresence>
+        {!enabled && (
+          <motion.div
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            exit={{ scaleX: 0 }}
+            transition={{ duration: 0.15 }}
+            className="absolute h-[1.5px] bg-zinc-400 dark:bg-zinc-500 rotate-45 transform origin-center rounded-full"
+            style={{ width: "140%", top: "45%", left: "-20%" }}
+          />
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
 
 interface Technology {
   name: string;
@@ -2182,6 +2217,23 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem("isDarkMode", JSON.stringify(isDarkMode));
   }, [isDarkMode]);
+
+  const [isFluidEnabled, setIsFluidEnabled] = useState(() => {
+    try {
+      const saved = localStorage.getItem("isFluidEnabled");
+      return saved !== null ? JSON.parse(saved) : true;
+    } catch {
+      return true;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("isFluidEnabled", JSON.stringify(isFluidEnabled));
+    } catch {
+      // Ignored
+    }
+  }, [isFluidEnabled]);
 
   const [footerThemeId, setFooterThemeId] = useState<string>(() => {
     try {
@@ -4444,7 +4496,7 @@ export default function App() {
       <div
         className={`fixed inset-0 z-0 pointer-events-none transition-opacity duration-1000 hidden md:block ${isFooterInView || activeSection !== "home" ? "opacity-0" : "opacity-100"}`}
       >
-        {!isMobileDevice && activeSection === "home" && (
+        {!isMobileDevice && activeSection === "home" && isFluidEnabled && (
           <FluidCanvas
             preset="hero"
             surfaceColor={
@@ -4820,6 +4872,22 @@ export default function App() {
 
                           {/* Theme Switcher & Let's Talk CTA */}
                           <div className="flex items-center gap-1.5">
+                            {/* Fluid Trail Toggle Button */}
+                            <button
+                              onClick={() => setIsFluidEnabled(!isFluidEnabled)}
+                              className={`p-1.5 rounded-lg transition-all duration-300 hover:scale-105 active:scale-95 border relative ${
+                                isFluidEnabled
+                                  ? "rainbow-active-button"
+                                  : isDarkMode
+                                    ? "bg-zinc-50 border-zinc-200 text-zinc-400 hover:text-black"
+                                    : "bg-zinc-900 border-zinc-800 text-zinc-500 hover:text-white"
+                              }`}
+                              title={isFluidEnabled ? "Disable liquid trail" : "Enable liquid trail"}
+                              aria-label="Toggle fluid visual trail"
+                            >
+                              <FluidToggleIcon enabled={isFluidEnabled} className="w-3 h-3 text-current flex-shrink-0" />
+                            </button>
+
                             {/* Theme Mode Toggle Button */}
                             <button
                               onClick={toggleTheme}
@@ -4947,6 +5015,25 @@ export default function App() {
                       )}
                     </AnimatePresence>
             </div>
+
+            <button
+              onClick={() => setIsFluidEnabled(!isFluidEnabled)}
+              className={`relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full transition-all duration-300 hover:scale-110 ${
+                isFluidEnabled
+                  ? "rainbow-active-icon hover:bg-neutral-500/10"
+                  : isScrolled
+                    ? isDarkMode
+                      ? "hover:bg-zinc-800 text-zinc-450 hover:text-zinc-200"
+                      : "hover:bg-zinc-200 text-zinc-500 hover:text-zinc-800"
+                    : isDarkMode
+                      ? "hover:bg-white/10 text-zinc-400 hover:text-white"
+                      : "hover:bg-black/5 text-zinc-500 hover:text-black"
+              }`}
+              title={isFluidEnabled ? "Disable liquid trail" : "Enable liquid trail"}
+              aria-label="Toggle fluid visual trail"
+            >
+              <FluidToggleIcon enabled={isFluidEnabled} className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-current" />
+            </button>
 
             <button
               onClick={toggleTheme}

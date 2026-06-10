@@ -48,6 +48,41 @@ body::-webkit-scrollbar {
   to { transform: translateX(0); }
 }
 
+@keyframes rgb-rainbow-text {
+  0% { color: #ff3366; }
+  20% { color: #ff9933; }
+  40% { color: #33cc66; }
+  60% { color: #3399ff; }
+  80% { color: #9933ff; }
+  100% { color: #ff3366; }
+}
+
+@keyframes rgb-rainbow-border {
+  0% { border-color: rgba(255, 51, 102, 0.4); }
+  20% { border-color: rgba(255, 153, 51, 0.4); }
+  40% { border-color: rgba(51, 204, 102, 0.4); }
+  60% { border-color: rgba(51, 153, 255, 0.4); }
+  80% { border-color: rgba(153, 51, 255, 0.4); }
+  100% { border-color: rgba(255, 51, 102, 0.4); }
+}
+
+@keyframes rgb-rainbow-bg {
+  0% { background-color: rgba(255, 51, 102, 0.08); }
+  20% { background-color: rgba(255, 153, 51, 0.08); }
+  40% { background-color: rgba(51, 204, 102, 0.08); }
+  60% { background-color: rgba(51, 153, 255, 0.08); }
+  80% { background-color: rgba(153, 51, 255, 0.08); }
+  100% { background-color: rgba(255, 51, 102, 0.08); }
+}
+
+.rainbow-active-button {
+  animation: rgb-rainbow-text 4s linear infinite, rgb-rainbow-border 4s linear infinite, rgb-rainbow-bg 4s linear infinite !important;
+}
+
+.rainbow-active-icon {
+  animation: rgb-rainbow-text 4s linear infinite !important;
+}
+
 .anim-wiggle {
   animation: highlight-wiggle 0.5s ease-in-out infinite;
 }
