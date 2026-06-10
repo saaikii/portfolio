@@ -1,11 +1,93 @@
 import React, { useEffect, useState, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 
+const TERMINAL_LOCALES: Record<string, Record<string, string>> = {
+  en: {
+    scanningDeps: "[SYSTEM] Scanning client-side kernel dependencies...",
+    assetVerification: "[ASSET] Verification of frontend components and localized data packs:",
+    verifyingProjects: "  ❯ Verifying projects configuration data... SUCCESS",
+    validatingLayouts: "  ❯ Validating responsive layout profiles... SUCCESS",
+    preloadingFonts: "  ❯ Preloading display typography & vectors... SUCCESS",
+    undertakingNet: "[NET] Undertaking secure communication checklines...",
+    sslValid: "  ℹ SECURE SSL/TLS certificate signature valid",
+    telemetryActive: "  ℹ Client-side telemetry and analytics sandbox active",
+    apiIntegrated: "  ℹ Verification API route /api/contact integrated",
+    allSystemsNominal: "\n✔ ALL SYSTEMS NOMINAL → LAUNCHING PORTFOLIO CORE ENVIRONMENT...",
+    systemsOnline: "SYSTEMS ONLINE",
+  },
+  es: {
+    scanningDeps: "[SISTEMA] Escaneando dependencias del núcleo del cliente...",
+    assetVerification: "[RECURSOS] Verificación de componentes frontend y paquetes de datos localizados:",
+    verifyingProjects: "  ❯ Verificando datos de configuración de proyectos... CORRECTO",
+    validatingLayouts: "  ❯ Validando perfiles de diseño adaptativo... CORRECTO",
+    preloadingFonts: "  ❯ Precargando tipografías de pantalla y vectores... CORRECTO",
+    undertakingNet: "[RED] Realizando comprobaciones de comunicación segura...",
+    sslValid: "  ℹ Firma de certificado SSL/TLS de SECURE válida",
+    telemetryActive: "  ℹ Sandbox de analistas y telemetría del cliente activo",
+    apiIntegrated: "  ℹ Ruta de API de verificación /api/contact integrada",
+    allSystemsNominal: "\n✔ TODOS LOS SISTEMAS NOMINALES → INICIANDO EL ENTORNO PORTAFOLIO...",
+    systemsOnline: "SISTEMAS EN LÍNEA",
+  },
+  fr: {
+    scanningDeps: "[SYSTÈME] Analyse des dépendances noyau du client...",
+    assetVerification: "[RESSOURCES] Vérification des composants frontend et des packs de données localisés :",
+    verifyingProjects: "  ❯ Vérification des données de configuration des projets... SUCCÈS",
+    validatingLayouts: "  ❯ Validation des profils de mise en page réactive... SUCCÈS",
+    preloadingFonts: "  ❯ Préchargement de la typographie d'affichage et des vecteurs... SUCCÈS",
+    undertakingNet: "[RÉSEAU] Analyse des lignes de communication sécurisées...",
+    sslValid: "  ℹ Signature du certificat SECURE SSL/TLS valide",
+    telemetryActive: "  ℹ Bac à sable de télémétrie et d'analyse côté client actif",
+    apiIntegrated: "  ℹ Route API de vérification /api/contact intégrée",
+    allSystemsNominal: "\n✔ TOUS LES SYSTÈMES NOMINAUX → LANCEMENT DE L'ENVIRONNEMENT PORTFOLIO...",
+    systemsOnline: "SYSTÈMES EN LIGNE",
+  },
+  de: {
+    scanningDeps: "[SYSTEM] Analysiere clientseitige Kernel-Abhängigkeiten...",
+    assetVerification: "[RESSOURCEN] Überprüfung von Frontend-Komponenten und lokalisierten Datenpaketen:",
+    verifyingProjects: "  ❯ Überprüfe Projektkonfigurationsdaten... ERFOLGREICH",
+    validatingLayouts: "  ❯ Validierung responsiver Layoutprofile... ERFOLGREICH",
+    preloadingFonts: "  ❯ Vorladen von Display-Typografie & Vektoren... ERFOLGREICH",
+    undertakingNet: "[NETZWERK] Sichere Kommunikationsprüfungen werden durchgeführt...",
+    sslValid: "  ℹ SECURE SSL/TLS-Zertifikatssignatur gültig",
+    telemetryActive: "  ℹ Clientseitige Telemetrie- und Analyse-Sandbox aktiv",
+    apiIntegrated: "  ℹ Verifizierungs-API-Route /api/contact integriert",
+    allSystemsNominal: "\n✔ ALLE SYSTEME NOMINAL → START DER PORTFOLIO-KERN-UMGEBUNG...",
+    systemsOnline: "SYSTEME ONLINE",
+  },
+  ja: {
+    scanningDeps: "[システム] クライアント側カーネル依存関係をスキャン中...",
+    assetVerification: "[アセット] フロントエンドコンポーネントと言語データの検証:",
+    verifyingProjects: "  ❯ プロジェクト構成データの検証中... 成功",
+    validatingLayouts: "  ❯ レスポンシブレイアウトのプロファイル検証中... 成功",
+    preloadingFonts: "  ❯ ディスプレイ用タイポグラフィとベクターデータのプリロード中... 成功",
+    undertakingNet: "[ネットワーク] セキュリティ通信ラインの検証中...",
+    sslValid: "  ℹ 安全な SSL/TLS 証明書署名が有効です",
+    telemetryActive: "  ℹ クライアント側のテレメトリおよび分析サンドボックスがアクティブです",
+    apiIntegrated: "  ℹ 検証用APIルート /api/contact 統合完了",
+    allSystemsNominal: "\n✔ 全システム正常終了 → ポートフォリオ環境を起動中...",
+    systemsOnline: "システム起動完了",
+  },
+  zh: {
+    scanningDeps: "[系统] 正在扫描客户端核心依赖项...",
+    assetVerification: "[资源] 正在验证前端组件和本地化数据包:",
+    verifyingProjects: "  ❯ 正在验证项目配置数据... 成功",
+    validatingLayouts: "  ❯ 正在验证响应式布局配置... 成功",
+    preloadingFonts: "  ❯ 正在预加载显示字体与矢量图形... 成功",
+    undertakingNet: "[网络] 正在进行安全通信线路检测...",
+    sslValid: "  ℹ 安全 SSL/TLS 证书签名有效",
+    telemetryActive: "  ℹ 客户端遥测与分析沙盒已激活",
+    apiIntegrated: "  ℹ 验证 API 路由 /api/contact 已集成",
+    allSystemsNominal: "\n✔ 所有系统运行正常 → 正在启动个人组合核心环境...",
+    systemsOnline: "系统已联机",
+  }
+};
+
 interface TerminalLoaderProps {
   onComplete: () => void;
   setProgress: React.Dispatch<React.SetStateAction<number>>;
   themeHex: string;
   isDarkMode?: boolean;
+  currentLang?: string;
 }
 
 interface LogLine {
@@ -14,7 +96,7 @@ interface LogLine {
   isCommand?: boolean;
 }
 
-export default function TerminalLoader({ onComplete, setProgress, themeHex, isDarkMode = true }: TerminalLoaderProps) {
+export default function TerminalLoader({ onComplete, setProgress, themeHex, isDarkMode = true, currentLang = "en" }: TerminalLoaderProps) {
   const [typedCommand, setTypedCommand] = useState("");
   const [step, setStep] = useState(0);
   const [logs, setLogs] = useState<LogLine[]>([]);
@@ -92,7 +174,7 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex, isDa
       await wait(100);
       setLogs((prev) => [
         ...prev,
-        { text: "\n[SYSTEM] Scanning client-side kernel dependencies...", color: "white" },
+        { text: `\n${TERMINAL_LOCALES[currentLang].scanningDeps}`, color: "white" },
       ]);
 
       // --- ANIMATING BARS ---
@@ -145,27 +227,27 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex, isDa
       await wait(100);
       setLogs((prev) => [
         ...prev,
-        { text: "\n[ASSET] Verification of frontend components and localized data packs:", color: "white" },
+        { text: `\n${TERMINAL_LOCALES[currentLang].assetVerification}`, color: "white" },
       ]);
 
       await wait(100);
       setLogs((prev) => [
         ...prev,
-        { text: "  ❯ Verifying projects configuration data... SUCCESS", color: "yellow" },
+        { text: TERMINAL_LOCALES[currentLang].verifyingProjects, color: "yellow" },
       ]);
       setProgress(68);
 
       await wait(80);
       setLogs((prev) => [
         ...prev,
-        { text: "  ❯ Validating responsive layout profiles... SUCCESS", color: "yellow" },
+        { text: TERMINAL_LOCALES[currentLang].validatingLayouts, color: "yellow" },
       ]);
       setProgress(75);
 
       await wait(80);
       setLogs((prev) => [
         ...prev,
-        { text: "  ❯ Preloading display typography & vectors... SUCCESS", color: "yellow" },
+        { text: TERMINAL_LOCALES[currentLang].preloadingFonts, color: "yellow" },
       ]);
       setProgress(82);
 
@@ -173,27 +255,27 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex, isDa
       await wait(100);
       setLogs((prev) => [
         ...prev,
-        { text: "\n[NET] Undertaking secure communication checklines...", color: "white" },
+        { text: `\n${TERMINAL_LOCALES[currentLang].undertakingNet}`, color: "white" },
       ]);
 
       await wait(100);
       setLogs((prev) => [
         ...prev,
-        { text: "  ℹ SECURE SSL/TLS certificate signature valid", color: "blue" },
+        { text: TERMINAL_LOCALES[currentLang].sslValid, color: "blue" },
       ]);
       setProgress(88);
 
       await wait(80);
       setLogs((prev) => [
         ...prev,
-        { text: "  ℹ Client-side telemetry and analytics sandbox active", color: "blue" },
+        { text: TERMINAL_LOCALES[currentLang].telemetryActive, color: "blue" },
       ]);
       setProgress(92);
 
       await wait(80);
       setLogs((prev) => [
         ...prev,
-        { text: "  ℹ Verification API route /api/contact integrated", color: "blue" },
+        { text: TERMINAL_LOCALES[currentLang].apiIntegrated, color: "blue" },
       ]);
       setProgress(96);
 
@@ -201,7 +283,7 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex, isDa
       await wait(150);
       setLogs((prev) => [
         ...prev,
-        { text: "\n✔ ALL SYSTEMS NOMINAL → LAUNCHING PORTFOLIO CORE ENVIRONMENT...", color: "green" },
+        { text: TERMINAL_LOCALES[currentLang].allSystemsNominal, color: "green" },
       ]);
       setProgress(99);
 
@@ -355,7 +437,7 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex, isDa
                   transition={{ delay: 0.4, duration: 0.5 }}
                   className={`${isDarkMode ? "text-zinc-400" : "text-zinc-650"} font-medium tracking-[0.5em] text-[10px] md:text-xs uppercase`}
                 >
-                  SYSTEMS ONLINE
+                  {TERMINAL_LOCALES[currentLang].systemsOnline}
                 </motion.div>
                 
                 <motion.div

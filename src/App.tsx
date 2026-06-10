@@ -1067,7 +1067,7 @@ const ProjectCardInner = ({
                 <>
                   <SafeImage
                     src={project.image}
-                    alt={project.title}
+                    alt={getProjectLocalizedValue(project, "title", currentLang)}
                     style={{ scale: 1.05 }}
                     className={`absolute inset-0 w-full h-full object-cover group-hover:scale-[1.10] transition-transform duration-[1.5s] ease-out mix-blend-luminosity hover:mix-blend-normal opacity-80 group-hover:opacity-100 ${(project.video || project.videos?.length) ? "group-hover:opacity-0" : ""}`}
                     referrerPolicy="no-referrer"
@@ -1115,7 +1115,7 @@ const ProjectCardInner = ({
                       isDarkMode ? "text-zinc-500" : "text-zinc-400"
                     }`}
                   >
-                    {project.category}
+                    {getProjectLocalizedValue(project, "category", currentLang)}
                   </p>
                 </div>
                 <h3
@@ -1123,7 +1123,7 @@ const ProjectCardInner = ({
                     isDarkMode ? "text-zinc-100" : "text-zinc-900"
                   }`}
                 >
-                  <GlitchTitle title={project.title} isHovered={isHovered} isDarkMode={isDarkMode} />
+                  <GlitchTitle title={getProjectLocalizedValue(project, "title", currentLang)} isHovered={isHovered} isDarkMode={isDarkMode} />
                 </h3>
                 {project.updatedAt && (
                   <div className="flex items-center gap-1.5 mt-2 md:mt-3 font-mono text-[10px] uppercase tracking-wider">
@@ -1166,11 +1166,13 @@ ProjectCard.displayName = "ProjectCard";
 const PlaceholderProjectCard = ({
   project,
   index,
-  isDarkMode
+  isDarkMode,
+  currentLang = "en",
 }: {
   project: Project;
   index: number;
   isDarkMode: boolean;
+  currentLang?: string;
 }) => {
   return (
     <div className={`w-full relative pl-6 md:pl-8 ${index % 2 === 1 ? "md:mt-32" : ""}`}>
@@ -1196,11 +1198,11 @@ const PlaceholderProjectCard = ({
               </span>
               <span className={`h-px flex-1 ${isDarkMode ? "bg-zinc-805" : "bg-zinc-205"}`} />
               <p className={`text-[10px] md:text-xs font-mono uppercase tracking-widest ${isDarkMode ? "text-zinc-550" : "text-zinc-400"}`}>
-                {project.category}
+                {getProjectLocalizedValue(project, "category", currentLang)}
               </p>
             </div>
             <h3 className={`text-2xl sm:text-3xl md:text-4xl font-light tracking-tighter ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}>
-              {project.title}
+              {getProjectLocalizedValue(project, "title", currentLang)}
             </h3>
             {project.updatedAt && (
               <div className="flex items-center gap-1.5 mt-2 md:mt-3 font-mono text-[10px] opacity-0 select-none">
@@ -1267,6 +1269,7 @@ const VirtualProjectCard = ({
           project={project}
           index={index}
           isDarkMode={isDarkMode}
+          currentLang={currentLang}
         />
       )}
     </div>
@@ -1323,6 +1326,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     professionalExperience: "IT Academic Curriculum",
     education: "Education",
     achievements: "Certifications",
+    achievementsDesc: "Professional industry credentials validating masteries in systems, clouds, and routing defenses.",
     designAndHuman: "B.S. in Information Technology",
     academyOfArt: "Bachelor of Science in Information Technology",
     ach1: "CompTIA Security+ & Cisco Certified Network Associate (CCNA) — Credentialed in enterprise cryptography, network defensive design, routing protocols, and systems defenses.",
@@ -1369,6 +1373,45 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     rose: "Rose",
     silver: "Silver",
     lastUpdated: "Last Updated",
+    navMenu: "Navigation Menu",
+    homeMenuDesc: "Start & Cosmic Space",
+    aboutMenuDesc: "Biography & Core Principles",
+    worksMenuDesc: "Curated Design Cases",
+    experiencesMenuDesc: "Career & Milestones",
+    featured: "Featured",
+    allProjects: "All Projects",
+    syncing: "Syncing...",
+    syncProjects: "Sync Projects",
+    curatedShowcasesActive: "Curated Showcases Active",
+    synchronizedWithGithub: "synchronized with github",
+    repos: "repos",
+    professionalTitle: "Professional",
+    proj1_title: "Cemcdo Tourism",
+    proj1_category: "Blade Repo",
+    proj1_desc: "An immersive digital tourism portal and localized guide system designed to highlight cultural heritage, local attractions, and travel points of interest. Formulated with fluid scroll micro-animations, multi-category search indices, and modern UX flows that drive community and local business engagements.",
+    proj2_title: "GenSantos Portal",
+    proj2_category: "Municipal Portal",
+    proj2_desc: "A comprehensive municipal web platform and public information hub built for the city of General Santos. Integrates regional services, community registrations, and civic newsboards using an eye-safe, high-contrast dashboard system built for speed and seamless interactions.",
+    proj3_title: "ABTC Capstone",
+    proj3_category: "Full-Stack Dashboard System",
+    proj3_desc: "Our premier engineering capstone and control system built to manage complex diagnostics, academic evaluations, and secure data pipelines. Designed with rich canvas trackers, micro-charts and interactive stats layouts to convert legacy spreadsheets into a unified workspace.",
+    proj4_title: "Fashion Store",
+    proj4_category: "Luxury E-Commerce Experience",
+    proj4_desc: "An upscale fashion retail application engineered to serve as an immersive digital runway. Merges elegant minimalist layouts, product display interactions, stripe integrations, and fluid micro-transitions to present curated garment lines flawlessly.",
+    errNameRequired: "I'll need your name to know who I'm talking to.",
+    errNameShort: "That's a bit short for a name, isn't it?",
+    errEmailRequired: "Please provide an email so I can get back to you.",
+    errEmailInvalid: "This doesn't look like a valid email address.",
+    errMessageRequired: "The message field is empty. What's on your mind?",
+    errMessageShort: "Could you provide a bit more detail? (Min. 10 chars)",
+    emailCopied: "Email copied!",
+    mailSubject: "New Inquiry from",
+    cookiePolicyTitle: "Cookie Policy",
+    cookiePolicyDesc: "This site uses local storage (cookies) to remember your preferences and ensure a seamless, high-quality experience.",
+    cookieAccept: "Accept",
+    cookieRefuse: "Refuse",
+    attachVinyl: "Attach vinyl disc to play",
+    newJeansSong: "NewJeans is 5",
   },
   es: {
     home: "inicio",
@@ -1412,6 +1455,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     professionalExperience: "Experiencia profesional",
     education: "Educación",
     achievements: "Certificaciones",
+    achievementsDesc: "Credenciales de la industria profesional que validan maestría en sistemas, nubes y defensas.",
     designAndHuman: "Graduada de TI",
     academyOfArt: "Grado en Tecnología de la Información",
     ach1: "CompTIA Security+ y Cisco Certified Network Associate (CCNA) — Credenciales en criptografía corporativa, diseño defensivo de redes, enrutamiento y defensas de sistemas.",
@@ -1458,6 +1502,45 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     rose: "Rosa",
     silver: "Plata",
     lastUpdated: "Última actualización",
+    navMenu: "Menú de navegación",
+    homeMenuDesc: "Inicio y Espacio Cósmico",
+    aboutMenuDesc: "Biografía y principios fundamentales",
+    worksMenuDesc: "Casos de diseño curados",
+    experiencesMenuDesc: "Trayectoria y hitos profesionales",
+    featured: "Destacados",
+    allProjects: "Todos los proyectos",
+    syncing: "Sincronizando...",
+    syncProjects: "Sincronizar proyectos",
+    curatedShowcasesActive: "Exhibiciones curadas activas",
+    synchronizedWithGithub: "sincronizado con github",
+    repos: "repositorios",
+    professionalTitle: "Profesional",
+    proj1_title: "Cemcdo Turismo",
+    proj1_category: "Repositorio Blade",
+    proj1_desc: "Un portal de turismo digital inmersivo y sistema de guía localizado diseñado para destacar el patrimonio cultural, atracciones locales y puntos de interés de viaje. Formulado con microanimaciones fluidas de desplazamiento, índices de búsqueda de múltiples categorías y flujos modernos de UX que impulsan el compromiso de la comunidad y los negocios locales.",
+    proj2_title: "Portal GenSantos",
+    proj2_category: "Portal Municipal",
+    proj2_desc: "Una plataforma web municipal integral y centro de información pública construido para la ciudad de General Santos. Integra servicios regionales, registros comunitarios y periódicos cívicos de noticias utilizando un sistema de panel de alto contraste seguro para la vista, diseñado para interacciones rápidas y perfectas.",
+    proj3_title: "Capstone ABTC",
+    proj3_category: "Sistema de Control de Base de Datos",
+    proj3_desc: "Nuestro principal capstone de ingeniería y sistema de control construido para gestionar diagnósticos complejos, evaluaciones académicas y tuberías de datos seguras. Diseñado con rastreadores de lienzo enriquecidos, micrográficos y diseños de estadísticas interactivas para convertir hojas de cálculo heredadas en un espacio de trabajo unificado.",
+    proj4_title: "Tienda de Moda",
+    proj4_category: "Experiencia de Comercio Electrónico de Lujo",
+    proj4_desc: "Una aplicación de venta de moda de alta gama diseñada para servir como una pasarela digital inmersiva. Fusiona diseños minimalistas elegantes, interacciones de exhibición de productos, integraciones de Stripe y microtransiciones fluidas para presentar líneas de prendas seleccionadas a la perfección.",
+    errNameRequired: "Necesitaré tu nombre para saber con quién estoy hablando.",
+    errNameShort: "Eso es un poco corto para un nombre, ¿verdad?",
+    errEmailRequired: "Por favor, proporcione un correo electrónico para que pueda comunicarme con usted.",
+    errEmailInvalid: "Esto no parece una dirección de correo electrónico válida.",
+    errMessageRequired: "El campo del mensaje está vacío. ¿Qué tienes en mente?",
+    errMessageShort: "¿Podrías dar un poco más de detalle? (Mín. 10 caracteres)",
+    emailCopied: "¡Correo electrónico copiado!",
+    mailSubject: "Nueva consulta de",
+    cookiePolicyTitle: "Política de cookies",
+    cookiePolicyDesc: "Este sitio utiliza almacenamiento local (cookies) para recordar sus preferencias y garantizar una experiencia perfecta y de alta calidad.",
+    cookieAccept: "Aceptar",
+    cookieRefuse: "Rechazar",
+    attachVinyl: "Acopla el disco de vinilo para reproducir",
+    newJeansSong: "NewJeans es de 5 miembros",
   },
   fr: {
     home: "accueil",
@@ -1501,6 +1584,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     professionalExperience: "Expérience professionnelle",
     education: "Éducation",
     achievements: "Distinctions",
+    achievementsDesc: "Titres professionnels du secteur validant la maîtrise des systèmes, des clouds et des défenses de routage.",
     designAndHuman: "B.S. en Informatique et Réseaux",
     academyOfArt: "Holy Trinity College de General Santos City",
     ach1: "CompTIA Security+ & Cisco Certified Network Associate (CCNA) — Certifié en cryptographie d'entreprise, conception défensive de réseau, protocoles de routage et systèmes de défense.",
@@ -1547,6 +1631,45 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     rose: "Rose",
     silver: "Argent",
     lastUpdated: "Mis à jour",
+    navMenu: "Menu de navigation",
+    homeMenuDesc: "Accueil & Espace Cosmique",
+    aboutMenuDesc: "Biographie & Principes Fondamentaux",
+    worksMenuDesc: "Projets & Études de Cas",
+    experiencesMenuDesc: "Carrière & Jalons",
+    featured: "En vedette",
+    allProjects: "Tous les projets",
+    syncing: "Synchronisation...",
+    syncProjects: "Synchroniser les projets",
+    curatedShowcasesActive: "Projets Sélectionnés Actifs",
+    synchronizedWithGithub: "synchronisé avec github",
+    repos: "dépôts",
+    professionalTitle: "Professionnel",
+    proj1_title: "Cemcdo Tourisme",
+    proj1_category: "Dépôt Blade",
+    proj1_desc: "Un portail de tourisme numérique immersif et un système de guide localisé conçu pour mettre en valeur le patrimoine culturel, les attractions locales et les points d'intérêt pour les voyages. Formulé avec des micro-animations de défilement fluides, des index de recherche multi-catégories et des flux UX modernes qui stimulent l'engagement de la communauté et des entreprises locales.",
+    proj2_title: "Portail GenSantos",
+    proj2_category: "Portail Municipal",
+    proj2_desc: "Une plateforme web municipale complète et un centre d'information publique construits pour la ville de General Santos. Intègre les services régionaux, les inscriptions communautaires et les panneaux d'affichage civiques à l'aide d'un système de tableau de bord moderne et à contraste élevé conçu pour la rapidité et des interactions fluides.",
+    proj3_title: "ABTC Capstone",
+    proj3_category: "Système de Panneau Complet",
+    proj3_desc: "Notre projet d'ingénierie phare et système de contrôle conçu pour gérer des diagnostics complexes, des évaluations académiques et des pipelines de données sécurisés. Conçu avec des traceurs de canevas riches, des micro-graphiques et des mises en page statistiques interactives pour convertir les feuilles de calcul traditionnelles en un espace de travail unifié.",
+    proj4_title: "Boutique de Mode",
+    proj4_category: "Expérience d'E-Commerce de Luxe",
+    proj4_desc: "Une application de vente de mode haut de gamme conçue pour s'apparenter à un défilé numérique immersif. Associe des mises en page minimalistes et élégantes, des interactions d'affichage des produits, des intégrations Stripe et des micro-transitions fluides pour présenter à la perfection des collections de vêtements sélectionnées.",
+    errNameRequired: "J'aurai besoin de votre nom pour savoir à qui je m'adresse.",
+    errNameShort: "C'est un peu court pour un nom, n'est-ce pas ?",
+    errEmailRequired: "Veuillez fournir une adresse e-mail afin que je puisse vous recontacter.",
+    errEmailInvalid: "Cela ne ressemble pas à une adresse e-mail valide.",
+    errMessageRequired: "Le champ du message est vide. Qu'avez-vous en tête ?",
+    errMessageShort: "Pourriez-vous donner un peu plus de détails ? (Min. 10 caractères)",
+    emailCopied: "E-mail copié !",
+    mailSubject: "Nouvelle demande de",
+    cookiePolicyTitle: "Politique de cookies",
+    cookiePolicyDesc: "Ce site utilise le stockage local (cookies) pour mémoriser vos préférences et garantir une expérience fluide et de haute qualité.",
+    cookieAccept: "Accepter",
+    cookieRefuse: "Refuser",
+    attachVinyl: "Attachez le disque vinyle pour jouer",
+    newJeansSong: "NewJeans est composé de 5 membres",
   },
   de: {
     home: "start",
@@ -1590,6 +1713,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     professionalExperience: "Berufserfahrung",
     education: "Ausbildung",
     achievements: "Erfolge",
+    achievementsDesc: "Professionelle Branchennachweise zur Validierung von Kenntnissen in Systemen, Clouds und Routing-Abwehr.",
     designAndHuman: "B.S. in Informationstechnologie",
     academyOfArt: "Holy Trinity College of General Santos City",
     ach1: "CompTIA Security+ & Cisco Certified Network Associate (CCNA) — Zertifiziert in Unternehmens-Kryptographie, defensivem Netzwerkdesign, Routing-Protokollen und Systemverteidigung.",
@@ -1636,6 +1760,45 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     rose: "Rosa",
     silver: "Silber",
     lastUpdated: "Zuletzt aktualisiert",
+    navMenu: "Navigationsmenü",
+    homeMenuDesc: "Start- & Kometenbereich",
+    aboutMenuDesc: "Biografie & Kernprinzipien",
+    worksMenuDesc: "Ausgewählte Designfälle",
+    experiencesMenuDesc: "Karriere & Meilensteine",
+    featured: "Ausgewählt",
+    allProjects: "Alle Projekte",
+    syncing: "Synchronisieren...",
+    syncProjects: "Projekte synchronisieren",
+    curatedShowcasesActive: "Ausgewählte Showcases aktiv",
+    synchronizedWithGithub: "synchronisiert mit github",
+    repos: "Repositories",
+    professionalTitle: "Beruflich",
+    proj1_title: "Cemcdo Tourismus",
+    proj1_category: "Blade Repo",
+    proj1_desc: "Ein immersives digitales Tourismusportal und ein lokalisiertes Führersystem, das darauf ausgelegt ist, das kulturelle Erbe, lokale Attraktionen und Reisepunkte hervorzuheben. Formuliert mit flüssigen Scroll-Mikroanimationen, Multi-Kategorie-Suchindizes und modernen UX-Abläufen, die das Engagement von Community und lokalen Unternehmen fördern.",
+    proj2_title: "GenSantos Portal",
+    proj2_category: "Kommunalportal",
+    proj2_desc: "Eine umfassende städtische Webplattform und ein öffentliches Informationszentrum für die Stadt General Santos. Integriert regionale Dienste, Community-Registrierungen und bürgerschaftliche Newstafeln über ein augenfreundliches, kontrastreiches Dashboard-System, das auf Schnelligkeit und reibungslose Interaktionen ausgelegt ist.",
+    proj3_title: "ABTC Capstone",
+    proj3_category: "Full-Stack Dashboard-System",
+    proj3_desc: "Unser erstklassiges Engineering-Capstone- und Kontrollsystem zur Verwaltung komplexer Diagnosen, akademischer Bewertungen und sicherer Datenpipelines. Entwickelt mit reichhaltigen Canvas-Trackern, Mikro-Charts und interaktiven Statistik-Layouts, um alte Tabellenkalkulationen in einen einheitlichen Arbeitsplatz zu verwandeln.",
+    proj4_title: "Modegeschäft",
+    proj4_category: "Luxus E-Commerce Erlebnis",
+    proj4_desc: "Eine gehobene Mode-Einzelhandelsanwendung, die als immersiver digitaler Laufsteg konzipiert ist. Verbindet elegante, minimalistische Layouts, Interaktionen zur Produktpräsentation, Stripe-Integrationen und flüssige Mikro-Übergänge, um ausgewählte Bekleidungslinien makellos zu präsentieren.",
+    errNameRequired: "Ich brauche Ihren Namen, um zu wissen, mit wem ich spreche.",
+    errNameShort: "Das ist ein bisschen kurz für einen Namen, oder?",
+    errEmailRequired: "Bitte geben Sie eine E-Mail-Adresse an, damit ich mich bei Ihnen melden kann.",
+    errEmailInvalid: "Dies scheint keine gültige E-Mail-Adresse zu sein.",
+    errMessageRequired: "Das Nachrichtenfeld ist leer. Was beschäftigt Sie?",
+    errMessageShort: "Könnten Sie etwas mehr Details angeben? (Mindst. 10 Zeichen)",
+    emailCopied: "E-Mail-Adresse kopiert!",
+    mailSubject: "Neue Anfrage von",
+    cookiePolicyTitle: "Cookie-Richtlinie",
+    cookiePolicyDesc: "Diese Website verwendet lokalen Speicher (Cookies), um Ihre Einstellungen zu speichern und eine reibungslose, qualitativ hochwertige Nutzung zu gewährleisten.",
+    cookieAccept: "Akzeptieren",
+    cookieRefuse: "Ablehnen",
+    attachVinyl: "Schließe die Schallplatte an, um abzuspielen",
+    newJeansSong: "NewJeans besteht aus 5 Mitgliedern",
   },
   ja: {
     home: "ホーム",
@@ -1679,6 +1842,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     professionalExperience: "職歴",
     education: "学歴",
     achievements: "実績",
+    achievementsDesc: "システム、クラウド、およびルーティング防衛における専門知識を証明する業界資格。",
     designAndHuman: "情報技術学士 (B.S. in Information Technology)",
     academyOfArt: "ホーリー・トリニティ・カレッジ (Holy Trinity College of General Santos City)",
     ach1: "CompTIA Security+ および Cisco Certified Network Associate (CCNA) 認定 — 企業向け暗号化、防御的ネットワーク設計、ルーティングプロトコル、およびシステム防衛の専門スキル。",
@@ -1725,6 +1889,45 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     rose: "ローズ",
     silver: "シルバー",
     lastUpdated: "最終更新日",
+    navMenu: "ナビゲーションメニュー",
+    homeMenuDesc: "スタート＆コズミックスペース",
+    aboutMenuDesc: "経歴とコア原則",
+    worksMenuDesc: "厳選されたデザインケース",
+    experiencesMenuDesc: "キャリアとマイルストーン",
+    featured: "主要実績",
+    allProjects: "すべてのプロジェクト",
+    syncing: "同期中...",
+    syncProjects: "プロジェクト同期",
+    curatedShowcasesActive: "厳選された実績を有効化中",
+    synchronizedWithGithub: "githubと同期済み",
+    repos: "リポジトリ",
+    professionalTitle: "プロ向け",
+    proj1_title: "Cemcdo観光",
+    proj1_category: "Bladeレポ",
+    proj1_desc: "文化遺産、地元の観光名所、旅行の注目スポットを紹介するために設計された、没入型のデジタル観光ポータルおよび地域密着型のガイドシステムです。流れるようなスクロールのマイクロアニメーション、複数カテゴリーの検索インデックス、そしてコミュニティや地元企業の関与を促進するモダンなUXフローを備えています。",
+    proj2_title: "GenSantosポータル",
+    proj2_category: "自治体ポータル",
+    proj2_desc: "ジェネラル・サントス市のために構築された、総合的な市営ウェブプラットフォームおよび公的情報ハブです。速度とシームレスな対話を重視して設計された、目に優しい高コントラストのダッシュボードシステムを使用して、地域のサービス、地域コミュニティの登録、市民向け掲示板を統合しています。",
+    proj3_title: "ABTC総合研究",
+    proj3_category: "フルスタックダッシュボードシステム",
+    proj3_desc: "複雑な診断、学術評価、および安全な数据パイプラインを管理するために設計された、独自の最高峰エンジニアリング制御システムです。リッチなキャンバストラッカー、マイクロチャート、インタラクティブな統計レイアウトを使用して、旧来のスプレッドシートを統合された機能的なワークスペースに変換します。",
+    proj4_title: "ファッションストア",
+    proj4_category: "ラグジュアリーEC体験",
+    proj4_desc: "没入型のデジタルランウェイとして楽しむことができる、高感度なファッション小売アプリケーションです。エレガントでミニマルなレイアウト、製品ディスプレイのインタラクション、Stripe決済統合、流動的なマイクロトランジションを融合し、厳選されたアパレル製品を美しく提示します。",
+    errNameRequired: "お名前をお伺いしてもよろしいでしょうか。",
+    errNameShort: "名前としては少々短いですね。",
+    errEmailRequired: "折り返しのご連絡のため、メールアドレスをご入力ください。",
+    errEmailInvalid: "有効なメールアドレスではないようです。",
+    errMessageRequired: "メッセージフィールドが空欄です。ご用件を教えてください。",
+    errMessageShort: "メッセージフィールドが少々短いようです。（10文字以上必要）",
+    emailCopied: "メールアドレスをコピーしました！",
+    mailSubject: "新規お問い合わせ：",
+    cookiePolicyTitle: "クッキーポリシー",
+    cookiePolicyDesc: "当サイトでは、お客様の好みを記憶し、シームレスで高品質な体験を提供するためにローカルストレージ（クッキー）を使用しています。",
+    cookieAccept: "同意する",
+    cookieRefuse: "拒否する",
+    attachVinyl: "再生するにはレコードをセットしてください",
+    newJeansSong: "NewJeansは永遠の5人",
   },
   zh: {
     home: "首页",
@@ -1768,6 +1971,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     professionalExperience: "专业经验",
     education: "教育经历",
     achievements: "主要成就",
+    achievementsDesc: "验证在系统、云和路由防御领域专业掌握程度的行业专业凭证。",
     designAndHuman: "信息技术理学学士",
     academyOfArt: "桑托斯将军城圣三一学院 (Holy Trinity College of General Santos City)",
     ach1: "CompTIA Security+ 与 Cisco Certified Network Associate (CCNA) 认证 — 具备企业级密码学、防御性网络设计、路由协议以及系统安全防御方面的专业技术凭证。",
@@ -1814,6 +2018,45 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     rose: "玫瑰粉",
     silver: "银灰色",
     lastUpdated: "最后更新",
+    navMenu: "导航菜单",
+    homeMenuDesc: "开始与宇宙空间",
+    aboutMenuDesc: "传记与核心原则",
+    worksMenuDesc: "精选设计案例",
+    experiencesMenuDesc: "职业生涯与里程碑",
+    featured: "精选",
+    allProjects: "所有项目",
+    syncing: "同步中...",
+    syncProjects: "同步项目",
+    curatedShowcasesActive: "精选展位已激活",
+    synchronizedWithGithub: "已与github同步",
+    repos: "仓库",
+    professionalTitle: "专业",
+    proj1_title: "Cemcdo 旅游局",
+    proj1_category: "Blade 源仓库",
+    proj1_desc: "一个沉浸式数字化旅游门户和本地化指南系统，旨在展示文化遗产、当地景点和旅游热点。融合了流畅的滚动微动画、多类别搜索索引和现代 UX 流程，支持推动社区与本地商业的蓬勃参与。",
+    proj2_title: "GenSantos 门户网站",
+    proj2_category: "市政信息门户",
+    proj2_desc: "为圣托斯将军城建设的综合市政网络平台和公共信息中心。它依托于专为高速度和无缝交互打造的护眼、高对比度仪表板系统，紧密整合了政务服务、社区注册和民生新风向看板。",
+    proj3_title: "ABTC 毕业设计",
+    proj3_category: "全栈控制台系统",
+    proj3_desc: "我们首屈一指的工程学毕业设计及控制体系，旨在管理复杂的诊断、学术评估和安全的数据传输管道。通过采用丰富的画布追踪器、精妙微图表和互动性统计布局，利落地将老旧的电子表格转变为统一、高效的工作空间。",
+    proj4_title: "时尚精品店",
+    proj4_category: "奢侈品电商体验",
+    proj4_desc: "一款定位高档的时尚零售应用，完美充当了沉浸式数字走秀台。该项目无缝结合了高雅的极简布局、商品展示交互、Stripe 支付网关集成与细致灵动的微缩过渡动画，尽显严选服装名品的非凡格调。",
+    errNameRequired: "我需要您的名字，以便知道我在和谁谈话。",
+    errNameShort: "对于一个名字来说，这有点太短了，不是吗？",
+    errEmailRequired: "请提供您的电子邮箱，以便我与您取得联系。",
+    errEmailInvalid: "这看起来不像是一个有效的电子邮箱地址。",
+    errMessageRequired: "消息栏为空。您想谈些什么？",
+    errMessageShort: "能否提供更多详细细节？（最少10个字符）",
+    emailCopied: "电子邮箱已复制！",
+    mailSubject: "来自...的新咨询",
+    cookiePolicyTitle: "Cookie 政策",
+    cookiePolicyDesc: "本网站使用本地存储（cookies）来记住您的偏好，以确保为您提供无缝、高品质的的体验。",
+    cookieAccept: "接受",
+    cookieRefuse: "拒绝",
+    attachVinyl: "放入黑胶唱片以播放",
+    newJeansSong: "NewJeans 永远是 5 人",
   }
 };
 
@@ -1821,7 +2064,7 @@ const MEGA_MENU_ITEMS = [
   {
     id: "home",
     titleKey: "home",
-    desc: "Start & Cosmic Space",
+    descKey: "homeMenuDesc",
     visual: (isDark: boolean) => (
       <div className={`relative w-full h-full overflow-hidden flex items-center justify-center rounded-xl bg-gradient-to-br ${
         isDark ? "from-indigo-950 via-zinc-900 to-slate-950" : "from-indigo-50/70 via-zinc-100 to-slate-100"
@@ -1835,7 +2078,7 @@ const MEGA_MENU_ITEMS = [
   {
     id: "about",
     titleKey: "about",
-    desc: "Biography & Core Principles",
+    descKey: "aboutMenuDesc",
     visual: (isDark: boolean) => (
       <div className={`relative w-full h-full overflow-hidden p-2 flex flex-col justify-between rounded-xl bg-gradient-to-br ${
         isDark ? "from-zinc-900 to-stone-950" : "from-zinc-100 to-stone-200"
@@ -1853,10 +2096,10 @@ const MEGA_MENU_ITEMS = [
   {
     id: "works",
     titleKey: "works",
-    desc: "Curated Design Cases",
+    descKey: "worksMenuDesc",
     visual: (isDark: boolean) => (
       <div className={`relative w-full h-full overflow-hidden p-2 flex flex-col justify-between rounded-xl bg-gradient-to-br ${
-        isDark ? "from-zinc-900 via-zinc-950 to-neutral-900" : "from-stone-100 via-neutral-100 to-slate-200"
+        isDark ? "from-zinc-904 via-zinc-965 to-neutral-900" : "from-stone-100 via-neutral-100 to-slate-200"
       }`}>
         <div className="grid grid-cols-2 gap-1 h-full w-full">
           <div className={`rounded border p-1 flex items-center justify-center ${isDark ? "bg-zinc-800/60 border-white/5" : "bg-white border-black/5"}`}>
@@ -1873,7 +2116,7 @@ const MEGA_MENU_ITEMS = [
   {
     id: "experiences",
     titleKey: "experiences",
-    desc: "Career & Milestones",
+    descKey: "experiencesMenuDesc",
     visual: (isDark: boolean) => (
       <div className={`relative w-full h-full overflow-hidden p-2 flex flex-col justify-center gap-1.5 rounded-xl bg-gradient-to-br ${
         isDark ? "from-indigo-950/40 via-zinc-900 to-slate-900" : "from-indigo-50/75 via-zinc-100 to-slate-100"
@@ -1907,6 +2150,27 @@ const SENDING_TRANSLATIONS: Record<string, string> = {
   de: "Wird gesendet...",
   ja: "送信中...",
   zh: "发送中...",
+};
+
+const getProjectLocalizedValue = (
+  project: any,
+  property: "title" | "category" | "description",
+  currentLang: string,
+) => {
+  if (!project) return "";
+  const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
+  if (project.id >= 1 && project.id <= 4) {
+    if (property === "title") {
+      return dict[`proj${project.id}_title`] || project.title;
+    }
+    if (property === "category") {
+      return dict[`proj${project.id}_category`] || project.category;
+    }
+    if (property === "description") {
+      return dict[`proj${project.id}_desc`] || project.description;
+    }
+  }
+  return project[property] || "";
 };
 
 export default function App() {
@@ -4169,6 +4433,7 @@ export default function App() {
                 setProgress={setProgress} 
                 themeHex={activeTheme.hex}
                 isDarkMode={isDarkMode}
+                currentLang={currentLang}
               />
             )}
           </div>
@@ -4298,7 +4563,7 @@ export default function App() {
                             {proj.category}
                           </span>
                         </div>
-                        <span className="text-xs font-medium tracking-tight line-clamp-1 transition-colors duration-300">
+                        <span className="text-xs font-medium tracking-tight line-clamp-1 transition-colors duration-350">
                           {proj.title}
                         </span>
                       </motion.button>
@@ -4350,10 +4615,10 @@ export default function App() {
       })()}
       <MouseTrail activeSection={activeDisplaySection} />
       <div
-        className={`fixed top-0 left-0 right-0 z-50 flex justify-center px-4 md:px-6 transition-[padding,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isScrolled ? "py-4 lg:py-6" : "py-6 lg:py-10"} ${isFooterLanded ? "opacity-0 pointer-events-none" : "opacity-100"}`}
+        className={`fixed top-0 left-0 right-0 z-50 flex justify-center px-4 md:px-6 transition-[padding,opacity] duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${isScrolled ? "py-4 lg:py-6" : "py-6 lg:py-10"} ${isFooterLanded ? "opacity-0 pointer-events-none" : "opacity-100"}`}
       >
         <AnimatePresence mode="popLayout">
-          {isScrolled ? (
+           {isScrolled ? (
             /* --- MINIMAL COMPACT PILL NAVIGATION (Waabi-inspired) --- */
             <motion.header
               key="compact-nav"
@@ -4463,8 +4728,8 @@ export default function App() {
                       >
                         {/* Mega Menu Label */}
                         <div className="flex items-center justify-between mb-3 px-1">
-                          <span className={`text-[9px] uppercase tracking-widest font-mono font-bold opacity-45 ${isDarkMode ? "text-zinc-600" : "text-zinc-400"}`}>
-                            Navigation Menu
+                          <span className={`text-[9px] uppercase tracking-widest font-mono font-bold opacity-45 ${isDarkMode ? "text-zinc-650" : "text-zinc-400"}`}>
+                            {TRANSLATIONS[currentLang].navMenu || "Navigation Menu"}
                           </span>
                           <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${isDarkMode ? "bg-teal-500" : "bg-teal-400"}`} />
                         </div>
@@ -4505,7 +4770,7 @@ export default function App() {
                                   )}
                                 </span>
                                 <span className={`text-[11px] sm:text-[12.5px] font-normal tracking-wide transition-opacity opacity-60 font-sans line-clamp-1`}>
-                                  {item.desc}
+                                  {TRANSLATIONS[currentLang][item.descKey] || item.descKey}
                                 </span>
                               </div>
 
@@ -4519,7 +4784,6 @@ export default function App() {
                             </button>
                           ))}
                         </div>
-
                         {/* Mega Menu Footer Controls: Languages, Theme Toggle, Lets Talk CTA */}
                         <div className={`mt-4 pt-3 border-t flex items-center justify-between gap-2.5 ${
                           isDarkMode ? "border-zinc-200/80" : "border-zinc-800/80"
@@ -4771,6 +5035,8 @@ export default function App() {
                     image={imgDark}
                     isDarkMode={isDarkMode}
                     isVinylAttached={isVinylAttached}
+                    currentLang={currentLang}
+                    translations={TRANSLATIONS[currentLang]}
                   />
                   <AnimatePresence>
                     {isMusicPlayerDocked && isVinylDragging && (
@@ -5119,7 +5385,7 @@ export default function App() {
                   }`}
                 >
                   <AppWindow size={12} />
-                  <span>Featured</span>
+                  <span>{TRANSLATIONS[currentLang].featured || "Featured"}</span>
                 </button>
                 <button
                   type="button"
@@ -5128,14 +5394,14 @@ export default function App() {
                     showcaseMode === "github"
                       ? isDarkMode
                         ? "bg-zinc-100 text-zinc-950 font-bold shadow-md"
-                        : "bg-white text-zinc-950 font-bold shadow-sm border border-zinc-200/85"
+                        : "bg-white text-zinc-950 font-bold shadow-sm border border-zinc-205"
                       : isDarkMode
                         ? "text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800/10"
-                        : "text-zinc-500 hover:text-zinc-900 hover:bg-white/40"
+                        : "text-zinc-500 hover:text-zinc-906 hover:bg-white/40"
                   }`}
                 >
                   <Github size={12} />
-                  <span>All Projects</span>
+                  <span>{TRANSLATIONS[currentLang].allProjects || "All Projects"}</span>
                 </button>
               </div>
 
@@ -5164,7 +5430,11 @@ export default function App() {
                         }`}
                       >
                         <RefreshCw size={12} className={isFetchingGitHub ? "animate-spin" : ""} />
-                        <span>{isFetchingGitHub ? "Syncing..." : "Sync Projects"}</span>
+                        <span>
+                          {isFetchingGitHub 
+                            ? (TRANSLATIONS[currentLang].syncing || "Syncing...") 
+                            : (TRANSLATIONS[currentLang].syncProjects || "Sync Projects")}
+                        </span>
                       </button>
 
                       {githubError && (
@@ -5180,14 +5450,14 @@ export default function App() {
                             <div className="flex items-center gap-2">
                               <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
                               <span className="text-amber-500 font-semibold uppercase tracking-wider text-[10px]">
-                                Curated Showcases Active
+                                {TRANSLATIONS[currentLang].curatedShowcasesActive || "Curated Showcases Active"}
                               </span>
                             </div>
                           ) : (
                             <>
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                               <span className={isDarkMode ? "text-zinc-505" : "text-zinc-600"}>
-                                synchronized with github @{githubUsername} ({projects.length} repos)
+                                {(TRANSLATIONS[currentLang].synchronizedWithGithub || "synchronized with github")} @{githubUsername} ({projects.length} {TRANSLATIONS[currentLang].repos || "repos"})
                               </span>
                             </>
                           )}
@@ -5330,16 +5600,35 @@ export default function App() {
                   transition={{ duration: 0.8, delay: 0.15 }}
                   className="mt-12 sm:mt-16 md:mt-20 border-t border-dashed border-zinc-800/60 dark:border-zinc-800/40 pt-10"
                 >
-                  <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
-                    <div>
-                      <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-zinc-500 font-medium">
+                  <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-4 sm:mb-6 md:mb-10 lg:mb-16 gap-4 md:gap-8">
+                    <motion.h3
+                      initial={{
+                        opacity: 0,
+                        y: 30,
+                        filter: "blur(8px)",
+                        color: isDarkMode ? "#52525b" : "#a1a1aa",
+                      }}
+                      whileInView={{
+                        opacity: 1,
+                        y: 0,
+                        filter: "blur(0px)",
+                        color: isDarkMode ? "#f4f4f5" : "#18181b",
+                      }}
+                      viewport={{ once: true, margin: "-50px" }}
+                      transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+                      className={`text-4xl md:text-5xl lg:text-[4.5rem] leading-[1.05] font-light tracking-tighter`}
+                    >
+                      {TRANSLATIONS[currentLang].professionalTitle || "Professional"}{" "}
+                      <br className="hidden md:block" />
+                      <em className="font-display italic text-zinc-500">
                         {TRANSLATIONS[currentLang].achievements || "Certifications"}
-                      </h3>
-                      <p className={`text-sm mt-1 ${isDarkMode ? "text-zinc-400" : "text-zinc-600"}`}>
-                        {currentLang === "en" 
-                          ? "Professional industry credentials validating masteries in systems, clouds, and routing defenses."
-                          : "Credenciales de la industria profesional que validan maestría en sistemas, nubes y defensas."
-                        }
+                      </em>
+                    </motion.h3>
+                    <div className="flex flex-col items-start md:items-end gap-6">
+                      <p
+                        className={`max-w-md text-lg lg:text-xl font-light md:text-right ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}
+                      >
+                        {TRANSLATIONS[currentLang].achievementsDesc || TRANSLATIONS.en.achievementsDesc}
                       </p>
                     </div>
                   </div>
@@ -5914,7 +6203,7 @@ export default function App() {
                 <span
                   className={`font-mono text-[10px] uppercase tracking-widest font-semibold ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}
                 >
-                  {selectedProject.category}
+                  {getProjectLocalizedValue(selectedProject, "category", currentLang)}
                 </span>
               </motion.div>
 
@@ -5928,7 +6217,7 @@ export default function App() {
                 }}
                 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-light tracking-tighter mb-6 md:mb-8 leading-[1.1]"
               >
-                {selectedProject.title}
+                {getProjectLocalizedValue(selectedProject, "title", currentLang)}
               </motion.h3>
 
               {selectedProject.updatedAt && (
@@ -5985,7 +6274,7 @@ export default function App() {
                 }}
                 className={`text-lg md:text-xl leading-relaxed mb-16 font-light max-w-2xl ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}
               >
-                {selectedProject.description}
+                {getProjectLocalizedValue(selectedProject, "description", currentLang)}
               </motion.p>
 
               <motion.div

@@ -12,10 +12,14 @@ export const MusicPlayerProfile = forwardRef(
       image,
       isDarkMode,
       isVinylAttached,
+      currentLang = "en",
+      translations,
     }: {
       image: string;
       isDarkMode: boolean;
       isVinylAttached: boolean;
+      currentLang?: string;
+      translations?: any;
     },
     ref,
   ) => {
@@ -114,7 +118,7 @@ export const MusicPlayerProfile = forwardRef(
             <p
               className={`text-xs md:text-sm ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}
             >
-              NewJeans is 5
+              {translations?.newJeansSong || "NewJeans is 5"}
             </p>
           </div>
         </div>
@@ -150,7 +154,7 @@ export const MusicPlayerProfile = forwardRef(
                   ? "opacity-30 cursor-not-allowed"
                   : "hover:scale-105 active:scale-95"
               }`}
-              title={!isVinylAttached ? "Attach vinyl disc to play" : ""}
+              title={!isVinylAttached ? (translations?.attachVinyl || "Attach vinyl disc to play") : ""}
             >
               {isPlaying ? (
                 <Pause size={20} fill="currentColor" />

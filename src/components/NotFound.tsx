@@ -9,12 +9,36 @@ interface NotFoundProps {
 }
 
 export function NotFound({ isDarkMode, onReturn, lang }: NotFoundProps) {
-  const isZh = lang === "zh";
-  const title = isZh ? "页面未找到" : "Page Not Found";
-  const desc = isZh
-    ? "您访问的页面不存在或已被移至其他位置。"
-    : "The page you are looking for doesn't exist or has been moved.";
-  const buttonText = isZh ? "返回首页" : "Return Home";
+  const titles: Record<string, string> = {
+    en: "Page Not Found",
+    es: "Página no encontrada",
+    fr: "Page Non Trouvée",
+    de: "Seite nicht gefunden",
+    ja: "ページが見つかりません",
+    zh: "页面未找到"
+  };
+
+  const descs: Record<string, string> = {
+    en: "The page you are looking for doesn't exist or has been moved.",
+    es: "La página que busca no existe o ha sido trasladada.",
+    fr: "La page que vous recherchez n'existe pas ou a été déplacée.",
+    de: "Die gesuchte Seite existiert nicht oder wurde verschoben.",
+    ja: "お探しのページは存在しないか、移動された可能性があります。",
+    zh: "您访问的页面不存在或已被移至其他位置。"
+  };
+
+  const buttonTexts: Record<string, string> = {
+    en: "Return Home",
+    es: "Volver al inicio",
+    fr: "Retour à l'accueil",
+    de: "Zurück zur Startseite",
+    ja: "ホームに戻る",
+    zh: "返回首页"
+  };
+
+  const title = titles[lang] || titles.en;
+  const desc = descs[lang] || descs.en;
+  const buttonText = buttonTexts[lang] || buttonTexts.en;
 
   return (
     <div 
