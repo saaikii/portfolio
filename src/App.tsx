@@ -5240,7 +5240,7 @@ export default function App() {
                   backfaceVisibility: "hidden",
                   transformStyle: "preserve-3d",
                 }}
-                className="relative text-[28vw] md:text-[32vw] font-display font-light tracking-tighter leading-none italic scale-x-105 md:scale-x-110 origin-center whitespace-nowrap pointer-events-none z-[-1]"
+                className="relative text-[28vw] md:text-[32vw] font-display font-light tracking-tighter leading-none italic scale-x-105 md:scale-x-110 origin-center whitespace-nowrap pointer-events-none z-[-1] px-[8vw] py-[4vw] -mx-[8vw] -my-[4vw]"
                 initial="hidden"
                 animate={progress >= 100 && !isScrollToTopTransitioning ? "visible" : "hidden"}
                 variants={{
