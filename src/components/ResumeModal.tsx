@@ -1,7 +1,7 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Download, Mail, Github, MapPin, Briefcase, GraduationCap, Award } from 'lucide-react';
+import { X, Mail, Github, MapPin, Briefcase, GraduationCap, Award, Code } from 'lucide-react';
 import { type Experience } from './ExperienceAccordionItem';
 import { type Certification } from './CertificationAccordionItem';
 
@@ -21,14 +21,29 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
   isDarkMode, 
   experiences, 
   certifications,
-  profileImageUrl, 
   translations 
 }) => {
-  const handlePrint = () => {
-    window.print();
-  };
-
   if (typeof window === "undefined") return null;
+
+  // Converts standard sentences into ATS-friendly clean bullet points
+  const renderATSParagraphAsBullets = (text: string) => {
+    const rawPoints = text.split('.').map(p => p.trim()).filter(p => p.length > 0);
+    // filter out double spaces or dangling characters
+    const points = rawPoints.map(p => {
+      // capitalizes first letter of bullet point
+      return p.charAt(0).toUpperCase() + p.slice(1);
+    });
+
+    return (
+      <ul className="list-disc pl-5 mt-2 space-y-2 text-sm leading-relaxed tracking-wide">
+        {points.map((point, index) => (
+          <li key={index} className={isDarkMode ? 'text-zinc-300' : 'text-zinc-750'}>
+            {point}.
+          </li>
+        ))}
+      </ul>
+    );
+  };
 
   return createPortal(
     <AnimatePresence>
@@ -43,7 +58,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
             className="fixed inset-0 z-[110] bg-black/60 backdrop-blur-sm print:hidden"
           />
 
-          {/* Modal Panel */}
+          {/* Modal Panel - Styled as an Elegant Resume Document */}
           <motion.div
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
@@ -55,193 +70,235 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
             data-lenis-prevent
           >
             {/* Header / Controls */}
-            <div className={`sticky top-0 z-10 flex items-center justify-between px-4 sm:px-8 py-4 sm:py-6 backdrop-blur-md border-b ${
-              isDarkMode ? 'bg-zinc-950/80 border-zinc-800' : 'bg-white/80 border-zinc-200'
+            <div className={`sticky top-0 z-10 flex items-center justify-between px-6 sm:px-8 py-4 backdrop-blur-md border-b ${
+              isDarkMode ? 'bg-zinc-950/80 border-zinc-800/80' : 'bg-white/80 border-zinc-200/80'
             } print:hidden`}>
-              <h2 className="font-display italic text-xl sm:text-2xl font-light tracking-tight">
-                {translations?.cvTitle || "Curriculum Vitae"}
-              </h2>
-              <div className="flex items-center gap-2 sm:gap-4">
-                <button
-                  onClick={handlePrint}
-                  className={`flex items-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs font-mono tracking-widest uppercase transition-all duration-300 hover:scale-[1.03] active:scale-95 border rounded-full ${
-                    isDarkMode 
-                      ? 'bg-zinc-100 border-zinc-200 hover:bg-white text-zinc-950 font-semibold' 
-                      : 'bg-zinc-900 border-zinc-950 hover:bg-zinc-800 text-zinc-50 font-semibold'
-                  }`}
-                  title="Print / Save as PDF"
-                >
-                  <Download size={14} className="stroke-[2.5]" />
-                  <span>{translations?.downloadPdf || "Download PDF"}</span>
-                </button>
-                <button
-                  onClick={onClose}
-                  className={`p-2 rounded-full transition-colors ${
-                    isDarkMode ? 'hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100' : 'hover:bg-zinc-100 text-zinc-500 hover:text-zinc-900'
-                  }`}
-                >
-                  <X size={20} className="w-4 h-4 sm:w-5 sm:h-5" />
-                </button>
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="font-mono text-xs uppercase tracking-widest text-zinc-400">
+                  {translations?.cvTitle || "ATS-Optimized Resume View"}
+                </span>
               </div>
+              <button
+                onClick={onClose}
+                className={`p-1.5 rounded-full transition-colors ${
+                  isDarkMode ? 'hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100' : 'hover:bg-zinc-100 text-zinc-500 hover:text-zinc-900'
+                }`}
+                aria-label="Close resume"
+              >
+                <X size={18} />
+              </button>
             </div>
 
-            {/* Content */}
-            <div id="print-cv-container" className="px-4 sm:px-8 py-8 sm:py-12 space-y-12 sm:space-y-16 print:p-0">
-              {/* Profile Overview */}
-              <div className="flex flex-col sm:flex-row gap-6 items-start sm:items-center">
-                {profileImageUrl && (
-                  <div className="profile-image-container w-24 h-32 sm:w-32 sm:h-44 rounded-xl overflow-hidden shrink-0 border-2 border-zinc-800 shadow-md">
-                    <img src={profileImageUrl} alt="Rafael" className="w-full h-full object-cover object-center" />
+            {/* ATS document canvas */}
+            <div id="print-cv-container" className="px-6 sm:px-8 py-10 space-y-10 print:p-0">
+              
+              {/* Main ATS Header Block (Standardized, High-Contrast and Centralized) */}
+              <div className="text-center space-y-4 border-b pb-8 border-dashed border-zinc-800/30">
+                <h1 className="text-3xl sm:text-4xl font-semibold tracking-wide uppercase font-sans">
+                  Rafael
+                </h1>
+                
+                <p className={`text-md sm:text-lg font-medium tracking-wide uppercase font-mono ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'}`}>
+                  {translations?.seniorProductDesigner || "Systems Engineer & Full-Stack Developer"}
+                </p>
+
+                {/* Standardized ATS single-line metadata bar */}
+                <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-mono tracking-wider text-zinc-500 min-w-0 max-w-full">
+                  <div className="flex items-center gap-1">
+                    <MapPin size={12} className="shrink-0" />
+                    <span>{translations?.globalRemote || "Global Remote"}</span>
                   </div>
-                )}
-                <div className="space-y-4 sm:space-y-6">
-                  <div>
-                    <h1 className="text-4xl sm:text-5xl font-light tracking-tighter mb-1 sm:mb-2">Rafael</h1>
-                    <p className={`text-lg sm:text-xl font-light ${isDarkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
-                      {translations?.seniorProductDesigner || "Senior Product Designer"}
-                    </p>
-                  </div>
-                  
-                  <div className="flex flex-wrap gap-6 text-sm font-light">
-                    <div className="flex items-center gap-2">
-                      <MapPin size={14} className="text-zinc-500" />
-                      <span>{translations?.globalRemote || "Global Remote"}</span>
-                    </div>
-                    <a
-                      href="mailto:imadummy72@gmail.com"
-                      className="flex items-center gap-2 hover:text-zinc-500 transition-colors"
-                    >
-                      <Mail size={14} className="text-zinc-500" />
-                      <span>IMADUMMY72@GMAIL.COM</span>
-                    </a>
-                    <a
-                      href="https://github.com/saaikii"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 hover:text-zinc-500 transition-colors"
-                    >
-                      <Github size={14} className="text-zinc-500" />
-                      <span>github.com/saaikii</span>
-                    </a>
-                  </div>
+                  <span className="hidden sm:inline text-zinc-700">|</span>
+                  <a href="mailto:imadummy72@gmail.com" className="flex items-center gap-1 hover:text-zinc-300 transition-colors">
+                    <Mail size={12} className="shrink-0" />
+                    <span>IMADUMMY72@GMAIL.COM</span>
+                  </a>
+                  <span className="hidden sm:inline text-zinc-700">|</span>
+                  <a href="https://github.com/saaikii" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-zinc-300 transition-colors">
+                    <Github size={12} className="shrink-0" />
+                    <span>github.com/saaikii</span>
+                  </a>
                 </div>
               </div>
 
-              <div className={`text-lg font-light leading-relaxed ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'} max-w-xl`}>
-                {translations?.portfolioResumeSub || "Specializing in the intersection of motion design, typographic systems, and advanced interaction models to craft digital products that leave a lasting impression."}
+              {/* Professional Summary */}
+              <div className="space-y-4">
+                <h3 className="font-mono text-xs uppercase tracking-[0.2em] font-semibold text-zinc-400 border-b pb-1.5 border-zinc-800/30">
+                  Professional Summary
+                </h3>
+                <p className={`text-sm leading-relaxed tracking-wide ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'}`}>
+                  {translations?.portfolioResumeSub || "Specializing in the intersection of systems architecture, technology automation, secure cloud deployment, and robust backend database integration to deliver scalable web applications with outstanding technical performance."}
+                </p>
               </div>
 
-              {/* Experience */}
-              <div className="space-y-8">
-                <div className="flex items-center gap-3 border-b pb-4 border-zinc-800/50">
-                  <Briefcase size={20} className="text-zinc-500" />
-                  <h3 className="font-mono text-xs uppercase tracking-[0.2em] font-medium">
+              {/* Experience Section */}
+              <div className="space-y-6">
+                <div className="flex items-center gap-2 border-b pb-1.5 border-zinc-800/30">
+                  <Briefcase size={14} className="text-zinc-400" />
+                  <h3 className="font-mono text-xs uppercase tracking-[0.2em] font-semibold text-zinc-400">
                     {translations?.professionalExperience || "Professional Experience"}
                   </h3>
                 </div>
-                <div className="space-y-12">
+
+                <div className="space-y-8">
                   {experiences.map((exp) => (
-                    <div key={exp.id} className="grid grid-cols-1 md:grid-cols-4 gap-4 print-item-block">
-                      <div className={`font-mono text-sm ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>
-                        {exp.year}
+                    <div key={exp.id} className="space-y-2">
+                      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                        <h4 className="text-base font-semibold tracking-tight">
+                          {exp.role}
+                        </h4>
+                        <span className="font-mono text-xs text-zinc-500 whitespace-nowrap">
+                          {exp.year}
+                        </span>
                       </div>
-                      <div className="md:col-span-3 space-y-3">
-                        <div>
-                          <h4 className="text-xl font-medium tracking-tight">{exp.role}</h4>
-                          <p className={`text-zinc-500`}>{exp.company}</p>
-                        </div>
-                        <p className={`font-light leading-relaxed ${isDarkMode ? 'text-zinc-400' : 'text-zinc-650'}`}>
-                          {exp.description}
-                        </p>
-                        <div className="flex flex-wrap gap-2 pt-2">
+                      
+                      <div className="flex justify-between text-xs font-mono text-zinc-400 italic">
+                        <span>{exp.company}</span>
+                        <span>{translations?.globalRemote || "Remote"}</span>
+                      </div>
+
+                      {/* Convert raw description blocks into perfect machine-friendly bullet list */}
+                      {renderATSParagraphAsBullets(exp.description)}
+
+                      {exp.skills && exp.skills.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 pt-2">
+                          <span className="text-[10px] font-mono text-zinc-500 mr-1 self-center">Keywords:</span>
                           {exp.skills.map((skill) => (
                             <span 
                               key={skill} 
-                              className={`px-2 py-0.5 rounded text-[10px] font-mono border ${
-                                isDarkMode ? 'bg-zinc-900 border-zinc-800 text-zinc-400' : 'bg-zinc-50 border-zinc-200 text-zinc-500'
+                              className={`px-1.5 py-0.5 rounded text-[10px] font-mono border ${
+                                isDarkMode ? 'bg-zinc-900 border-zinc-800 text-zinc-400' : 'bg-zinc-50 border-zinc-150 text-zinc-600'
                               }`}
                             >
                               {skill}
                             </span>
                           ))}
                         </div>
-                      </div>
+                      )}
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* Education */}
-              <div className="space-y-8">
-                <div className="flex items-center gap-3 border-b pb-4 border-zinc-800/50">
-                  <GraduationCap size={20} className="text-zinc-500" />
-                  <h3 className="font-mono text-xs uppercase tracking-[0.2em] font-medium">
+              {/* Education Section */}
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 border-b pb-1.5 border-zinc-800/30">
+                  <GraduationCap size={14} className="text-zinc-400" />
+                  <h3 className="font-mono text-xs uppercase tracking-[0.2em] font-semibold text-zinc-400">
                     {translations?.education || "Education"}
                   </h3>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 print-item-block">
-                  <div className={`font-mono text-sm ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>
-                    {translations?.exp1_year || "2020 — 2024"}
-                  </div>
-                  <div className="md:col-span-3 space-y-1">
-                    <h4 className="text-xl font-medium tracking-tight">
+
+                <div className="space-y-2">
+                  <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                    <h4 className="text-base font-semibold tracking-tight">
                       {translations?.designAndHuman || "B.S. in Information Technology"}
                     </h4>
-                    <p className={`font-medium ${isDarkMode ? 'text-zinc-400' : 'text-zinc-650'}`}>
-                      {translations?.exp1_company || "Holy Trinity College of General Santos City"}
-                    </p>
-                    <p className={`text-sm font-light leading-relaxed ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>
-                      {translations?.academyOfArt || "Bachelor of Science in Information Technology"}
-                    </p>
+                    <span className="font-mono text-xs text-zinc-500 whitespace-nowrap">
+                      {translations?.exp1_year || "2020 — 2024"}
+                    </span>
                   </div>
+                  
+                  <div className="flex justify-between text-xs font-mono text-zinc-400 italic">
+                    <span>{translations?.exp1_company || "Holy Trinity College of General Santos City"}</span>
+                    <span>General Santos City, PH</span>
+                  </div>
+                  
+                  <ul className="list-disc pl-5 space-y-1.5 text-sm leading-relaxed tracking-wide">
+                    <li className={isDarkMode ? 'text-zinc-300' : 'text-zinc-750'}>
+                      Major curriculum covering enterprise computing models, local and cloud network design, multi-paradigm programming, database optimization, and high-performance system architectures.
+                    </li>
+                  </ul>
                 </div>
               </div>
 
-              {/* Certifications */}
-              <div className="space-y-8">
-                <div className="flex items-center gap-3 border-b pb-4 border-zinc-800/50">
-                  <Award size={20} className="text-zinc-500" />
-                  <h3 className="font-mono text-xs uppercase tracking-[0.2em] font-medium">
-                    {translations?.achievements || "Certifications"}
+              {/* Technical Certifications */}
+              <div className="space-y-6">
+                <div className="flex items-center gap-2 border-b pb-1.5 border-zinc-800/30">
+                  <Award size={14} className="text-zinc-400" />
+                  <h3 className="font-mono text-xs uppercase tracking-[0.2em] font-semibold text-zinc-400">
+                    {translations?.achievements || "Professional Certifications"}
                   </h3>
                 </div>
-                <div className="space-y-12">
+
+                <div className="space-y-6">
                   {certifications && certifications.length > 0 ? (
                     certifications.map((cert) => (
-                      <div key={cert.id} className="grid grid-cols-1 md:grid-cols-4 gap-4 print-item-block">
-                        <div className={`font-mono text-sm ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>
-                          {cert.code}
-                        </div>
-                        <div className="md:col-span-3 space-y-1">
-                          <h4 className="text-xl font-medium tracking-tight">
+                      <div key={cert.id} className="space-y-1">
+                        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                          <h4 className="text-sm font-semibold tracking-tight">
                             {cert.title}
                           </h4>
-                          <p className={`text-sm ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                            {cert.issuer}
-                          </p>
-                          <p className={`font-light leading-relaxed ${isDarkMode ? 'text-zinc-400' : 'text-zinc-650'}`}>
-                            {cert.desc}
-                          </p>
+                          <span className="font-mono text-xs text-zinc-500 whitespace-nowrap uppercase">
+                            {cert.code}
+                          </span>
                         </div>
+                        <div className="text-xs font-mono text-zinc-400 italic">
+                          {cert.issuer}
+                        </div>
+                        {renderATSParagraphAsBullets(cert.desc)}
                       </div>
                     ))
                   ) : (
-                    <div className="space-y-6 text-sm font-light leading-relaxed">
-                      <p className={isDarkMode ? 'text-zinc-400' : 'text-zinc-650'}>
-                        {translations?.ach1 || "CompTIA Security+ & Cisco Certified Network Associate (CCNA) — Credentialed in enterprise cryptography, network defensive design, routing protocols, and systems defenses."}
-                      </p>
-                      <p className={isDarkMode ? 'text-zinc-400' : 'text-zinc-650'}>
-                        {translations?.ach2 || "AWS Certified Cloud Practitioner & Google IT Support — Validated in core AWS cloud infrastructures, PostgreSQL/SQL schemas, and system administration services."}
-                      </p>
+                    <div className="space-y-3">
+                      <div className="space-y-1">
+                        <div className="flex justify-between">
+                          <h4 className="text-sm font-semibold tracking-tight">CompTIA Security+</h4>
+                          <span className="font-mono text-xs text-zinc-500">SEC+</span>
+                        </div>
+                        <div className="text-xs font-mono text-zinc-400 italic">CompTIA</div>
+                        {renderATSParagraphAsBullets("Technical mastery in threat mitigation, cryptographic implementation, network defensive design, secure system integration, and host-level security mechanisms.")}
+                      </div>
+
+                      <div className="space-y-1">
+                        <div className="flex justify-between">
+                          <h4 className="text-sm font-semibold tracking-tight">Cisco Certified Network Associate</h4>
+                          <span className="font-mono text-xs text-zinc-500">CCNA</span>
+                        </div>
+                        <div className="text-xs font-mono text-zinc-400 italic">Cisco Systems</div>
+                        {renderATSParagraphAsBullets("Broad knowledge covering network security architectures, IP routing protocols, structural subnet configurations, and robust routing infrastructure.")}
+                      </div>
+
+                      <div className="space-y-1">
+                        <div className="flex justify-between">
+                          <h4 className="text-sm font-semibold tracking-tight">AWS Certified Cloud Practitioner</h4>
+                          <span className="font-mono text-xs text-zinc-500">AWS-CP</span>
+                        </div>
+                        <div className="text-xs font-mono text-zinc-400 italic">Amazon Web Services</div>
+                        {renderATSParagraphAsBullets("Comprehensive validation of global AWS Cloud operations, compliance frameworks, key security configurations, and virtualized computing resources.")}
+                      </div>
                     </div>
                   )}
                 </div>
               </div>
 
+              {/* Core Technologies Tag section */}
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 border-b pb-1.5 border-zinc-800/30">
+                  <Code size={14} className="text-zinc-400" />
+                  <h3 className="font-mono text-xs uppercase tracking-[0.2em] font-semibold text-zinc-400">
+                    Core Technical Competencies
+                  </h3>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {["System Architecture", "Cloud Deployments", "Network Security", "Full-Stack engineering", "PostgreSQL / Firebase", "TypeScript", "Linux SysAdmin", "Threat Analysis", "Performance Optimization"].map((skill) => (
+                    <span 
+                      key={skill} 
+                      className={`px-2 py-0.5 rounded text-[10px] font-mono border ${
+                        isDarkMode ? 'bg-zinc-900 border-zinc-800 text-zinc-400' : 'bg-zinc-50 border-zinc-200 text-zinc-600'
+                      }`}
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
               {/* Footer */}
-              <div className={`pt-12 border-t font-mono text-[10px] uppercase tracking-widest ${isDarkMode ? 'border-zinc-900 text-zinc-600' : 'border-zinc-100 text-zinc-400'} flex justify-between`}>
+              <div className={`pt-8 border-t font-mono text-[10px] uppercase tracking-widest ${isDarkMode ? 'border-zinc-900 text-zinc-600' : 'border-zinc-200 text-zinc-400'} flex justify-between`}>
                 <span>© 2026 Rafael</span>
-                <span>{translations?.cvFooterText || "Created for Technical Excellence"}</span>
+                <span>{translations?.cvFooterText || "Engineered for technical compatibility"}</span>
               </div>
             </div>
           </motion.div>
