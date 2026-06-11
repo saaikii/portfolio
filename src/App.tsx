@@ -5202,10 +5202,6 @@ export default function App() {
                   scale,
                   opacity: heroScrollOpacity,
                   display: heroDisplay,
-                  willChange: "transform, opacity",
-                  WebkitBackfaceVisibility: "hidden",
-                  backfaceVisibility: "hidden",
-                  transformStyle: "preserve-3d",
                 }}
                 className={`font-display font-light italic leading-none text-[2.4vw] md:text-[2.8vw] tracking-tight pointer-events-none select-none mb-[-8vw] md:mb-[-11vw] ml-[2.8vw] md:ml-[3.2vw] ${
                   isDarkMode ? "text-zinc-500/90" : "text-zinc-400"
@@ -5235,10 +5231,6 @@ export default function App() {
                   scale,
                   opacity: heroScrollOpacity,
                   display: heroDisplay,
-                  willChange: "transform, opacity",
-                  WebkitBackfaceVisibility: "hidden",
-                  backfaceVisibility: "hidden",
-                  transformStyle: "preserve-3d",
                 }}
                 className="relative text-[28vw] md:text-[32vw] font-display font-light tracking-tighter leading-none italic scale-x-105 md:scale-x-110 origin-center whitespace-nowrap pointer-events-none z-[-1] px-[8vw] py-[4vw] -mx-[8vw] -my-[4vw]"
                 initial="hidden"
