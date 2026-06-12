@@ -3473,16 +3473,66 @@ export default function App() {
   const physicsOpacity = useTransform(heroScroll, [0, 0.15], [1, 0]);
 
   const aboutScrollRef = useRef<HTMLElement>(null);
-  const { scrollYProgress: aboutScrollProgress } = useScroll({
-    target: aboutScrollRef,
-    offset: ["start start", "end end"],
-  });
+  const aboutScrollProgress = useMotionValue(0);
+  const aboutEntranceProgress = useMotionValue(0);
 
-  // Target offset tracking specifically when #about-wrapper transitions from viewport bottom to viewport top (300vh to 400vh scroll)
-  const { scrollYProgress: aboutEntranceProgress } = useScroll({
-    target: aboutScrollRef,
-    offset: ["start end", "start start"],
-  });
+  useEffect(() => {
+    const handleScroll = () => {
+      const element = aboutScrollRef.current;
+      if (!element) return;
+
+      const rect = element.getBoundingClientRect();
+      const scrollTop = window.scrollY || window.pageYOffset;
+      const elementTop = rect.top + scrollTop;
+      const elementHeight = rect.height;
+      const viewportHeight = window.innerHeight;
+
+      // 1. Calculate aboutEntranceProgress (offset: ["start end", "start start"])
+      const startEntrance = elementTop - viewportHeight;
+      const endEntrance = elementTop;
+      const entranceRange = endEntrance - startEntrance;
+      let entranceVal = 0;
+      if (entranceRange > 0) {
+        entranceVal = Math.max(0, Math.min(1, (scrollTop - startEntrance) / entranceRange));
+      } else {
+        entranceVal = scrollTop >= endEntrance ? 1 : 0;
+      }
+      aboutEntranceProgress.set(entranceVal);
+
+      // 2. Calculate aboutScrollProgress (offset: ["start start", "end end"])
+      const startScroll = elementTop;
+      const endScroll = elementTop + elementHeight - viewportHeight;
+      const scrollRange = endScroll - startScroll;
+      let scrollVal = 0;
+      if (scrollRange > 0) {
+        scrollVal = Math.max(0, Math.min(1, (scrollTop - startScroll) / scrollRange));
+      } else {
+        scrollVal = scrollTop >= endScroll ? 1 : 0;
+      }
+      aboutScrollProgress.set(scrollVal);
+    };
+
+    // Initial check
+    handleScroll();
+
+    // Attach scroll and resize listeners for maximum viewport responsiveness and reliability
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleScroll, { passive: true });
+
+    // Also run a couple of animation frame updates to guarantee layout sync on mount
+    let rId: number;
+    const runSync = () => {
+      handleScroll();
+      rId = requestAnimationFrame(runSync);
+    };
+    rId = requestAnimationFrame(runSync);
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+      cancelAnimationFrame(rId);
+    };
+  }, [aboutEntranceProgress, aboutScrollProgress]);
 
   // Use a spring to smooth out the scroll signal for high-perf buttery transitions
   const smoothedAboutProgress = useSpring(aboutScrollProgress, {
@@ -5642,6 +5692,7 @@ export default function App() {
                 <motion.div
                   style={{
                     pointerEvents: firstQuotePointerEvents as any,
+                    display: firstQuoteDisplay as any,
                     opacity: firstQuoteOpacity,
                     scale: firstQuoteScale,
                     y: firstQuoteY,
