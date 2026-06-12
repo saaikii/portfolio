@@ -303,10 +303,10 @@ const Word = ({
   });
 
   const x = useTransform(progress, (latest: number) => {
-    if (latest <= range[0]) return -24;
+    if (latest <= range[0]) return -30;
     if (latest >= range[1]) return 0;
     const pct = (latest - range[0]) / (range[1] - range[0]);
-    return -24 * (1 - pct);
+    return -30 * (1 - pct);
   });
 
   const filter = useTransform(progress, (latest: number) => {
@@ -1382,7 +1382,7 @@ const ABOUT_INTRO_TRANSLATIONS: Record<string, {
     aboutHeadline2: ", I craft tailor-made web experiences, blending technical precision and ",
     aboutHeadlineItalic2: "emotion",
     aboutHeadline3: ".",
-    aboutBio: "My name is Rafael. A passionate creator and computer science student, I build memorable digital experiences, always seeking the symbiosis between art and information."
+    aboutBio: "My name is Rafael. A passionate creator and Information Technology graduate, I build memorable digital experiences, always seeking the symbiosis between art and information."
   },
   es: {
     aboutHeadline1: "Como ",
@@ -1390,7 +1390,7 @@ const ABOUT_INTRO_TRANSLATIONS: Record<string, {
     aboutHeadline2: ", diseño experiencias web a medida, combinando precisión técnica y ",
     aboutHeadlineItalic2: "emoción",
     aboutHeadline3: ".",
-    aboutBio: "Mi nombre es Rafael. Creador apasionado y estudiante de informática, construyo experiencias digitales memorables, buscando siempre la simbiosis entre arte e información."
+    aboutBio: "Mi nombre es Rafael. Creador apasionado y graduado en Tecnología de la Información, construyo experiencias digitales memorables, buscando siempre la simbiosis entre arte e información."
   },
   fr: {
     aboutHeadline1: "En tant que ",
@@ -1398,7 +1398,7 @@ const ABOUT_INTRO_TRANSLATIONS: Record<string, {
     aboutHeadline2: ", je conçois des expériences web sur mesure, alliant précision technique et ",
     aboutHeadlineItalic2: "émotion",
     aboutHeadline3: ".",
-    aboutBio: "Je m'appelle Rafael. Créateur passionné et étudiant en informatique, je construis des expériences numériques mémorables, cherchant toujours la symbiose entre l'art et l'information."
+    aboutBio: "Je m'appelle Rafael. Créateur passionné et diplômé en technologies de l'information, je construis des expériences numériques mémorables, cherchant toujours la symbiose entre l'art et l'information."
   },
   de: {
     aboutHeadline1: "Als ",
@@ -1406,7 +1406,7 @@ const ABOUT_INTRO_TRANSLATIONS: Record<string, {
     aboutHeadline2: ", entwickle ich maßgeschneiderte Web-Erlebnisse und verbinde technische Präzision mit ",
     aboutHeadlineItalic2: "Emotion",
     aboutHeadline3: ".",
-    aboutBio: "Mein Name ist Rafael. Als leidenschaftlicher Entwickler und Informatikstudent baue ich einprägsame digitale Erlebnisse – immer auf der Suche nach der Symbiose aus Kunst und Information."
+    aboutBio: "Mein Name ist Rafael. Als leidenschaftlicher Entwickler und Absolvent der Informationstechnologie baue ich einprägsame digitale Erlebnisse – immer auf der Suche nach der Symbiose aus Kunst und Information."
   },
   ja: {
     aboutHeadline1: "",
@@ -1414,7 +1414,7 @@ const ABOUT_INTRO_TRANSLATIONS: Record<string, {
     aboutHeadline2: "として、技術的な正確さと",
     aboutHeadlineItalic2: "感情",
     aboutHeadline3: "を融合させ、オーダーメイドのウェブ体験を構築します。",
-    aboutBio: "ラファエルと申します。情熱的なクリエーターであり情報科学の学生です。常に芸術と情報の共生を追求しながら、記憶に残るデジタル体験を構築しています。"
+    aboutBio: "ラファエルと申します。情熱的なクリエーターであり情報技術の卒業生です。常に芸術と情報の共生を追求しながら、記憶に残るデジタル体験を構築しています。"
   },
   zh: {
     aboutHeadline1: "作为一名",
@@ -1422,7 +1422,7 @@ const ABOUT_INTRO_TRANSLATIONS: Record<string, {
     aboutHeadline2: "，我打造定制的网络体验，将技术精度与",
     aboutHeadlineItalic2: "情感",
     aboutHeadline3: "相融合。",
-    aboutBio: "我的名字是 Rafael。作为一名充满热情的创作者和计算机科学学生，我构建令人难忘的数字体验，始终追求艺术与信息的完美结合。"
+    aboutBio: "我的名字是 Rafael。作为一名充满热情的创作者和信息技术毕业生，我构建令人难忘的数字体验，始终追求艺术与信息的完美结合。"
   }
 };
 
@@ -2317,6 +2317,8 @@ const getProjectLocalizedValue = (
 };
 
 export default function App() {
+  const [isMobilePortraitOpen, setIsMobilePortraitOpen] = useState(false);
+
   const [isDarkMode, setIsDarkMode] = useState(() => {
     const saved = localStorage.getItem("isDarkMode");
     return saved !== null ? JSON.parse(saved) : true;
@@ -3630,6 +3632,9 @@ export default function App() {
 
   const firstQuoteDisplay = useTransform(aboutScrollProgress, (val) => val < 0.54 ? "flex" : "none");
   const secondPartDisplay = useTransform(aboutScrollProgress, (val) => val >= 0.54 ? "flex" : "none");
+
+  const firstQuotePointerEvents = useTransform(aboutScrollProgress, (val) => val < 0.54 ? "auto" : "none");
+  const secondPartPointerEvents = useTransform(aboutScrollProgress, (val) => val >= 0.54 ? "auto" : "none");
 
   const profileImageClipPath = useTransform(
     aboutScrollProgress,
@@ -5636,13 +5641,13 @@ export default function App() {
                 {/* Stage 1: Dynamic word reveal quote */}
                 <motion.div
                   style={{
-                    display: firstQuoteDisplay,
+                    pointerEvents: firstQuotePointerEvents as any,
                     opacity: firstQuoteOpacity,
                     scale: firstQuoteScale,
                     y: firstQuoteY,
                     willChange: "transform, opacity",
                   }}
-                  className="absolute inset-0 w-full h-full flex items-center justify-center"
+                  className="absolute inset-0 w-full h-full flex items-center justify-center flex-col"
                 >
                   {(() => {
                     const isCjk = currentLang === "ja" || currentLang === "zh";
@@ -5716,9 +5721,9 @@ export default function App() {
                 {/* Stage 2: Intro/Bio page with asymmetrical vertical custom leaf-like organic image and backlight */}
                 <motion.div
                   style={{
-                    display: secondPartDisplay,
+                    pointerEvents: secondPartPointerEvents as any,
                   }}
-                  className="absolute inset-0 w-full h-full flex flex-col md:flex-row items-center justify-between text-left gap-8 md:gap-8 pt-[15vh] md:pt-0 outline-none select-none z-10"
+                  className="absolute inset-0 w-full h-full flex flex-col md:flex-row items-center justify-center md:justify-between text-left gap-8 md:gap-8 outline-none select-none z-10"
                 >
                   {/* Left Column: Bio and Title */}
                   <div className="flex flex-col items-start gap-12 md:gap-20 w-full md:w-[50%] lg:w-[55%] relative pr-4 md:pr-12 z-20 pt-8 md:pt-0">
@@ -5778,8 +5783,45 @@ export default function App() {
                       y: profileColumnY,
                       willChange: "transform, opacity",
                     }}
-                    className="hidden md:flex relative md:absolute md:right-0 md:top-0 w-[100%] md:w-[42%] lg:w-[38%] h-[40vh] sm:h-[45vh] md:h-full z-10 items-end md:items-center -mx-6 md:mx-0 md:-mr-12 lg:-mr-24"
+                    onTouchStart={(e) => {
+                      (e.target as any).touchStartX = e.changedTouches[0].screenX;
+                    }}
+                    onTouchEnd={(e) => {
+                      const touchEndX = e.changedTouches[0].screenX;
+                      const touchStartX = (e.target as any).touchStartX;
+                      if (!touchStartX) return;
+                      if (touchEndX - touchStartX > 50) {
+                        setIsMobilePortraitOpen(false); // Swipe Right to close
+                      } else if (touchStartX - touchEndX > 50) {
+                        setIsMobilePortraitOpen(true); // Swipe Left to open
+                      }
+                    }}
+                    className={`flex absolute -right-6 md:right-0 top-[20vh] md:top-0 w-[72%] sm:w-[50%] md:w-[42%] lg:w-[38%] h-[60vh] md:h-full z-40 md:z-10 items-center justify-center transition-transform duration-700 ease-[0.16,1,0.3,1] md:!translate-x-0 md:-mr-12 lg:-mr-24 ${isMobilePortraitOpen ? 'translate-x-0' : 'translate-x-[100%]'}`}
                   >
+                    {/* Mobile Drawer Pull Tab */}
+                    <div 
+                      className="flex md:hidden absolute top-1/2 -translate-y-1/2 items-center justify-center cursor-pointer pointer-events-auto transition-all duration-700 ease-[0.16,1,0.3,1] z-50 group hover:scale-105 opacity-80 hover:opacity-100"
+                      style={{
+                        left: '-28px',
+                        width: '28px',
+                        height: '60px',
+                        borderTopLeftRadius: '14px',
+                        borderBottomLeftRadius: '14px',
+                        backgroundColor: isDarkMode ? "rgba(24, 24, 27, 0.65)" : "rgba(255, 255, 255, 0.7)",
+                        border: `1px solid ${isDarkMode ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.05)"}`,
+                        borderRight: "transparent",
+                        backdropFilter: "blur(12px)",
+                        boxShadow: "-2px 0 12px -2px rgba(0,0,0,0.15)",
+                      }}
+                      onClick={() => setIsMobilePortraitOpen(!isMobilePortraitOpen)}
+                    >
+                      <ChevronLeft 
+                        strokeWidth={1.5}
+                        className={`w-4 h-4 transition-transform duration-700 ease-[0.16,1,0.3,1] ${isMobilePortraitOpen ? 'rotate-180' : ''}`} 
+                        style={{ color: isDarkMode ? "#e4e4e7" : "#18181b" }}
+                      />
+                    </div>
+
                     {/* Warm atmospheric mood backlight synced to footer active theme */}
                     <motion.div
                       style={{ 
@@ -5798,7 +5840,7 @@ export default function App() {
                       }}
                       onMouseMove={handlePortraitMouseMove}
                       onMouseLeave={handlePortraitMouseLeave}
-                      className="relative w-full h-[100%] md:h-[80vh] overflow-hidden rounded-t-[40px] md:rounded-t-none md:rounded-tl-[300px] md:rounded-bl-[300px] border-l border-t md:border-b-0 border-zinc-500/10 shadow-2xl z-10 will-change-transform cursor-pointer"
+                      className="relative w-full h-[100%] md:h-[80vh] overflow-hidden rounded-l-[40px] md:rounded-l-none md:rounded-tl-[300px] md:rounded-bl-[300px] border-l border-t border-b md:border-b-0 border-zinc-500/10 shadow-2xl z-10 will-change-transform cursor-pointer pointer-events-auto"
                     >
                       {/* Subtle dramatic shadow overlay */}
                       <div className="absolute inset-0 bg-gradient-to-tr from-black/10 via-transparent to-black/25 z-[2] pointer-events-none" />
