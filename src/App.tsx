@@ -87,7 +87,6 @@ import {
 import Lenis from "lenis";
 import { SafeImage } from "./components/SafeImage";
 import { ResumeModal } from "./components/ResumeModal";
-import { ChatInterface } from "./components/ChatInterface";
 import { MusicPlayerProfile } from "./components/MusicPlayerProfile";
 import { InteractiveAsciiArt } from "./components/InteractiveAsciiArt";
 import { Marquee } from "./components/Marquee";
@@ -281,6 +280,57 @@ const AnimatedPercentage = ({ value, duration = 1200 }: { value: number; duratio
     : currentValue.toFixed(1);
 
   return <>{formattedValue}%</>;
+};
+
+const Word = ({
+  children,
+  progress,
+  range,
+  isItalic,
+  isDarkMode,
+}: {
+  children: string;
+  progress: any;
+  range: [number, number];
+  isItalic?: boolean;
+  isDarkMode: boolean;
+  key?: string;
+}) => {
+  const opacity = useTransform(progress, (latest: number) => {
+    if (latest <= range[0]) return 0;
+    if (latest >= range[1]) return 1;
+    return (latest - range[0]) / (range[1] - range[0]);
+  });
+
+  const x = useTransform(progress, (latest: number) => {
+    if (latest <= range[0]) return -24;
+    if (latest >= range[1]) return 0;
+    const pct = (latest - range[0]) / (range[1] - range[0]);
+    return -24 * (1 - pct);
+  });
+
+  const filter = useTransform(progress, (latest: number) => {
+    if (latest <= range[0]) return "blur(12px)";
+    if (latest >= range[1]) return "blur(0px)";
+    const pct = (latest - range[0]) / (range[1] - range[0]);
+    const currentBlur = 12 * (1 - pct);
+    return `blur(${currentBlur.toFixed(2)}px)`;
+  });
+
+  return (
+    <motion.span
+      style={{ opacity, x, filter, willChange: "transform, opacity, filter" }}
+      className={`inline-block transition-colors duration-300 ${
+        isItalic
+          ? "font-display italic text-zinc-500 font-normal pr-1"
+          : isDarkMode
+            ? "text-zinc-100 font-light"
+            : "text-zinc-900 font-light"
+      }`}
+    >
+      {children}
+    </motion.span>
+  );
 };
 
 const getLanguagesForProject = (project: any): ProjectLanguage[] => {
@@ -1316,6 +1366,64 @@ const formatVideoTime = (timeInSeconds: number) => {
   const mins = Math.floor(timeInSeconds / 60);
   const secs = Math.floor(timeInSeconds % 60);
   return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
+};
+
+const ABOUT_INTRO_TRANSLATIONS: Record<string, {
+  aboutHeadline1: string;
+  aboutHeadlineItalic1: string;
+  aboutHeadline2: string;
+  aboutHeadlineItalic2: string;
+  aboutHeadline3: string;
+  aboutBio: string;
+}> = {
+  en: {
+    aboutHeadline1: "As a ",
+    aboutHeadlineItalic1: "creative developer",
+    aboutHeadline2: ", I craft tailor-made web experiences, blending technical precision and ",
+    aboutHeadlineItalic2: "emotion",
+    aboutHeadline3: ".",
+    aboutBio: "My name is Rafael. A passionate creator and computer science student, I build memorable digital experiences, always seeking the symbiosis between art and information."
+  },
+  es: {
+    aboutHeadline1: "Como ",
+    aboutHeadlineItalic1: "desarrollador creativo",
+    aboutHeadline2: ", diseño experiencias web a medida, combinando precisión técnica y ",
+    aboutHeadlineItalic2: "emoción",
+    aboutHeadline3: ".",
+    aboutBio: "Mi nombre es Rafael. Creador apasionado y estudiante de informática, construyo experiencias digitales memorables, buscando siempre la simbiosis entre arte e información."
+  },
+  fr: {
+    aboutHeadline1: "En tant que ",
+    aboutHeadlineItalic1: "développeur créatif",
+    aboutHeadline2: ", je conçois des expériences web sur mesure, alliant précision technique et ",
+    aboutHeadlineItalic2: "émotion",
+    aboutHeadline3: ".",
+    aboutBio: "Je m'appelle Rafael. Créateur passionné et étudiant en informatique, je construis des expériences numériques mémorables, cherchant toujours la symbiose entre l'art et l'information."
+  },
+  de: {
+    aboutHeadline1: "Als ",
+    aboutHeadlineItalic1: "kreativer Entwickler",
+    aboutHeadline2: ", entwickle ich maßgeschneiderte Web-Erlebnisse und verbinde technische Präzision mit ",
+    aboutHeadlineItalic2: "Emotion",
+    aboutHeadline3: ".",
+    aboutBio: "Mein Name ist Rafael. Als leidenschaftlicher Entwickler und Informatikstudent baue ich einprägsame digitale Erlebnisse – immer auf der Suche nach der Symbiose aus Kunst und Information."
+  },
+  ja: {
+    aboutHeadline1: "",
+    aboutHeadlineItalic1: "クリエイティブ・デベロッパー",
+    aboutHeadline2: "として、技術的な正確さと",
+    aboutHeadlineItalic2: "感情",
+    aboutHeadline3: "を融合させ、オーダーメイドのウェブ体験を構築します。",
+    aboutBio: "ラファエルと申します。情熱的なクリエーターであり情報科学の学生です。常に芸術と情報の共生を追求しながら、記憶に残るデジタル体験を構築しています。"
+  },
+  zh: {
+    aboutHeadline1: "作为一名",
+    aboutHeadlineItalic1: "创意开发者",
+    aboutHeadline2: "，我打造定制的网络体验，将技术精度与",
+    aboutHeadlineItalic2: "情感",
+    aboutHeadline3: "相融合。",
+    aboutBio: "我的名字是 Rafael。作为一名充满热情的创作者和计算机科学学生，我构建令人难忘的数字体验，始终追求艺术与信息的完美结合。"
+  }
 };
 
 const TRANSLATIONS: Record<string, Record<string, string>> = {
@@ -3153,7 +3261,7 @@ export default function App() {
                   // Inside the container, are we in the first half or second half?
                   const progress =
                     -rect.top / (rect.height - window.innerHeight);
-                  if (sectionId === "about" && progress < 0.5) {
+                  if (sectionId === "about") {
                     setActiveSection((prev) => (prev !== sectionId ? sectionId : prev));
                     break;
                   }
@@ -3410,22 +3518,186 @@ export default function App() {
     [30, 30, 0, 0],
   );
 
+  // Twin-stage scroll value mappings for About phase (word quote vs profile card)
+  const firstQuoteOpacity = useTransform(
+    aboutScrollProgress,
+    [0, 0.08, 0.48, 0.54],
+    [0, 1, 1, 0]
+  );
+  const firstQuoteScale = useTransform(
+    aboutScrollProgress,
+    [0, 0.08, 0.48, 0.54],
+    [0.96, 1.0, 1.0, 0.96]
+  );
+  const firstQuoteY = useTransform(
+    aboutScrollProgress,
+    [0, 0.08, 0.48, 0.54],
+    [20, 0, 0, -20]
+  );
+
+  const secondPartOpacity = useTransform(
+    aboutScrollProgress,
+    [0.54, 0.62, 0.92, 0.98],
+    [0, 1, 1, 0]
+  );
+  const secondPartScale = useTransform(
+    aboutScrollProgress,
+    [0.54, 0.62, 0.92, 0.98],
+    [0.96, 1.0, 1.0, 0.96]
+  );
+  const secondPartY = useTransform(
+    aboutScrollProgress,
+    [0.54, 0.62, 0.92, 0.98],
+    [30, 0, 0, -20]
+  );
+
+  // Staggered text component transforms for an elegant unified entry
+  const introHeadlineOpacity = useTransform(
+    aboutScrollProgress,
+    [0.54, 0.61, 0.92, 0.98],
+    [0, 1, 1, 0]
+  );
+  const introHeadlineY = useTransform(
+    aboutScrollProgress,
+    [0.54, 0.61, 0.92, 0.98],
+    [25, 0, 0, -15]
+  );
+
+  const introHeadlineClipPath = useTransform(
+    aboutScrollProgress,
+    [0.54, 0.61],
+    ["inset(0% 100% 0% 0%)", "inset(0% 0% 0% 0%)"]
+  );
+  const headlineCurtainLeft = useTransform(
+    aboutScrollProgress,
+    [0.54, 0.61],
+    ["0%", "100%"]
+  );
+  const headlineCurtainOpacity = useTransform(
+    aboutScrollProgress,
+    [0.54, 0.55, 0.60, 0.61],
+    [0, 1, 1, 0]
+  );
+
+  const introBioOpacity = useTransform(
+    aboutScrollProgress,
+    [0.57, 0.64, 0.92, 0.98],
+    [0, 1, 1, 0]
+  );
+  const introBioY = useTransform(
+    aboutScrollProgress,
+    [0.57, 0.64, 0.92, 0.98],
+    [30, 0, 0, -15]
+  );
+
+  const introBioClipPath = useTransform(
+    aboutScrollProgress,
+    [0.57, 0.64],
+    ["inset(0% 100% 0% 0%)", "inset(0% 0% 0% 0%)"]
+  );
+  const bioCurtainLeft = useTransform(
+    aboutScrollProgress,
+    [0.57, 0.64],
+    ["0%", "100%"]
+  );
+  const bioCurtainOpacity = useTransform(
+    aboutScrollProgress,
+    [0.57, 0.58, 0.63, 0.64],
+    [0, 1, 1, 0]
+  );
+
+  const introInfoOpacity = useTransform(
+    aboutScrollProgress,
+    [0.60, 0.67, 0.92, 0.98],
+    [0, 1, 1, 0]
+  );
+  const introInfoY = useTransform(
+    aboutScrollProgress,
+    [0.60, 0.67, 0.92, 0.98],
+    [20, 0, 0, -10]
+  );
+
+  const profileColumnOpacity = useTransform(
+    aboutScrollProgress,
+    [0.54, 0.63, 0.92, 0.98],
+    [0, 1, 1, 0]
+  );
+  const profileColumnY = useTransform(
+    aboutScrollProgress,
+    [0.54, 0.63, 0.92, 0.98],
+    [20, 0, 0, -20]
+  );
+
+  const firstQuoteDisplay = useTransform(aboutScrollProgress, (val) => val < 0.54 ? "flex" : "none");
+  const secondPartDisplay = useTransform(aboutScrollProgress, (val) => val >= 0.54 ? "flex" : "none");
+
+  const profileImageClipPath = useTransform(
+    aboutScrollProgress,
+    [0.54, 0.68],
+    ["inset(0% 100% 0% 0%)", "inset(0% 0% 0% 0%)"]
+  );
+
+  const profileImageScale = useTransform(
+    aboutScrollProgress,
+    [0.54, 0.68],
+    [1.18, 1.00]
+  );
+
+  const profileImageTranslateX = useTransform(
+    aboutScrollProgress,
+    [0.54, 0.68],
+    [40, 0]
+  );
+
+  // Interactive Portrait Parallax
+  const portraitMouseX = useMotionValue(0);
+  const portraitMouseY = useMotionValue(0);
+  
+  const portraitSpringX = useSpring(portraitMouseX, { stiffness: 100, damping: 20 });
+  const portraitSpringY = useSpring(portraitMouseY, { stiffness: 100, damping: 20 });
+
+  const portraitRotateX = useTransform(portraitSpringY, [-0.5, 0.5], ["5deg", "-5deg"]);
+  const portraitRotateY = useTransform(portraitSpringX, [-0.5, 0.5], ["-5deg", "5deg"]);
+  const portraitParallaxX = useTransform(portraitSpringX, [-0.5, 0.5], [-15, 15]);
+  const portraitParallaxY = useTransform(portraitSpringY, [-0.5, 0.5], [-15, 15]);
+
+  const handlePortraitMouseMove = (event: React.MouseEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    portraitMouseX.set(x / rect.width - 0.5);
+    portraitMouseY.set(y / rect.height - 0.5);
+  };
+
+  const handlePortraitMouseLeave = () => {
+    portraitMouseX.set(0);
+    portraitMouseY.set(0);
+  };
+
+  const backlightOpacity = useTransform(
+    aboutScrollProgress,
+    [0.54, 0.68, 0.92, 0.98],
+    [0, 1, 1, 0]
+  );
+
+  const wipeLineLeft = useTransform(
+    aboutScrollProgress,
+    [0.54, 0.68],
+    ["0%", "100%"]
+  );
+
+  const wipeLineOpacity = useTransform(
+    aboutScrollProgress,
+    [0.54, 0.66, 0.68],
+    [0, 1, 0]
+  );
+
   const heroDisplay = useTransform(heroScroll, (val) => val >= 0.98 ? "none" : "block");
   const aboutDisplay = useTransform(aboutEntranceProgress, (val) => val > 0 ? "block" : "none");
 
-  // Synchronized scroll-based interactions for About & Skills
+  // Synchronized scroll-based interactions for About & Skills (simplified/removed testimonials listener)
   useMotionValueEvent(smoothedAboutProgress, "change", (latest) => {
-    // Stage 1: About (0.1 to 0.9) - cycle testimonials
-    if (latest >= 0.1 && latest <= 0.9) {
-      const segmentSize = 0.8 / TESTIMONIALS.length;
-      const index = Math.min(
-        Math.floor((latest - 0.1) / segmentSize),
-        TESTIMONIALS.length - 1,
-      );
-      if (index !== currentTestimonial) {
-        setCurrentTestimonial(index);
-      }
-    }
+    // Stage 1: About (0.1 to 0.9)
   });
 
   // Multi-stage pinning logic remains the same but uses the raw progress for the actual 'pin' to avoid lag
@@ -4571,14 +4843,14 @@ export default function App() {
                   setIsMobileNavOpen(false);
                   handleContactAction();
                 }}
-                className={`mt-4 w-full flex items-center justify-between py-5 px-6 rounded-3xl font-mono text-xs uppercase tracking-widest font-semibold transition-all duration-300 active:scale-95 shadow-md ${
+                className={`mt-6 w-full flex items-center justify-between p-5 rounded-3xl font-mono text-[11px] font-bold tracking-widest uppercase transition-all duration-300 shadow active:scale-95 ${
                   isDarkMode
-                    ? "bg-white text-black hover:bg-zinc-200 shadow-white/5"
-                    : "bg-black text-white hover:bg-zinc-800 shadow-black/5"
+                    ? "bg-zinc-800 text-white hover:bg-zinc-700"
+                    : "bg-zinc-150 text-black hover:bg-zinc-200"
                 }`}
               >
                 <span>{TRANSLATIONS[currentLang].letsTalk}</span>
-                <span className={`flex items-center justify-center w-8 h-8 rounded-full ${isDarkMode ? "bg-black text-white" : "bg-white text-black"}`}>
+                <span className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full border flex items-center justify-center ${isDarkMode ? "border-zinc-700 bg-zinc-900 text-white" : "border-zinc-300 bg-white text-black"}`}>
                   <ArrowUpRight size={14} className="opacity-90" />
                 </span>
               </motion.button>
@@ -4636,41 +4908,55 @@ export default function App() {
         };
         const activeIdx = sectionMapping[activeSection] !== undefined ? sectionMapping[activeSection] : -1;
         const isProgressVisible = activeSection !== "home" && !isFooterLanded;
-        const segmentProgresses = [
-          aboutScrollProgress,
-          worksScrollProgress,
-          experienceProgress,
-        ];
-        const sectionIds = ["about", "works", "experiences"];
 
         return (
           <div
-            id="scroll-progress-segmented"
-            className={`fixed top-0 bottom-0 right-3 z-[100] flex flex-col gap-[6px] py-[12vh] w-[3px] md:w-[4px] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none ${
-              isProgressVisible ? "opacity-100 translate-x-0" : "opacity-0 translate-x-[10px]"
+            className={`fixed bottom-8 left-1/2 -translate-x-1/2 z-40 transition-all duration-300 flex items-center gap-2 ${
+              isProgressVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10 pointer-events-none"
             }`}
           >
-            {segmentProgresses.map((prog, idx) => (
-              <ScrollSegment
-                key={idx}
-                index={idx}
-                activeIndex={activeIdx}
-                sectionProgress={prog}
-                isDarkMode={isDarkMode}
-                sectionId={sectionIds[idx]}
-                currentLang={currentLang}
-                onClick={() => scrollToSection(null, sectionIds[idx])}
-              />
-            ))}
+            {/* Dynamic Glow Light Bar Indicator with custom theme sync */}
+            <div className={`p-1.5 rounded-full flex items-center gap-1.5 blur-[0.3px] border ${
+              isDarkMode
+                ? "bg-zinc-950/85 border-zinc-800/80 shadow-xl shadow-black/40 backdrop-blur-md"
+                : "bg-white/85 border-zinc-200/80 shadow-xl shadow-black/5 backdrop-blur-md"
+            }`}>
+              {["about", "works", "experiences"].map((sec, idx) => {
+                const isActive = activeSection === sec;
+                return (
+                  <button
+                    key={sec}
+                    onClick={(e) => scrollToSection(e, sec)}
+                    className={`relative w-8 h-1.5 rounded-full focus:outline-none transition-all duration-300 overflow-hidden ${
+                      isDarkMode
+                        ? "bg-white/10 hover:bg-white/30"
+                        : "bg-black/10 hover:bg-black/25"
+                    }`}
+                    title={`Go to ${sec}`}
+                  >
+                    {isActive && (
+                      <motion.div
+                        layoutId="activeBarGlow"
+                        className="absolute inset-0 rounded-full"
+                        style={{
+                          backgroundColor: activeTheme.hex,
+                          boxShadow: `0 0 10px ${activeTheme.hex}, 0 0 20px ${activeTheme.hex}`
+                        }}
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         );
       })()}
-      <MouseTrail activeSection={activeDisplaySection} />
+
       <div
         className={`fixed top-0 left-0 right-0 z-50 flex justify-center px-4 md:px-6 transition-[padding,opacity] duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${isScrolled ? "py-4 lg:py-6" : "py-6 lg:py-10"} ${isFooterLanded ? "opacity-0 pointer-events-none" : "opacity-100"}`}
       >
         <AnimatePresence mode="popLayout">
-           {isScrolled ? (
+          {isScrolled ? (
             /* --- MINIMAL COMPACT PILL NAVIGATION (Waabi-inspired) --- */
             <motion.header
               key="compact-nav"
@@ -4720,7 +5006,7 @@ export default function App() {
                   </motion.span>
                 </button>
 
-                {/* Current Active Section with dynamic scale up / pulse pop indicator feedback */}
+                {/* Current Active Section */}
                 <div className="relative min-w-[70px] sm:min-w-[85px] h-5 flex items-center select-none overflow-visible">
                   <AnimatePresence mode="popLayout">
                     <motion.span
@@ -4747,8 +5033,8 @@ export default function App() {
                   onClick={() => setIsCompactMenuOpen(!isCompactMenuOpen)}
                   className={`flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full transition-all duration-300 hover:scale-105 active:scale-95 ${
                     isDarkMode
-                      ? "hover:bg-zinc-100 text-zinc-700"
-                      : "hover:bg-zinc-850 text-zinc-300"
+                      ? "hover:bg-zinc-100 text-zinc-900"
+                      : "hover:bg-zinc-800 text-zinc-100"
                   }`}
                   aria-label="Toggle navigation menu"
                 >
@@ -4756,173 +5042,163 @@ export default function App() {
                     <X size={15} className="sm:w-4.5 sm:h-4.5" />
                   ) : (
                     <div className="flex flex-col gap-[3.5px] w-[12px] sm:w-[14px]">
-                      <div className={`h-[1.5px] w-full rounded-full transition-all duration-300 ${isDarkMode ? "bg-zinc-800" : "bg-zinc-300"}`} />
-                      <div className={`h-[1.5px] w-4/5 rounded-full transition-all duration-300 ${isDarkMode ? "bg-zinc-800" : "bg-zinc-300"}`} />
+                      <div className={`h-[1.5px] w-full rounded-full transition-all duration-300 ${isDarkMode ? "bg-zinc-900" : "bg-zinc-100"}`} />
+                      <div className={`h-[1.5px] w-4/5 rounded-full transition-all duration-300 ${isDarkMode ? "bg-zinc-900" : "bg-zinc-100"}`} />
                     </div>
                   )}
                 </button>
+              </div>
 
-                {/* --- MEGA MENU DROPDOWN PANEL (Waabi-inspired) --- */}
-                <AnimatePresence>
-                  {isCompactMenuOpen && (
-                    <>
-                      {/* Invisible backdrop allowing click-outside to close without visual obstruction */}
-                      <motion.div 
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.2 }}
-                        className="fixed inset-0 z-40 bg-transparent cursor-pointer"
-                        onClick={() => setIsCompactMenuOpen(false)}
-                      />
-                      <motion.div
-                        id="compact-mega-menu"
-                        initial={{ opacity: 0, scale: 0.96, y: 15 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.96, y: 15 }}
-                        transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                        className={`absolute top-full left-1/2 -translate-x-1/2 mt-4 p-4 w-[290px] sm:w-[365px] md:w-[410px] rounded-[24px] border z-50 shadow-2xl ${
-                          isDarkMode
-                            ? "bg-white/95 border-zinc-200/60 shadow-white/5 backdrop-blur-xl text-zinc-950"
-                            : "bg-zinc-950/95 border-zinc-800/60 shadow-black/40 backdrop-blur-xl text-zinc-100"
-                        }`}
-                      >
-                        {/* Mega Menu Label */}
-                        <div className="flex items-center justify-between mb-3 px-1">
-                          <span className={`text-[9px] uppercase tracking-widest font-mono font-bold opacity-45 ${isDarkMode ? "text-zinc-650" : "text-zinc-400"}`}>
-                            {TRANSLATIONS[currentLang].navMenu || "Navigation Menu"}
-                          </span>
-                          <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${isDarkMode ? "bg-teal-500" : "bg-teal-400"}`} />
-                        </div>
+              {/* --- MEGA MENU DROPDOWN PANEL --- */}
+              <AnimatePresence>
+                {isCompactMenuOpen && (
+                  <>
+                    <motion.div 
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="fixed inset-0 z-40 bg-transparent cursor-pointer"
+                      onClick={() => setIsCompactMenuOpen(false)}
+                    />
+                    <motion.div
+                      id="compact-mega-menu"
+                      initial={{ opacity: 0, scale: 0.96, y: 15 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.96, y: 15 }}
+                      transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                      className={`absolute top-full left-1/2 -translate-x-1/2 mt-4 p-4 w-[290px] sm:w-[365px] md:w-[410px] rounded-[24px] border z-50 shadow-2xl ${
+                        isDarkMode
+                          ? "bg-white/95 border-zinc-200/60 shadow-white/5 backdrop-blur-xl text-zinc-950"
+                          : "bg-zinc-950/95 border-zinc-800/60 shadow-black/40 backdrop-blur-xl text-zinc-100"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between mb-3 px-1">
+                        <span className={`text-[9px] uppercase tracking-widest font-mono font-bold opacity-45 ${isDarkMode ? "text-zinc-650" : "text-zinc-400"}`}>
+                          {TRANSLATIONS[currentLang].navMenu || "Navigation Menu"}
+                        </span>
+                        <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${isDarkMode ? "bg-teal-500" : "bg-teal-400"}`} />
+                      </div>
 
-                        {/* Main Navigation Row List */}
-                        <div className="flex flex-col gap-1.5">
-                          {MEGA_MENU_ITEMS.map((item) => (
+                      <div className="flex flex-col gap-1.5">
+                        {MEGA_MENU_ITEMS.map((item) => (
+                          <button
+                            key={item.id}
+                            onClick={(e) => {
+                              scrollToSection(e, item.id);
+                              setIsCompactMenuOpen(false);
+                            }}
+                            className={`group w-full flex items-center gap-3 p-2 rounded-2xl text-left border border-transparent transition-all duration-300 ${
+                              activeSection === item.id
+                                ? isDarkMode
+                                  ? "bg-zinc-50 border-zinc-200 text-black shadow-sm"
+                                  : "bg-zinc-900 border-zinc-800 text-white"
+                                : isDarkMode
+                                  ? "text-zinc-550 hover:bg-zinc-50 hover:text-black"
+                                  : "text-zinc-400 hover:bg-zinc-900/40 hover:text-zinc-200"
+                            }`}
+                          >
+                            <div className="w-13 h-9 sm:w-15 sm:h-10 flex-shrink-0 transition-transform duration-500 group-hover:scale-105">
+                              {item.visual(!isDarkMode)}
+                            </div>
+
+                            <div className="flex-1 min-w-0 flex flex-col justify-center">
+                              <span className="font-semibold text-[14px] sm:text-[15px] tracking-tight flex items-center gap-1.5">
+                                <span className="capitalize">{TRANSLATIONS[currentLang][item.titleKey] || item.titleKey}</span>
+                                {activeSection === item.id && (
+                                  <motion.span 
+                                    layoutId="menuActiveDot" 
+                                    className={`w-1 h-1 rounded-full ${isDarkMode ? "bg-black" : "bg-white"}`} 
+                                  />
+                                )}
+                              </span>
+                              <span className={`text-[10px] sm:text-[11px] font-normal tracking-wide transition-opacity opacity-60 font-sans line-clamp-1`}>
+                                {TRANSLATIONS[currentLang][item.descKey] || item.descKey}
+                              </span>
+                            </div>
+
+                            <ArrowUpRight 
+                              size={12} 
+                              className={`flex-shrink-0 opacity-0 -translate-x-1 group-hover:opacity-60 group-hover:translate-x-0 transition-all duration-300 ${
+                                isDarkMode ? "text-black" : "text-white"
+                              }`} 
+                            />
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className={`mt-4 pt-3 border-t flex items-center justify-between gap-2.5 ${
+                        isDarkMode ? "border-zinc-200/80" : "border-zinc-800/80"
+                      }`}>
+                        <div className="flex flex-wrap items-center gap-1">
+                          {LANGUAGES.map((lang) => (
                             <button
-                              key={item.id}
-                              onClick={(e) => {
-                                scrollToSection(e, item.id);
-                                setIsCompactMenuOpen(false);
-                              }}
-                              className={`group w-full flex items-center gap-3 p-2 rounded-2xl text-left border border-transparent transition-all duration-300 ${
-                                activeSection === item.id
+                              key={lang.code}
+                              onClick={() => handleLangChange(lang)}
+                              className={`px-1.5 py-0.5 sm:px-2 sm:py-0.5 rounded-md text-[9px] font-mono font-extrabold tracking-wider transition-all ${
+                                currentLang === lang.code
                                   ? isDarkMode
-                                    ? "bg-zinc-50 border-zinc-200 text-black shadow-sm"
-                                    : "bg-zinc-900 border-zinc-800 text-white"
+                                    ? "bg-black text-white"
+                                    : "bg-white text-black"
                                   : isDarkMode
-                                    ? "text-zinc-550 hover:bg-zinc-50 hover:text-black"
-                                    : "text-zinc-400 hover:bg-zinc-900/40 hover:text-zinc-200"
+                                    ? "bg-zinc-100 text-zinc-500 hover:text-zinc-950"
+                                    : "bg-zinc-900 text-zinc-400 hover:text-zinc-200"
                               }`}
                             >
-                              {/* Animated Mini Visual Visualizer Preview */}
-                              <div className="w-13 h-9 sm:w-15 sm:h-10 flex-shrink-0 transition-transform duration-500 group-hover:scale-105">
-                                {item.visual(!isDarkMode)}
-                              </div>
-
-                              {/* Section Details */}
-                              <div className="flex-1 min-w-0 flex flex-col justify-center">
-                                <span className="font-semibold text-[16px] sm:text-[18px] tracking-tight flex items-center gap-1.5">
-                                  <span className="capitalize">{TRANSLATIONS[currentLang][item.titleKey] || item.titleKey}</span>
-                                  {activeSection === item.id && (
-                                    <motion.span 
-                                      layoutId="menuActiveDot" 
-                                      className={`w-1 h-1 rounded-full ${isDarkMode ? "bg-black" : "bg-white"}`} 
-                                    />
-                                  )}
-                                </span>
-                                <span className={`text-[11px] sm:text-[12.5px] font-normal tracking-wide transition-opacity opacity-60 font-sans line-clamp-1`}>
-                                  {TRANSLATIONS[currentLang][item.descKey] || item.descKey}
-                                </span>
-                              </div>
-
-                              {/* Arrow Indicator */}
-                              <ArrowUpRight 
-                                size={14} 
-                                className={`flex-shrink-0 opacity-0 -translate-x-1 group-hover:opacity-60 group-hover:translate-x-0 transition-all duration-300 ${
-                                  isDarkMode ? "text-black" : "text-white"
-                                }`} 
-                              />
+                              {lang.initial}
                             </button>
                           ))}
                         </div>
-                        {/* Mega Menu Footer Controls: Languages, Theme Toggle, Lets Talk CTA */}
-                        <div className={`mt-4 pt-3 border-t flex items-center justify-between gap-2.5 ${
-                          isDarkMode ? "border-zinc-200/80" : "border-zinc-800/80"
-                        }`}>
-                          {/* Direct Languages Trigger Grid */}
-                          <div className="flex flex-wrap items-center gap-1">
-                            {LANGUAGES.map((lang) => (
-                              <button
-                                key={lang.code}
-                                onClick={() => handleLangChange(lang)}
-                                className={`px-1.5 py-0.5 sm:px-2 sm:py-0.5 rounded-md text-[9px] font-mono font-extrabold tracking-wider transition-all ${
-                                  currentLang === lang.code
-                                    ? isDarkMode
-                                      ? "bg-black text-white"
-                                      : "bg-white text-black"
-                                    : isDarkMode
-                                      ? "bg-zinc-100 text-zinc-500 hover:text-zinc-950"
-                                      : "bg-zinc-900 text-zinc-400 hover:text-zinc-200"
-                                }`}
-                              >
-                                {lang.initial}
-                              </button>
-                            ))}
-                          </div>
 
-                          {/* Theme Switcher & Let's Talk CTA */}
-                          <div className="flex items-center gap-1.5">
-                            {/* Fluid Trail Toggle Button */}
-                            <button
-                              onClick={() => setIsFluidEnabled(!isFluidEnabled)}
-                              className={`p-1.5 rounded-lg transition-all duration-300 hover:scale-105 active:scale-95 border relative ${
-                                isFluidEnabled
-                                  ? "rainbow-active-button"
-                                  : isDarkMode
-                                    ? "bg-zinc-50 border-zinc-200 text-zinc-400 hover:text-black"
-                                    : "bg-zinc-900 border-zinc-800 text-zinc-500 hover:text-white"
-                              }`}
-                              title={isFluidEnabled ? "Disable liquid trail" : "Enable liquid trail"}
-                              aria-label="Toggle fluid visual trail"
-                            >
-                              <FluidToggleIcon enabled={isFluidEnabled} className="w-3 h-3 text-current flex-shrink-0" />
-                            </button>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            onClick={() => setIsFluidEnabled(!isFluidEnabled)}
+                            className={`p-1.5 rounded-lg transition-all duration-300 hover:scale-105 active:scale-95 border relative ${
+                              isFluidEnabled
+                                ? "rainbow-active-button"
+                                : isDarkMode
+                                  ? "bg-zinc-50 border-zinc-200 text-zinc-400 hover:text-black"
+                                  : "bg-zinc-900 border-zinc-800 text-zinc-500 hover:text-white"
+                            }`}
+                            title={isFluidEnabled ? "Disable liquid trail" : "Enable liquid trail"}
+                            aria-label="Toggle fluid visual trail"
+                          >
+                            <FluidToggleIcon enabled={isFluidEnabled} className="w-3 h-3 text-current flex-shrink-0" />
+                          </button>
 
-                            {/* Theme Mode Toggle Button */}
-                            <button
-                              onClick={toggleTheme}
-                              className={`p-1.5 rounded-lg transition-all duration-300 hover:scale-105 active:scale-95 border ${
-                                isDarkMode
-                                  ? "bg-zinc-50 border-zinc-200 text-zinc-500 hover:text-black"
-                                  : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-white"
-                              }`}
-                              aria-label="Toggle theme"
-                            >
-                              {isDarkMode ? <Moon size={11} className="flex-shrink-0" /> : <Sun size={11} className="flex-shrink-0" />}
-                            </button>
+                          <button
+                            onClick={toggleTheme}
+                            className={`p-1.5 rounded-lg transition-all duration-300 hover:scale-105 active:scale-95 border ${
+                              isDarkMode
+                                ? "bg-zinc-50 border-zinc-200 text-zinc-500 hover:text-black"
+                                : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-white"
+                            }`}
+                            aria-label="Toggle theme"
+                          >
+                            {isDarkMode ? <Moon size={11} className="flex-shrink-0" /> : <Sun size={11} className="flex-shrink-0" />}
+                          </button>
 
-                            {/* CTA Button */}
-                            <button
-                              onClick={() => {
-                                setIsCompactMenuOpen(false);
-                                handleContactAction();
-                              }}
-                              className={`flex items-center gap-1 px-2.5 py-1.5 sm:px-3 rounded-full font-mono text-[8.5px] font-bold tracking-widest uppercase transition-all duration-300 hover:scale-105 active:scale-95 shadow-sm ${
-                                isDarkMode
-                                  ? "bg-black text-white hover:bg-zinc-800 shadow-black/5"
-                                  : "bg-white text-black hover:bg-zinc-200 shadow-white/5"
-                              }`}
-                            >
-                              <span>{TRANSLATIONS[currentLang].letsTalk}</span>
-                              <ArrowUpRight size={10} className="opacity-75 flex-shrink-0" />
-                            </button>
-                          </div>
+                          <button
+                            onClick={() => {
+                              setIsCompactMenuOpen(false);
+                              handleContactAction();
+                            }}
+                            className={`flex items-center gap-1 px-2.5 py-1.5 sm:px-3 rounded-full font-mono text-[8.5px] font-bold tracking-widest uppercase transition-all duration-300 hover:scale-105 active:scale-95 shadow-sm ${
+                              isDarkMode
+                                ? "bg-black text-white hover:bg-zinc-800 shadow-black/5"
+                                : "bg-white text-black hover:bg-zinc-200 shadow-white/5"
+                            }`}
+                          >
+                            <span>{TRANSLATIONS[currentLang].letsTalk}</span>
+                            <ArrowUpRight size={10} className="opacity-75 flex-shrink-0" />
+                          </button>
+
                         </div>
-                      </motion.div>
-                    </>
-                  )}
-                </AnimatePresence>
-              </div>
+                      </div>
+                    </motion.div>
+                  </>
+                )}
+              </AnimatePresence>
             </motion.header>
           ) : (
             /* --- CLASSIC HERO HEADER (UNSCROLLED) --- */
@@ -4934,13 +5210,28 @@ export default function App() {
               transition={{ duration: 0.18, ease: "easeOut" }}
               className="pointer-events-auto flex items-center w-full justify-end max-w-[1600px] mx-auto py-2 px-0 bg-transparent border-transparent"
             >
-              {/* Logo Area */}
-
-              {/* Center Navigation */}
+              {/* Brand Logo wordmark (Hidden on hero) */}
+              <button 
+                onClick={(e) => {
+                  scrollToSection(e, "home");
+                  setIsCompactMenuOpen(false);
+                }}
+                className="hidden focus:outline-none select-none group/logo"
+              >
+                <motion.span 
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.98 }}
+                  className={`font-display italic text-3xl sm:text-4xl tracking-tight transition-colors duration-300 ${
+                    isDarkMode ? "text-white" : "text-zinc-950"
+                  }`}
+                >
+                  rafael
+                </motion.span>
+              </button>
 
               {/* Right Actions */}
               <div
-                className={`transition-all duration-500 flex items-center justify-end gap-3 sm:gap-4 md:gap-6 pr-1 flex-1 xl:flex-none`}
+                className="transition-all duration-500 flex items-center justify-end gap-3 sm:gap-4 md:gap-6 pr-1"
               >
                 <div className="flex items-center gap-1 sm:gap-2">
                   <div className="relative">
@@ -4968,7 +5259,7 @@ export default function App() {
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={{ opacity: 0, y: 10, scale: 0.95 }}
                             transition={{ duration: 0.2 }}
-                            className={`absolute right-[-112px] sm:left-1/2 sm:-translate-x-1/2 sm:right-auto top-full mt-2 p-2 w-[280px] sm:w-[320px] max-w-[calc(100vw-2rem)] rounded-2xl shadow-xl border z-50 overflow-hidden ${
+                            className={`absolute right-0 top-full mt-2 p-2 w-[280px] sm:w-[320px] max-w-[calc(100vw-2rem)] rounded-2xl shadow-xl border z-50 overflow-hidden ${
                               isDarkMode
                                 ? "bg-zinc-900 border-zinc-800 shadow-black/50"
                                 : "bg-white border-zinc-200 shadow-black/10"
@@ -4985,8 +5276,8 @@ export default function App() {
                                         ? "bg-zinc-800 text-white shadow-sm"
                                         : "bg-white border border-zinc-200 shadow-sm text-black"
                                       : isDarkMode
-                                        ? "text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-200 border border-transparent"
-                                        : "text-zinc-650 hover:bg-zinc-50 hover:text-zinc-900 border border-transparent"
+                                        ? "text-zinc-400 hover:bg-zinc-850 hover:text-zinc-200"
+                                        : "text-zinc-500 hover:bg-zinc-50 hover:text-zinc-900"
                                   }`}
                                 >
                                   <span className="flex items-center gap-2 min-w-0">
@@ -5014,67 +5305,125 @@ export default function App() {
                         </>
                       )}
                     </AnimatePresence>
-            </div>
+                  </div>
 
-            <button
-              onClick={() => setIsFluidEnabled(!isFluidEnabled)}
-              className={`relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full transition-all duration-300 hover:scale-110 ${
-                isFluidEnabled
-                  ? "rainbow-active-icon hover:bg-neutral-500/10"
-                  : isScrolled
-                    ? isDarkMode
-                      ? "hover:bg-zinc-800 text-zinc-450 hover:text-zinc-200"
-                      : "hover:bg-zinc-200 text-zinc-500 hover:text-zinc-800"
-                    : isDarkMode
-                      ? "hover:bg-white/10 text-zinc-400 hover:text-white"
-                      : "hover:bg-black/5 text-zinc-500 hover:text-black"
-              }`}
-              title={isFluidEnabled ? "Disable liquid trail" : "Enable liquid trail"}
-              aria-label="Toggle fluid visual trail"
-            >
-              <FluidToggleIcon enabled={isFluidEnabled} className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-current" />
-            </button>
+                  <button
+                    onClick={() => setIsFluidEnabled(!isFluidEnabled)}
+                    className={`relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full transition-all duration-300 hover:scale-110 ${
+                      isFluidEnabled
+                        ? "rainbow-active-icon hover:bg-neutral-500/10"
+                        : isDarkMode
+                          ? "hover:bg-white/10 text-zinc-400 hover:text-white"
+                          : "hover:bg-black/5 text-zinc-500 hover:text-black"
+                    }`}
+                    title={isFluidEnabled ? "Disable liquid trail" : "Enable liquid trail"}
+                    aria-label="Toggle fluid visual trail"
+                  >
+                    <FluidToggleIcon enabled={isFluidEnabled} className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-current" />
+                  </button>
 
-            <button
-              onClick={toggleTheme}
-              className={`relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full transition-all duration-300 hover:scale-110 ${
-                isScrolled
-                  ? isDarkMode
-                    ? "hover:bg-zinc-800 text-zinc-300"
-                    : "hover:bg-zinc-200 text-zinc-600"
-                  : isDarkMode
-                    ? "hover:bg-white/10 text-zinc-400"
-                    : "hover:bg-black/5 text-zinc-500"
-              }`}
-              aria-label="Toggle dark mode"
-            >
-              <Sun
-                className={`absolute w-3.5 h-3.5 sm:w-4 sm:h-4 transition-all duration-500 ${isDarkMode ? "rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100"}`}
-              />
-              <Moon
-                className={`absolute w-3.5 h-3.5 sm:w-4 sm:h-4 transition-all duration-500 ${isDarkMode ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-0 opacity-0"}`}
-              />
-            </button>
-            </div>
+                  <button
+                    onClick={toggleTheme}
+                    className={`relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full transition-all duration-300 hover:scale-110 ${
+                      isDarkMode
+                        ? "hover:bg-white/10 text-zinc-400"
+                        : "hover:bg-black/5 text-zinc-500"
+                    }`}
+                    aria-label="Toggle dark mode"
+                  >
+                    <Sun
+                      className={`absolute w-3.5 h-3.5 sm:w-4 sm:h-4 transition-all duration-500 ${isDarkMode ? "rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100"}`}
+                    />
+                    <Moon
+                      className={`absolute w-3.5 h-3.5 sm:w-4 sm:h-4 transition-all duration-500 ${isDarkMode ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-0 opacity-0"}`}
+                    />
+                  </button>
+                </div>
 
-            <button
-              onClick={handleContactAction}
-              className={`flex items-center justify-center gap-2 px-4 py-1.5 sm:px-5 sm:py-2 md:px-5 md:py-2 rounded-full font-mono text-[9px] uppercase tracking-widest font-semibold transition-all duration-300 hover:scale-105 active:scale-95 shadow-sm ${
-                isDarkMode
-                  ? "bg-white text-black hover:bg-zinc-200"
-                  : "bg-black text-white hover:bg-zinc-800"
-              }`}
-            >
-              <span className="inline">
-                {TRANSLATIONS[currentLang].letsTalk}
-              </span>
-              <ArrowUpRight size={13} className="opacity-70 flex-shrink-0" />
-            </button>
-          </div>
+                <button
+                  onClick={handleContactAction}
+                  className={`flex items-center justify-center gap-2 px-4 py-1.5 sm:px-5 sm:py-2 md:px-5 md:py-2 rounded-full font-mono text-[9px] uppercase tracking-widest font-semibold transition-all duration-300 hover:scale-105 active:scale-95 shadow-sm ${
+                    isDarkMode
+                      ? "bg-white text-black hover:bg-zinc-200"
+                      : "bg-black text-white hover:bg-zinc-800"
+                  }`}
+                >
+                  <span className="inline">
+                    {TRANSLATIONS[currentLang].letsTalk}
+                  </span>
+                  <ArrowUpRight size={13} className="opacity-70 flex-shrink-0" />
+                </button>
+              </div>
             </motion.header>
           )}
         </AnimatePresence>
-      </div>
+        <div className="hidden">
+          <div className="flex items-center gap-1.5">
+            <button
+                              onClick={() => setIsFluidEnabled(!isFluidEnabled)}
+                              className={`p-1.5 rounded-lg transition-all duration-300 hover:scale-105 active:scale-95 border relative ${
+                                isFluidEnabled
+                                  ? "rainbow-active-button"
+                                  : isDarkMode
+                                    ? "bg-zinc-50 border-zinc-200 text-zinc-400 hover:text-black"
+                                    : "bg-zinc-900 border-zinc-800 text-zinc-500 hover:text-white"
+                              }`}
+                              title={isFluidEnabled ? "Disable liquid trail" : "Enable liquid trail"}
+                              aria-label="Toggle fluid visual trail"
+                            >
+                              <FluidToggleIcon enabled={isFluidEnabled} className="w-3 h-3 text-current flex-shrink-0" />
+                            </button>
+
+                            <button
+                              onClick={toggleTheme}
+                              className={`p-1.5 rounded-lg transition-all duration-300 hover:scale-105 active:scale-95 border ${
+                                isDarkMode
+                                  ? "bg-zinc-50 border-zinc-200 text-zinc-500 hover:text-black"
+                                  : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-white"
+                              }`}
+                              aria-label="Toggle theme"
+                            >
+                              {isDarkMode ? <Moon size={11} className="flex-shrink-0" /> : <Sun size={11} className="flex-shrink-0" />}
+                            </button>
+
+                            <button
+                              onClick={() => {
+                                setIsCompactMenuOpen(false);
+                                handleContactAction();
+                              }}
+                              className={`flex items-center gap-1 px-2.5 py-1.5 sm:px-3 rounded-full font-mono text-[8.5px] font-bold tracking-widest uppercase transition-all duration-300 hover:scale-105 active:scale-95 shadow-sm ${
+                                isDarkMode
+                                  ? "bg-black text-white hover:bg-zinc-800 shadow-black/5"
+                                  : "bg-white text-black hover:bg-zinc-200 shadow-white/5"
+                              }`}
+                            >
+                              <span>{TRANSLATIONS[currentLang].letsTalk}</span>
+                              <ArrowUpRight size={10} className="opacity-75 flex-shrink-0" />
+                            </button>
+
+                          </div>
+                        </div>
+                      </div>
+                      <div className="hidden">
+                <div className="flex items-center gap-1 sm:gap-2">
+                  <div className="relative">
+                    <button
+                      onClick={() => setIsLangMenuOpen(!isLangMenuOpen)}
+                      className={`relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full transition-all duration-300 hover:scale-110 ${
+                        isDarkMode
+                          ? "hover:bg-white/10 text-zinc-400"
+                          : "hover:bg-black/5 text-zinc-500"
+                      }`}
+                      aria-label="Change language"
+                    >
+                      <Languages className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                    </button>
+
+
+
+                </div>
+              </div>
+            </div>
 
       <main className="relative z-10 w-full">
         {currentPath !== "/" ? (
@@ -5275,149 +5624,218 @@ export default function App() {
             {/* slide 1: About */}
             <div
               id="about"
-              className="w-full h-screen flex flex-col justify-center px-6 md:px-12 lg:px-24"
+              className="w-full h-screen flex items-center justify-center px-6 md:px-12 lg:px-24"
             >
               <motion.div
                 style={{
                   display: aboutDisplay,
+                  willChange: "transform, opacity",
                 }}
-                className="w-full max-w-[1600px] mx-auto relative z-10 pt-24 md:pt-32 pb-12"
+                className="w-full h-full max-w-[1560px] mx-auto relative z-10"
               >
-                <div className="w-full space-y-8 md:space-y-12">
-                  <motion.h2
+                {/* Stage 1: Dynamic word reveal quote */}
+                <motion.div
+                  style={{
+                    display: firstQuoteDisplay,
+                    opacity: firstQuoteOpacity,
+                    scale: firstQuoteScale,
+                    y: firstQuoteY,
+                    willChange: "transform, opacity",
+                  }}
+                  className="absolute inset-0 w-full h-full flex items-center justify-center"
+                >
+                  {(() => {
+                    const isCjk = currentLang === "ja" || currentLang === "zh";
+
+                    const segment1 = TRANSLATIONS[currentLang].heroLine1 || "";
+                    const segment2 = TRANSLATIONS[currentLang].heroLine2 || "";
+                    const segment3 = TRANSLATIONS[currentLang].heroLine3 || "";
+
+                    const words1 = isCjk ? segment1.split("") : segment1.split(" ");
+                    const words2 = isCjk ? segment2.split("") : segment2.split(" ");
+                    const words3 = isCjk ? segment3.split("") : segment3.split(" ");
+
+                    const totalWords = words1.length + words2.length + words3.length;
+                    let globalIndex = 0;
+
+                    const renderWord = (word: string, isItalic: boolean, sectionKey: string, localIndex: number) => {
+                      const idx = globalIndex;
+                      globalIndex++;
+
+                      // Calculate word-reveal ranges to happen completely inside the first scroll threshold [0.02, 0.41]
+                      const startOffset = 0.02;
+                      const endOffset = 0.41;
+                      const totalDuration = endOffset - startOffset;
+                      
+                      // Each word has its own dedicated step size so they reveal sequentially one after another
+                      const segmentSize = totalDuration / Math.max(1, totalWords);
+                      // Introduce a slight overlap multiplier (1.4x) to keep the transition fluid and organic
+                      const wordDuration = segmentSize * 1.4;
+
+                      const wordStart = startOffset + idx * segmentSize;
+                      const wordEnd = wordStart + wordDuration;
+
+                      return (
+                        <Word
+                          key={`${sectionKey}-${localIndex}`}
+                          progress={aboutScrollProgress}
+                          range={[wordStart, wordEnd]}
+                          isItalic={isItalic}
+                          isDarkMode={isDarkMode}
+                        >
+                          {word}
+                        </Word>
+                      );
+                    };
+
+                    return (
+                      <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-[4.2rem] font-light leading-[1.25] tracking-tight text-center select-none max-w-5xl mx-auto">
+                        {words1.map((word, i) => (
+                          <React.Fragment key={`s1-${i}`}>
+                            {renderWord(word, false, "s1", i)}
+                            {!isCjk && " "}
+                          </React.Fragment>
+                        ))}
+                        {words2.map((word, i) => (
+                          <React.Fragment key={`s2-${i}`}>
+                            {renderWord(word, true, "s2", i)}
+                            {!isCjk && " "}
+                          </React.Fragment>
+                        ))}
+                        {words3.map((word, i) => (
+                          <React.Fragment key={`s3-${i}`}>
+                            {renderWord(word, false, "s3", i)}
+                            {(!isCjk && i < words3.length - 1) && " "}
+                          </React.Fragment>
+                        ))}
+                      </h2>
+                    );
+                  })()}
+                </motion.div>
+
+                {/* Stage 2: Intro/Bio page with asymmetrical vertical custom leaf-like organic image and backlight */}
+                <motion.div
+                  style={{
+                    display: secondPartDisplay,
+                  }}
+                  className="absolute inset-0 w-full h-full flex flex-col md:flex-row items-center justify-between text-left gap-8 md:gap-8 pt-[15vh] md:pt-0 outline-none select-none z-10"
+                >
+                  {/* Left Column: Bio and Title */}
+                  <div className="flex flex-col items-start gap-12 md:gap-20 w-full md:w-[50%] lg:w-[55%] relative pr-4 md:pr-12 z-20 pt-8 md:pt-0">
+                    {(() => {
+                      const activeLang = ABOUT_INTRO_TRANSLATIONS[currentLang] || ABOUT_INTRO_TRANSLATIONS.en;
+                      return (
+                        <>
+                          <motion.h3 
+                            style={{
+                              opacity: introHeadlineOpacity,
+                              y: introHeadlineY,
+                              willChange: "transform, opacity",
+                            }}
+                            className={`text-3xl sm:text-4xl md:text-5xl lg:text-[4rem] xl:text-[4.5rem] font-extralight leading-[1.05] tracking-tight w-full select-none transition-colors duration-300 ${isDarkMode ? "text-white" : "text-zinc-900"}`}
+                          >
+                            {activeLang.aboutHeadline1}
+                            <strong className="font-display italic text-zinc-500 font-normal">{activeLang.aboutHeadlineItalic1}</strong>
+                            {activeLang.aboutHeadline2}
+                            <strong className="font-display italic text-zinc-500 font-normal">{activeLang.aboutHeadlineItalic2}</strong>
+                            {activeLang.aboutHeadline3}
+                          </motion.h3>
+
+                          <div className="flex flex-col w-full max-w-xl md:pl-0 lg:pl-[15%]">
+                            <motion.p 
+                              style={{
+                                opacity: introBioOpacity,
+                                y: introBioY,
+                                willChange: "transform, opacity",
+                              }}
+                              className={`text-base sm:text-lg md:text-xl lg:text-[1.35rem] font-light leading-relaxed tracking-tight transition-colors duration-300 ${isDarkMode ? "text-zinc-400" : "text-zinc-600"}`}
+                            >
+                              {activeLang.aboutBio}
+                            </motion.p>
+
+                            <motion.div 
+                              style={{
+                                opacity: introInfoOpacity,
+                                y: introInfoY,
+                                willChange: "transform, opacity",
+                              }}
+                              className="flex flex-col items-start pt-8"
+                            >
+                              <span className={`font-mono text-[10px] uppercase tracking-widest ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}>
+                                INFO
+                              </span>
+                            </motion.div>
+                          </div>
+                        </>
+                      );
+                    })()}
+                  </div>
+
+                  {/* Right Column: Dynamic Portrait Frame */}
+                  <motion.div 
                     style={{
-                      scale: aboutScale,
-                      opacity: aboutOpacity,
-                      y: aboutY,
-                      originX: 0,
+                      opacity: profileColumnOpacity,
+                      y: profileColumnY,
                       willChange: "transform, opacity",
                     }}
-                    className={`text-2xl sm:text-3xl md:text-4xl lg:text-[3.5rem] font-light leading-[1.1] tracking-tighter max-w-[95%] ${isDarkMode ? "text-zinc-100" : "text-zinc-900"}`}
+                    className="hidden md:flex relative md:absolute md:right-0 md:top-0 w-[100%] md:w-[42%] lg:w-[38%] h-[40vh] sm:h-[45vh] md:h-full z-10 items-end md:items-center -mx-6 md:mx-0 md:-mr-12 lg:-mr-24"
                   >
-                    {TRANSLATIONS[currentLang].heroLine1}{" "}
-                    <em className="font-display italic text-zinc-500">
-                      {TRANSLATIONS[currentLang].heroLine2}
-                    </em>{" "}
-                    {TRANSLATIONS[currentLang].heroLine3}
-                  </motion.h2>
-
-                  <motion.div
-                    style={{
-                      opacity: contentOpacity,
-                      y: contentY,
-                      willChange: "opacity, transform",
-                    }}
-                    className="w-full space-y-8 md:space-y-12"
-                  >
-
-                  <div className="w-full">
-                    <div
-                      className={`text-sm sm:text-base md:text-xl md:text-2xl font-light leading-relaxed tracking-tight max-w-4xl ${isDarkMode ? "text-zinc-400" : "text-zinc-600"}`}
+                    {/* Warm atmospheric mood backlight synced to footer active theme */}
+                    <motion.div
+                      style={{ 
+                        opacity: backlightOpacity,
+                        backgroundColor: `rgba(${activeTheme.rgb[0]}, ${activeTheme.rgb[1]}, ${activeTheme.rgb[2]}, 0.15)`
+                      }}
+                      className="absolute inset-0 blur-[50px] rounded-full scale-110 pointer-events-none z-[-1]"
+                    />
+                    
+                    <motion.div
+                      style={{ 
+                        clipPath: profileImageClipPath,
+                        rotateX: portraitRotateX,
+                        rotateY: portraitRotateY,
+                        transformPerspective: 1000
+                      }}
+                      onMouseMove={handlePortraitMouseMove}
+                      onMouseLeave={handlePortraitMouseLeave}
+                      className="relative w-full h-[100%] md:h-[80vh] overflow-hidden rounded-t-[40px] md:rounded-t-none md:rounded-tl-[300px] md:rounded-bl-[300px] border-l border-t md:border-b-0 border-zinc-500/10 shadow-2xl z-10 will-change-transform cursor-pointer"
                     >
-                      <p>
-                        {TRANSLATIONS[currentLang].heroDesc}
-                      </p>
-                    </div>
-                  </div>
+                      {/* Subtle dramatic shadow overlay */}
+                      <div className="absolute inset-0 bg-gradient-to-tr from-black/10 via-transparent to-black/25 z-[2] pointer-events-none" />
+                      
+                      {/* Traveling thin glowing light edge of the wipe reveal synced to active theme color */}
+                      <motion.div
+                        style={{
+                          left: wipeLineLeft,
+                          opacity: wipeLineOpacity,
+                          background: `linear-gradient(to bottom, transparent, rgba(${activeTheme.rgb[0]}, ${activeTheme.rgb[1]}, ${activeTheme.rgb[2]}, 1), transparent)`,
+                          boxShadow: `0 0 10px rgba(${activeTheme.rgb[0]}, ${activeTheme.rgb[1]}, ${activeTheme.rgb[2]}, 0.8), 0 0 20px rgba(${activeTheme.rgb[0]}, ${activeTheme.rgb[1]}, ${activeTheme.rgb[2]}, 0.4)`
+                        }}
+                        className="absolute top-0 bottom-0 w-[4px] z-[3] pointer-events-none"
+                      />
 
-                  {/* Testimonials Slider */}
-                  <div
-                    className={`mt-8 md:mt-16 pt-8 border-t ${isDarkMode ? "border-zinc-800" : "border-zinc-200"}`}
-                  >
-                    <div className="flex items-center gap-4 mb-4 md:mb-8">
-                      <span
-                        className={`font-mono text-[10px] uppercase tracking-widest ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}
+                      <motion.div
+                        style={{
+                          x: portraitParallaxX,
+                          y: portraitParallaxY,
+                          width: "100%",
+                          height: "100%"
+                        }}
                       >
-                        03
-                      </span>
-                      <span
-                        className={`font-mono text-[10px] uppercase tracking-widest ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}
-                      >
-                        {TRANSLATIONS[currentLang].testimonialsTitle}
-                      </span>
-                    </div>
-
-                    <div className="relative overflow-hidden min-h-[220px] md:min-h-[160px] flex flex-col justify-center">
-                      <AnimatePresence mode="wait">
-                        <motion.div
-                          key={currentTestimonial}
-                          initial={{ opacity: 0, x: 20 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          exit={{ opacity: 0, x: -20 }}
-                          transition={{
-                            duration: 0.6,
-                            ease: [0.16, 1, 0.3, 1],
+                        <motion.img
+                          src={imgDark}
+                          alt="Rafael"
+                          style={{
+                            scale: profileImageScale,
+                            x: profileImageTranslateX,
                           }}
-                          className="max-w-4xl"
-                        >
-                          <blockquote
-                            className={`text-base sm:text-xl md:text-2xl lg:text-3xl font-light italic leading-tight tracking-tight ${isDarkMode ? "text-zinc-200" : "text-zinc-800"}`}
-                          >
-                            "{TESTIMONIALS[currentTestimonial]?.quote || ""}"
-                          </blockquote>
-                          <div className="mt-4 md:mt-6 flex items-center gap-3 md:gap-4">
-                            <div
-                              className={`w-4 md:w-6 h-[1px] ${isDarkMode ? "bg-zinc-800" : "bg-zinc-300"}`}
-                            />
-                            <div>
-                              <p
-                                className={`text-xs md:text-sm font-medium ${isDarkMode ? "text-zinc-100" : "text-zinc-900"}`}
-                              >
-                                {TESTIMONIALS[currentTestimonial]?.author || ""}
-                              </p>
-                              <p
-                                className={`text-[10px] md:text-xs tracking-wide ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}
-                              >
-                                {TESTIMONIALS[currentTestimonial]?.title || ""}{" "}
-                                @{" "}
-                                {TESTIMONIALS[currentTestimonial]?.company ||
-                                  ""}
-                              </p>
-                            </div>
-                          </div>
-                        </motion.div>
-                      </AnimatePresence>
-
-                      <div className="flex flex-col md:flex-row items-center gap-4 md:gap-6 mt-8 md:absolute md:top-0 md:right-0 md:mt-0">
-                        <div className="flex gap-2">
-                          {TESTIMONIALS.map((_, idx) => (
-                            <div
-                              key={idx}
-                              className={`h-1 rounded-full transition-all duration-500 ${currentTestimonial === idx ? "w-8 " + (isDarkMode ? "bg-zinc-100" : "bg-zinc-900") : "w-2 " + (isDarkMode ? "bg-zinc-800" : "bg-zinc-300")}`}
-                            />
-                          ))}
-                        </div>
-
-                        <div className="flex gap-3">
-                          <button
-                            onClick={() =>
-                              setCurrentTestimonial(
-                                (prev) =>
-                                  (prev - 1 + TESTIMONIALS.length) %
-                                  TESTIMONIALS.length,
-                              )
-                            }
-                            className={`w-8 h-8 md:w-10 md:h-10 rounded-full border flex items-center justify-center transition-all duration-300 ${isDarkMode ? "border-zinc-800 hover:border-zinc-400 text-zinc-500 hover:text-white" : "border-zinc-200 hover:border-black text-zinc-400 hover:text-black"}`}
-                          >
-                            <ArrowUp className="-rotate-90" size={14} />
-                          </button>
-                          <button
-                            onClick={() =>
-                              setCurrentTestimonial(
-                                (prev) => (prev + 1) % TESTIMONIALS.length,
-                              )
-                            }
-                            className={`w-8 h-8 md:w-10 md:h-10 rounded-full border flex items-center justify-center transition-all duration-300 ${isDarkMode ? "border-zinc-800 hover:border-zinc-400 text-zinc-500 hover:text-white" : "border-zinc-200 hover:border-black text-zinc-400 hover:text-black"}`}
-                          >
-                            <ArrowUp className="rotate-90" size={14} />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                          className="w-full h-full object-cover brightness-[1.02] contrast-[1.02] select-none pointer-events-none scale-[1.05]"
+                        />
+                      </motion.div>
+                    </motion.div>
+                  </motion.div>
                 </motion.div>
-              </div>
-            </motion.div>
+              </motion.div>
             </div>
           </div>
         </section>
@@ -6588,13 +7006,6 @@ export default function App() {
         certifications={CERTIFICATIONS_LIST[currentLang] || CERTIFICATIONS_LIST.en}
         profileImageUrl={imgDark}
         translations={TRANSLATIONS[currentLang]}
-      />
-
-      <ChatInterface 
-        isDarkMode={isDarkMode} 
-        activeSection={activeSection} 
-        currentLang={currentLang}
-        translations={TRANSLATIONS[currentLang]} 
       />
 
       {/* Contact Modal (Brutalist Takeover) */}
