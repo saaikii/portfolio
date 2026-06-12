@@ -5777,6 +5777,14 @@ export default function App() {
                   }}
                   className="absolute inset-0 w-full h-full flex flex-col md:flex-row items-center justify-center md:justify-between text-left gap-8 md:gap-8 outline-none select-none z-20"
                 >
+                  {/* Invisible tap-to-close overlay for mobile portrait drawers */}
+                  {isMobilePortraitOpen && (
+                    <div 
+                      id="mobile-drawer-backdrop"
+                      className="md:hidden fixed inset-0 bg-transparent z-40 cursor-pointer"
+                      onClick={() => setIsMobilePortraitOpen(false)}
+                    />
+                  )}
                   {/* Left Column: Bio and Title */}
                   <div className="flex flex-col items-start gap-12 md:gap-20 w-full md:w-[50%] lg:w-[55%] relative pr-4 md:pr-12 z-50 pt-8 md:pt-0">
                     {(() => {
@@ -5848,7 +5856,7 @@ export default function App() {
                         setIsMobilePortraitOpen(true); // Swipe Left to open
                       }
                     }}
-                    className={`flex absolute -right-6 md:right-[calc(50%-50vw)] top-[20vh] md:top-0 w-[72%] sm:w-[50%] md:w-[42%] lg:w-[38%] h-[60vh] md:h-full z-40 md:z-10 items-center justify-center transition-transform duration-700 ease-[0.16,1,0.3,1] md:!translate-x-0 md:mr-0 ${isMobilePortraitOpen ? 'translate-x-0' : 'translate-x-[100%]'}`}
+                    className={`flex absolute -right-6 md:right-[calc(50%-50vw)] top-[20vh] md:top-0 w-[72%] sm:w-[50%] md:w-[42%] lg:w-[38%] h-[60vh] md:h-full z-[60] md:z-10 items-center justify-center transition-transform duration-700 ease-[0.16,1,0.3,1] md:!translate-x-0 md:mr-0 ${isMobilePortraitOpen ? 'translate-x-0' : 'translate-x-[100%]'}`}
                   >
                     {/* Mobile Drawer Pull Tab */}
                     <div 
