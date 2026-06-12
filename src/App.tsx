@@ -1377,12 +1377,12 @@ const ABOUT_INTRO_TRANSLATIONS: Record<string, {
   aboutBio: string;
 }> = {
   en: {
-    aboutHeadline1: "As a ",
-    aboutHeadlineItalic1: "creative developer",
-    aboutHeadline2: ", I craft tailor-made web experiences, blending technical precision and ",
-    aboutHeadlineItalic2: "emotion",
+    aboutHeadline1: "Engineering digital bridges between ",
+    aboutHeadlineItalic1: "complex systems",
+    aboutHeadline2: " and human nature. I build interfaces that resonate with ",
+    aboutHeadlineItalic2: "intent",
     aboutHeadline3: ".",
-    aboutBio: "My name is Rafael. A passionate creator and Information Technology graduate, I build memorable digital experiences, always seeking the symbiosis between art and information."
+    aboutBio: "I'm Rafael, a full-stack developer dedicated to building thoughtful, high-performance digital environments. From architecture to interaction, I focus on creating experiences that are both technically robust and profoundly human."
   },
   es: {
     aboutHeadline1: "Como ",
@@ -5796,7 +5796,7 @@ export default function App() {
                         setIsMobilePortraitOpen(true); // Swipe Left to open
                       }
                     }}
-                    className={`flex absolute -right-6 md:right-0 top-[20vh] md:top-0 w-[72%] sm:w-[50%] md:w-[42%] lg:w-[38%] h-[60vh] md:h-full z-40 md:z-10 items-center justify-center transition-transform duration-700 ease-[0.16,1,0.3,1] md:!translate-x-0 md:-mr-12 lg:-mr-24 ${isMobilePortraitOpen ? 'translate-x-0' : 'translate-x-[100%]'}`}
+                    className={`flex absolute -right-6 md:right-[calc(50%-50vw)] top-[20vh] md:top-0 w-[72%] sm:w-[50%] md:w-[42%] lg:w-[38%] h-[60vh] md:h-full z-40 md:z-10 items-center justify-center transition-transform duration-700 ease-[0.16,1,0.3,1] md:!translate-x-0 md:mr-0 ${isMobilePortraitOpen ? 'translate-x-0' : 'translate-x-[100%]'}`}
                   >
                     {/* Mobile Drawer Pull Tab */}
                     <div 
