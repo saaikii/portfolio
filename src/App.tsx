@@ -92,6 +92,7 @@ import { InteractiveAsciiArt } from "./components/InteractiveAsciiArt";
 import { Marquee } from "./components/Marquee";
 import { NotFound } from "./components/NotFound";
 import { VinylRecord } from "./components/VinylRecord";
+import { Analytics } from "@vercel/analytics/react";
 
 import imgDark from "./assets/profile.jpg";
 import figmaLogo from "./assets/figma.png";
@@ -7751,6 +7752,7 @@ export default function App() {
           </motion.div>
         )}
       </AnimatePresence>
+      <Analytics />
     </div>
   );
 }
