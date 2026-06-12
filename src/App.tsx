@@ -5727,7 +5727,7 @@ export default function App() {
                   className="absolute inset-0 w-full h-full flex flex-col md:flex-row items-center justify-center md:justify-between text-left gap-8 md:gap-8 outline-none select-none z-20"
                 >
                   {/* Left Column: Bio and Title */}
-                  <div className="flex flex-col items-start gap-12 md:gap-20 w-full md:w-[50%] lg:w-[55%] relative pr-4 md:pr-12 z-20 pt-8 md:pt-0">
+                  <div className="flex flex-col items-start gap-12 md:gap-20 w-full md:w-[50%] lg:w-[55%] relative pr-4 md:pr-12 z-50 pt-8 md:pt-0">
                     {(() => {
                       const activeLang = ABOUT_INTRO_TRANSLATIONS[currentLang] || ABOUT_INTRO_TRANSLATIONS.en;
                       return (
