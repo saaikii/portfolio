@@ -2319,6 +2319,7 @@ const getProjectLocalizedValue = (
 
 export default function App() {
   const [isMobilePortraitOpen, setIsMobilePortraitOpen] = useState(false);
+  const [isPortraitHovered, setIsPortraitHovered] = useState(false);
 
   const [isDarkMode, setIsDarkMode] = useState(() => {
     const saved = localStorage.getItem("isDarkMode");
@@ -4642,6 +4643,7 @@ export default function App() {
     <div
       className={`relative min-h-screen font-sans transition-colors duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-x-clip ${isDarkMode ? "bg-zinc-950 text-zinc-100" : "bg-zinc-50 text-zinc-900"}`}
     >
+      <Analytics />
       {/* Scroll to Top Curtain Overlay */}
       <AnimatePresence>
         {scrollCurtainPhase !== "idle" && (
@@ -5790,6 +5792,52 @@ export default function App() {
                   <div className="flex flex-col items-start gap-12 md:gap-20 w-full md:w-[50%] lg:w-[55%] relative pr-4 md:pr-12 z-50 pt-8 md:pt-0">
                     {(() => {
                       const activeLang = ABOUT_INTRO_TRANSLATIONS[currentLang] || ABOUT_INTRO_TRANSLATIONS.en;
+                      const isCjk = currentLang === "ja" || currentLang === "zh";
+
+                      const segment1 = activeLang.aboutHeadline1 || "";
+                      const segment2 = activeLang.aboutHeadlineItalic1 || "";
+                      const segment3 = activeLang.aboutHeadline2 || "";
+                      const segment4 = activeLang.aboutHeadlineItalic2 || "";
+                      const segment5 = activeLang.aboutHeadline3 || "";
+
+                      const words1 = isCjk ? segment1.split("") : segment1.split(" ").filter(w => w !== "");
+                      const words2 = isCjk ? segment2.split("") : segment2.split(" ").filter(w => w !== "");
+                      const words3 = isCjk ? segment3.split("") : segment3.split(" ").filter(w => w !== "");
+                      const words4 = isCjk ? segment4.split("") : segment4.split(" ").filter(w => w !== "");
+                      const words5 = isCjk ? segment5.split("") : segment5.split(" ").filter(w => w !== "");
+
+                      const bioTotalWords = words1.length + words2.length + words3.length + words4.length + words5.length;
+                      let bioGlobalIndex = 0;
+
+                      const renderBioWord = (word: string, isItalic: boolean, sectionKey: string, localIndex: number) => {
+                        const idx = bioGlobalIndex;
+                        bioGlobalIndex++;
+
+                        // Calculate word-reveal ranges to happen completely inside the second scroll threshold [0.55, 0.81]
+                        const startOffset = 0.55;
+                        const endOffset = 0.81;
+                        const totalDuration = endOffset - startOffset;
+                        
+                        // Each word has its own dedicated step size so they reveal sequentially one after another
+                        const segmentSize = totalDuration / Math.max(1, bioTotalWords);
+                        const wordDuration = segmentSize * 1.4;
+
+                        const wordStart = startOffset + idx * segmentSize;
+                        const wordEnd = wordStart + wordDuration;
+
+                        return (
+                          <Word
+                            key={`${sectionKey}-${localIndex}`}
+                            progress={aboutScrollProgress}
+                            range={[wordStart, wordEnd]}
+                            isItalic={isItalic}
+                            isDarkMode={isDarkMode}
+                          >
+                            {word}
+                          </Word>
+                        );
+                      };
+
                       return (
                         <>
                           <motion.h3 
@@ -5800,11 +5848,36 @@ export default function App() {
                             }}
                             className={`text-3xl sm:text-4xl md:text-5xl lg:text-[4rem] xl:text-[4.5rem] font-extralight leading-[1.05] tracking-tight w-full select-none transition-colors duration-300 ${isDarkMode ? "text-white" : "text-zinc-900"}`}
                           >
-                            {activeLang.aboutHeadline1}
-                            <strong className="font-display italic text-zinc-500 font-normal">{activeLang.aboutHeadlineItalic1}</strong>
-                            {activeLang.aboutHeadline2}
-                            <strong className="font-display italic text-zinc-500 font-normal">{activeLang.aboutHeadlineItalic2}</strong>
-                            {activeLang.aboutHeadline3}
+                            {words1.map((word, i) => (
+                              <React.Fragment key={`b1-${i}`}>
+                                {renderBioWord(word, false, "b1", i)}
+                                {!isCjk && " "}
+                              </React.Fragment>
+                            ))}
+                            {words2.map((word, i) => (
+                              <React.Fragment key={`b2-${i}`}>
+                                {renderBioWord(word, true, "b2", i)}
+                                {!isCjk && " "}
+                              </React.Fragment>
+                            ))}
+                            {words3.map((word, i) => (
+                              <React.Fragment key={`b3-${i}`}>
+                                {renderBioWord(word, false, "b3", i)}
+                                {!isCjk && " "}
+                              </React.Fragment>
+                            ))}
+                            {words4.map((word, i) => (
+                              <React.Fragment key={`b4-${i}`}>
+                                {renderBioWord(word, true, "b4", i)}
+                                {!isCjk && " "}
+                              </React.Fragment>
+                            ))}
+                            {words5.map((word, i) => (
+                              <React.Fragment key={`b5-${i}`}>
+                                {renderBioWord(word, false, "b5", i)}
+                                {(!isCjk && i < words5.length - 1) && " "}
+                              </React.Fragment>
+                            ))}
                           </motion.h3>
 
                           <div className="flex flex-col w-full max-w-xl md:pl-0 lg:pl-[15%]">
@@ -5857,85 +5930,110 @@ export default function App() {
                         setIsMobilePortraitOpen(true); // Swipe Left to open
                       }
                     }}
-                    className={`flex absolute -right-6 md:right-[calc(50%-50vw)] top-[20vh] md:top-0 w-[72%] sm:w-[50%] md:w-[42%] lg:w-[38%] h-[60vh] md:h-full z-[60] md:z-10 items-center justify-center transition-transform duration-700 ease-[0.16,1,0.3,1] md:!translate-x-0 md:mr-0 ${isMobilePortraitOpen ? 'translate-x-0' : 'translate-x-[100%]'}`}
+                    className={`flex absolute -right-6 md:right-[calc(50%-50vw)] top-0 w-[65%] sm:w-[48%] md:w-[45%] lg:w-[41%] h-full z-[60] md:z-10 items-center justify-end md:justify-center transition-transform duration-700 ease-[0.16,1,0.3,1] md:!translate-x-0 md:mr-0 ${isMobilePortraitOpen ? 'translate-x-0' : 'translate-x-[100%]'}`}
                   >
-                    {/* Mobile Drawer Pull Tab */}
                     <div 
-                      className="flex md:hidden absolute top-1/2 -translate-y-1/2 items-center justify-center cursor-pointer pointer-events-auto transition-all duration-700 ease-[0.16,1,0.3,1] z-50 group hover:scale-105 opacity-80 hover:opacity-100"
-                      style={{
-                        left: '-28px',
-                        width: '28px',
-                        height: '60px',
-                        borderTopLeftRadius: '14px',
-                        borderBottomLeftRadius: '14px',
-                        backgroundColor: isDarkMode ? "rgba(24, 24, 27, 0.65)" : "rgba(255, 255, 255, 0.7)",
-                        border: `1px solid ${isDarkMode ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.05)"}`,
-                        borderRight: "transparent",
-                        backdropFilter: "blur(12px)",
-                        boxShadow: "-2px 0 12px -2px rgba(0,0,0,0.15)",
-                      }}
-                      onClick={() => setIsMobilePortraitOpen(!isMobilePortraitOpen)}
+                      className={isMobileDevice 
+                        ? "relative w-full h-[75%] mr-0 z-10 pointer-events-auto" 
+                        : "relative w-full h-full pointer-events-auto"
+                      }
                     >
-                      <ChevronLeft 
-                        strokeWidth={1.5}
-                        className={`w-4 h-4 transition-transform duration-700 ease-[0.16,1,0.3,1] ${isMobilePortraitOpen ? 'rotate-180' : ''}`} 
-                        style={{ color: isDarkMode ? "#e4e4e7" : "#18181b" }}
-                      />
-                    </div>
-
-                    {/* Warm atmospheric mood backlight synced to footer active theme */}
-                    <motion.div
-                      style={{ 
-                        opacity: backlightOpacity,
-                        backgroundColor: `rgba(${activeTheme.rgb[0]}, ${activeTheme.rgb[1]}, ${activeTheme.rgb[2]}, 0.15)`
-                      }}
-                      className="absolute inset-0 blur-[50px] rounded-full scale-110 pointer-events-none z-[-1]"
-                    />
-                    
-                    <motion.div
-                      style={{ 
-                        clipPath: profileImageClipPath,
-                        rotateX: portraitRotateX,
-                        rotateY: portraitRotateY,
-                        transformPerspective: 1000
-                      }}
-                      onMouseMove={handlePortraitMouseMove}
-                      onMouseLeave={handlePortraitMouseLeave}
-                      className="relative w-full h-[100%] md:h-[80vh] overflow-hidden rounded-l-[40px] md:rounded-l-none md:rounded-tl-[300px] md:rounded-bl-[300px] border-l border-t border-b md:border-b-0 border-zinc-500/10 shadow-2xl z-10 will-change-transform cursor-pointer pointer-events-auto"
-                    >
-                      {/* Subtle dramatic shadow overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-tr from-black/10 via-transparent to-black/25 z-[2] pointer-events-none" />
-                      
-                      {/* Traveling thin glowing light edge of the wipe reveal synced to active theme color */}
-                      <motion.div
+                      {/* Mobile Drawer Pull Tab */}
+                      <div 
+                        className="flex md:hidden absolute top-1/2 -translate-y-1/2 items-center justify-center cursor-pointer pointer-events-auto transition-all duration-700 ease-[0.16,1,0.3,1] z-50 group hover:scale-105 opacity-80 hover:opacity-100"
                         style={{
-                          left: wipeLineLeft,
-                          opacity: wipeLineOpacity,
-                          background: `linear-gradient(to bottom, transparent, rgba(${activeTheme.rgb[0]}, ${activeTheme.rgb[1]}, ${activeTheme.rgb[2]}, 1), transparent)`,
-                          boxShadow: `0 0 10px rgba(${activeTheme.rgb[0]}, ${activeTheme.rgb[1]}, ${activeTheme.rgb[2]}, 0.8), 0 0 20px rgba(${activeTheme.rgb[0]}, ${activeTheme.rgb[1]}, ${activeTheme.rgb[2]}, 0.4)`
+                          left: '-28px',
+                          width: '28px',
+                          height: '60px',
+                          borderTopLeftRadius: '14px',
+                          borderBottomLeftRadius: '14px',
+                          backgroundColor: isDarkMode ? "rgba(24, 24, 27, 0.65)" : "rgba(255, 255, 255, 0.7)",
+                          border: `1px solid ${isDarkMode ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.05)"}`,
+                          borderRight: "transparent",
+                          backdropFilter: "blur(12px)",
+                          boxShadow: "-2px 0 12px -2px rgba(0,0,0,0.15)",
                         }}
-                        className="absolute top-0 bottom-0 w-[4px] z-[3] pointer-events-none"
-                      />
-
-                      <motion.div
-                        style={{
-                          x: portraitParallaxX,
-                          y: portraitParallaxY,
-                          width: "100%",
-                          height: "100%"
-                        }}
+                        onClick={() => setIsMobilePortraitOpen(!isMobilePortraitOpen)}
                       >
-                        <motion.img
-                          src={imgDark}
-                          alt="Rafael"
-                          style={{
-                            scale: profileImageScale,
-                            x: profileImageTranslateX,
-                          }}
-                          className="w-full h-full object-cover brightness-[1.02] contrast-[1.02] select-none pointer-events-none scale-[1.05]"
+                        <ChevronLeft 
+                          strokeWidth={1.5}
+                          className={`w-4 h-4 transition-transform duration-700 ease-[0.16,1,0.3,1] ${isMobilePortraitOpen ? 'rotate-180' : ''}`} 
+                          style={{ color: isDarkMode ? "#e4e4e7" : "#18181b" }}
                         />
+                      </div>
+
+                      {/* Warm atmospheric mood backlight synced to footer active theme */}
+                      {!isMobileDevice && (
+                        <motion.div
+                          style={{ 
+                            opacity: backlightOpacity,
+                            backgroundColor: `rgba(${activeTheme.rgb[0]}, ${activeTheme.rgb[1]}, ${activeTheme.rgb[2]}, 0.15)`
+                          }}
+                          className="absolute inset-0 blur-[50px] rounded-full scale-110 pointer-events-none z-[-1]"
+                        />
+                      )}
+                      
+                      <motion.div
+                        style={{ 
+                          clipPath: isMobileDevice ? "none" : profileImageClipPath,
+                          WebkitMaskImage: isMobileDevice ? "none" : "radial-gradient(ellipse 44% 75% at 50% 50%, black 40%, transparent 95%)",
+                          maskImage: isMobileDevice ? "none" : "radial-gradient(ellipse 44% 75% at 50% 50%, black 40%, transparent 95%)"
+                        }}
+                        onMouseEnter={() => setIsPortraitHovered(true)}
+                        onMouseLeave={() => setIsPortraitHovered(false)}
+                        className={isMobileDevice
+                          ? "relative w-full h-full rounded-l-[1.75rem] rounded-r-none overflow-hidden z-10 will-change-transform shadow-2xl border border-r-0 border-zinc-800/20 dark:border-zinc-100/10"
+                          : "relative w-full h-full overflow-hidden rounded-none z-10 will-change-transform cursor-pointer pointer-events-auto"
+                        }
+                      >
+                        {/* Subtle dramatic shadow overlay */}
+                        {!isMobileDevice && (
+                          <div className="absolute inset-0 bg-gradient-to-tr from-black/5 via-transparent to-black/10 z-[2] pointer-events-none" />
+                        )}
+                        
+                        {/* Traveling thin glowing light edge of the wipe reveal synced to active theme color */}
+                        {!isMobileDevice && (
+                          <motion.div
+                            style={{
+                              left: wipeLineLeft,
+                              opacity: wipeLineOpacity,
+                              background: `linear-gradient(to bottom, transparent, rgba(${activeTheme.rgb[0]}, ${activeTheme.rgb[1]}, ${activeTheme.rgb[2]}, 1), transparent)`,
+                              boxShadow: `0 0 10px rgba(${activeTheme.rgb[0]}, ${activeTheme.rgb[1]}, ${activeTheme.rgb[2]}, 0.8), 0 0 20px rgba(${activeTheme.rgb[0]}, ${activeTheme.rgb[1]}, ${activeTheme.rgb[2]}, 0.4)`
+                            }}
+                            className="absolute top-0 bottom-0 w-[4px] z-[3] pointer-events-none"
+                          />
+                        )}
+
+                        {/* Moving soft blur bleed highlight right under the wipe reveal to soften the edges */}
+                        {!isMobileDevice && (
+                          <motion.div
+                            style={{
+                              left: wipeLineLeft,
+                              opacity: wipeLineOpacity,
+                              background: `linear-gradient(to bottom, transparent, rgba(${activeTheme.rgb[0]}, ${activeTheme.rgb[1]}, ${activeTheme.rgb[2]}, 0.8), transparent)`,
+                            }}
+                            className="absolute top-0 bottom-0 w-[40px] -translate-x-1/2 blur-lg z-[2] pointer-events-none"
+                          />
+                        )}
+
+                        <div className="w-full h-full overflow-hidden relative">
+                          <motion.img
+                            src={imgDark}
+                            alt="Rafael"
+                            style={isMobileDevice ? {} : {
+                              scale: profileImageScale,
+                              x: profileImageTranslateX,
+                            }}
+                            className={isMobileDevice 
+                              ? "w-full h-full object-cover select-none pointer-events-none"
+                              : `w-full h-full object-cover brightness-[1.02] contrast-[1.02] select-none pointer-events-none scale-[1.05] transition-all duration-700 ease-[0.16,1,0.3,1] ${
+                                  isPortraitHovered ? "blur-0" : "blur-[1px]"
+                                }`
+                            }
+                          />
+                        </div>
                       </motion.div>
-                    </motion.div>
+                    </div>
                   </motion.div>
                 </motion.div>
               </motion.div>
@@ -7752,7 +7850,6 @@ export default function App() {
           </motion.div>
         )}
       </AnimatePresence>
-      <Analytics />
     </div>
   );
 }
