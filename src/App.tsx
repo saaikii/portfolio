@@ -6554,32 +6554,19 @@ export default function App() {
       <AnimatePresence>
         {selectedProject && (
           <motion.div
-            ref={projectModalRef}
-            initial={{ opacity: 0, y: 40, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 40, scale: 0.98 }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            className={`fixed inset-0 z-[100] grid grid-cols-1 lg:grid-cols-2 lg:h-[100dvh] overflow-y-auto lg:overflow-hidden overscroll-contain ${isDarkMode ? "bg-[#09090b] text-zinc-100" : "bg-[#f8f9fa] text-zinc-900"}`}
-            data-lenis-prevent
+            className={`fixed inset-0 z-[100] w-full h-[100dvh] overflow-hidden overscroll-none select-none ${isDarkMode ? "bg-[#09090b] text-zinc-100" : "bg-[#f8f9fa] text-zinc-900"}`}
           >
-            <motion.div
-              layoutId={`project-${selectedProject.id}`}
-              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute inset-0 w-full h-full pointer-events-none"
-              style={{ zIndex: 0 }}
-            >
-              <div
-                className={`w-full h-full ${isDarkMode ? "bg-[#09090b]" : "bg-[#f8f9fa]"}`}
-              />
-            </motion.div>
-
-            {/* Left Content / Image Viewer */}
-            <div className="w-full h-[50vh] lg:h-full relative group bg-black/5 overflow-hidden z-10 flex flex-col justify-end lg:justify-center p-6 sm:p-12">
+            {/* Viewport-Fixed Back/Close Controls */}
+            <div className="fixed top-4 left-4 sm:top-6 sm:left-6 md:top-8 md:left-8 z-[120] pointer-events-auto">
               <button
                 onClick={() => setSelectedProject(null)}
-                className={`absolute top-4 left-4 sm:top-6 sm:left-6 md:top-8 md:left-8 z-50 flex items-center gap-2 sm:gap-3 p-3 sm:px-5 sm:py-3 rounded-full backdrop-blur-xl transition-all duration-300 hover:scale-105 group border ${isDarkMode ? "bg-black/30 border-white/10 hover:bg-black/50 text-white" : "bg-white/50 border-black/10 hover:bg-white/80 text-black shadow-sm"}`}
+                className={`flex items-center gap-2 sm:gap-3 p-3 sm:px-5 sm:py-3 rounded-full backdrop-blur-xl transition-all duration-300 hover:scale-105 group border ${isDarkMode ? "bg-black/30 border-white/10 hover:bg-black/50 text-white" : "bg-white/50 border-black/10 hover:bg-white/80 text-black shadow-sm"}`}
               >
                 <ArrowLeft
                   size={16}
@@ -6589,21 +6576,42 @@ export default function App() {
                   {TRANSLATIONS[currentLang].backToWorks || "Back to Works"}
                 </span>
               </button>
+            </div>
 
-              {mediaItems[currentImageIndex]?.type === "video" && (
-                <div className="absolute top-4 right-4 sm:top-6 sm:right-6 md:top-8 md:right-8 z-50 flex items-center pointer-events-auto">
-                  <button
-                    onClick={togglePictureInPicture}
-                    className={`flex items-center gap-2 sm:gap-2.5 p-2 sm:px-4 sm:py-3 rounded-full backdrop-blur-xl transition-all duration-300 hover:scale-105 group border ${isDarkMode ? "bg-black/30 border-white/10 hover:bg-black/50 text-white" : "bg-white/50 border-black/10 hover:bg-white/80 text-black shadow-sm"}`}
-                    title={isPipActive ? "Exit Picture-in-Picture" : "Picture-in-Picture"}
-                  >
-                    <PictureInPicture size={20} className="sm:w-[15px] sm:h-[15px]" />
-                    <span className="hidden sm:inline-block font-mono text-[9px] sm:text-[10px] uppercase tracking-widest font-semibold pt-[1px]">
-                      {isPipActive ? "Minimize" : "PiP View"}
-                    </span>
-                  </button>
-                </div>
-              )}
+            {mediaItems[currentImageIndex]?.type === "video" && (
+              <div className="fixed top-4 right-4 sm:top-6 sm:right-6 md:top-8 md:right-8 z-[120] flex items-center pointer-events-auto">
+                <button
+                  onClick={togglePictureInPicture}
+                  className={`flex items-center gap-2 sm:gap-2.5 p-2 sm:px-4 sm:py-3 rounded-full backdrop-blur-xl transition-all duration-300 hover:scale-105 group border ${isDarkMode ? "bg-black/30 border-white/10 hover:bg-black/50 text-white" : "bg-white/50 border-black/10 hover:bg-white/80 text-black shadow-sm"}`}
+                  title={isPipActive ? "Exit Picture-in-Picture" : "Picture-in-Picture"}
+                >
+                  <PictureInPicture size={20} className="sm:w-[15px] sm:h-[15px]" />
+                  <span className="hidden sm:inline-block font-mono text-[9px] sm:text-[10px] uppercase tracking-widest font-semibold pt-[1px]">
+                    {isPipActive ? "Minimize" : "PiP View"}
+                  </span>
+                </button>
+              </div>
+            )}
+
+            <motion.div
+              layoutId={`project-${selectedProject.id}`}
+              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute inset-0 w-full h-full pointer-events-none"
+              style={{ zIndex: 0 }}
+            >
+              <div
+                className={`w-full h-full ${isDarkMode ? "bg-[#09090b]" : "bg-[#f8f9fa]"}`}
+              />
+            </motion.div>
+
+            {/* Scrollable container grid */}
+            <div
+              ref={projectModalRef}
+              className="w-full h-full overflow-y-auto lg:overflow-hidden overscroll-contain grid grid-cols-1 lg:grid-cols-2 relative z-10"
+              data-lenis-prevent
+            >
+              {/* Left Content / Image Viewer */}
+              <div className="w-full h-[50vh] lg:h-full relative group bg-black/5 overflow-hidden flex flex-col justify-end lg:justify-center p-6 sm:p-12">
 
               <AnimatePresence mode="wait">
                 <motion.div
@@ -6611,7 +6619,7 @@ export default function App() {
                   initial={{ opacity: 0, scale: 1.05 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
                   className={`absolute inset-0 w-full h-full ${mediaItems.length > 1 ? "cursor-pointer" : ""}`}
                   onClick={(e) => {
                     if (mediaItems.length > 1) {
@@ -6920,7 +6928,7 @@ export default function App() {
             {/* Right Content */}
             <div
               ref={projectRightContentRef}
-              className={`w-full lg:h-full overflow-y-auto no-scrollbar relative z-10 flex flex-col justify-center px-6 sm:px-10 py-12 md:px-16 lg:px-24 xl:px-32 overscroll-contain ${isDarkMode ? "bg-[#09090b]" : "bg-[#f8f9fa]"}`}
+              className={`w-full lg:h-full lg:overflow-y-auto overflow-visible no-scrollbar relative z-10 flex flex-col lg:justify-center justify-start px-6 sm:px-10 py-12 md:px-16 lg:px-24 xl:px-32 overscroll-contain ${isDarkMode ? "bg-[#09090b]" : "bg-[#f8f9fa]"}`}
               data-lenis-prevent
             >
               <motion.div
@@ -7203,8 +7211,9 @@ export default function App() {
                 </div>
               </motion.div>
             </div>
-          </motion.div>
-        )}
+          </div>
+        </motion.div>
+      )}
       </AnimatePresence>
 
       <AnimatePresence>
