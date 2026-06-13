@@ -1362,12 +1362,12 @@ const ABOUT_INTRO_TRANSLATIONS: Record<string, {
   aboutBio: string;
 }> = {
   en: {
-    aboutHeadline1: "Engineering digital bridges between ",
-    aboutHeadlineItalic1: "complex systems",
-    aboutHeadline2: " and human nature. I build interfaces that resonate with ",
-    aboutHeadlineItalic2: "intent",
+    aboutHeadline1: "Crafting delightful digital spaces with ",
+    aboutHeadlineItalic1: "beautiful designs",
+    aboutHeadline2: " and playful code. I build interfaces that feel effortless to ",
+    aboutHeadlineItalic2: "experience",
     aboutHeadline3: ".",
-    aboutBio: "I'm Rafael, a full-stack developer dedicated to building thoughtful, high-performance digital environments. From architecture to interaction, I focus on creating experiences that are both technically robust and profoundly human."
+    aboutBio: "I'm Rafael, a fresh graduate exploring the sweet spot between frontend design and interactive development. While I don't quite consider myself a full-stack developer just yet, my passion lies in creating visual layouts, polished typography, and smooth transitions that make digital spaces a pleasure to explore."
   },
   es: {
     aboutHeadline1: "Como ",
@@ -1489,7 +1489,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     chatSuggestion2: "Past Projects",
     chatSuggestion3: "Technical Skills",
     chatWelcome: "Hi! I'm Rafael's virtual assistant. Ask me anything about my projects or backend credentials!",
-    chatReplyAbout: "Rafael holds a Bachelor of Science in Information Technology. She is skilled in enterprise network protocols, server administration, secure database designs, and full-stack software development. View more in the About section!",
+    chatReplyAbout: "Rafael holds a Bachelor of Science in Information Technology. She is a design-focused frontend developer passionate about crafting beautiful user interfaces, responsive layouts, and delightful web interactions. View more in the About section!",
     chatReplyProjects: "Rafael has worked on highly polished interactive systems, 3D web visualizations, and elegant database interfaces. You can view all featured designs and case studies in the Projects section!",
     chatReplySkills: "Rafael is highly proficient in PostgreSQL/SQL, terminal bash scripting, containerized virtual environments, CCNA, and AWS services. You can view her academic timeline directly in the Education section!",
     chatReplyFallback: "I am a helpful assistant for Rafael's portfolio, but I can only answer questions using the built-in shortcuts. Please click one of the suggestion tags below (About Rafael, Past Projects, or Technical Skills) to find more info, or navigate directly using the menu!",
@@ -2537,6 +2537,12 @@ export default function App() {
   const [clickAnimation, setClickAnimation] = useState(false);
   const [showCookieConsent, setShowCookieConsent] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const projectModalRef = useRef<HTMLDivElement | null>(null);
+  const projectRightContentRef = useRef<HTMLDivElement | null>(null);
+  const lenisRef = useRef<Lenis | null>(null);
+
+
+
   const [featuredProjects, setFeaturedProjects] = useState<Project[]>(PROJECTS);
   const [projects, setProjects] = useState<Project[]>(PROJECTS);
   const [showcaseMode, setShowcaseMode] = useState<"featured" | "github">(() => {
@@ -2655,6 +2661,30 @@ export default function App() {
     }
   }, [featuredProjects, showcaseMode]);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+
+  useEffect(() => {
+    if (selectedProject) {
+      setCurrentImageIndex(0);
+      
+      const resetScroll = () => {
+        if (projectModalRef.current) {
+          projectModalRef.current.scrollTop = 0;
+        }
+        if (projectRightContentRef.current) {
+          projectRightContentRef.current.scrollTop = 0;
+        }
+      };
+      
+      resetScroll();
+      
+      const intervals = [0, 10, 30, 50, 100, 150, 200, 300, 400, 600, 800, 1000];
+      const timers = intervals.map(delay => setTimeout(resetScroll, delay));
+      
+      return () => {
+        timers.forEach(clearTimeout);
+      };
+    }
+  }, [selectedProject]);
   const [isVideoMuted, setIsVideoMuted] = useState(true);
   const [videoVolume, setVideoVolume] = useState(0.8);
   const [isPipActive, setIsPipActive] = useState(false);
@@ -3163,6 +3193,7 @@ export default function App() {
       wheelMultiplier: 1.0,
       touchMultiplier: 1.5,
     });
+    lenisRef.current = lenis;
 
     let rafId: number;
     function raf(time: number) {
@@ -3178,6 +3209,7 @@ export default function App() {
 
     return () => {
       lenis.destroy();
+      lenisRef.current = null;
       cancelAnimationFrame(rafId);
     };
   }, []);
@@ -4437,21 +4469,30 @@ export default function App() {
       if (e.key === "Escape") {
         setSelectedProject(null);
         setIsResumeOpen(false);
+        setIsContactModalOpen(false);
       }
     };
 
-    if (selectedProject || isResumeOpen) {
+    const isAnyModalOpen = selectedProject || isResumeOpen || isContactModalOpen;
+
+    if (isAnyModalOpen) {
       document.body.style.overflow = "hidden";
+      document.documentElement.style.overflow = "hidden";
+      lenisRef.current?.stop();
       window.addEventListener("keydown", handleKeyDown);
     } else {
       document.body.style.overflow = "unset";
+      document.documentElement.style.overflow = "unset";
+      lenisRef.current?.start();
     }
 
     return () => {
       document.body.style.overflow = "unset";
+      document.documentElement.style.overflow = "unset";
+      lenisRef.current?.start();
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [selectedProject, isResumeOpen]);
+  }, [selectedProject, isResumeOpen, isContactModalOpen]);
 
   useEffect(() => {
     setIsImageLoading(true);
@@ -6513,13 +6554,15 @@ export default function App() {
       <AnimatePresence>
         {selectedProject && (
           <motion.div
+            ref={projectModalRef}
             initial={{ opacity: 0, y: 40, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 40, scale: 0.98 }}
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            className={`fixed inset-0 z-[100] grid grid-cols-1 lg:grid-cols-2 lg:h-[100dvh] overflow-y-auto lg:overflow-hidden ${isDarkMode ? "bg-[#09090b] text-zinc-100" : "bg-[#f8f9fa] text-zinc-900"}`}
+            className={`fixed inset-0 z-[100] grid grid-cols-1 lg:grid-cols-2 lg:h-[100dvh] overflow-y-auto lg:overflow-hidden overscroll-contain ${isDarkMode ? "bg-[#09090b] text-zinc-100" : "bg-[#f8f9fa] text-zinc-900"}`}
+            data-lenis-prevent
           >
             <motion.div
               layoutId={`project-${selectedProject.id}`}
@@ -6876,7 +6919,9 @@ export default function App() {
 
             {/* Right Content */}
             <div
-              className={`w-full lg:h-full overflow-y-auto no-scrollbar relative z-10 flex flex-col justify-center px-6 sm:px-10 py-12 md:px-16 lg:px-24 xl:px-32 ${isDarkMode ? "bg-[#09090b]" : "bg-[#f8f9fa]"}`}
+              ref={projectRightContentRef}
+              className={`w-full lg:h-full overflow-y-auto no-scrollbar relative z-10 flex flex-col justify-center px-6 sm:px-10 py-12 md:px-16 lg:px-24 xl:px-32 overscroll-contain ${isDarkMode ? "bg-[#09090b]" : "bg-[#f8f9fa]"}`}
+              data-lenis-prevent
             >
               <motion.div
                 initial={{ opacity: 0, y: 30 }}

@@ -23,6 +23,27 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
   certifications,
   translations 
 }) => {
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    if (isOpen) {
+      const resetScroll = () => {
+        if (scrollRef.current) {
+          scrollRef.current.scrollTop = 0;
+        }
+      };
+      
+      resetScroll();
+      
+      const intervals = [0, 10, 30, 50, 100, 150, 200, 300, 400, 600, 800, 1000];
+      const timers = intervals.map(delay => setTimeout(resetScroll, delay));
+      
+      return () => {
+        timers.forEach(clearTimeout);
+      };
+    }
+  }, [isOpen]);
+
   if (typeof window === "undefined") return null;
 
   // Converts standard sentences into ATS-friendly clean bullet points
@@ -60,11 +81,12 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
 
           {/* Modal Panel - Styled as an Elegant Resume Document */}
           <motion.div
+            ref={scrollRef}
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-            className={`fixed top-0 right-0 bottom-0 z-[120] w-full max-w-2xl overflow-y-auto border-l shadow-2xl overscroll-behavior-contain cv-modal-print-panel ${
+            className={`fixed top-0 right-0 bottom-0 z-[120] w-full max-w-2xl overflow-y-auto border-l shadow-2xl overscroll-contain cv-modal-print-panel ${
               isDarkMode ? 'bg-zinc-950 border-zinc-800 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-900'
             }`}
             data-lenis-prevent
