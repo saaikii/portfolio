@@ -547,10 +547,6 @@ const PROJECTS: Project[] = [
       "https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&w=1200&q=80",
       "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1200&q=80",
     ],
-    video: "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4",
-    videos: [
-      "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4"
-    ],
     description:
       "An immersive digital tourism portal and localized guide system designed to highlight cultural heritage, local attractions, and travel points of interest. Formulated with fluid scroll micro-animations, multi-category search indices, and modern UX flows that drive community and local business engagements.",
     tags: ["Blade"],
@@ -570,10 +566,6 @@ const PROJECTS: Project[] = [
     images: [
       "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80",
       "https://images.unsplash.com/photo-1541462608141-2ff01dd914e0?auto=format&fit=crop&w=1200&q=80",
-    ],
-    video: "https://test-videos.co.uk/vids/sintel/mp4/h264/720/Sintel_720_10s_1MB.mp4",
-    videos: [
-      "https://test-videos.co.uk/vids/sintel/mp4/h264/720/Sintel_720_10s_1MB.mp4"
     ],
     description:
       "A comprehensive municipal web platform and public information hub built for the city of General Santos. Integrates regional services, community registrations, and civic newsboards using an eye-safe, high-contrast dashboard system built for speed and seamless interactions.",
@@ -606,10 +598,6 @@ const PROJECTS: Project[] = [
     images: [
       "https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=1200&q=80",
       "https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?auto=format&fit=crop&w=1200&q=80",
-    ],
-    video: "https://test-videos.co.uk/vids/tears-of-steel/mp4/h264/720/Tears_of_Steel_720_10s_1MB.mp4",
-    videos: [
-      "https://test-videos.co.uk/vids/tears-of-steel/mp4/h264/720/Tears_of_Steel_720_10s_1MB.mp4"
     ],
     description:
       "Our premier engineering capstone and control system built to manage complex diagnostics, academic evaluations, and secure data pipelines. Designed with rich canvas trackers, micro-charts and interactive stats layouts to convert legacy spreadsheets into a unified workspace.",
@@ -646,10 +634,6 @@ const PROJECTS: Project[] = [
     images: [
       "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80",
       "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=80"
-    ],
-    video: "https://test-videos.co.uk/vids/jellyfish/mp4/h264/720/Jellyfish_720_10s_1MB.mp4",
-    videos: [
-      "https://test-videos.co.uk/vids/jellyfish/mp4/h264/720/Jellyfish_720_10s_1MB.mp4"
     ],
     description:
       "An upscale fashion retail application engineered to serve as an immersive digital runway. Merges elegant minimalist layouts, product display interactions, stripe integrations, and fluid micro-transitions to present curated garment lines flawlessly.",
