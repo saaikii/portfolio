@@ -4838,8 +4838,7 @@ export default function App() {
                 return (
                   <motion.a
                     key={section}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
+                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 20 }}
                     transition={{ delay: idx * 0.05 }}
                     href={`#${section}`}
@@ -7244,6 +7243,7 @@ export default function App() {
             {/* Content Body */}
             <div className="flex flex-col items-center justify-center gap-10 w-full max-w-[800px] mx-auto flex-1">
               <div className="w-full flex flex-col items-center gap-6 text-center">
+                <InteractiveAsciiArt isDarkMode={isDarkMode} themeColorRgb={activeTheme.rgb} cellW={28} cellH={36} />
                 {/* Social Links on Contact Form */}
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
@@ -7316,7 +7316,7 @@ export default function App() {
                 <motion.button
                   type="button"
                   onClick={copyEmail}
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 1, y: 0 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.55, duration: 0.8 }}
                   className={`group relative overflow-hidden flex items-center justify-between w-full max-w-md px-4 py-4 sm:px-6 sm:py-5 mt-6 sm:mt-8 rounded-2xl border text-left transition-all duration-500 cursor-pointer ${
@@ -7352,16 +7352,11 @@ export default function App() {
                     <div className="relative h-6 mt-0.5 overflow-hidden">
                       <AnimatePresence mode="wait">
                         {!isEmailCopied ? (
-                          <motion.span
-                            key="email-text"
-                            initial={{ y: 20, opacity: 0 }}
-                            animate={{ y: 0, opacity: 1 }}
-                            exit={{ y: -20, opacity: 0 }}
-                            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                          <span
                             className="absolute text-xs xs:text-sm sm:text-base md:text-lg font-light tracking-tight font-mono"
                           >
                             imadummy72@gmail.com
-                          </motion.span>
+                          </span>
                         ) : (
                           <motion.span
                             key="copied-text"
