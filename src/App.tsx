@@ -1000,79 +1000,6 @@ interface ProjectCardProps {
   currentLang?: string;
 }
 
-interface GlitchTitleProps {
-  title: string;
-  isHovered: boolean;
-  isDarkMode: boolean;
-}
-
-const GlitchTitle = React.memo(({ title, isHovered, isDarkMode }: GlitchTitleProps) => {
-  const [displayText, setDisplayText] = useState(title);
-  const GLITCH_CHARS = "X01/*!_@#$&+?[]{}%=";
-
-  useEffect(() => {
-    if (isHovered) {
-      let iteration = 0;
-      let frameId: number;
-      let tick = 0;
-
-      const scramble = () => {
-        tick++;
-        // Throttle updates: only calculate and set text every 2 frames
-        if (tick % 2 === 0) {
-          setDisplayText(
-            title
-              .split("")
-              .map((char, index) => {
-                if (char === " ") return " ";
-                if (index < iteration) {
-                  return title[index];
-                }
-                return GLITCH_CHARS[Math.floor(Math.random() * GLITCH_CHARS.length)];
-              })
-              .join("")
-          );
-          // Speed up the iteration completion to end faster, reducing state recalculation periods
-          iteration += 0.85;
-        }
-
-        if (iteration < title.length) {
-          frameId = requestAnimationFrame(scramble);
-        } else {
-          setDisplayText(title);
-        }
-      };
-
-      frameId = requestAnimationFrame(scramble);
-      return () => cancelAnimationFrame(frameId);
-    } else {
-      setDisplayText(title);
-    }
-  }, [isHovered, title]);
-
-  return (
-    <div className="relative inline-block overflow-visible select-none">
-      <motion.span
-        animate={isHovered ? {
-          x: [0, -0.5, 0.5, -0.2, 0.2, 0],
-          skewX: [0, -0.5, 0.5, 0]
-        } : {}}
-        transition={{ duration: 0.25, ease: "easeInOut" }}
-        className="relative z-10 block"
-        style={{
-          fontFamily: "inherit",
-          fontSize: "inherit",
-          lineHeight: "inherit",
-          willChange: "transform"
-        }}
-      >
-        {displayText}
-      </motion.span>
-    </div>
-  );
-});
-GlitchTitle.displayName = "GlitchTitle";
-
 const ProjectCardInner = ({
   project,
   index,
@@ -1164,6 +1091,25 @@ const ProjectCardInner = ({
               )}
               
               <div className="absolute inset-0 border border-black/10 dark:border-white/10 pointer-events-none" />
+
+              <AnimatePresence>
+                {isHovered && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 8, scale: 0.95 }}
+                    transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                    className={`absolute bottom-4 right-4 z-20 flex items-center gap-2 px-3.5 py-1.5 rounded-full border backdrop-blur-xl shadow-lg pointer-events-none font-mono text-[9px] md:text-[10px] uppercase tracking-widest font-semibold ${
+                      isDarkMode
+                        ? "bg-black/60 border-white/10 text-zinc-350"
+                        : "bg-white/80 border-black/10 text-zinc-700"
+                    }`}
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
+                    {(TRANSLATIONS[currentLang] || TRANSLATIONS.en).clickForDetails || "Click for full details"}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             {/* Content Container */}
@@ -1193,7 +1139,7 @@ const ProjectCardInner = ({
                     isDarkMode ? "text-zinc-100" : "text-zinc-900"
                   }`}
                 >
-                  <GlitchTitle title={getProjectLocalizedValue(project, "title", currentLang)} isHovered={isHovered} isDarkMode={isDarkMode} />
+                  {getProjectLocalizedValue(project, "title", currentLang)}
                 </h3>
                 {project.updatedAt && (
                   <div className="flex items-center gap-1.5 mt-2 md:mt-3 font-mono text-[10px] uppercase tracking-wider">
@@ -1461,6 +1407,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     ach2: "AWS Certified Cloud Practitioner & Google IT Support — Validated in core AWS cloud infrastructures, PostgreSQL/SQL schemas, and system administration services.",
     cvFooterText: "Created for Academic & Technical Excellence",
     backToWorks: "Back to Works",
+    clickForDetails: "Click for full details",
     technologiesUsed: "Technologies Used",
     projectLinks: "Project Links",
     liveWebsite: "Live Website",
@@ -1590,6 +1537,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     ach2: "AWS Certified Cloud Practitioner y Google IT Support — Validadas en infraestructura de nube AWS, bases de datos PostgreSQL y administración de sistemas.",
     cvFooterText: "Creado para la excelencia académica y técnica",
     backToWorks: "Volver a trabajos",
+    clickForDetails: "Haga clic para ver los detalles",
     technologiesUsed: "Tecnologías utilizadas",
     projectLinks: "Enlaces del proyecto",
     liveWebsite: "Sitio web en vivo",
@@ -1719,6 +1667,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     ach2: "AWS Certified Cloud Practitioner & Google IT Support — Compétences validées dans l'infrastructure cloud AWS, les schémas de bases de données PostgreSQL/SQL et l'administration système.",
     cvFooterText: "Créé pour l'excellence académique et technique",
     backToWorks: "Retour aux projets",
+    clickForDetails: "Cliquez pour plus de détails",
     technologiesUsed: "Technologies utilisées",
     projectLinks: "Liens du projet",
     liveWebsite: "Site internet",
@@ -1848,6 +1797,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     ach2: "AWS Certified Cloud Practitioner & Google IT Support — Validierte Kompetenzen in AWS-Cloud-Infrastruktur, PostgreSQL/SQL-Schemas und Systemadministration.",
     cvFooterText: "Erstellt für akademische und technische Exzellenz",
     backToWorks: "Zurück zu Arbeiten",
+    clickForDetails: "Klicken für mehr Details",
     technologiesUsed: "Verwendete Technologien",
     projectLinks: "Projekt-Links",
     liveWebsite: "Live-Website",
@@ -1977,6 +1927,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     ach2: "AWS Certified Cloud Practitioner および Google IT Support 認定 — AWSクラウドインフラストラクチャ、PostgreSQL/SQLデータベース設計、およびシステム管理スキルへの適合。",
     cvFooterText: "学術的および技術的卓越性のために構築",
     backToWorks: "実績一覧に戻る",
+    clickForDetails: "詳細を表示するにはクリック",
     technologiesUsed: "使用テクノロジ",
     projectLinks: "プロジェクトリンク",
     liveWebsite: "ライブウェブサイト",
@@ -2106,6 +2057,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     ach2: "AWS Certified Cloud Practitioner 与 Google IT Support 认证 — 验证在 AWS 云计算基础设施、PostgreSQL/SQL 数据库架构以及系统管理服务方面的核心能力。",
     cvFooterText: "为学术与技术卓越而打造",
     backToWorks: "返回作品",
+    clickForDetails: "点击查看详情",
     technologiesUsed: "使用的技术",
     projectLinks: "项目链接",
     liveWebsite: "线上网站",
