@@ -26,6 +26,7 @@ export const CertificationAccordionItem: React.FC<CertificationAccordionItemProp
   onToggle
 }) => {
   const containerRef = React.useRef<HTMLDivElement>(null);
+  const [imageErrors, setImageErrors] = React.useState<Record<string, boolean>>({});
 
   const handleMouseMove = (e: React.MouseEvent) => {
     const el = containerRef.current;
@@ -39,18 +40,23 @@ export const CertificationAccordionItem: React.FC<CertificationAccordionItemProp
 
   const getCertLogo = (code: string) => {
     switch (code) {
-      case "SEC+":
+      case "TESDA-CSS":
+        if (!imageErrors[code]) {
+          return (
+            <img 
+              src="/tesda-logo.png" 
+              alt="TESDA CSS" 
+              className="w-10 h-10 md:w-11 md:h-11 object-contain shrink-0 rounded-lg select-none"
+              onError={() => setImageErrors(prev => ({ ...prev, [code]: true }))}
+            />
+          );
+        }
         return (
           <svg viewBox="0 0 40 40" className="w-10 h-10 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M20 4L32 9V20C32 27.2 27 33.8 20 36C13 33.8 8 27.2 8 20V9L20 4Z" stroke="currentColor" className="text-red-500/30" strokeWidth="1.5" />
-            <path d="M20 7L29 11V19C29 24.6 25 29.8 20 31.7C15 29.8 11 24.6 11 19V11L20 7Z" fill="url(#comptia-grad)" />
-            <path d="M17 16H23M17 20H23M20 16V24" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
-            <defs>
-              <linearGradient id="comptia-grad" x1="11" y1="7" x2="29" y2="31" gradientUnits="userSpaceOnUse">
-                <stop stopColor="#F05A28" />
-                <stop stopColor="#E51937" />
-              </linearGradient>
-            </defs>
+            <rect width="40" height="40" rx="8" fill={isDarkMode ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.03)"} />
+            <rect x="8" y="10" width="24" height="16" rx="2" stroke="currentColor" className="text-zinc-500" strokeWidth="1.5" fill="none" />
+            <path d="M14 26H26M20 26V30M16 30H24" stroke="currentColor" className="text-zinc-500" strokeWidth="1.5" strokeLinecap="round" />
+            <circle cx="28" cy="12" r="4" fill={isDarkMode ? "#27272a" : "#f4f4f5"} stroke="#3b82f6" strokeWidth="1.5" />
           </svg>
         );
       case "CCNA":
@@ -93,8 +99,8 @@ export const CertificationAccordionItem: React.FC<CertificationAccordionItemProp
 
   const getSkillTags = (code: string) => {
     switch (code) {
-      case "SEC+":
-        return ["Threat Mitigation", "Cryptographic Defense", "Network Security Design", "Identity Governance"];
+      case "TESDA-CSS":
+        return ["Computer Assembly", "OS Configuration", "Network Diagnostics", "Server Setup"];
       case "CCNA":
         return ["Switching & Routing", "IP Address Schemes", "VLAN Subnetting", "Core Router Defenses"];
       case "AWS-CP":

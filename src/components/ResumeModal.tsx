@@ -266,11 +266,11 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
                     <div className="space-y-3">
                       <div className="space-y-1">
                         <div className="flex justify-between">
-                          <h4 className="text-sm font-semibold tracking-tight">CompTIA Security+</h4>
-                          <span className="font-mono text-xs text-zinc-500">SEC+</span>
+                          <h4 className="text-sm font-semibold tracking-tight">TESDA CSS (Computer System Servicing) NC II</h4>
+                          <span className="font-mono text-xs text-zinc-500">TESDA-CSS</span>
                         </div>
-                        <div className="text-xs font-mono text-zinc-400 italic">CompTIA</div>
-                        {renderATSParagraphAsBullets("Technical mastery in threat mitigation, cryptographic implementation, network defensive design, secure system integration, and host-level security mechanisms.")}
+                        <div className="text-xs font-mono text-zinc-400 italic">TESDA</div>
+                        {renderATSParagraphAsBullets("National certificate validating core competencies in setting up computer networks, configuring servers, and maintaining systems hardware.")}
                       </div>
 
                       <div className="space-y-1">

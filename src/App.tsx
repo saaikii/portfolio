@@ -678,10 +678,10 @@ const CERTIFICATIONS_LIST: Record<string, Certification[]> = {
   en: [
     {
       id: "01",
-      code: "SEC+",
-      title: "CompTIA Security+",
-      issuer: "CompTIA",
-      desc: "Technical mastery in threat mitigation, cryptographic implementation, network defensive design, and enterprise-wide host security management."
+      code: "TESDA-CSS",
+      title: "TESDA CSS (Computer System Servicing) NC II",
+      issuer: "TESDA",
+      desc: "National certificate validating core competencies in setting up computer networks, configuring servers, and maintaining systems hardware."
     },
     {
       id: "02",
@@ -708,10 +708,10 @@ const CERTIFICATIONS_LIST: Record<string, Certification[]> = {
   es: [
     {
       id: "01",
-      code: "SEC+",
-      title: "CompTIA Security+",
-      issuer: "CompTIA",
-      desc: "Dominio técnico en mitigación de amenazas, implementación criptográfica, diseño de red defensiva y control de accesos."
+      code: "TESDA-CSS",
+      title: "TESDA CSS (Servicio de Sistemas Informáticos) NC II",
+      issuer: "TESDA",
+      desc: "Certificado nacional que valida competencias clave en configuración de redes, servidores informáticos y mantenimiento de hardware de sistemas."
     },
     {
       id: "02",
@@ -738,10 +738,10 @@ const CERTIFICATIONS_LIST: Record<string, Certification[]> = {
   fr: [
     {
       id: "01",
-      code: "SEC+",
-      title: "CompTIA Security+",
-      issuer: "CompTIA",
-      desc: "Compétences techniques en cryptographie, sécurité informatique des infrastructures et mitigation des cyber-menaces."
+      code: "TESDA-CSS",
+      title: "TESDA CSS (Maintenance des Systèmes Informatiques) NC II",
+      issuer: "TESDA",
+      desc: "Certificat national validant les compétences dans la configuration de réseaux informatiques, les serveurs et la maintenance matérielle."
     },
     {
       id: "02",
@@ -768,10 +768,10 @@ const CERTIFICATIONS_LIST: Record<string, Certification[]> = {
   de: [
     {
       id: "01",
-      code: "SEC+",
-      title: "CompTIA Security+",
-      issuer: "CompTIA",
-      desc: "Technische Qualifikation in Netzwerksicherheit, Gefahrenabwehr, Kryptografie und Systemsicherung in Unternehmen."
+      code: "TESDA-CSS",
+      title: "TESDA CSS (Computersystem-Wartung & Support) NC II",
+      issuer: "TESDA",
+      desc: "Nationales Zertifikat zur Validierung von Kompetenzen bei der Einrichtung von Computernetzwerken, Servern und Hardware-Wartung."
     },
     {
       id: "02",
@@ -798,10 +798,10 @@ const CERTIFICATIONS_LIST: Record<string, Certification[]> = {
   ja: [
     {
       id: "01",
-      code: "SEC+",
-      title: "CompTIA Security+",
-      issuer: "CompTIA",
-      desc: "暗号化の実装、脆弱性対策、データ機密性、およびエンタープライズの防衛システムのコントロールを総合的に証明。"
+      code: "TESDA-CSS",
+      title: "TESDA CSS コンピュータシステム整備士国家資格 NC II",
+      issuer: "TESDA",
+      desc: "ＰＣネットワーク、サーバー構成、およびシステムハードウェアの高度なトラブルシューティングと保守を証明するフィリピン国家資格。"
     },
     {
       id: "02",
@@ -828,10 +828,10 @@ const CERTIFICATIONS_LIST: Record<string, Certification[]> = {
   zh: [
     {
       id: "01",
-      code: "SEC+",
-      title: "CompTIA Security+",
-      issuer: "CompTIA",
-      desc: "认证在密码学防御、网络架构加固、威胁分析与企业级系统脆弱性安全防护中的专家级实践技能。"
+      code: "TESDA-CSS",
+      title: "TESDA CSS 计算机系统技术服务国家二级证书 NC II",
+      issuer: "TESDA",
+      desc: "国家级专业证书，验证在计算机网络组建、服务器部署和硬件系统维护方面的核心技术能力。"
     },
     {
       id: "02",
@@ -1457,7 +1457,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     achievementsDesc: "Professional industry credentials validating masteries in systems, clouds, and routing defenses.",
     designAndHuman: "B.S. in Information Technology",
     academyOfArt: "Bachelor of Science in Information Technology",
-    ach1: "CompTIA Security+ & Cisco Certified Network Associate (CCNA) — Credentialed in enterprise cryptography, network defensive design, routing protocols, and systems defenses.",
+    ach1: "TESDA CSS (Computer System Servicing) NC II & Cisco Certified Network Associate (CCNA) — Credentialed in network configuration, server setup, advanced system maintenance, and routing protocols.",
     ach2: "AWS Certified Cloud Practitioner & Google IT Support — Validated in core AWS cloud infrastructures, PostgreSQL/SQL schemas, and system administration services.",
     cvFooterText: "Created for Academic & Technical Excellence",
     backToWorks: "Back to Works",
@@ -1586,7 +1586,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     achievementsDesc: "Credenciales de la industria profesional que validan maestría en sistemas, nubes y defensas.",
     designAndHuman: "Graduada de TI",
     academyOfArt: "Grado en Tecnología de la Información",
-    ach1: "CompTIA Security+ y Cisco Certified Network Associate (CCNA) — Credenciales en criptografía corporativa, diseño defensivo de redes, enrutamiento y defensas de sistemas.",
+    ach1: "TESDA CSS (Servicio de Sistemas Informáticos) NC II y Cisco Certified Network Associate (CCNA) — Credenciales en soporte de sistemas, configuración de servidores, enrutamiento y mantenimiento de hardware.",
     ach2: "AWS Certified Cloud Practitioner y Google IT Support — Validadas en infraestructura de nube AWS, bases de datos PostgreSQL y administración de sistemas.",
     cvFooterText: "Creado para la excelencia académica y técnica",
     backToWorks: "Volver a trabajos",
@@ -1715,7 +1715,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     achievementsDesc: "Titres professionnels du secteur validant la maîtrise des systèmes, des clouds et des défenses de routage.",
     designAndHuman: "B.S. en Informatique et Réseaux",
     academyOfArt: "Holy Trinity College de General Santos City",
-    ach1: "CompTIA Security+ & Cisco Certified Network Associate (CCNA) — Certifié en cryptographie d'entreprise, conception défensive de réseau, protocoles de routage et systèmes de défense.",
+    ach1: "TESDA CSS (Maintenance des Systèmes Informatiques) NC II & Cisco Certified Network Associate (CCNA) — Certifié en maintenance de matériel informatique, configuration de serveurs et protocoles de routage.",
     ach2: "AWS Certified Cloud Practitioner & Google IT Support — Compétences validées dans l'infrastructure cloud AWS, les schémas de bases de données PostgreSQL/SQL et l'administration système.",
     cvFooterText: "Créé pour l'excellence académique et technique",
     backToWorks: "Retour aux projets",
@@ -1844,7 +1844,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     achievementsDesc: "Professionelle Branchennachweise zur Validierung von Kenntnissen in Systemen, Clouds und Routing-Abwehr.",
     designAndHuman: "B.S. in Informationstechnologie",
     academyOfArt: "Holy Trinity College of General Santos City",
-    ach1: "CompTIA Security+ & Cisco Certified Network Associate (CCNA) — Zertifiziert in Unternehmens-Kryptographie, defensivem Netzwerkdesign, Routing-Protokollen und Systemverteidigung.",
+    ach1: "TESDA CSS (Computersystem-Wartung & Support) NC II & Cisco Certified Network Associate (CCNA) — Zertifiziert in PC-Wartung, Computernetzwerken, Serververwaltung und Routing-Protokollen.",
     ach2: "AWS Certified Cloud Practitioner & Google IT Support — Validierte Kompetenzen in AWS-Cloud-Infrastruktur, PostgreSQL/SQL-Schemas und Systemadministration.",
     cvFooterText: "Erstellt für akademische und technische Exzellenz",
     backToWorks: "Zurück zu Arbeiten",
@@ -1973,7 +1973,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     achievementsDesc: "システム、クラウド、およびルーティング防衛における専門知識を証明する業界資格。",
     designAndHuman: "情報技術学士 (B.S. in Information Technology)",
     academyOfArt: "ホーリー・トリニティ・カレッジ (Holy Trinity College of General Santos City)",
-    ach1: "CompTIA Security+ および Cisco Certified Network Associate (CCNA) 認定 — 企業向け暗号化、防御的ネットワーク設計、ルーティングプロトコル、およびシステム防衛の専門スキル。",
+    ach1: "TESDA CSS (コンピュータシステム整備士) NC II および Cisco Certified Network Associate (CCNA) 認定 — PC組み立て、OSおよびサーバー構成、ネットワーク整備、およびルーティングプロトコルの専門スキル。",
     ach2: "AWS Certified Cloud Practitioner および Google IT Support 認定 — AWSクラウドインフラストラクチャ、PostgreSQL/SQLデータベース設計、およびシステム管理スキルへの適合。",
     cvFooterText: "学術的および技術的卓越性のために構築",
     backToWorks: "実績一覧に戻る",
@@ -2102,7 +2102,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     achievementsDesc: "验证在系统、云和路由防御领域专业掌握程度的行业专业凭证。",
     designAndHuman: "信息技术理学学士",
     academyOfArt: "桑托斯将军城圣三一学院 (Holy Trinity College of General Santos City)",
-    ach1: "CompTIA Security+ 与 Cisco Certified Network Associate (CCNA) 认证 — 具备企业级密码学、防御性网络设计、路由协议以及系统安全防御方面的专业技术凭证。",
+    ach1: "TESDA CSS (计算机系统技术服务) NC II 与 Cisco Certified Network Associate (CCNA) 认证 — 具备计算机组装、操作系统与服务器配置、网络维护以及路由协议等专业的实践技能凭证。",
     ach2: "AWS Certified Cloud Practitioner 与 Google IT Support 认证 — 验证在 AWS 云计算基础设施、PostgreSQL/SQL 数据库架构以及系统管理服务方面的核心能力。",
     cvFooterText: "为学术与技术卓越而打造",
     backToWorks: "返回作品",
