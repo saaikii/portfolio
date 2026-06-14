@@ -7242,8 +7242,50 @@ export default function App() {
             </motion.div>
 
             {/* Content Body */}
-            <div className="flex flex-col lg:flex-row gap-10 lg:gap-32 w-full max-w-[1600px] mx-auto flex-1">
-              <div className="flex-1 flex flex-col gap-6 lg:border-r border-dashed border-zinc-500/20 pr-0 lg:pr-16">
+            <div className="flex flex-col items-center justify-center gap-10 w-full max-w-[800px] mx-auto flex-1">
+              <div className="w-full flex flex-col items-center gap-6 text-center">
+                {/* Social Links on Contact Form */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.6, duration: 0.8 }}
+                  className="flex gap-4 mb-2 justify-center"
+                >
+                  <a
+                    href="https://x.com/saitokki13"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-full border transition-all duration-300 hover:scale-110 ${isDarkMode ? "border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-600 bg-zinc-900/50" : "border-zinc-300 text-zinc-500 hover:text-black hover:border-zinc-500 bg-white"}`}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      className="w-[18px] h-[18px] md:w-5 md:h-5 fill-current"
+                    >
+                      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 22.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                    </svg>
+                  </a>
+                  <a
+                    href="https://www.facebook.com/saikiiiiii/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-full border transition-all duration-300 hover:scale-110 ${isDarkMode ? "border-zinc-800 text-zinc-400 hover:text-[#1877F2]" : "border-zinc-300 text-zinc-500 hover:text-[#1877F2]"}`}
+                  >
+                    <Facebook
+                      size={20}
+                      className="md:w-6 md:h-6"
+                      fill="currentColor"
+                      strokeWidth={0}
+                    />
+                  </a>
+                  <a
+                    href="https://github.com/saaikii"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-full border transition-all duration-300 hover:scale-110 ${isDarkMode ? "border-zinc-800 text-zinc-400 hover:text-white" : "border-zinc-300 text-zinc-500 hover:text-black hover:border-black"}`}
+                  >
+                    <Github size={20} className="md:w-6 md:h-6" />
+                  </a>
+                </motion.div>
                 <motion.h2
                   initial={{ opacity: 0, x: -30 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -7374,329 +7416,10 @@ export default function App() {
                   </div>
                 </motion.button>
 
-                {/* Social Links on Contact Form */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.6, duration: 0.8 }}
-                  className="flex gap-4 mt-8 lg:mt-auto pt-8 lg:pt-0"
-                >
-                  <a
-                    href="https://x.com/saitokki13"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-full border transition-all duration-300 hover:scale-110 ${isDarkMode ? "border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-600 bg-zinc-900/50" : "border-zinc-300 text-zinc-500 hover:text-black hover:border-zinc-500 bg-white"}`}
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      className="w-[18px] h-[18px] md:w-5 md:h-5 fill-current"
-                    >
-                      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 22.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                    </svg>
-                  </a>
-                  <a
-                    href="https://www.facebook.com/saikiiiiii/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-full border transition-all duration-300 hover:scale-110 ${isDarkMode ? "border-zinc-800 text-zinc-400 hover:text-[#1877F2]" : "border-zinc-300 text-zinc-500 hover:text-[#1877F2]"}`}
-                  >
-                    <Facebook
-                      size={20}
-                      className="md:w-6 md:h-6"
-                      fill="currentColor"
-                      strokeWidth={0}
-                    />
-                  </a>
-                  <a
-                    href="https://github.com/saaikii"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-full border transition-all duration-300 hover:scale-110 ${isDarkMode ? "border-zinc-800 text-zinc-400 hover:text-white" : "border-zinc-300 text-zinc-500 hover:text-black hover:border-black"}`}
-                  >
-                    <Github size={20} className="md:w-6 md:h-6" />
-                  </a>
-                </motion.div>
               </div>
 
-              <motion.div
-                initial={{ opacity: 0, y: 40 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  delay: 0.6,
-                  duration: 0.8,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-                className="flex-1 w-full lg:max-w-lg pb-24 lg:pb-0"
-              >
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (isContactSubmitting) return;
-
-                    const nameValid = validateField(
-                      "name",
-                      contactFormData.name,
-                    );
-                    const emailValid = validateField(
-                      "email",
-                      contactFormData.email,
-                    );
-                    const messageValid = validateField(
-                      "message",
-                      contactFormData.message,
-                    );
-
-                    setContactFormTouched({
-                      name: true,
-                      email: true,
-                      message: true,
-                    });
-
-                    if (!nameValid || !emailValid || !messageValid) return;
-
-                    setIsContactSubmitting(true);
-
-                    setTimeout(() => {
-                      const subject = encodeURIComponent(
-                        `New Inquiry from ${contactFormData.name}`,
-                      );
-                      const body = encodeURIComponent(
-                        `Name: ${contactFormData.name}\nEmail: ${contactFormData.email}\n\nMessage:\n${contactFormData.message}`,
-                      );
-                      window.location.href = `mailto:imadummy72@gmail.com?subject=${subject}&body=${body}`;
-
-                      setIsContactSubmitting(false);
-                      handleContactClose();
-
-                      if (inquiryToastTimeoutRef.current) {
-                        clearTimeout(inquiryToastTimeoutRef.current);
-                      }
-                      setShowInquiryToast(true);
-                      inquiryToastTimeoutRef.current = setTimeout(() => {
-                        setShowInquiryToast(false);
-                      }, 4000);
-                    }, 1500);
-                  }}
-                  className="flex flex-col gap-6 sm:gap-8 pt-4 pb-12 lg:pb-0"
-                >
-                  <motion.div
-                    animate={
-                      contactFormErrors.name ? { x: [-4, 4, -4, 4, 0], scale: [1, 0.97, 1.03, 0.98, 1.01, 1] } : { scale: 1 }
-                    }
-                    transition={{ duration: 0.45 }}
-                    className="flex flex-col gap-2 relative"
-                  >
-                    <div className="flex justify-between items-center">
-                      <label
-                        htmlFor="name"
-                        className={`font-mono text-xs tracking-widest uppercase font-semibold ${isDarkMode ? "text-zinc-300" : "text-zinc-900"}`}
-                      >
-                        {TRANSLATIONS[currentLang].fullName}
-                      </label>
-                      {contactFormTouched.name &&
-                        !contactFormErrors.name &&
-                        contactFormData.name && (
-                          <motion.span
-                            initial={{ opacity: 0, scale: 0.5 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            className="text-green-500"
-                          >
-                            <Check size={14} />
-                          </motion.span>
-                        )}
-                    </div>
-                    <input
-                      type="text"
-                      id="name"
-                      name="name"
-                      value={contactFormData.name}
-                      onChange={handleInputChange}
-                      onBlur={handleBlur}
-                      disabled={isContactSubmitting}
-                      className={`w-full bg-transparent border-b sm:border py-3 px-1 sm:px-5 text-base sm:text-lg font-light outline-none transition-all duration-300 rounded-none sm:rounded placeholder:opacity-30 ${
-                        isContactSubmitting
-                          ? "opacity-50 cursor-not-allowed border-zinc-700/50"
-                          : contactFormErrors.name
-                            ? "border-red-500 text-red-500 focus:border-red-500"
-                            : isDarkMode
-                              ? "border-zinc-800 text-white focus:border-zinc-100"
-                              : "border-zinc-300 text-black focus:border-zinc-900"
-                      }`}
-                      placeholder={TRANSLATIONS[currentLang].placeholderName}
-                    />
-                    <AnimatePresence>
-                      {contactFormErrors.name && (
-                        <motion.div
-                          initial={{ opacity: 0, x: -10 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          exit={{ opacity: 0, x: -10 }}
-                          className="flex items-center gap-2 mt-2 text-red-500"
-                        >
-                          <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
-                          <p className="text-xs sm:text-sm font-medium tracking-tight uppercase">
-                            {contactFormErrors.name}
-                          </p>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </motion.div>
-
-                  <motion.div
-                    animate={
-                      contactFormErrors.email ? { x: [-4, 4, -4, 4, 0], scale: [1, 0.97, 1.03, 0.98, 1.01, 1] } : { scale: 1 }
-                    }
-                    transition={{ duration: 0.45 }}
-                    className="flex flex-col gap-2 relative"
-                  >
-                    <div className="flex justify-between items-center">
-                      <label
-                        htmlFor="email"
-                        className={`font-mono text-xs tracking-widest uppercase font-semibold ${isDarkMode ? "text-zinc-300" : "text-zinc-900"}`}
-                      >
-                        {TRANSLATIONS[currentLang].emailAddress}
-                      </label>
-                      {contactFormTouched.email &&
-                        !contactFormErrors.email &&
-                        contactFormData.email && (
-                          <motion.span
-                            initial={{ opacity: 0, scale: 0.5 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            className="text-green-500"
-                          >
-                            <Check size={14} />
-                          </motion.span>
-                        )}
-                    </div>
-                    <input
-                      type="email"
-                      id="email"
-                      name="email"
-                      value={contactFormData.email}
-                      onChange={handleInputChange}
-                      onBlur={handleBlur}
-                      disabled={isContactSubmitting}
-                      className={`w-full bg-transparent border-b sm:border py-3 px-1 sm:px-5 text-base sm:text-lg font-light outline-none transition-all duration-300 rounded-none sm:rounded placeholder:opacity-30 ${
-                        isContactSubmitting
-                          ? "opacity-50 cursor-not-allowed border-zinc-700/50"
-                          : contactFormErrors.email
-                            ? "border-red-500 text-red-500 focus:border-red-500"
-                            : isDarkMode
-                              ? "border-zinc-800 text-white focus:border-zinc-100"
-                              : "border-zinc-300 text-black focus:border-zinc-900"
-                      }`}
-                      placeholder={TRANSLATIONS[currentLang].placeholderEmail}
-                    />
-                    <AnimatePresence>
-                      {contactFormErrors.email && (
-                        <motion.div
-                          initial={{ opacity: 0, x: -10 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          exit={{ opacity: 0, x: -10 }}
-                          className="flex items-center gap-2 mt-2 text-red-500"
-                        >
-                          <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
-                          <p className="text-xs sm:text-sm font-medium tracking-tight uppercase">
-                            {contactFormErrors.email}
-                          </p>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </motion.div>
-
-                  <motion.div
-                    animate={
-                      contactFormErrors.message ? { x: [-4, 4, -4, 4, 0], scale: [1, 0.97, 1.03, 0.98, 1.01, 1] } : { scale: 1 }
-                    }
-                    transition={{ duration: 0.45 }}
-                    className="flex flex-col gap-2 relative"
-                  >
-                    <div className="flex justify-between items-center">
-                      <label
-                        htmlFor="message"
-                        className={`font-mono text-xs tracking-widest uppercase font-semibold ${isDarkMode ? "text-zinc-300" : "text-zinc-900"}`}
-                      >
-                        {TRANSLATIONS[currentLang].projectDetails}
-                      </label>
-                      {contactFormTouched.message &&
-                        !contactFormErrors.message &&
-                        contactFormData.message && (
-                          <motion.span
-                            initial={{ opacity: 0, scale: 0.5 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            className="text-green-500"
-                          >
-                            <Check size={14} />
-                          </motion.span>
-                        )}
-                    </div>
-                    <textarea
-                      id="message"
-                      name="message"
-                      rows={4}
-                      value={contactFormData.message}
-                      onChange={handleInputChange}
-                      onBlur={handleBlur}
-                      disabled={isContactSubmitting}
-                      className={`w-full bg-transparent border-b sm:border py-3 px-1 sm:px-5 text-base sm:text-lg font-light outline-none transition-all duration-300 rounded-none sm:rounded resize-none placeholder:opacity-30 ${
-                        isContactSubmitting
-                          ? "opacity-50 cursor-not-allowed border-zinc-700/50"
-                          : contactFormErrors.message
-                            ? "border-red-500 text-red-500 focus:border-red-500"
-                            : isDarkMode
-                              ? "border-zinc-800 text-white focus:border-zinc-100"
-                              : "border-zinc-300 text-black focus:border-zinc-900"
-                      }`}
-                      placeholder={TRANSLATIONS[currentLang].placeholderProject}
-                    />
-                    <AnimatePresence>
-                      {contactFormErrors.message && (
-                        <motion.div
-                          initial={{ opacity: 0, x: -10 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          exit={{ opacity: 0, x: -10 }}
-                          className="flex items-center gap-2 mt-2 text-red-500"
-                        >
-                          <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
-                          <p className="text-xs sm:text-sm font-medium tracking-tight uppercase">
-                            {contactFormErrors.message}
-                          </p>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </motion.div>
-
-                  <button
-                    type="submit"
-                    disabled={isContactSubmitting}
-                    className={`group flex items-center justify-center gap-2 font-mono text-xs sm:text-sm tracking-[0.2em] uppercase py-4 mt-2 rounded-full transition-all duration-500 relative overflow-hidden ${
-                      isContactSubmitting
-                        ? "opacity-80 cursor-not-allowed bg-zinc-500/35 text-zinc-400"
-                        : isDarkMode
-                          ? "bg-white text-zinc-900 hover:bg-zinc-200"
-                          : "bg-zinc-900 text-white hover:bg-black shadow-xl shadow-black/10"
-                    }`}
-                  >
-                    {isContactSubmitting ? (
-                      <>
-                        <Loader2 size={16} className="animate-spin text-current" />
-                        <span className="relative z-10">{SENDING_TRANSLATIONS[currentLang] || "Sending..."}</span>
-                      </>
-                    ) : (
-                      <>
-                        <span className="relative z-10 transition-transform group-hover:-translate-x-1">
-                          {TRANSLATIONS[currentLang].sendInquiry}
-                        </span>
-                        <ArrowUpRight
-                          size={18}
-                          className="relative z-10 transition-all group-hover:translate-x-1 group-hover:-translate-y-1"
-                        />
-                      </>
-                    )}
-                  </button>
-                </form>
-              </motion.div>
-            </div>
-          </motion.div>
+              </div>
+            </motion.div>
         )}
       </AnimatePresence>
 
