@@ -3,15 +3,11 @@ import React, { useEffect, useRef, useState } from "react";
 interface InteractiveAsciiArtProps {
   isDarkMode?: boolean;
   themeColorRgb?: [number, number, number];
-  cellW?: number;
-  cellH?: number;
 }
 
 export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
   isDarkMode = true,
-  themeColorRgb = [6, 182, 212],
-  cellW = 14,
-  cellH = 18
+  themeColorRgb = [6, 182, 212]
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -144,8 +140,8 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
     let height = (canvas.height = container.clientHeight || window.innerHeight);
 
     // Grid cell dimensions for clean spacing
-    const w = cellW; 
-    const h = cellH; 
+    const cellW = 14; 
+    const cellH = 18; 
 
     const handleResize = () => {
       if (!canvas || !container) return;
@@ -166,8 +162,8 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
       m.x += (m.targetX - m.x) * 0.12;
       m.y += (m.targetY - m.y) * 0.12;
 
-      const cols = Math.floor(width / w);
-      const rows = Math.floor(height / h);
+      const cols = Math.floor(width / cellW);
+      const rows = Math.floor(height / cellH);
 
       // Canvas typography configuration
       ctx.font = "bold 11px monospace";
@@ -179,8 +175,8 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           // Normal screen position of each character cell
-          const baseSx = c * w + w / 2;
-          const baseSy = r * h + h / 2;
+          const baseSx = c * cellW + cellW / 2;
+          const baseSy = r * cellH + cellH / 2;
 
           // Normalized spatial fields
           const nx = c / cols;
@@ -290,12 +286,12 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
       window.removeEventListener("resize", handleResize);
       cancelAnimationFrame(animId);
     };
-  }, [isInView, cellW, cellH]);
+  }, [isInView]);
 
   return (
     <div
       ref={containerRef}
-      className="absolute -top-32 md:-top-48 left-0 right-0 bottom-0 pointer-events-none overflow-hidden z-[-1]"
+      className="absolute -top-32 md:-top-48 left-0 right-0 bottom-0 pointer-events-auto overflow-hidden z-0"
     >
       <canvas
         ref={canvasRef}

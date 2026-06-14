@@ -7243,7 +7243,6 @@ export default function App() {
             {/* Content Body */}
             <div className="flex flex-col items-center justify-center gap-10 w-full max-w-[800px] mx-auto flex-1">
               <div className="w-full flex flex-col items-center gap-6 text-center">
-                <InteractiveAsciiArt isDarkMode={isDarkMode} themeColorRgb={activeTheme.rgb} cellW={28} cellH={36} />
                 {/* Social Links on Contact Form */}
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
