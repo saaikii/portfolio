@@ -2328,19 +2328,6 @@ export default function App() {
       <div 
         className={`mt-4 md:mt-6 flex flex-col gap-2 relative footer-theme-selector ${isMobile ? "flex md:hidden" : "hidden md:flex"}`}
       >
-        <div className="flex items-center gap-1.5 text-zinc-600 text-[10px] tracking-widest uppercase font-semibold select-none">
-          <span>{TRANSLATIONS[currentLang].themeLabel}</span>
-          <span className="text-zinc-700 font-normal">/</span>
-          <motion.span 
-            key={activeTheme.id}
-            initial={{ opacity: 0, y: -2 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-zinc-400 font-medium"
-          >
-            {TRANSLATIONS[currentLang][activeTheme.id]}
-          </motion.span>
-        </div>
-
         <div className="flex flex-row gap-3 items-center mt-1 pointer-events-auto">
           {FOOTER_THEMES.map((theme) => {
             const isSelected = theme.id === footerThemeId;
@@ -7519,13 +7506,14 @@ export default function App() {
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
             className={`fixed bottom-6 m-auto left-0 right-0 w-max max-w-xs z-[60] flex items-center gap-3 px-5 py-3 rounded-full shadow-2xl border ${
               isDarkMode 
-                ? "bg-zinc-950/90 border-cyan-800/60 text-white backdrop-blur-md" 
-                : "bg-white/90 border-cyan-200/80 text-black backdrop-blur-md"
+                ? "bg-zinc-950/90 text-white backdrop-blur-md" 
+                : "bg-white/90 text-black backdrop-blur-md"
             }`}
+            style={{ borderColor: `${activeTheme.hex}60` }}
           >
-            <span className={`flex flex-shrink-0 items-center justify-center w-6 h-6 rounded-md ${
-              isDarkMode ? "bg-cyan-500 text-black" : "bg-cyan-500 text-white"
-            }`}>
+            <span className={`flex flex-shrink-0 items-center justify-center w-6 h-6 rounded-md text-white`}
+              style={{ backgroundColor: activeTheme.hex }}
+            >
               <Check size={12} className="stroke-[3]" />
             </span>
             <span className="text-sm font-medium tracking-tight">
