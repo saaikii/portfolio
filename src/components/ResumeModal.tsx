@@ -275,11 +275,11 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
 
                       <div className="space-y-1">
                         <div className="flex justify-between">
-                          <h4 className="text-sm font-semibold tracking-tight">Cisco Certified Network Associate</h4>
-                          <span className="font-mono text-xs text-zinc-500">CCNA</span>
+                          <h4 className="text-sm font-semibold tracking-tight">Cisco Networking Academy Certifications</h4>
+                          <span className="font-mono text-xs text-zinc-500">CISCO-NETACAD</span>
                         </div>
-                        <div className="text-xs font-mono text-zinc-400 italic">Cisco Systems</div>
-                        {renderATSParagraphAsBullets("Broad knowledge covering network security architectures, IP routing protocols, structural subnet configurations, and robust routing infrastructure.")}
+                        <div className="text-xs font-mono text-zinc-400 italic">Cisco Networking Academy</div>
+                        {renderATSParagraphAsBullets("Completed professional courses including Introduction to Cybersecurity and Exploring Networking with Cisco Packet Tracer, validating core competencies in threat management, Cisco Packet Tracer diagnostics, and device security configuration.")}
                       </div>
 
                       <div className="space-y-1">

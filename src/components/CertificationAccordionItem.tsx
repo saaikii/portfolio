@@ -46,7 +46,7 @@ export const CertificationAccordionItem: React.FC<CertificationAccordionItemProp
             <img 
               src="/tesda-logo.png" 
               alt="TESDA CSS" 
-              className="w-10 h-10 md:w-11 md:h-11 object-contain shrink-0 rounded-lg select-none"
+              className="w-full h-full object-contain scale-[0.88] shrink-0 rounded-lg select-none transition-transform duration-300"
               onError={() => setImageErrors(prev => ({ ...prev, [code]: true }))}
             />
           );
@@ -59,17 +59,33 @@ export const CertificationAccordionItem: React.FC<CertificationAccordionItemProp
             <circle cx="28" cy="12" r="4" fill={isDarkMode ? "#27272a" : "#f4f4f5"} stroke="#3b82f6" strokeWidth="1.5" />
           </svg>
         );
-      case "CCNA":
+      case "CISCO-CTM":
+      case "CISCO-IC":
+      case "CISCO-PT":
+      case "CISCO-NETACAD":
+        if (!imageErrors[code]) {
+          return (
+            <img 
+              src="/cisco-logo.png" 
+              alt="Cisco Networking Academy" 
+              className="w-full h-full object-cover scale-[1.15] shrink-0 rounded-lg select-none transition-transform duration-300"
+              onError={() => setImageErrors(prev => ({ ...prev, [code]: true }))}
+            />
+          );
+        }
         return (
           <svg viewBox="0 0 40 40" className="w-10 h-10 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="6" y="16" width="2" height="8" rx="1" fill="#049FD9" />
-            <rect x="10" y="12" width="2" height="16" rx="1" fill="#049FD9" />
-            <rect x="14" y="9" width="2" height="22" rx="1" fill="#049FD9" />
-            <rect x="18" y="14" width="2" height="12" rx="1" fill="#049FD9" />
-            <rect x="22" y="14" width="2" height="12" rx="1" fill="#049FD9" />
-            <rect x="26" y="9" width="2" height="22" rx="1" fill="#049FD9" />
-            <rect x="30" y="12" width="2" height="16" rx="1" fill="#049FD9" />
-            <rect x="34" y="16" width="2" height="8" rx="1" fill="#049FD9" />
+            <rect width="40" height="40" rx="8" fill={isDarkMode ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.03)"} />
+            <g transform="translate(0, 0)">
+              <rect x="6" y="16" width="2" height="8" rx="1" fill="#049FD9" />
+              <rect x="10" y="12" width="2" height="16" rx="1" fill="#049FD9" />
+              <rect x="14" y="9" width="2" height="22" rx="1" fill="#049FD9" />
+              <rect x="18" y="14" width="2" height="12" rx="1" fill="#049FD9" />
+              <rect x="22" y="14" width="2" height="12" rx="1" fill="#049FD9" />
+              <rect x="26" y="9" width="2" height="22" rx="1" fill="#049FD9" />
+              <rect x="30" y="12" width="2" height="16" rx="1" fill="#049FD9" />
+              <rect x="34" y="16" width="2" height="8" rx="1" fill="#049FD9" />
+            </g>
             <path d="M4 31.5H36" stroke="currentColor" className="text-sky-500/30" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
         );
@@ -101,8 +117,14 @@ export const CertificationAccordionItem: React.FC<CertificationAccordionItemProp
     switch (code) {
       case "TESDA-CSS":
         return ["Computer Assembly", "OS Configuration", "Network Diagnostics", "Server Setup"];
-      case "CCNA":
-        return ["Switching & Routing", "IP Address Schemes", "VLAN Subnetting", "Core Router Defenses"];
+      case "CISCO-CTM":
+        return ["Cybersecurity Governance", "Threat Management", "Risk Assessment", "Network Defense"];
+      case "CISCO-IC":
+        return ["Cybersecurity Principles", "Threat Defense", "Network Security", "Vulnerability Assessment"];
+      case "CISCO-PT":
+        return ["Cisco Packet Tracer", "Network Prototyping", "Switching & Routing", "Virtual Lab Diagnostics"];
+      case "CISCO-NETACAD":
+        return ["Cybersecurity Operations", "Threat Diagnostics", "Cisco Packet Tracer", "Network Prototyping"];
       case "AWS-CP":
         return ["AWS Cloud Practitioner", "IAM Roles & Security", "Data Governance Policy", "Elastic Infrastructures"];
       case "Google-IT":
@@ -196,11 +218,7 @@ export const CertificationAccordionItem: React.FC<CertificationAccordionItemProp
             <div className="pt-2 md:pt-4 pb-2 md:pb-4 px-4 md:px-6 flex flex-col md:flex-row gap-4 md:gap-16">
               {/* Spacer offset with the active certification logo */}
               <div className="w-32 shrink-0 hidden md:flex items-start">
-                <div className={`w-12 h-12 md:w-14 md:h-14 rounded-xl flex items-center justify-center border transition-colors ${
-                  isDarkMode 
-                    ? "bg-[#141418] border-zinc-850" 
-                    : "bg-zinc-50 border-zinc-150"
-                }`}>
+                <div className="w-12 h-12 md:w-14 md:h-14 rounded-xl flex items-center justify-center border overflow-hidden bg-white border-black border-2">
                   {getCertLogo(cert.code)}
                 </div>
               </div>
@@ -209,9 +227,7 @@ export const CertificationAccordionItem: React.FC<CertificationAccordionItemProp
               <div className="flex-1 max-w-3xl flex flex-col gap-4 md:gap-8">
                 {/* Mobile Identity Badge */}
                 <div className="flex md:hidden items-center gap-4 py-2 border-b border-dashed border-zinc-800/10 dark:border-zinc-100/5">
-                  <div className={`w-10 h-10 rounded-lg flex items-center justify-center border ${
-                    isDarkMode ? "bg-[#141418] border-zinc-850" : "bg-zinc-50 border-zinc-150"
-                  }`}>
+                  <div className="w-10 h-10 rounded-lg flex items-center justify-center border overflow-hidden bg-white border-black border-2">
                     {getCertLogo(cert.code)}
                   </div>
                   <div>

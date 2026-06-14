@@ -38,6 +38,7 @@ import {
   BoxSelect,
   Loader2,
   Briefcase,
+  Award,
   ChevronLeft,
   ChevronRight,
   ChevronDown,
@@ -87,6 +88,7 @@ import {
 import Lenis from "lenis";
 import { SafeImage } from "./components/SafeImage";
 import { ResumeModal } from "./components/ResumeModal";
+
 import { MusicPlayerProfile } from "./components/MusicPlayerProfile";
 import { InteractiveAsciiArt } from "./components/InteractiveAsciiArt";
 import { Marquee } from "./components/Marquee";
@@ -672,9 +674,7 @@ const EXPERIENCES: Experience[] = [
       "Successfully graduated with a Bachelor of Science in Information Technology. Focused on enterprise software systems, data network design, advanced computer programming, and full-stack system architecture. Acquired core competencies in designing, developing, deploying, and maintaining secure database models and robust interactive terminal applications.",
     skills: [],
   },
-];
-
-const CERTIFICATIONS_LIST: Record<string, Certification[]> = {
+];const CERTIFICATIONS_LIST: Record<string, Certification[]> = {
   en: [
     {
       id: "01",
@@ -685,24 +685,24 @@ const CERTIFICATIONS_LIST: Record<string, Certification[]> = {
     },
     {
       id: "02",
-      code: "CCNA",
-      title: "Cisco Certified Network Associate",
-      issuer: "Cisco Systems",
-      desc: "Hands-on capabilities in switching architectures, IP routers, subnet subnetting strategies, and secure network infrastructure routing."
+      code: "CISCO-CTM",
+      title: "Cyber Threat Management",
+      issuer: "Cisco Networking Academy",
+      desc: "Validated skill in cybersecurity governance, vulnerability scanning, active defense policies, and threat intelligence management systems."
     },
     {
       id: "03",
-      code: "AWS-CP",
-      title: "AWS Certified Practitioner",
-      issuer: "Amazon Web Services",
-      desc: "Validated understanding of the global AWS Cloud framework, default cloud security compliance, IAM accounts, and elastic infrastructure."
+      code: "CISCO-IC",
+      title: "Introduction to Cybersecurity",
+      issuer: "Cisco Networking Academy",
+      desc: "Acquired core knowledge in digital privacy, network risk vectors, cybersecurity landscapes, and foundational threat protection."
     },
     {
       id: "04",
-      code: "Google-IT",
-      title: "Google IT Support Professional",
-      issuer: "Google",
-      desc: "Foundation in Linux command line workflows, advanced systems repair, directory administration, and scalable network diagnostics."
+      code: "CISCO-PT",
+      title: "Exploring Networking with Cisco Packet Tracer",
+      issuer: "Cisco Networking Academy",
+      desc: "Hands-on virtual simulation experience designing switches, routing topologies, subnet arrays, and testing live packet telemetry."
     }
   ],
   es: [
@@ -715,24 +715,24 @@ const CERTIFICATIONS_LIST: Record<string, Certification[]> = {
     },
     {
       id: "02",
-      code: "CCNA",
-      title: "Cisco Certified Network Associate",
-      issuer: "Cisco Systems",
-      desc: "Capacidades prácticas en infraestructuras de enrutamiento y conmutación Cisco, redes LAN/WAN y subredes IP."
+      code: "CISCO-CTM",
+      title: "Gestión de Amenazas Cibernéticas",
+      issuer: "Cisco Networking Academy",
+      desc: "Comprenda la gobernanza de ciberseguridad, arquitectura de defensa y construya habilidades para gestionar amenazas reales."
     },
     {
       id: "03",
-      code: "AWS-CP",
-      title: "AWS Certified Practitioner",
-      issuer: "Amazon Web Services",
-      desc: "Comprensión de la infraestructura global de la nube de AWS, políticas de seguridad federada, IAM y servicios elásticos."
+      code: "CISCO-IC",
+      title: "Introducción a la Ciberseguridad",
+      issuer: "Cisco Networking Academy",
+      desc: "Explore el apasionante campo de la ciberseguridad, incluyendo la privacidad digital y la importancia de proteger datos en entornos de red."
     },
     {
       id: "04",
-      code: "Google-IT",
-      title: "Google IT Support Professional",
-      issuer: "Google",
-      desc: "Fundamentos sólidos en la terminal de Linux, reparación del hardware/software, redes y soporte técnico empresarial."
+      code: "CISCO-PT",
+      title: "Exploración de Redes con Cisco Packet Tracer",
+      issuer: "Cisco Networking Academy",
+      desc: "Práctica en el uso de Cisco Packet Tracer para configurar, administrar y monitorear redes virtuales de sucursales de manera segura."
     }
   ],
   fr: [
@@ -745,24 +745,24 @@ const CERTIFICATIONS_LIST: Record<string, Certification[]> = {
     },
     {
       id: "02",
-      code: "CCNA",
-      title: "Cisco Certified Network Associate",
-      issuer: "Cisco Systems",
-      desc: "Maîtrise de l'administration réseau, configuration des protocoles de routage IP Cisco et structuration des sous-réseaux."
+      code: "CISCO-CTM",
+      title: "Gestion des Cybermenaces",
+      issuer: "Cisco Networking Academy",
+      desc: "Maîtrise de la gouvernance de cybersécurité, de l'architecture défensive et des compétences de gestion des menaces."
     },
     {
       id: "03",
-      code: "AWS-CP",
-      title: "AWS Certified Practitioner",
-      issuer: "Amazon Web Services",
-      desc: "Validation des connaissances du Cloud AWS, de la sécurité par politique IAM, du stockage et des bases de données."
+      code: "CISCO-IC",
+      title: "Introduction à la Cybersécurité",
+      issuer: "Cisco Networking Academy",
+      desc: "Découverte de l'univers de la cybersécurité, de la confidentialité numérique et des méthodes de protection fondamentales."
     },
     {
       id: "04",
-      code: "Google-IT",
-      title: "Google IT Support Professional",
-      issuer: "Google",
-      desc: "Compétences professionnelles sur le shell Linux, l'administration système et la maintenance informatique avancée."
+      code: "CISCO-PT",
+      title: "Explororation des Réseaux avec Cisco Packet Tracer",
+      issuer: "Cisco Networking Academy",
+      desc: "Entraînement pratique avec Cisco Packet Tracer pour configurer, gérer et surveiller des réseaux d'entreprise virtuels."
     }
   ],
   de: [
@@ -775,24 +775,24 @@ const CERTIFICATIONS_LIST: Record<string, Certification[]> = {
     },
     {
       id: "02",
-      code: "CCNA",
-      title: "Cisco Certified Network Associate",
-      issuer: "Cisco Systems",
-      desc: "Ziele in Switching-Systemen, Routing-Protokollen, IP-Subnetzstrukturen und modernen Transportprotokollen."
+      code: "CISCO-CTM",
+      title: "Cyber-Bedrohungsmanagement",
+      issuer: "Cisco Networking Academy",
+      desc: "Grundlagen der Cybersecurity-Governance, Abwehrarchitektur und der Aufbau von Fähigkeiten zum Management von Bedrohungen."
     },
     {
       id: "03",
-      code: "AWS-CP",
-      title: "AWS Certified Practitioner",
-      issuer: "Amazon Web Services",
-      desc: "Kenntnisse der globalen AWS-Cloud-Infrastruktur, Sicherheitsstandards, IAM-Ressourcenverwaltung und Cloud-Dienste."
+      code: "CISCO-IC",
+      title: "Einführung in die Cybersicherheit",
+      issuer: "Cisco Networking Academy",
+      desc: "Entdeckung des spannenden Felds der Cybersicherheit, digitaler Privatsphäre und der grundlegenden Sicherheitsschutzmaßnahmen."
     },
     {
       id: "04",
-      code: "Google-IT",
-      title: "Google IT Support Professional",
-      issuer: "Google",
-      desc: "Fähigkeiten in Linux-Befehlszeilen, Systemadministration, lokaler Hardwarekonfiguration und IT-Troubleshooting."
+      code: "CISCO-PT",
+      title: "Netzwerkerkundung mit Cisco Packet Tracer",
+      issuer: "Cisco Networking Academy",
+      desc: "Praktischer Einsatz von Cisco Packet Tracer zur Einrichtung, Verwaltung und sicheren Überwachung von virtuellen Unternehmensnetzwerken."
     }
   ],
   ja: [
@@ -801,28 +801,28 @@ const CERTIFICATIONS_LIST: Record<string, Certification[]> = {
       code: "TESDA-CSS",
       title: "TESDA CSS コンピュータシステム整備士国家資格 NC II",
       issuer: "TESDA",
-      desc: "ＰＣネットワーク、サーバー構成、およびシステムハードウェアの高度なトラブルシューティングと保守を証明するフィリピン国家資格。"
+      desc: "ＰＣネットワーク、サーバー構成、および system ハードウェアの高度なトラブルシューティングと保守を証明するフィリピン国家資格。"
     },
     {
       id: "02",
-      code: "CCNA",
-      title: "Cisco Certified Network Associate",
-      issuer: "Cisco Systems",
-      desc: "ルーターおよびレイヤー2/3スイッチ設計、VLANルーティング、IPアドレッシング、トラブルシューティングを証明。"
+      code: "CISCO-CTM",
+      title: "サイバー脅威管理 (Cyber Threat Management)",
+      issuer: "Cisco Networking Academy",
+      desc: "サイバーセキュリティガバナンス、防御アーキテクチャ、および脅威に対処・管理するための実践スキルの向上。"
     },
     {
       id: "03",
-      code: "AWS-CP",
-      title: "AWS Certified Practitioner",
-      issuer: "Amazon Web Services",
-      desc: "AWS クラウドプラットフォーム、データセキュリティ基本原則、ロール設計（IAM）、および主要リソース概念の証明。"
+      code: "CISCO-IC",
+      title: "サイバーセキュリティ入門 (Introduction to Cybersecurity)",
+      issuer: "Cisco Networking Academy",
+      desc: "デジタルプライバシー、基本的なコンピュータセキュリティ、および現代社会におけるサイバーセキュリティ業界の基礎探求。"
     },
     {
       id: "04",
-      code: "Google-IT",
-      title: "Google IT Support Professional",
-      issuer: "Google",
-      desc: "Linuxコマンドライン操作、システム管理自動化、トラブルシュート、および network インフラの基本的整備力。"
+      code: "CISCO-PT",
+      title: "Cisco Packet Tracer による network 探求",
+      issuer: "Cisco Networking Academy",
+      desc: "Cisco Packet Tracer を使用した、仮想環境での支店オフィスのネットワーク安全構築・管理・モニタリング実技。"
     }
   ],
   zh: [
@@ -835,24 +835,24 @@ const CERTIFICATIONS_LIST: Record<string, Certification[]> = {
     },
     {
       id: "02",
-      code: "CCNA",
-      title: "Cisco Certified Network Associate",
-      issuer: "Cisco Systems",
-      desc: "验证在 IP 路由协议、子网配置、Cisco 网元交换和分层企业级网络基础设施维护中的核心技能。"
+      code: "CISCO-CTM",
+      title: "网络威胁管理 (Cyber Threat Management)",
+      issuer: "Cisco Networking Academy",
+      desc: "学习网络安全治理、防御架构以及管理和应对网络威胁的核心实践技能。"
     },
     {
       id: "03",
-      code: "AWS-CP",
-      title: "AWS Certified Practitioner",
-      issuer: "Amazon Web Services",
-      desc: "验证对 AWS 安全运营策略、责任共担模型、多维虚拟专公有网络环境建设及安全维护相关的核心技能。"
+      code: "CISCO-IC",
+      title: "网络安全导论 (Introduction to Cybersecurity)",
+      issuer: "Cisco Networking Academy",
+      desc: "探索网络安全领域的核心概念，包括数字安全隐私保护及防范现代网络威胁手段。"
     },
     {
       id: "04",
-      code: "Google-IT",
-      title: "Google IT Support Professional",
-      issuer: "Google",
-      desc: "掌握在 Linux CLI 环境管理、多租户网络寻址维护、主流客户端架构调试以及系统生命周期中的技术技能。"
+      code: "CISCO-PT",
+      title: "基于 Cisco Packet Tracer 的网络探索",
+      issuer: "Cisco Networking Academy",
+      desc: "实践使用 Cisco Packet Tracer 仿真平台，自行动手搭建、管理和监测虚拟分支机构的网络拓扑部署。"
     }
   ]
 };
@@ -1403,8 +1403,8 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     achievementsDesc: "Professional industry credentials validating masteries in systems, clouds, and routing defenses.",
     designAndHuman: "B.S. in Information Technology",
     academyOfArt: "Bachelor of Science in Information Technology",
-    ach1: "TESDA CSS (Computer System Servicing) NC II & Cisco Certified Network Associate (CCNA) — Credentialed in network configuration, server setup, advanced system maintenance, and routing protocols.",
-    ach2: "AWS Certified Cloud Practitioner & Google IT Support — Validated in core AWS cloud infrastructures, PostgreSQL/SQL schemas, and system administration services.",
+    ach1: "TESDA CSS (Computer System Servicing) NC II & Cisco Networking Academy — Credentialed in PC maintenance, network configurations, Cisco Packet Tracer diagnostics, and cyber security operations.",
+    ach2: "Database Systems & Design — Robust knowledge of PostgreSQL schemas, complex relational networks, and security-hardened systems administration.",
     cvFooterText: "Created for Academic & Technical Excellence",
     backToWorks: "Back to Works",
     clickForDetails: "Click for full details",
@@ -1438,7 +1438,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     chatWelcome: "Hi! I'm Rafael's virtual assistant. Ask me anything about my projects or backend credentials!",
     chatReplyAbout: "Rafael holds a Bachelor of Science in Information Technology. She is a design-focused frontend developer passionate about crafting beautiful user interfaces, responsive layouts, and delightful web interactions. View more in the About section!",
     chatReplyProjects: "Rafael has worked on highly polished interactive systems, 3D web visualizations, and elegant database interfaces. You can view all featured designs and case studies in the Projects section!",
-    chatReplySkills: "Rafael is highly proficient in PostgreSQL/SQL, terminal bash scripting, containerized virtual environments, CCNA, and AWS services. You can view her academic timeline directly in the Education section!",
+    chatReplySkills: "Rafael is highly proficient in PostgreSQL/SQL, terminal bash scripting, containerized virtual environments, Cisco Networking Academy, and AWS services. You can view her academic timeline directly in the Education section!",
     chatReplyFallback: "I am a helpful assistant for Rafael's portfolio, but I can only answer questions using the built-in shortcuts. Please click one of the suggestion tags below (About Rafael, Past Projects, or Technical Skills) to find more info, or navigate directly using the menu!",
     themeLabel: "Theme",
     cyan: "Cyan",
@@ -1533,8 +1533,8 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     achievementsDesc: "Credenciales de la industria profesional que validan maestría en sistemas, nubes y defensas.",
     designAndHuman: "Graduada de TI",
     academyOfArt: "Grado en Tecnología de la Información",
-    ach1: "TESDA CSS (Servicio de Sistemas Informáticos) NC II y Cisco Certified Network Associate (CCNA) — Credenciales en soporte de sistemas, configuración de servidores, enrutamiento y mantenimiento de hardware.",
-    ach2: "AWS Certified Cloud Practitioner y Google IT Support — Validadas en infraestructura de nube AWS, bases de datos PostgreSQL y administración de sistemas.",
+    ach1: "TESDA CSS (Servicio de Sistemas Informáticos) NC II y Cisco Networking Academy — Credenciales en soporte de sistemas, configuración de servidores, diagnósticos en Cisco Packet Tracer y ciberseguridad.",
+    ach2: "Diseño y Redes de Bases de Datos — Sólidos conocimientos en esquemas PostgreSQL, optimización de consultas complejas y administración segura de sistemas relacionales.",
     cvFooterText: "Creado para la excelencia académica y técnica",
     backToWorks: "Volver a trabajos",
     clickForDetails: "Haga clic para ver los detalles",
@@ -1568,7 +1568,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     chatWelcome: "¡Hola! Soy el asistente virtual de Rafael. ¡Pregúntame sobre mis proyectos, estudios o certificaciones!",
     chatReplyAbout: "Rafael tiene un Grado en Tecnología de la Información. Tiene capacidades en redes empresariales de gran escala, administración de servidores de misión crítica y bases de datos relacionales. ¡Saber más en la sección Sobre mí!",
     chatReplyProjects: "Rafael ha colaborado en sistemas interactivos de alto nivel, visualizaciones 3D y bases de datos óptimas. ¡Mira más en Trabajos!",
-    chatReplySkills: "Rafael domina SQL/Postgres, scripting para terminal de comando bash, entornos virtuales seguros, redes Cisco (CCNA) y Amazon Web Services. ¡Ver más abajo!",
+    chatReplySkills: "Rafael domina SQL/Postgres, scripting para terminal de comando bash, entornos virtuales seguros, Cisco Networking Academy y Amazon Web Services. ¡Ver más abajo!",
     chatReplyFallback: "Soy un asistente útil para el portfolio de Rafael, pero solo puedo responder preguntas mediante los atajos integrados. Por favor, haz clic en una de las sugerencias (Sobre Rafael, Proyectos anteriores, o Habilidades técnicas) para obtener más información, o navega directamente usando el menú.",
     themeLabel: "Tema",
     cyan: "Cian",
@@ -1663,8 +1663,8 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     achievementsDesc: "Titres professionnels du secteur validant la maîtrise des systèmes, des clouds et des défenses de routage.",
     designAndHuman: "B.S. en Informatique et Réseaux",
     academyOfArt: "Holy Trinity College de General Santos City",
-    ach1: "TESDA CSS (Maintenance des Systèmes Informatiques) NC II & Cisco Certified Network Associate (CCNA) — Certifié en maintenance de matériel informatique, configuration de serveurs et protocoles de routage.",
-    ach2: "AWS Certified Cloud Practitioner & Google IT Support — Compétences validées dans l'infrastructure cloud AWS, les schémas de bases de données PostgreSQL/SQL et l'administration système.",
+    ach1: "TESDA CSS (Maintenance des Systèmes Informatiques) NC II & Cisco Networking Academy — Certifié en maintenance informatique, configuration de serveurs, diagnostics Cisco Packet Tracer et cybersécurité.",
+    ach2: "Systèmes de Bases de Données & Design — Expertise approfondie des schémas PostgreSQL, optimisation des requêtes complexes et hébergement sécurisé des données.",
     cvFooterText: "Créé pour l'excellence académique et technique",
     backToWorks: "Retour aux projets",
     clickForDetails: "Cliquez pour plus de détails",
@@ -1793,8 +1793,8 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     achievementsDesc: "Professionelle Branchennachweise zur Validierung von Kenntnissen in Systemen, Clouds und Routing-Abwehr.",
     designAndHuman: "B.S. in Informationstechnologie",
     academyOfArt: "Holy Trinity College of General Santos City",
-    ach1: "TESDA CSS (Computersystem-Wartung & Support) NC II & Cisco Certified Network Associate (CCNA) — Zertifiziert in PC-Wartung, Computernetzwerken, Serververwaltung und Routing-Protokollen.",
-    ach2: "AWS Certified Cloud Practitioner & Google IT Support — Validierte Kompetenzen in AWS-Cloud-Infrastruktur, PostgreSQL/SQL-Schemas und Systemadministration.",
+    ach1: "TESDA CSS (Computersystem-Wartung & Support) NC II & Cisco Networking Academy — Zertifiziert in PC-Schnittstellen, Netzwerkkonfiguration, Cisco Packet Tracer-Diagnose und Cybersecurity-Grundlagen.",
+    ach2: "Datenbanksysteme & Design — Fundierte Kenntnisse in PostgreSQL-Schemata, komplexen relationalen Abfragen und sicherer Systemadministration.",
     cvFooterText: "Erstellt für akademische und technische Exzellenz",
     backToWorks: "Zurück zu Arbeiten",
     clickForDetails: "Klicken für mehr Details",
@@ -1923,8 +1923,8 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     achievementsDesc: "システム、クラウド、およびルーティング防衛における専門知識を証明する業界資格。",
     designAndHuman: "情報技術学士 (B.S. in Information Technology)",
     academyOfArt: "ホーリー・トリニティ・カレッジ (Holy Trinity College of General Santos City)",
-    ach1: "TESDA CSS (コンピュータシステム整備士) NC II および Cisco Certified Network Associate (CCNA) 認定 — PC組み立て、OSおよびサーバー構成、ネットワーク整備、およびルーティングプロトコルの専門スキル。",
-    ach2: "AWS Certified Cloud Practitioner および Google IT Support 認定 — AWSクラウドインフラストラクチャ、PostgreSQL/SQLデータベース設計、およびシステム管理スキルへの適合。",
+    ach1: "TESDA CSS (コンピュータシステム整備士) NC II および Cisco Networking Academy 認定 — PC組み立て、OSおよびサーバー構成、Cisco Packet Tracer を用いたネットワーク整備、およびサイバーセキュリティ基礎スキル。",
+    ach2: "データベース設計 & 管理 — PostgreSQL スキーマの設計、高度なリレーショナルデータ統合、およびセキュアなシステム管理実務への適合。",
     cvFooterText: "学術的および技術的卓越性のために構築",
     backToWorks: "実績一覧に戻る",
     clickForDetails: "詳細を表示するにはクリック",
@@ -2053,8 +2053,8 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     achievementsDesc: "验证在系统、云和路由防御领域专业掌握程度的行业专业凭证。",
     designAndHuman: "信息技术理学学士",
     academyOfArt: "桑托斯将军城圣三一学院 (Holy Trinity College of General Santos City)",
-    ach1: "TESDA CSS (计算机系统技术服务) NC II 与 Cisco Certified Network Associate (CCNA) 认证 — 具备计算机组装、操作系统与服务器配置、网络维护以及路由协议等专业的实践技能凭证。",
-    ach2: "AWS Certified Cloud Practitioner 与 Google IT Support 认证 — 验证在 AWS 云计算基础设施、PostgreSQL/SQL 数据库架构以及系统管理服务方面的核心能力。",
+    ach1: "TESDA CSS (计算机系统技术服务) NC II 与思科网络技术学院 (Cisco Networking Academy) 认证 — 验证在计算机组装维护、服务器软件配置、Cisco Packet Tracer 诊断和网络安全等核心领域的技术凭据。",
+    ach2: "数据库系统与架构设计 — 熟练掌握 PostgreSQL 关系型数据库模型设计、复杂查询性能调优以及安全的系统配置管理服务。",
     cvFooterText: "为学术与技术卓越而打造",
     backToWorks: "返回作品",
     clickForDetails: "点击查看详情",
@@ -2935,6 +2935,7 @@ export default function App() {
   const [isScrollToTopTransitioning, setIsScrollToTopTransitioning] = useState(false);
   const [progress, setProgress] = useState(0);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
+
   const [currentTestimonial, setCurrentTestimonial] = useState(0);
   const [activeSkillCategory, setActiveSkillCategory] = useState(-1);
   const [startMainAnimations, setStartMainAnimations] = useState(false);
@@ -4421,6 +4422,7 @@ export default function App() {
       if (e.key === "Escape") {
         setSelectedProject(null);
         setIsResumeOpen(false);
+
         setIsContactModalOpen(false);
       }
     };
@@ -6229,10 +6231,10 @@ export default function App() {
                     </p>
                     <div className="relative group p-[2px] rounded-full overflow-hidden transition-transform duration-300 hover:scale-[1.02] shadow-lg">
                       {/* Interactive RGB Strip Border - Always active for visibility */}
-                      <div className="absolute inset-[-150%] bg-[conic-gradient(from_0deg,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)] animate-beam opacity-80" />
+                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400%] h-[400%] aspect-square bg-[conic-gradient(from_0deg,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)] animate-beam opacity-80" />
 
                       {/* RGB Glow Layer - Intense on Hover */}
-                      <div className="absolute inset-[-150%] bg-[conic-gradient(from_0deg,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)] animate-beam opacity-0 group-hover:opacity-100 blur-2xl transition-opacity duration-500" />
+                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400%] h-[400%] aspect-square bg-[conic-gradient(from_0deg,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)] animate-beam opacity-0 group-hover:opacity-100 blur-2xl transition-opacity duration-500" />
 
                       <button
                         onClick={() => setIsResumeOpen(true)}
