@@ -73,9 +73,7 @@ import {
   useInView,
   useMotionTemplate,
 } from "motion/react";
-import MouseTrail from "./components/MouseTrail";
 import TerminalLoader from "./components/TerminalLoader";
-import { Tooltip } from "./components/Tooltip";
 import { FluidCanvas } from "react-webgl-fluid-canvas";
 import {
   ExperienceAccordionItem,
