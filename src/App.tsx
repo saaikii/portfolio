@@ -4882,38 +4882,57 @@ export default function App() {
           menuButtonHasHighZ ? "z-[120]" : "z-50"
         } ${isFooterLanded ? "opacity-0 pointer-events-none" : "opacity-100"}`}
       >
-        {/* High-contrast elite minimalist square trigger button in top-right */}
+        {/* High-contrast elite minimalist custom-shaped navigation trigger */}
         <div className="pointer-events-auto">
           {(() => {
-            const isButtonDark = !isDarkMode;
+            const isButtonLight = isCurvedMenuOpen ? !isDarkMode : isDarkMode;
+            const lineColorClass = isButtonLight ? "bg-white" : "bg-zinc-950";
             return (
-              <button
+              <motion.button
                 onClick={() => setIsCurvedMenuOpen(!isCurvedMenuOpen)}
-                className={`w-[46px] h-[46px] md:w-[50px] md:h-[50px] flex flex-col justify-center items-center rounded-none transition-all duration-300 hover:scale-105 active:scale-95 group relative overflow-hidden ${
-                  isButtonDark
-                    ? "bg-zinc-950 text-white hover:bg-zinc-900"
-                    : "bg-white text-zinc-950 hover:bg-zinc-100"
-                }`}
+                whileHover={{ scale: 1.15 }}
+                whileTap={{ scale: 0.9 }}
+                initial={{ scale: 1 }}
+                className="w-[48px] h-[48px] md:w-[52px] md:h-[52px] flex justify-center items-center relative bg-transparent border-0 outline-none cursor-pointer group"
                 aria-label={isCurvedMenuOpen ? "Close navigation menu" : "Open navigation menu"}
               >
-                <div className="flex flex-col justify-center items-center relative w-[16px] md:w-[18px] h-[12px]">
+                {/* Symmetrical hamburger-to-X line engine */}
+                <div className="relative w-[24px] md:w-[28px] h-[18px] md:h-[22px] z-10">
+                  {/* Top Line */}
                   <motion.div
-                    animate={isCurvedMenuOpen ? { rotate: 45, y: 5 } : { rotate: 0, y: 0 }}
-                    transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                    className={`absolute top-0 left-0 h-[1.8px] w-full ${isButtonDark ? "bg-white" : "bg-zinc-950"}`}
+                    variants={{
+                      closed: { y: -7, rotate: 0, width: "100%" },
+                      open: { y: 0, rotate: 45, width: "100%" }
+                    }}
+                    animate={isCurvedMenuOpen ? "open" : "closed"}
+                    transition={{ type: "spring", stiffness: 380, damping: 26 }}
+                    className={`absolute top-1/2 left-0 h-[3px] w-full -mt-[1.5px] rounded-full transition-colors duration-300 ${lineColorClass}`}
+                    style={{ originX: 0.5, originY: 0.5 }}
                   />
+                  {/* Middle Line */}
                   <motion.div
-                    animate={isCurvedMenuOpen ? { opacity: 0, x: -10 } : { opacity: 1, x: 0 }}
-                    transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                    className={`absolute top-[5px] left-0 h-[1.8px] w-8/12 ${isButtonDark ? "bg-white" : "bg-zinc-950"}`}
+                    variants={{
+                      closed: { opacity: 1, scaleX: 1, width: "70%" },
+                      open: { opacity: 0, scaleX: 0, width: "70%" }
+                    }}
+                    animate={isCurvedMenuOpen ? "open" : "closed"}
+                    transition={{ type: "spring", stiffness: 380, damping: 26 }}
+                    className={`absolute top-1/2 right-0 h-[3px] -mt-[1.5px] rounded-full transition-colors duration-300 ${lineColorClass}`}
+                    style={{ originX: 1, originY: 0.5 }}
                   />
+                  {/* Bottom Line */}
                   <motion.div
-                    animate={isCurvedMenuOpen ? { rotate: -45, y: -5 } : { rotate: 0, y: 0 }}
-                    transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                    className={`absolute bottom-0 left-0 h-[1.8px] w-full ${isButtonDark ? "bg-white" : "bg-zinc-950"}`}
+                    variants={{
+                      closed: { y: 7, rotate: 0, width: "100%" },
+                      open: { y: 0, rotate: -45, width: "100%" }
+                    }}
+                    animate={isCurvedMenuOpen ? "open" : "closed"}
+                    transition={{ type: "spring", stiffness: 380, damping: 26 }}
+                    className={`absolute top-1/2 left-0 h-[3px] w-full -mt-[1.5px] rounded-full transition-colors duration-300 ${lineColorClass}`}
+                    style={{ originX: 0.5, originY: 0.5 }}
                   />
                 </div>
-              </button>
+              </motion.button>
             );
           })()}
         </div>
