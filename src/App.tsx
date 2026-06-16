@@ -669,12 +669,21 @@ const PROJECTS: Project[] = [
 const EXPERIENCES: Experience[] = [
   {
     id: 1,
-    year: "2020 — 2024",
+    year: "2022 — 2026",
     role: "B.S. in Information Technology",
     company: "Holy Trinity College of General Santos City",
     description:
       "Successfully graduated with a Bachelor of Science in Information Technology. Focused on enterprise software systems, data network design, advanced computer programming, and full-stack system architecture. Acquired core competencies in designing, developing, deploying, and maintaining secure database models and robust interactive terminal applications.",
     skills: [],
+  },
+  {
+    id: 2,
+    year: "486 Hours",
+    role: "IT / Systems Development Intern",
+    company: "LGU-Gensan (City Mayor's Office - ICTD)",
+    description:
+      "Completed a comprehensive 486-hour internship within the Information and Communications Technology Division (ICTD). Contributed to localized systems development, network troubleshooting, and database maintenance to streamline public service applications and municipal IT operations.",
+    skills: ["Network Care", "Database Support", "Systems Dev", "IT Troubleshooting"],
   },
 ];const CERTIFICATIONS_LIST: Record<string, Certification[]> = {
   en: [
@@ -1421,14 +1430,14 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     professional: "Academic",
     timeline: "Timeline",
     timelineDesc: "A chronological overview of my structural study paths, combining system engineering with cloud and database deployments.",
-    exp1_year: "2020 — 2024",
+    exp1_year: "2022 — 2026",
     exp1_role: "B.S. in Information Technology",
     exp1_company: "Holy Trinity College of General Santos City",
     exp1_desc: "Successfully graduated with a Bachelor of Science in Information Technology. Focused on enterprise software systems, data network design, advanced computer programming, and full-stack system architecture. Acquired core competencies in designing, developing, deploying, and maintaining secure database models and robust interactive terminal applications.",
-    exp2_year: "",
-    exp2_role: "",
-    exp2_company: "",
-    exp2_desc: "",
+    exp2_year: "486 Hours",
+    exp2_role: "IT / Systems Development Intern",
+    exp2_company: "LGU-Gensan (City Mayor's Office - ICTD)",
+    exp2_desc: "Completed a comprehensive 486-hour internship within the Information and Communications Technology Division (ICTD). Contributed to localized systems development, network troubleshooting, and database maintenance to streamline public service applications and municipal IT operations.",
     exp3_year: "",
     exp3_role: "",
     exp3_company: "",
@@ -1551,14 +1560,14 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     professional: "Académica",
     timeline: "Trayectoria",
     timelineDesc: "Un resumen cronológico de mis etapas de estudio, combinando ingeniería de sistemas con despliegues en la nube y bases de datos.",
-    exp1_year: "2020 — 2024",
+    exp1_year: "2022 — 2026",
     exp1_role: "Grado en Tecnología de la Información",
     exp1_company: "Holy Trinity College of General Santos City",
     exp1_desc: "Graduada con éxito con el título de Licenciada en Tecnología de la Información. Centrada en sistemas de software empresarial, diseño de redes de datos, programación informática avanzada y arquitectura de sistemas full-stack.",
-    exp2_year: "",
-    exp2_role: "",
-    exp2_company: "",
-    exp2_desc: "",
+    exp2_year: "486 Horas",
+    exp2_role: "Pasante de TI y Desarrollo de Sistemas",
+    exp2_company: "LGU-Gensan (Oficina del Alcalde - ICTD)",
+    exp2_desc: "Completé una pasantía integral de 486 horas en la División de Tecnología de la Información y las Comunicaciones (ICTD). Contribuí al desarrollo de sistemas locales, solución de problemas de red y administración de bases de datos para optimizar las operaciones informáticas municipales.",
     exp3_year: "",
     exp3_role: "",
     exp3_company: "",
@@ -1681,14 +1690,14 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     professional: "Parcours",
     timeline: "professionnel",
     timelineDesc: "Un aperçu chronologique de mes rôles structurels, alliant réflexion produit approfondie et exécution de haut niveau.",
-    exp1_year: "2020 — 2024",
+    exp1_year: "2022 — 2026",
     exp1_role: "Bachelor en Technologie de l'Information",
     exp1_company: "Holy Trinity College of General Santos City",
     exp1_desc: "Diplômée avec succès d'un diplôme de Bachelor en technologie de l'information. Axée sur les logiciels d'entreprise, les réseaux informatiques et de bases de données, et l'ingénierie logicielle d'architecture complète.",
-    exp2_year: "",
-    exp2_role: "",
-    exp2_company: "",
-    exp2_desc: "",
+    exp2_year: "486 Heures",
+    exp2_role: "Stagiaire en Informatique et Systèmes",
+    exp2_company: "LGU-Gensan (Bureau du Maire - ICTD)",
+    exp2_desc: "Stage complet d'une durée de 486 heures au sein de la Division des technologies de l'information et des communications (ICTD). Participation au développement de systèmes locaux, au dépannage réseau et au support de bases de données pour optimiser l'infrastructure municipale.",
     exp3_year: "",
     exp3_role: "",
     exp3_company: "",
@@ -1811,14 +1820,14 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     professional: "Werdegang",
     timeline: "Beruflicher",
     timelineDesc: "Ein chronologischer Überblick über meine strukturellen Aufgaben, der tiefes Produktdenken mit handwerklicher Präzision verbindet.",
-    exp1_year: "2020 — 2024",
+    exp1_year: "2022 — 2026",
     exp1_role: "B.S. in Informationstechnologie",
     exp1_company: "Holy Trinity College of General Santos City",
     exp1_desc: "Erfolgreicher Abschluss des Studiums der Informationstechnologie. Zu den Schwerpunkten gehörten Unternehmenssoftwaresysteme, Datennetzwerkdesign, fortgeschrittene Programmierung und Full-Stack-Systemarchitektur.",
-    exp2_year: "",
-    exp2_role: "",
-    exp2_company: "",
-    exp2_desc: "",
+    exp2_year: "486 Stunden",
+    exp2_role: "IT & Systementwicklung Praktikant",
+    exp2_company: "LGU-Gensan (Büro des Bürgermeisters - ICTD)",
+    exp2_desc: "Absolvierung eines umfassenden 486-stündigen Praktikums in der Abteilung für Informations- und Kommunikationstechnologie (ICTD). Unterstützung bei der lokalen Systementwicklung, Netzwerk-Fehlerbehebung und Datenbankpflege zur Optimierung des kommunalen IT-Betriebs.",
     exp3_year: "",
     exp3_role: "",
     exp3_company: "",
@@ -1941,14 +1950,14 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     professional: "経歴の",
     timeline: "タイムライン",
     timelineDesc: "実直なプロダクト思考と優れた実装力を組み合わせた、職歴のタイムラインです。",
-    exp1_year: "2020 — 2024",
+    exp1_year: "2022 — 2026",
     exp1_role: "情報技術学士（B.S. in IT）",
     exp1_company: "Holy Trinity College of General Santos City",
     exp1_desc: "情報技術の学士課程を優秀な成績で卒業。企業向けソフトウェアシステム、データネットワーク構築、高度なプログラミング、およびフルスタック型システムアーキテクチャの設計開発に精通しています。",
-    exp2_year: "",
-    exp2_role: "",
-    exp2_company: "",
-    exp2_desc: "",
+    exp2_year: "486時間",
+    exp2_role: "IT / システム開発インターン",
+    exp2_company: "LGU-Gensan (市長室 - ICTD)",
+    exp2_desc: "情報通信技術部門（ICTD）にて486時間のインターンシップを修了。地方自治体情報システムの開発サポート、ネットワーク監視・トラブルシューティング、データベース管理に携わり、市民サービスと行政IT業務の効率化に貢献。",
     exp3_year: "",
     exp3_role: "",
     exp3_company: "",
@@ -2071,14 +2080,14 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     professional: "专业",
     timeline: "时间线",
     timelineDesc: "我的职业角色的编年史概述，结合了深刻的产品思维和高水准的执行力。",
-    exp1_year: "2020 — 2024",
+    exp1_year: "2022 — 2026",
     exp1_role: "信息技术学士学位",
     exp1_company: "Holy Trinity College of General Santos City",
     exp1_desc: "成功毕业并获得信息技术学士学位。主要研究方向包括企业软件系统、数据网络设计、高级计算机编程和全链条系统架构。",
-    exp2_year: "",
-    exp2_role: "",
-    exp2_company: "",
-    exp2_desc: "",
+    exp2_year: "486 小时",
+    exp2_role: "IT / 系统开发实习生",
+    exp2_company: "LGU-Gensan (市长办公室 - ICTD)",
+    exp2_desc: "在信息与通信技术部（ICTD）完成了为期 486 小时的综合实习。参与本地系统开发、网络故障排除和数据库日常维护，助力优化市政 IT 运营及提升公共服务系统效率。",
     exp3_year: "",
     exp3_role: "",
     exp3_company: "",
@@ -3345,15 +3354,17 @@ export default function App() {
     let nextExpIndex: number | null = null;
     let nextCertIndex: number | null = null;
 
-    if (latest >= 0.05 && latest < 0.24) {
+    if (latest >= 0.05 && latest < 0.18) {
       nextExpIndex = 0;
+    } else if (latest >= 0.18 && latest < 0.30) {
+      nextExpIndex = 1;
     }
 
-    if (latest >= 0.24 && latest < 0.43) {
+    if (latest >= 0.30 && latest < 0.47) {
       nextCertIndex = 0;
-    } else if (latest >= 0.43 && latest < 0.62) {
+    } else if (latest >= 0.47 && latest < 0.64) {
       nextCertIndex = 1;
-    } else if (latest >= 0.62 && latest < 0.81) {
+    } else if (latest >= 0.64 && latest < 0.81) {
       nextCertIndex = 2;
     } else if (latest >= 0.81) {
       nextCertIndex = 3;
@@ -5698,15 +5709,16 @@ export default function App() {
                 style={{
                   y: useTransform(
                     experienceProgress,
-                    [0, 0.05, 0.24, 0.43, 0.62, 0.81, 1],
+                    [0, 0.05, 0.18, 0.30, 0.47, 0.64, 0.81, 1],
                     [
                       "0%",
                       "0%",
-                      isMobileDevice ? "-18%" : "-14%",
-                      isMobileDevice ? "-35%" : "-28%",
-                      isMobileDevice ? "-52%" : "-41%",
-                      isMobileDevice ? "-66%" : "-54%",
-                      isMobileDevice ? "-66%" : "-54%",
+                      isMobileDevice ? "-12%" : "-10%",
+                      isMobileDevice ? "-24%" : "-20%",
+                      isMobileDevice ? "-38%" : "-32%",
+                      isMobileDevice ? "-51%" : "-42%",
+                      isMobileDevice ? "-65%" : "-55%",
+                      isMobileDevice ? "-65%" : "-55%",
                     ],
                   ),
                 }}
@@ -5851,7 +5863,7 @@ export default function App() {
                     })()}
                   </div>
                   {/* Generous bottom spacer to prevent overlap from absolute gradient overlays */}
-                  <div className="h-4 sm:h-6 md:h-10 lg:h-16 pointer-events-none" />
+                  <div className="h-40 sm:h-56 md:h-72 lg:h-96 xl:h-[28rem] pointer-events-none" />
                 </motion.div>
               </motion.div>
             </div>

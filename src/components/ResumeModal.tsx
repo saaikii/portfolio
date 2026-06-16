@@ -1,7 +1,7 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Mail, Github, MapPin, Briefcase, GraduationCap, Award, Code } from 'lucide-react';
+import { X, Mail, Github, MapPin, Briefcase, Award } from 'lucide-react';
 import { type Experience } from './ExperienceAccordionItem';
 import { type Certification } from './CertificationAccordionItem';
 
@@ -183,57 +183,13 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
                       {/* Convert raw description blocks into perfect machine-friendly bullet list */}
                       {renderATSParagraphAsBullets(exp.description)}
 
-                      {exp.skills && exp.skills.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5 pt-2">
-                          <span className="text-[10px] font-mono text-zinc-500 mr-1 self-center">Keywords:</span>
-                          {exp.skills.map((skill) => (
-                            <span 
-                              key={skill} 
-                              className={`px-1.5 py-0.5 rounded text-[10px] font-mono border ${
-                                isDarkMode ? 'bg-zinc-900 border-zinc-800 text-zinc-400' : 'bg-zinc-50 border-zinc-150 text-zinc-600'
-                              }`}
-                            >
-                              {skill}
-                            </span>
-                          ))}
-                        </div>
-                      )}
+
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* Education Section */}
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 border-b pb-1.5 border-zinc-800/30">
-                  <GraduationCap size={14} className="text-zinc-400" />
-                  <h3 className="font-mono text-xs uppercase tracking-[0.2em] font-semibold text-zinc-400">
-                    {translations?.education || "Education"}
-                  </h3>
-                </div>
 
-                <div className="space-y-2">
-                  <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-                    <h4 className="text-base font-semibold tracking-tight">
-                      {translations?.designAndHuman || "B.S. in Information Technology"}
-                    </h4>
-                    <span className="font-mono text-xs text-zinc-500 whitespace-nowrap">
-                      {translations?.exp1_year || "2020 — 2024"}
-                    </span>
-                  </div>
-                  
-                  <div className="flex justify-between text-xs font-mono text-zinc-400 italic">
-                    <span>{translations?.exp1_company || "Holy Trinity College of General Santos City"}</span>
-                    <span>General Santos City, PH</span>
-                  </div>
-                  
-                  <ul className="list-disc pl-5 space-y-1.5 text-sm leading-relaxed tracking-wide">
-                    <li className={isDarkMode ? 'text-zinc-300' : 'text-zinc-750'}>
-                      Major curriculum covering enterprise computing models, local and cloud network design, multi-paradigm programming, database optimization, and high-performance system architectures.
-                    </li>
-                  </ul>
-                </div>
-              </div>
 
               {/* Technical Certifications */}
               <div className="space-y-6">
@@ -295,27 +251,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
                 </div>
               </div>
 
-              {/* Core Technologies Tag section */}
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 border-b pb-1.5 border-zinc-800/30">
-                  <Code size={14} className="text-zinc-400" />
-                  <h3 className="font-mono text-xs uppercase tracking-[0.2em] font-semibold text-zinc-400">
-                    Core Technical Competencies
-                  </h3>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {["System Architecture", "Cloud Deployments", "Network Security", "Full-Stack engineering", "PostgreSQL / Firebase", "TypeScript", "Linux SysAdmin", "Threat Analysis", "Performance Optimization"].map((skill) => (
-                    <span 
-                      key={skill} 
-                      className={`px-2 py-0.5 rounded text-[10px] font-mono border ${
-                        isDarkMode ? 'bg-zinc-900 border-zinc-800 text-zinc-400' : 'bg-zinc-50 border-zinc-200 text-zinc-600'
-                      }`}
-                    >
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              </div>
+
 
               {/* Footer */}
               <div className={`pt-8 border-t font-mono text-[10px] uppercase tracking-widest ${isDarkMode ? 'border-zinc-900 text-zinc-600' : 'border-zinc-200 text-zinc-400'} flex justify-between`}>
