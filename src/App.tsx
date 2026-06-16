@@ -4824,9 +4824,9 @@ export default function App() {
 
       {/* WebGL Fluid Background - Hidden globally only when footer is displayed to conserve GPU, and disabled on mobile for performance/scroll fixes */}
       <div
-        className={`fixed inset-0 z-0 pointer-events-none transition-opacity duration-1000 hidden md:block ${isFooterInView || activeSection !== "home" ? "opacity-0" : "opacity-100"}`}
+        className={`fixed inset-0 z-0 pointer-events-none transition-opacity duration-1000 hidden md:block ${isFooterInView || activeSection !== "home" || isCurvedMenuOpen ? "opacity-0" : "opacity-100"}`}
       >
-        {!isMobileDevice && activeSection === "home" && isFluidEnabled && (
+        {!isMobileDevice && activeSection === "home" && isFluidEnabled && !isCurvedMenuOpen && (
           <FluidCanvas
             preset="hero"
             surfaceColor={
