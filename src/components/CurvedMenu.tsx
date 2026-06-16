@@ -50,40 +50,40 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
     },
     open: {
       d: "M100 0 L100 600 L0 600 Q100 300 0 0 Z",
-      transition: { duration: 0.75, ease: [0.76, 0, 0.24, 1] },
+      transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] },
     },
     closed: {
       d: "M100 0 L100 600 L100 600 Q100 300 100 0 Z",
-      transition: { duration: 0.75, ease: [0.76, 0, 0.24, 1] },
+      transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] },
     },
   };
 
   // Sidebar container slide variants
   const menuVariants = {
-    initial: { x: "calc(100% + 100px)" },
+    initial: { x: "102%" },
     open: {
       x: "0%",
-      transition: { duration: 0.75, ease: [0.76, 0, 0.24, 1] },
+      transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] },
     },
     closed: {
-      x: "calc(100% + 100px)",
-      transition: { duration: 0.75, ease: [0.76, 0, 0.24, 1] },
+      x: "102%",
+      transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] },
     },
   };
 
   // Nav link slide up animations
   const slideUpVariants = {
-    initial: { y: 60, opacity: 0 },
+    initial: { y: 40, opacity: 0 },
     open: (i: number) => ({
       y: 0,
       opacity: 1,
-      transition: { duration: 0.6, delay: 0.15 + i * 0.08, ease: [0.215, 0.61, 0.355, 1] },
+      transition: { duration: 0.5, delay: 0.08 + i * 0.05, ease: [0.16, 1, 0.3, 1] },
     }),
-    closed: (i: number) => ({
-      y: 30,
+    closed: {
+      y: 20,
       opacity: 0,
-      transition: { duration: 0.35, ease: "easeIn" },
-    }),
+      transition: { duration: 0.35, ease: [0.16, 1, 0.3, 1] },
+    },
   };
 
   const navItems = [
@@ -95,26 +95,29 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
   ];
 
   return (
-    <>
+    <motion.div
+      initial="initial"
+      animate={isOpen ? "open" : "closed"}
+      exit="closed"
+      className="fixed inset-0 z-[110] pointer-events-none"
+    >
       {/* Dimmed Overlay with backdrop-blur */}
-      {isOpen && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.45 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.5 }}
-          className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-[2px] cursor-pointer"
-          onClick={onClose}
-        />
-      )}
+      <motion.div
+        variants={{
+          initial: { opacity: 0 },
+          open: { opacity: 0.45 },
+          closed: { opacity: 0 },
+        }}
+        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+        className="absolute inset-0 bg-black/50 backdrop-blur-[2px] cursor-pointer pointer-events-auto"
+        onClick={onClose}
+      />
 
       {/* Main Curved Sidebar Container */}
       <motion.nav
         variants={menuVariants}
-        initial="initial"
-        animate={isOpen ? "open" : "closed"}
-        exit="closed"
-        className={`fixed top-0 right-0 h-full w-full sm:w-[500px] md:w-[540px] z-[110] shadow-2xl flex flex-col justify-between pt-6 pr-6 pb-12 pl-12 md:pt-8 md:pr-8 md:pb-16 md:pl-20 border-l transition-colors duration-500 ${
+        style={{ willChange: "transform" }}
+        className={`absolute top-0 right-0 h-full w-full sm:w-[500px] md:w-[540px] shadow-2xl flex flex-col justify-between pt-6 pr-6 pb-12 pl-12 md:pt-8 md:pr-8 md:pb-16 md:pl-20 border-l pointer-events-auto transition-colors duration-500 ${
           isMenuDark 
             ? "bg-zinc-950 text-zinc-100 border-zinc-900" 
             : "bg-white text-zinc-900 border-zinc-100"
@@ -130,8 +133,6 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
         >
           <motion.path
             variants={curveVariants}
-            animate={isOpen ? "open" : "closed"}
-            initial="initial"
           />
         </svg>
 
@@ -333,6 +334,6 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
           </div>
         </div>
       </motion.nav>
-    </>
+    </motion.div>
   );
 };
