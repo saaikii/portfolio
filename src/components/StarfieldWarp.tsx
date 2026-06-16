@@ -100,6 +100,12 @@ export const StarfieldWarp: React.FC = () => {
     let lastTime = 0;
 
     const render = (time: number) => {
+      if (document.body.classList.contains("pause-bg-animations")) {
+        lastTime = 0; // reset to avoid time gap/jump scaling issues on resume
+        animationFrameId = requestAnimationFrame(render);
+        return;
+      }
+
       if (lastTime === 0) lastTime = time;
       const dt = time - lastTime;
       lastTime = time;

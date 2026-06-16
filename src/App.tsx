@@ -60,7 +60,7 @@ import {
   Trash2,
   RotateCcw,
 } from "lucide-react";
-import React, { useEffect, useRef, useState, useMemo } from "react";
+import React, { useEffect, useRef, useState, useMemo, lazy, Suspense } from "react";
 import Matter from "matter-js";
 import {
   motion,
@@ -88,7 +88,10 @@ import {
 import Lenis from "lenis";
 import { SafeImage } from "./components/SafeImage";
 import { ResumeModal } from "./components/ResumeModal";
-import { CurvedMenu } from "./components/CurvedMenu";
+
+const CurvedMenu = lazy(() =>
+  import("./components/CurvedMenu").then((m) => ({ default: m.CurvedMenu }))
+);
 
 import { MusicPlayerProfile } from "./components/MusicPlayerProfile";
 import { InteractiveAsciiArt } from "./components/InteractiveAsciiArt";
@@ -2454,14 +2457,20 @@ export default function App() {
   const [menuButtonHasHighZ, setMenuButtonHasHighZ] = useState(false);
 
   useEffect(() => {
+    let timer: NodeJS.Timeout | undefined;
     if (isCurvedMenuOpen) {
       setMenuButtonHasHighZ(true);
+      document.body.classList.add("pause-bg-animations");
     } else {
-      const timer = setTimeout(() => {
+      document.body.classList.remove("pause-bg-animations");
+      timer = setTimeout(() => {
         setMenuButtonHasHighZ(false);
       }, 800);
-      return () => clearTimeout(timer);
     }
+    return () => {
+      if (timer) clearTimeout(timer);
+      document.body.classList.remove("pause-bg-animations");
+    };
   }, [isCurvedMenuOpen]);
   const langToastTimer = useRef<NodeJS.Timeout | null>(null);
   const [langToast, setLangToast] = useState({ visible: false, name: "", initial: "" });
@@ -3365,7 +3374,7 @@ export default function App() {
     const checkSimulationState = () => {
       const latest = heroScroll.get() || 0;
       const isActive =
-        latest <= 0.15 && !isMobileDevice && activeSection === "home";
+        latest <= 0.15 && !isMobileDevice && activeSection === "home" && !isCurvedMenuOpen;
 
       if (isActive !== isSimulationActiveRef.current) {
         setIsSimulationActive(isActive);
@@ -3386,7 +3395,7 @@ export default function App() {
     checkSimulationState();
     const unsub = heroScroll.on("change", checkSimulationState);
     return () => unsub();
-  }, [isMobileDevice, activeSection, heroScroll]);
+  }, [isMobileDevice, activeSection, heroScroll, isCurvedMenuOpen]);
 
   const scale = useTransform(heroScroll, (value) => {
     const input = [0, 0.4, 0.7, 0.85, 1];
@@ -4943,21 +4952,24 @@ export default function App() {
       {/* Slide-out Curved Menu Sidebar */}
       <AnimatePresence>
         {isCurvedMenuOpen && (
-          <CurvedMenu
-            isOpen={isCurvedMenuOpen}
-            onClose={() => setIsCurvedMenuOpen(false)}
-            activeSection={activeSection}
-            scrollToSection={scrollToSection}
-            currentLang={currentLang}
-            isDarkMode={isDarkMode}
-            toggleTheme={toggleTheme}
-            isFluidEnabled={isFluidEnabled}
-            setIsFluidEnabled={setIsFluidEnabled}
-            LANGUAGES={LANGUAGES}
-            handleLangChange={handleLangChange}
-            TRANSLATIONS={TRANSLATIONS}
-            handleContactAction={handleContactAction}
-          />
+          <Suspense fallback={null} key="curved-menu-suspense">
+            <CurvedMenu
+              key="curved-menu-sidebar"
+              isOpen={isCurvedMenuOpen}
+              onClose={() => setIsCurvedMenuOpen(false)}
+              activeSection={activeSection}
+              scrollToSection={scrollToSection}
+              currentLang={currentLang}
+              isDarkMode={isDarkMode}
+              toggleTheme={toggleTheme}
+              isFluidEnabled={isFluidEnabled}
+              setIsFluidEnabled={setIsFluidEnabled}
+              LANGUAGES={LANGUAGES}
+              handleLangChange={handleLangChange}
+              TRANSLATIONS={TRANSLATIONS}
+              handleContactAction={handleContactAction}
+            />
+          </Suspense>
         )}
       </AnimatePresence>
 
@@ -5076,7 +5088,7 @@ export default function App() {
                     transition: "opacity 1s",
                   }}
                 >
-                  <VinylRecord isDarkMode={isDarkMode} isAttached={isVinylAttached} />
+                  <VinylRecord isDarkMode={isDarkMode} isAttached={isVinylAttached && !isCurvedMenuOpen} />
                 </div>
               </motion.div>
             </div>

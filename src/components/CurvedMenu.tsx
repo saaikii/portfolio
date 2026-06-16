@@ -103,6 +103,7 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
 
   return (
     <motion.div
+      id="curved-menu-root"
       initial="initial"
       animate={isOpen ? "open" : "closed"}
       exit="closed"

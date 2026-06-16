@@ -154,6 +154,11 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
     const asciiRamp = " .:-=+*#%@".split("");
 
     const render = (timeFrame: number) => {
+      if (document.body.classList.contains("pause-bg-animations")) {
+        animId = requestAnimationFrame(render);
+        return;
+      }
+
       // Clear transparently to integrate seamlessly with the footer background and overlap section transitions
       ctx.clearRect(0, 0, width, height);
 

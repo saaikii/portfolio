@@ -8,6 +8,12 @@ html, body {
   overflow-x: hidden;
 }
 
+/* Pause all CSS animations and transitions on background elements when the menu is open, to save CPU usage and keep the menu super smooth! */
+body.pause-bg-animations *:not(#curved-menu-root, #curved-menu-root *) {
+  animation-play-state: paused !important;
+  transition: none !important;
+}
+
 html::-webkit-scrollbar,
 body::-webkit-scrollbar {
   display: none; /* Chrome, Safari, and Opera */
