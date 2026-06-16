@@ -6791,7 +6791,7 @@ export default function App() {
                     href="https://www.facebook.com/saikiiiiii/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-full border transition-all duration-300 hover:scale-110 ${isDarkMode ? "border-zinc-800 text-zinc-400 hover:text-[#1877F2]" : "border-zinc-300 text-zinc-500 hover:text-[#1877F2]"}`}
+                    className={`w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-full border transition-all duration-300 hover:scale-110 ${isDarkMode ? "border-zinc-800 text-zinc-400 hover:text-[#1877F2] hover:border-zinc-650 bg-zinc-900/50" : "border-zinc-300 text-zinc-500 hover:text-[#1877F2] hover:border-zinc-500 bg-white"}`}
                   >
                     <Facebook
                       size={20}
@@ -6804,7 +6804,7 @@ export default function App() {
                     href="https://github.com/saaikii"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-full border transition-all duration-300 hover:scale-110 ${isDarkMode ? "border-zinc-800 text-zinc-400 hover:text-white" : "border-zinc-300 text-zinc-500 hover:text-black hover:border-black"}`}
+                    className={`w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-full border transition-all duration-300 hover:scale-110 ${isDarkMode ? "border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-650 bg-zinc-900/50" : "border-zinc-300 text-zinc-500 hover:text-black hover:border-black bg-white"}`}
                   >
                     <Github size={20} className="md:w-6 md:h-6" />
                   </a>
