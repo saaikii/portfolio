@@ -187,11 +187,11 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
                     }}
                     className="group flex items-baseline w-full text-left font-sans text-3xl sm:text-4xl md:text-5xl font-light tracking-tight transition-all duration-350 py-1"
                   >
-                    {/* Number label in fine grey font */}
+                     {/* Number label in fine grey font */}
                     <span className={`font-mono text-xs sm:text-sm mr-4 md:mr-6 transition-colors duration-300 ${
                       isMenuDark
-                        ? "text-zinc-650 group-hover:text-zinc-400"
-                        : "text-zinc-350 group-hover:text-zinc-500"
+                        ? "text-zinc-600 group-hover:text-zinc-400"
+                        : "text-zinc-400 group-hover:text-zinc-600"
                     }`}>
                       {String(index + 1).padStart(2, "0")}
                     </span>
@@ -203,11 +203,11 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
                       className={`uppercase transition-colors duration-300 ${
                         isActive
                           ? isMenuDark
-                            ? "text-white font-regular"
-                            : "text-zinc-950 font-regular"
+                            ? "text-white font-semibold"
+                            : "text-zinc-950 font-semibold"
                           : isMenuDark
-                            ? "text-zinc-500 hover:text-zinc-100"
-                            : "text-zinc-450 hover:text-zinc-900"
+                            ? "text-zinc-500 hover:text-white"
+                            : "text-zinc-400 hover:text-zinc-950"
                       }`}
                     >
                       {localizedName}
@@ -261,8 +261,8 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
                 onClick={() => setIsFluidEnabled(!isFluidEnabled)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border transition-all font-mono text-[9px] uppercase tracking-wider ${
                   isMenuDark
-                    ? "border-zinc-805 bg-transparent text-zinc-400 hover:text-white hover:bg-zinc-900 border-zinc-800"
-                    : "border-zinc-205 bg-transparent text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 border-zinc-200"
+                    ? "bg-transparent text-zinc-400 hover:text-white hover:bg-zinc-900 border-zinc-800"
+                    : "bg-transparent text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 border-zinc-200"
                 }`}
                 title="Toggle WebGL Fluid Canvas mouse trail"
               >
@@ -349,7 +349,7 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
 
             {/* Minor branding citation */}
             <span className={`font-mono text-[9px] tracking-wider transition-colors duration-300 ${
-              isMenuDark ? "text-zinc-655" : "text-zinc-350"
+              isMenuDark ? "text-zinc-600" : "text-zinc-400"
             }`}>
               SAAIKII © 2026
             </span>
