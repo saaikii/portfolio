@@ -65,10 +65,11 @@ export const SafeImage: React.FC<SafeImageProps & MotionProps> = ({
           <motion.div 
             initial={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 z-10 flex items-center justify-center bg-zinc-100 dark:bg-zinc-900"
+            transition={{ duration: 0.6, ease: [0.25, 1, 0.5, 1] }}
+            className="absolute inset-0 z-10 flex items-center justify-center bg-zinc-100 dark:bg-zinc-900 pointer-events-none"
           >
             {shimmer ? (
-              <div className="w-full h-full animate-pulse bg-zinc-200 dark:bg-zinc-800" />
+              <div className="w-full h-full animate-pulse bg-zinc-200/80 dark:bg-zinc-800/80" />
             ) : (
               <Loader2 className="w-6 h-6 animate-spin text-zinc-400" />
             )}
@@ -81,12 +82,21 @@ export const SafeImage: React.FC<SafeImageProps & MotionProps> = ({
           {...(props as any)}
           src={imageSrc}
           alt={alt}
-          className={`${className} ${isLoading ? 'opacity-50 blur-2xl' : 'opacity-100 blur-none'} transition-all duration-500`}
+          className={className}
           style={style}
           onLoad={handleLoad}
           onError={handleError}
-          initial={{ opacity: 0, filter: 'blur(20px)' }}
-          animate={{ opacity: isLoading ? 0.5 : 1, filter: isLoading ? 'blur(20px)' : 'blur(0px)' }}
+          initial={{ opacity: 0, filter: 'blur(16px)', scale: 1.04 }}
+          animate={{ 
+            opacity: isLoading ? 0 : 1, 
+            filter: isLoading ? 'blur(16px)' : 'blur(0px)',
+            scale: isLoading ? 1.04 : 1
+          }}
+          transition={{ 
+            opacity: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
+            filter: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
+            scale: { duration: 1.0, ease: [0.25, 1, 0.5, 1] }
+          }}
         />
       )}
 

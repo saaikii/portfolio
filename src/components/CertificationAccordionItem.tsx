@@ -10,6 +10,51 @@ export interface Certification {
   desc: string;
 }
 
+const PreloadImage: React.FC<{
+  src: string;
+  alt: string;
+  className?: string;
+  isDarkMode: boolean;
+  onError: () => void;
+}> = ({ src, alt, className = "", isDarkMode, onError }) => {
+  const [loaded, setLoaded] = React.useState(false);
+
+  return (
+    <div className={`relative w-full h-full flex items-center justify-center overflow-hidden transition-colors duration-300 ${isDarkMode ? "bg-zinc-950/20" : "bg-zinc-50/20"}`}>
+      {/* Elegant shimmer pulse skeleton before loading completes */}
+      <AnimatePresence>
+        {!loaded && (
+          <motion.div
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.4, ease: "easeInOut" }}
+            className="absolute inset-0 bg-gradient-to-r from-transparent via-zinc-200/30 to-transparent dark:via-zinc-800/30 bg-[length:200%_100%] animate-pulse pointer-events-none"
+          />
+        )}
+      </AnimatePresence>
+
+      <motion.img
+        src={src}
+        alt={alt}
+        className={className}
+        onLoad={() => setLoaded(true)}
+        onError={onError}
+        initial={{ opacity: 0, scale: 1.08, filter: "blur(8px)" }}
+        animate={{ 
+          opacity: loaded ? 1 : 0, 
+          scale: loaded ? 1 : 1.08,
+          filter: loaded ? "blur(0px)" : "blur(8px)"
+        }}
+        transition={{ 
+          opacity: { duration: 0.7, ease: [0.21, 1, 0.36, 1] },
+          scale: { duration: 0.8, ease: [0.21, 1, 0.36, 1] },
+          filter: { duration: 0.7, ease: [0.21, 1, 0.36, 1] }
+        }}
+      />
+    </div>
+  );
+};
+
 interface CertificationAccordionItemProps {
   cert: Certification;
   i: number;
@@ -43,10 +88,11 @@ export const CertificationAccordionItem: React.FC<CertificationAccordionItemProp
       case "TESDA-CSS":
         if (!imageErrors[code]) {
           return (
-            <img 
+            <PreloadImage 
               src="/tesda-logo.png" 
               alt="TESDA CSS" 
-              className="w-full h-full object-contain scale-[0.88] shrink-0 rounded-lg select-none transition-transform duration-300"
+              className="w-full h-full object-contain scale-[0.88] shrink-0 rounded-lg select-none"
+              isDarkMode={isDarkMode}
               onError={() => setImageErrors(prev => ({ ...prev, [code]: true }))}
             />
           );
@@ -65,10 +111,11 @@ export const CertificationAccordionItem: React.FC<CertificationAccordionItemProp
       case "CISCO-NETACAD":
         if (!imageErrors[code]) {
           return (
-            <img 
+            <PreloadImage 
               src="/cisco-logo.png" 
               alt="Cisco Networking Academy" 
-              className="w-full h-full object-cover scale-[1.15] shrink-0 rounded-lg select-none transition-transform duration-300"
+              className="w-full h-full object-cover scale-[1.15] shrink-0 rounded-lg select-none"
+              isDarkMode={isDarkMode}
               onError={() => setImageErrors(prev => ({ ...prev, [code]: true }))}
             />
           );
