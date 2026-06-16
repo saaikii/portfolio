@@ -248,6 +248,20 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
 
             {/* Micro visual settings and theme selectors */}
             <div className="flex items-center gap-2">
+              {/* Fluid Trail Toggle */}
+              <button
+                onClick={() => setIsFluidEnabled(!isFluidEnabled)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border transition-all font-mono text-[9px] uppercase tracking-wider ${
+                  isMenuDark
+                    ? "border-zinc-805 bg-transparent text-zinc-400 hover:text-white hover:bg-zinc-900 border-zinc-800"
+                    : "border-zinc-205 bg-transparent text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 border-zinc-200"
+                }`}
+                title="Toggle WebGL Fluid Canvas mouse trail"
+              >
+                <span className={`w-1.5 h-1.5 rounded-full transition-colors duration-300 ${isFluidEnabled ? "bg-emerald-500 animate-pulse" : "bg-neutral-400"}`} />
+                <span>FLUID: {isFluidEnabled ? "ON" : "OFF"}</span>
+              </button>
+
               {/* Theme Toggle code in Sidebar */}
               <button
                 onClick={toggleTheme}
