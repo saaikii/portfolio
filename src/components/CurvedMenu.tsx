@@ -50,11 +50,11 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
     },
     open: {
       d: "M100 0 L100 600 L0 600 Q100 300 0 0 Z",
-      transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] },
+      transition: { type: "spring", stiffness: 220, damping: 26, mass: 0.7 },
     },
     closed: {
       d: "M100 0 L100 600 L100 600 Q100 300 100 0 Z",
-      transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] },
+      transition: { type: "spring", stiffness: 300, damping: 32, mass: 0.6 },
     },
   };
 
@@ -63,26 +63,35 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
     initial: { x: "102%" },
     open: {
       x: "0%",
-      transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] },
+      transition: { type: "spring", stiffness: 240, damping: 28, mass: 0.8 },
     },
     closed: {
       x: "102%",
-      transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] },
+      transition: { type: "spring", stiffness: 300, damping: 34, mass: 0.8 },
     },
   };
 
   // Nav link slide up animations
   const slideUpVariants = {
-    initial: { y: 40, opacity: 0 },
+    initial: { y: 35, opacity: 0 },
     open: (i: number) => ({
       y: 0,
       opacity: 1,
-      transition: { duration: 0.5, delay: 0.08 + i * 0.05, ease: [0.16, 1, 0.3, 1] },
+      transition: {
+        type: "spring",
+        stiffness: 280,
+        damping: 26,
+        delay: 0.04 + i * 0.03,
+      },
     }),
     closed: {
-      y: 20,
+      y: 15,
       opacity: 0,
-      transition: { duration: 0.35, ease: [0.16, 1, 0.3, 1] },
+      transition: {
+        type: "spring",
+        stiffness: 350,
+        damping: 32,
+      },
     },
   };
 
@@ -108,7 +117,7 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
           open: { opacity: 0.45 },
           closed: { opacity: 0 },
         }}
-        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.32, ease: "linear" }}
         className="absolute inset-0 bg-black/50 backdrop-blur-[2px] cursor-pointer pointer-events-auto"
         onClick={onClose}
       />
