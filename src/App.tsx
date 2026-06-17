@@ -74,7 +74,7 @@ import {
   useMotionTemplate,
 } from "motion/react";
 import TerminalLoader from "./components/TerminalLoader";
-import { FluidCanvas } from "react-webgl-fluid-canvas";
+import { FluidCanvas, type FluidCanvasHandle } from "react-webgl-fluid-canvas";
 import {
   ExperienceAccordionItem,
   type Experience,
@@ -3303,6 +3303,14 @@ export default function App() {
   const nameRef = useRef<HTMLHeadingElement>(null);
   const photoRef = useRef<HTMLDivElement>(null);
   const vinylRef = useRef<HTMLDivElement>(null);
+  const fluidCanvasRef = useRef<FluidCanvasHandle>(null);
+
+  useEffect(() => {
+    if (!isCurvedMenuOpen && activeSection === "home") {
+      fluidCanvasRef.current?.reinitialize();
+    }
+  }, [isCurvedMenuOpen, activeSection]);
+
   const musicPlayerRef = useRef<any>(null);
   const physicsObjectsRef = useRef<{
     photoBody: any;
@@ -4832,7 +4840,9 @@ export default function App() {
       >
         {!isMobileDevice && activeSection === "home" && isFluidEnabled && (
           <FluidCanvas
+            ref={fluidCanvasRef}
             preset="hero"
+            enableGlobalPointerEvents={!isCurvedMenuOpen}
             surfaceColor={
               isDarkMode ? { r: 9, g: 9, b: 11 } : { r: 250, g: 250, b: 250 }
             }
