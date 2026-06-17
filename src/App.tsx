@@ -5907,7 +5907,7 @@ export default function App() {
             : "bg-[#f4f4f5] text-zinc-900 shadow-[0_-50px_100px_rgba(244,244,245,0.95)]"
         } w-full min-h-screen md:h-screen flex flex-col justify-between cursor-crosshair px-6 sm:px-12 md:px-16 lg:px-24 py-10 md:py-16 transition-colors duration-500 ${currentPath !== "/" ? "hidden" : ""}`}
       >
-        <InteractiveAsciiArt isDarkMode={isDarkMode} themeColorRgb={activeTheme.rgb} />
+        <InteractiveAsciiArt isDarkMode={isDarkMode} themeColorRgb={activeTheme.rgb} isLanded={isFooterLanded} />
 
         {/* Top Grid Area with Multi-Column Links */}
         <div className="relative z-10 w-full grid grid-cols-2 md:grid-cols-3 gap-y-10 gap-x-6 md:gap-12 text-sm md:text-base font-mono pointer-events-none">
