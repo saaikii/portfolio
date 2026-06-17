@@ -74,6 +74,7 @@ import {
   useMotionTemplate,
 } from "motion/react";
 import TerminalLoader from "./components/TerminalLoader";
+import { AsciiRainBackground } from "./components/AsciiRainBackground";
 import { FluidCanvas, type FluidCanvasHandle } from "react-webgl-fluid-canvas";
 import {
   ExperienceAccordionItem,
@@ -6525,13 +6526,13 @@ export default function App() {
               >
                 {/* Column 1: Links and Metrics */}
                 <div className="flex flex-col gap-10">
-                  {selectedProject.liveDemoUrl && (
-                    <div>
-                      <h4
-                        className={`font-mono text-[10px] sm:text-[11px] mb-6 uppercase tracking-widest font-semibold ${isDarkMode ? "text-zinc-600" : "text-zinc-400"}`}
-                      >
-                        {TRANSLATIONS[currentLang].projectLinks || "Project Links"}
-                      </h4>
+                  <div>
+                    <h4
+                      className={`font-mono text-[10px] sm:text-[11px] mb-6 uppercase tracking-widest font-semibold ${isDarkMode ? "text-zinc-600" : "text-zinc-400"}`}
+                    >
+                      {TRANSLATIONS[currentLang].projectLinks || "Project Links"}
+                    </h4>
+                    {selectedProject.liveDemoUrl ? (
                       <div className="flex flex-col gap-4">
                         <a
                           href={selectedProject.liveDemoUrl}
@@ -6548,8 +6549,18 @@ export default function App() {
                           />
                         </a>
                       </div>
-                    </div>
-                  )}
+                    ) : (
+                      <div className={`text-xs sm:text-sm border-b pb-4 leading-relaxed font-light ${isDarkMode ? "text-zinc-500 border-zinc-900" : "text-zinc-400 border-zinc-250"}`}>
+                        {currentLang === "en" && "The project is not deployed online or publicly."}
+                        {currentLang === "es" && "El proyecto no está alojado en línea o públicamente."}
+                        {currentLang === "fr" && "Le projet n'est pas déployé en ligne ou publiquement."}
+                        {currentLang === "de" && "Das Projekt ist nicht online oder öffentlich bereitgestellt."}
+                        {currentLang === "ja" && "このプロジェクトはオンラインまたは一般に公開されていません。"}
+                        {currentLang === "zh" && "该项目未在线或公开部署。"}
+                        {!["en", "es", "fr", "de", "ja", "zh"].includes(currentLang) && "The project is not deployed online or publicly."}
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 {/* Column 2: Languages */}
@@ -6750,23 +6761,17 @@ export default function App() {
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
             className={`fixed inset-0 z-[100] flex flex-col p-6 md:p-12 lg:p-24 overflow-y-auto ${isDarkMode ? "bg-zinc-950 text-white" : "bg-zinc-50 text-zinc-900"}`}
           >
+            {/* Ambient matrix raining ascii characters style background */}
+            <AsciiRainBackground isDarkMode={isDarkMode} themeColorRgb={activeTheme.rgb} />
+
             {/* Header / Close */}
             <motion.div
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3, duration: 0.6 }}
-              className="flex justify-between items-center mb-8 sm:mb-16 lg:mb-24 shrink-0 w-full max-w-[1600px] mx-auto"
+              className="relative z-10 flex justify-between items-center mb-8 sm:mb-16 lg:mb-24 shrink-0 w-full max-w-[1600px] mx-auto"
             >
-              <div className="flex items-center gap-3">
-                <div
-                  className={`w-2 h-2 rounded-full ${isDarkMode ? "bg-white" : "bg-black"} animate-pulse`}
-                />
-                <span
-                  className={`font-mono text-[10px] sm:text-xs tracking-widest uppercase ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}
-                >
-                  {TRANSLATIONS[currentLang].status}: {TRANSLATIONS[currentLang].acceptingProjects}
-                </span>
-              </div>
+              <div />
               <button
                 onClick={handleContactClose}
                 className={`flex items-center gap-2 group text-xs sm:text-sm font-medium tracking-widest uppercase px-5 py-2.5 sm:px-6 sm:py-3 border rounded-full transition-colors ${isDarkMode ? "border-zinc-800 hover:border-zinc-600 bg-zinc-900" : "border-zinc-300 hover:border-zinc-500 bg-white"}`}
@@ -6780,7 +6785,7 @@ export default function App() {
             </motion.div>
 
             {/* Content Body */}
-            <div className="flex flex-col items-center justify-center gap-10 w-full max-w-[800px] mx-auto flex-1">
+            <div className="relative z-10 flex flex-col items-center justify-center gap-10 w-full max-w-[800px] mx-auto flex-1">
               <div className="w-full flex flex-col items-center gap-6 text-center">
                 {/* Social Links on Contact Form */}
                 <motion.div
@@ -6835,7 +6840,10 @@ export default function App() {
                   className="text-4xl sm:text-7xl lg:text-[7rem] font-light tracking-tighter leading-[0.9]"
                 >
                   {TRANSLATIONS[currentLang].letsBuild} <br />{" "}
-                  <em className="font-display italic text-zinc-500">
+                  <em 
+                    className="font-display italic transition-colors duration-300"
+                    style={{ color: activeTheme.hex }}
+                  >
                     {TRANSLATIONS[currentLang].together}
                   </em>
                 </motion.h2>
