@@ -99,7 +99,9 @@ import { NotFound } from "./components/NotFound";
 import { VinylRecord } from "./components/VinylRecord";
 import { Analytics } from "@vercel/analytics/react";
 
+import { InkRevealPortrait } from "./components/InkRevealPortrait";
 import imgDark from "./assets/profile.jpg";
+import imgInk from "./assets/profile-ink.jpg";
 import figmaLogo from "./assets/figma.png";
 import reactLogo from "./assets/react.png";
 import tsLogo from "./assets/typescript.png";
@@ -3719,6 +3721,28 @@ export default function App() {
   const portraitParallaxX = useTransform(portraitSpringX, [-0.5, 0.5], [-15, 15]);
   const portraitParallaxY = useTransform(portraitSpringY, [-0.5, 0.5], [-15, 15]);
 
+  // Dynamic ink spotlight coordinates following the cursor in standard objectBoundingBox range [0, 1]
+  const inkCX1 = useTransform(portraitSpringX, x => x + 0.5);
+  const inkCY1 = useTransform(portraitSpringY, y => y + 0.5);
+
+  const inkCX2 = useTransform(portraitSpringX, x => x + 0.5 - 0.05);
+  const inkCY2 = useTransform(portraitSpringY, y => y + 0.5 - 0.04);
+
+  const inkCX3 = useTransform(portraitSpringX, x => x + 0.5 + 0.06);
+  const inkCY3 = useTransform(portraitSpringY, y => y + 0.5 + 0.05);
+
+  const inkCX4 = useTransform(portraitSpringX, x => x + 0.5 + 0.04);
+  const inkCY4 = useTransform(portraitSpringY, y => y + 0.5 - 0.05);
+
+  const inkCX5 = useTransform(portraitSpringX, x => x + 0.5 - 0.04);
+  const inkCY5 = useTransform(portraitSpringY, y => y + 0.5 + 0.06);
+
+  const inkCX6 = useTransform(portraitSpringX, x => x + 0.5 + 0.01);
+  const inkCY6 = useTransform(portraitSpringY, y => y + 0.5 - 0.09);
+
+  const inkCX7 = useTransform(portraitSpringX, x => x + 0.5 - 0.02);
+  const inkCY7 = useTransform(portraitSpringY, y => y + 0.5 + 0.10);
+
   const handlePortraitMouseMove = (event: React.MouseEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
     const x = event.clientX - rect.left;
@@ -5497,7 +5521,8 @@ export default function App() {
                           maskImage: isMobileDevice ? "none" : "radial-gradient(ellipse 56% 86% at 50% 50%, black 72%, transparent 97%)"
                         }}
                         onMouseEnter={() => setIsPortraitHovered(true)}
-                        onMouseLeave={() => setIsPortraitHovered(false)}
+                        onMouseLeave={() => { setIsPortraitHovered(false); handlePortraitMouseLeave(); }}
+                        onMouseMove={handlePortraitMouseMove}
                         className={isMobileDevice
                           ? "relative w-full h-full rounded-l-[1.75rem] rounded-r-none overflow-hidden z-10 will-change-transform shadow-2xl border border-r-0 border-zinc-800/20 dark:border-zinc-100/10"
                           : "relative w-full h-full overflow-hidden rounded-none z-10 will-change-transform cursor-pointer pointer-events-auto"
@@ -5533,22 +5558,17 @@ export default function App() {
                           />
                         )}
 
-                        <div className="w-full h-full overflow-hidden relative">
-                          <motion.img
-                            src={imgDark}
-                            alt="Rafael"
-                            style={isMobileDevice ? {} : {
-                              scale: profileImageScale,
-                              x: profileImageTranslateX,
-                            }}
-                            className={isMobileDevice 
-                              ? "w-full h-full object-cover select-none pointer-events-none"
-                              : `w-full h-full object-cover brightness-[1.02] contrast-[1.02] select-none pointer-events-none scale-[1.05] transition-all duration-700 ease-[0.16,1,0.3,1] ${
-                                  isPortraitHovered ? "blur-0" : "blur-[0.3px]"
-                                }`
-                            }
-                          />
-                        </div>
+                        <InkRevealPortrait
+                          imgDark={imgDark}
+                          imgInk={imgInk}
+                          isPortraitHovered={isPortraitHovered}
+                          setIsPortraitHovered={setIsPortraitHovered}
+                          profileImageScale={profileImageScale}
+                          profileImageTranslateX={profileImageTranslateX}
+                          isMobileDevice={isMobileDevice}
+                          onMouseMove={handlePortraitMouseMove}
+                          onMouseLeave={handlePortraitMouseLeave}
+                        />
                       </motion.div>
                     </div>
                   </motion.div>
