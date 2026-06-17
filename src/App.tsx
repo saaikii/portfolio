@@ -5493,8 +5493,8 @@ export default function App() {
                       <motion.div
                         style={{ 
                           clipPath: isMobileDevice ? "none" : profileImageClipPath,
-                          WebkitMaskImage: isMobileDevice ? "none" : "radial-gradient(ellipse 50% 80% at 50% 50%, black 65%, transparent 95%)",
-                          maskImage: isMobileDevice ? "none" : "radial-gradient(ellipse 50% 80% at 50% 50%, black 65%, transparent 95%)"
+                          WebkitMaskImage: isMobileDevice ? "none" : "radial-gradient(ellipse 56% 86% at 50% 50%, black 72%, transparent 97%)",
+                          maskImage: isMobileDevice ? "none" : "radial-gradient(ellipse 56% 86% at 50% 50%, black 72%, transparent 97%)"
                         }}
                         onMouseEnter={() => setIsPortraitHovered(true)}
                         onMouseLeave={() => setIsPortraitHovered(false)}
@@ -5544,7 +5544,7 @@ export default function App() {
                             className={isMobileDevice 
                               ? "w-full h-full object-cover select-none pointer-events-none"
                               : `w-full h-full object-cover brightness-[1.02] contrast-[1.02] select-none pointer-events-none scale-[1.05] transition-all duration-700 ease-[0.16,1,0.3,1] ${
-                                  isPortraitHovered ? "blur-0" : "blur-[1px]"
+                                  isPortraitHovered ? "blur-0" : "blur-[0.3px]"
                                 }`
                             }
                           />
