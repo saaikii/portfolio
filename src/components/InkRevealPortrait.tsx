@@ -25,15 +25,15 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
   onMouseLeave
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const maskId = useId().replace(/:/g, "-"); // secure ID for SVG elements
-  
-  // Local screen width double-safety check for mobile boundaries
+  const maskId = useId().replace(/:/g, "-"); // Secure ID for SVG markup elements
+
+  // Local physical screen size detection for mobile boundary double-safety
   const [isActuallyMobile, setIsActuallyMobile] = useState(isMobileDevice);
 
-  // Monitor screen width dynamically to fully disable/enable ink animation on desktop vs mobile
+  // Monitor physical screen width dynamically to guarantee no hover computations run on mobile
   useEffect(() => {
     const handleResize = () => {
-      const isMobileSize = window.innerWidth < 768;
+      const isMobileSize = window.innerWidth < 1024; // Standard tablet/mobile threshold
       setIsActuallyMobile(isMobileDevice || isMobileSize);
     };
 
@@ -42,29 +42,33 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
     return () => window.removeEventListener("resize", handleResize);
   }, [isMobileDevice]);
 
-  // High performance responsive position markers
+  // High performance screen coordinate trackers for cursor position
   const mouseX = useMotionValue(200);
   const mouseY = useMotionValue(300);
 
-  // Extra springs with diverse characteristics for trailing liquid lag
-  const spring1X = useSpring(mouseX, { stiffness: 160, damping: 24 });
-  const spring1Y = useSpring(mouseY, { stiffness: 160, damping: 24 });
+  // Dynamic lagging spring chain creating the cohesive gooey trailer spotlight
+  // First layer: follows the mouse directly with high precision
+  const spring1X = useSpring(mouseX, { stiffness: 120, damping: 24 });
+  const spring1Y = useSpring(mouseY, { stiffness: 120, damping: 24 });
 
-  const spring2X = useSpring(mouseX, { stiffness: 100, damping: 18 });
-  const spring2Y = useSpring(mouseY, { stiffness: 100, damping: 18 });
+  // Second layer: follows spring 1, introducing viscous momentum
+  const spring2X = useSpring(spring1X, { stiffness: 80, damping: 18 });
+  const spring2Y = useSpring(spring1Y, { stiffness: 80, damping: 18 });
 
-  const spring3X = useSpring(mouseX, { stiffness: 65, damping: 14 });
-  const spring3Y = useSpring(mouseY, { stiffness: 65, damping: 14 });
+  // Third layer: follows spring 2 for extended gooey trailing
+  const spring3X = useSpring(spring2X, { stiffness: 60, damping: 15 });
+  const spring3Y = useSpring(spring2Y, { stiffness: 60, damping: 15 });
 
-  const spring4X = useSpring(mouseX, { stiffness: 40, damping: 11 });
-  const spring4Y = useSpring(mouseY, { stiffness: 40, damping: 11 });
+  // Fourth layer: follows spring 3 for the ultimate slow-viscosity fluid lag
+  const spring4X = useSpring(spring3X, { stiffness: 45, damping: 12 });
+  const spring4Y = useSpring(spring3Y, { stiffness: 45, damping: 12 });
 
-  // Introduce asymmetric offset satellite positions to distort the circles for a fluid feel
-  const satellite1X = useTransform(spring1X, x => x + 15);
-  const satellite1Y = useTransform(spring1Y, y => y - 10);
+  // Introduce asymmetric offset satellites to skew perfect circles for fluid organic shape aesthetics
+  const satellite1X = useTransform(spring1X, (x) => x + 25);
+  const satellite1Y = useTransform(spring1Y, (y) => y - 15);
 
-  const satellite2X = useTransform(spring2X, x => x - 20);
-  const satellite2Y = useTransform(spring2Y, y => y + 15);
+  const satellite2X = useTransform(spring2X, (x) => x - 30);
+  const satellite2Y = useTransform(spring2Y, (y) => y + 20);
 
   const handleMouseMove = (event: React.MouseEvent<HTMLDivElement>) => {
     onMouseMove(event);
@@ -92,7 +96,7 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
     setIsPortraitHovered(false);
   };
 
-  // Profile parallax dynamic styles
+  // Parallax physical scale effects for desktop
   const motionStyle = isActuallyMobile ? {} : {
     scale: profileImageScale,
     x: profileImageTranslateX,
@@ -108,7 +112,7 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
       style={motionStyle}
     >
       {isActuallyMobile ? (
-        // Mobile fallback - fully static, high-perf standard image render (No complex SVG masks or loops)
+        // Standard high-performance static fallback visual for mobile devices matching designer specs (No CPU mask loops)
         <img
           src={imgDark}
           alt="Rafael Portrait Mobile"
@@ -126,106 +130,169 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
         >
           <defs>
             {/* 
-              Artistic Fluid Mask Filter:
-              1. feGaussianBlur & feColorMatrix creates a liquid/gooey morphing cohesion.
-              2. feTurbulence & feDisplacementMap distorts the perfect circle contours with natural organic fractal noise.
+              Artistic Fluid Gooey Mask Filter:
+              1. feGaussianBlur & feColorMatrix creates molten/merging liquid cohesion.
+              2. feTurbulence & feDisplacementMap warps perfect circular lines into real-time organic ink waves.
+              3. Nested SVG SMIL elements continuously animate filter parameters for high-perf CPU/GPU liquid flow.
             */}
             <filter id={`gooEY-${maskId}`}>
-              {/* Blur original circles to merge them cohesively */}
-              <feGaussianBlur in="SourceGraphic" stdDeviation="18" result="blur" />
+              {/* Blur independent mask coordinates ready to snap together */}
+              <feGaussianBlur in="SourceGraphic" stdDeviation="16" result="blur" />
               
-              {/* Sharpen alpha threshold to create solid boundary walls and dynamic liquid bridges */}
+              {/* Sharp alpha threshold merges overlaps with professional high-density vector borders */}
               <feColorMatrix
                 in="blur"
                 mode="matrix"
                 values="1 0 0 0 0  
                         0 1 0 0 0  
                         0 0 1 0 0  
-                        0 0 0 30 -10"
+                        0 0 0 28 -10"
                 result="gooey"
               />
 
-              {/* Inject organic fractal noise to warp and morph the edges like ink dispersals */}
+              {/* Generate live organic fractal noise mapping */}
               <feTurbulence
                 type="fractalNoise"
-                baseFrequency="0.015"
+                baseFrequency="0.015 0.02"
                 numOctaves="3"
                 result="noise"
-                seed="8"
-              />
+                seed="12"
+              >
+                {/* Dynamically shift edge noise coordinates smoothly to mimic alive flowing liquid streams */}
+                <animate
+                  attributeName="baseFrequency"
+                  dur="14s"
+                  values="0.012 0.016;0.018 0.024;0.014 0.018;0.012 0.016"
+                  repeatCount="indefinite"
+                />
+              </feTurbulence>
 
-              {/* Offset pixels based on fractal noise coordinates for beautiful fluid streams */}
+              {/* Distort cohesive mask boundaries via simulated turbulent wind noise channels */}
               <feDisplacementMap
                 in="gooey"
                 in2="noise"
-                scale="65"
+                scale="70"
                 xChannelSelector="R"
                 yChannelSelector="G"
                 result="displaced"
-              />
+              >
+                {/* Dynamically expand distortion boundaries over time so the liquid edges breathe */}
+                <animate
+                  attributeName="scale"
+                  dur="10s"
+                  values="60;85;65;60"
+                  repeatCount="indefinite"
+                />
+              </feDisplacementMap>
 
-              {/* Combine original sharp boundaries with displaced graphic output */}
+              {/* Composition blending output overlay on standard source vectors */}
               <feComposite in="SourceGraphic" in2="displaced" operator="atop" />
             </filter>
 
             <mask id={`ink-reveal-mask-${maskId}`} maskUnits="userSpaceOnUse">
-              {/* Set cover canvas default to hide the overlay images completely */}
+              {/* Cover card backdrop - hides the colored reveal by default */}
               <rect width="100%" height="100%" fill="black" />
               
-              {/* Dynamic white masks grouped under our bespoke designer gooey/turbulence filter */}
-              <g filter={`url(#gooEY-${maskId})`} fill="white">
-                {/* 1. Core Primary Spotlight circle (follows cursor most tight) */}
+              {/* Interactive masking blobs combined with dynamic gooey filters and opacity fadeout */}
+              <motion.g
+                filter={`url(#gooEY-${maskId})`}
+                fill="white"
+                animate={{
+                  opacity: isPortraitHovered ? 1 : 0
+                }}
+                transition={{
+                  duration: 0.7,
+                  ease: "easeOut"
+                }}
+              >
+                {/* 1. Primary central core circle */}
                 <motion.circle
                   cx={spring1X}
                   cy={spring1Y}
-                  animate={{ r: isPortraitHovered ? 140 : 0 }}
-                  transition={{ type: "spring", stiffness: 120, damping: 22 }}
+                  animate={{
+                    r: isPortraitHovered ? 140 : 0
+                  }}
+                  transition={
+                    isPortraitHovered
+                      ? { type: "spring", stiffness: 120, damping: 22 }
+                      : { duration: 0.65, ease: "easeOut" }
+                  }
                 />
 
-                {/* Satellite 1 off shooting the core for asymmetric fluid ripples */}
+                {/* Satellite 1 - offsets core clockwise to disrupt symmetric shape contours */}
                 <motion.circle
                   cx={satellite1X}
                   cy={satellite1Y}
-                  animate={{ r: isPortraitHovered ? 75 : 0 }}
-                  transition={{ type: "spring", stiffness: 100, damping: 20 }}
+                  animate={{
+                    r: isPortraitHovered ? 75 : 0
+                  }}
+                  transition={
+                    isPortraitHovered
+                      ? { type: "spring", stiffness: 100, damping: 20 }
+                      : { duration: 0.65, ease: "easeOut" }
+                  }
                 />
 
-                {/* 2. Secondary lagging droplet */}
+                {/* 2. Secondary lagging fluid droplet */}
                 <motion.circle
                   cx={spring2X}
                   cy={spring2Y}
-                  animate={{ r: isPortraitHovered ? 105 : 0 }}
-                  transition={{ type: "spring", stiffness: 95, damping: 18 }}
+                  animate={{
+                    r: isPortraitHovered ? 105 : 0
+                  }}
+                  transition={
+                    isPortraitHovered
+                      ? { type: "spring", stiffness: 95, damping: 18 }
+                      : { duration: 0.65, ease: "easeOut" }
+                  }
                 />
 
-                {/* Satellite 2 stretching off the trailing droplet */}
+                {/* Satellite 2 - offsets trailing droplet counter-clockwise */}
                 <motion.circle
                   cx={satellite2X}
                   cy={satellite2Y}
-                  animate={{ r: isPortraitHovered ? 60 : 0 }}
-                  transition={{ type: "spring", stiffness: 85, damping: 17 }}
+                  animate={{
+                    r: isPortraitHovered ? 60 : 0
+                  }}
+                  transition={
+                    isPortraitHovered
+                      ? { type: "spring", stiffness: 85, damping: 17 }
+                      : { duration: 0.65, ease: "easeOut" }
+                  }
                 />
 
-                {/* 3. Tertiary lagging droplet */}
+                {/* 3. Tertiary fluid droplet */}
                 <motion.circle
                   cx={spring3X}
                   cy={spring3Y}
-                  animate={{ r: isPortraitHovered ? 80 : 0 }}
-                  transition={{ type: "spring", stiffness: 75, damping: 15 }}
+                  animate={{
+                    r: isPortraitHovered ? 80 : 0
+                  }}
+                  transition={
+                    isPortraitHovered
+                      ? { type: "spring", stiffness: 75, damping: 15 }
+                      : { duration: 0.65, ease: "easeOut" }
+                  }
                 />
 
-                {/* 4. Quaternary lagging droplet */}
+                {/* 4. Quaternary fluid droplet (adds long elegant trailing droplets) */}
                 <motion.circle
                   cx={spring4X}
                   cy={spring4Y}
-                  animate={{ r: isPortraitHovered ? 55 : 0 }}
-                  transition={{ type: "spring", stiffness: 55, damping: 13 }}
+                  animate={{
+                    r: isPortraitHovered ? 55 : 0
+                  }}
+                  transition={
+                    isPortraitHovered
+                      ? { type: "spring", stiffness: 55, damping: 13 }
+                      : { duration: 0.65, ease: "easeOut" }
+                  }
                 />
-              </g>
+              </motion.g>
             </mask>
           </defs>
 
-          {/* Underlay Base Dark Portrait (Visible to guide the viewer) */}
+          {/* Underlay Base Dark Portrait */}
           <image
             href={imgDark}
             width="100%"
@@ -233,7 +300,7 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
             preserveAspectRatio="xMidYMid slice"
           />
 
-          {/* Overlay Revealed Ink Portrait via the fluid displacement mask */}
+          {/* Overlay Revealed Ink Portrait using the fluid displacement mask */}
           <image
             href={imgInk}
             width="100%"
