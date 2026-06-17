@@ -554,7 +554,7 @@ const PROJECTS: Project[] = [
     description:
       "An immersive digital tourism portal and localized guide system designed to highlight cultural heritage, local attractions, and travel points of interest. Formulated with fluid scroll micro-animations, multi-category search indices, and modern UX flows that drive community and local business engagements.",
     tags: ["Blade"],
-    liveDemoUrl: "https://github.com/saaikii/CEMCDO-tourism",
+    liveDemoUrl: "https://gensantourism.gensantos.gov.ph",
     caseStudyUrl: "https://github.com/saaikii/CEMCDO-tourism",
     stargazersCount: 1,
     forksCount: 0,
@@ -589,7 +589,7 @@ const PROJECTS: Project[] = [
       { name: "Tailwind CSS", icon: <Layout size={16} /> },
     ],
     tags: ["City Portal", "Civic Tech", "UX/UI", "Community"],
-    liveDemoUrl: "https://example.com/demo",
+    liveDemoUrl: "https://gensantos.gov.ph",
     languageStats: { "TypeScript": 142104, "CSS": 58210, "HTML": 12104 },
     updatedAt: "2024-11-20T09:15:00Z"
   },
@@ -5492,8 +5492,8 @@ export default function App() {
                       <motion.div
                         style={{ 
                           clipPath: isMobileDevice ? "none" : profileImageClipPath,
-                          WebkitMaskImage: isMobileDevice ? "none" : "radial-gradient(ellipse 44% 75% at 50% 50%, black 40%, transparent 95%)",
-                          maskImage: isMobileDevice ? "none" : "radial-gradient(ellipse 44% 75% at 50% 50%, black 40%, transparent 95%)"
+                          WebkitMaskImage: isMobileDevice ? "none" : "radial-gradient(ellipse 50% 80% at 50% 50%, black 65%, transparent 95%)",
+                          maskImage: isMobileDevice ? "none" : "radial-gradient(ellipse 50% 80% at 50% 50%, black 65%, transparent 95%)"
                         }}
                         onMouseEnter={() => setIsPortraitHovered(true)}
                         onMouseLeave={() => setIsPortraitHovered(false)}
