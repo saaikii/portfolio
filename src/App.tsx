@@ -3397,6 +3397,9 @@ export default function App() {
           // If we activate simulation, ensure the elements are visible since initialization might have been skipped
           if (photoRef.current) photoRef.current.style.opacity = "1";
           if (vinylRef.current) vinylRef.current.style.opacity = "1";
+        } else {
+          if (photoRef.current) photoRef.current.style.opacity = "0";
+          if (vinylRef.current) vinylRef.current.style.opacity = "0";
         }
       }
     };
@@ -3420,7 +3423,7 @@ export default function App() {
   });
   const heroScrollOpacity = useTransform(
     heroScroll,
-    [0, 0.65, 0.95, 1],
+    [0, 0.7, 0.95, 1],
     [1, 1, 0, 0],
   );
   const blur = useTransform(heroScroll, (value) => {
@@ -3461,6 +3464,7 @@ export default function App() {
     [0, 0, 0.7, 0.7, 0]
   );
   const physicsOpacity = useTransform(heroScroll, [0, 0.15], [1, 0]);
+  const physicsDisplay = useTransform(heroScroll, (val) => val >= 0.15 ? "none" : "block");
 
   const aboutScrollRef = useRef<HTMLElement>(null);
   const aboutScrollProgress = useMotionValue(0);
@@ -3737,7 +3741,7 @@ export default function App() {
     [0, 1, 0]
   );
 
-  const heroDisplay = useTransform(heroScroll, (val) => val >= 0.98 ? "none" : "block");
+  const heroDisplay = useTransform(heroScroll, (val) => val >= 0.99 ? "none" : "block");
   const aboutDisplay = useTransform(aboutEntranceProgress, (val) => val > 0 ? "block" : "none");
 
   // Synchronized scroll-based interactions for About & Skills (simplified/removed testimonials listener)
@@ -4826,7 +4830,7 @@ export default function App() {
       <div
         className={`fixed inset-0 z-0 pointer-events-none transition-opacity duration-1000 hidden md:block ${isFooterInView || activeSection !== "home" || isCurvedMenuOpen ? "opacity-0" : "opacity-100"}`}
       >
-        {!isMobileDevice && activeSection === "home" && isFluidEnabled && !isCurvedMenuOpen && (
+        {!isMobileDevice && activeSection === "home" && isFluidEnabled && (
           <FluidCanvas
             preset="hero"
             surfaceColor={
@@ -4839,6 +4843,7 @@ export default function App() {
               SPLAT_RADIUS: 0.4,
               DENSITY_DISSIPATION: 0.98,
               VELOCITY_DISSIPATION: 0.99,
+              PAUSED: isCurvedMenuOpen,
             }}
             style={{ width: "100%", height: "100%" }}
           />
@@ -4994,7 +4999,7 @@ export default function App() {
             <section
               ref={heroContainerRef}
               id="home"
-              className="h-[400vh] relative z-20"
+              className="h-[300vh] relative z-20"
             >
           <div className="sticky top-0 h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-transparent pointer-events-none">
             <motion.div
@@ -5009,7 +5014,7 @@ export default function App() {
               className="absolute inset-0 z-0 w-full h-screen pointer-events-none"
             >
               <motion.div
-                style={{ opacity: physicsOpacity }}
+                style={{ opacity: physicsOpacity, display: physicsDisplay }}
                 className="absolute inset-0 z-0 w-full h-screen pointer-events-none"
               >
                 <div
@@ -5220,8 +5225,8 @@ export default function App() {
                       const idx = globalIndex;
                       globalIndex++;
 
-                      // Calculate word-reveal ranges to happen completely inside the first scroll threshold [0.02, 0.41]
-                      const startOffset = 0.02;
+                      // Calculate word-reveal ranges to happen completely inside the first scroll threshold [0.0, 0.41]
+                      const startOffset = 0.0;
                       const endOffset = 0.41;
                       const totalDuration = endOffset - startOffset;
                       
