@@ -3423,7 +3423,7 @@ export default function App() {
   });
   const heroScrollOpacity = useTransform(
     heroScroll,
-    [0, 0.7, 0.95, 1],
+    [0, 0.5, 0.85, 1],
     [1, 1, 0, 0],
   );
   const blur = useTransform(heroScroll, (value) => {
@@ -3741,7 +3741,7 @@ export default function App() {
     [0, 1, 0]
   );
 
-  const heroDisplay = useTransform(heroScroll, (val) => val >= 0.99 ? "none" : "block");
+  const heroDisplay = useTransform(heroScroll, (val) => val >= 0.85 ? "none" : "block");
   const aboutDisplay = useTransform(aboutEntranceProgress, (val) => val > 0 ? "block" : "none");
 
   // Synchronized scroll-based interactions for About & Skills (simplified/removed testimonials listener)
@@ -4999,7 +4999,7 @@ export default function App() {
             <section
               ref={heroContainerRef}
               id="home"
-              className="h-[300vh] relative z-20"
+              className="h-[400vh] relative z-20"
             >
           <div className="sticky top-0 h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-transparent pointer-events-none">
             <motion.div
@@ -5225,8 +5225,8 @@ export default function App() {
                       const idx = globalIndex;
                       globalIndex++;
 
-                      // Calculate word-reveal ranges to happen completely inside the first scroll threshold [0.0, 0.41]
-                      const startOffset = 0.0;
+                      // Calculate word-reveal ranges to happen completely inside the first scroll threshold [0.02, 0.41]
+                      const startOffset = 0.02;
                       const endOffset = 0.41;
                       const totalDuration = endOffset - startOffset;
                       
