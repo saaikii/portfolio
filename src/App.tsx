@@ -2330,6 +2330,8 @@ export default function App() {
       return "cyan";
     }
   });
+  const [hoveredThemeId, setHoveredThemeId] = useState<string | null>(null);
+  const [animationTrigger, setAnimationTrigger] = useState(0);
 
   useEffect(() => {
     try {
@@ -2379,6 +2381,7 @@ export default function App() {
   const toggleTheme = () => {
     if (themeCurtainPhase !== "idle" || scrollCurtainPhase !== "idle" || contactCurtainPhase !== "idle") return;
 
+    setAnimationTrigger(v => v + 1);
     const targetTheme = isDarkMode ? "light" : "dark";
     setThemeCurtainColorMode(targetTheme);
     setThemeCurtainPhase("incoming");
@@ -2412,9 +2415,14 @@ export default function App() {
 
             return (
               <button
+                onMouseEnter={() => setHoveredThemeId(theme.id)}
+                onMouseLeave={() => setHoveredThemeId(null)}
                 key={theme.id}
                 type="button"
-                onClick={() => setFooterThemeId(theme.id)}
+                onClick={() => {
+                  setFooterThemeId(theme.id);
+                  setAnimationTrigger(v => v + 1);
+                }}
                 className="relative flex items-center justify-center w-6 h-6 focus:outline-none cursor-pointer group"
                 title={TRANSLATIONS[currentLang][theme.id]}
               >
@@ -2445,6 +2453,22 @@ export default function App() {
             );
           })}
         </div>
+        
+        {hoveredThemeId && (
+          <div className="mt-4 p-2 border border-zinc-800 rounded-lg bg-zinc-950 overflow-hidden" style={{ width: "300px", height: "200px" }}>
+            <InteractiveAsciiArt 
+              key={hoveredThemeId}
+              isDarkMode={isDarkMode} 
+              themeColorRgb={(FOOTER_THEMES.find(t => t.id === hoveredThemeId) as any).rgb} 
+              isRainbow={(FOOTER_THEMES.find(t => t.id === hoveredThemeId) as any).isRainbow} 
+              isLanded={true}
+              animationTrigger={0}
+              containerClassName="relative w-full h-full"
+              canvasOpacity="opacity-100"
+              isPreview={true}
+            />
+          </div>
+        )}
       </div>
     );
   };
@@ -5990,7 +6014,7 @@ export default function App() {
             : "bg-[#f4f4f5] text-zinc-900 shadow-[0_-50px_100px_rgba(244,244,245,0.95)]"
         } w-full min-h-screen md:h-screen flex flex-col justify-between cursor-crosshair px-6 sm:px-12 md:px-16 lg:px-24 py-10 md:py-16 transition-colors duration-500 ${currentPath !== "/" ? "hidden" : ""}`}
       >
-        <InteractiveAsciiArt isDarkMode={isDarkMode} themeColorRgb={activeTheme.rgb} isLanded={isFooterLanded} isRainbow={(activeTheme as any).isRainbow} />
+        <InteractiveAsciiArt isDarkMode={isDarkMode} themeColorRgb={activeTheme.rgb} isLanded={isFooterLanded} isRainbow={(activeTheme as any).isRainbow} animationTrigger={animationTrigger} />
 
         {/* Top Grid Area with Multi-Column Links */}
         <div className="relative z-10 w-full grid grid-cols-2 md:grid-cols-3 gap-y-10 gap-x-6 md:gap-12 text-sm md:text-base font-mono pointer-events-none">

@@ -6,16 +6,30 @@ interface InteractiveAsciiArtProps {
   themeColorRgb?: [number, number, number];
   isLanded?: boolean;
   isRainbow?: boolean;
+  animationTrigger?: number;
+  containerClassName?: string;
+  canvasOpacity?: string;
+  isPreview?: boolean;
 }
 
 export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
   isDarkMode = true,
   themeColorRgb = [6, 182, 212],
   isLanded = true,
-  isRainbow = false
+  isRainbow = false,
+  animationTrigger = 0,
+  containerClassName,
+  canvasOpacity,
+  isPreview = false
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const landStartTimeRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    landStartTimeRef.current = null;
+   }, [animationTrigger]);
+
   const [isInView, setIsInView] = useState(false);
   const gridCacheRef = useRef<{ cols: number; rows: number; distToCenter: Float32Array } | null>(null);
   
@@ -155,7 +169,6 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
     let animId: number;
     let width = (canvas.width = container.clientWidth || window.innerWidth);
     let height = (canvas.height = container.clientHeight || window.innerHeight);
-    let landStartTime: number | null = null;
 
     // Grid cell dimensions for clean spacing - slightly increased cell size for beautiful density and 40% fewer loops
     const cellW = 15; 
@@ -172,10 +185,10 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
     const asciiRamp = " .:-=+*#%@".split("");
 
     const render = (timeFrame: number) => {
-      if (landStartTime === null) {
-        landStartTime = timeFrame;
+      if (landStartTimeRef.current === null) {
+        landStartTimeRef.current = timeFrame;
       }
-      const elapsedLand = timeFrame - landStartTime; // in ms
+      const elapsedLand = timeFrame - landStartTimeRef.current; // in ms
       const landDuration = 1800; // slightly longer duration to let the exquisite organic expansion breathe
       const landProgress = Math.min(1.0, elapsedLand / landDuration);
 
@@ -367,8 +380,8 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
             } else {
               // High-end portfolio organic wave gradient using chosen theme color
               const baseOpacity = isDark 
-                ? Math.min(0.65, 0.1 + displayVal * 0.5)
-                : Math.min(0.8, 0.25 + displayVal * 0.55);
+                ? Math.min(isPreview ? 1.0 : 0.65, (isPreview ? 0.6 : 0.1) + displayVal * (isPreview ? 0.9 : 0.5))
+                : Math.min(isPreview ? 1.0 : 0.8, (isPreview ? 0.8 : 0.25) + displayVal * (isPreview ? 0.7 : 0.55));
               color = `rgba(${tr}, ${tg}, ${tb}, ${baseOpacity})`;
             }
           }
@@ -403,12 +416,12 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
   return (
     <div
       ref={containerRef}
-      className="absolute -top-32 md:-top-48 left-0 right-0 bottom-0 pointer-events-auto overflow-hidden z-0"
+      className={containerClassName || "absolute -top-32 md:-top-48 left-0 right-0 bottom-0 pointer-events-auto overflow-hidden z-0"}
     >
       <canvas
         ref={canvasRef}
         className={`w-full h-full block transition-opacity duration-1000 ease-out ${
-          isLanded ? "opacity-60 md:opacity-80" : "opacity-0"
+          canvasOpacity || (isLanded ? "opacity-60 md:opacity-80" : "opacity-0")
         }`}
       />
       {/* Atmosphere top gradient fade overlay to integrate with preceding experiences section seamlessly */}
