@@ -1,15 +1,18 @@
 import React, { useEffect, useRef, useState } from "react";
+import { getPrecalculatedColors } from "../utils/rainbow";
 
 interface InteractiveAsciiArtProps {
   isDarkMode?: boolean;
   themeColorRgb?: [number, number, number];
   isLanded?: boolean;
+  isRainbow?: boolean;
 }
 
 export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
   isDarkMode = true,
   themeColorRgb = [6, 182, 212],
-  isLanded = true
+  isLanded = true,
+  isRainbow = false
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -42,6 +45,11 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
   useEffect(() => {
     themeColorRef.current = themeColorRgb;
   }, [themeColorRgb]);
+
+  const isRainbowRef = useRef(isRainbow);
+  useEffect(() => {
+    isRainbowRef.current = isRainbow;
+  }, [isRainbow]);
 
   const isDarkModeRef = useRef(isDarkMode);
   useEffect(() => {
@@ -164,11 +172,6 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
     const asciiRamp = " .:-=+*#%@".split("");
 
     const render = (timeFrame: number) => {
-      if (document.body.classList.contains("pause-bg-animations")) {
-        animId = requestAnimationFrame(render);
-        return;
-      }
-
       if (landStartTime === null) {
         landStartTime = timeFrame;
       }
@@ -201,7 +204,11 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
 
       const t = timeFrame * 0.001; // Scale time coordinate
       const isDark = isDarkModeRef.current;
-      const [tr, tg, tb] = themeColorRef.current;
+      let [tr, tg, tb] = themeColorRef.current;
+      if (isRainbowRef.current) {
+        const hue = (timeFrame / 33.333) % 360; // smooth 12s cycle exact phase-sync
+        [tr, tg, tb] = getPrecalculatedColors(hue).rgb;
+      }
 
       const hasActiveMouse = m.targetX > -500;
       const radiusSq = m.radius * m.radius;

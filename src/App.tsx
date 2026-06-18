@@ -75,6 +75,7 @@ import {
 } from "motion/react";
 import TerminalLoader from "./components/TerminalLoader";
 import { AsciiRainBackground } from "./components/AsciiRainBackground";
+import { getPrecalculatedColors } from "./utils/rainbow";
 import { FluidCanvas, type FluidCanvasHandle } from "react-webgl-fluid-canvas";
 import {
   ExperienceAccordionItem,
@@ -1461,6 +1462,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     violet: "Violet",
     rose: "Rose",
     silver: "Silver",
+    rainbow: "Spectrum (RGB)",
     lastUpdated: "Last Updated",
     navMenu: "Navigation Menu",
     homeMenuDesc: "Start & Cosmic Space",
@@ -1591,6 +1593,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     violet: "Violeta",
     rose: "Rosa",
     silver: "Plata",
+    rainbow: "Espectro (RGB)",
     lastUpdated: "Última actualización",
     navMenu: "Menú de navegación",
     homeMenuDesc: "Inicio y Espacio Cósmico",
@@ -1721,6 +1724,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     violet: "Violet",
     rose: "Rose",
     silver: "Argent",
+    rainbow: "Spectre (RGB)",
     lastUpdated: "Mis à jour",
     navMenu: "Menu de navigation",
     homeMenuDesc: "Accueil & Espace Cosmique",
@@ -1851,6 +1855,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     violet: "Violett",
     rose: "Rosa",
     silver: "Silber",
+    rainbow: "Regenbogen (RGB)",
     lastUpdated: "Zuletzt aktualisiert",
     navMenu: "Navigationsmenü",
     homeMenuDesc: "Start- & Kometenbereich",
@@ -1981,6 +1986,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     violet: "バイオレット",
     rose: "ローズ",
     silver: "シルバー",
+    rainbow: "レインボー (RGB)",
     lastUpdated: "最終更新日",
     navMenu: "ナビゲーションメニュー",
     homeMenuDesc: "スタート＆コズミックスペース",
@@ -2111,6 +2117,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     violet: "紫罗兰",
     rose: "玫瑰粉",
     silver: "银灰色",
+    rainbow: "幻彩 (RGB)",
     lastUpdated: "最后更新",
     navMenu: "导航菜单",
     homeMenuDesc: "开始与宇宙空间",
@@ -2228,13 +2235,32 @@ const MEGA_MENU_ITEMS = [
   }
 ];
 
+function hslToRgb(h: number, s: number, l: number): [number, number, number] {
+  s /= 100;
+  l /= 100;
+  const k = (n: number) => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = (n: number) =>
+    l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return [
+    Math.round(255 * f(0)),
+    Math.round(255 * f(8)),
+    Math.round(255 * f(4))
+  ];
+}
+
+function rgbToHex(r: number, g: number, b: number): string {
+  return "#" + [r, g, b].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+
 const FOOTER_THEMES = [
   { id: "cyan", rgb: [6, 182, 212] as [number, number, number], hex: "#06b6d4" },
   { id: "emerald", rgb: [16, 185, 129] as [number, number, number], hex: "#10b981" },
   { id: "amber", rgb: [245, 158, 11] as [number, number, number], hex: "#f59e0b" },
   { id: "violet", rgb: [168, 85, 247] as [number, number, number], hex: "#a855f7" },
   { id: "rose", rgb: [236, 72, 153] as [number, number, number], hex: "#ec4899" },
-  { id: "silver", rgb: [148, 163, 184] as [number, number, number], hex: "#94a3b8" }
+  { id: "silver", rgb: [148, 163, 184] as [number, number, number], hex: "#94a3b8" },
+  { id: "rainbow", rgb: [236, 72, 153] as [number, number, number], hex: "#ec4899", isRainbow: true }
 ];
 
 const SENDING_TRANSLATIONS: Record<string, string> = {
@@ -2313,6 +2339,36 @@ export default function App() {
     }
   }, [footerThemeId]);
 
+  // Rainbow cycling effect that writes directly to document root CSS properties instead of triggering React state updates 60fps
+  useEffect(() => {
+    if (footerThemeId !== "rainbow") {
+      document.documentElement.style.removeProperty("--theme-color-rgb");
+      document.documentElement.style.removeProperty("--theme-color-hex");
+      return;
+    }
+
+    let animationFrameId: number;
+
+    const animateRainbow = (time: number) => {
+      // Complete 360 degrees every 12 seconds in sync with canvas background rendering (12000ms / 360 deg = 33.33)
+      const hue = (time / 33.333) % 360;
+      
+      const { rgb, hex } = getPrecalculatedColors(hue);
+      
+      document.documentElement.style.setProperty("--theme-color-rgb", `${rgb[0]},${rgb[1]},${rgb[2]}`);
+      document.documentElement.style.setProperty("--theme-color-hex", hex);
+      
+      animationFrameId = requestAnimationFrame(animateRainbow);
+    };
+
+    animationFrameId = requestAnimationFrame(animateRainbow);
+    return () => {
+      cancelAnimationFrame(animationFrameId);
+      document.documentElement.style.removeProperty("--theme-color-rgb");
+      document.documentElement.style.removeProperty("--theme-color-hex");
+    };
+  }, [footerThemeId]);
+
   const activeTheme = FOOTER_THEMES.find(t => t.id === footerThemeId) || FOOTER_THEMES[0];
   const [isHoveringFooterEmail, setIsHoveringFooterEmail] = useState(false);
   const [isFooterThemeDropdownOpen, setIsFooterThemeDropdownOpen] = useState(false);
@@ -2345,6 +2401,15 @@ export default function App() {
         <div className="flex flex-row gap-3 items-center mt-1 pointer-events-auto">
           {FOOTER_THEMES.map((theme) => {
             const isSelected = theme.id === footerThemeId;
+            const isRainbowTheme = (theme as any).isRainbow;
+            const targetColor = isRainbowTheme ? "var(--theme-color-hex, " + theme.hex + ")" : theme.hex;
+            const swatchBgImage = isRainbowTheme 
+              ? (isSelected 
+                  ? "none" 
+                  : "linear-gradient(135deg, #ff0055 0%, #00ffcc 50%, #9900ff 100%)")
+              : "none";
+            const swatchBgColor = isRainbowTheme ? "var(--theme-color-hex, " + theme.hex + ")" : theme.hex;
+
             return (
               <button
                 key={theme.id}
@@ -2359,8 +2424,8 @@ export default function App() {
                     layoutId={isMobile ? "activeThemeRingMobile" : "activeThemeRingDesktop"}
                     className="absolute inset-0 rounded-full border"
                     style={{ 
-                      borderColor: theme.hex,
-                      boxShadow: `0 0 10px ${theme.hex}60`
+                      borderColor: targetColor,
+                      boxShadow: `0 0 10px ${targetColor}60`
                     }}
                     transition={{ type: "spring", stiffness: 350, damping: 25 }}
                   />
@@ -2370,7 +2435,8 @@ export default function App() {
                 <motion.span 
                   className={`w-3 h-3 rounded-full transition-shadow duration-300 ${isDarkMode ? "group-hover:shadow-[0_0_8px_rgba(255,255,255,0.45)]" : "group-hover:shadow-[0_0_8px_rgba(0,0,0,0.2)]"}`}
                   style={{ 
-                    backgroundColor: theme.hex,
+                    backgroundColor: swatchBgColor,
+                    backgroundImage: swatchBgImage,
                   }}
                   whileHover={{ scale: 1.25 }}
                   whileTap={{ scale: 0.9 }}
@@ -2470,16 +2536,13 @@ export default function App() {
     let timer: NodeJS.Timeout | undefined;
     if (isCurvedMenuOpen) {
       setMenuButtonHasHighZ(true);
-      document.body.classList.add("pause-bg-animations");
     } else {
-      document.body.classList.remove("pause-bg-animations");
       timer = setTimeout(() => {
         setMenuButtonHasHighZ(false);
       }, 800);
     }
     return () => {
       if (timer) clearTimeout(timer);
-      document.body.classList.remove("pause-bg-animations");
     };
   }, [isCurvedMenuOpen]);
   const langToastTimer = useRef<NodeJS.Timeout | null>(null);
@@ -4923,8 +4986,8 @@ export default function App() {
                         layoutId="activeBarGlow"
                         className="absolute inset-0 rounded-full"
                         style={{
-                          backgroundColor: activeTheme.hex,
-                          boxShadow: `0 0 10px ${activeTheme.hex}, 0 0 20px ${activeTheme.hex}`
+                          backgroundColor: "var(--theme-color-hex, " + activeTheme.hex + ")",
+                          boxShadow: `0 0 10px var(--theme-color-hex, ${activeTheme.hex}), 0 0 20px var(--theme-color-hex, ${activeTheme.hex})`
                         }}
                       />
                     )}
@@ -5508,7 +5571,7 @@ export default function App() {
                         <motion.div
                           style={{ 
                             opacity: backlightOpacity,
-                            backgroundColor: `rgba(${activeTheme.rgb[0]}, ${activeTheme.rgb[1]}, ${activeTheme.rgb[2]}, 0.15)`
+                            backgroundColor: `rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.15)`
                           }}
                           className="absolute inset-0 blur-[50px] rounded-full scale-110 pointer-events-none z-[-1]"
                         />
@@ -5539,8 +5602,8 @@ export default function App() {
                             style={{
                               left: wipeLineLeft,
                               opacity: wipeLineOpacity,
-                              background: `linear-gradient(to bottom, transparent, rgba(${activeTheme.rgb[0]}, ${activeTheme.rgb[1]}, ${activeTheme.rgb[2]}, 1), transparent)`,
-                              boxShadow: `0 0 10px rgba(${activeTheme.rgb[0]}, ${activeTheme.rgb[1]}, ${activeTheme.rgb[2]}, 0.8), 0 0 20px rgba(${activeTheme.rgb[0]}, ${activeTheme.rgb[1]}, ${activeTheme.rgb[2]}, 0.4)`
+                              background: `linear-gradient(to bottom, transparent, rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 1), transparent)`,
+                              boxShadow: `0 0 10px rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.8), 0 0 20px rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.4)`
                             }}
                             className="absolute top-0 bottom-0 w-[4px] z-[3] pointer-events-none"
                           />
@@ -5552,7 +5615,7 @@ export default function App() {
                             style={{
                               left: wipeLineLeft,
                               opacity: wipeLineOpacity,
-                              background: `linear-gradient(to bottom, transparent, rgba(${activeTheme.rgb[0]}, ${activeTheme.rgb[1]}, ${activeTheme.rgb[2]}, 0.8), transparent)`,
+                              background: `linear-gradient(to bottom, transparent, rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.8), transparent)`,
                             }}
                             className="absolute top-0 bottom-0 w-[40px] -translate-x-1/2 blur-lg z-[2] pointer-events-none"
                           />
@@ -5927,7 +5990,7 @@ export default function App() {
             : "bg-[#f4f4f5] text-zinc-900 shadow-[0_-50px_100px_rgba(244,244,245,0.95)]"
         } w-full min-h-screen md:h-screen flex flex-col justify-between cursor-crosshair px-6 sm:px-12 md:px-16 lg:px-24 py-10 md:py-16 transition-colors duration-500 ${currentPath !== "/" ? "hidden" : ""}`}
       >
-        <InteractiveAsciiArt isDarkMode={isDarkMode} themeColorRgb={activeTheme.rgb} isLanded={isFooterLanded} />
+        <InteractiveAsciiArt isDarkMode={isDarkMode} themeColorRgb={activeTheme.rgb} isLanded={isFooterLanded} isRainbow={(activeTheme as any).isRainbow} />
 
         {/* Top Grid Area with Multi-Column Links */}
         <div className="relative z-10 w-full grid grid-cols-2 md:grid-cols-3 gap-y-10 gap-x-6 md:gap-12 text-sm md:text-base font-mono pointer-events-none">
@@ -5946,8 +6009,8 @@ export default function App() {
                 onMouseEnter={() => setIsHoveringFooterEmail(true)}
                 onMouseLeave={() => setIsHoveringFooterEmail(false)}
                 title="Click to copy email"
-                className="transition-colors duration-300 tracking-tight font-sans text-base md:text-lg lowercase cursor-pointer pointer-events-auto"
-                style={{ color: isHoveringFooterEmail ? activeTheme.hex : (isDarkMode ? "#ffffff" : "#18181b") }}
+                className={`tracking-tight font-sans text-base md:text-lg lowercase cursor-pointer pointer-events-auto ${(activeTheme as any).isRainbow ? "" : "transition-colors duration-300"}`}
+                style={{ color: isHoveringFooterEmail ? "var(--theme-color-hex, " + activeTheme.hex + ")" : (isDarkMode ? "#ffffff" : "#18181b") }}
               >
                 imadummy72@gmail.com
               </a>
@@ -6059,7 +6122,7 @@ export default function App() {
         >
           <h2 className={`text-[14vw] sm:text-[13vw] font-light tracking-tighter leading-none text-left select-none ${isDarkMode ? "text-white" : "text-zinc-950"} w-full font-display italic lowercase`}>
             <span>rafael</span>
-            <span className="font-sans font-light" style={{ color: activeTheme.hex }}>.</span>
+            <span className="font-sans font-light" style={{ color: "var(--theme-color-hex, " + activeTheme.hex + ")" }}>.</span>
           </h2>
         </motion.div>
       </motion.footer>
@@ -6782,7 +6845,7 @@ export default function App() {
             className={`fixed inset-0 z-[100] flex flex-col p-6 md:p-12 lg:p-24 overflow-y-auto ${isDarkMode ? "bg-zinc-950 text-white" : "bg-zinc-50 text-zinc-900"}`}
           >
             {/* Ambient matrix raining ascii characters style background */}
-            <AsciiRainBackground isDarkMode={isDarkMode} themeColorRgb={activeTheme.rgb} />
+            <AsciiRainBackground isDarkMode={isDarkMode} themeColorRgb={activeTheme.rgb} isRainbow={(activeTheme as any).isRainbow} />
 
             {/* Header / Close */}
             <motion.div
@@ -6861,8 +6924,8 @@ export default function App() {
                 >
                   {TRANSLATIONS[currentLang].letsBuild} <br />{" "}
                   <em 
-                    className="font-display italic transition-colors duration-300"
-                    style={{ color: activeTheme.hex }}
+                    className={`font-display italic ${(activeTheme as any).isRainbow ? "" : "transition-colors duration-300"}`}
+                    style={{ color: "var(--theme-color-hex, " + activeTheme.hex + ")" }}
                   >
                     {TRANSLATIONS[currentLang].together}
                   </em>
@@ -7089,10 +7152,10 @@ export default function App() {
                 ? "bg-zinc-950/90 text-white backdrop-blur-md" 
                 : "bg-white/90 text-black backdrop-blur-md"
             }`}
-            style={{ borderColor: `${activeTheme.hex}60` }}
+            style={{ borderColor: `rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.37)` }}
           >
             <span className={`flex flex-shrink-0 items-center justify-center w-6 h-6 rounded-md text-white`}
-              style={{ backgroundColor: activeTheme.hex }}
+              style={{ backgroundColor: "var(--theme-color-hex, " + activeTheme.hex + ")" }}
             >
               <Check size={12} className="stroke-[3]" />
             </span>

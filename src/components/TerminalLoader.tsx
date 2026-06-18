@@ -111,6 +111,18 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex, isDa
 
   const containerRef = useRef<HTMLDivElement>(null);
 
+  // Keep references stable across high-frequency re-renders (e.g., during active rainbow theme cycling)
+  const onCompleteRef = useRef(onComplete);
+  const setProgressRef = useRef(setProgress);
+
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
+
+  useEffect(() => {
+    setProgressRef.current = setProgress;
+  }, [setProgress]);
+
   // Auto-scroll the terminal log container as new lines are appended
   useEffect(() => {
     if (containerRef.current) {
@@ -133,13 +145,13 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex, isDa
         setTimeout(() => {
           setStep(1);
           setLogs([{ text: `./init_portfolio.sh`, color: "white", isCommand: true }]);
-          setProgress(5);
+          setProgressRef.current(5);
         }, 150);
       }
     }, 25);
 
     return () => clearInterval(typingInterval);
-  }, [setProgress]);
+  }, []);
 
   // Step 2: Sequential System Boot Logs
   useEffect(() => {
@@ -154,21 +166,21 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex, isDa
         ...prev,
         { text: "✓ System node verified: v20.11.0", color: "cyan" },
       ]);
-      setProgress(12);
+      setProgressRef.current(12);
 
       await wait(80);
       setLogs((prev) => [
         ...prev,
         { text: "✓ Package manager bun verified: v1.0.30", color: "cyan" },
       ]);
-      setProgress(20);
+      setProgressRef.current(20);
 
       await wait(60);
       setLogs((prev) => [
         ...prev,
         { text: "✓ Version control git verified: v2.43.0", color: "cyan" },
       ]);
-      setProgress(28);
+      setProgressRef.current(28);
 
       // --- DEPS SCAN HEADER ---
       await wait(100);
@@ -182,7 +194,7 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex, isDa
       await wait(50);
       for (let i = 0; i <= 100; i += 20) {
         setReactProgress(i);
-        setProgress((prev) => Math.min(60, prev + 0.6));
+        setProgressRef.current((prev) => Math.min(60, prev + 0.6));
         await wait(10);
       }
       setLogs((prev) => [
@@ -193,7 +205,7 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex, isDa
       await wait(40);
       for (let i = 0; i <= 100; i += 20) {
         setThreeProgress(i);
-        setProgress((prev) => Math.min(60, prev + 0.6));
+        setProgressRef.current((prev) => Math.min(60, prev + 0.6));
         await wait(10);
       }
       setLogs((prev) => [
@@ -204,7 +216,7 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex, isDa
       await wait(40);
       for (let i = 0; i <= 100; i += 20) {
         setGsapProgress(i);
-        setProgress((prev) => Math.min(60, prev + 0.6));
+        setProgressRef.current((prev) => Math.min(60, prev + 0.6));
         await wait(10);
       }
       setLogs((prev) => [
@@ -215,7 +227,7 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex, isDa
       await wait(40);
       for (let i = 0; i <= 100; i += 20) {
         setMotionProgress(i);
-        setProgress((prev) => Math.min(60, prev + 0.6));
+        setProgressRef.current((prev) => Math.min(60, prev + 0.6));
         await wait(10);
       }
       setLogs((prev) => [
@@ -235,21 +247,21 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex, isDa
         ...prev,
         { text: TERMINAL_LOCALES[currentLang].verifyingProjects, color: "yellow" },
       ]);
-      setProgress(68);
+      setProgressRef.current(68);
 
       await wait(80);
       setLogs((prev) => [
         ...prev,
         { text: TERMINAL_LOCALES[currentLang].validatingLayouts, color: "yellow" },
       ]);
-      setProgress(75);
+      setProgressRef.current(75);
 
       await wait(80);
       setLogs((prev) => [
         ...prev,
         { text: TERMINAL_LOCALES[currentLang].preloadingFonts, color: "yellow" },
       ]);
-      setProgress(82);
+      setProgressRef.current(82);
 
       // --- PREFLIGHT CHECKS (Blue) ---
       await wait(100);
@@ -263,21 +275,21 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex, isDa
         ...prev,
         { text: TERMINAL_LOCALES[currentLang].sslValid, color: "blue" },
       ]);
-      setProgress(88);
+      setProgressRef.current(88);
 
       await wait(80);
       setLogs((prev) => [
         ...prev,
         { text: TERMINAL_LOCALES[currentLang].telemetryActive, color: "blue" },
       ]);
-      setProgress(92);
+      setProgressRef.current(92);
 
       await wait(80);
       setLogs((prev) => [
         ...prev,
         { text: TERMINAL_LOCALES[currentLang].apiIntegrated, color: "blue" },
       ]);
-      setProgress(96);
+      setProgressRef.current(96);
 
       // --- FINAL SYSTEM NOMINAL (Theme Greenized/Custom color) ---
       await wait(150);
@@ -285,7 +297,7 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex, isDa
         ...prev,
         { text: TERMINAL_LOCALES[currentLang].allSystemsNominal, color: "green" },
       ]);
-      setProgress(99);
+      setProgressRef.current(99);
 
       // Short delay, then transition to full ASCII Name reveal
       await wait(420);
@@ -293,7 +305,7 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex, isDa
     };
 
     playBootSequence();
-  }, [step, setProgress]);
+  }, [step, currentLang]);
 
   // Final Action: ASCII typing/holding then completion!
   useEffect(() => {
@@ -303,13 +315,13 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex, isDa
       setAsciiTyped(true);
       // Wait details before letting curtains open (1.2 seconds highlights the theme)
       setTimeout(() => {
-        setProgress(100);
-        onComplete();
+        setProgressRef.current(100);
+        onCompleteRef.current();
       }, 1200);
     }, 100);
 
     return () => clearTimeout(timer);
-  }, [showAscii, onComplete, setProgress]);
+  }, [showAscii]);
 
   // Rendering Helper for custom active scanning bar
   const renderProgressBar = (value: number) => {

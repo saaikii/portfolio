@@ -1,12 +1,25 @@
 import React, { useEffect, useRef } from "react";
+import { getPrecalculatedColors } from "../utils/rainbow";
 
 interface AsciiRainBackgroundProps {
   isDarkMode: boolean;
   themeColorRgb?: [number, number, number];
+  isRainbow?: boolean;
 }
 
-export const AsciiRainBackground: React.FC<AsciiRainBackgroundProps> = ({ isDarkMode, themeColorRgb }) => {
+export const AsciiRainBackground: React.FC<AsciiRainBackgroundProps> = ({ isDarkMode, themeColorRgb, isRainbow }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  // Use a ref to keep the active theme color synced to avoid resetting requestAnimationFrame
+  const themeColorRef = useRef(themeColorRgb);
+  useEffect(() => {
+    themeColorRef.current = themeColorRgb;
+  }, [themeColorRgb]);
+
+  const isRainbowRef = useRef(isRainbow);
+  useEffect(() => {
+    isRainbowRef.current = isRainbow;
+  }, [isRainbow]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -60,6 +73,11 @@ export const AsciiRainBackground: React.FC<AsciiRainBackgroundProps> = ({ isDark
       ctx.font = `${fontSize}px monospace`;
 
       const trailLength = 16;
+      let activeColor = themeColorRef.current;
+      if (isRainbowRef.current) {
+        const hue = (timestamp / 33.333) % 360; // Smooth 12s cycle exact phase-sync
+        activeColor = getPrecalculatedColors(hue).rgb;
+      }
 
       for (let i = 0; i < columns; i++) {
         const headY = dropsY[i];
@@ -79,9 +97,9 @@ export const AsciiRainBackground: React.FC<AsciiRainBackgroundProps> = ({ isDark
             const decay = 1 - j / trailLength;
 
             if (isDarkMode) {
-              const r = themeColorRgb ? themeColorRgb[0] : 255;
-              const g = themeColorRgb ? themeColorRgb[1] : 255;
-              const b = themeColorRgb ? themeColorRgb[2] : 255;
+              const r = activeColor ? activeColor[0] : 255;
+              const g = activeColor ? activeColor[1] : 255;
+              const b = activeColor ? activeColor[2] : 255;
               
               if (j === 0) {
                 // Highly visible leading head
@@ -91,9 +109,9 @@ export const AsciiRainBackground: React.FC<AsciiRainBackgroundProps> = ({ isDark
                 ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${0.25 * decay})`;
               }
             } else {
-              const r = themeColorRgb ? themeColorRgb[0] : 9;
-              const g = themeColorRgb ? themeColorRgb[1] : 9;
-              const b = themeColorRgb ? themeColorRgb[2] : 11;
+              const r = activeColor ? activeColor[0] : 9;
+              const g = activeColor ? activeColor[1] : 9;
+              const b = activeColor ? activeColor[2] : 11;
 
               if (j === 0) {
                 ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.45)`;
@@ -123,7 +141,7 @@ export const AsciiRainBackground: React.FC<AsciiRainBackgroundProps> = ({ isDark
       cancelAnimationFrame(animationFrameId);
       window.removeEventListener("resize", handleResize);
     };
-  }, [isDarkMode, themeColorRgb]);
+  }, [isDarkMode]);
 
   return (
     <canvas
