@@ -6207,15 +6207,15 @@ export default function App() {
             {/* Scrollable container grid */}
             <div
               ref={projectModalRef}
-              className="w-full h-full overflow-y-auto lg:overflow-hidden overscroll-contain grid grid-cols-1 lg:grid-cols-2 relative z-10"
+              className="w-full h-full overflow-y-auto md:overflow-hidden overscroll-contain grid grid-cols-1 md:grid-cols-2 relative z-10"
               data-lenis-prevent
             >
               {/* Left Content / Image Viewer */}
-              <div className="w-full h-[50vh] lg:h-full relative group bg-black/5 overflow-hidden flex flex-col justify-end lg:justify-center p-6 sm:p-12">
+              <div className={`w-full h-[50vh] md:h-full sticky top-0 md:relative md:top-auto z-40 md:z-10 group ${isDarkMode ? "bg-[#09090b]" : "bg-[#f8f9fa]"} overflow-hidden flex flex-col justify-end md:justify-center p-6 sm:p-12 border-b border-neutral-200/50 dark:border-zinc-800/80 shadow-md md:shadow-none`}>
 
               <AnimatePresence mode="wait">
                 <motion.div
-                  key={currentImageIndex}
+                  key={`${selectedProject.id}-${currentImageIndex}`}
                   initial={{ opacity: 0, scale: 1.05 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0 }}
@@ -6475,7 +6475,9 @@ export default function App() {
                     <SafeImage
                       src={mediaItems[currentImageIndex]?.url}
                       alt={`${selectedProject.title} preview ${currentImageIndex + 1}`}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover animate-none"
+                      containerClassName="w-full h-full"
+                      aspectRatio="none"
                       forceLoad={true}
                     />
                   )}
@@ -6491,7 +6493,7 @@ export default function App() {
                   >
                     {mediaItems.map((media, idx) => (
                       <button
-                        key={idx}
+                        key={`${selectedProject.id}-thumb-${idx}`}
                         onClick={(e) => {
                           e.stopPropagation();
                           setCurrentImageIndex(idx);
@@ -6515,7 +6517,9 @@ export default function App() {
                           <SafeImage
                             src={media.url}
                             alt={`${selectedProject.title} thumbnail ${idx + 1}`}
-                            className="absolute inset-0 w-full h-full object-cover"
+                            className="absolute inset-0 w-full h-full object-cover animate-none"
+                            containerClassName="w-full h-full"
+                            aspectRatio="none"
                           />
                         )}
                       </button>
@@ -6528,7 +6532,7 @@ export default function App() {
             {/* Right Content */}
             <div
               ref={projectRightContentRef}
-              className={`w-full lg:h-full lg:overflow-y-auto overflow-visible no-scrollbar relative z-10 flex flex-col lg:justify-center justify-start px-6 sm:px-10 py-12 md:px-16 lg:px-24 xl:px-32 overscroll-contain ${isDarkMode ? "bg-[#09090b]" : "bg-[#f8f9fa]"}`}
+              className={`w-full md:h-full md:overflow-y-auto overflow-visible no-scrollbar relative z-10 flex flex-col md:justify-center justify-start px-6 sm:px-10 py-12 md:px-16 lg:px-24 xl:px-32 overscroll-contain ${isDarkMode ? "bg-[#09090b]" : "bg-[#f8f9fa]"}`}
               data-lenis-prevent
             >
               <motion.div

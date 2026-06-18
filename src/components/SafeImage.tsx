@@ -34,6 +34,12 @@ export const SafeImage: React.FC<SafeImageProps & MotionProps> = ({
   const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
+    setImageSrc(undefined);
+    setIsLoading(true);
+    setHasError(false);
+  }, [src]);
+
+  useEffect(() => {
     if ((isInView || forceLoad) && src && !imageSrc) {
       setImageSrc(src);
     }
@@ -58,7 +64,7 @@ export const SafeImage: React.FC<SafeImageProps & MotionProps> = ({
     <div 
       ref={containerRef}
       className={`relative overflow-hidden bg-zinc-100 dark:bg-zinc-900 ${containerClassName}`}
-      style={{ aspectRatio }}
+      style={aspectRatio && aspectRatio !== 'none' ? { aspectRatio } : undefined}
     >
       <AnimatePresence>
         {(isLoading || !imageSrc) && (
