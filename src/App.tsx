@@ -5074,8 +5074,8 @@ export default function App() {
       {/* Symmetrical Elegant NewJeans "How Sweet" Lyrics in the Top Left Corner */}
       <motion.div
         style={{
-          opacity: (activeSection === "home" && !isFooterLanded && !isCurvedMenuOpen) ? lyricsScrollOpacity : 0,
-          display: (activeSection === "home" && !isFooterLanded && !isCurvedMenuOpen) ? lyricsScrollDisplay : "none",
+          opacity: (!isMobileDevice && activeSection === "home" && !isFooterLanded && !isCurvedMenuOpen) ? lyricsScrollOpacity : 0,
+          display: (!isMobileDevice && activeSection === "home" && !isFooterLanded && !isCurvedMenuOpen) ? lyricsScrollDisplay : "none",
         }}
         className={`hidden md:flex fixed top-8 left-6 md:top-10 md:left-8 z-40 transition-all duration-400 select-text flex-col gap-0.5 md:gap-1 max-w-none ${
           activeSection === "home" && !isFooterLanded && !isCurvedMenuOpen ? "pointer-events-auto" : "pointer-events-none"
