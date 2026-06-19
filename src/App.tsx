@@ -3547,9 +3547,9 @@ export default function App() {
     [1, 1, 0, 0],
   );
   const blur = useTransform(heroScroll, (value) => {
-    const maxBlur = isMobileDevice ? 8 : 20;
-    const input = [0, 0.6, 0.8, 1];
-    const output = [0, 0, maxBlur * 0.4, maxBlur];
+    const maxBlur = isMobileDevice ? 10 : 24;
+    const input = [0, 0.4, 0.7, 1];
+    const output = [0, maxBlur * 0.35, maxBlur * 0.75, maxBlur];
     
     let bVal = 0;
     for (let i = 0; i < input.length - 1; i++) {
@@ -4993,24 +4993,29 @@ export default function App() {
         className={`fixed inset-0 z-0 pointer-events-none transition-opacity duration-1000 hidden md:block ${isFooterInView || activeSection !== "home" || isCurvedMenuOpen ? "opacity-0" : "opacity-100"}`}
       >
         {!isMobileDevice && activeSection === "home" && isFluidEnabled && (
-          <FluidCanvas
-            ref={fluidCanvasRef}
-            preset="hero"
-            enableGlobalPointerEvents={!isCurvedMenuOpen}
-            surfaceColor={
-              isDarkMode ? { r: 9, g: 9, b: 11 } : { r: 250, g: 250, b: 250 }
-            }
-            options={{
-              TRANSPARENT: true,
-              BLOOM: false,
-              COLORFUL: true,
-              SPLAT_RADIUS: 0.4,
-              DENSITY_DISSIPATION: 0.98,
-              VELOCITY_DISSIPATION: 0.99,
-              PAUSED: isCurvedMenuOpen,
-            }}
-            style={{ width: "100%", height: "100%" }}
-          />
+          <motion.div
+            style={{ filter: blur }}
+            className="w-full h-full pointer-events-none"
+          >
+            <FluidCanvas
+              ref={fluidCanvasRef}
+              preset="hero"
+              enableGlobalPointerEvents={!isCurvedMenuOpen}
+              surfaceColor={
+                isDarkMode ? { r: 9, g: 9, b: 11 } : { r: 250, g: 250, b: 250 }
+              }
+              options={{
+                TRANSPARENT: true,
+                BLOOM: false,
+                COLORFUL: true,
+                SPLAT_RADIUS: 0.4,
+                DENSITY_DISSIPATION: 0.98,
+                VELOCITY_DISSIPATION: 0.99,
+                PAUSED: isCurvedMenuOpen,
+              }}
+              style={{ width: "100%", height: "100%" }}
+            />
+          </motion.div>
         )}
       </div>
 
@@ -5300,6 +5305,7 @@ export default function App() {
                   scale,
                   opacity: heroScrollOpacity,
                   display: heroDisplay,
+                  filter: blur,
                 }}
                 className="relative text-[20vw] md:text-[24vw] font-display font-light italic tracking-tighter leading-none whitespace-nowrap pointer-events-none z-[-1] flex items-center justify-center overflow-visible text-zinc-900 dark:text-zinc-200"
                 initial="hidden"
