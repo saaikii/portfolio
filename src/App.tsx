@@ -551,10 +551,16 @@ const PROJECTS: Project[] = [
     title: "Cemcdo Tourism",
     year: "2025",
     category: "Blade Repo",
-    image: "https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&w=1200&q=80",
+    image: "/projects/cemcdo-tourism/thumbnail.jpg",
     images: [
-      "https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1200&q=80",
+      "/projects/cemcdo-tourism/thumbnail.jpg",
+      "/projects/cemcdo-tourism/screenshot1.jpg",
+      "/projects/cemcdo-tourism/screenshot2.jpg",
+      "/projects/cemcdo-tourism/screenshot3.jpg",
+      "/projects/cemcdo-tourism/screenshot4.jpg",
+      "/projects/cemcdo-tourism/screenshot5.jpg",
+      "/projects/cemcdo-tourism/screenshot6.jpg",
+      "/projects/cemcdo-tourism/screenshot7.jpg",
     ],
     description:
       "An immersive digital tourism portal and localized guide system designed to highlight cultural heritage, local attractions, and travel points of interest. Formulated with fluid scroll micro-animations, multi-category search indices, and modern UX flows that drive community and local business engagements.",
@@ -2841,6 +2847,21 @@ export default function App() {
       videoRef.current.playbackRate = videoPlaybackSpeed;
     }
   }, [selectedProject, currentImageIndex, videoPlaybackSpeed]);
+
+  const thumbnailContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (thumbnailContainerRef.current) {
+      const activeElement = thumbnailContainerRef.current.children[currentImageIndex] as HTMLElement;
+      if (activeElement) {
+        activeElement.scrollIntoView({
+          behavior: "smooth",
+          block: "nearest",
+          inline: "center",
+        });
+      }
+    }
+  }, [currentImageIndex]);
 
   const togglePlayPause = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -6270,7 +6291,7 @@ export default function App() {
                       <video
                         ref={videoRef}
                         src={`${mediaItems[currentImageIndex].url}#t=0.001`}
-                        className="w-full h-full object-cover cursor-pointer"
+                        className="w-full h-full object-contain cursor-pointer"
                         loop
                         muted={isVideoMuted}
                         playsInline
@@ -6510,7 +6531,7 @@ export default function App() {
                     <SafeImage
                       src={mediaItems[currentImageIndex]?.url}
                       alt={`${selectedProject.title} preview ${currentImageIndex + 1}`}
-                      className="w-full h-full object-cover animate-none"
+                      className="w-full h-full object-contain animate-none"
                       containerClassName="w-full h-full"
                       aspectRatio="none"
                       forceLoad={true}
@@ -6520,10 +6541,44 @@ export default function App() {
                 </motion.div>
               </AnimatePresence>
 
+              {/* Visible Next / Prev Navigation Arrows for Image Gallery */}
+              {mediaItems.length > 1 && (
+                <>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      e.preventDefault();
+                      setCurrentImageIndex((prev) =>
+                        prev === 0 ? mediaItems.length - 1 : prev - 1
+                      );
+                    }}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 z-50 flex items-center justify-center w-11 h-11 rounded-full border shadow-lg transition-all duration-300 bg-black/60 hover:bg-black/80 hover:scale-105 active:scale-95 text-white border-white/10 pointer-events-auto"
+                    title="Previous Slide"
+                  >
+                    <ChevronLeft size={24} />
+                  </button>
+
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      e.preventDefault();
+                      setCurrentImageIndex((prev) =>
+                        prev === mediaItems.length - 1 ? 0 : prev + 1
+                      );
+                    }}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 z-50 flex items-center justify-center w-11 h-11 rounded-full border shadow-lg transition-all duration-300 bg-black/60 hover:bg-black/80 hover:scale-105 active:scale-95 text-white border-white/10 pointer-events-auto"
+                    title="Next Slide"
+                  >
+                    <ChevronRight size={24} />
+                  </button>
+                </>
+              )}
+
               {mediaItems.length > 1 && (
                 <div className="absolute bottom-2 sm:bottom-4 md:bottom-8 left-0 right-0 z-40 flex justify-center px-2 sm:px-4 md:px-12 w-full pointer-events-none">
                   <div
-                    className="flex gap-1.5 sm:gap-2 md:gap-3 p-1.5 sm:p-2 rounded-xl backdrop-blur-md bg-black/40 border border-white/10 max-w-full overflow-x-auto snap-x pointer-events-auto scrollbar-hide shadow-xl"
+                    ref={thumbnailContainerRef}
+                    className="flex gap-1.5 sm:gap-2 p-1.5 sm:p-2 rounded-xl backdrop-blur-md bg-black/50 border border-white/10 w-fit max-w-[90vw] sm:max-w-[80vw] md:max-w-2xl overflow-x-auto snap-x pointer-events-auto shadow-xl scroll-smooth"
                     style={{ scrollbarWidth: "none" }}
                   >
                     {mediaItems.map((media, idx) => (
