@@ -96,6 +96,7 @@ const CurvedMenu = lazy(() =>
 import { MusicPlayerProfile } from "./components/MusicPlayerProfile";
 import { InteractiveAsciiArt } from "./components/InteractiveAsciiArt";
 import { Marquee } from "./components/Marquee";
+import { TopographicBackground } from "./components/TopographicBackground";
 import { NotFound } from "./components/NotFound";
 import { VinylRecord } from "./components/VinylRecord";
 import { Analytics } from "@vercel/analytics/react";
@@ -3679,6 +3680,24 @@ export default function App() {
     [20, 0, 0, -20]
   );
 
+  const topographicScale = useTransform(
+    [aboutEntranceProgress, aboutScrollProgress],
+    ([entVal, scrVal]: number[]) => {
+      const entranceScale = entVal < 0.15 ? 0.90 : entVal > 0.70 ? 1.00 : 0.90 + ((entVal - 0.15) / 0.55) * 0.10;
+      const exitScale = scrVal <= 0.48 ? 1.00 : scrVal >= 0.54 ? 1.10 : 1.00 + ((scrVal - 0.48) / (0.54 - 0.48)) * 0.10;
+      return scrVal <= 0.48 ? entranceScale : exitScale;
+    }
+  );
+
+  const topographicOpacity = useTransform(
+    [aboutEntranceProgress, aboutScrollProgress],
+    ([entVal, scrVal]: number[]) => {
+      const entranceFade = entVal < 0.15 ? 0.0 : entVal > 0.70 ? 1.0 : (entVal - 0.15) / 0.55;
+      const exitFade = scrVal <= 0.48 ? 1.0 : scrVal >= 0.54 ? 0.0 : (0.54 - scrVal) / (0.54 - 0.48);
+      return entranceFade * exitFade;
+    }
+  );
+
   const secondPartOpacity = useTransform(
     aboutScrollProgress,
     [0.54, 0.62, 0.92, 0.98],
@@ -5299,11 +5318,33 @@ export default function App() {
             </div>
           </div>
         </section>
-        <section
-          id="about-wrapper"
-          ref={aboutScrollRef}
-          className="relative z-20 h-[300vh]"
-        >
+        {/* Topographic Contour Background Wrapper: active after hero up to experiences */}
+        <div className="relative w-full">
+          {/* Sticky dynamic canvas container background */}
+          <div className="absolute inset-0 pointer-events-none z-0">
+            <div className="sticky top-0 h-screen w-full overflow-hidden">
+              <motion.div
+                style={{
+                  opacity: topographicOpacity,
+                  scale: topographicScale,
+                  willChange: "transform, opacity",
+                }}
+                className="w-full h-full"
+              >
+                <TopographicBackground 
+                  isDarkMode={isDarkMode} 
+                  progress={aboutScrollProgress} 
+                  entranceProgress={aboutEntranceProgress}
+                />
+              </motion.div>
+            </div>
+          </div>
+
+          <section
+            id="about-wrapper"
+            ref={aboutScrollRef}
+            className="relative z-20 h-[300vh] bg-transparent"
+          >
           <div className="sticky top-0 h-screen w-full flex items-center overflow-hidden">
             {/* slide 1: About */}
             <div
@@ -5819,12 +5860,7 @@ export default function App() {
         <section
           id="experiences"
           ref={experiencesRef}
-          className="h-[600vh] relative z-20"
-          style={{
-            background: isDarkMode
-              ? "linear-gradient(to bottom, #09090b 0%, #0c0c0e 100%)"
-              : "linear-gradient(to bottom, #f8f9fa 0%, #f4f4f5 100%)"
-          }}
+          className="h-[600vh] relative z-20 bg-transparent"
         >
           <div className="sticky top-0 h-[100dvh] w-full flex flex-col justify-start px-6 md:px-12 lg:px-24 pt-16 md:pt-24 lg:pt-32 pb-6 md:pb-8 overflow-hidden">
             <div className="w-full max-w-[1600px] mx-auto flex flex-col justify-start">
@@ -5996,6 +6032,7 @@ export default function App() {
           {/* Gradient overlay to seamlessly blend with the footer */}
           <div className={`absolute bottom-0 left-0 right-0 h-20 sm:h-32 md:h-48 lg:h-64 pointer-events-none bg-gradient-to-t ${isDarkMode ? "from-[#0c0c0e]" : "from-[#f4f4f5]"} to-transparent z-30`} />
         </section>
+        </div>
           </>
         )}
       </main>
