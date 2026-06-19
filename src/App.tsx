@@ -5320,24 +5320,22 @@ export default function App() {
         </section>
         {/* Topographic Contour Background Wrapper: active after hero up to experiences */}
         <div className="relative w-full">
-          {/* Sticky dynamic canvas container background */}
-          <div className="absolute inset-0 pointer-events-none z-0">
-            <div className="sticky top-0 h-screen w-full overflow-hidden">
-              <motion.div
-                style={{
-                  opacity: topographicOpacity,
-                  scale: topographicScale,
-                  willChange: "transform, opacity",
-                }}
-                className="w-full h-full"
-              >
-                <TopographicBackground 
-                  isDarkMode={isDarkMode} 
-                  progress={aboutScrollProgress} 
-                  entranceProgress={aboutEntranceProgress}
-                />
-              </motion.div>
-            </div>
+          {/* Dynamic canvas container background fixed to viewport with NO sliding or hard lines */}
+          <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+            <motion.div
+              style={{
+                opacity: topographicOpacity,
+                scale: topographicScale,
+                willChange: "transform, opacity",
+              }}
+              className="w-full h-full"
+            >
+              <TopographicBackground 
+                isDarkMode={isDarkMode} 
+                progress={aboutScrollProgress} 
+                entranceProgress={aboutEntranceProgress}
+              />
+            </motion.div>
           </div>
 
           <section
