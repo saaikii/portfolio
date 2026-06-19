@@ -1335,7 +1335,7 @@ const ABOUT_INTRO_TRANSLATIONS: Record<string, {
     aboutHeadline2: " and playful code. I build interfaces that feel effortless to ",
     aboutHeadlineItalic2: "experience",
     aboutHeadline3: ".",
-    aboutBio: "I'm Rafael, a fresh graduate exploring the sweet spot between frontend design and interactive development. While I don't quite consider myself a full-stack developer just yet, my passion lies in creating visual layouts, polished typography, and smooth transitions that make digital spaces a pleasure to explore."
+    aboutBio: "I'm Rafael Abad, a fresh graduate exploring the sweet spot between frontend design and interactive development. While I don't quite consider myself a full-stack developer just yet, my passion lies in creating visual layouts, polished typography, and smooth transitions that make digital spaces a pleasure to explore."
   },
   es: {
     aboutHeadline1: "Como ",
@@ -1343,7 +1343,7 @@ const ABOUT_INTRO_TRANSLATIONS: Record<string, {
     aboutHeadline2: ", diseño experiencias web a medida, combinando precisión técnica y ",
     aboutHeadlineItalic2: "emoción",
     aboutHeadline3: ".",
-    aboutBio: "Mi nombre es Rafael. Creador apasionado y graduado en Tecnología de la Información, construyo experiencias digitales memorables, buscando siempre la simbiosis entre arte e información."
+    aboutBio: "Mi nombre es Rafael Abad. Creador apasionado y graduado en Tecnología de la Información, construyo experiencias digitales memorables, buscando siempre la simbiosis entre arte e información."
   },
   fr: {
     aboutHeadline1: "En tant que ",
@@ -1351,7 +1351,7 @@ const ABOUT_INTRO_TRANSLATIONS: Record<string, {
     aboutHeadline2: ", je conçois des expériences web sur mesure, alliant précision technique et ",
     aboutHeadlineItalic2: "émotion",
     aboutHeadline3: ".",
-    aboutBio: "Je m'appelle Rafael. Créateur passionné et diplômé en technologies de l'information, je construis des expériences numériques mémorables, cherchant toujours la symbiose entre l'art et l'information."
+    aboutBio: "Je m'appelle Rafael Abad. Créateur passionné et diplômé en technologies de l'information, je construis des expériences numériques mémorables, cherchant toujours la symbiose entre l'art et l'information."
   },
   de: {
     aboutHeadline1: "Als ",
@@ -1359,7 +1359,7 @@ const ABOUT_INTRO_TRANSLATIONS: Record<string, {
     aboutHeadline2: ", entwickle ich maßgeschneiderte Web-Erlebnisse und verbinde technische Präzision mit ",
     aboutHeadlineItalic2: "Emotion",
     aboutHeadline3: ".",
-    aboutBio: "Mein Name ist Rafael. Als leidenschaftlicher Entwickler und Absolvent der Informationstechnologie baue ich einprägsame digitale Erlebnisse – immer auf der Suche nach der Symbiose aus Kunst und Information."
+    aboutBio: "Mein Name ist Rafael Abad. Als leidenschaftlicher Entwickler und Absolvent der Informationstechnologie baue ich einprägsame digitale Erlebnisse – immer auf der Suche nach der Symbiose aus Kunst und Information."
   },
   ja: {
     aboutHeadline1: "",
@@ -1367,7 +1367,7 @@ const ABOUT_INTRO_TRANSLATIONS: Record<string, {
     aboutHeadline2: "として、技術的な正確さと",
     aboutHeadlineItalic2: "感情",
     aboutHeadline3: "を融合させ、オーダーメイドのウェブ体験を構築します。",
-    aboutBio: "ラファエルと申します。情熱的なクリエーターであり情報技術の卒業生です。常に芸術と情報の共生を追求しながら、記憶に残るデジタル体験を構築しています。"
+    aboutBio: "ラファエル・アバドと申します。情熱的なクリエーターであり情報技術の卒業生です。常に芸術と情報の共生を追求しながら、記憶に残るデジタル体験を構築しています。"
   },
   zh: {
     aboutHeadline1: "作为一名",
@@ -1375,7 +1375,7 @@ const ABOUT_INTRO_TRANSLATIONS: Record<string, {
     aboutHeadline2: "，我打造定制的网络体验，将技术精度与",
     aboutHeadlineItalic2: "情感",
     aboutHeadline3: "相融合。",
-    aboutBio: "我的名字是 Rafael。作为一名充满热情的创作者和信息技术毕业生，我构建令人难忘的数字体验，始终追求艺术与信息的完美结合。"
+    aboutBio: "我的名字是 Rafael Abad。作为一名充满热情的创作者和信息技术毕业生，我构建令人难忘的数字体验，始终追求艺术与信息的完美结合。"
   }
 };
 
@@ -1411,7 +1411,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     placeholderProject: "Tell me about your project...",
     viewFullCV: "View Full CV",
     availableForWork: "AVAILABLE FOR NEW OPPORTUNITIES",
-    allRightsReserved: "Rafael. All Rights Reserved.",
+    allRightsReserved: "Rafael Abad. All Rights Reserved.",
     languageChangedTo: "Language changed to ",
     quickLinks: "Quick Links / Categories",
     cvTitle: "Curriculum Vitae",
@@ -1454,14 +1454,14 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     exp3_company: "",
     exp3_desc: "",
     chatPlaceholder: "Ask me something...",
-    chatSuggestion1: "About Rafael",
+    chatSuggestion1: "About Rafael Abad",
     chatSuggestion2: "Past Projects",
     chatSuggestion3: "Technical Skills",
-    chatWelcome: "Hi! I'm Rafael's virtual assistant. Ask me anything about my projects or backend credentials!",
-    chatReplyAbout: "Rafael holds a Bachelor of Science in Information Technology. She is a design-focused frontend developer passionate about crafting beautiful user interfaces, responsive layouts, and delightful web interactions. View more in the About section!",
-    chatReplyProjects: "Rafael has worked on highly polished interactive systems, 3D web visualizations, and elegant database interfaces. You can view all featured designs and case studies in the Projects section!",
-    chatReplySkills: "Rafael is highly proficient in PostgreSQL/SQL, terminal bash scripting, containerized virtual environments, Cisco Networking Academy, and AWS services. You can view her academic timeline directly in the Education section!",
-    chatReplyFallback: "I am a helpful assistant for Rafael's portfolio, but I can only answer questions using the built-in shortcuts. Please click one of the suggestion tags below (About Rafael, Past Projects, or Technical Skills) to find more info, or navigate directly using the menu!",
+    chatWelcome: "Hi! I'm Rafael Abad's virtual assistant. Ask me anything about my projects or backend credentials!",
+    chatReplyAbout: "Rafael Abad holds a Bachelor of Science in Information Technology. She is a design-focused frontend developer passionate about crafting beautiful user interfaces, responsive layouts, and delightful web interactions. View more in the About section!",
+    chatReplyProjects: "Rafael Abad has worked on highly polished interactive systems, 3D web visualizations, and elegant database interfaces. You can view all featured designs and case studies in the Projects section!",
+    chatReplySkills: "Rafael Abad is highly proficient in PostgreSQL/SQL, terminal bash scripting, containerized virtual environments, Cisco Networking Academy, and AWS services. You can view her academic timeline directly in the Education section!",
+    chatReplyFallback: "I am a helpful assistant for Rafael Abad's portfolio, but I can only answer questions using the built-in shortcuts. Please click one of the suggestion tags below (About Rafael Abad, Past Projects, or Technical Skills) to find more info, or navigate directly using the menu!",
     themeLabel: "Theme",
     cyan: "Cyan",
     emerald: "Emerald",
@@ -1542,7 +1542,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     placeholderProject: "Cuéntame sobre tu proyecto...",
     viewFullCV: "Ver CV Completo",
     availableForWork: "DISPONIBLE PARA NUEVAS OPORTUNIDADES",
-    allRightsReserved: "Rafael. Todos los derechos reservados.",
+    allRightsReserved: "Rafael Abad. Todos los derechos reservados.",
     languageChangedTo: "Idioma cambiado a ",
     quickLinks: "Enlaces Rápidos / Categorías",
     cvTitle: "Curriculum Vitae",
@@ -1585,14 +1585,14 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     exp3_company: "",
     exp3_desc: "",
     chatPlaceholder: "Pregúntame algo...",
-    chatSuggestion1: "Sobre Rafael",
+    chatSuggestion1: "Sobre Rafael Abad",
     chatSuggestion2: "Proyectos anteriores",
     chatSuggestion3: "Habilidades técnicas",
-    chatWelcome: "¡Hola! Soy el asistente virtual de Rafael. ¡Pregúntame sobre mis proyectos, estudios o certificaciones!",
-    chatReplyAbout: "Rafael tiene un Grado en Tecnología de la Información. Tiene capacidades en redes empresariales de gran escala, administración de servidores de misión crítica y bases de datos relacionales. ¡Saber más en la sección Sobre mí!",
-    chatReplyProjects: "Rafael ha colaborado en sistemas interactivos de alto nivel, visualizaciones 3D y bases de datos óptimas. ¡Mira más en Trabajos!",
-    chatReplySkills: "Rafael domina SQL/Postgres, scripting para terminal de comando bash, entornos virtuales seguros, Cisco Networking Academy y Amazon Web Services. ¡Ver más abajo!",
-    chatReplyFallback: "Soy un asistente útil para el portfolio de Rafael, pero solo puedo responder preguntas mediante los atajos integrados. Por favor, haz clic en una de las sugerencias (Sobre Rafael, Proyectos anteriores, o Habilidades técnicas) para obtener más información, o navega directamente usando el menú.",
+    chatWelcome: "¡Hola! Soy el asistente virtual de Rafael Abad. ¡Pregúntame sobre mis proyectos, estudios o certificaciones!",
+    chatReplyAbout: "Rafael Abad tiene un Grado en Tecnología de la Información. Tiene capacidades en redes empresariales de gran escala, administración de servidores de misión crítica y bases de datos relacionales. ¡Saber más en la sección Sobre mí!",
+    chatReplyProjects: "Rafael Abad ha colaborado en sistemas interactivos de alto nivel, visualizaciones 3D y bases de datos óptimas. ¡Mira más en Trabajos!",
+    chatReplySkills: "Rafael Abad domina SQL/Postgres, scripting para terminal de comando bash, entornos virtuales seguros, Cisco Networking Academy y Amazon Web Services. ¡Ver más abajo!",
+    chatReplyFallback: "Soy un asistente útil para el portfolio de Rafael Abad, pero solo puedo responder preguntas mediante los atajos integrados. Por favor, haz clic en una de las sugerencias (Sobre Rafael Abad, Proyectos anteriores, o Habilidades técnicas) para obtener más información, o navega directamente usando el menú.",
     themeLabel: "Tema",
     cyan: "Cian",
     emerald: "Esmeralda",
@@ -1673,7 +1673,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     placeholderProject: "Parlez-moi de votre projet...",
     viewFullCV: "Voir le CV Complet",
     availableForWork: "DISPONIBLE POUR DE NOUVELLES OPPORTUNITÉS",
-    allRightsReserved: "Rafael. Tous droits réservés.",
+    allRightsReserved: "Rafael Abad. Tous droits réservés.",
     languageChangedTo: "Langue changée en ",
     quickLinks: "Liens Rapides / Catégories",
     cvTitle: "Curriculum Vitae",
@@ -1716,14 +1716,14 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     exp3_company: "",
     exp3_desc: "",
     chatPlaceholder: "Demandez-moi quelque chose...",
-    chatSuggestion1: "À propos de Rafael",
+    chatSuggestion1: "À propos de Rafael Abad",
     chatSuggestion2: "Projets passés",
     chatSuggestion3: "Compétences techniques",
-    chatWelcome: "Bonjour ! Je suis l'assistant virtuel de Rafael. Posez-moi vos questions sur mes projets ou mon parcours !",
-    chatReplyAbout: "Rafael est un Designer de produit senior qui conçoit des produits de haute performance et des expériences interactives mémorables. Il est spécialisé dans l'alliance du design au pixel près, de l'animation interactive et du développement. Pour en savoir plus, consultez la section À propos !",
-    chatReplyProjects: "Rafael a développé des systèmes interactifs soignés, des visualisations web 3D et des interfaces utilisateur élégantes. Vous pouvez explorer ses travaux phares et études de cas dans la section Projets !",
-    chatReplySkills: "Rafael maîtrise parfaitement le prototypage interactif sur Figma, React, TypeScript, Tailwind CSS, Framer Motion, Spline 3D ainsi que la suite Adobe Creative. Explorez son défilement de compétences et sa stack principale dans la section Expériences !",
-    chatReplyFallback: "Je suis un assistant utile pour le portfolio de Rafael, mais je peux uniquement répondre avec les raccourcis configurés. Cliquez sur l'une des suggestions ci-dessous (À propos de Rafael, Projets passés, ou Compétences techniques) ou utilisez directement le menu de navigation !",
+    chatWelcome: "Bonjour ! Je suis l'assistant virtuel de Rafael Abad. Posez-moi vos questions sur mes projets ou mon parcours !",
+    chatReplyAbout: "Rafael Abad est un développeur frontend orienté design, diplômé en technologie de l'information, passionné par la création de superbes interfaces utilisateur, de mises en page réactives et d'interactions délicieuses. Pour en savoir plus, consultez la section À propos !",
+    chatReplyProjects: "Rafael Abad a développé des systèmes interactifs soignés, des visualisations web 3D et des interfaces utilisateur élégantes. Vous pouvez explorer ses travaux phares et études de cas dans la section Projets !",
+    chatReplySkills: "Rafael Abad maîtrise parfaitement le SQL/Postgres, le scripting bash, le réseautage Cisco et les services cloud AWS. Explorez son défilement de compétences et sa stack principale !",
+    chatReplyFallback: "Je suis un assistant utile pour le portfolio de Rafael Abad, mais je peux uniquement répondre avec les raccourcis configurés. Cliquez sur l'une des suggestions ci-dessous (À propos de Rafael Abad, Projets passés, ou Compétences techniques) ou utilisez directement le menu de navigation !",
     themeLabel: "Thème",
     cyan: "Cyan",
     emerald: "Émeraude",
@@ -1804,7 +1804,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     placeholderProject: "Erzählen Sie mir von Ihrem Projekt...",
     viewFullCV: "Vollständigen Lebenslauf ansehen",
     availableForWork: "VERFÜGBAR FÜR NEUE MÖGLICHKEITEN",
-    allRightsReserved: "Rafael. Alle Rechte vorbehalten.",
+    allRightsReserved: "Rafael Abad. Alle Rechte vorbehalten.",
     languageChangedTo: "Sprache geändert zu ",
     quickLinks: "Schnelllinks / Kategorien",
     cvTitle: "Curriculum Vitae",
@@ -1847,14 +1847,14 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     exp3_company: "",
     exp3_desc: "",
     chatPlaceholder: "Frage mich etwas...",
-    chatSuggestion1: "Über Rafael",
+    chatSuggestion1: "Über Rafael Abad",
     chatSuggestion2: "Vergangene Projekte",
     chatSuggestion3: "Technische Skills",
-    chatWelcome: "Hi! Ich bin Rafaels virtueller Assistent. Frag mich alles über meine Projekte oder meinen Hintergrund!",
-    chatReplyAbout: "Rafael ist ein Senior Product Designer, der hochperformante digitale Produkte und unvergessliche interaktive Erlebnisse entwirft. Er ist darauf spezialisiert, die Lücke zwischen pixelgenauem visuellem Design, interaktiver Bewegung und technischer Umsetzung zu schließen. Erfahren Sie mehr über ihn im Bereich Über !",
-    chatReplyProjects: "Rafael hat an hochentwickelten interaktiven Systemen, 3D-Webvisualisierungen und eleganten Benutzeroberflächen gearbeitet. Sie können alle vorgestellten Projekte und Fallstudien im Bereich Arbeiten einsehen!",
-    chatReplySkills: "Rafael verfügt über fundierte Kenntnisse im interaktiven Prototyping mit Figma, React, TypeScript, Tailwind CSS, Framer Motion, Spline 3D und der Adobe Creative Suite. Sie können sein Skills-Marquee und seinen Core-Stack direkt im Bereich Erfahrungen sehen!",
-    chatReplyFallback: "Ich bin ein nützlicher Assistent für Rafaels Portfolio, kann aber nur Fragen über die integrierten Shortcuts beantworten. Bitte klicke auf eines der vorgeschlagenen Tags unten (Über Rafael, Vergangene Projekte oder Technische Skills) oder nutze das Menü zur direkten Navigation!",
+    chatWelcome: "Hi! Ich bin Rafael Abads virtueller Assistent. Frag mich alles über meine Projekte oder meinen Hintergrund!",
+    chatReplyAbout: "Rafael Abad ist eine designorientierte Frontend-Entwicklerin mit einem Bachelor-Abschluss in Informationstechnologie, die mit Leidenschaft schöne Benutzeroberflächen, reaktionsschnelle Layouts und ansprechende Web-Interaktionen erstellt. Weitere Informationen finden Sie im Bereich Über!",
+    chatReplyProjects: "Rafael Abad hat an hochentwickelten interaktiven Systemen, 3D-Webvisualisierungen und eleganten Benutzeroberflächen gearbeitet. Sie können alle vorgestellten Projekte und Fallstudien im Bereich Arbeiten einsehen!",
+    chatReplySkills: "Rafael Abad verfügt über fundierte Kenntnisse in SQL/Postgres, Bash-Scripting, Cisco-Netzwerken und AWS-Diensten. Sie können ihr Qualifikationsprofil direkt im Bereich Erfahrungen sehen!",
+    chatReplyFallback: "Ich bin ein nützlicher Assistent für Rafael Abads Portfolio, kann aber nur Fragen über die integrierten Shortcuts beantworten. Bitte klicke auf eines der vorgeschlagenen Tags unten (Über Rafael Abad, Vergangene Projekte oder Technische Skills) oder nutze das Menü zur direkten Navigation!",
     themeLabel: "Farbe",
     cyan: "Türkis",
     emerald: "Smaragd",
@@ -1935,7 +1935,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     placeholderProject: "プロジェクトについて教えてください...",
     viewFullCV: "履歴書を見る",
     availableForWork: "新しい仕事の機会を探しています",
-    allRightsReserved: "Rafael. 無断複写・転載を禁じます。",
+    allRightsReserved: "Rafael Abad. 無断複写・転載を禁じます。",
     languageChangedTo: "言語が変更されました：",
     quickLinks: "クイックリンク / カテゴリー",
     cvTitle: "履歴書",
@@ -1978,14 +1978,14 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     exp3_company: "",
     exp3_desc: "",
     chatPlaceholder: "質問を入力してください...",
-    chatSuggestion1: "ラファエルについて",
+    chatSuggestion1: "ラファエル・アバドについて",
     chatSuggestion2: "過去の実績",
     chatSuggestion3: "取得技術",
-    chatWelcome: "こんにちは！ラファエルのバーチャルアシスタントです。プロジェクトや職歴履歴について何でも聞いてください！",
-    chatReplyAbout: "ラファエルは、優れたパフォーマンスを発揮するデジタルプロダクトと心に残るインタラクティブな体験を構築するシニアプロダクトデザイナーです。ピクセルパーフェクトなビジュアル、動きを意識したインタラクション、そして技術的な実装の３つをつなぐ領域です。詳細は概要セクションをご覧ください。",
+    chatWelcome: "こんにちは！ラファエル・アバドのバーチャルアシスタントです。プロジェクトや職歴履歴について何でも聞いてください！",
+    chatReplyAbout: "ラファエル・アバド（Rafael Abad）は、美しいユーザーインターフェース、レスポンシブなレイアウト、および心地よいウェブインタラクションの構築に情熱を傾ける、デザイン重視のフロントエンドデベロッパー（情報技術学士）です。詳細は概要セクションをご覧ください。",
     chatReplyProjects: "洗練されたインタラクティブシステム、3Dウェブビジュアライゼーション、およびエレガントなユーザーインターフェースの実績があります。厳選されたデザインとケーススタディは実績セクションからご覧いただけます。",
-    chatReplySkills: "Figmaの双方向プロトタイピング、React、TypeScript、Tailwind CSS、Framer Motion、Spline 3D、Adobe Creative Suiteを高度に使いこなします。経験セクションにて、取得技術などのマーキーがご覧いただけます。",
-    chatReplyFallback: "ポートフォリオのアシスタントですが、現在はプリセットの選択肢のみ回答可能です。ラファエルについて、過去の実績、取得技術のいずれかを選択するか、メニューから遷移してください！",
+    chatReplySkills: "SQL/Postgres、コマンドラインのシェルスクリプト、Ciscoネットワーキング、およびAWSクラウドに精通しています。経験セクションにて、取得技術などのマーキーがご覧いただけます。",
+    chatReplyFallback: "ポートフォリオのアシスタントですが、現在はプリセットの選択肢のみ回答可能です。ラファエル・アバドについて、過去の実績、取得技術のいずれかを選択するか、メニューから遷移してください！",
     themeLabel: "テーマ",
     cyan: "シアン",
     emerald: "エメラルド",
@@ -2066,7 +2066,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     placeholderProject: "告诉我关于你的项目...",
     viewFullCV: "查看完整简历",
     availableForWork: "接受新的工作机会",
-    allRightsReserved: "Rafael. 保留所有权利。",
+    allRightsReserved: "Rafael Abad. 保留所有权利。",
     languageChangedTo: "语言已更改为：",
     quickLinks: "快速链接 / 类别",
     cvTitle: "简历",
@@ -2109,14 +2109,14 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     exp3_company: "",
     exp3_desc: "",
     chatPlaceholder: "向我提问...",
-    chatSuggestion1: "关于拉菲尔",
+    chatSuggestion1: "关于 Rafael Abad",
     chatSuggestion2: "过往项目",
     chatSuggestion3: "技术技能",
-    chatWelcome: "嗨！我是拉菲尔的虚拟助手。向我提问关于我的项目或背景的任何问题！",
-    chatReplyAbout: "拉菲尔是一位高级产品设计师，致力于打造高性能数字产品和令人难忘的包装。他专注于缩小像素级视觉设计、交互式动画和技术实现之间的差距。在关于部分了解更多关于他的信息！",
-    chatReplyProjects: "拉菲尔曾参与高度精细的交互系统、3D 网页可视化和优雅的用户界面。您可以在作品部分查看所有特色设计和案例研究！",
-    chatReplySkills: "拉菲尔熟练掌握 Figma 交互式原型设计、React、TypeScript、Tailwind CSS、Framer Motion、Spline 3D 和 Adobe Creative Suite。您可以在经验部分下方直接查看他的技能卡和核心技术栈！",
-    chatReplyFallback: "我是拉菲尔作品集的虚拟助手，但我只能使用内置选项解答问题。请点击下方的建议标签（关于拉菲尔，过往项目，或技术技能）以查找更多信息，或直接使用导航菜单！",
+    chatWelcome: "嗨！我是 Rafael Abad 的虚拟助手。向我提问关于我的项目或技术背景的任何问题！",
+    chatReplyAbout: "Rafael Abad 是一位专注于设计的开发人员，拥有信息技术学士学位，致力于打造精美的用户界面、响应式布局和优质的 Web 交互。在关于部分了解更多关于他的信息！",
+    chatReplyProjects: "Rafael Abad 曾参与高度精细的交互系统、3D 网页可视化和优雅的用户界面。您可以在作品部分查看所有特色设计和案例研究！",
+    chatReplySkills: "Rafael Abad 熟练掌握 SQL/Postgres、终端命令行脚本、Cisco 网络工程和 AWS 云服务。您可以在经验部分下方直接查看他的技术成长轨迹！",
+    chatReplyFallback: "我是 Rafael Abad 作品集的虚拟助手，但我只能使用内置选项解答问题。请点击下方的建议标签（关于 Rafael Abad，过往项目，或技术技能）以查找更多信息，或直接使用导航菜单！",
     themeLabel: "主题",
     cyan: "青色",
     emerald: "翡翠绿",
@@ -5269,35 +5269,7 @@ export default function App() {
               </motion.div>
             </div>
 
-            <div className="relative flex flex-col items-start select-none pointer-events-none -mt-[2.5vw] md:-mt-[3vw]">
-              <motion.div
-                style={{
-                  scale,
-                  opacity: heroScrollOpacity,
-                  display: heroDisplay,
-                }}
-                className={`font-display font-light italic leading-none text-[2.4vw] md:text-[2.8vw] tracking-tight pointer-events-none select-none mb-[-8vw] md:mb-[-11vw] ml-[2.8vw] md:ml-[3.2vw] ${
-                  isDarkMode ? "text-zinc-500/90" : "text-zinc-400"
-                }`}
-                initial="hidden"
-                animate={progress >= 100 && !isScrollToTopTransitioning ? "visible" : "hidden"}
-                variants={{
-                  visible: {
-                    opacity: 0.8,
-                    y: 0,
-                    scale: 1,
-                    transition: { duration: 1.2, delay: 0.1, ease: [0.16, 1, 0.3, 1] },
-                  },
-                  hidden: {
-                    opacity: 0,
-                    y: 30,
-                    scale: 1.1,
-                  },
-                }}
-              >
-                hi I'm
-              </motion.div>
-
+            <div className="relative flex flex-col items-center justify-center w-full select-none pointer-events-none -mt-[2vw] md:-mt-[2.5vw] overflow-visible">
               <motion.h1
                 ref={nameRef}
                 style={{
@@ -5305,7 +5277,7 @@ export default function App() {
                   opacity: heroScrollOpacity,
                   display: heroDisplay,
                 }}
-                className="relative text-[28vw] md:text-[32vw] font-display font-light tracking-tighter leading-none italic scale-x-105 md:scale-x-110 origin-center whitespace-nowrap pointer-events-none z-[-1] px-[8vw] py-[4vw] -mx-[8vw] -my-[4vw]"
+                className="relative text-[20vw] md:text-[24vw] font-display font-light italic tracking-tighter leading-none whitespace-nowrap pointer-events-none z-[-1] flex items-center justify-center overflow-visible text-zinc-900 dark:text-zinc-200"
                 initial="hidden"
                 animate={progress >= 100 && !isScrollToTopTransitioning ? "visible" : "hidden"}
                 variants={{
@@ -5322,19 +5294,38 @@ export default function App() {
                   },
                 }}
               >
-                {"rafael".split("").map((char, index) => (
-                  <motion.span
-                    key={index}
-                    className="inline-block cursor-pointer pointer-events-none"
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{
-                      rotateY: 360,
-                      transition: { type: "spring", stiffness: 200, damping: 10 },
-                    }}
-                  >
-                    {char}
-                  </motion.span>
-                ))}
+                <span className="relative flex items-center justify-center overflow-visible">
+                  {"rafael".split("").map((char, index) => (
+                    <motion.span
+                      key={`first-${index}`}
+                      className="inline-block cursor-pointer pointer-events-none"
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{
+                        rotateY: 360,
+                        transition: { type: "spring", stiffness: 200, damping: 10 },
+                      }}
+                    >
+                      {char}
+                    </motion.span>
+                  ))}
+
+                  {/* abad is positioned absolutely to the right side of rafael so it overflows off-screen without pushing rafael out of center */}
+                  <span className="absolute left-full top-0 ml-[4vw] font-display italic font-light text-zinc-800/90 dark:text-zinc-300/90 whitespace-nowrap">
+                    {"abad".split("").map((char, index) => (
+                      <motion.span
+                        key={`last-${index}`}
+                        className="inline-block cursor-pointer pointer-events-none"
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{
+                          rotateY: 360,
+                          transition: { type: "spring", stiffness: 200, damping: 10 },
+                        }}
+                      >
+                        {char}
+                      </motion.span>
+                    ))}
+                  </span>
+                </span>
               </motion.h1>
             </div>
           </div>
