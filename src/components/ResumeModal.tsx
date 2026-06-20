@@ -118,30 +118,8 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
               {/* Main ATS Header Block (Standardized, High-Contrast and Centralized) */}
               <div className="text-center space-y-4 border-b pb-8 border-dashed border-zinc-800/30">
                 <h1 className="text-3xl sm:text-4xl font-semibold tracking-wide uppercase font-sans">
-                  Rafael
+                  RAFAEL C. ABAD
                 </h1>
-                
-                <p className={`text-md sm:text-lg font-medium tracking-wide uppercase font-mono ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'}`}>
-                  {translations?.seniorProductDesigner || "Systems Engineer & Full-Stack Developer"}
-                </p>
-
-                {/* Standardized ATS single-line metadata bar */}
-                <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-mono tracking-wider text-zinc-500 min-w-0 max-w-full">
-                  <div className="flex items-center gap-1">
-                    <MapPin size={12} className="shrink-0" />
-                    <span>{translations?.globalRemote || "Global Remote"}</span>
-                  </div>
-                  <span className="hidden sm:inline text-zinc-700">|</span>
-                  <a href="mailto:imadummy72@gmail.com" className="flex items-center gap-1 hover:text-zinc-300 transition-colors">
-                    <Mail size={12} className="shrink-0" />
-                    <span>IMADUMMY72@GMAIL.COM</span>
-                  </a>
-                  <span className="hidden sm:inline text-zinc-700">|</span>
-                  <a href="https://github.com/saaikii" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-zinc-300 transition-colors">
-                    <Github size={12} className="shrink-0" />
-                    <span>github.com/saaikii</span>
-                  </a>
-                </div>
               </div>
 
               {/* Professional Summary */}

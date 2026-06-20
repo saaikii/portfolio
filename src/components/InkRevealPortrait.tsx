@@ -108,12 +108,12 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
       ? { type: "spring" as const, stiffness: 120, damping: 22 }
       : { duration: dur, ease: "easeOut" as const };
 
-    animate(baseRadius1, isPortraitHovered ? 140 : 0, opts);
-    animate(baseRadiusSat1, isPortraitHovered ? 75 : 0, isPortraitHovered ? { type: "spring", stiffness: 100, damping: 20 } : { duration: dur, ease: "easeOut" });
-    animate(baseRadius2, isPortraitHovered ? 105 : 0, isPortraitHovered ? { type: "spring", stiffness: 95, damping: 18 } : { duration: dur, ease: "easeOut" });
-    animate(baseRadiusSat2, isPortraitHovered ? 60 : 0, isPortraitHovered ? { type: "spring", stiffness: 85, damping: 17 } : { duration: dur, ease: "easeOut" });
-    animate(baseRadius3, isPortraitHovered ? 80 : 0, isPortraitHovered ? { type: "spring", stiffness: 75, damping: 15 } : { duration: dur, ease: "easeOut" });
-    animate(baseRadius4, isPortraitHovered ? 55 : 0, isPortraitHovered ? { type: "spring", stiffness: 55, damping: 13 } : { duration: dur, ease: "easeOut" });
+    animate(baseRadius1, isPortraitHovered ? 105 : 0, opts);
+    animate(baseRadiusSat1, isPortraitHovered ? 56 : 0, isPortraitHovered ? { type: "spring", stiffness: 100, damping: 20 } : { duration: dur, ease: "easeOut" });
+    animate(baseRadius2, isPortraitHovered ? 78 : 0, isPortraitHovered ? { type: "spring", stiffness: 95, damping: 18 } : { duration: dur, ease: "easeOut" });
+    animate(baseRadiusSat2, isPortraitHovered ? 45 : 0, isPortraitHovered ? { type: "spring", stiffness: 85, damping: 17 } : { duration: dur, ease: "easeOut" });
+    animate(baseRadius3, isPortraitHovered ? 60 : 0, isPortraitHovered ? { type: "spring", stiffness: 75, damping: 15 } : { duration: dur, ease: "easeOut" });
+    animate(baseRadius4, isPortraitHovered ? 41 : 0, isPortraitHovered ? { type: "spring", stiffness: 55, damping: 13 } : { duration: dur, ease: "easeOut" });
   }, [isPortraitHovered, isActuallyMobile, baseRadius1, baseRadiusSat1, baseRadius2, baseRadiusSat2, baseRadius3, baseRadius4]);
 
   // Track dynamic product of base radius * pooling factor for a highly reactive viscous experience
@@ -211,14 +211,14 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
 
       // Ripple 1
       rippleRadius1.set(0);
-      rippleStrokeWidth1.set(40);
-      animate(rippleRadius1, 195, { duration: 0.95, ease: [0.16, 1, 0.3, 1] });
+      rippleStrokeWidth1.set(30);
+      animate(rippleRadius1, 146, { duration: 0.95, ease: [0.16, 1, 0.3, 1] });
       animate(rippleStrokeWidth1, 0, { duration: 0.95, ease: "easeOut" });
 
       // Ripple 2 (with a slight delay for cohesive visual momentum)
       rippleRadius2.set(0);
-      rippleStrokeWidth2.set(25);
-      animate(rippleRadius2, 130, { duration: 0.85, delay: 0.08, ease: [0.16, 1, 0.3, 1] });
+      rippleStrokeWidth2.set(18);
+      animate(rippleRadius2, 97, { duration: 0.85, delay: 0.08, ease: [0.16, 1, 0.3, 1] });
       animate(rippleStrokeWidth2, 0, { duration: 0.85, delay: 0.08, ease: "easeOut" });
     }
     mouseSpeed.set(0);

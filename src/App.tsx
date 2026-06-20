@@ -2311,6 +2311,7 @@ export default function App() {
 
   useEffect(() => {
     localStorage.setItem("isDarkMode", JSON.stringify(isDarkMode));
+    document.documentElement.classList.toggle("dark", isDarkMode);
   }, [isDarkMode]);
 
   const [isFluidEnabled, setIsFluidEnabled] = useState(() => {
@@ -5307,7 +5308,7 @@ export default function App() {
                   display: heroDisplay,
                   filter: blur,
                 }}
-                className="relative text-[20vw] md:text-[24vw] font-display font-light italic tracking-tighter leading-none whitespace-nowrap pointer-events-none z-[-1] flex items-center justify-center overflow-visible text-zinc-900 dark:text-zinc-200"
+                className={`relative text-[20vw] md:text-[24vw] font-display font-light italic tracking-tighter leading-none whitespace-nowrap pointer-events-none z-[-1] flex items-center justify-center overflow-visible ${isDarkMode ? "text-zinc-200" : "text-zinc-950"}`}
                 initial="hidden"
                 animate={progress >= 100 && !isScrollToTopTransitioning ? "visible" : "hidden"}
                 variants={{
@@ -5340,7 +5341,7 @@ export default function App() {
                   ))}
 
                   {/* abad is positioned absolutely to the right side of rafael so it overflows off-screen without pushing rafael out of center */}
-                  <span className="absolute left-full top-0 ml-[4vw] font-display italic font-light text-zinc-800/90 dark:text-zinc-300/90 whitespace-nowrap">
+                  <span className={`absolute left-full top-0 ml-[4vw] font-display italic font-light whitespace-nowrap ${isDarkMode ? "text-zinc-200" : "text-zinc-950"}`}>
                     {"abad".split("").map((char, index) => (
                       <motion.span
                         key={`last-${index}`}
