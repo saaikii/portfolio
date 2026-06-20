@@ -5383,7 +5383,7 @@ export default function App() {
           <section
             id="about-wrapper"
             ref={aboutScrollRef}
-            className="relative z-20 h-[300vh] bg-transparent"
+            className="relative z-20 h-[500vh] bg-transparent"
           >
           <div className="sticky top-0 h-screen w-full flex items-center overflow-hidden">
             {/* slide 1: About */}
@@ -6222,7 +6222,7 @@ export default function App() {
           className="relative z-10 w-full mt-auto select-none pointer-events-none"
         >
           <h2 className={`text-[14vw] sm:text-[13vw] font-light tracking-tighter leading-none text-left select-none ${isDarkMode ? "text-white" : "text-zinc-950"} w-full font-display italic lowercase`}>
-            <span>rafael</span>
+            <span>rafael abad</span>
             <span className="font-sans font-light" style={{ color: "var(--theme-color-hex, " + activeTheme.hex + ")" }}>.</span>
           </h2>
         </motion.div>
