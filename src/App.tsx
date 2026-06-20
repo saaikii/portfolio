@@ -5314,14 +5314,12 @@ export default function App() {
                 variants={{
                   visible: {
                     opacity: 1,
-                    y: 0,
                     scale: 1,
-                    transition: { duration: 1.2, ease: [0.16, 1, 0.3, 1] },
+                    transition: { duration: 0.5, ease: "easeOut" },
                   },
                   hidden: {
                     opacity: 0,
-                    y: 100,
-                    scale: 1.15,
+                    scale: 1,
                   },
                 }}
               >
@@ -5334,6 +5332,13 @@ export default function App() {
                       whileTap={{
                         rotateY: 360,
                         transition: { type: "spring", stiffness: 200, damping: 10 },
+                      }}
+                      initial={{ y: 90, opacity: 0 }}
+                      animate={progress >= 100 && !isScrollToTopTransitioning ? { y: 0, opacity: 1 } : { y: 90, opacity: 0 }}
+                      transition={{
+                        duration: 1.1,
+                        ease: [0.16, 1, 0.3, 1],
+                        delay: 0.42 + index * 0.05,
                       }}
                     >
                       {char}
@@ -5350,6 +5355,13 @@ export default function App() {
                         whileTap={{
                           rotateY: 360,
                           transition: { type: "spring", stiffness: 200, damping: 10 },
+                        }}
+                        initial={{ y: 90, opacity: 0 }}
+                        animate={progress >= 100 && !isScrollToTopTransitioning ? { y: 0, opacity: 1 } : { y: 90, opacity: 0 }}
+                        transition={{
+                          duration: 1.1,
+                          ease: [0.16, 1, 0.3, 1],
+                          delay: 0.42 + (index + 6) * 0.05,
                         }}
                       >
                         {char}
@@ -7008,7 +7020,7 @@ export default function App() {
             </motion.div>
 
             {/* Content Body */}
-            <div className="relative z-10 flex flex-col items-center justify-center gap-10 w-full max-w-[800px] mx-auto flex-1">
+            <div className="relative z-10 flex flex-col items-center justify-center gap-10 w-full max-w-[800px] mx-auto flex-1 -mt-6 sm:-mt-12 lg:-mt-20">
               <div className="w-full flex flex-col items-center gap-6 text-center">
                 {/* Social Links on Contact Form */}
                 <motion.div
