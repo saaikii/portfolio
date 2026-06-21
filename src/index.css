@@ -358,26 +358,29 @@ body::-webkit-scrollbar {
   }
 
   /* Tailored top-level and section spacings */
-  #print-cv-container.space-y-12,
-  #print-cv-container.space-y-16 {
+  #print-cv-container.space-y-10 > * + *,
+  #print-cv-container .space-y-10 > * + * {
     margin-top: 10px !important;
   }
-  #print-cv-container.space-y-12 > * + *,
-  #print-cv-container.space-y-16 > * + * {
-    margin-top: 8px !important;
-  }
 
-  #print-cv-container .space-y-12 > * + *,
-  #print-cv-container .space-y-16 > * + * {
-    margin-top: 8px !important;
-  }
-
-  #print-cv-container .space-y-6 > * + * {
-    margin-top: 4px !important;
-  }
-
+  #print-cv-container.space-y-8 > * + *,
   #print-cv-container .space-y-8 > * + * {
+    margin-top: 8px !important;
+  }
+
+  #print-cv-container.space-y-6 > * + *,
+  #print-cv-container .space-y-6 > * + * {
+    margin-top: 6px !important;
+  }
+
+  #print-cv-container.space-y-4 > * + *,
+  #print-cv-container .space-y-4 > * + * {
     margin-top: 4px !important;
+  }
+
+  #print-cv-container.space-y-2 > * + *,
+  #print-cv-container .space-y-2 > * + * {
+    margin-top: 2px !important;
   }
 
   /* Compact section header styling */
@@ -443,11 +446,25 @@ body::-webkit-scrollbar {
   }
 
   /* CV Footer */
-  #print-cv-container .pt-12 {
-    padding-top: 6px !important;
+  #print-cv-container .pt-8 {
+    padding-top: 4px !important;
     margin-top: 8px !important;
     border-top: 1px solid #e4e4e7 !important;
     font-size: 7pt !important;
+  }
+
+  /* Precise Bullet Lists and margin resets for A4 fit */
+  #print-cv-container ul.list-disc {
+    margin-top: 2px !important;
+    margin-bottom: 4px !important;
+    padding-left: 14px !important;
+  }
+
+  #print-cv-container ul.list-disc li {
+    font-size: 8pt !important;
+    line-height: 1.3 !important;
+    margin-bottom: 2px !important;
+    color: #27272a !important;
   }
 
   /* Prevent split of block items */

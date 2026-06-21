@@ -1,7 +1,7 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Mail, Github, MapPin, Briefcase, Award } from 'lucide-react';
+import { X, Mail, Github, MapPin, Briefcase, Award, Printer } from 'lucide-react';
 import { type Experience } from './ExperienceAccordionItem';
 import { type Certification } from './CertificationAccordionItem';
 
@@ -101,15 +101,29 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
                   {translations?.cvTitle || "ATS-Optimized Resume View"}
                 </span>
               </div>
-              <button
-                onClick={onClose}
-                className={`p-1.5 rounded-full transition-colors ${
-                  isDarkMode ? 'hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100' : 'hover:bg-zinc-100 text-zinc-500 hover:text-zinc-900'
-                }`}
-                aria-label="Close resume"
-              >
-                <X size={18} />
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => window.print()}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono uppercase tracking-wider transition-colors ${
+                    isDarkMode 
+                      ? 'bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 text-zinc-300 hover:text-zinc-100' 
+                      : 'bg-zinc-100 border border-zinc-200 hover:bg-zinc-200 text-zinc-700 hover:text-zinc-900'
+                  }`}
+                  title="Print or Save as PDF"
+                >
+                  <Printer size={13} />
+                  <span className="hidden sm:inline">Print / PDF</span>
+                </button>
+                <button
+                  onClick={onClose}
+                  className={`p-1.5 rounded-full transition-colors ${
+                    isDarkMode ? 'hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100' : 'hover:bg-zinc-100 text-zinc-500 hover:text-zinc-900'
+                  }`}
+                  aria-label="Close resume"
+                >
+                  <X size={18} />
+                </button>
+              </div>
             </div>
 
             {/* ATS document canvas */}
@@ -135,7 +149,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
               {/* Experience Section */}
               <div className="space-y-6">
                 <div className="flex items-center gap-2 border-b pb-1.5 border-zinc-800/30">
-                  <Briefcase size={14} className="text-zinc-400" />
+                  <Briefcase size={14} className="text-zinc-400" aria-hidden="true" />
                   <h3 className="font-mono text-xs uppercase tracking-[0.2em] font-semibold text-zinc-400">
                     {translations?.professionalExperience || "Professional Experience"}
                   </h3>
@@ -172,7 +186,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
               {/* Technical Certifications */}
               <div className="space-y-6">
                 <div className="flex items-center gap-2 border-b pb-1.5 border-zinc-800/30">
-                  <Award size={14} className="text-zinc-400" />
+                  <Award size={14} className="text-zinc-400" aria-hidden="true" />
                   <h3 className="font-mono text-xs uppercase tracking-[0.2em] font-semibold text-zinc-400">
                     {translations?.achievements || "Professional Certifications"}
                   </h3>
