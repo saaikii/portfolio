@@ -115,6 +115,7 @@ import phpLogo from "./assets/php.png";
 import githubLogo from "./assets/github.png";
 import gitLogo from "./assets/git.png";
 import geminiLogo from "./assets/gemini.png";
+import vercelLogo from "./assets/vercel.png";
 
 const FluidToggleIcon = ({ enabled, className = "" }: { enabled: boolean; className?: string }) => {
   return (
@@ -218,6 +219,18 @@ const getTechIcon = (name: string, isDarkMode: boolean, customIcon?: React.React
   }
   if (lowercase === "git") {
     return <img src={gitLogo} alt="Git" className="w-4 h-4 object-contain" />;
+  }
+  if (lowercase === "vercel" || lowercase === "vercel hosting") {
+    return (
+      <img 
+        src={vercelLogo} 
+        alt="Vercel" 
+        className="w-4 h-4 object-contain" 
+        style={isDarkMode ? {
+          filter: 'drop-shadow(0.5px 0px 0px rgba(255, 255, 255, 0.6)) drop-shadow(-0.5px 0px 0px rgba(255, 255, 255, 0.6)) drop-shadow(0px 0.5px 0px rgba(255, 255, 255, 0.6)) drop-shadow(0px -0.5px 0px rgba(255, 255, 255, 0.6))'
+        } : undefined}
+      />
+    );
   }
 
   if (lowercase.includes("python") || lowercase.includes("django") || lowercase.includes("flask") || lowercase.includes("go") || lowercase.includes("rust") || lowercase.includes("ruby") || lowercase === "c++" || lowercase === "c#" || lowercase === "java" || lowercase === "cpu") {

@@ -2,7 +2,7 @@ import { useState, useLayoutEffect, useEffect, useRef } from 'react';
 import { motion, useInView, AnimatePresence } from 'motion/react';
 
 // NOTE: Please upload these files to src/assets/ to enable the images:
-// figma.png, react.png, typescript.png, framer.png, javascript.png, php.png, gemini.png, gsap.png
+// figma.png, react.png, typescript.png, framer.png, javascript.png, php.png, gemini.png, gsap.png, vercel.png
 import figmaLogo from '../assets/figma.png';
 import reactLogo from '../assets/react.png';
 import tsLogo from '../assets/typescript.png';
@@ -13,6 +13,7 @@ import gitLogo from '../assets/git.png';
 import githubLogo from '../assets/github.png';
 import geminiLogo from '../assets/gemini.png';
 import gsapLogo from '../assets/gsap.png';
+import vercelLogo from '../assets/vercel.png';
 
 const TOOLS = [
   { name: 'Figma', logo: figmaLogo, desc: 'Collaborative interface design & high-fidelity prototyping.' },
@@ -25,6 +26,7 @@ const TOOLS = [
   { name: 'Git', logo: gitLogo, desc: 'Distributed source control system to coordinate development.' },
   { name: 'Gemini', logo: geminiLogo, desc: 'Google\'s next-generation multimodal artificial intelligence suite.' },
   { name: 'GSAP', logo: gsapLogo, desc: 'Supercharged timeline-based JavaScript animation controller.' },
+  { name: 'Vercel', logo: vercelLogo, desc: 'Cloud platform for frontend developers, optimizing speed and scale.' },
 ];
 
 const ToolItem = ({ 
@@ -126,6 +128,9 @@ const ToolItem = ({
               src={tool.logo} 
               alt={tool.name} 
               className="w-10 h-10 sm:w-16 sm:h-16 object-contain relative z-10" 
+              style={tool.name === 'Vercel' && isDarkMode ? {
+                filter: 'drop-shadow(1px 0px 0px rgba(255, 255, 255, 0.5)) drop-shadow(-1px 0px 0px rgba(255, 255, 255, 0.5)) drop-shadow(0px 1px 0px rgba(255, 255, 255, 0.5)) drop-shadow(0px -1px 0px rgba(255, 255, 255, 0.5)) drop-shadow(0 0 4px rgba(255, 255, 255, 0.2))'
+              } : undefined}
             />
           </div>
           <span className={`text-xs sm:text-sm font-mono ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>{tool.name}</span>
