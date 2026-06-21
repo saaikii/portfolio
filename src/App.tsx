@@ -3548,7 +3548,7 @@ export default function App() {
     [1, 1, 0, 0],
   );
   const blur = useTransform(heroScroll, (value) => {
-    const maxBlur = isMobileDevice ? 10 : 24;
+    const maxBlur = isMobileDevice ? 6 : 12;
     const input = [0, 0.4, 0.7, 1];
     const output = [0, maxBlur * 0.35, maxBlur * 0.75, maxBlur];
     
@@ -5307,6 +5307,7 @@ export default function App() {
                   opacity: heroScrollOpacity,
                   display: heroDisplay,
                   filter: blur,
+                  transformOrigin: "220% center",
                 }}
                 className={`relative text-[20vw] md:text-[24vw] font-display font-light italic tracking-tighter leading-none whitespace-nowrap pointer-events-none z-[-1] flex items-center justify-center overflow-visible ${isDarkMode ? "text-zinc-200" : "text-zinc-950"}`}
                 initial="hidden"

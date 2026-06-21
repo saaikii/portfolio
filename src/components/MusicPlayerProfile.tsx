@@ -105,7 +105,7 @@ export const MusicPlayerProfile = forwardRef(
           <div className="flex-1 min-w-0">
             <div className="flex justify-between items-start gap-2">
               <h3 className="font-bold text-base md:text-lg truncate leading-tight">
-                ラファエル
+                hello.
               </h3>
               <div className="flex gap-1 shrink-0">
                 <Heart size={14} className={`text-blue-500 fill-blue-500 transition-all duration-300 ${isDocked ? 'anim-glow-blue' : ''}`} />
