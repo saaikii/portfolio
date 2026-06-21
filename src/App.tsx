@@ -110,6 +110,10 @@ import tsLogo from "./assets/typescript.png";
 import framerLogo from "./assets/framer.png";
 import adobeLogo from "./assets/adobe.png";
 import splineLogo from "./assets/spline.png";
+import jsLogo from "./assets/javascript.png";
+import phpLogo from "./assets/php.png";
+import githubLogo from "./assets/github.png";
+import gitLogo from "./assets/git.png";
 import geminiLogo from "./assets/gemini.png";
 
 const FluidToggleIcon = ({ enabled, className = "" }: { enabled: boolean; className?: string }) => {
@@ -202,6 +206,18 @@ const getTechIcon = (name: string, isDarkMode: boolean, customIcon?: React.React
   }
   if (lowercase === "spline" || lowercase === "spline 3d" || lowercase === "3d") {
     return <img src={splineLogo} alt="Spline" className="w-4 h-4 object-contain" />;
+  }
+  if (lowercase === "javascript" || lowercase === "js" || lowercase === "es6") {
+    return <img src={jsLogo} alt="JavaScript" className="w-4 h-4 object-contain" />;
+  }
+  if (lowercase === "php" || lowercase === "laravel") {
+    return <img src={phpLogo} alt="PHP" className="w-4 h-4 object-contain" />;
+  }
+  if (lowercase === "github" || lowercase === "git hub") {
+    return <img src={githubLogo} alt="GitHub" className="w-4 h-4 object-contain" />;
+  }
+  if (lowercase === "git") {
+    return <img src={gitLogo} alt="Git" className="w-4 h-4 object-contain" />;
   }
 
   if (lowercase.includes("python") || lowercase.includes("django") || lowercase.includes("flask") || lowercase.includes("go") || lowercase.includes("rust") || lowercase.includes("ruby") || lowercase === "c++" || lowercase === "c#" || lowercase === "java" || lowercase === "cpu") {
