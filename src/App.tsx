@@ -1127,7 +1127,6 @@ const ProjectCardInner = ({
                         : "bg-white/80 border-black/10 text-zinc-700"
                     }`}
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
                     {(TRANSLATIONS[currentLang] || TRANSLATIONS.en).clickForDetails || "Click for full details"}
                   </motion.div>
                 )}
