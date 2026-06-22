@@ -5383,7 +5383,7 @@ export default function App() {
                     {"abad".split("").map((char, index) => (
                       <motion.span
                         key={`last-${index}`}
-                        className="inline-block cursor-pointer pointer-events-none"
+                        className="inline-block cursor-pointer pointer-events-none animate-rainbow-gradient px-[0.15em] mx-[-0.15em] py-[0.05em] my-[-0.05em]"
                         whileHover={{ scale: 1.05 }}
                         whileTap={{
                           rotateY: 360,

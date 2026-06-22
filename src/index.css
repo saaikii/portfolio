@@ -89,6 +89,51 @@ body::-webkit-scrollbar {
   animation: rgb-rainbow-text 4s linear infinite !important;
 }
 
+@keyframes rainbow-gradient-text {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.animate-rainbow-gradient {
+  /* Default: Light mode - very subtle, classy dark rainbow colors that sit perfectly alongside black text */
+  background: linear-gradient(
+    to right,
+    #0c0c0e, /* Pure Black/Charcoal Base */
+    #3b112c, /* Deep Rich Aubergine */
+    #1c2d1b, /* Dark Forest Green */
+    #13243a, /* Deep Midnight Blue */
+    #2c153c, /* Deep Charcoal Violet */
+    #2f2010, /* Rich Warm Umber */
+    #0c0c0e  /* Pure Black/Charcoal Base */
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent !important;
+  animation: rainbow-gradient-text 10s linear infinite;
+}
+
+html.dark .animate-rainbow-gradient {
+  /* Dark mode - soft, beautiful pastel rainbow colors that sit beautifully on the dark background */
+  background: linear-gradient(
+    to right,
+    #d4d4d8, /* Base Steel */
+    #fce7f3, /* Soft Rose blush */
+    #ecd6fc, /* Pale Lavender */
+    #d1e9ff, /* Ice Blue */
+    #e6fffa, /* Pale Aqua */
+    #fef3c7, /* Soft Champagne Gold */
+    #d4d4d8  /* Base Steel */
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent !important;
+}
+
 .anim-wiggle {
   animation: highlight-wiggle 0.5s ease-in-out infinite;
 }
