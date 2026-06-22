@@ -14,6 +14,7 @@ import githubLogo from '../assets/github.png';
 import geminiLogo from '../assets/gemini.png';
 import gsapLogo from '../assets/gsap.png';
 import vercelLogo from '../assets/vercel.png';
+import laravelLogo from '../assets/laravel.png';
 
 const TOOLS = [
   { name: 'Figma', logo: figmaLogo, desc: 'Collaborative interface design & high-fidelity prototyping.' },
@@ -22,6 +23,7 @@ const TOOLS = [
   { name: 'Framer', logo: framerLogo, desc: 'Production-grade animation and interactive layout engine.' },
   { name: 'JavaScript', logo: jsLogo, desc: 'The core language of modern, interactive web applications.' },
   { name: 'PHP', logo: phpLogo, desc: 'Robust server-side backend logic and application workflows.' },
+  { name: 'Laravel', logo: laravelLogo, desc: 'Elegant PHP web application framework with expressive, beautiful syntax.' },
   { name: 'GitHub', logo: githubLogo, desc: 'Cloud software collaboration and complete history tracking.' },
   { name: 'Git', logo: gitLogo, desc: 'Distributed source control system to coordinate development.' },
   { name: 'Gemini', logo: geminiLogo, desc: 'Google\'s next-generation multimodal artificial intelligence suite.' },

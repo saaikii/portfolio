@@ -116,6 +116,7 @@ import githubLogo from "./assets/github.png";
 import gitLogo from "./assets/git.png";
 import geminiLogo from "./assets/gemini.png";
 import vercelLogo from "./assets/vercel.png";
+import laravelLogo from "./assets/laravel.png";
 
 const FluidToggleIcon = ({ enabled, className = "" }: { enabled: boolean; className?: string }) => {
   return (
@@ -211,8 +212,11 @@ const getTechIcon = (name: string, isDarkMode: boolean, customIcon?: React.React
   if (lowercase === "javascript" || lowercase === "js" || lowercase === "es6") {
     return <img src={jsLogo} alt="JavaScript" className="w-4 h-4 object-contain" />;
   }
-  if (lowercase === "php" || lowercase === "laravel") {
+  if (lowercase === "php") {
     return <img src={phpLogo} alt="PHP" className="w-4 h-4 object-contain" />;
+  }
+  if (lowercase === "laravel") {
+    return <img src={laravelLogo} alt="Laravel" className="w-4 h-4 object-contain" />;
   }
   if (lowercase === "github" || lowercase === "git hub") {
     return <img src={githubLogo} alt="GitHub" className="w-4 h-4 object-contain" />;
@@ -1413,7 +1417,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     about: "about",
     works: "works",
     experiences: "experiences",
-    letsTalk: "Let's Talk",
+    letsTalk: "Contact",
     heroLine1: "I build digital experiences that combine",
     heroLine2: "aesthetic purity",
     heroLine3: "with rigorous functional engineering.",
@@ -1544,7 +1548,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     about: "sobre mí",
     works: "trabajos",
     experiences: "experiencias",
-    letsTalk: "Hablemos",
+    letsTalk: "Contacto",
     heroLine1: "Construyo experiencias digitales que combinan",
     heroLine2: "pureza estética",
     heroLine3: "con rigurosa ingeniería funcional.",
@@ -1675,7 +1679,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     about: "à propos",
     works: "projets",
     experiences: "expériences",
-    letsTalk: "Discutons",
+    letsTalk: "Contact",
     heroLine1: "Je crée des expériences numériques qui allient",
     heroLine2: "purete esthetique",
     heroLine3: "et ingénierie fonctionnelle rigoureuse.",
@@ -1806,7 +1810,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     about: "uber",
     works: "arbeiten",
     experiences: "erfahrungen",
-    letsTalk: "Lass uns reden",
+    letsTalk: "Kontakt",
     heroLine1: "Ich entwickle digitale Erlebnisse, die",
     heroLine2: "asthetische Reinheit",
     heroLine3: "mit strenger funktionaler Technik verbinden.",
@@ -1937,7 +1941,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     about: "概要",
     works: "実績",
     experiences: "経験",
-    letsTalk: "話しましょう",
+    letsTalk: "コンタクト",
     heroLine1: "私は、構築するデジタル体験に",
     heroLine2: "美的な純粋さ",
     heroLine3: "と厳密な機能的エンジニアリングを組み合わせます。",
@@ -2068,7 +2072,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     about: "关于",
     works: "作品",
     experiences: "经验",
-    letsTalk: "联系我",
+    letsTalk: "联系",
     heroLine1: "我构建融合",
     heroLine2: "美学纯粹",
     heroLine3: "与严谨功能工程的数字体验。",
