@@ -2441,7 +2441,7 @@ export default function App() {
       <div 
         className={`mt-4 md:mt-6 flex flex-col gap-2 relative footer-theme-selector ${isMobile ? "flex md:hidden" : "hidden md:flex"}`}
       >
-        <div className="flex flex-row gap-3 items-center mt-1 pointer-events-auto">
+        <div className={`flex ${isMobile ? "flex-col items-start gap-4" : "flex-row items-center gap-3"} mt-1 pointer-events-auto`}>
           {FOOTER_THEMES.map((theme) => {
             const isSelected = theme.id === footerThemeId;
             const isRainbowTheme = (theme as any).isRainbow;
@@ -2455,8 +2455,8 @@ export default function App() {
 
             return (
               <button
-                onMouseEnter={() => setHoveredThemeId(theme.id)}
-                onMouseLeave={() => setHoveredThemeId(null)}
+                onMouseEnter={isMobile ? undefined : () => setHoveredThemeId(theme.id)}
+                onMouseLeave={isMobile ? undefined : () => setHoveredThemeId(null)}
                 key={theme.id}
                 type="button"
                 onClick={() => {
@@ -2494,7 +2494,7 @@ export default function App() {
           })}
         </div>
         
-        {hoveredThemeId && (
+        {!isMobile && hoveredThemeId && (
           <div className="mt-4 p-2 border border-zinc-800 rounded-lg bg-zinc-950 overflow-hidden" style={{ width: "300px", height: "200px" }}>
             <InteractiveAsciiArt 
               key={hoveredThemeId}
