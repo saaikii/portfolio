@@ -96,47 +96,48 @@ const ToolItem = ({
       className="flex flex-col items-center"
     >
       <div 
-        ref={itemRef}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
-        className="relative"
+        className="relative mr-12 sm:mr-24"
       >
-        <motion.div 
-          animate={{ scale: scale }}
-          whileHover={{ scale: scale * 1.1 }}
-          whileTap={{ scale: scale * 0.9, rotate: [0, -10, 10, -10, 0] }}
-          onClick={handleClick}
-          className="flex flex-col items-center gap-4 min-w-[5rem] sm:min-w-[8rem] mr-12 sm:mr-24 cursor-pointer relative"
-        >
-          <div className="relative flex items-center justify-center">
-            {/* Charging / Buffering glow indicator */}
-            <motion.div 
-              className={`absolute rounded-full -inset-4 ${isDarkMode ? 'bg-white/10' : 'bg-black/5'}`}
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{
-                opacity: isCharging ? [0.4, 0.8, 0.4] : 0,
-                scale: isCharging ? 1 : 0.8,
-                boxShadow: isCharging 
-                  ? `0 0 30px 10px ${isDarkMode ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.1)'}`
-                  : '0 0 0px 0px rgba(0,0,0,0)'
-              }}
-              transition={{
-                opacity: { repeat: Infinity, duration: 0.6, ease: "easeInOut" },
-                scale: { duration: 0.2 }
-              }}
-              style={{ zIndex: 0 }}
-            />
-            <motion.img 
-              src={tool.logo} 
-              alt={tool.name} 
-              className="w-10 h-10 sm:w-16 sm:h-16 object-contain relative z-10" 
-              style={tool.name === 'Vercel' && isDarkMode ? {
-                filter: 'drop-shadow(1px 0px 0px rgba(255, 255, 255, 0.5)) drop-shadow(-1px 0px 0px rgba(255, 255, 255, 0.5)) drop-shadow(0px 1px 0px rgba(255, 255, 255, 0.5)) drop-shadow(0px -1px 0px rgba(255, 255, 255, 0.5)) drop-shadow(0 0 4px rgba(255, 255, 255, 0.2))'
-              } : undefined}
-            />
-          </div>
-          <span className={`text-xs sm:text-sm font-mono ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>{tool.name}</span>
-        </motion.div>
+        <div ref={itemRef}>
+          <motion.div 
+            animate={{ scale: scale }}
+            whileHover={{ scale: scale * 1.1 }}
+            whileTap={{ scale: scale * 0.9, rotate: [0, -10, 10, -10, 0] }}
+            onClick={handleClick}
+            className="flex flex-col items-center gap-4 min-w-[5rem] sm:min-w-[8rem] cursor-pointer relative"
+          >
+            <div className="relative flex items-center justify-center">
+              {/* Charging / Buffering glow indicator */}
+              <motion.div 
+                className={`absolute rounded-full -inset-4 ${isDarkMode ? 'bg-white/10' : 'bg-black/5'}`}
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{
+                  opacity: isCharging ? [0.4, 0.8, 0.4] : 0,
+                  scale: isCharging ? 1 : 0.8,
+                  boxShadow: isCharging 
+                    ? `0 0 30px 10px ${isDarkMode ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.1)'}`
+                    : '0 0 0px 0px rgba(0,0,0,0)'
+                }}
+                transition={{
+                  opacity: { repeat: Infinity, duration: 0.6, ease: "easeInOut" },
+                  scale: { duration: 0.2 }
+                }}
+                style={{ zIndex: 0 }}
+              />
+              <motion.img 
+                src={tool.logo} 
+                alt={tool.name} 
+                className="w-10 h-10 sm:w-16 sm:h-16 object-contain relative z-10" 
+                style={tool.name === 'Vercel' && isDarkMode ? {
+                  filter: 'drop-shadow(1px 0px 0px rgba(255, 255, 255, 0.5)) drop-shadow(-1px 0px 0px rgba(255, 255, 255, 0.5)) drop-shadow(0px 1px 0px rgba(255, 255, 255, 0.5)) drop-shadow(0px -1px 0px rgba(255, 255, 255, 0.5)) drop-shadow(0 0 4px rgba(255, 255, 255, 0.2))'
+                } : undefined}
+              />
+            </div>
+            <span className={`text-xs sm:text-sm font-mono ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>{tool.name}</span>
+          </motion.div>
+        </div>
       </div>
     </motion.div>
   );
@@ -166,14 +167,14 @@ export const Marquee = ({ isDarkMode }: { isDarkMode: boolean }) => {
       const toolRect = element.getBoundingClientRect();
       const marqueeRect = containerRef.current.getBoundingClientRect();
       
-      // Calculate original target X (center of of the tool element relative to viewport)
+      // Calculate center coordinate of the tool relative to viewport
       const screenX = toolRect.left + toolRect.width / 2;
       
       // Width of the tooltip (w-52 = 208px) + some buffer padding
       const tooltipWidth = 208;
       const horizontalPadding = 16;
       
-      // Calculate min and max limits for the center position
+      // Calculate min and max limits for the center position relative to the screen (viewport)
       const minScreenX = tooltipWidth / 2 + horizontalPadding;
       const maxScreenX = window.innerWidth - (tooltipWidth / 2) - horizontalPadding;
       
