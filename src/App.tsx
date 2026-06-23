@@ -5204,7 +5204,7 @@ export default function App() {
       <div
         className={`fixed top-6 right-6 md:top-8 md:right-8 transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           menuButtonHasHighZ ? "z-[120]" : "z-50"
-        } ${isFooterLanded ? "opacity-0 pointer-events-none" : "opacity-100"}`}
+        } ${isFooterLanded || !isValidPath(currentPath) ? "opacity-0 pointer-events-none" : "opacity-100"}`}
       >
         {/* High-contrast elite minimalist custom-shaped navigation trigger */}
         <div className="pointer-events-auto">

@@ -139,6 +139,37 @@ export const NotFound = ({ isDarkMode, onReturn, lang = "en" }: NotFoundProps) =
 
   const t = translations[lang] || translations.en;
 
+  // Lock body scroll on mount, restore on unmount to prevent 404 page white-scroll bug
+  useEffect(() => {
+    const originalOverflow = document.body.style.overflow;
+    const originalPosition = document.body.style.position;
+    const originalWidth = document.body.style.width;
+    const originalHeight = document.body.style.height;
+
+    // Lock body scroll completely
+    document.body.style.overflow = "hidden";
+    document.body.style.position = "fixed";
+    document.body.style.width = "100%";
+    document.body.style.height = "100%";
+
+    // Lock documentElement overflow
+    const htmlEl = document.documentElement;
+    const originalHtmlOverflow = htmlEl.style.overflow;
+    const originalHtmlHeight = htmlEl.style.height;
+    htmlEl.style.overflow = "hidden";
+    htmlEl.style.height = "100%";
+
+    return () => {
+      // Restore on unmount
+      document.body.style.overflow = originalOverflow;
+      document.body.style.position = originalPosition;
+      document.body.style.width = originalWidth;
+      document.body.style.height = originalHeight;
+      htmlEl.style.overflow = originalHtmlOverflow;
+      htmlEl.style.height = originalHtmlHeight;
+    };
+  }, []);
+
   // Initialize logs on mount
   useEffect(() => {
     const initLogs: TerminalLog[] = [
