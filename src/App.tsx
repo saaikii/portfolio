@@ -990,6 +990,7 @@ const ScrollSegment = ({
   const [isHovered, setIsHovered] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const [isNearRightEdge, setIsNearRightEdge] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   const scale = useTransform(sectionProgress, (val: number) => {
     if (activeIndex > index) return 1;
@@ -999,6 +1000,20 @@ const ScrollSegment = ({
 
   const translatedName =
     (TRANSLATIONS[currentLang] || TRANSLATIONS.en)[sectionId] || sectionId;
+
+  useEffect(() => {
+    const checkMobile = () => {
+      const mobileStatus =
+        window.innerWidth < 768 ||
+        "ontouchstart" in window ||
+        navigator.maxTouchPoints > 0 ||
+        window.matchMedia("(pointer: coarse)").matches;
+      setIsMobile(mobileStatus);
+    };
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
 
   useEffect(() => {
     if (isHovered && containerRef.current) {
@@ -1019,7 +1034,7 @@ const ScrollSegment = ({
       className="relative h-full flex-1 flex items-center justify-end group pointer-events-auto cursor-pointer px-4 -mx-4 transition-all duration-300"
     >
       <AnimatePresence>
-        {isHovered && (
+        {isHovered && !isMobile && (
           <motion.div
             initial={{ opacity: 0, x: isNearRightEdge ? 8 : -8, scale: 0.95 }}
             animate={{ opacity: 1, x: 0, scale: 1 }}
@@ -5369,7 +5384,7 @@ export default function App() {
                   filter: blur,
                   transformOrigin: "220% center",
                 }}
-                className={`relative text-[20vw] md:text-[24vw] font-display font-light italic tracking-tighter leading-none whitespace-nowrap pointer-events-none z-[-1] flex items-center justify-center overflow-visible ${isDarkMode ? "text-zinc-200" : "text-zinc-950"}`}
+                className={`relative text-[20vw] md:text-[20vw] font-display font-light italic tracking-tighter leading-none whitespace-nowrap pointer-events-none z-[-1] flex items-center justify-center overflow-visible ${isDarkMode ? "text-zinc-200" : "text-zinc-950"}`}
                 initial="hidden"
                 animate={progress >= 100 && !isScrollToTopTransitioning ? "visible" : "hidden"}
                 variants={{
