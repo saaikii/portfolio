@@ -4752,71 +4752,75 @@ export default function App() {
 
     // The incoming curtain animation takes: duration (0.6s) + max delay (4 * 0.05 = 0.2s) = 0.8s
     setTimeout(() => {
-      // 1. Calculate target scroll Y
-      let targetScrollY = 0;
-      if (id === "about") {
-        const aboutEl = document.getElementById("about-wrapper");
-        if (aboutEl) {
-          // Push the viewport down slightly (approx 18% of viewport height) so the main quote's intro
-          // is already beautifully revealed and legible instead of landing on a blank screen.
-          targetScrollY = aboutEl.getBoundingClientRect().top + window.scrollY + window.innerHeight * 0.18;
-        }
-      } else if (id !== "home") {
-        const element = document.getElementById(id);
-        if (element) {
-          targetScrollY = element.getBoundingClientRect().top + window.scrollY;
-        }
-      }
-
-      // 2. Perform the instant jump (covered cleanly by curtains)
-      window.scrollTo({ top: targetScrollY, left: 0, behavior: "instant" as ScrollBehavior });
-
-      // 3. Clear mobile nav if open
-      setIsMobileNavOpen(false);
-
-      // 4. Reset physics bodies if we scrolled back to home/hero
-      if (id === "home" && physicsObjectsRef.current) {
-        const { photoBody, vinylBody } = physicsObjectsRef.current;
-        const rect = sceneRef.current?.getBoundingClientRect() || { width: window.innerWidth, height: window.innerHeight };
-        const isMobile = window.innerWidth < 768;
-        const dockStation = document.getElementById("dock-station");
-        const isCurrentlyDocked = isMusicPlayerDockedPersisted() && !isMobile && dockStation;
-
-        if (!isCurrentlyDocked) {
-          if (photoBody) {
-            Matter.Body.setPosition(photoBody, {
-              x: rect.width * (0.35 + (Math.random() * 0.08 - 0.04)),
-              y: -150 - Math.random() * 200,
-            });
-            Matter.Body.setVelocity(photoBody, { x: 0, y: 0 });
-            Matter.Body.setAngle(photoBody, (Math.random() - 0.5) * 0.5);
-            Matter.Body.setAngularVelocity(photoBody, 0);
+      try {
+        // 1. Calculate target scroll Y
+        let targetScrollY = 0;
+        if (id === "about") {
+          const aboutEl = document.getElementById("about-wrapper");
+          if (aboutEl) {
+            // Push the viewport down slightly (approx 18% of viewport height) so the main quote's intro
+            // is already beautifully revealed and legible instead of landing on a blank screen.
+            targetScrollY = aboutEl.getBoundingClientRect().top + window.scrollY + window.innerHeight * 0.18;
           }
-          if (vinylBody) {
-            Matter.Body.setPosition(vinylBody, {
-              x: rect.width * (0.65 + (Math.random() * 0.08 - 0.04)),
-              y: -250 - Math.random() * 200,
-            });
-            Matter.Body.setVelocity(vinylBody, { x: 0, y: 0 });
-            Matter.Body.setAngle(vinylBody, (Math.random() - 0.5) * 1.5);
-            Matter.Body.setAngularVelocity(vinylBody, 0);
+        } else if (id !== "home") {
+          const element = document.getElementById(id);
+          if (element) {
+            targetScrollY = element.getBoundingClientRect().top + window.scrollY;
           }
         }
-      }
 
-      // 5. Trigger revealing phase (which starts sliding up the columns)
-      setScrollCurtainPhase("revealing");
-      
-      // 6. Trigger the text animations to slide in
-      if (id === "home") {
-        setIsScrollToTopTransitioning(false);
-      }
+        // 2. Perform the instant jump (covered cleanly by curtains)
+        window.scrollTo({ top: targetScrollY, left: 0, behavior: "instant" as ScrollBehavior });
 
-      // Revealing animation takes: duration (0.85s) + max delay (4 * 0.08 = 0.32s) = 1.17s
-      setTimeout(() => {
-        setScrollCurtainPhase("idle");
-        isScrollingToTopRef.current = false;
-      }, 1250);
+        // 3. Clear mobile nav if open
+        setIsMobileNavOpen(false);
+
+        // 4. Reset physics bodies if we scrolled back to home/hero
+        if (id === "home" && physicsObjectsRef.current) {
+          const { photoBody, vinylBody } = physicsObjectsRef.current;
+          const rect = sceneRef.current?.getBoundingClientRect() || { width: window.innerWidth, height: window.innerHeight };
+          const isMobile = window.innerWidth < 768;
+          const dockStation = document.getElementById("dock-station");
+          const isCurrentlyDocked = isMusicPlayerDockedPersisted() && !isMobile && dockStation;
+
+          if (!isCurrentlyDocked) {
+            if (photoBody) {
+              Matter.Body.setPosition(photoBody, {
+                x: rect.width * (0.35 + (Math.random() * 0.08 - 0.04)),
+                y: -150 - Math.random() * 200,
+              });
+              Matter.Body.setVelocity(photoBody, { x: 0, y: 0 });
+              Matter.Body.setAngle(photoBody, (Math.random() - 0.5) * 0.5);
+              Matter.Body.setAngularVelocity(photoBody, 0);
+            }
+            if (vinylBody) {
+              Matter.Body.setPosition(vinylBody, {
+                x: rect.width * (0.65 + (Math.random() * 0.08 - 0.04)),
+                y: -250 - Math.random() * 200,
+              });
+              Matter.Body.setVelocity(vinylBody, { x: 0, y: 0 });
+              Matter.Body.setAngle(vinylBody, (Math.random() - 0.5) * 1.5);
+              Matter.Body.setAngularVelocity(vinylBody, 0);
+            }
+          }
+        }
+      } catch (err) {
+        console.error("Error during transition scroll/physics reset:", err);
+      } finally {
+        // 5. Trigger revealing phase (which starts sliding up the columns)
+        setScrollCurtainPhase("revealing");
+        
+        // 6. Trigger the text animations to slide in
+        if (id === "home") {
+          setIsScrollToTopTransitioning(false);
+        }
+
+        // Revealing animation takes: duration (0.85s) + max delay (4 * 0.08 = 0.32s) = 1.17s
+        setTimeout(() => {
+          setScrollCurtainPhase("idle");
+          isScrollingToTopRef.current = false;
+        }, 1250);
+      }
     }, 800);
   };
 
@@ -5259,6 +5263,10 @@ export default function App() {
           <NotFound
             isDarkMode={isDarkMode}
             onReturn={(destination?: string) => {
+              // Ensure we force-reset any stuck transition flags
+              isScrollingToTopRef.current = false;
+              setScrollCurtainPhase("idle");
+
               if (destination === "contact") {
                 window.history.pushState(null, "", "/");
                 setCurrentPath("/");
@@ -5272,7 +5280,11 @@ export default function App() {
                   performScroll(destination);
                 }, 100);
               } else {
-                scrollToTop();
+                window.history.pushState(null, "", "/");
+                setCurrentPath("/");
+                setTimeout(() => {
+                  performScroll("home");
+                }, 100);
               }
             }}
             lang={currentLang}

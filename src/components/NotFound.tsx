@@ -306,25 +306,25 @@ export const NotFound = ({ isDarkMode, onReturn, lang = "en" }: NotFoundProps) =
       >
         {/* Terminal Title Bar */}
         <div 
-          className={`flex items-center justify-between px-4 py-3 border-b select-none ${
-            isDarkMode ? "bg-zinc-900/60 border-zinc-800/80" : "bg-zinc-100/60 border-zinc-200/80"
+          className={`flex flex-col md:flex-row md:items-center justify-between border-b px-5 py-4 gap-2 select-none ${
+            isDarkMode ? "border-zinc-900 bg-zinc-950/60" : "border-zinc-200 bg-zinc-50/60"
           }`}
         >
-          {/* macOS traffic light window controllers */}
-          <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-red-500/80 border border-red-600/30" />
-            <span className="w-3 h-3 rounded-full bg-yellow-500/80 border border-yellow-600/30" />
-            <span className="w-3 h-3 rounded-full bg-green-500/80 border border-green-600/30" />
+          <div className="flex items-center gap-3">
+            <span className="w-2.5 h-2.5 rounded-full animate-pulse bg-red-500" />
+            <span className={`text-[10px] md:text-xs font-mono tracking-widest uppercase font-bold ${
+              isDarkMode ? "text-zinc-400" : "text-zinc-600"
+            }`}>
+              {t.title}
+            </span>
           </div>
 
-          <div className={`text-[10px] md:text-xs font-mono tracking-wider uppercase font-semibold ${
-            isDarkMode ? "text-zinc-500" : "text-zinc-400"
+          <div className={`text-[10px] md:text-xs font-mono flex items-center gap-4 ${
+            isDarkMode ? "text-zinc-500" : "text-zinc-450"
           }`}>
-            {t.host} | v1.0.4
-          </div>
-
-          <div className="flex gap-1.5 opacity-0">
-            <span className="w-3" />
+            <span>HOST: {t.host.split("@")[1] || "portfolio"}</span>
+            <span>OS: KERNEL-JS</span>
+            <span className="text-red-500 font-bold animate-pulse">STATUS: EXCEPTION</span>
           </div>
         </div>
 
