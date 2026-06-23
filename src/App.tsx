@@ -2574,6 +2574,19 @@ export default function App() {
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
+  useEffect(() => {
+    let canonical = document.getElementById("canonical-url") as HTMLLinkElement;
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.id = "canonical-url";
+      canonical.setAttribute("rel", "canonical");
+      document.head.appendChild(canonical);
+    }
+    // Clean current path from trailing slashes if nested to maintain standard SEO conventions
+    const formattedPath = currentPath === "/" ? "" : currentPath.endsWith("/") ? currentPath.slice(0, -1) : currentPath;
+    canonical.setAttribute("href", `https://rafaelworks.vercel.app${formattedPath || "/"}`);
+  }, [currentPath]);
+
   const LANGUAGES = [
     { code: "en", name: "English", enName: "English", initial: "EN" },
     { code: "es", name: "Español", enName: "Spanish", initial: "ES" },
