@@ -988,6 +988,8 @@ const ScrollSegment = ({
   onClick,
 }: ScrollSegmentProps) => {
   const [isHovered, setIsHovered] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [isNearRightEdge, setIsNearRightEdge] = useState(false);
 
   const scale = useTransform(sectionProgress, (val: number) => {
     if (activeIndex > index) return 1;
@@ -998,8 +1000,18 @@ const ScrollSegment = ({
   const translatedName =
     (TRANSLATIONS[currentLang] || TRANSLATIONS.en)[sectionId] || sectionId;
 
+  useEffect(() => {
+    if (isHovered && containerRef.current) {
+      const rect = containerRef.current.getBoundingClientRect();
+      const distanceToRight = window.innerWidth - rect.right;
+      // If the parent is very near the right viewport edge, we use left-auto -left-8 to flip it inside
+      setIsNearRightEdge(distanceToRight < 120);
+    }
+  }, [isHovered]);
+
   return (
     <div
+      ref={containerRef}
       id={`scroll-segment-hitbox-${index}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -1009,11 +1021,14 @@ const ScrollSegment = ({
       <AnimatePresence>
         {isHovered && (
           <motion.div
-            initial={{ opacity: 0, x: -8, scale: 0.95 }}
+            initial={{ opacity: 0, x: isNearRightEdge ? 8 : -8, scale: 0.95 }}
             animate={{ opacity: 1, x: 0, scale: 1 }}
-            exit={{ opacity: 0, x: -8, scale: 0.95 }}
+            exit={{ opacity: 0, x: isNearRightEdge ? 8 : -8, scale: 0.95 }}
             transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-            className={`absolute right-7 px-2.5 py-1 rounded-sm text-[9px] font-mono uppercase tracking-widest pointer-events-none shadow-md border backdrop-blur-md select-none whitespace-nowrap ${
+            style={{ originX: isNearRightEdge ? 0 : 1 }}
+            className={`absolute ${
+              isNearRightEdge ? "left-auto -left-8 origin-left" : "right-7 origin-right"
+            } px-2.5 py-1 rounded-sm text-[9px] font-mono uppercase tracking-widest pointer-events-none shadow-md border backdrop-blur-md select-none whitespace-nowrap ${
               isDarkMode
                 ? "bg-zinc-950/90 border-zinc-800 text-zinc-100"
                 : "bg-white/90 border-zinc-200 text-zinc-900"
