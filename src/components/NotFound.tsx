@@ -298,7 +298,7 @@ export const NotFound = ({ isDarkMode, onReturn, lang = "en" }: NotFoundProps) =
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
         onClick={handleContainerClick}
-        className={`relative z-10 w-full max-w-2xl rounded-xl border backdrop-blur-lg shadow-2xl flex flex-col font-mono overflow-hidden cursor-text ${
+        className={`relative z-10 w-full max-w-4xl rounded-xl border backdrop-blur-lg shadow-2xl flex flex-col font-mono overflow-hidden cursor-text ${
           isDarkMode
             ? "bg-zinc-950/85 border-zinc-800/80 shadow-black/60 text-zinc-300"
             : "bg-white/85 border-zinc-200/80 shadow-zinc-200/60 text-zinc-850"

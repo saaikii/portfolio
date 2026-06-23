@@ -2545,6 +2545,12 @@ export default function App() {
 
   const [currentPath, setCurrentPath] = useState(() => window.location.pathname);
 
+  const VALID_PATHS = useMemo(() => ["/", "/home", "/about", "/experiences", "/works", "/contact"], []);
+  const isValidPath = (path: string): boolean => {
+    const norm = path === "/" ? "/" : path.endsWith("/") ? path.slice(0, -1) : path;
+    return VALID_PATHS.includes(norm);
+  };
+
   const [isVinylDragging, setIsVinylDragging] = useState<boolean>(false);
   const [isMusicPlayerDocked, setIsMusicPlayerDocked] = useState<boolean>(() => {
     try {
@@ -3198,6 +3204,31 @@ export default function App() {
       return () => clearTimeout(timer);
     }
   }, [progress, startMainAnimations]);
+
+  const lastRoutedPathRef = useRef("");
+
+  useEffect(() => {
+    if (progress < 100) return;
+    
+    const norm = currentPath === "/" ? "/" : currentPath.endsWith("/") ? currentPath.slice(0, -1) : currentPath;
+    
+    if (lastRoutedPathRef.current === norm) return;
+    lastRoutedPathRef.current = norm;
+
+    if (norm === "/home" || norm === "/") {
+      if (window.scrollY > 50) {
+        performScroll("home");
+      }
+    } else if (norm === "/about") {
+      performScroll("about");
+    } else if (norm === "/experiences") {
+      performScroll("experiences");
+    } else if (norm === "/works") {
+      performScroll("works");
+    } else if (norm === "/contact") {
+      handleContactAction();
+    }
+  }, [currentPath, progress]);
 
   // Loader progress is driven reactively by TerminalLoader now
 
@@ -4729,16 +4760,17 @@ export default function App() {
     if (e) e.preventDefault();
     setIsMobileNavOpen(false);
 
-    if (window.location.pathname !== "/") {
-      window.history.pushState(null, "", "/");
-      setCurrentPath("/");
-      setTimeout(() => {
+    const targetPath = id === "home" ? "/" : `/${id}`;
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState(null, "", targetPath);
+      setCurrentPath(targetPath);
+    } else {
+      if (id === "contact") {
+        handleContactAction();
+      } else {
         performScroll(id);
-      }, 100);
-      return;
+      }
     }
-
-    performScroll(id);
   };
 
   const performScroll = (id: string) => {
@@ -4832,13 +4864,9 @@ export default function App() {
     if (window.location.pathname !== "/") {
       window.history.pushState(null, "", "/");
       setCurrentPath("/");
-      setTimeout(() => {
-        performScroll("home");
-      }, 100);
-      return;
+    } else {
+      performScroll("home");
     }
-
-    performScroll("home");
   };
 
   // Back to top triggered by scrolling down at the end of the page
@@ -4883,7 +4911,7 @@ export default function App() {
     };
   }, []);
 
-  const activeDisplaySection = currentPath !== "/" ? "404" : activeSection;
+  const activeDisplaySection = !isValidPath(currentPath) ? "404" : activeSection;
 
   return (
     <div
@@ -5259,33 +5287,16 @@ export default function App() {
       </AnimatePresence>
 
       <main className="relative z-10 w-full">
-        {currentPath !== "/" ? (
+        {!isValidPath(currentPath) ? (
           <NotFound
             isDarkMode={isDarkMode}
             onReturn={(destination?: string) => {
               // Ensure we force-reset any stuck transition flags
               isScrollingToTopRef.current = false;
               setScrollCurtainPhase("idle");
-
-              if (destination === "contact") {
-                window.history.pushState(null, "", "/");
-                setCurrentPath("/");
-                setTimeout(() => {
-                  handleContactAction();
-                }, 100);
-              } else if (destination && destination !== "home") {
-                window.history.pushState(null, "", "/");
-                setCurrentPath("/");
-                setTimeout(() => {
-                  performScroll(destination);
-                }, 100);
-              } else {
-                window.history.pushState(null, "", "/");
-                setCurrentPath("/");
-                setTimeout(() => {
-                  performScroll("home");
-                }, 100);
-              }
+              const targetPath = destination === "home" ? "/" : `/${destination}`;
+              window.history.pushState(null, "", targetPath);
+              setCurrentPath(targetPath);
             }}
             lang={currentLang}
           />
@@ -6206,7 +6217,7 @@ export default function App() {
           isDarkMode
             ? "bg-black text-white shadow-[0_-50px_100px_rgba(12,12,14,0.95)]"
             : "bg-[#f4f4f5] text-zinc-900 shadow-[0_-50px_100px_rgba(244,244,245,0.95)]"
-        } w-full min-h-screen md:h-screen flex flex-col justify-between cursor-crosshair px-6 sm:px-12 md:px-16 lg:px-24 py-10 md:py-16 transition-colors duration-500 ${currentPath !== "/" ? "hidden" : ""}`}
+        } w-full min-h-screen md:h-screen flex flex-col justify-between cursor-crosshair px-6 sm:px-12 md:px-16 lg:px-24 py-10 md:py-16 transition-colors duration-500 ${!isValidPath(currentPath) ? "hidden" : ""}`}
       >
         <InteractiveAsciiArt isDarkMode={isDarkMode} themeColorRgb={activeTheme.rgb} isLanded={isFooterLanded} isRainbow={(activeTheme as any).isRainbow} animationTrigger={animationTrigger} />
 
