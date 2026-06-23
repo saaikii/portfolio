@@ -5258,7 +5258,23 @@ export default function App() {
         {currentPath !== "/" ? (
           <NotFound
             isDarkMode={isDarkMode}
-            onReturn={() => scrollToTop()}
+            onReturn={(destination?: string) => {
+              if (destination === "contact") {
+                window.history.pushState(null, "", "/");
+                setCurrentPath("/");
+                setTimeout(() => {
+                  handleContactAction();
+                }, 100);
+              } else if (destination && destination !== "home") {
+                window.history.pushState(null, "", "/");
+                setCurrentPath("/");
+                setTimeout(() => {
+                  performScroll(destination);
+                }, 100);
+              } else {
+                scrollToTop();
+              }
+            }}
             lang={currentLang}
           />
         ) : (
