@@ -97,7 +97,6 @@ import { MusicPlayerProfile } from "./components/MusicPlayerProfile";
 import { InteractiveAsciiArt } from "./components/InteractiveAsciiArt";
 import { Marquee } from "./components/Marquee";
 import { TopographicBackground } from "./components/TopographicBackground";
-import { NotFound } from "./components/NotFound";
 import { VinylRecord } from "./components/VinylRecord";
 import { Analytics } from "@vercel/analytics/react";
 
@@ -2571,10 +2570,6 @@ export default function App() {
     }
   }, [SECTION_ID_MAP]);
 
-  const isValidPath = (path: string): boolean => {
-    return getSectionFromPath(path) !== null;
-  };
-
   const [isVinylDragging, setIsVinylDragging] = useState<boolean>(false);
   const [isMusicPlayerDocked, setIsMusicPlayerDocked] = useState<boolean>(() => {
     try {
@@ -3238,8 +3233,9 @@ export default function App() {
     const section = getSectionFromPath(currentPath);
 
     if (section === null) {
-      // Non-existent path -> Render the custom 404 page (currentPath remains invalid)
-      // No redirect is done here because the user wants to see the 404 page for invalid paths like /resume
+      // Non-existent path -> Fallback/redirect to "/"
+      window.history.replaceState(null, "", "/");
+      setCurrentPath("/");
       return;
     }
 
@@ -4768,13 +4764,9 @@ export default function App() {
       }
     };
 
-    const isAnyModalOpen = selectedProject || isResumeOpen || isContactModalOpen || !isValidPath(currentPath);
+    const isAnyModalOpen = selectedProject || isResumeOpen || isContactModalOpen;
 
     if (isAnyModalOpen) {
-      if (!isValidPath(currentPath)) {
-        window.scrollTo(0, 0);
-        lenisRef.current?.scrollTo(0, { immediate: true });
-      }
       document.body.style.overflow = "hidden";
       document.documentElement.style.overflow = "hidden";
       lenisRef.current?.stop();
@@ -4963,8 +4955,6 @@ export default function App() {
       window.removeEventListener("touchmove", handleTouchMove);
     };
   }, []);
-
-  const activeDisplaySection = !isValidPath(currentPath) ? "404" : activeSection;
 
   return (
     <div
@@ -5257,7 +5247,7 @@ export default function App() {
       <div
         className={`fixed top-6 right-6 md:top-8 md:right-8 transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           menuButtonHasHighZ ? "z-[120]" : "z-50"
-        } ${isFooterLanded || !isValidPath(currentPath) ? "opacity-0 pointer-events-none" : "opacity-100"}`}
+        } ${isFooterLanded ? "opacity-0 pointer-events-none" : "opacity-100"}`}
       >
         {/* High-contrast elite minimalist custom-shaped navigation trigger */}
         <div className="pointer-events-auto">
@@ -5340,21 +5330,6 @@ export default function App() {
       </AnimatePresence>
 
       <main className="relative z-10 w-full">
-        {!isValidPath(currentPath) ? (
-          <NotFound
-            isDarkMode={isDarkMode}
-            onReturn={(destination?: string) => {
-              // Ensure we force-reset any stuck transition flags
-              isScrollingToTopRef.current = false;
-              setScrollCurtainPhase("idle");
-              const targetPath = destination === "home" ? "/" : `/${destination}`;
-              window.history.pushState(null, "", targetPath);
-              setCurrentPath(targetPath);
-            }}
-            lang={currentLang}
-          />
-        ) : (
-          <>
             <section
               ref={heroContainerRef}
               id="home"
@@ -6254,8 +6229,6 @@ export default function App() {
           <div className={`absolute bottom-0 left-0 right-0 h-20 sm:h-32 md:h-48 lg:h-64 pointer-events-none bg-gradient-to-t ${isDarkMode ? "from-[#0c0c0e]" : "from-[#f4f4f5]"} to-transparent z-30`} />
         </section>
         </div>
-          </>
-        )}
       </main>
 
       <motion.footer
@@ -6270,7 +6243,7 @@ export default function App() {
           isDarkMode
             ? "bg-black text-white shadow-[0_-50px_100px_rgba(12,12,14,0.95)]"
             : "bg-[#f4f4f5] text-zinc-900 shadow-[0_-50px_100px_rgba(244,244,245,0.95)]"
-        } w-full min-h-screen md:h-screen flex flex-col justify-between cursor-crosshair px-6 sm:px-12 md:px-16 lg:px-24 py-10 md:py-16 transition-colors duration-500 ${!isValidPath(currentPath) ? "hidden" : ""}`}
+        } w-full min-h-screen md:h-screen flex flex-col justify-between cursor-crosshair px-6 sm:px-12 md:px-16 lg:px-24 py-10 md:py-16 transition-colors duration-500`}
       >
         <InteractiveAsciiArt isDarkMode={isDarkMode} themeColorRgb={activeTheme.rgb} isLanded={isFooterLanded} isRainbow={(activeTheme as any).isRainbow} animationTrigger={animationTrigger} />
 
