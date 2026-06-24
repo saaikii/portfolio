@@ -60,7 +60,7 @@ import {
   Trash2,
   RotateCcw,
 } from "lucide-react";
-import React, { useEffect, useRef, useState, useMemo, lazy, Suspense } from "react";
+import React, { useEffect, useRef, useState, useMemo, lazy, Suspense, useCallback } from "react";
 import Matter from "matter-js";
 import {
   motion,
@@ -2545,10 +2545,34 @@ export default function App() {
 
   const [currentPath, setCurrentPath] = useState(() => window.location.pathname);
 
-  const VALID_PATHS = useMemo(() => ["/", "/home", "/about", "/experiences", "/works", "/contact"], []);
+  // Canonical mapping of clean path segment to section ID
+  const SECTION_ID_MAP = useMemo<Record<string, string>>(() => ({
+    "home": "home",
+    "about": "about",
+    "experiences": "experiences",
+    "experience": "experiences",
+    "works": "works",
+    "work": "works",
+    "contact": "contact"
+  }), []);
+
+  // Helper to resolve clean section name from a path, correctly stripping leading/trailing slashes
+  const getSectionFromPath = useCallback((path: string): string | null => {
+    try {
+      let cleaned = decodeURIComponent(path).trim().toLowerCase();
+      cleaned = cleaned.replace(/^\/+/, "").replace(/\/+$/, "");
+      if (cleaned === "") return "home";
+      return SECTION_ID_MAP[cleaned] || null;
+    } catch {
+      let cleaned = path.trim().toLowerCase();
+      cleaned = cleaned.replace(/^\/+/, "").replace(/\/+$/, "");
+      if (cleaned === "") return "home";
+      return SECTION_ID_MAP[cleaned] || null;
+    }
+  }, [SECTION_ID_MAP]);
+
   const isValidPath = (path: string): boolean => {
-    const norm = path === "/" ? "/" : path.endsWith("/") ? path.slice(0, -1) : path;
-    return VALID_PATHS.includes(norm);
+    return getSectionFromPath(path) !== null;
   };
 
   const [isVinylDragging, setIsVinylDragging] = useState<boolean>(false);
@@ -3209,26 +3233,51 @@ export default function App() {
 
   useEffect(() => {
     if (progress < 100) return;
-    
-    const norm = currentPath === "/" ? "/" : currentPath.endsWith("/") ? currentPath.slice(0, -1) : currentPath;
-    
-    if (lastRoutedPathRef.current === norm) return;
-    lastRoutedPathRef.current = norm;
 
-    if (norm === "/home" || norm === "/") {
-      if (window.scrollY > 50) {
-        performScroll("home");
-      }
-    } else if (norm === "/about") {
-      performScroll("about");
-    } else if (norm === "/experiences") {
-      performScroll("experiences");
-    } else if (norm === "/works") {
-      performScroll("works");
-    } else if (norm === "/contact") {
-      handleContactAction();
+    // Resolve clean section from current path
+    const section = getSectionFromPath(currentPath);
+
+    if (section === null) {
+      // Non-existent path -> Render the custom 404 page (currentPath remains invalid)
+      // No redirect is done here because the user wants to see the 404 page for invalid paths like /resume
+      return;
     }
-  }, [currentPath, progress]);
+
+    // Determine the clean canonical path for the recognized section
+    const canonicalPath = section === "home" ? "/" : `/${section}`;
+
+    // Update the browser URL to the canonical format if it differs
+    if (window.location.pathname !== canonicalPath) {
+      window.history.replaceState(null, "", canonicalPath);
+      if (currentPath !== canonicalPath) {
+        setCurrentPath(canonicalPath);
+        return; // Allow the state change to trigger on the next effect execution
+      }
+    }
+
+    if (lastRoutedPathRef.current === canonicalPath) return;
+    lastRoutedPathRef.current = canonicalPath;
+
+    // Use a small timeout to guarantee the DOM elements are fully mounted and sized
+    // when moving from /resume (404) or initial load to a section.
+    const timer = setTimeout(() => {
+      if (section === "home") {
+        if (window.scrollY > 50) {
+          performScroll("home");
+        }
+      } else if (section === "about") {
+        performScroll("about");
+      } else if (section === "experiences") {
+        performScroll("experiences");
+      } else if (section === "works") {
+        performScroll("works");
+      } else if (section === "contact") {
+        handleContactAction();
+      }
+    }, 120);
+
+    return () => clearTimeout(timer);
+  }, [currentPath, progress, getSectionFromPath]);
 
   // Loader progress is driven reactively by TerminalLoader now
 

@@ -354,7 +354,7 @@ export const NotFound = ({ isDarkMode, onReturn, lang = "en" }: NotFoundProps) =
         {/* Console logs output */}
         <div 
           ref={logsContainerRef}
-          className={`flex-1 p-5 max-h-[380px] min-h-[260px] overflow-y-auto space-y-2 text-xs md:text-sm leading-relaxed scrollbar-none select-text ${
+          className={`flex-1 p-5 max-h-[280px] md:max-h-[380px] min-h-[160px] md:min-h-[260px] overflow-y-auto space-y-2 text-xs md:text-sm leading-relaxed scrollbar-none select-text ${
             isDarkMode 
               ? "selection:bg-zinc-800 selection:text-zinc-100" 
               : "selection:bg-zinc-200 selection:text-zinc-900"
@@ -389,8 +389,8 @@ export const NotFound = ({ isDarkMode, onReturn, lang = "en" }: NotFoundProps) =
             isDarkMode ? "bg-zinc-900/40 border-zinc-850" : "bg-zinc-50/40 border-zinc-150"
           }`}
         >
-          <span className={isDarkMode ? "text-zinc-550" : "text-zinc-400"}>
-            {t.host}:~$
+          <span className={`shrink-0 ${isDarkMode ? "text-zinc-550" : "text-zinc-400"}`}>
+            {isMobile ? "rafael:~$" : `${t.host}:~$`}
           </span>
           <div className="relative flex-1 flex items-center">
             <input
@@ -403,8 +403,9 @@ export const NotFound = ({ isDarkMode, onReturn, lang = "en" }: NotFoundProps) =
                 isDarkMode ? "text-zinc-100 placeholder-zinc-650" : "text-zinc-900 placeholder-zinc-400"
               }`}
               autoComplete="off"
+              autoCorrect="off"
               autoCapitalize="none"
-              spellCheck="false"
+              spellCheck={false}
             />
             {/* Blinking CLI cursor */}
             {typedCommand === "" && !isMobile && (
