@@ -4719,9 +4719,13 @@ export default function App() {
       }
     };
 
-    const isAnyModalOpen = selectedProject || isResumeOpen || isContactModalOpen;
+    const isAnyModalOpen = selectedProject || isResumeOpen || isContactModalOpen || !isValidPath(currentPath);
 
     if (isAnyModalOpen) {
+      if (!isValidPath(currentPath)) {
+        window.scrollTo(0, 0);
+        lenisRef.current?.scrollTo(0, { immediate: true });
+      }
       document.body.style.overflow = "hidden";
       document.documentElement.style.overflow = "hidden";
       lenisRef.current?.stop();
@@ -4738,7 +4742,7 @@ export default function App() {
       lenisRef.current?.start();
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [selectedProject, isResumeOpen, isContactModalOpen]);
+  }, [selectedProject, isResumeOpen, isContactModalOpen, currentPath]);
 
   useEffect(() => {
     setIsImageLoading(true);

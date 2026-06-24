@@ -139,37 +139,6 @@ export const NotFound = ({ isDarkMode, onReturn, lang = "en" }: NotFoundProps) =
 
   const t = translations[lang] || translations.en;
 
-  // Lock body scroll on mount, restore on unmount to prevent 404 page white-scroll bug
-  useEffect(() => {
-    const originalOverflow = document.body.style.overflow;
-    const originalPosition = document.body.style.position;
-    const originalWidth = document.body.style.width;
-    const originalHeight = document.body.style.height;
-
-    // Lock body scroll completely
-    document.body.style.overflow = "hidden";
-    document.body.style.position = "fixed";
-    document.body.style.width = "100%";
-    document.body.style.height = "100%";
-
-    // Lock documentElement overflow
-    const htmlEl = document.documentElement;
-    const originalHtmlOverflow = htmlEl.style.overflow;
-    const originalHtmlHeight = htmlEl.style.height;
-    htmlEl.style.overflow = "hidden";
-    htmlEl.style.height = "100%";
-
-    return () => {
-      // Restore on unmount
-      document.body.style.overflow = originalOverflow;
-      document.body.style.position = originalPosition;
-      document.body.style.width = originalWidth;
-      document.body.style.height = originalHeight;
-      htmlEl.style.overflow = originalHtmlOverflow;
-      htmlEl.style.height = originalHtmlHeight;
-    };
-  }, []);
-
   // Initialize logs on mount
   useEffect(() => {
     const initLogs: TerminalLog[] = [
@@ -233,6 +202,29 @@ export const NotFound = ({ isDarkMode, onReturn, lang = "en" }: NotFoundProps) =
     // Echo the command in output
     setLogs((prev) => [...prev, { text: `${t.host}:~$ ${trimmed}`, type: "input" }]);
     setTypedCommand("");
+
+    // Validate that navigation commands must have a leading "/"
+    const lowerTrimmed = trimmed.toLowerCase();
+    const isRouteWithoutSlash = ["home", "about", "experiences", "experience", "works", "work", "contact"].includes(lowerTrimmed);
+
+    if (isRouteWithoutSlash) {
+      let advice = "";
+      if (lang === "es") {
+        advice = `¿Quisiste decir "/${trimmed}"? Los comandos de navegación deben comenzar con "/".`;
+      } else if (lang === "fr") {
+        advice = `Vouliez-vous dire "/${trimmed}" ? Les commandes de navigation doivent commencer par "/".`;
+      } else if (lang === "de") {
+        advice = `Meinten Sie "/${trimmed}"? Navigationsbefehle müssen mit "/" beginnen.`;
+      } else if (lang === "ja") {
+        advice = `もしかして「/${trimmed}」ですか？ナビゲーションコマンドは「/」で始まる必要があります。`;
+      } else if (lang === "zh") {
+        advice = `您是不是要输入 "/${trimmed}"？导航命令必须以 "/" 开头。`;
+      } else {
+        advice = `Did you mean "/${trimmed}"? Navigation commands must start with "/".`;
+      }
+      addLog(`Command not found: "${trimmed}". ${advice}`, "error");
+      return;
+    }
 
     const normalized = trimmed.toLowerCase().replace(/^\//, ""); // remove leading slash if any
 
