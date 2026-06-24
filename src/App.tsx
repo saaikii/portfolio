@@ -3225,6 +3225,7 @@ export default function App() {
   }, [progress, startMainAnimations]);
 
   const lastRoutedPathRef = useRef("");
+  const isScrollingToTopRef = useRef(false);
 
   useEffect(() => {
     if (progress < 100) return;
@@ -3274,6 +3275,25 @@ export default function App() {
 
     return () => clearTimeout(timer);
   }, [currentPath, progress, getSectionFromPath]);
+
+  // Synchronize browser URL and path state when manually scrolling to a section
+  useEffect(() => {
+    if (progress < 100) return;
+
+    // Convert activeSection to canonical path
+    const targetPath = activeSection === "home" ? "/" : `/${activeSection}`;
+
+    // Only update if the URL actually differs and we are not in the middle of a menu/curtain transition
+    if (
+      window.location.pathname !== targetPath &&
+      !isScrollingToTopRef.current &&
+      scrollCurtainPhase === "idle"
+    ) {
+      window.history.replaceState(null, "", targetPath);
+      setCurrentPath(targetPath);
+      lastRoutedPathRef.current = targetPath;
+    }
+  }, [activeSection, progress, scrollCurtainPhase]);
 
   // Loader progress is driven reactively by TerminalLoader now
 
@@ -3428,6 +3448,9 @@ export default function App() {
       touchMultiplier: 1.5,
     });
     lenisRef.current = lenis;
+
+    // Stop Lenis immediately during the initial preloading phase
+    lenis.stop();
 
     let rafId: number;
     function raf(time: number) {
@@ -4765,16 +4788,42 @@ export default function App() {
     };
 
     const isAnyModalOpen = selectedProject || isResumeOpen || isContactModalOpen;
+    const shouldLockScroll = isAnyModalOpen || isAppLoading;
 
-    if (isAnyModalOpen) {
+    if (shouldLockScroll) {
       document.body.style.overflow = "hidden";
       document.documentElement.style.overflow = "hidden";
       lenisRef.current?.stop();
-      window.addEventListener("keydown", handleKeyDown);
     } else {
       document.body.style.overflow = "unset";
       document.documentElement.style.overflow = "unset";
       lenisRef.current?.start();
+    }
+
+    if (isAnyModalOpen) {
+      window.addEventListener("keydown", handleKeyDown);
+    }
+
+    // Completely block all touch, wheel, and keyboard scrolling while the app is preloading
+    const preventDefault = (e: Event) => {
+      e.preventDefault();
+    };
+
+    const preventScrollKeys = (e: KeyboardEvent) => {
+      const keys = ["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "PageUp", "PageDown", "End", "Home"];
+      if (keys.includes(e.code) || e.keyCode === 32 || (e.keyCode >= 33 && e.keyCode <= 40)) {
+        e.preventDefault();
+      }
+    };
+
+    if (isAppLoading) {
+      // Force page back to top immediately during preloading
+      window.scrollTo(0, 0);
+      lenisRef.current?.scrollTo(0, { immediate: true });
+
+      window.addEventListener("wheel", preventDefault, { passive: false });
+      window.addEventListener("touchmove", preventDefault, { passive: false });
+      window.addEventListener("keydown", preventScrollKeys, { passive: false });
     }
 
     return () => {
@@ -4782,8 +4831,11 @@ export default function App() {
       document.documentElement.style.overflow = "unset";
       lenisRef.current?.start();
       window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("wheel", preventDefault);
+      window.removeEventListener("touchmove", preventDefault);
+      window.removeEventListener("keydown", preventScrollKeys);
     };
-  }, [selectedProject, isResumeOpen, isContactModalOpen, currentPath]);
+  }, [selectedProject, isResumeOpen, isContactModalOpen, currentPath, isAppLoading]);
 
   useEffect(() => {
     setIsImageLoading(true);
@@ -4900,8 +4952,6 @@ export default function App() {
       }
     }, 800);
   };
-
-  const isScrollingToTopRef = useRef(false);
 
   const scrollToTop = () => {
     if (isScrollingToTopRef.current || scrollCurtainPhase !== "idle") return;
