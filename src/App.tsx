@@ -534,7 +534,7 @@ const isProjectMatch = (featured: Project, githubRepo: Project) => {
   const githubUrls = [githubRepo.caseStudyUrl, githubRepo.liveDemoUrl].filter(Boolean) as string[];
   
   for (const fUrl of featuredUrls) {
-    if (githubRepo.fullName && fUrl.toLowerCase().includes(githubRepo.fullName.toLowerCase())) {
+    if (githubRepo.fullName && fUrl.toLowerCase().replace(/\/$/, '').endsWith(githubRepo.fullName.toLowerCase())) {
       return true;
     }
     for (const gUrl of githubUrls) {
@@ -674,17 +674,20 @@ const PROJECTS: Project[] = [
   },
   {
     id: 4,
-    title: "Fashion Store",
-    year: "2025",
-    category: "Luxury E-Commerce Experience",
-    image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80",
-    images: [
-      "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=80"
-    ],
+    title: "Portfolio",
+    year: "2026",
+    category: "Interactive Portfolio Experience",
+    image: "/hero_preview.jpg",
+    images: [],
     description:
-      "An upscale fashion retail application engineered to serve as an immersive digital runway. Merges elegant minimalist layouts, product display interactions, stripe integrations, and fluid micro-transitions to present curated garment lines flawlessly.",
+      "A crafted interactive developer portfolio combining aesthetic purity with rigorous functional engineering. Features real-time theme customization, advanced language selection, smooth fluid layout transitions, and high-performance interactive graphic showcases.",
     technologies: [
+      {
+        name: "React",
+        icon: (
+          <img src={reactLogo} alt="React" className="w-4 h-4 object-contain" />
+        ),
+      },
       {
         name: "Framer",
         icon: (
@@ -696,16 +699,20 @@ const PROJECTS: Project[] = [
         ),
       },
       {
-        name: "React",
+        name: "TypeScript",
         icon: (
-          <img src={reactLogo} alt="React" className="w-4 h-4 object-contain" />
+          <img
+            src={tsLogo}
+            alt="TypeScript"
+            className="w-4 h-4 object-contain"
+          />
         ),
       },
-      { name: "Stripe", icon: <Smartphone size={16} /> },
     ],
-    tags: ["E-commerce", "High Fashion", "Visual Design", "Checkout"],
-    languageStats: { "TypeScript": 154020, "CSS": 34912, "HTML": 10521 },
-    updatedAt: "2025-01-22T10:10:00Z"
+    tags: ["Aesthetic", "Portfolio", "Interactivity", "Vite"],
+    liveDemoUrl: "https://rafaelworks.vercel.app",
+    languageStats: { "TypeScript": 194020, "CSS": 34912, "HTML": 10521 },
+    updatedAt: "2026-06-25T10:10:00Z"
   },
 ];
 
@@ -1554,9 +1561,9 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     proj3_title: "ABTC Capstone",
     proj3_category: "Full-Stack Dashboard System",
     proj3_desc: "Our premier engineering capstone and control system built to manage complex diagnostics, academic evaluations, and secure data pipelines. Designed with rich canvas trackers, micro-charts and interactive stats layouts to convert legacy spreadsheets into a unified workspace.",
-    proj4_title: "Fashion Store",
-    proj4_category: "Luxury E-Commerce Experience",
-    proj4_desc: "An upscale fashion retail application engineered to serve as an immersive digital runway. Merges elegant minimalist layouts, product display interactions, stripe integrations, and fluid micro-transitions to present curated garment lines flawlessly.",
+    proj4_title: "Portfolio",
+    proj4_category: "Interactive Portfolio Experience",
+    proj4_desc: "A crafted interactive developer portfolio combining aesthetic purity with rigorous functional engineering. Features real-time theme customization, advanced language selection, smooth fluid layout transitions, and high-performance interactive graphic showcases.",
     errNameRequired: "I'll need your name to know who I'm talking to.",
     errNameShort: "That's a bit short for a name, isn't it?",
     errEmailRequired: "Please provide an email so I can get back to you.",
@@ -1685,9 +1692,9 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     proj3_title: "Capstone ABTC",
     proj3_category: "Sistema de Control de Base de Datos",
     proj3_desc: "Nuestro principal capstone de ingeniería y sistema de control construido para gestionar diagnósticos complejos, evaluaciones académicas y tuberías de datos seguras. Diseñado con rastreadores de lienzo enriquecidos, micrográficos y diseños de estadísticas interactivas para convertir hojas de cálculo heredadas en un espacio de trabajo unificado.",
-    proj4_title: "Tienda de Moda",
-    proj4_category: "Experiencia de Comercio Electrónico de Lujo",
-    proj4_desc: "Una aplicación de venta de moda de alta gama diseñada para servir como una pasarela digital inmersiva. Fusiona diseños minimalistas elegantes, interacciones de exhibición de productos, integraciones de Stripe y microtransiciones fluidas para presentar líneas de prendas seleccionadas a la perfección.",
+    proj4_title: "Portafolio",
+    proj4_category: "Experiencia de Portafolio Interactivo",
+    proj4_desc: "Un portafolio de desarrollo interactivo y altamente pulido que combina la pureza estética con una ingeniería funcional rigurosa. Presenta personalización de temas en tiempo real, selección de idiomas avanzada, transiciones de diseño fluidas y exhibiciones gráficas interactivas de alto rendimiento.",
     errNameRequired: "Necesitaré tu nombre para saber con quién estoy hablando.",
     errNameShort: "Eso es un poco corto para un nombre, ¿verdad?",
     errEmailRequired: "Por favor, proporcione un correo electrónico para que pueda comunicarme con usted.",
@@ -1816,9 +1823,9 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     proj3_title: "ABTC Capstone",
     proj3_category: "Système de Panneau Complet",
     proj3_desc: "Notre projet d'ingénierie phare et système de contrôle conçu pour gérer des diagnostics complexes, des évaluations académiques et des pipelines de données sécurisés. Conçu avec des traceurs de canevas riches, des micro-graphiques et des mises en page statistiques interactives pour convertir les feuilles de calcul traditionnelles en un espace de travail unifié.",
-    proj4_title: "Boutique de Mode",
-    proj4_category: "Expérience d'E-Commerce de Luxe",
-    proj4_desc: "Une application de vente de mode haut de gamme conçue pour s'apparenter à un défilé numérique immersif. Associe des mises en page minimalistes et élégantes, des interactions d'affichage des produits, des intégrations Stripe et des micro-transitions fluides pour présenter à la perfection des collections de vêtements sélectionnées.",
+    proj4_title: "Portfolio",
+    proj4_category: "Expérience de Portfolio Interactif",
+    proj4_desc: "Un portfolio de développement interactif et méticuleusement conçu combinant pureté esthétique et ingénierie fonctionnelle rigoureuse. Propose une personnalisation du thème en temps réel, une sélection de langue avancée, des transitions fluides et des présentations graphiques interactives haute performance.",
     errNameRequired: "J'aurai besoin de votre nom pour savoir à qui je m'adresse.",
     errNameShort: "C'est un peu court pour un nom, n'est-ce pas ?",
     errEmailRequired: "Veuillez fournir une adresse e-mail afin que je puisse vous recontacter.",
@@ -1947,9 +1954,9 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     proj3_title: "ABTC Capstone",
     proj3_category: "Full-Stack Dashboard-System",
     proj3_desc: "Unser erstklassiges Engineering-Capstone- und Kontrollsystem zur Verwaltung komplexer Diagnosen, akademischer Bewertungen und sicherer Datenpipelines. Entwickelt mit reichhaltigen Canvas-Trackern, Mikro-Charts und interaktiven Statistik-Layouts, um alte Tabellenkalkulationen in einen einheitlichen Arbeitsplatz zu verwandeln.",
-    proj4_title: "Modegeschäft",
-    proj4_category: "Luxus E-Commerce Erlebnis",
-    proj4_desc: "Eine gehobene Mode-Einzelhandelsanwendung, die als immersiver digitaler Laufsteg konzipiert ist. Verbindet elegante, minimalistische Layouts, Interaktionen zur Produktpräsentation, Stripe-Integrationen und flüssige Mikro-Übergänge, um ausgewählte Bekleidungslinien makellos zu präsentieren.",
+    proj4_title: "Portfolio",
+    proj4_category: "Interaktives Portfolio-Erlebnis",
+    proj4_desc: "Ein sorgfältig gestaltetes interaktives Entwickler-Portfolio, das ästhetische Reinheit mit präziser funktionaler Technik verbindet. Bietet Echtzeit-Themenanpassung, erweiterte Sprachauswahl, fließende Layout-Übergänge und hochperformante interaktive Grafikpräsentationen.",
     errNameRequired: "Ich brauche Ihren Namen, um zu wissen, mit wem ich spreche.",
     errNameShort: "Das ist ein bisschen kurz für einen Namen, oder?",
     errEmailRequired: "Bitte geben Sie eine E-Mail-Adresse an, damit ich mich bei Ihnen melden kann.",
@@ -2078,9 +2085,9 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     proj3_title: "ABTC総合研究",
     proj3_category: "フルスタックダッシュボードシステム",
     proj3_desc: "複雑な診断、学術評価、および安全な数据パイプラインを管理するために設計された、独自の最高峰エンジニアリング制御システムです。リッチなキャンバストラッカー、マイクロチャート、インタラクティブな統計レイアウトを使用して、旧来のスプレッドシートを統合された機能的なワークスペースに変換します。",
-    proj4_title: "ファッションストア",
-    proj4_category: "ラグジュアリーEC体験",
-    proj4_desc: "没入型のデジタルランウェイとして楽しむことができる、高感度なファッション小売アプリケーションです。エレガントでミニマルなレイアウト、製品ディスプレイのインタラクション、Stripe決済統合、流動的なマイクロトランジションを融合し、厳選されたアパレル製品を美しく提示します。",
+    proj4_title: "ポートフォリオ",
+    proj4_category: "インタラクティブ・ポートフォリオ体験",
+    proj4_desc: "美的な純粋さと厳格な機能エンジニアリングを融合させた、洗練されたインタラクティブな開発者向けポートフォリオです。リアルタイムのテーマカスタマイズ、高度な言語選択、滑らかなレイアウト遷移、および高性能なインタラクティブグラフィック表示を備えています。",
     errNameRequired: "お名前をお伺いしてもよろしいでしょうか。",
     errNameShort: "名前としては少々短いですね。",
     errEmailRequired: "折り返しのご連絡のため、メールアドレスをご入力ください。",
@@ -2209,9 +2216,9 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     proj3_title: "ABTC 毕业设计",
     proj3_category: "全栈控制台系统",
     proj3_desc: "我们首屈一指的工程学毕业设计及控制体系，旨在管理复杂的诊断、学术评估和安全的数据传输管道。通过采用丰富的画布追踪器、精妙微图表和互动性统计布局，利落地将老旧的电子表格转变为统一、高效的工作空间。",
-    proj4_title: "时尚精品店",
-    proj4_category: "奢侈品电商体验",
-    proj4_desc: "一款定位高档的时尚零售应用，完美充当了沉浸式数字走秀台。该项目无缝结合了高雅的极简布局、商品展示交互、Stripe 支付网关集成与细致灵动的微缩过渡动画，尽显严选服装名品的非凡格调。",
+    proj4_title: "个人作品集",
+    proj4_category: "交互式作品集体验",
+    proj4_desc: "一个精心打造的交互式开发人员作品集，将美学纯粹与严谨的功能工程完美结合。具有实时主题定制、高级语言选择、流畅的布局过渡以及高性能的交互式图形展示。",
     errNameRequired: "我需要您的名字，以便知道我在和谁谈话。",
     errNameShort: "对于一个名字来说，这有点太短了，不是吗？",
     errEmailRequired: "请提供您的电子邮箱，以便我与您取得联系。",
@@ -2759,6 +2766,7 @@ export default function App() {
       }
 
       // Sync fetched GitHub repos to hydrate featured projects real dates and stats
+      let enrichedGithubProjects = data.projects || [];
       if (data.projects && data.projects.length > 0) {
         setFeaturedProjects((prevFeatured) => {
           return prevFeatured.map((featured) => {
@@ -2777,10 +2785,29 @@ export default function App() {
             return featured;
           });
         });
+
+        // Enrich the GitHub projects list with local curated information (images, categories, descriptions) for consistency
+        enrichedGithubProjects = data.projects.map((repo: any) => {
+          const matchedCurated = PROJECTS.find((curated) => isProjectMatch(curated, repo));
+          if (matchedCurated) {
+            return {
+              ...repo,
+              title: matchedCurated.title,
+              category: matchedCurated.category,
+              image: matchedCurated.image,
+              images: matchedCurated.images,
+              description: matchedCurated.description,
+              technologies: matchedCurated.technologies || repo.technologies,
+              tags: matchedCurated.tags || repo.tags,
+              liveDemoUrl: matchedCurated.liveDemoUrl || repo.liveDemoUrl,
+            };
+          }
+          return repo;
+        });
       }
 
       if (showcaseMode === "github") {
-        setProjects(data.projects);
+        setProjects(enrichedGithubProjects);
       }
       
       setIsGitHubPlaceholder(!!data.isPlaceholder);
