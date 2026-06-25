@@ -609,10 +609,10 @@ const PROJECTS: Project[] = [
     title: "GenSantos Portal",
     year: "2024",
     category: "Web & Municipal Portal",
-    image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80",
+    image: "/projects/gensantos-portal/thumbnail.jpg",
     images: [
-      "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1541462608141-2ff01dd914e0?auto=format&fit=crop&w=1200&q=80",
+      "/projects/gensantos-portal/thumbnail.jpg",
+      "/projects/gensantos-portal/screenshot1.jpg",
     ],
     description:
       "A comprehensive municipal web platform and public information hub built for the city of General Santos. Integrates regional services, community registrations, and civic newsboards using an eye-safe, high-contrast dashboard system built for speed and seamless interactions.",
