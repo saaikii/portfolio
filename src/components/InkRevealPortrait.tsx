@@ -1,5 +1,48 @@
-import React, { useEffect, useRef, useState, useId } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, MotionValue, useMotionValue, useSpring, useTransform, animate } from "motion/react";
+
+function compileShader(gl: WebGLRenderingContext, source: string, type: number): WebGLShader | null {
+  const shader = gl.createShader(type);
+  if (!shader) return null;
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    console.error("Shader compilation error:", gl.getShaderInfoLog(shader));
+    gl.deleteShader(shader);
+    return null;
+  }
+  return shader;
+}
+
+function createProgram(gl: WebGLRenderingContext, vsSource: string, fsSource: string): WebGLProgram | null {
+  const vs = compileShader(gl, vsSource, gl.VERTEX_SHADER);
+  const fs = compileShader(gl, fsSource, gl.FRAGMENT_SHADER);
+  if (!vs || !fs) return null;
+  const program = gl.createProgram();
+  if (!program) return null;
+  gl.attachShader(program, vs);
+  gl.attachShader(program, fs);
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    console.error("Program linkage error:", gl.getProgramInfoLog(program));
+    gl.deleteProgram(program);
+    return null;
+  }
+  return program;
+}
+
+function createTexture(gl: WebGLRenderingContext, image: HTMLImageElement): WebGLTexture | null {
+  const texture = gl.createTexture();
+  if (!texture) return null;
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+  return texture;
+}
 
 interface InkRevealPortraitProps {
   imgDark: string;
@@ -25,7 +68,6 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
   onMouseLeave
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const maskId = useId().replace(/:/g, "-"); // Secure ID for SVG markup elements
 
   // Local physical screen size detection for mobile boundary double-safety
   const [isActuallyMobile, setIsActuallyMobile] = useState(isMobileDevice);
@@ -108,12 +150,12 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
       ? { type: "spring" as const, stiffness: 120, damping: 22 }
       : { duration: dur, ease: "easeOut" as const };
 
-    animate(baseRadius1, isPortraitHovered ? 105 : 0, opts);
-    animate(baseRadiusSat1, isPortraitHovered ? 56 : 0, isPortraitHovered ? { type: "spring", stiffness: 100, damping: 20 } : { duration: dur, ease: "easeOut" });
-    animate(baseRadius2, isPortraitHovered ? 78 : 0, isPortraitHovered ? { type: "spring", stiffness: 95, damping: 18 } : { duration: dur, ease: "easeOut" });
-    animate(baseRadiusSat2, isPortraitHovered ? 45 : 0, isPortraitHovered ? { type: "spring", stiffness: 85, damping: 17 } : { duration: dur, ease: "easeOut" });
-    animate(baseRadius3, isPortraitHovered ? 60 : 0, isPortraitHovered ? { type: "spring", stiffness: 75, damping: 15 } : { duration: dur, ease: "easeOut" });
-    animate(baseRadius4, isPortraitHovered ? 41 : 0, isPortraitHovered ? { type: "spring", stiffness: 55, damping: 13 } : { duration: dur, ease: "easeOut" });
+    animate(baseRadius1, isPortraitHovered ? 62 : 0, opts);
+    animate(baseRadiusSat1, isPortraitHovered ? 32 : 0, isPortraitHovered ? { type: "spring", stiffness: 100, damping: 20 } : { duration: dur, ease: "easeOut" });
+    animate(baseRadius2, isPortraitHovered ? 46 : 0, isPortraitHovered ? { type: "spring", stiffness: 95, damping: 18 } : { duration: dur, ease: "easeOut" });
+    animate(baseRadiusSat2, isPortraitHovered ? 26 : 0, isPortraitHovered ? { type: "spring", stiffness: 85, damping: 17 } : { duration: dur, ease: "easeOut" });
+    animate(baseRadius3, isPortraitHovered ? 36 : 0, isPortraitHovered ? { type: "spring", stiffness: 75, damping: 15 } : { duration: dur, ease: "easeOut" });
+    animate(baseRadius4, isPortraitHovered ? 24 : 0, isPortraitHovered ? { type: "spring", stiffness: 55, damping: 13 } : { duration: dur, ease: "easeOut" });
   }, [isPortraitHovered, isActuallyMobile, baseRadius1, baseRadiusSat1, baseRadius2, baseRadiusSat2, baseRadius3, baseRadius4]);
 
   // Track dynamic product of base radius * pooling factor for a highly reactive viscous experience
@@ -123,6 +165,14 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
   const dynamicRadiusSat2 = useTransform([baseRadiusSat2, poolFactor] as const, ([base, pool]) => (base as number) * (pool as number));
   const dynamicRadius3 = useTransform([baseRadius3, poolFactor] as const, ([base, pool]) => (base as number) * (pool as number));
   const dynamicRadius4 = useTransform([baseRadius4, poolFactor] as const, ([base, pool]) => (base as number) * (pool as number));
+
+  // Solid Inner Cores (scaled down slightly to leave ample room for the beautiful concentric topographic lines around them)
+  const solidRadius1 = useTransform(dynamicRadius1, (r) => r * 0.82);
+  const solidRadiusSat1 = useTransform(dynamicRadiusSat1, (r) => r * 0.82);
+  const solidRadius2 = useTransform(dynamicRadius2, (r) => r * 0.82);
+  const solidRadiusSat2 = useTransform(dynamicRadiusSat2, (r) => r * 0.82);
+  const solidRadius3 = useTransform(dynamicRadius3, (r) => r * 0.82);
+  const solidRadius4 = useTransform(dynamicRadius4, (r) => r * 0.82);
 
   // Monitor cursor speed and apply smooth decay when stationary
   useEffect(() => {
@@ -231,6 +281,391 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
     mouseSpeed.set(0); // Instantly restore resting state settings
   };
 
+  const [texturesLoaded, setTexturesLoaded] = useState(false);
+  const isPortraitHoveredRef = useRef(isPortraitHovered);
+  useEffect(() => {
+    isPortraitHoveredRef.current = isPortraitHovered;
+  }, [isPortraitHovered]);
+
+  const darkImageRef = useRef<HTMLImageElement | null>(null);
+  const inkImageRef = useRef<HTMLImageElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const glRef = useRef<WebGLRenderingContext | null>(null);
+  const programRef = useRef<WebGLProgram | null>(null);
+  const darkTextureRef = useRef<WebGLTexture | null>(null);
+  const inkTextureRef = useRef<WebGLTexture | null>(null);
+  const animationFrameRef = useRef<number | null>(null);
+  const hoverProgressRef = useRef(0);
+  const startTimeWebGLRef = useRef(performance.now());
+
+  // Preload images for WebGL textures
+  useEffect(() => {
+    if (isActuallyMobile) return;
+    let active = true;
+    const imgD = new Image();
+    const imgI = new Image();
+    
+    imgD.crossOrigin = "anonymous";
+    imgI.crossOrigin = "anonymous";
+    
+    let loadedD = false;
+    let loadedI = false;
+    
+    imgD.onload = () => {
+      if (!active) return;
+      loadedD = true;
+      if (loadedD && loadedI) setTexturesLoaded(true);
+    };
+    imgI.onload = () => {
+      if (!active) return;
+      loadedI = true;
+      if (loadedD && loadedI) setTexturesLoaded(true);
+    };
+    
+    imgD.src = imgDark;
+    imgI.src = imgInk;
+    
+    if (imgD.complete) {
+      loadedD = true;
+    }
+    if (imgI.complete) {
+      loadedI = true;
+    }
+    if (loadedD && loadedI) {
+      setTexturesLoaded(true);
+    }
+    
+    darkImageRef.current = imgD;
+    inkImageRef.current = imgI;
+    
+    return () => {
+      active = false;
+    };
+  }, [imgDark, imgInk, isActuallyMobile]);
+
+  // Handle WebGL initialization & rendering
+  useEffect(() => {
+    if (isActuallyMobile || !texturesLoaded) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const gl = canvas.getContext("webgl", { alpha: false, antialias: true, depth: false, stencil: false });
+    if (!gl) {
+      console.error("WebGL not supported");
+      return;
+    }
+    glRef.current = gl;
+
+    // VS Source
+    const vsSource = `
+      attribute vec2 position;
+      varying vec2 v_texCoord;
+      void main() {
+        v_texCoord = position * 0.5 + 0.5;
+        gl_Position = vec4(position, 0.0, 1.0);
+      }
+    `;
+
+    // FS Source
+    const fsSource = `
+      precision highp float;
+      varying vec2 v_texCoord;
+      
+      uniform vec2 u_resolution;
+      uniform vec2 u_ratio;
+      uniform float u_dpr;
+      uniform float u_hover_progress;
+      uniform float u_time;
+      
+      uniform sampler2D u_imgDark;
+      uniform sampler2D u_imgInk;
+      
+      uniform vec2 u_spring1;
+      uniform vec2 u_spring2;
+      uniform vec2 u_spring3;
+      uniform vec2 u_spring4;
+      uniform vec2 u_sat1;
+      uniform vec2 u_sat2;
+      
+      uniform float u_radius1;
+      uniform float u_radius2;
+      uniform float u_radius3;
+      uniform float u_radius4;
+      uniform float u_sat_radius1;
+      uniform float u_sat_radius2;
+
+      uniform float u_ripple_radius1;
+      uniform float u_ripple_width1;
+      uniform float u_ripple_radius2;
+      uniform float u_ripple_width2;
+      
+      // Simplex 2D noise
+      vec3 permute(vec3 x) { return mod(((x*34.0)+1.0)*x, 289.0); }
+      
+      float snoise(vec2 v){
+        const vec4 C = vec4(0.211324865405187, 0.366025403784439,
+                 -0.577350269189626, 0.024390243902439);
+        vec2 i  = floor(v + dot(v, C.yy) );
+        vec2 x0 = v -   i + dot(i, C.xx) ;
+        vec2 i1;
+        i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+        vec4 x12 = x0.xyxy + C.xxzz;
+        x12.xy -= i1;
+        i = mod(i, 289.0);
+        vec3 p = permute( permute( vec3(i.y) + vec3(0.0, i1.y, 1.0 ))
+        + vec3(i.x) + vec3(0.0, i1.x, 1.0 ));
+        vec3 m = max(0.5 - vec3(dot(x0,x0), dot(x12.xy,x12.xy),
+          dot(x12.zw,x12.zw)), 0.0);
+        m = m*m ;
+        m = m*m ;
+        vec3 x = 2.0 * fract(p * C.www) - 1.0 ;
+        vec3 h = abs(x) - 0.5 ;
+        vec3 ox = floor(x + 0.5);
+        vec3 a0 = x - ox ;
+        m *= 1.79284291400159 - 0.85373472095314 * ( a0*a0 + h*h );
+        vec3 g;
+        g.x  = a0.x  * x0.x  + h.x  * x0.y;
+        g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+        return 130.0 * dot(m, g);
+      }
+      
+      float smoothMin(float d1, float d2, float k) {
+        float h = clamp(0.5 + 0.5 * (d2 - d1) / k, 0.0, 1.0);
+        return mix(d2, d1, h) - k * h * (1.0 - h);
+      }
+      
+      float getDistance(vec2 p) {
+        float d = length(p - u_spring1) - u_radius1;
+        float d_sat1 = length(p - u_sat1) - u_sat_radius1;
+        d = smoothMin(d, d_sat1, 32.0);
+        
+        float d2 = length(p - u_spring2) - u_radius2;
+        d = smoothMin(d, d2, 32.0);
+        
+        float d_sat2 = length(p - u_sat2) - u_sat_radius2;
+        d = smoothMin(d, d_sat2, 28.0);
+        
+        float d3 = length(p - u_spring3) - u_radius3;
+        d = smoothMin(d, d3, 24.0);
+        
+        float d4 = length(p - u_spring4) - u_radius4;
+        d = smoothMin(d, d4, 20.0);
+        
+        return d;
+      }
+      
+      void main() {
+        // Map gl_FragCoord directly to CSS coordinates where (0,0) is top-left
+        vec2 p = vec2(gl_FragCoord.x, u_resolution.y - gl_FragCoord.y) / u_dpr;
+        
+        // Beautiful coordinate liquid warping
+        vec2 warp = vec2(
+          snoise(p * 0.0035 + vec2(u_time * 0.2, u_time * 0.15)),
+          snoise(p * 0.0035 + vec2(u_time * -0.12, u_time * 0.25))
+        );
+        vec2 warped_p = p + warp * 45.0;
+        
+        // Calculate dynamic gooey SDF distance
+        float d = getDistance(warped_p);
+        
+        // Anti-aliased edge mask for central ink core
+        float mask = smoothstep(1.5, -1.5, d);
+        
+        // Level 1 concentric topographic lines
+        float c1 = smoothstep(1.2, 0.0, abs(d - 12.0)) +
+                   smoothstep(1.2, 0.0, abs(d - 28.0)) +
+                   smoothstep(1.2, 0.0, abs(d - 48.0));
+        c1 = clamp(c1, 0.0, 1.0) * smoothstep(130.0, 20.0, d);
+
+        // Ripples as outward expanding topographic lines
+        float distRipple1 = length(warped_p - u_spring1) - u_ripple_radius1;
+        float ripple1 = smoothstep(u_ripple_width1, 0.0, abs(distRipple1)) * (u_ripple_width1 / 30.0);
+        
+        float distRipple2 = length(warped_p - u_spring1) - u_ripple_radius2;
+        float ripple2 = smoothstep(u_ripple_width2, 0.0, abs(distRipple2)) * (u_ripple_width2 / 18.0);
+
+        c1 = clamp(c1 + ripple1 * 0.8 + ripple2 * 0.8, 0.0, 1.0);
+        
+        // Emerald Green index contours
+        float c_green = smoothstep(1.0, 0.0, abs(d - 72.0)) +
+                        smoothstep(1.0, 0.0, abs(d - 104.0));
+        c_green = clamp(c_green, 0.0, 1.0) * smoothstep(170.0, 40.0, d);
+        
+        // Dashed auxiliary contours
+        float dashNoise = snoise(p * 0.08 + vec2(u_time * 0.1));
+        float dash = step(0.0, sin(dashNoise * 10.0));
+        float c_dash = (smoothstep(0.8, 0.0, abs(d - 38.0)) + smoothstep(0.8, 0.0, abs(d - 58.0))) * dash;
+        c_dash = clamp(c_dash, 0.0, 1.0) * smoothstep(150.0, 30.0, d);
+        
+        // Hover state fading multiplier
+        mask *= u_hover_progress;
+        c1 *= u_hover_progress;
+        c_green *= u_hover_progress;
+        c_dash *= u_hover_progress;
+        
+        // Dynamic "object-fit: cover" centering/cropping texture UV scale
+        vec2 uvCover = (v_texCoord - 0.5) * u_ratio + 0.5;
+        
+        // Sample dark vs revealed color textures
+        vec4 colDark = texture2D(u_imgDark, uvCover);
+        vec4 colInk = texture2D(u_imgInk, uvCover);
+        
+        // Core mix
+        vec4 finalCol = mix(colDark, colInk, mask);
+        
+        // Glowing topographic line overlays
+        vec4 whiteGlow = vec4(1.0, 1.0, 1.0, 1.0);
+        vec4 greenGlow = vec4(16.0/255.0, 185.0/255.0, 129.0/255.0, 1.0);
+        
+        finalCol = mix(finalCol, whiteGlow, c1 * 0.55);
+        finalCol = mix(finalCol, whiteGlow, c_dash * 0.4);
+        finalCol = mix(finalCol, greenGlow, c_green * 0.5);
+        
+        gl_FragColor = finalCol;
+      }
+    `;
+
+    const program = createProgram(gl, vsSource, fsSource);
+    if (!program) return;
+    programRef.current = program;
+
+    // Quad position buffer
+    const positionBuffer = gl.createBuffer();
+    if (!positionBuffer) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+    const positions = new Float32Array([
+      -1.0, -1.0,
+       1.0, -1.0,
+      -1.0,  1.0,
+      -1.0,  1.0,
+       1.0, -1.0,
+       1.0,  1.0,
+    ]);
+    gl.bufferData(gl.ARRAY_BUFFER, positions, gl.STATIC_DRAW);
+
+    // Load textures
+    if (darkImageRef.current) {
+      darkTextureRef.current = createTexture(gl, darkImageRef.current);
+    }
+    if (inkImageRef.current) {
+      inkTextureRef.current = createTexture(gl, inkImageRef.current);
+    }
+
+    const resizeCanvas = (width: number, height: number) => {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    };
+
+    // Use ResizeObserver to safely and dynamically size the canvas when the container layout settles
+    const resizeObserver = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const { width, height } = entry.contentRect;
+        if (width > 0 && height > 0) {
+          resizeCanvas(width, height);
+        }
+      }
+    });
+
+    if (containerRef.current) {
+      resizeObserver.observe(containerRef.current);
+    } else {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        resizeCanvas(rect.width, rect.height);
+      }
+    }
+
+    // Frame loops
+    const render = () => {
+      const now = performance.now();
+      const elapsed = (now - startTimeWebGLRef.current) / 1000.0;
+
+      const targetHover = isPortraitHoveredRef.current ? 1.0 : 0.0;
+      hoverProgressRef.current += (targetHover - hoverProgressRef.current) * 0.12;
+
+      gl.clearColor(0.0, 0.0, 0.0, 1.0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+
+      gl.useProgram(program);
+
+      const positionLoc = gl.getAttribLocation(program, "position");
+      gl.enableVertexAttribArray(positionLoc);
+      gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+      gl.vertexAttribPointer(positionLoc, 2, gl.FLOAT, false, 0, 0);
+
+      const dpr = window.devicePixelRatio || 1;
+      gl.uniform2f(gl.getUniformLocation(program, "u_resolution"), canvas.width, canvas.height);
+      gl.uniform1f(gl.getUniformLocation(program, "u_dpr"), dpr);
+      gl.uniform1f(gl.getUniformLocation(program, "u_hover_progress"), hoverProgressRef.current);
+      gl.uniform1f(gl.getUniformLocation(program, "u_time"), elapsed);
+
+      const imgW = darkImageRef.current?.naturalWidth || 800;
+      const imgH = darkImageRef.current?.naturalHeight || 1000;
+      
+      const canvasAspect = canvas.width / canvas.height;
+      const imgAspect = imgW / imgH;
+      let ratioX = 1.0;
+      let ratioY = 1.0;
+      if (canvasAspect > imgAspect) {
+        ratioY = imgAspect / canvasAspect;
+      } else {
+        ratioX = canvasAspect / imgAspect;
+      }
+      gl.uniform2f(gl.getUniformLocation(program, "u_ratio"), ratioX, ratioY);
+
+      // Coordinate scale helper
+      const setVec2Uniform = (name: string, mX: MotionValue<number>, mY: MotionValue<number>) => {
+        gl.uniform2f(gl.getUniformLocation(program, name), mX.get(), mY.get());
+      };
+
+      setVec2Uniform("u_spring1", spring1X, spring1Y);
+      setVec2Uniform("u_spring2", spring2X, spring2Y);
+      setVec2Uniform("u_spring3", spring3X, spring3Y);
+      setVec2Uniform("u_spring4", spring4X, spring4Y);
+      setVec2Uniform("u_sat1", satellite1X, satellite1Y);
+      setVec2Uniform("u_sat2", satellite2X, satellite2Y);
+
+      gl.uniform1f(gl.getUniformLocation(program, "u_radius1"), solidRadius1.get());
+      gl.uniform1f(gl.getUniformLocation(program, "u_radius2"), solidRadius2.get());
+      gl.uniform1f(gl.getUniformLocation(program, "u_radius3"), solidRadius3.get());
+      gl.uniform1f(gl.getUniformLocation(program, "u_radius4"), solidRadius4.get());
+      gl.uniform1f(gl.getUniformLocation(program, "u_sat_radius1"), solidRadiusSat1.get());
+      gl.uniform1f(gl.getUniformLocation(program, "u_sat_radius2"), solidRadiusSat2.get());
+
+      gl.uniform1f(gl.getUniformLocation(program, "u_ripple_radius1"), rippleRadius1.get());
+      gl.uniform1f(gl.getUniformLocation(program, "u_ripple_width1"), rippleStrokeWidth1.get());
+      gl.uniform1f(gl.getUniformLocation(program, "u_ripple_radius2"), rippleRadius2.get());
+      gl.uniform1f(gl.getUniformLocation(program, "u_ripple_width2"), rippleStrokeWidth2.get());
+
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, darkTextureRef.current);
+      gl.uniform1i(gl.getUniformLocation(program, "u_imgDark"), 0);
+
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, inkTextureRef.current);
+      gl.uniform1i(gl.getUniformLocation(program, "u_imgInk"), 1);
+
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+      animationFrameRef.current = requestAnimationFrame(render);
+    };
+
+    animationFrameRef.current = requestAnimationFrame(render);
+
+    return () => {
+      resizeObserver.disconnect();
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
+      gl.deleteBuffer(positionBuffer);
+      if (darkTextureRef.current) gl.deleteTexture(darkTextureRef.current);
+      if (inkTextureRef.current) gl.deleteTexture(inkTextureRef.current);
+      if (program) gl.deleteProgram(program);
+    };
+  }, [texturesLoaded, isActuallyMobile]);
+
   // Parallax physical scale effects for desktop layout aesthetics
   const motionStyle = isActuallyMobile ? {} : {
     scale: profileImageScale,
@@ -254,172 +689,26 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
           className="w-full h-full object-cover select-none pointer-events-none"
         />
       ) : (
-        <svg
-          width="100%"
-          height="100%"
-          className="w-full h-full block select-none pointer-events-none scale-[1.05]"
-          style={{
-            filter: isPortraitHovered ? "blur(0px)" : "blur(0.3px)",
-            transition: "filter 0.7s cubic-bezier(0.16, 1, 0.3, 1)"
-          }}
-        >
-          <defs>
-            {/* 
-              Artistic Fluid Gooey Mask Filter:
-              1. feGaussianBlur & feColorMatrix creates molten/merging liquid cohesion.
-              2. feTurbulence & feDisplacementMap warps perfect circular lines into real-time organic ink waves.
-              3. Animated SVG filters continuously breathe edge parameters for high-fidelity rendering.
-            */}
-            <filter id={`gooEY-${maskId}`}>
-              {/* Blur independent mask coordinates ready to snap together */}
-              <feGaussianBlur in="SourceGraphic" stdDeviation="16" result="blur" />
-              
-              {/* Sharp alpha threshold merges overlaps with professional high-density vector borders */}
-              <feColorMatrix
-                in="blur"
-                mode="matrix"
-                values="1 0 0 0 0  
-                        0 1 0 0 0  
-                        0 0 1 0 0  
-                        0 0 0 28 -10"
-                result="gooey"
-              />
-
-              {/* Generate live organic fractal noise mapping */}
-              <feTurbulence
-                type="fractalNoise"
-                baseFrequency="0.015 0.02"
-                numOctaves="3"
-                result="noise"
-                seed="12"
-              >
-                {/* Dynamically shift edge noise coordinates smoothly to mimic alive flowing liquid streams */}
-                <animate
-                  attributeName="baseFrequency"
-                  dur="14s"
-                  values="0.012 0.016;0.018 0.024;0.014 0.018;0.012 0.016"
-                  repeatCount="indefinite"
-                />
-              </feTurbulence>
-
-              {/* Distort cohesive mask boundaries via simulated turbulent wind noise channels */}
-              <feDisplacementMap
-                in="gooey"
-                in2="noise"
-                scale="70"
-                xChannelSelector="R"
-                yChannelSelector="G"
-                result="displaced"
-              >
-                {/* Dynamically expand distortion boundaries over time so the liquid edges breathe */}
-                <animate
-                  attributeName="scale"
-                  dur="10s"
-                  values="60;85;65;60"
-                  repeatCount="indefinite"
-                />
-              </feDisplacementMap>
-
-              {/* Composition blending output overlay on standard source vectors */}
-              <feComposite in="SourceGraphic" in2="displaced" operator="atop" />
-            </filter>
-
-            <mask id={`ink-reveal-mask-${maskId}`} maskUnits="userSpaceOnUse">
-              {/* Cover card backdrop - hides the colored reveal by default */}
-              <rect width="100%" height="100%" fill="black" />
-              
-              {/* Interactive masking blobs combined with dynamic gooey filters and opacity fadeout */}
-              <motion.g
-                filter={`url(#gooEY-${maskId})`}
-                fill="white"
-                animate={{
-                  opacity: isPortraitHovered ? 1 : 0
-                }}
-                transition={{
-                  duration: 0.7,
-                  ease: "easeOut"
-                }}
-              >
-                {/* Surface breaking entrance ripples */}
-                <motion.circle
-                  cx={spring1X}
-                  cy={spring1Y}
-                  r={rippleRadius1}
-                  fill="none"
-                  stroke="white"
-                  strokeWidth={rippleStrokeWidth1}
-                />
-                <motion.circle
-                  cx={spring1X}
-                  cy={spring1Y}
-                  r={rippleRadius2}
-                  fill="none"
-                  stroke="white"
-                  strokeWidth={rippleStrokeWidth2}
-                />
-
-                {/* 1. Primary central core circle - dynamic pooling radius */}
-                <motion.circle
-                  cx={spring1X}
-                  cy={spring1Y}
-                  r={dynamicRadius1}
-                />
-
-                {/* Satellite 1 - offsets core clockwise to disrupt symmetric shape contours */}
-                <motion.circle
-                  cx={satellite1X}
-                  cy={satellite1Y}
-                  r={dynamicRadiusSat1}
-                />
-
-                {/* 2. Secondary lagging fluid droplet */}
-                <motion.circle
-                  cx={spring2X}
-                  cy={spring2Y}
-                  r={dynamicRadius2}
-                />
-
-                {/* Satellite 2 - offsets trailing droplet counter-clockwise */}
-                <motion.circle
-                  cx={satellite2X}
-                  cy={satellite2Y}
-                  r={dynamicRadiusSat2}
-                />
-
-                {/* 3. Tertiary fluid droplet */}
-                <motion.circle
-                  cx={spring3X}
-                  cy={spring3Y}
-                  r={dynamicRadius3}
-                />
-
-                {/* 4. Quaternary fluid droplet (adds long elegant trailing droplets) */}
-                <motion.circle
-                  cx={spring4X}
-                  cy={spring4Y}
-                  r={dynamicRadius4}
-                />
-              </motion.g>
-            </mask>
-          </defs>
-
-          {/* Underlay Base Dark Portrait */}
-          <image
-            href={imgDark}
-            width="100%"
-            height="100%"
-            preserveAspectRatio="xMidYMid slice"
+        <>
+          <img
+            src={imgDark}
+            alt="Rafael Portrait Placeholder"
+            className="w-full h-full object-cover select-none pointer-events-none scale-[1.05] absolute inset-0 transition-opacity duration-500"
+            style={{
+              opacity: texturesLoaded ? 0 : 1,
+              filter: isPortraitHovered ? "blur(0px)" : "blur(0.3px)",
+              transition: "filter 0.7s cubic-bezier(0.16, 1, 0.3, 1)"
+            }}
           />
-
-          {/* Overlay Revealed Ink Portrait using the fluid displacement mask */}
-          <image
-            href={imgInk}
-            width="100%"
-            height="100%"
-            preserveAspectRatio="xMidYMid slice"
-            mask={`url(#ink-reveal-mask-${maskId})`}
+          <canvas
+            ref={canvasRef}
+            className="w-full h-full block absolute inset-0 select-none pointer-events-none scale-[1.05]"
+            style={{
+              opacity: texturesLoaded ? 1 : 0,
+              transition: "opacity 0.5s ease-out"
+            }}
           />
-        </svg>
+        </>
       )}
     </motion.div>
   );
