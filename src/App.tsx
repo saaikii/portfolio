@@ -5935,10 +5935,10 @@ export default function App() {
                         style={{ 
                           clipPath: isMobileDevice ? "none" : profileImageClipPath,
                           WebkitMaskImage: isMobileDevice 
-                            ? "radial-gradient(ellipse 90% 60% at 50% 40%, black 50%, transparent 96%)" 
+                            ? "none" 
                             : "radial-gradient(ellipse 60% 60% at 50% 40%, black 50%, transparent 96%)",
                           maskImage: isMobileDevice 
-                            ? "radial-gradient(ellipse 90% 60% at 50% 40%, black 50%, transparent 96%)" 
+                            ? "none" 
                             : "radial-gradient(ellipse 60% 60% at 50% 40%, black 50%, transparent 96%)"
                         }}
                         onMouseEnter={() => setIsPortraitHovered(true)}
