@@ -3482,7 +3482,7 @@ export default function App() {
 
   useEffect(() => {
     const lenis = new Lenis({
-      duration: 1.1,
+      duration: 1.2,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // easeOutExpo
       orientation: "vertical",
       gestureOrientation: "vertical",
@@ -3941,30 +3941,30 @@ export default function App() {
 
   const secondPartOpacity = useTransform(
     aboutScrollProgress,
-    [0.54, 0.62, 0.92, 0.98],
-    [0, 1, 1, 0]
+    [0.54, 0.62, 1.0, 1.0],
+    [0, 1, 1, 1]
   );
   const secondPartScale = useTransform(
     aboutScrollProgress,
-    [0.54, 0.62, 0.92, 0.98],
-    [0.96, 1.0, 1.0, 0.96]
+    [0.54, 0.62, 1.0, 1.0],
+    [0.96, 1.0, 1.0, 1.0]
   );
   const secondPartY = useTransform(
     aboutScrollProgress,
-    [0.54, 0.62, 0.92, 0.98],
-    [30, 0, 0, -20]
+    [0.54, 0.62, 1.0, 1.0],
+    [30, 0, 0, 0]
   );
 
   // Staggered text component transforms for an elegant unified entry
   const introHeadlineOpacity = useTransform(
     aboutScrollProgress,
-    [0.54, 0.61, 0.92, 0.98],
-    [0, 1, 1, 0]
+    [0.54, 0.61, 1.0, 1.0],
+    [0, 1, 1, 1]
   );
   const introHeadlineY = useTransform(
     aboutScrollProgress,
-    [0.54, 0.61, 0.92, 0.98],
-    [25, 0, 0, -15]
+    [0.54, 0.61, 1.0, 1.0],
+    [25, 0, 0, 0]
   );
 
   const introHeadlineClipPath = useTransform(
@@ -3985,13 +3985,13 @@ export default function App() {
 
   const introBioOpacity = useTransform(
     aboutScrollProgress,
-    [0.57, 0.64, 0.92, 0.98],
-    [0, 1, 1, 0]
+    [0.57, 0.64, 1.0, 1.0],
+    [0, 1, 1, 1]
   );
   const introBioY = useTransform(
     aboutScrollProgress,
-    [0.57, 0.64, 0.92, 0.98],
-    [30, 0, 0, -15]
+    [0.57, 0.64, 1.0, 1.0],
+    [30, 0, 0, 0]
   );
 
   const introBioClipPath = useTransform(
@@ -4012,24 +4012,24 @@ export default function App() {
 
   const introInfoOpacity = useTransform(
     aboutScrollProgress,
-    [0.60, 0.67, 0.92, 0.98],
-    [0, 1, 1, 0]
+    [0.60, 0.67, 1.0, 1.0],
+    [0, 1, 1, 1]
   );
   const introInfoY = useTransform(
     aboutScrollProgress,
-    [0.60, 0.67, 0.92, 0.98],
-    [20, 0, 0, -10]
+    [0.60, 0.67, 1.0, 1.0],
+    [20, 0, 0, 0]
   );
 
   const profileColumnOpacity = useTransform(
     aboutScrollProgress,
-    [0.54, 0.63, 0.92, 0.98],
-    [0, 1, 1, 0]
+    [0.54, 0.63, 1.0, 1.0],
+    [0, 1, 1, 1]
   );
   const profileColumnY = useTransform(
     aboutScrollProgress,
-    [0.54, 0.63, 0.92, 0.98],
-    [20, 0, 0, -20]
+    [0.54, 0.63, 1.0, 1.0],
+    [20, 0, 0, 0]
   );
 
   const firstQuoteDisplay = useTransform(aboutScrollProgress, (val) => val < 0.54 ? "flex" : "none");
@@ -4105,8 +4105,8 @@ export default function App() {
 
   const backlightOpacity = useTransform(
     aboutScrollProgress,
-    [0.54, 0.68, 0.92, 0.98],
-    [0, 1, 1, 0]
+    [0.54, 0.68, 1.0, 1.0],
+    [0, 1, 1, 1]
   );
 
   const wipeLineLeft = useTransform(
@@ -5632,7 +5632,7 @@ export default function App() {
           <section
             id="about-wrapper"
             ref={aboutScrollRef}
-            className="relative z-20 h-[500vh] bg-transparent"
+            className="relative z-20 h-[380vh] bg-transparent"
           >
           <div className="sticky top-0 h-screen w-full flex items-center overflow-hidden">
             {/* slide 1: About */}
@@ -5934,8 +5934,12 @@ export default function App() {
                       <motion.div
                         style={{ 
                           clipPath: isMobileDevice ? "none" : profileImageClipPath,
-                          WebkitMaskImage: isMobileDevice ? "none" : "radial-gradient(ellipse 56% 86% at 50% 50%, black 72%, transparent 97%)",
-                          maskImage: isMobileDevice ? "none" : "radial-gradient(ellipse 56% 86% at 50% 50%, black 72%, transparent 97%)"
+                          WebkitMaskImage: isMobileDevice 
+                            ? "radial-gradient(ellipse 90% 60% at 50% 40%, black 50%, transparent 96%)" 
+                            : "radial-gradient(ellipse 60% 60% at 50% 40%, black 50%, transparent 96%)",
+                          maskImage: isMobileDevice 
+                            ? "radial-gradient(ellipse 90% 60% at 50% 40%, black 50%, transparent 96%)" 
+                            : "radial-gradient(ellipse 60% 60% at 50% 40%, black 50%, transparent 96%)"
                         }}
                         onMouseEnter={() => setIsPortraitHovered(true)}
                         onMouseLeave={() => { setIsPortraitHovered(false); handlePortraitMouseLeave(); }}
@@ -5995,7 +5999,7 @@ export default function App() {
           </div>
         </section>
 
-        <div className="mt-8 md:mt-16 mb-0">
+        <div className="mt-24 md:mt-36 lg:mt-44 mb-12 md:mb-16">
           <Marquee isDarkMode={isDarkMode} />
         </div>
 
