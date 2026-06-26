@@ -1,6 +1,5 @@
 import React, { useState, useLayoutEffect, useEffect, useRef } from 'react';
 import { motion, useInView, AnimatePresence, useMotionValue, useAnimationFrame } from 'motion/react';
-import { Play, Pause, Sliders, RefreshCw, Zap, Gauge, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
 
 // NOTE: Please upload these files to src/assets/ to enable the images:
 // figma.png, react.png, typescript.png, framer.png, javascript.png, php.png, gemini.png, gsap.png, vercel.png
@@ -150,9 +149,6 @@ const ToolItem = ({
 interface MarqueeRowProps {
   isReverseRow: boolean;
   baseSpeedPxPerSec?: number;
-  globalSpeedMultiplier: number;
-  globalIsPaused: boolean;
-  globalIsReversed: boolean;
   isDarkMode: boolean;
   onHover: (tool: typeof TOOLS[0] | null, element: HTMLDivElement | null) => void;
   tools: typeof TOOLS;
@@ -162,9 +158,6 @@ interface MarqueeRowProps {
 const MarqueeRow = ({
   isReverseRow,
   baseSpeedPxPerSec = 70,
-  globalSpeedMultiplier,
-  globalIsPaused,
-  globalIsReversed,
   isDarkMode,
   onHover,
   tools,
@@ -257,8 +250,7 @@ const MarqueeRow = ({
   const handleToolClick = () => {
     // Boost in the active direction of the row
     const rowBaseDir = isReverseRow ? -1 : 1;
-    const playDirection = globalIsReversed ? -1 : 1;
-    const netDirection = rowBaseDir * playDirection;
+    const netDirection = rowBaseDir;
     
     kineticBoost.current += netDirection * 450;
   };
@@ -289,10 +281,9 @@ const MarqueeRow = ({
 
     // Determine target travel speed & direction
     const rowBaseDir = isReverseRow ? -1 : 1;
-    const playDirection = globalIsReversed ? -1 : 1;
-    const netDirection = rowBaseDir * playDirection;
+    const netDirection = rowBaseDir;
 
-    const baseSpeed = globalIsPaused ? 0 : baseSpeedPxPerSec * globalSpeedMultiplier * netDirection;
+    const baseSpeed = baseSpeedPxPerSec * netDirection;
     
     // Absolute velocity is base + current kinetic momentum boost
     const finalVelocity = baseSpeed + kineticBoost.current;
@@ -353,11 +344,6 @@ const MarqueeRow = ({
 };
 
 export const Marquee = ({ isDarkMode }: { isDarkMode: boolean }) => {
-  const [globalSpeedMultiplier, setGlobalSpeedMultiplier] = useState(1);
-  const [globalIsPaused, setGlobalIsPaused] = useState(false);
-  const [globalIsReversed, setGlobalIsReversed] = useState(false);
-  const [isCollapsed, setIsCollapsed] = useState(true);
-
   const containerRef = useRef<HTMLDivElement>(null);
 
   const [activeTooltip, setActiveTooltip] = useState<{
@@ -370,62 +356,6 @@ export const Marquee = ({ isDarkMode }: { isDarkMode: boolean }) => {
   // Shared velocity references
   const row1Speed = useRef(0);
   const row2Speed = useRef(0);
-
-  const telemetryRef = useRef<HTMLSpanElement>(null);
-  const speedBarRef = useRef<HTMLDivElement>(null);
-
-  // Telemetry telemetry loop updates DOM directly with 0 React overhead
-  useAnimationFrame(() => {
-    if (telemetryRef.current) {
-      const r1 = Math.round(row1Speed.current);
-      const r2 = Math.round(row2Speed.current);
-      const absR1 = Math.abs(r1);
-      const absR2 = Math.abs(r2);
-      const avgSpeed = Math.round((absR1 + absR2) / 2);
-
-      let statusText = "STABLE";
-      if (globalIsPaused || avgSpeed === 0) {
-        statusText = "PAUSED";
-      } else if (avgSpeed > 320) {
-        statusText = "HYPER-DRIVE ⚡";
-      } else if (avgSpeed > 140) {
-        statusText = "KINETIC BOOST";
-      } else if (avgSpeed < 45) {
-        statusText = "DRIFTING";
-      }
-
-      telemetryRef.current.innerText = `SYS_STATUS: ${statusText} | R1_VELOCITY: ${r1 > 0 ? '+' : ''}${r1}px/s | R2_VELOCITY: ${r2 > 0 ? '+' : ''}${r2}px/s | NET_ENERGY: ${avgSpeed}px/s`;
-    }
-
-    if (speedBarRef.current) {
-      const avgSpeed = (Math.abs(row1Speed.current) + Math.abs(row2Speed.current)) / 2;
-      const percentage = Math.min(100, (avgSpeed / 620) * 100);
-      speedBarRef.current.style.width = `${percentage}%`;
-    }
-  });
-
-  const handlePresetSelect = (mult: number) => {
-    setGlobalSpeedMultiplier(mult);
-    if (mult === 0) {
-      setGlobalIsPaused(true);
-    } else {
-      setGlobalIsPaused(false);
-    }
-  };
-
-  const togglePause = () => {
-    setGlobalIsPaused(prev => !prev);
-  };
-
-  const toggleReverse = () => {
-    setGlobalIsReversed(prev => !prev);
-  };
-
-  const resetInertia = () => {
-    setGlobalSpeedMultiplier(1);
-    setGlobalIsPaused(false);
-    setGlobalIsReversed(false);
-  };
 
   const handleHover = (tool: typeof TOOLS[0] | null, element: HTMLDivElement | null) => {
     if (tool && element && containerRef.current) {
@@ -453,230 +383,12 @@ export const Marquee = ({ isDarkMode }: { isDarkMode: boolean }) => {
     }
   };
 
-  const presets = [
-    { label: '0x', value: 0, desc: 'Stop' },
-    { label: '0.5x', value: 0.5, desc: 'Slow' },
-    { label: '1.0x', value: 1.0, desc: 'Norm' },
-    { label: '2.0x', value: 2.0, desc: 'Fast' },
-    { label: '4.0x ⚡', value: 4.0, desc: 'Turbo' },
-  ];
-
   return (
     <div ref={containerRef} className="w-full flex flex-col gap-4 relative">
-      
-      {/* Collapsible toggle header panel */}
-      <div className="flex justify-end items-center">
-        <button
-          onClick={() => setIsCollapsed(!isCollapsed)}
-          className={`flex items-center gap-2 px-3.5 py-2 rounded-lg border text-[10px] font-mono tracking-wider transition-all duration-350 uppercase select-none outline-none ${
-            isDarkMode 
-              ? 'bg-zinc-950/60 hover:bg-zinc-900 border-zinc-900 hover:border-zinc-800 text-zinc-400 hover:text-zinc-200' 
-              : 'bg-zinc-50/60 hover:bg-zinc-100 border-zinc-200 hover:border-zinc-300 text-zinc-500 hover:text-zinc-800'
-          }`}
-        >
-          <Sliders size={11} className={`transition-transform duration-300 ${!isCollapsed ? 'text-emerald-500 rotate-90' : ''}`} />
-          <span>{isCollapsed ? 'Show Marquee Controls' : 'Hide Marquee Controls'}</span>
-          <motion.div
-            animate={{ rotate: isCollapsed ? 0 : 180 }}
-            transition={{ duration: 0.2 }}
-            className="flex items-center justify-center"
-          >
-            <ChevronDown size={12} />
-          </motion.div>
-        </button>
-      </div>
-
-      <AnimatePresence initial={false}>
-        {!isCollapsed && (
-          <motion.div
-            initial={{ height: 0, opacity: 0, overflow: "hidden" }}
-            animate={{ 
-              height: 'auto', 
-              opacity: 1,
-              transition: {
-                height: { type: 'spring', stiffness: 200, damping: 22 },
-                opacity: { duration: 0.25, delay: 0.05 }
-              }
-            }}
-            exit={{ 
-              height: 0, 
-              opacity: 0,
-              transition: {
-                height: { type: 'spring', stiffness: 240, damping: 26 },
-                opacity: { duration: 0.15 }
-              }
-            }}
-            className="overflow-hidden"
-          >
-            {/* Sleek Analog Control Dashboard Panel */}
-            <div className={`p-5 rounded-xl border flex flex-col gap-5 transition-all duration-300 ${
-              isDarkMode 
-                ? 'bg-zinc-950/40 border-zinc-900 shadow-xl shadow-black/10' 
-                : 'bg-zinc-50/50 border-zinc-200 shadow-sm'
-            }`}>
-              
-              {/* Row 1: Speed presets & slider + Direction Controls */}
-              <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-6">
-                
-                {/* Preset Buttons */}
-                <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                  <span className={`text-[10px] font-mono uppercase tracking-widest flex items-center gap-1.5 ${
-                    isDarkMode ? 'text-zinc-500' : 'text-zinc-400'
-                  }`}>
-                    <Gauge size={12} /> Presets:
-                  </span>
-                  <div className={`flex rounded-lg border p-1 self-start ${
-                    isDarkMode ? 'bg-zinc-950 border-zinc-900' : 'bg-white border-zinc-200'
-                  }`}>
-                    {presets.map((preset) => {
-                      const isActive = globalIsPaused ? preset.value === 0 : (globalSpeedMultiplier === preset.value && !globalIsPaused);
-                      return (
-                        <button
-                          key={preset.value}
-                          onClick={() => handlePresetSelect(preset.value)}
-                          className={`px-3 py-1 text-xs font-mono rounded-md transition-all duration-200 ${
-                            isActive
-                              ? isDarkMode
-                                ? 'bg-zinc-800 text-zinc-100 shadow-inner border border-zinc-750 font-semibold'
-                                : 'bg-zinc-100 text-zinc-900 shadow border border-zinc-200 font-semibold'
-                              : isDarkMode
-                                ? 'text-zinc-500 hover:text-zinc-300'
-                                : 'text-zinc-400 hover:text-zinc-700'
-                          }`}
-                        >
-                          {preset.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Precision Analog Slider */}
-                <div className="flex items-center gap-4 flex-1 max-w-md">
-                  <Sliders size={13} className={isDarkMode ? 'text-zinc-500' : 'text-zinc-400'} />
-                  <input
-                    type="range"
-                    min="0.1"
-                    max="4"
-                    step="0.05"
-                    value={globalSpeedMultiplier}
-                    onChange={(e) => {
-                      setGlobalSpeedMultiplier(parseFloat(e.target.value));
-                      setGlobalIsPaused(false);
-                    }}
-                    className={`w-full h-1 rounded-lg appearance-none cursor-pointer accent-emerald-500 ${
-                      isDarkMode ? 'bg-zinc-800' : 'bg-zinc-200'
-                    }`}
-                  />
-                  <span className={`text-xs font-mono w-10 text-right ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                    {globalIsPaused ? '0.00x' : `${globalSpeedMultiplier.toFixed(2)}x`}
-                  </span>
-                </div>
-
-                {/* Interactive Direction Toggle & Play/Pause & Reset */}
-                <div className="flex items-center gap-2 self-start lg:self-auto">
-                  
-                  {/* Play / Pause Toggle Button */}
-                  <button
-                    onClick={togglePause}
-                    className={`flex items-center justify-center p-2 rounded-lg border transition-all duration-200 ${
-                      globalIsPaused
-                        ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400 hover:bg-emerald-500/20'
-                        : isDarkMode
-                          ? 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
-                          : 'bg-white border-zinc-200 text-zinc-500 hover:text-zinc-700 hover:border-zinc-300'
-                    }`}
-                    title={globalIsPaused ? "Play" : "Pause"}
-                  >
-                    {globalIsPaused ? <Play size={14} className="fill-emerald-400" /> : <Pause size={14} />}
-                  </button>
-
-                  {/* Direction Toggle */}
-                  <button
-                    onClick={toggleReverse}
-                    className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-mono transition-all duration-300 ${
-                      globalIsReversed
-                        ? isDarkMode
-                          ? 'bg-emerald-950/20 border-emerald-500/50 text-emerald-400 shadow-[0_0_12px_-3px_rgba(16,185,129,0.2)]'
-                          : 'bg-emerald-50 border-emerald-200 text-emerald-600 font-semibold'
-                        : isDarkMode
-                          ? 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-zinc-200'
-                          : 'bg-white border-zinc-200 text-zinc-500 hover:text-zinc-700'
-                    }`}
-                  >
-                    <RefreshCw size={12} className={`transition-transform duration-500 ${globalIsReversed ? 'rotate-180 text-emerald-500' : ''}`} />
-                    <span>{globalIsReversed ? 'FLIPPED_DIR' : 'DEFAULT_DIR'}</span>
-                  </button>
-
-                  {/* Reset */}
-                  <button
-                    onClick={resetInertia}
-                    className={`px-3 py-1.5 rounded-lg border text-xs font-mono transition-all duration-200 ${
-                      isDarkMode
-                        ? 'bg-zinc-950 border-zinc-800 text-zinc-500 hover:text-zinc-300 hover:border-zinc-750'
-                        : 'bg-white border-zinc-200 text-zinc-400 hover:text-zinc-600 hover:border-zinc-300'
-                    }`}
-                  >
-                    RESET
-                  </button>
-                </div>
-
-              </div>
-
-              {/* Row 2: Live telemetry speedometer & system indicators */}
-              <div className={`p-4 rounded-lg border font-mono text-[10px] leading-relaxed relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors duration-500 ${
-                isDarkMode 
-                  ? 'bg-zinc-950/60 border-zinc-900 text-emerald-500/90' 
-                  : 'bg-zinc-100/50 border-zinc-200 text-emerald-700'
-              }`}>
-                {/* Subtle tech grid scanning background */}
-                <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(16,185,129,0.01)_1px,transparent_1px),linear-gradient(to_bottom,rgba(16,185,129,0.01)_1px,transparent_1px)] bg-[size:14px_24px] pointer-events-none" />
-                
-                <div className="flex items-center gap-3 relative z-10">
-                  <div className="relative flex h-2 w-2">
-                    <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${globalIsPaused ? 'bg-amber-500' : 'bg-emerald-400'}`}></span>
-                    <span className={`relative inline-flex rounded-full h-2 w-2 ${globalIsPaused ? 'bg-amber-500' : 'bg-emerald-500'}`}></span>
-                  </div>
-                  <span ref={telemetryRef} className="font-semibold tracking-wider uppercase text-[10px]">
-                    SYS_STATUS: INITIATING | R1_VELOCITY: +0px/s | R2_VELOCITY: -0px/s | NET_ENERGY: 0px/s
-                  </span>
-                </div>
-                
-                {/* Animated Speedometer bar */}
-                <div className="w-full md:w-48 h-1.5 rounded-full bg-zinc-850/20 overflow-hidden relative z-10 border border-zinc-700/10">
-                  <div 
-                    ref={speedBarRef} 
-                    className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-75 ease-out"
-                    style={{ width: '0%' }}
-                  />
-                </div>
-              </div>
-
-              {/* Row 3: Live Kinetic Physics Instruction Legend */}
-              <div className="flex flex-wrap gap-x-4 gap-y-2">
-                <span className={`text-[10px] font-mono tracking-wide flex items-center gap-1.5 ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>
-                  <span className="text-emerald-500"><Zap size={11} className="inline" /></span> TAP ICONS FOR SPEED SHOCKWAVE
-                </span>
-                <span className={`text-[10px] font-mono tracking-wide flex items-center gap-1.5 ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>
-                  <span className="text-emerald-500">↔</span> DRAG ROWS TO FLICK (PHYSICS INERTIA)
-                </span>
-                <span className={`text-[10px] font-mono tracking-wide flex items-center gap-1.5 ${isDarkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>
-                  <span className="text-emerald-500"><Sparkles size={11} className="inline" /></span> MOVE CURSOR FAST ACROSS ROWS TO WIND-UP
-                </span>
-              </div>
-
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* Marquee Row 1 */}
       <MarqueeRow 
         isReverseRow={false}
         tools={TOOLS}
-        globalSpeedMultiplier={globalSpeedMultiplier}
-        globalIsPaused={globalIsPaused}
-        globalIsReversed={globalIsReversed}
         isDarkMode={isDarkMode}
         onHover={handleHover}
         onSpeedUpdate={(v) => { row1Speed.current = v; }}
@@ -686,9 +398,6 @@ export const Marquee = ({ isDarkMode }: { isDarkMode: boolean }) => {
       <MarqueeRow 
         isReverseRow={true}
         tools={TOOLS}
-        globalSpeedMultiplier={globalSpeedMultiplier}
-        globalIsPaused={globalIsPaused}
-        globalIsReversed={globalIsReversed}
         isDarkMode={isDarkMode}
         onHover={handleHover}
         onSpeedUpdate={(v) => { row2Speed.current = v; }}
