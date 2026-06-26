@@ -641,11 +641,8 @@ const PROJECTS: Project[] = [
     title: "ABTC Capstone",
     year: "2024",
     category: "Full-Stack Dashboard System",
-    image: "https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=1200&q=80",
-    images: [
-      "https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?auto=format&fit=crop&w=1200&q=80",
-    ],
+    image: "",
+    images: [],
     description:
       "Our premier engineering capstone and control system built to manage complex diagnostics, academic evaluations, and secure data pipelines. Designed with rich canvas trackers, micro-charts and interactive stats layouts to convert legacy spreadsheets into a unified workspace.",
     technologies: [
@@ -668,7 +665,7 @@ const PROJECTS: Project[] = [
       { name: "D3.js", icon: <Layers size={16} /> },
     ],
     tags: ["Capstone", "Diagnostics", "Charts", "Management"],
-    caseStudyUrl: "https://example.com/case-study",
+    caseStudyUrl: "https://github.com/saaikii/ABTC-capstone",
     languageStats: { "TypeScript": 210452, "HTML": 10521 },
     updatedAt: "2024-08-04T16:45:10Z"
   },
@@ -1147,35 +1144,50 @@ const ProjectCardInner = ({
           <div className="flex flex-col gap-4 md:gap-8">
             {/* Image Container */}
             <div
-              className={`aspect-[4/3] rounded-sm overflow-hidden relative transition-all duration-700 ${
+              className={`aspect-[4/3] rounded-sm overflow-hidden relative transition-all duration-700 flex items-center justify-center ${
                 isDarkMode ? "bg-zinc-900 border-zinc-800" : "bg-zinc-100 border-zinc-200"
               }`}
             >
               {isVisible ? (
-                <>
-                  <SafeImage
-                    src={project.image}
-                    alt={getProjectLocalizedValue(project, "title", currentLang)}
-                    style={{ scale: 1.05 }}
-                    className={`absolute inset-0 w-full h-full object-cover group-hover:scale-[1.10] transition-transform duration-[1.5s] ease-out mix-blend-luminosity hover:mix-blend-normal opacity-80 group-hover:opacity-100 ${(project.video || project.videos?.length) ? "group-hover:opacity-0" : ""}`}
-                    referrerPolicy="no-referrer"
-                    loading="lazy"
-                    aspectRatio="4/3"
-                    containerClassName="w-full h-full"
-                    fallbackSrc="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80"
-                  />
-                  
-                  {isHovered && (project.video || (project.videos && project.videos.length > 0)) && (
-                    <video
-                      src={project.videos?.[0] || project.video}
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      className="absolute inset-0 w-full h-full object-cover opacity-100 scale-105 hover:scale-100 transition-all duration-700 pointer-events-none"
+                (!project.image && (!project.images || project.images.length === 0)) ? (
+                  /* GitHub Icon Placeholder */
+                  <div className="flex flex-col items-center justify-center gap-3 w-full h-full bg-zinc-950/40 dark:bg-zinc-950/60 p-4 transition-all duration-500 group-hover:bg-zinc-950/25">
+                    <motion.div
+                      whileHover={{ rotate: 12, scale: 1.1 }}
+                      className="p-4 rounded-full bg-zinc-800/10 dark:bg-zinc-800/30 border border-zinc-700/20 text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-200 group-hover:border-zinc-500/30 transition-all duration-300"
+                    >
+                      <Github size={36} className="stroke-[1.5]" />
+                    </motion.div>
+                    <span className="font-mono text-[9px] uppercase tracking-wider text-zinc-500 dark:text-zinc-500 group-hover:text-zinc-300 transition-colors duration-300">
+                      GitHub Repository
+                    </span>
+                  </div>
+                ) : (
+                  <>
+                    <SafeImage
+                      src={project.image}
+                      alt={getProjectLocalizedValue(project, "title", currentLang)}
+                      style={{ scale: 1.05 }}
+                      className={`absolute inset-0 w-full h-full object-cover group-hover:scale-[1.10] transition-transform duration-[1.5s] ease-out mix-blend-luminosity hover:mix-blend-normal opacity-80 group-hover:opacity-100 ${(project.video || project.videos?.length) ? "group-hover:opacity-0" : ""}`}
+                      referrerPolicy="no-referrer"
+                      loading="lazy"
+                      aspectRatio="4/3"
+                      containerClassName="w-full h-full"
+                      fallbackSrc="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80"
                     />
-                  )}
-                </>
+                    
+                    {isHovered && (project.video || (project.videos && project.videos.length > 0)) && (
+                      <video
+                        src={project.videos?.[0] || project.video}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        className="absolute inset-0 w-full h-full object-cover opacity-100 scale-105 hover:scale-100 transition-all duration-700 pointer-events-none"
+                      />
+                    )}
+                  </>
+                )
               ) : (
                 /* Sleek animated wireframe during virtualization */
                 <div className={`w-full h-full animate-pulse ${isDarkMode ? "bg-zinc-900/30" : "bg-zinc-250/30"}`} />
@@ -2802,7 +2814,11 @@ export default function App() {
               liveDemoUrl: matchedCurated.liveDemoUrl || repo.liveDemoUrl,
             };
           }
-          return repo;
+          return {
+            ...repo,
+            image: "", // Clear Unsplash fallback images for generic GitHub repositories
+            images: [],
+          };
         });
       }
 
@@ -6792,6 +6808,33 @@ export default function App() {
                           </div>
                         </div>
                       </div>
+                    </div>
+                  ) : mediaItems.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center gap-4 w-full h-full p-8 text-center bg-zinc-950/20 dark:bg-zinc-950/45">
+                      <motion.div
+                        initial={{ scale: 0.8, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{ delay: 0.15, duration: 0.5, ease: "easeOut" }}
+                        className="p-6 rounded-full bg-zinc-850/20 border border-zinc-700/20 text-zinc-400 dark:text-zinc-500"
+                      >
+                        <Github size={50} className="stroke-[1.2]" />
+                      </motion.div>
+                      <motion.p
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.25, duration: 0.4 }}
+                        className="text-xs font-mono uppercase tracking-widest text-zinc-400 dark:text-zinc-300 max-w-xs"
+                      >
+                        GitHub Open Source Repository
+                      </motion.p>
+                      <motion.p
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.35, duration: 0.4 }}
+                        className="text-[11px] text-zinc-500 dark:text-zinc-400 max-w-sm font-sans"
+                      >
+                        This project is served directly from our live source repositories on GitHub. Explore code pipelines, dependency declarations, and branch structures in the project details.
+                      </motion.p>
                     </div>
                   ) : (
                     <SafeImage

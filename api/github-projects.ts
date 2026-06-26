@@ -329,9 +329,6 @@ export default async function handler(req: any, res: any) {
 
       const year = repo.updated_at ? new Date(repo.updated_at).getFullYear().toString() : "2025";
 
-      // Seed with Unsplash/Picsum to make sure every project looks absolutely gorgeous and themed
-      const imageUrl = `https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80&sig=${repo.id || idx}`;
-
       return {
         id: repo.id || idx + 1000,
         title: repo.name.replace(/[-_]/g, " ").replace(/\w\S*/g, (txt: string) => {
@@ -339,11 +336,8 @@ export default async function handler(req: any, res: any) {
         }),
         year,
         category: repo.language ? `${repo.language} Repo` : "Open Source Project",
-        image: imageUrl,
-        images: [
-          imageUrl,
-          `https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&w=1200&q=80&sig=${(repo.id || idx) + 1}`,
-        ],
+        image: "",
+        images: [],
         description: repo.description || `A dynamic open-source project hosted on GitHub: ${repo.name}. Fully open for contribution, testing, and sharing. Star the repository to show support!`,
         technologies: techList,
         tags: Array.from(new Set(tags)),
