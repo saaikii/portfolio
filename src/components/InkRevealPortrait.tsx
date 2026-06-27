@@ -150,12 +150,12 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
       ? { type: "spring" as const, stiffness: 120, damping: 22 }
       : { duration: dur, ease: "easeOut" as const };
 
-    animate(baseRadius1, isPortraitHovered ? 62 : 0, opts);
-    animate(baseRadiusSat1, isPortraitHovered ? 32 : 0, isPortraitHovered ? { type: "spring", stiffness: 100, damping: 20 } : { duration: dur, ease: "easeOut" });
-    animate(baseRadius2, isPortraitHovered ? 46 : 0, isPortraitHovered ? { type: "spring", stiffness: 95, damping: 18 } : { duration: dur, ease: "easeOut" });
-    animate(baseRadiusSat2, isPortraitHovered ? 26 : 0, isPortraitHovered ? { type: "spring", stiffness: 85, damping: 17 } : { duration: dur, ease: "easeOut" });
-    animate(baseRadius3, isPortraitHovered ? 36 : 0, isPortraitHovered ? { type: "spring", stiffness: 75, damping: 15 } : { duration: dur, ease: "easeOut" });
-    animate(baseRadius4, isPortraitHovered ? 24 : 0, isPortraitHovered ? { type: "spring", stiffness: 55, damping: 13 } : { duration: dur, ease: "easeOut" });
+    animate(baseRadius1, isPortraitHovered ? 82 : 0, opts);
+    animate(baseRadiusSat1, isPortraitHovered ? 44 : 0, isPortraitHovered ? { type: "spring", stiffness: 100, damping: 20 } : { duration: dur, ease: "easeOut" });
+    animate(baseRadius2, isPortraitHovered ? 60 : 0, isPortraitHovered ? { type: "spring", stiffness: 95, damping: 18 } : { duration: dur, ease: "easeOut" });
+    animate(baseRadiusSat2, isPortraitHovered ? 34 : 0, isPortraitHovered ? { type: "spring", stiffness: 85, damping: 17 } : { duration: dur, ease: "easeOut" });
+    animate(baseRadius3, isPortraitHovered ? 48 : 0, isPortraitHovered ? { type: "spring", stiffness: 75, damping: 15 } : { duration: dur, ease: "easeOut" });
+    animate(baseRadius4, isPortraitHovered ? 32 : 0, isPortraitHovered ? { type: "spring", stiffness: 55, damping: 13 } : { duration: dur, ease: "easeOut" });
   }, [isPortraitHovered, isActuallyMobile, baseRadius1, baseRadiusSat1, baseRadius2, baseRadiusSat2, baseRadius3, baseRadius4]);
 
   // Track dynamic product of base radius * pooling factor for a highly reactive viscous experience
