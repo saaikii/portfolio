@@ -7,9 +7,10 @@ interface TopographicBackgroundProps {
   entranceProgress?: MotionValue<number>;
 }
 
-// 2D Noise helper for smooth organic topography
+// 2D Noise helper for smooth organic topography using highly optimized Float32 and Int32 flat tables
 class SmoothNoise2D {
-  private p: number[] = new Array(512);
+  private p: Int32Array = new Int32Array(512);
+  private pFloat: Float32Array = new Float32Array(512);
   
   constructor() {
     // Deterministic/reproducible seed, but randomized slightly for variation
@@ -28,6 +29,9 @@ class SmoothNoise2D {
     for (let i = 0; i < 256; i++) {
       this.p[i] = permutation[i];
       this.p[256 + i] = permutation[i];
+    }
+    for (let i = 0; i < 512; i++) {
+      this.pFloat[i] = this.p[i] / 255.0;
     }
   }
 
@@ -51,15 +55,13 @@ class SmoothNoise2D {
     const u = this.fade(xf);
     const v = this.fade(yf);
 
-    const aa = this.p[this.p[X] + Y];
-    const ab = this.p[this.p[X] + Y + 1];
-    const ba = this.p[this.p[X + 1] + Y];
-    const bb = this.p[this.p[X + 1] + Y + 1];
+    const idxA = this.p[X] + Y;
+    const idxB = this.p[X + 1] + Y;
 
-    const valAA = aa / 255;
-    const valAB = ab / 255;
-    const valBA = ba / 255;
-    const valBB = bb / 255;
+    const valAA = this.pFloat[idxA];
+    const valAB = this.pFloat[idxA + 1];
+    const valBA = this.pFloat[idxB];
+    const valBB = this.pFloat[idxB + 1];
 
     return this.lerp(v, this.lerp(u, valAA, valBA), this.lerp(u, valAB, valBB));
   }
@@ -68,35 +70,7 @@ class SmoothNoise2D {
 export const TopographicBackground: React.FC<TopographicBackgroundProps> = ({ isDarkMode, progress, entranceProgress }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  
-  // High-performance useRef coordinates to prevent unnecessary React re-renders and animation recalculations during mouse movement
-  const mouseRef = useRef({ x: -1000, y: -1000, active: false });
   const noiseGenerator = useRef(new SmoothNoise2D());
-
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      mouseRef.current = {
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top,
-        active: true
-      };
-    };
-
-    const handleMouseLeave = () => {
-      mouseRef.current.active = false;
-    };
-
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    document.addEventListener("mouseleave", handleMouseLeave, { passive: true });
-    
-    return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseleave", handleMouseLeave);
-    };
-  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -109,9 +83,9 @@ export const TopographicBackground: React.FC<TopographicBackgroundProps> = ({ is
     let width = 0;
     let height = 0;
 
-    // Streamlined grid size for smooth contours with half the CPU footprint
-    let cols = 70;
-    let rows = 48;
+    // Highly optimized streamlined grid size with 3x less cell evaluations
+    let cols = 28;
+    let rows = 19;
     let grid: number[][] = [];
 
     const resizeMatrix = () => {
@@ -128,16 +102,16 @@ export const TopographicBackground: React.FC<TopographicBackgroundProps> = ({ is
       canvas.style.height = `${height}px`;
       ctx.scale(dpr, dpr);
 
-      // Adjust resolution for device classes
+      // Lower resolution to ensure ultra-smooth performance on any screen
       if (width < 640) {
-        cols = 40;
-        rows = 28;
+        cols = 14;
+        rows = 10;
       } else if (width < 1024) {
-        cols = 55;
-        rows = 38;
+        cols = 20;
+        rows = 14;
       } else {
-        cols = 70;
-        rows = 48;
+        cols = 28;
+        rows = 19;
       }
 
       // Initialize grid layout
@@ -212,99 +186,84 @@ export const TopographicBackground: React.FC<TopographicBackgroundProps> = ({ is
       const cellW = width / (cols - 1);
       const cellH = height / (rows - 1);
 
-      // Precompute Y-coordinates and noise offsets to save heavy operations inside the nested loop
-      const yNoise1 = new Float32Array(rows);
-      const yNoise2 = new Float32Array(rows);
+      // Precompute Y-coordinates
       const gyArr = new Float32Array(rows);
       for (let r = 0; r < rows; r++) {
-        const gy = r * cellH;
-        gyArr[r] = gy;
-        yNoise1[r] = gy * 0.0018 + time * 0.25;
-        yNoise2[r] = gy * 0.0048 - time * 0.5;
+        gyArr[r] = r * cellH;
       }
 
-      const mouseX = mouseRef.current.x;
-      const mouseY = mouseRef.current.y;
-      const mouseActive = mouseRef.current.active;
-
-      // Generate Altitude field at grid coordinates
+      // Generate Altitude field at grid coordinates with fluid domain warping for a liquid metal marble flow
       for (let c = 0; c < cols; c++) {
         const gx = c * cellW;
-        const tnx1 = gx * 0.0016 + time * 0.25;
-        const tnx2 = gx * 0.0045 + time * 0.4;
-
         for (let r = 0; r < rows; r++) {
-          const val1 = noiseGenerator.current.noise(tnx1, yNoise1[r]);
-          const val2 = noiseGenerator.current.noise(tnx2, yNoise2[r]);
+          const gy = gyArr[r];
 
-          // Combined elevation value in range [0, 1]
-          let altitude = val1 * 0.65 + val2 * 0.35;
+          // Domain warping (liquid marble flow effect matching the reference photo)
+          const warpX = noiseGenerator.current.noise(gx * 0.003 + time * 0.18, gy * 0.003 + time * 0.12) * 150.0;
+          const warpY = noiseGenerator.current.noise(gx * 0.003 - time * 0.12, gy * 0.003 + time * 0.18) * 150.0;
 
-          // Mouse proximity can modify the elevation field elegantly (create topographic peaks/valleys on hover)
-          if (mouseActive) {
-            const dx = gx - mouseX;
-            const dy = gyArr[r] - mouseY;
-            const distSqr = dx * dx + dy * dy;
-            const rMax = 280;
-            const rMaxSqr = 78400; // 280 * 280
-            if (distSqr < rMaxSqr) {
-              const dist = Math.sqrt(distSqr);
-              const f = Math.pow(1 - dist / rMax, 2.5);
-              altitude += f * 0.35;
-            }
-          }
+          const wx = gx + warpX;
+          const wy = gy + warpY;
 
-          // Apply the dynamic formation scaling to the altitude field.
-          // This causes mountains to rise from the floor and contours to expand from their peaks!
+          // Dual-octave noise sample on warped coordinates to produce deep swirling metal patterns
+          const val1 = noiseGenerator.current.noise(wx * 0.0016 + time * 0.15, wy * 0.0018 + time * 0.12);
+          const val2 = noiseGenerator.current.noise(wx * 0.0042 - time * 0.22, wy * 0.0045 + time * 0.18);
+
+          const altitude = val1 * 0.65 + val2 * 0.35;
+
           grid[c][r] = altitude * smoothFormation;
         }
       }
 
       // Beautiful elevation thresholds (topographic contour lines)
-      // We render about 11 detailed iso-contour rings
       const levels = [0.25, 0.31, 0.37, 0.43, 0.49, 0.55, 0.61, 0.67, 0.73, 0.79, 0.85];
 
+      // Ultra-Realistic Liquid Chrome Gradient based on the reference photo:
+      // Includes specular whites, deep glossy blacks, metallic lavenders, sky blues, and silver-gray transition sweeps.
+      const shineShift = Math.sin(time * 2.5) * 0.15; // smooth slow sliding highlights
+      const grad = ctx.createLinearGradient(0, 0, width, height);
+      
+      const stops = isDarkMode ? [
+        { pos: 0.0, color: "rgba(10, 10, 16, 0.95)" },      // Dark Obsidian Valley
+        { pos: 0.12, color: "rgba(125, 135, 165, 0.9)" },    // Muted steel blue
+        { pos: 0.22, color: "rgba(255, 255, 255, 1.0)" },    // Specular silver highlight
+        { pos: 0.32, color: "rgba(180, 165, 215, 0.95)" },   // Molten lavender-lilac
+        { pos: 0.45, color: "rgba(8, 8, 12, 1.0)" },         // Glossy black valley
+        { pos: 0.58, color: "rgba(240, 245, 255, 1.0)" },    // Platinum highlight
+        { pos: 0.70, color: "rgba(150, 180, 215, 0.9)" },    // Electric sky-blue
+        { pos: 0.82, color: "rgba(255, 255, 255, 1.0)" },    // Secondary hot specular highlight
+        { pos: 0.92, color: "rgba(110, 115, 135, 0.9)" },    // Soft gray brushed chrome
+        { pos: 1.0, color: "rgba(15, 15, 22, 0.95)" }        // Dark obsidian valley
+      ] : [
+        // Light Mode Chrome: high reflection, sky blues and lavenders with polished steel cuts
+        { pos: 0.0, color: "rgba(20, 20, 35, 0.95)" },       // Deep graphite steel
+        { pos: 0.15, color: "rgba(185, 175, 215, 0.95)" },   // Soft liquid lavender
+        { pos: 0.28, color: "rgba(255, 255, 255, 1.0)" },    // Specular platinum white
+        { pos: 0.40, color: "rgba(60, 65, 85, 0.95)" },      // Cool graphite valley
+        { pos: 0.52, color: "rgba(255, 255, 255, 1.0)" },    // Secondary hot highlight
+        { pos: 0.65, color: "rgba(155, 185, 220, 0.9)" },    // Reflected sky-blue
+        { pos: 0.78, color: "rgba(30, 32, 45, 0.95)" },      // Dark charcoal crease
+        { pos: 0.90, color: "rgba(240, 242, 250, 1.0)" },    // Silver-white highlight
+        { pos: 1.0, color: "rgba(40, 42, 55, 0.95)" }        // Steel/graphite edge
+      ];
+
+      stops.forEach(s => {
+        let shiftedPos = s.pos + shineShift;
+        if (shiftedPos < 0) shiftedPos = 0;
+        if (shiftedPos > 1) shiftedPos = 1;
+        grad.addColorStop(shiftedPos, s.color);
+      });
+
       levels.forEach((threshold) => {
-        // Base typography style alpha. The master contours are slightly brighter, lower levels more subtle.
         const isMajor = Math.abs(threshold * 100 % 3) < 0.1; 
         
-        // Boosted base opacities for robust legibility as requested (especially in light mode)
-        // Multiplied by smoothFormation to fade gracefully while contracting/expanding
+        // Multiplied by smoothFormation to fade gracefully
         const strokeAlpha = (isDarkMode 
           ? (isMajor ? 0.38 : 0.24)
           : (isMajor ? 0.52 : 0.36)) * smoothFormation;
 
-        // Dynamic metal chrome gradient that flows dynamically across the canvas coordinates
-        const shineShift = Math.sin(time * 4.0) * 0.2;
-        const grad = ctx.createLinearGradient(0, 0, width, height);
-        
-        const s = strokeAlpha;
-        if (isDarkMode) {
-          // Dark Mode Chrome: High specular white highlights, steel grey valleys, blueish silver midtones
-          grad.addColorStop(0.0, `rgba(110, 125, 140, ${s * 0.4})`); // Pewter/steel edge
-          grad.addColorStop(Math.max(0, Math.min(1, 0.15 + shineShift)), `rgba(255, 255, 255, ${s * 1.5})`); // Intense mirror reflection
-          grad.addColorStop(Math.max(0, Math.min(1, 0.35 + shineShift)), `rgba(160, 175, 195, ${s * 0.8})`); // Cool brushed silver
-          grad.addColorStop(Math.max(0, Math.min(1, 0.55 + shineShift)), `rgba(50, 60, 70, ${s * 0.3})`);   // Dark reflection line (high contrast)
-          grad.addColorStop(Math.max(0, Math.min(1, 0.75 + shineShift)), `rgba(240, 245, 255, ${s * 1.3})`); // Platinum reflection
-          grad.addColorStop(1.0, `rgba(120, 135, 150, ${s * 0.5})`); // Steel finish
-        } else {
-          // Light Mode Chrome: Highly reflective dark steel cuts with gleaming platinum highlights
-          grad.addColorStop(0.0, `rgba(20, 30, 50, ${s * 0.9})`); // Deep carbon steel
-          grad.addColorStop(Math.max(0, Math.min(1, 0.25 + shineShift)), `rgba(148, 163, 184, ${s * 0.8})`); // Silver gray
-          grad.addColorStop(Math.max(0, Math.min(1, 0.5 + shineShift)), `rgba(255, 255, 255, ${s * 1.6})`); // Brilliant light reflection
-          grad.addColorStop(Math.max(0, Math.min(1, 0.75 + shineShift)), `rgba(71, 85, 105, ${s * 0.7})`);  // Deep pewter
-          grad.addColorStop(1.0, `rgba(35, 45, 65, ${s * 0.95})`); // Polished graphite
-        }
-
-        ctx.strokeStyle = grad;
-        // Make strokes slightly thicker so the chrome metallic gradient is clearly visible
-        ctx.lineWidth = isMajor ? 1.6 : 1.1;
-
-        // Render a subtle 3D metal bevel/shadow to give depth and realism
-        ctx.shadowColor = isDarkMode ? "rgba(0, 0, 0, 0.85)" : "rgba(255, 255, 255, 0.75)";
-        ctx.shadowBlur = isDarkMode ? 2.5 : 1.5;
-        ctx.shadowOffsetX = isDarkMode ? 1.2 : 0.6;
-        ctx.shadowOffsetY = isDarkMode ? 1.2 : 0.6;
+        // Apply alpha globally
+        ctx.globalAlpha = strokeAlpha;
 
         ctx.beginPath();
 
@@ -317,13 +276,11 @@ export const TopographicBackground: React.FC<TopographicBackgroundProps> = ({ is
             const y0 = r * cellH;
             const y1 = (r + 1) * cellH;
 
-            // Values at cell corners
             const v00 = grid[c][r];
             const v10 = grid[c + 1][r];
             const v11 = grid[c + 1][r + 1];
             const v01 = grid[c][r + 1];
 
-            // Build binary mask
             let mask = 0;
             if (v00 >= threshold) mask |= 1;
             if (v10 >= threshold) mask |= 2;
@@ -332,13 +289,11 @@ export const TopographicBackground: React.FC<TopographicBackgroundProps> = ({ is
 
             if (mask === 0 || mask === 15) continue;
 
-            // Interpolate coordinates on all 4 corners
             const pTop = getIntersection(x0, y0, v00, x1, y0, v10, threshold);
             const pRight = getIntersection(x1, y0, v10, x1, y1, v11, threshold);
             const pBottom = getIntersection(x0, y1, v01, x1, y1, v11, threshold);
             const pLeft = getIntersection(x0, y0, v00, x0, y1, v01, threshold);
 
-            // Marching squares edge connection logic (14 active states)
             switch (mask) {
               case 1:
               case 14:
@@ -385,10 +340,27 @@ export const TopographicBackground: React.FC<TopographicBackgroundProps> = ({ is
             }
           }
         }
+
+        // --- 3D DUAL-STROKE METAL TUBE EFFECT ---
+        // Step 1: Draw the underlying beveled deep outline to establish massive 3D depth
+        ctx.lineWidth = isMajor ? 11.0 : 7.0;
+        ctx.strokeStyle = isDarkMode ? "rgba(5, 5, 10, 0.95)" : "rgba(25, 25, 35, 0.95)";
+        
+        ctx.shadowColor = isDarkMode ? "rgba(0, 0, 0, 0.9)" : "rgba(255, 255, 255, 0.85)";
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetX = isDarkMode ? 3.0 : 1.5;
+        ctx.shadowOffsetY = isDarkMode ? 3.0 : 1.5;
+        ctx.stroke();
+
+        // Step 2: Draw the gleaming multi-stop liquid chrome gradient core right down the center
+        ctx.shadowColor = "transparent";
+        ctx.lineWidth = isMajor ? 5.5 : 3.5;
+        ctx.strokeStyle = grad;
         ctx.stroke();
       });
 
-      // Reset shadows to ensure clean state for subsequent rendering frames
+      // Reset global alpha and shadows to ensure clean state for subsequent rendering frames
+      ctx.globalAlpha = 1.0;
       ctx.shadowColor = "transparent";
       ctx.shadowBlur = 0;
       ctx.shadowOffsetX = 0;
