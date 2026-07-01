@@ -260,9 +260,6 @@ export const TopographicBackground: React.FC<TopographicBackgroundProps> = ({ is
         }
       }
 
-      // Thin elegant strokes
-      ctx.lineWidth = 1.1;
-
       // Beautiful elevation thresholds (topographic contour lines)
       // We render about 11 detailed iso-contour rings
       const levels = [0.25, 0.31, 0.37, 0.43, 0.49, 0.55, 0.61, 0.67, 0.73, 0.79, 0.85];
@@ -274,12 +271,40 @@ export const TopographicBackground: React.FC<TopographicBackgroundProps> = ({ is
         // Boosted base opacities for robust legibility as requested (especially in light mode)
         // Multiplied by smoothFormation to fade gracefully while contracting/expanding
         const strokeAlpha = (isDarkMode 
-          ? (isMajor ? 0.24 : 0.16)
-          : (isMajor ? 0.35 : 0.24)) * smoothFormation;
+          ? (isMajor ? 0.38 : 0.24)
+          : (isMajor ? 0.52 : 0.36)) * smoothFormation;
 
-        ctx.strokeStyle = isDarkMode 
-          ? `rgba(255, 255, 255, ${strokeAlpha})` 
-          : `rgba(24, 24, 27, ${strokeAlpha})`;
+        // Dynamic metal chrome gradient that flows dynamically across the canvas coordinates
+        const shineShift = Math.sin(time * 4.0) * 0.2;
+        const grad = ctx.createLinearGradient(0, 0, width, height);
+        
+        const s = strokeAlpha;
+        if (isDarkMode) {
+          // Dark Mode Chrome: High specular white highlights, steel grey valleys, blueish silver midtones
+          grad.addColorStop(0.0, `rgba(110, 125, 140, ${s * 0.4})`); // Pewter/steel edge
+          grad.addColorStop(Math.max(0, Math.min(1, 0.15 + shineShift)), `rgba(255, 255, 255, ${s * 1.5})`); // Intense mirror reflection
+          grad.addColorStop(Math.max(0, Math.min(1, 0.35 + shineShift)), `rgba(160, 175, 195, ${s * 0.8})`); // Cool brushed silver
+          grad.addColorStop(Math.max(0, Math.min(1, 0.55 + shineShift)), `rgba(50, 60, 70, ${s * 0.3})`);   // Dark reflection line (high contrast)
+          grad.addColorStop(Math.max(0, Math.min(1, 0.75 + shineShift)), `rgba(240, 245, 255, ${s * 1.3})`); // Platinum reflection
+          grad.addColorStop(1.0, `rgba(120, 135, 150, ${s * 0.5})`); // Steel finish
+        } else {
+          // Light Mode Chrome: Highly reflective dark steel cuts with gleaming platinum highlights
+          grad.addColorStop(0.0, `rgba(20, 30, 50, ${s * 0.9})`); // Deep carbon steel
+          grad.addColorStop(Math.max(0, Math.min(1, 0.25 + shineShift)), `rgba(148, 163, 184, ${s * 0.8})`); // Silver gray
+          grad.addColorStop(Math.max(0, Math.min(1, 0.5 + shineShift)), `rgba(255, 255, 255, ${s * 1.6})`); // Brilliant light reflection
+          grad.addColorStop(Math.max(0, Math.min(1, 0.75 + shineShift)), `rgba(71, 85, 105, ${s * 0.7})`);  // Deep pewter
+          grad.addColorStop(1.0, `rgba(35, 45, 65, ${s * 0.95})`); // Polished graphite
+        }
+
+        ctx.strokeStyle = grad;
+        // Make strokes slightly thicker so the chrome metallic gradient is clearly visible
+        ctx.lineWidth = isMajor ? 1.6 : 1.1;
+
+        // Render a subtle 3D metal bevel/shadow to give depth and realism
+        ctx.shadowColor = isDarkMode ? "rgba(0, 0, 0, 0.85)" : "rgba(255, 255, 255, 0.75)";
+        ctx.shadowBlur = isDarkMode ? 2.5 : 1.5;
+        ctx.shadowOffsetX = isDarkMode ? 1.2 : 0.6;
+        ctx.shadowOffsetY = isDarkMode ? 1.2 : 0.6;
 
         ctx.beginPath();
 
@@ -362,6 +387,12 @@ export const TopographicBackground: React.FC<TopographicBackgroundProps> = ({ is
         }
         ctx.stroke();
       });
+
+      // Reset shadows to ensure clean state for subsequent rendering frames
+      ctx.shadowColor = "transparent";
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 0;
 
       animationFrameId = requestAnimationFrame(render);
     };
