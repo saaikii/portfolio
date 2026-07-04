@@ -3225,7 +3225,10 @@ export default function App() {
   const [currentTestimonial, setCurrentTestimonial] = useState(0);
   const [activeSkillCategory, setActiveSkillCategory] = useState(-1);
   const [startMainAnimations, setStartMainAnimations] = useState(false);
-  const [isMobileDevice, setIsMobileDevice] = useState(false);
+  const [isMobileDevice, setIsMobileDevice] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.innerWidth < 768 || "ontouchstart" in window || navigator.maxTouchPoints > 0;
+  });
 
   useEffect(() => {
     // Check local storage for consent safely
