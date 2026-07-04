@@ -2386,12 +2386,18 @@ export default function App() {
   const [isPortraitHovered, setIsPortraitHovered] = useState(false);
 
   const [isDarkMode, setIsDarkMode] = useState(() => {
-    const saved = localStorage.getItem("isDarkMode");
-    return saved !== null ? JSON.parse(saved) : true;
+    try {
+      const saved = localStorage.getItem("isDarkMode");
+      return saved !== null ? JSON.parse(saved) : true;
+    } catch {
+      return true;
+    }
   });
 
   useEffect(() => {
-    localStorage.setItem("isDarkMode", JSON.stringify(isDarkMode));
+    try {
+      localStorage.setItem("isDarkMode", JSON.stringify(isDarkMode));
+    } catch {}
     document.documentElement.classList.toggle("dark", isDarkMode);
   }, [isDarkMode]);
 
@@ -2672,12 +2678,18 @@ export default function App() {
   ];
   
   const [currentLang, setCurrentLang] = useState(() => {
-    const saved = localStorage.getItem("currentLang");
-    return saved !== null ? saved : LANGUAGES[0].code;
+    try {
+      const saved = localStorage.getItem("currentLang");
+      return saved !== null ? saved : LANGUAGES[0].code;
+    } catch {
+      return LANGUAGES[0].code;
+    }
   });
 
   useEffect(() => {
-    localStorage.setItem("currentLang", currentLang);
+    try {
+      localStorage.setItem("currentLang", currentLang);
+    } catch {}
   }, [currentLang]);
   const [isLangMenuOpen, setIsLangMenuOpen] = useState(false);
   const [isCompactMenuOpen, setIsCompactMenuOpen] = useState(false);
@@ -3216,29 +3228,42 @@ export default function App() {
   const [isMobileDevice, setIsMobileDevice] = useState(false);
 
   useEffect(() => {
-    // Check local storage for consent
-    const consent = localStorage.getItem("cookieConsent");
-    if (!consent && !isAppLoading) {
-      // Delay slightly after loading so it doesn't appear immediately
-      const timer = setTimeout(() => setShowCookieConsent(true), 1500);
-      return () => clearTimeout(timer);
+    // Check local storage for consent safely
+    try {
+      const consent = localStorage.getItem("cookieConsent");
+      if (!consent && !isAppLoading) {
+        // Delay slightly after loading so it doesn't appear immediately
+        const timer = setTimeout(() => setShowCookieConsent(true), 1500);
+        return () => clearTimeout(timer);
+      }
+    } catch {
+      // safe fallback
     }
   }, [isAppLoading]);
 
   useEffect(() => {
-    // Initialize click count
-    const consent = localStorage.getItem("cookieConsent");
-    const currentCount =
-      consent === "true"
-        ? parseInt(localStorage.getItem("globalClickCount") || "0")
-        : 0;
+    // Initialize click count safely
+    let currentCount = 0;
+    try {
+      const consent = localStorage.getItem("cookieConsent");
+      currentCount =
+        consent === "true"
+          ? parseInt(localStorage.getItem("globalClickCount") || "0")
+          : 0;
+    } catch {
+      currentCount = 0;
+    }
     setClickCount(currentCount);
 
     const handleGlobalClick = () => {
       setClickCount((prev) => {
         const next = prev + 1;
-        if (localStorage.getItem("cookieConsent") === "true") {
-          localStorage.setItem("globalClickCount", next.toString());
+        try {
+          if (localStorage.getItem("cookieConsent") === "true") {
+            localStorage.setItem("globalClickCount", next.toString());
+          }
+        } catch {
+          // safe fallback
         }
         return next;
       });
@@ -7508,11 +7533,15 @@ export default function App() {
                 <div className="flex flex-col sm:flex-row gap-3 mt-4">
                   <button
                     onClick={() => {
-                      localStorage.setItem("cookieConsent", "true");
-                      const currentDocked = sessionStorage.getItem("musicPlayerDocked");
-                      if (currentDocked) {
-                        localStorage.setItem("musicPlayerDocked", currentDocked);
-                        sessionStorage.removeItem("musicPlayerDocked");
+                      try {
+                        localStorage.setItem("cookieConsent", "true");
+                        const currentDocked = sessionStorage.getItem("musicPlayerDocked");
+                        if (currentDocked) {
+                          localStorage.setItem("musicPlayerDocked", currentDocked);
+                          sessionStorage.removeItem("musicPlayerDocked");
+                        }
+                      } catch {
+                        // safe fallback
                       }
                       setShowCookieConsent(false);
                     }}
@@ -7526,9 +7555,13 @@ export default function App() {
                   </button>
                   <button
                     onClick={() => {
-                      localStorage.setItem("cookieConsent", "refused");
-                      localStorage.removeItem("globalClickCount");
-                      localStorage.removeItem("musicPlayerDocked");
+                      try {
+                        localStorage.setItem("cookieConsent", "refused");
+                        localStorage.removeItem("globalClickCount");
+                        localStorage.removeItem("musicPlayerDocked");
+                      } catch {
+                        // safe fallback
+                      }
                       setClickCount(0);
                       setShowCookieConsent(false);
                     }}
