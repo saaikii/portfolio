@@ -291,6 +291,21 @@ html.dark .animate-rainbow-gradient {
   scrollbar-width: none;
 }
 
+/* Custom subtle scrollbar for the GitHub contribution matrix */
+#github-matrix-wrapper::-webkit-scrollbar {
+  height: 5px;
+}
+#github-matrix-wrapper::-webkit-scrollbar-track {
+  background: transparent;
+}
+#github-matrix-wrapper::-webkit-scrollbar-thumb {
+  background: rgba(161, 161, 170, 0.25);
+  border-radius: 99px;
+}
+#github-matrix-wrapper::-webkit-scrollbar-thumb:hover {
+  background: rgba(161, 161, 170, 0.45);
+}
+
 /* Print Styles for Professional CV PDF Export */
 @media print {
   @page {

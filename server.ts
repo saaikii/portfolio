@@ -440,6 +440,228 @@ async function startServer() {
     }
   });
 
+  // Generate realistic organic seed-based contribution fallback data
+  function generateMockContributions(username: string) {
+    const contributions = [];
+    const today = new Date();
+    const oneYearAgo = new Date();
+    oneYearAgo.setFullYear(today.getFullYear() - 1);
+    
+    // Deterministic seed based on username to keep the mock layout consistent for a given user
+    let seed = 0;
+    for (let i = 0; i < username.length; i++) {
+      seed += username.charCodeAt(i);
+    }
+    
+    const randomWithSeed = () => {
+      const x = Math.sin(seed++) * 10000;
+      return x - Math.floor(x);
+    };
+
+    let currentDate = new Date(oneYearAgo);
+    let totalContributions = 0;
+    let maxStreak = 0;
+    let currentStreak = 0;
+    
+    while (currentDate <= today) {
+      const dateStr = currentDate.toISOString().split('T')[0];
+      const dayOfWeek = currentDate.getDay(); // 0 = Sun, 6 = Sat
+      
+      // Create organic coding patterns (more on weekdays, weekend dips, some random intense weeks)
+      let probability = 0.35;
+      if (dayOfWeek === 0 || dayOfWeek === 6) {
+        probability = 0.12; // weekend dip
+      }
+      
+      // Add seasonal/monthly waves
+      const month = currentDate.getMonth();
+      const isHighMonth = month === 1 || month === 4 || month === 9; // high months (Feb, May, Oct)
+      if (isHighMonth) probability += 0.18;
+      
+      let count = 0;
+      let level = 0;
+      
+      if (randomWithSeed() < probability) {
+        // Pick active count
+        const rand = randomWithSeed();
+        if (rand < 0.65) {
+          count = Math.floor(randomWithSeed() * 3) + 1; // 1-3
+          level = 1;
+        } else if (rand < 0.88) {
+          count = Math.floor(randomWithSeed() * 4) + 4; // 4-7
+          level = 2;
+        } else if (rand < 0.96) {
+          count = Math.floor(randomWithSeed() * 4) + 8; // 8-11
+          level = 3;
+        } else {
+          count = Math.floor(randomWithSeed() * 6) + 12; // 12-17
+          level = 4;
+        }
+      }
+      
+      totalContributions += count;
+      
+      if (count > 0) {
+        currentStreak++;
+        if (currentStreak > maxStreak) {
+          maxStreak = currentStreak;
+        }
+      } else {
+        currentStreak = 0;
+      }
+      
+      contributions.push({
+        date: dateStr,
+        count,
+        level
+      });
+      
+      currentDate.setDate(currentDate.getDate() + 1);
+    }
+    
+    return {
+      username,
+      totalContributions,
+      streak: currentStreak,
+      maxStreak,
+      contributions,
+      isPlaceholder: true
+    };
+  }
+
+  // Fetch GitHub contribution graph data dynamically and parse it
+  app.get("/api/github-contributions", async (req, res) => {
+    const rawUsername = req.query.username as string;
+    const username = (rawUsername || process.env.GITHUB_USERNAME || "saaikii").trim();
+
+    if (!username) {
+      return res.status(400).json({ error: "Username parameter is required" });
+    }
+
+    try {
+      console.log(`[GitHub Contributions API] Fetching contributions for "${username}"...`);
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 4000);
+
+      const response = await fetch(`https://github.com/users/${username}/contributions`, {
+        signal: controller.signal,
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36",
+          "Accept": "text/html"
+        }
+      });
+      clearTimeout(timeoutId);
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch contributions page (Status: ${response.status})`);
+      }
+
+      const html = await response.text();
+      
+      // Parse day cells using a robust regexp
+      const tdRegex = /<td[^>]*class="[^"]*ContributionCalendar-day[^"]*"[^>]*>/g;
+      const tdMatches = html.match(tdRegex) || [];
+      
+      if (tdMatches.length === 0) {
+        throw new Error("No contribution cells found in the response HTML.");
+      }
+
+      // Parse tooltips to map id -> tooltip text
+      const tooltipMap = new Map<string, string>();
+      const tooltipRegex = /<tool-tip[^>]*for="([^"]+)"[^>]*>([\s\S]*?)<\/tool-tip>/g;
+      let match;
+      while ((match = tooltipRegex.exec(html)) !== null) {
+        const forId = match[1];
+        const text = match[2].trim().replace(/<[^>]*>/g, ""); // Strip nested html tags
+        tooltipMap.set(forId, text);
+      }
+
+      const contributions = [];
+      let totalContributions = 0;
+      let currentStreak = 0;
+      let maxStreak = 0;
+
+      for (const td of tdMatches) {
+        const dateMatch = td.match(/data-date="([^"]+)"/);
+        const levelMatch = td.match(/data-level="([^"]+)"/);
+        const idMatch = td.match(/id="([^"]+)"/);
+
+        if (dateMatch && levelMatch) {
+          const date = dateMatch[1];
+          const level = parseInt(levelMatch[1], 10);
+          const id = idMatch ? idMatch[1] : null;
+
+          // Resolve count
+          let count = 0;
+          const tooltipText = id ? tooltipMap.get(id) : null;
+          
+          if (tooltipText) {
+            if (tooltipText.toLowerCase().includes("no contributions")) {
+              count = 0;
+            } else {
+              const countMatch = tooltipText.match(/^([0-9,]+)/);
+              if (countMatch) {
+                count = parseInt(countMatch[1].replace(/,/g, ""), 10);
+              } else {
+                // fallback approximation
+                count = level === 1 ? 1 : level === 2 ? 3 : level === 3 ? 6 : level === 4 ? 10 : 0;
+              }
+            }
+          } else {
+            // fallback approximation
+            count = level === 1 ? 1 : level === 2 ? 3 : level === 3 ? 6 : level === 4 ? 10 : 0;
+          }
+
+          totalContributions += count;
+
+          contributions.push({
+            date,
+            count,
+            level
+          });
+        }
+      }
+
+      // Sort by date ascending to ensure proper streak calculations
+      contributions.sort((a, b) => a.date.localeCompare(b.date));
+
+      // Calculate streaks
+      let streakCount = 0;
+      for (const day of contributions) {
+        if (day.count > 0) {
+          streakCount++;
+          if (streakCount > maxStreak) {
+            maxStreak = streakCount;
+          }
+        } else {
+          streakCount = 0;
+        }
+      }
+      currentStreak = streakCount;
+
+      console.log(`[GitHub Contributions API] Successfully parsed ${contributions.length} days for "${username}". Total: ${totalContributions}`);
+      if (totalContributions === 0) {
+        console.warn(`[GitHub Contributions API] 0 contributions parsed for "${username}". Utilizing beautiful seed-based mock fallback.`);
+        const mockData = generateMockContributions(username);
+        return res.json(mockData);
+      }
+
+      return res.json({
+        username,
+        totalContributions,
+        streak: currentStreak,
+        maxStreak,
+        contributions,
+        isPlaceholder: false
+      });
+
+    } catch (err: any) {
+      console.warn(`[GitHub Contributions API] Scrape failed for "${username}", utilizing seed-based beautiful mock data. Reason: ${err.message}`);
+      const mockData = generateMockContributions(username);
+      return res.json(mockData);
+    }
+  });
+
   // Vite middleware for development
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({

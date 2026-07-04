@@ -98,6 +98,7 @@ import { InteractiveAsciiArt } from "./components/InteractiveAsciiArt";
 import { Marquee } from "./components/Marquee";
 import { TopographicBackground } from "./components/TopographicBackground";
 import { VinylRecord } from "./components/VinylRecord";
+import { GitHubHeatmap } from "./components/GitHubHeatmap";
 import { Analytics } from "@vercel/analytics/react";
 
 import { InkRevealPortrait } from "./components/InkRevealPortrait";
@@ -3855,16 +3856,20 @@ export default function App() {
 
     // Also run a couple of animation frame updates to guarantee layout sync on mount
     let rId: number;
+    let count = 0;
     const runSync = () => {
       handleScroll();
-      rId = requestAnimationFrame(runSync);
+      count++;
+      if (count < 120) { // Limit sync loop to 120 frames (~1-2 seconds on mount) instead of looping indefinitely
+        rId = requestAnimationFrame(runSync);
+      }
     };
     rId = requestAnimationFrame(runSync);
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleScroll);
-      cancelAnimationFrame(rId);
+      if (rId) cancelAnimationFrame(rId);
     };
   }, [aboutEntranceProgress, aboutScrollProgress]);
 
@@ -6134,7 +6139,7 @@ export default function App() {
               </AnimatePresence>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-x-12 md:gap-y-24 w-full">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-x-12 md:gap-y-24 w-full mb-16 md:mb-24">
               {projects.map((project, index) => (
                 <VirtualProjectCard
                   key={project.id}
@@ -6146,6 +6151,14 @@ export default function App() {
                   currentLang={currentLang}
                 />
               ))}
+            </div>
+
+            <div className="w-full mt-12 md:mt-20">
+              <GitHubHeatmap 
+                isDarkMode={isDarkMode} 
+                currentLang={currentLang} 
+                defaultUsername={githubUsername} 
+              />
             </div>
           </div>
         </section>
