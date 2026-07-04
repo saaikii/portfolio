@@ -3516,14 +3516,14 @@ export default function App() {
     }
 
     // Force scroll to top instantly (overriding CSS smooth scroll if necessary)
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" as ScrollBehavior });
 
     // A slight delay ensures it runs after initial render and layout
     setTimeout(() => {
       window.scrollTo({
         top: 0,
         left: 0,
-        behavior: "instant" as ScrollBehavior,
+        behavior: "auto" as ScrollBehavior,
       });
     }, 50);
 
@@ -4930,7 +4930,7 @@ export default function App() {
         }
 
         // 2. Perform the instant jump (covered cleanly by curtains)
-        window.scrollTo({ top: targetScrollY, left: 0, behavior: "instant" as ScrollBehavior });
+        window.scrollTo({ top: targetScrollY, left: 0, behavior: "auto" as ScrollBehavior });
 
         // 3. Clear mobile nav if open
         setIsMobileNavOpen(false);
