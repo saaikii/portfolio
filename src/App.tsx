@@ -98,7 +98,6 @@ import { InteractiveAsciiArt } from "./components/InteractiveAsciiArt";
 import { Marquee } from "./components/Marquee";
 import { TopographicBackground } from "./components/TopographicBackground";
 import { VinylRecord } from "./components/VinylRecord";
-import { GitHubHeatmap } from "./components/GitHubHeatmap";
 import { Analytics } from "@vercel/analytics/react";
 
 import { InkRevealPortrait } from "./components/InkRevealPortrait";
@@ -2386,18 +2385,12 @@ export default function App() {
   const [isPortraitHovered, setIsPortraitHovered] = useState(false);
 
   const [isDarkMode, setIsDarkMode] = useState(() => {
-    try {
-      const saved = localStorage.getItem("isDarkMode");
-      return saved !== null ? JSON.parse(saved) : true;
-    } catch {
-      return true;
-    }
+    const saved = localStorage.getItem("isDarkMode");
+    return saved !== null ? JSON.parse(saved) : true;
   });
 
   useEffect(() => {
-    try {
-      localStorage.setItem("isDarkMode", JSON.stringify(isDarkMode));
-    } catch {}
+    localStorage.setItem("isDarkMode", JSON.stringify(isDarkMode));
     document.documentElement.classList.toggle("dark", isDarkMode);
   }, [isDarkMode]);
 
@@ -2678,18 +2671,12 @@ export default function App() {
   ];
   
   const [currentLang, setCurrentLang] = useState(() => {
-    try {
-      const saved = localStorage.getItem("currentLang");
-      return saved !== null ? saved : LANGUAGES[0].code;
-    } catch {
-      return LANGUAGES[0].code;
-    }
+    const saved = localStorage.getItem("currentLang");
+    return saved !== null ? saved : LANGUAGES[0].code;
   });
 
   useEffect(() => {
-    try {
-      localStorage.setItem("currentLang", currentLang);
-    } catch {}
+    localStorage.setItem("currentLang", currentLang);
   }, [currentLang]);
   const [isLangMenuOpen, setIsLangMenuOpen] = useState(false);
   const [isCompactMenuOpen, setIsCompactMenuOpen] = useState(false);
@@ -3225,48 +3212,32 @@ export default function App() {
   const [currentTestimonial, setCurrentTestimonial] = useState(0);
   const [activeSkillCategory, setActiveSkillCategory] = useState(-1);
   const [startMainAnimations, setStartMainAnimations] = useState(false);
-  const [isMobileDevice, setIsMobileDevice] = useState(() => {
-    if (typeof window === "undefined") return false;
-    return window.innerWidth < 768 || "ontouchstart" in window || navigator.maxTouchPoints > 0;
-  });
+  const [isMobileDevice, setIsMobileDevice] = useState(false);
 
   useEffect(() => {
-    // Check local storage for consent safely
-    try {
-      const consent = localStorage.getItem("cookieConsent");
-      if (!consent && !isAppLoading) {
-        // Delay slightly after loading so it doesn't appear immediately
-        const timer = setTimeout(() => setShowCookieConsent(true), 1500);
-        return () => clearTimeout(timer);
-      }
-    } catch {
-      // safe fallback
+    // Check local storage for consent
+    const consent = localStorage.getItem("cookieConsent");
+    if (!consent && !isAppLoading) {
+      // Delay slightly after loading so it doesn't appear immediately
+      const timer = setTimeout(() => setShowCookieConsent(true), 1500);
+      return () => clearTimeout(timer);
     }
   }, [isAppLoading]);
 
   useEffect(() => {
-    // Initialize click count safely
-    let currentCount = 0;
-    try {
-      const consent = localStorage.getItem("cookieConsent");
-      currentCount =
-        consent === "true"
-          ? parseInt(localStorage.getItem("globalClickCount") || "0")
-          : 0;
-    } catch {
-      currentCount = 0;
-    }
+    // Initialize click count
+    const consent = localStorage.getItem("cookieConsent");
+    const currentCount =
+      consent === "true"
+        ? parseInt(localStorage.getItem("globalClickCount") || "0")
+        : 0;
     setClickCount(currentCount);
 
     const handleGlobalClick = () => {
       setClickCount((prev) => {
         const next = prev + 1;
-        try {
-          if (localStorage.getItem("cookieConsent") === "true") {
-            localStorage.setItem("globalClickCount", next.toString());
-          }
-        } catch {
-          // safe fallback
+        if (localStorage.getItem("cookieConsent") === "true") {
+          localStorage.setItem("globalClickCount", next.toString());
         }
         return next;
       });
@@ -3348,7 +3319,24 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [currentPath, progress, getSectionFromPath]);
 
-  // Dynamic URL update on scroll is disabled to prevent routing/refresh 404 issues on Vercel SPA deployments
+  // Synchronize browser URL and path state when manually scrolling to a section
+  useEffect(() => {
+    if (progress < 100) return;
+
+    // Convert activeSection to canonical path
+    const targetPath = activeSection === "home" ? "/" : `/${activeSection}`;
+
+    // Only update if the URL actually differs and we are not in the middle of a menu/curtain transition
+    if (
+      window.location.pathname !== targetPath &&
+      !isScrollingToTopRef.current &&
+      scrollCurtainPhase === "idle"
+    ) {
+      window.history.replaceState(null, "", targetPath);
+      setCurrentPath(targetPath);
+      lastRoutedPathRef.current = targetPath;
+    }
+  }, [activeSection, progress, scrollCurtainPhase]);
 
   // Loader progress is driven reactively by TerminalLoader now
 
@@ -3544,14 +3532,14 @@ export default function App() {
     }
 
     // Force scroll to top instantly (overriding CSS smooth scroll if necessary)
-    window.scrollTo({ top: 0, left: 0, behavior: "auto" as ScrollBehavior });
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
 
     // A slight delay ensures it runs after initial render and layout
     setTimeout(() => {
       window.scrollTo({
         top: 0,
         left: 0,
-        behavior: "auto" as ScrollBehavior,
+        behavior: "instant" as ScrollBehavior,
       });
     }, 50);
 
@@ -3867,20 +3855,16 @@ export default function App() {
 
     // Also run a couple of animation frame updates to guarantee layout sync on mount
     let rId: number;
-    let count = 0;
     const runSync = () => {
       handleScroll();
-      count++;
-      if (count < 120) { // Limit sync loop to 120 frames (~1-2 seconds on mount) instead of looping indefinitely
-        rId = requestAnimationFrame(runSync);
-      }
+      rId = requestAnimationFrame(runSync);
     };
     rId = requestAnimationFrame(runSync);
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleScroll);
-      if (rId) cancelAnimationFrame(rId);
+      cancelAnimationFrame(rId);
     };
   }, [aboutEntranceProgress, aboutScrollProgress]);
 
@@ -4958,7 +4942,7 @@ export default function App() {
         }
 
         // 2. Perform the instant jump (covered cleanly by curtains)
-        window.scrollTo({ top: targetScrollY, left: 0, behavior: "auto" as ScrollBehavior });
+        window.scrollTo({ top: targetScrollY, left: 0, behavior: "instant" as ScrollBehavior });
 
         // 3. Clear mobile nav if open
         setIsMobileNavOpen(false);
@@ -6150,7 +6134,7 @@ export default function App() {
               </AnimatePresence>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-x-12 md:gap-y-24 w-full mb-16 md:mb-24">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-x-12 md:gap-y-24 w-full">
               {projects.map((project, index) => (
                 <VirtualProjectCard
                   key={project.id}
@@ -6162,14 +6146,6 @@ export default function App() {
                   currentLang={currentLang}
                 />
               ))}
-            </div>
-
-            <div className="w-full mt-12 md:mt-20">
-              <GitHubHeatmap 
-                isDarkMode={isDarkMode} 
-                currentLang={currentLang} 
-                defaultUsername={githubUsername} 
-              />
             </div>
           </div>
         </section>
@@ -7536,15 +7512,11 @@ export default function App() {
                 <div className="flex flex-col sm:flex-row gap-3 mt-4">
                   <button
                     onClick={() => {
-                      try {
-                        localStorage.setItem("cookieConsent", "true");
-                        const currentDocked = sessionStorage.getItem("musicPlayerDocked");
-                        if (currentDocked) {
-                          localStorage.setItem("musicPlayerDocked", currentDocked);
-                          sessionStorage.removeItem("musicPlayerDocked");
-                        }
-                      } catch {
-                        // safe fallback
+                      localStorage.setItem("cookieConsent", "true");
+                      const currentDocked = sessionStorage.getItem("musicPlayerDocked");
+                      if (currentDocked) {
+                        localStorage.setItem("musicPlayerDocked", currentDocked);
+                        sessionStorage.removeItem("musicPlayerDocked");
                       }
                       setShowCookieConsent(false);
                     }}
@@ -7558,13 +7530,9 @@ export default function App() {
                   </button>
                   <button
                     onClick={() => {
-                      try {
-                        localStorage.setItem("cookieConsent", "refused");
-                        localStorage.removeItem("globalClickCount");
-                        localStorage.removeItem("musicPlayerDocked");
-                      } catch {
-                        // safe fallback
-                      }
+                      localStorage.setItem("cookieConsent", "refused");
+                      localStorage.removeItem("globalClickCount");
+                      localStorage.removeItem("musicPlayerDocked");
                       setClickCount(0);
                       setShowCookieConsent(false);
                     }}
