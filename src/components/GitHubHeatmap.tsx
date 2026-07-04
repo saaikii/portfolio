@@ -39,6 +39,96 @@ interface GitHubHeatmapProps {
 // Five distinctive premium themes for cell coloring
 type HeatmapTheme = "violet" | "emerald" | "amber" | "cyber" | "chrome";
 
+// Generate realistic organic seed-based contribution fallback data on the client side
+const generateClientMockContributions = (username: string): HeatmapData => {
+  const contributions: ContributionDay[] = [];
+  const today = new Date();
+  const oneYearAgo = new Date();
+  oneYearAgo.setFullYear(today.getFullYear() - 1);
+  
+  // Deterministic seed based on username to keep the mock layout consistent for a given user
+  let seed = 0;
+  const targetUsername = (username || "saaikii").trim();
+  for (let i = 0; i < targetUsername.length; i++) {
+    seed += targetUsername.charCodeAt(i);
+  }
+  
+  const randomWithSeed = () => {
+    const x = Math.sin(seed++) * 10000;
+    return x - Math.floor(x);
+  };
+
+  const currentDate = new Date(oneYearAgo);
+  let totalContributions = 0;
+  let maxStreak = 0;
+  let currentStreak = 0;
+  
+  while (currentDate <= today) {
+    const dateStr = currentDate.toISOString().split('T')[0];
+    const dayOfWeek = currentDate.getDay(); // 0 = Sun, 6 = Sat
+    
+    // Create organic coding patterns (more on weekdays, weekend dips, some random intense weeks)
+    let probability = 0.35;
+    if (dayOfWeek === 0 || dayOfWeek === 6) {
+      probability = 0.12; // weekend dip
+    }
+    
+    // Add seasonal/monthly waves
+    const month = currentDate.getMonth();
+    const isHighMonth = month === 1 || month === 4 || month === 9; // high months (Feb, May, Oct)
+    if (isHighMonth) probability += 0.18;
+    
+    let count = 0;
+    let level = 0;
+    
+    if (randomWithSeed() < probability) {
+      // Pick active count
+      const rand = randomWithSeed();
+      if (rand < 0.65) {
+        count = Math.floor(randomWithSeed() * 3) + 1; // 1-3
+        level = 1;
+      } else if (rand < 0.88) {
+        count = Math.floor(randomWithSeed() * 4) + 4; // 4-7
+        level = 2;
+      } else if (rand < 0.96) {
+        count = Math.floor(randomWithSeed() * 4) + 8; // 8-11
+        level = 3;
+      } else {
+        count = Math.floor(randomWithSeed() * 6) + 12; // 12-17
+        level = 4;
+      }
+    }
+    
+    totalContributions += count;
+    
+    if (count > 0) {
+      currentStreak++;
+      if (currentStreak > maxStreak) {
+        maxStreak = currentStreak;
+      }
+    } else {
+      currentStreak = 0;
+    }
+    
+    contributions.push({
+      date: dateStr,
+      count,
+      level
+    });
+    
+    currentDate.setDate(currentDate.getDate() + 1);
+  }
+  
+  return {
+    username: targetUsername,
+    totalContributions,
+    streak: currentStreak,
+    maxStreak,
+    contributions,
+    isPlaceholder: true
+  };
+};
+
 // Framer motion variants for grid container entrance animation when in view
 const containerVariants = {
   hidden: { opacity: 1 },
@@ -135,6 +225,9 @@ export const GitHubHeatmap: React.FC<GitHubHeatmapProps> = ({
     } catch (err: any) {
       console.error("Error fetching contributions:", err);
       setError(err.message || "An error occurred");
+      // Fallback: Generate beautiful seed-based mock contributions on the client side
+      const mockData = generateClientMockContributions(userToFetch);
+      setData(mockData);
     } finally {
       setLoading(false);
     }
