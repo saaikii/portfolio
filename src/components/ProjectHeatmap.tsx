@@ -203,6 +203,9 @@ export const ProjectHeatmap: React.FC<ProjectHeatmapProps> = ({
       <motion.div 
         variants={itemVariants}
         className="w-full relative rounded-md border border-zinc-200/5 dark:border-zinc-800/20 bg-zinc-100/30 dark:bg-zinc-950/20 p-3"
+        onTouchStart={(e) => e.stopPropagation()}
+        onTouchMove={(e) => e.stopPropagation()}
+        onTouchEnd={(e) => e.stopPropagation()}
       >
         <div className="w-full overflow-x-auto no-scrollbar scroll-smooth cursor-grab active:cursor-grabbing relative heatmap-scroll-container">
           <div className="flex flex-col gap-2 select-none min-w-max p-1">
