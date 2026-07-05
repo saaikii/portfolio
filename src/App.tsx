@@ -3319,24 +3319,7 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [currentPath, progress, getSectionFromPath]);
 
-  // Synchronize browser URL and path state when manually scrolling to a section
-  useEffect(() => {
-    if (progress < 100) return;
 
-    // Convert activeSection to canonical path
-    const targetPath = activeSection === "home" ? "/" : `/${activeSection}`;
-
-    // Only update if the URL actually differs and we are not in the middle of a menu/curtain transition
-    if (
-      window.location.pathname !== targetPath &&
-      !isScrollingToTopRef.current &&
-      scrollCurtainPhase === "idle"
-    ) {
-      window.history.replaceState(null, "", targetPath);
-      setCurrentPath(targetPath);
-      lastRoutedPathRef.current = targetPath;
-    }
-  }, [activeSection, progress, scrollCurtainPhase]);
 
   // Loader progress is driven reactively by TerminalLoader now
 
