@@ -98,6 +98,7 @@ import { InteractiveAsciiArt } from "./components/InteractiveAsciiArt";
 import { Marquee } from "./components/Marquee";
 import { TopographicBackground } from "./components/TopographicBackground";
 import { VinylRecord } from "./components/VinylRecord";
+import { ProjectHeatmap } from "./components/ProjectHeatmap";
 import { Analytics } from "@vercel/analytics/react";
 
 import { InkRevealPortrait } from "./components/InkRevealPortrait";
@@ -6972,31 +6973,22 @@ export default function App() {
                 </motion.div>
               )}
 
-              {selectedProject.tags && selectedProject.tags.length > 0 && (
-                <motion.div
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    delay: 0.35,
-                    duration: 0.8,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
-                  className="flex flex-wrap gap-2 mb-10 md:mb-16"
-                >
-                  {selectedProject.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className={`text-xs md:text-sm font-mono uppercase tracking-wider px-3 py-1.5 rounded-sm border ${
-                        isDarkMode
-                          ? "bg-zinc-900 border-zinc-800 text-zinc-400"
-                          : "bg-zinc-100 border-zinc-200 text-zinc-600"
-                      }`}
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </motion.div>
-              )}
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  delay: 0.35,
+                  duration: 0.8,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                className="mb-10 md:mb-16 w-full max-w-xl"
+              >
+                <ProjectHeatmap
+                  repoFullName={selectedProject.fullName}
+                  projectTitle={selectedProject.title}
+                  isDarkMode={isDarkMode}
+                />
+              </motion.div>
 
               <motion.p
                 initial={{ opacity: 0, y: 30 }}
