@@ -6391,19 +6391,31 @@ export default function App() {
         whileInView={{ opacity: 1 }}
         viewport={{ once: true, amount: 0.05 }}
         transition={{ duration: 0.8, ease: "easeOut" }}
+        style={{ perspective: 1000 }}
         className={`relative z-30 ${
           isDarkMode
             ? "bg-black text-white shadow-[0_-50px_100px_rgba(12,12,14,0.95)]"
             : "bg-[#f4f4f5] text-zinc-900 shadow-[0_-50px_100px_rgba(244,244,245,0.95)]"
         } w-full min-h-screen md:h-screen flex flex-col justify-between cursor-crosshair px-6 sm:px-12 md:px-16 lg:px-24 py-10 md:py-16 transition-colors duration-500`}
       >
-        <InteractiveAsciiArt isDarkMode={isDarkMode} themeColorRgb={activeTheme.rgb} isLanded={isFooterLanded} isRainbow={(activeTheme as any).isRainbow} animationTrigger={animationTrigger} />
+        {/* 3D Parallax Container for ASCII Art Only */}
+        <motion.div
+          style={{
+            x: footerLogoX,
+            y: footerLogoY,
+            rotateX: footerRotateX,
+            rotateY: footerRotateY,
+            transformStyle: "preserve-3d",
+          }}
+          className="absolute inset-0 pointer-events-auto overflow-hidden z-0"
+        >
+          <InteractiveAsciiArt isDarkMode={isDarkMode} themeColorRgb={activeTheme.rgb} isLanded={isFooterLanded} isRainbow={(activeTheme as any).isRainbow} animationTrigger={animationTrigger} />
+        </motion.div>
 
         {/* Top Grid Area with Multi-Column Links */}
         <div className="relative z-10 w-full grid grid-cols-2 md:grid-cols-3 gap-y-10 gap-x-6 md:gap-12 text-sm md:text-base font-mono pointer-events-none">
           {/* Column 1: Personal Coordinates */}
-          <motion.div 
-            style={{ x: footerLogoX, y: footerLogoY }}
+          <div 
             className="col-span-2 md:col-span-1 flex flex-col gap-4 leading-relaxed relative z-20"
           >
             <div className="flex flex-col gap-1">
@@ -6426,11 +6438,10 @@ export default function App() {
               </span>
             </div>
             {renderThemeSwatches(false)}
-          </motion.div>
+          </div>
 
           {/* Column 2: Social Connectivity */}
-          <motion.div 
-            style={{ x: footerLinksX, y: footerLinksY }}
+          <div 
             className="col-span-1 flex flex-col gap-2 md:gap-3 items-start md:items-center justify-start relative z-20"
           >
             <div className="flex flex-row gap-4 items-center justify-start md:justify-center pointer-events-auto pt-0.5 md:pt-1">
@@ -6470,11 +6481,10 @@ export default function App() {
             </div>
 
             {renderThemeSwatches(true)}
-          </motion.div>
+          </div>
 
           {/* Column 3: Site Navigation */}
-          <motion.div 
-            style={{ x: footerLinksX, y: footerLinksY }}
+          <div 
             className="col-span-1 flex flex-col gap-2 md:gap-3 items-end"
           >
             <a
@@ -6531,21 +6541,20 @@ export default function App() {
                 className="ml-2 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-1 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
               />
             </button>
-          </motion.div>
+          </div>
         </div>
 
 
 
         {/* Bottom Editorial branding signature */}
-        <motion.div
-          style={{ x: footerLogoX, y: footerLogoY }}
+        <div
           className="relative z-10 w-full mt-auto select-none pointer-events-none"
         >
           <h2 className={`text-[14vw] sm:text-[13vw] font-light tracking-tighter leading-none text-left select-none ${isDarkMode ? "text-white" : "text-zinc-950"} w-full font-display italic lowercase`}>
             <span>rafael abad</span>
             <span className="font-sans font-light" style={{ color: "var(--theme-color-hex, " + activeTheme.hex + ")" }}>.</span>
           </h2>
-        </motion.div>
+        </div>
       </motion.footer>
 
       <AnimatePresence>

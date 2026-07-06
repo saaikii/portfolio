@@ -184,7 +184,7 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
     y: -1000,
     targetX: -1000,
     targetY: -1000,
-    radius: 150,
+    radius: 28,
     active: false
   });
 
@@ -271,6 +271,10 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
     const container = containerRef.current;
     if (!container) return;
 
+    // Persist cell trail trace levels in a Float32Array
+    const trailVal = new Float32Array(activeChars.length);
+    let lastTime = 0;
+
     let animId: number;
     let width = (canvas.width = container.clientWidth || window.innerWidth);
     let height = (canvas.height = container.clientHeight || window.innerHeight);
@@ -300,6 +304,12 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
       const m = mouseRef.current;
       m.x += (m.targetX - m.x) * 0.12;
       m.y += (m.targetY - m.y) * 0.12;
+
+      if (lastTime === 0) {
+        lastTime = timeFrame;
+      }
+      const dt = Math.min(0.1, (timeFrame - lastTime) * 0.001);
+      lastTime = timeFrame;
 
       const t = timeFrame * 0.001;
       const isDark = isDarkModeRef.current;
@@ -335,7 +345,7 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
       const hasActiveMouse = m.targetX > -500;
       const radiusSq = m.radius * m.radius;
 
-      activeChars.forEach((item) => {
+      activeChars.forEach((item, idx) => {
         // Natural breeze sway: sways more at the top (bloom), rooted at the bottom (stem)
         const sway = Math.sin(t * 0.75 + item.v * 1.5) * 5.0 * (1.0 - item.v);
 
@@ -365,7 +375,7 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
         let warpY = originalPy;
         let influence = 0;
 
-        // Hover physical bending offset (no wave ripples, just immediate micro-attraction/bending)
+        // Hover effect: calculate proximity to cursor for solid cell highlights
         if (hasActiveMouse) {
           const dx = originalPx - m.x;
           const dy = originalPy - m.y;
@@ -374,19 +384,28 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
           if (distSq < radiusSq) {
             const dist = Math.sqrt(distSq);
             influence = Math.cos((dist / m.radius) * Math.PI * 0.5);
-
-            // Bends gently away from the pointer, like true touch feedback
-            const angle = Math.atan2(dy, dx);
-            const pushAmt = influence * 12.0;
-
-            warpX += Math.cos(angle) * pushAmt;
-            warpY += Math.sin(angle) * pushAmt;
           }
         }
 
+        // Apply interactive trail paint logic
+        if (influence > 0) {
+          if (influence > trailVal[idx]) {
+            trailVal[idx] = influence;
+          }
+        }
+
+        // Decay trail trace value smoothly over time
+        if (trailVal[idx] > 0) {
+          trailVal[idx] -= dt * 0.85; // Fades completely in ~1.2s to leave a gorgeously rich trace
+          if (trailVal[idx] < 0) {
+            trailVal[idx] = 0;
+          }
+        }
+
+        const activeTrail = trailVal[idx];
+
         // Only render if this character has started growing
         if (easedCharP > 0) {
-          let color = "";
           const baseOpacity = isDark
             ? (isPreview ? 0.95 : 0.55 + (1.0 - item.v) * 0.40)
             : (isPreview ? 0.95 : 0.65 + (1.0 - item.v) * 0.30);
@@ -397,29 +416,42 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
           // Gentle tip glow (brightens slightly as the character is actively sprouting/unfurling)
           const growthGlow = Math.sin(charP * Math.PI) * 0.45; // peaks at 0.45 when charP is 0.5
 
-          if (influence > 0 || growthGlow > 0) {
-            const totalGlow = Math.min(1.0, influence + growthGlow);
-            const hoverOpacity = activeOpacity + (1.0 - activeOpacity) * totalGlow;
+          if (activeTrail > 0.02) {
+            // High-fidelity block cell background highlight trail
+            const blockOpacity = activeTrail * easedCharP;
 
+            // Draw solid rectangular background block covering the character cell
+            ctx.fillStyle = `rgba(${tr}, ${tg}, ${tb}, ${blockOpacity})`;
+            ctx.fillRect(warpX - 0.5, warpY, cw + 1.0, ch);
+
+            // Draw the character on top of the block in its flat negative cutout color (the background color)
             if (isDark) {
-              // Glow white-hot highlight when mouse is super close or sprouting
-              const rCol = Math.min(255, Math.floor(tr + (255 - tr) * totalGlow * 0.5));
-              const gCol = Math.min(255, Math.floor(tg + (255 - tg) * totalGlow * 0.5));
-              const bCol = Math.min(255, Math.floor(tb + (255 - tb) * totalGlow * 0.5));
-              color = `rgba(${rCol}, ${gCol}, ${bCol}, ${hoverOpacity})`;
+              ctx.fillStyle = `rgba(0, 0, 0, ${blockOpacity})`;
             } else {
-              // Darker, richer rose color when hovered or sprouting in light mode
-              const rCol = Math.max(0, Math.floor(tr * (1.0 - totalGlow * 0.25)));
-              const gCol = Math.max(0, Math.floor(tg * (1.0 - totalGlow * 0.25)));
-              const bCol = Math.max(0, Math.floor(tb * (1.0 - totalGlow * 0.25)));
-              color = `rgba(${rCol}, ${gCol}, ${bCol}, ${hoverOpacity})`;
+              ctx.fillStyle = `rgba(255, 255, 255, ${blockOpacity})`;
             }
           } else {
-            // Standard elegant rose color
-            color = `rgba(${tr}, ${tg}, ${tb}, ${activeOpacity})`;
+            // Normal elegant render state (no hover block highlight)
+            let color = "";
+            if (growthGlow > 0) {
+              const hoverOpacity = activeOpacity + (1.0 - activeOpacity) * growthGlow;
+              if (isDark) {
+                const rCol = Math.min(255, Math.floor(tr + (255 - tr) * growthGlow * 0.5));
+                const gCol = Math.min(255, Math.floor(tg + (255 - tg) * growthGlow * 0.5));
+                const bCol = Math.min(255, Math.floor(tb + (255 - tb) * growthGlow * 0.5));
+                color = `rgba(${rCol}, ${gCol}, ${bCol}, ${hoverOpacity})`;
+              } else {
+                const rCol = Math.max(0, Math.floor(tr * (1.0 - growthGlow * 0.25)));
+                const gCol = Math.max(0, Math.floor(tg * (1.0 - growthGlow * 0.25)));
+                const bCol = Math.max(0, Math.floor(tb * (1.0 - growthGlow * 0.25)));
+                color = `rgba(${rCol}, ${gCol}, ${bCol}, ${hoverOpacity})`;
+              }
+            } else {
+              color = `rgba(${tr}, ${tg}, ${tb}, ${activeOpacity})`;
+            }
+            ctx.fillStyle = color;
           }
 
-          ctx.fillStyle = color;
           ctx.fillText(item.char, warpX, warpY);
         }
       });
