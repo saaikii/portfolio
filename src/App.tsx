@@ -3782,7 +3782,7 @@ export default function App() {
   }, [isMobileDevice, activeSection, heroScroll, isCurvedMenuOpen]);
 
   const scale = useTransform(heroScroll, (value) => {
-    const input = [0, 0.4, 0.7, 0.85, 1];
+    const input = [0, 0.4, 0.7, 0.95, 1];
     const output = isMobileDevice ? [1, 1.8, 3.2, 6, 10] : [1, 2.2, 6, 15, 30];
     
     for (let i = 0; i < input.length - 1; i++) {
@@ -3795,7 +3795,7 @@ export default function App() {
   });
   const heroScrollOpacity = useTransform(
     heroScroll,
-    [0, 0.5, 0.85, 1],
+    [0, 0.5, 0.95, 1],
     [1, 1, 0, 0],
   );
   const blur = useTransform(heroScroll, (value) => {
@@ -4157,7 +4157,7 @@ export default function App() {
     [0, 1, 0]
   );
 
-  const heroDisplay = useTransform(heroScroll, (val) => val >= 0.85 ? "none" : "block");
+  const heroDisplay = useTransform(heroScroll, (val) => val >= 0.95 ? "none" : "block");
   const aboutDisplay = useTransform(aboutEntranceProgress, (val) => val > 0 ? "block" : "none");
 
   // Synchronized scroll-based interactions for About & Skills (simplified/removed testimonials listener)
@@ -5481,7 +5481,7 @@ export default function App() {
             <section
               ref={heroContainerRef}
               id="home"
-              className="h-[400vh] relative z-20"
+              className="h-[200vh] relative z-20"
             >
           <div className="sticky top-0 h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-transparent pointer-events-none">
             <motion.div
