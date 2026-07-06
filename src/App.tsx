@@ -3750,14 +3750,16 @@ export default function App() {
   );
   const blur = useTransform(heroScroll, (value) => {
     const maxBlur = isMobileDevice ? 6 : 12;
-    const input = [0, 0.4, 0.7, 1];
-    const output = [0, maxBlur * 0.35, maxBlur * 0.75, maxBlur];
+    const input = [0, 0.35, 0.7, 1];
+    const output = [0, 0, maxBlur * 0.65, maxBlur];
     
     let bVal = 0;
     for (let i = 0; i < input.length - 1; i++) {
        if (value >= input[i] && value <= input[i + 1]) {
         const t = (value - input[i]) / (input[i + 1] - input[i]);
-        bVal = output[i] + t * (output[i + 1] - output[i]);
+        // Apply smoothstep easing (3t^2 - 2t^3) for a less linear, more organic transition
+        const easedT = t * t * (3 - 2 * t);
+        bVal = output[i] + easedT * (output[i + 1] - output[i]);
         break;
       }
     }
