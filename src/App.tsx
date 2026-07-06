@@ -4944,7 +4944,11 @@ export default function App() {
       if (id === "contact") {
         handleContactAction();
       } else {
-        performScroll(id);
+        if (id === "home" && window.scrollY > 50) {
+          performScroll("home", true);
+        } else {
+          performScroll(id);
+        }
       }
     }
   };
@@ -6427,9 +6431,9 @@ export default function App() {
           {/* Column 2: Social Connectivity */}
           <motion.div 
             style={{ x: footerLinksX, y: footerLinksY }}
-            className="col-span-1 flex flex-col gap-2 md:gap-3 items-center justify-start relative z-20"
+            className="col-span-1 flex flex-col gap-2 md:gap-3 items-start md:items-center justify-start relative z-20"
           >
-            <div className="flex flex-row gap-4 items-center justify-center pointer-events-auto pt-0.5 md:pt-1">
+            <div className="flex flex-row gap-4 items-center justify-start md:justify-center pointer-events-auto pt-0.5 md:pt-1">
               <a
                 href="https://github.com/saaikii"
                 target="_blank"
