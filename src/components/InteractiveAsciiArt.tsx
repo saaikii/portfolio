@@ -193,6 +193,13 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
     if (!container) return;
 
     const handleMouseMove = (e: MouseEvent) => {
+      // Disable ink reveal effect on touch screens/mobile devices
+      const isCoarse = window.matchMedia("(pointer: coarse)").matches;
+      const supportsHover = window.matchMedia("(hover: hover)").matches;
+      if (isCoarse || !supportsHover) {
+        return;
+      }
+
       const rect = container.getBoundingClientRect();
       const clientX = e.clientX;
       const clientY = e.clientY;
@@ -219,41 +226,12 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
       mouseRef.current.active = false;
     };
 
-    const handleTouchMove = (e: TouchEvent) => {
-      if (e.touches.length > 0) {
-        const rect = container.getBoundingClientRect();
-        const clientX = e.touches[0].clientX;
-        const clientY = e.touches[0].clientY;
-
-        if (
-          clientX >= rect.left &&
-          clientX <= rect.right &&
-          clientY >= rect.top &&
-          clientY <= rect.bottom
-        ) {
-          mouseRef.current.targetX = clientX - rect.left;
-          mouseRef.current.targetY = clientY - rect.top;
-          mouseRef.current.active = true;
-        } else {
-          mouseRef.current.targetX = -1000;
-          mouseRef.current.targetY = -1000;
-          mouseRef.current.active = false;
-        }
-      }
-    };
-
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
     window.addEventListener("mouseleave", handleMouseLeave, { passive: true });
-    window.addEventListener("touchstart", handleTouchMove, { passive: true });
-    window.addEventListener("touchmove", handleTouchMove, { passive: true });
-    window.addEventListener("touchend", handleMouseLeave, { passive: true });
 
     return () => {
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("mouseleave", handleMouseLeave);
-      window.removeEventListener("touchstart", handleTouchMove);
-      window.removeEventListener("touchmove", handleTouchMove);
-      window.removeEventListener("touchend", handleMouseLeave);
     };
   }, []);
 
