@@ -12,9 +12,119 @@ interface InteractiveAsciiArtProps {
   isPreview?: boolean;
 }
 
+// Complete pre-drawn ASCII Rose Art from rose-art.txt with proper string quotes
+const ROSE_ART = [
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣼⣿⣿⣿⣿⣿⣿⣿⣿⣤⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣶⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣦⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣤⣶⣶⣦⣄⢀⣼⣿⣿⣿⣿⣿⠿⠛⠋⠉⠁⠀⠀⠉⠉⠛⠻⢿⣿⣦⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣤⣤⣤⣤⣤⣤⣶⣿⣿⣿⡿⠛⢻⣾⣿⣿⣿⠟⢋⣤⠾⠛⠛⠛⠛⠓⠄⠀⠀⠀⠀⠀⢉⡛⠿⣷⣶⠤⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠸⣿⣿⣿⣿⣿⣿⣿⣿⡟⠁⠀⢀⣾⣿⣿⠟⠁⠀⠉⣀⣤⣤⠀⢀⣤⣶⣿⣿⣿⣿⣷⣦⡀⠈⠙⠲⣦⣤⣄⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⣿⣿⣿⣿⣿⣿⠏⠀⡀⠀⣸⣿⣿⠋⠀⣠⣶⣿⣿⠟⠁⣴⣿⣿⣿⠟⣉⣤⣤⣤⡉⠛⠆⠀⠀⠀⠙⢿⣿⣷⣦⣄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢹⣿⣿⣿⣿⣿⡟⠀⣼⠇⢀⣿⣿⡇⠀⢰⣿⣿⣿⠃⠀⢰⣿⣿⣿⣡⣾⣿⡿⠿⣿⣿⡆⠀⠀⢰⡄⠀⠀⠙⣿⣿⣿⣷⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⣿⣿⣿⣿⡇⢰⣿⠀⢸⣿⣿⣇⠀⠀⢻⣿⠃⠀⠀⣿⣿⣿⣿⣿⣿⣿⣀⣀⣼⣿⠇⠀⣧⠀⣿⡄⠀⠀⠈⣿⣿⣿⣷⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠸⣿⣿⣿⣿⡇⢸⣿⠀⢸⣿⣿⣿⣆⢠⡀⠹⠀⠀⠀⣿⣿⣿⣿⣿⣿⣿⣷⣮⣭⣥⣤⣾⡇⣸⣿⣿⠀⠀⠀⢸⣿⣿⣿⡆⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠀⠻⣿⣿⣿⡇⠘⣿⡄⠘⣿⣿⣿⣿⣧⡙⣷⣦⣄⡀⢸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⣫⣾⣿⣿⣿⠀⢸⠀⢸⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡞⠀⠀⠻⣿⣿⣷⡀⠹⣇⠀⢻⣿⣿⣿⣿⣿⣦⡛⢿⣿⣿⣶⣦⣭⣭⣍⣉⣉⣭⣭⣶⣿⣿⣿⣿⣿⠃⢀⣿⠀⣾⣿⣿⣿⢁⣀⣀⡀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣼⠁⠀⠀⢀⠹⣿⣿⣷⡄⠈⠀⠘⣿⣿⣿⣿⣿⣿⣿⣦⣍⠻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠟⠁⣠⣿⢏⣾⣿⣿⣿⠏⠙⣿⣿⣿⣦⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣿⠀⠀⠀⣾⣆⠘⢿⣿⣿⣦⣀⠀⠸⣿⣿⣿⣿⣿⣿⣿⣿⣷⣦⣙⠻⢿⣿⣿⣿⣿⣿⡿⠿⠋⠁⠠⠞⣫⣵⣿⣿⣿⠟⠁⣠⠇⢸⣿⣿⣿⡇⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⣸⣿⠀⠀⢠⣿⣿⣄⠀⠹⣿⣿⣿⣷⣄⡉⠻⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣶⣭⣉⠉⢉⣀⣀⣀⣤⣴⣶⣿⣿⡿⠿⠋⠁⣠⣾⡿⠀⣸⣿⣿⣿⣷⡀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⣯⠀⠀⣾⣿⣿⣿⣦⡀⠈⠻⢿⣿⣿⣿⣷⣦⣌⡉⠛⠿⢿⣿⣿⣿⣿⣿⣿⣿⣷⣶⣭⣉⡉⠉⠉⠉⠉⠀⢀⣀⣴⣾⣿⡿⠁⣰⣿⣿⣿⣿⣿⣿⣦⡀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⣿⠀⠀⣿⣿⣿⣿⣿⣿⣦⡀⠀⠙⢿⣿⣿⣿⣿⣿⣿⣶⣤⣤⣈⣉⠙⠛⠛⠛⠛⠛⠛⢛⣛⣉⣥⣤⣶⣾⣿⣿⣿⣿⠏⢀⣴⣿⣿⣿⣿⣿⣿⣿⣿⣷",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⣿⡄⠀⣿⣿⣿⣿⣿⣿⣿⣿⣦⡀⠀⠙⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠋⣡⣴⣿⣿⣿⠿⠛⠛⠉⠉⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⢻⣿⣷⠀⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣧⡄⠀⠙⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠟⢋⣥⣴⡿⠟⣻⠏⠁⠀⠀⠀⢰⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⡄⠀⠀⠘⣿⣿⣧⠸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣧⡀⠀⠻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠿⠛⠋⠁⠀⠀⣀⣠⣤⣶⣿⠋⠀⠀⠀⠀⢀⡞⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⢷⡀⠀⠀⠹⣿⣿⣧⢻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣦⠀⠙⣿⣿⣿⣿⣿⣿⣿⣿⣿⠟⠋⢁⣀⣤⣴⣶⣾⣿⣿⣿⣿⡿⠁⠀⠀⠀⠀⠀⣾⠁⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠸⣷⡀⠀⠀⠹⣿⣿⣷⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣧⠀⠹⣿⣿⣿⣿⣿⡿⢋⣠⣴⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠁⠀⠀⠀⠀⢀⣾⠃⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠹⣿⣦⡀⠀⠙⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⠀⢿⣿⣿⣿⢋⣴⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠁⠀⠀⠀⠀⣰⣿⠋⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠙⣿⣿⣷⣦⣌⣻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣇⢸⣿⡿⣵⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡟⠁⠀⠀⠀⣠⣾⡿⠁⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⢨⣿⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠋⠀⠀⣀⣴⣿⡿⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⣠⠀⠀⠀⠀⠀⠈⠛⠿⣿⣿⣿⣿⡿⣿⣿⣿⣿⣽⣿⠿⣿⣿⣿⣿⣿⢸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠟⠋⢀⣠⣴⣾⣿⡿⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⣼⡏⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠉⠉⠉⠈⢹⣿⣿⣿⣿⣿⣿⣮⣭⣛⣛⣹⠿⠿⠿⠿⠿⠿⠿⠟⣛⣋⣡⣤⣶⣿⣿⣿⡿⠟⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⢠⣾⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠿⠋⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⢸⣿⣿⣿⣷⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⣿⣿⣿⣿⣿⡿⣿⣛⣭⣭⣽⣿⣛⣛⠛⠛⠛⠛⠋⠉⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⢸⣿⣿⣿⣿⣦⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣿⣿⣿⠟⠁⠀⠀⠉⠛⢿⣿⣿⣿⣿⣿⣶⣤⣄⣀⠀⠀⠀⠀⠀⢀⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⣼⣿⣿⣿⣿⣿⣷⣦⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⠁⠀⠀⠀⠀⠀⠀⠀⠙⠻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠿⠛⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⣿⣿⣿⣿⣿⣿⣿⣿⣿⣦⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣾⣿⠇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠉⠉⠉⠉⠉⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣤⣄⠀⠀⠀⠀⠀⢸⣿⡟⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⢻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣄⠀⠀⠀⢸⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣠⣤⣀⣤⣴⣶⣶⣶⣶⣿⣷⣶⣶⣶⣶⣤⣤⡀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠘⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣧⠀⠀⣿⣿⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣴⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠟⠋⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⢿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣯⡻⣿⣿⣿⣇⠀⣿⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣴⣾⣿⣿⣿⣿⣿⣿⣿⣻⣿⣿⣿⣿⣿⣿⠟⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠙⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣮⡻⣿⣿⣸⣿⣿⠀⠀⠀⠀⠀⠀⠀⠀⢀⣴⣴⣿⣿⣿⣿⣿⣿⣟⣿⣾⣿⣿⣿⣿⣿⣿⠟⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠉⠻⣿⣿⣿⣿⣿⣿⣿⣿⣿⡜⣿⢹⣿⣿⠀⠀⠀⠀⠀⠀⠀⣰⣿⣿⣿⣿⣿⣿⢟⣫⣾⣿⣿⣿⣿⣿⣿⣿⡿⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠈⠻⣿⣿⣿⣿⣿⣿⣿⣿⡍⢸⣿⣿⠀⠀⠀⠀⠀⠀⣰⣿⣿⣿⣿⣿⢟⣵⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠅⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠉⠛⠛⠛⠛⠉⣧⢸⣿⣿⠀⠀⠀⠀⠀⠀⣿⣿⣿⣿⠟⣵⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⣿⣿⣿⡇⠀⠀⠀⠀⢸⣿⣿⡿⣡⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠟⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢹⣿⣿⡇⠀⠀⠀⠀⢸⣿⠟⣴⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠟⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⢿⣿⣿⠀⠀⠀⠀⠸⢋⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⡭⠆⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⡇⠀⠀⠀⢀⣿⣿⣿⣿⣿⣿⣿⣿⠟⠛⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⣿⣿⣷⠀⠀⢀⣿⠏⠉⠉⠉⠉⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⡇⠀⣾⡏⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⢿⣿⣿⣼⡟⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠸⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢹⣿⣿⣧⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢻⣿⣿⣷⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⢿⣿⣿⣷⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⢻⣿⣿⣷⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢻⣿⣿⣿⣄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠻⣿⣿⣿⣧⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠛⠿⠿⣷⣄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀"
+];
+
+// Determine if a character is blank / whitespace (including Braille empty patterns)
+const isSpace = (char: string): boolean => {
+  return char === " " || char === "⠀" || char === "\u2800" || char === "\u00A0" || char === "";
+};
+
+interface ActiveChar {
+  char: string;
+  row: number; // original row in ASCII block
+  col: number; // original column in ASCII block
+  u: number;   // normalized coordinate X (0-1) inside boundaries
+  v: number;   // normalized coordinate Y (0-1) inside boundaries
+  noise: number; // stable random noise for staggered pixel growth
+}
+
+// Statically compile active non-space characters of the Rose
+const activeChars: ActiveChar[] = [];
+let minRow = 1e9, maxRow = -1e9;
+let minCol = 1e9, maxCol = -1e9;
+
+ROSE_ART.forEach((line, r) => {
+  for (let c = 0; c < line.length; c++) {
+    const char = line[c];
+    if (!isSpace(char)) {
+      if (r < minRow) minRow = r;
+      if (r > maxRow) maxRow = r;
+      if (c < minCol) minCol = c;
+      if (c > maxCol) maxCol = c;
+    }
+  }
+});
+
+const widthCols = maxCol - minCol + 1;
+const heightRows = maxRow - minRow + 1;
+
+ROSE_ART.forEach((line, r) => {
+  for (let c = 0; c < line.length; c++) {
+    const char = line[c];
+    if (!isSpace(char)) {
+      // Deterministic pseudo-random noise between 0.0 and 1.0 based on coordinates
+      const noiseVal = Math.abs(Math.sin(r * 12.9898 + c * 78.233) * 43758.5453) % 1.0;
+      activeChars.push({
+        char,
+        row: r,
+        col: c,
+        u: (c - minCol) / widthCols,
+        v: (r - minRow) / heightRows,
+        noise: noiseVal,
+      });
+    }
+  }
+});
+
 export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
   isDarkMode = true,
-  themeColorRgb = [6, 182, 212],
+  themeColorRgb = [244, 63, 94], // elegant rose red default
   isLanded = true,
   isRainbow = false,
   animationTrigger = 0,
@@ -28,12 +138,11 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
 
   useEffect(() => {
     landStartTimeRef.current = null;
-   }, [animationTrigger]);
+  }, [animationTrigger]);
 
   const [isInView, setIsInView] = useState(false);
-  const gridCacheRef = useRef<{ cols: number; rows: number; distToCenter: Float32Array } | null>(null);
-  
-  // Setup intersection observer to track visibility
+
+  // Screen intersection check to pause execution off-screen
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -43,7 +152,7 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
         setIsInView(entry.isIntersecting);
       },
       {
-        rootMargin: "250px 0px 250px 0px", // Run slightly before/after scroll margins
+        rootMargin: "250px 0px 250px 0px",
         threshold: 0.01,
       }
     );
@@ -53,8 +162,7 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
       observer.unobserve(container);
     };
   }, []);
-  
-  // Use a ref to keep the active theme color synced to avoid resetting requestAnimationFrame
+
   const themeColorRef = useRef(themeColorRgb);
   useEffect(() => {
     themeColorRef.current = themeColorRgb;
@@ -69,18 +177,17 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
   useEffect(() => {
     isDarkModeRef.current = isDarkMode;
   }, [isDarkMode]);
-  
-  // High-performance state ref for mouse/touch tracking
-  const mouseRef = useRef({ 
-    x: -1000, 
-    y: -1000, 
-    targetX: -1000, 
-    targetY: -1000, 
-    radius: 200,
+
+  // Interpolated interactive cursor position
+  const mouseRef = useRef({
+    x: -1000,
+    y: -1000,
+    targetX: -1000,
+    targetY: -1000,
+    radius: 150,
     active: false
   });
 
-  // Handle pointer/touch interaction
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -89,8 +196,7 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
       const rect = container.getBoundingClientRect();
       const clientX = e.clientX;
       const clientY = e.clientY;
-      
-      // Determine if mouse is over the container
+
       if (
         clientX >= rect.left &&
         clientX <= rect.right &&
@@ -118,7 +224,7 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
         const rect = container.getBoundingClientRect();
         const clientX = e.touches[0].clientX;
         const clientY = e.touches[0].clientY;
-        
+
         if (
           clientX >= rect.left &&
           clientX <= rect.right &&
@@ -154,11 +260,10 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d"); // Support transparency for seamless background blending desaturated of seams
+    const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
     if (!isInView || !isLanded) {
-      // Clear canvas fully to completely free rendering resources during rapid scrolls
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       return;
     }
@@ -170,10 +275,6 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
     let width = (canvas.width = container.clientWidth || window.innerWidth);
     let height = (canvas.height = container.clientHeight || window.innerHeight);
 
-    // Grid cell dimensions for clean spacing - slightly increased cell size for beautiful density and 40% fewer loops
-    const cellW = 15; 
-    const cellH = 19; 
-
     const handleResize = () => {
       if (!canvas || !container) return;
       width = canvas.width = container.clientWidth || window.innerWidth;
@@ -181,225 +282,157 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
     };
     window.addEventListener("resize", handleResize);
 
-    // Premium high-fidelity ASCII ramp ranging from darkest to brightest
-    const asciiRamp = " .:-=+*#%@".split("");
-
     const render = (timeFrame: number) => {
       if (landStartTimeRef.current === null) {
         landStartTimeRef.current = timeFrame;
       }
-      const elapsedLand = timeFrame - landStartTimeRef.current; // in ms
-      const landDuration = 1800; // slightly longer duration to let the exquisite organic expansion breathe
+      const elapsedLand = timeFrame - landStartTimeRef.current;
+      const landDuration = 3200;
       const landProgress = Math.min(1.0, elapsedLand / landDuration);
 
-      // Custom smooth-step ease-in-out progression curve for organic timing: slow pre-charge, swift surge, delicate settle
+      // Smooth step easing
       const easedProgress = landProgress < 0.5
         ? 4 * landProgress * landProgress * landProgress
         : 1 - Math.pow(-2 * landProgress + 2, 3) / 2;
 
-      // Scale maximum radius slightly beyond the corners (max is ~0.707, let's go to 0.77)
-      const currentRadius = easedProgress * 0.77;
-
-      // Clear transparently to integrate seamlessly with the footer background and overlap section transitions
       ctx.clearRect(0, 0, width, height);
 
-      // Smooth mouse tracking interpolation
       const m = mouseRef.current;
       m.x += (m.targetX - m.x) * 0.12;
       m.y += (m.targetY - m.y) * 0.12;
 
-      const cols = Math.floor(width / cellW);
-      const rows = Math.floor(height / cellH);
-
-      // Canvas typography configuration
-      ctx.font = "bold 11px monospace";
-      ctx.textBaseline = "top";
-
-      const t = timeFrame * 0.001; // Scale time coordinate
+      const t = timeFrame * 0.001;
       const isDark = isDarkModeRef.current;
       let [tr, tg, tb] = themeColorRef.current;
       if (isRainbowRef.current) {
-        const hue = (timeFrame / 33.333) % 360; // smooth 12s cycle exact phase-sync
+        const hue = (timeFrame / 33.333) % 360;
         [tr, tg, tb] = getPrecalculatedColors(hue).rgb;
       }
+
+      // Responsive sizing of the Rose grid to fit perfectly on the screen
+      const isMobile = width < 768;
+      const maxW = isMobile ? width * 0.95 : width * 0.85;
+      const maxH = isMobile ? height * 0.76 : height * 0.82;
+
+      const fontSizeW = maxW / (widthCols * 0.52);
+      const fontSizeH = maxH / (heightRows * 1.1);
+      const calculatedFontSize = Math.min(fontSizeW, fontSizeH);
+      const finalFontSize = Math.max(3.8, Math.min(12, calculatedFontSize));
+
+      const cw = finalFontSize * 0.52;
+      const ch = finalFontSize * 1.1;
+
+      const artW = widthCols * cw;
+      const artH = heightRows * ch;
+
+      const startX = (width - artW) / 2;
+      // Centered position slightly shifted down so it doesn't get cut off at the top
+      const startY = (height - artH) / 2 + (isMobile ? 15 : 30);
+
+      ctx.font = `bold ${finalFontSize.toFixed(1)}px system-ui, -apple-system, sans-serif`;
+      ctx.textBaseline = "top";
 
       const hasActiveMouse = m.targetX > -500;
       const radiusSq = m.radius * m.radius;
 
-      // 1. Precalculate/cache grid distances of center to completely eliminate Math.sqrt from nested loops
-      let cache = gridCacheRef.current;
-      if (!cache || cache.cols !== cols || cache.rows !== rows) {
-        const dists = new Float32Array(cols * rows);
-        for (let r = 0; r < rows; r++) {
-          const ny = r / rows;
-          const dy_to_center = ny - 0.5;
-          const dy_sq = dy_to_center * dy_to_center;
-          for (let c = 0; c < cols; c++) {
-            const nx = c / cols;
-            const dx_to_center = nx - 0.5;
-            dists[r * cols + c] = Math.sqrt(dx_to_center * dx_to_center + dy_sq);
+      activeChars.forEach((item) => {
+        // Natural breeze sway: sways more at the top (bloom), rooted at the bottom (stem)
+        const sway = Math.sin(t * 0.75 + item.v * 1.5) * 5.0 * (1.0 - item.v);
+
+        // Growth progress calculation
+        // item.v goes from 0 (top/bloom) to 1 (bottom/stem)
+        // We want bottom to grow first (v=1), top to grow last (v=0)
+        // baseVertical ranges from 0.0 at the bottom (v=1.0) to 0.72 at the top (v=0.0)
+        const baseVertical = (1.0 - item.v) * 0.72;
+        
+        // Add a high-frequency stable per-pixel stagger delay to make characters appear individually by pixel
+        const pixelDelay = item.noise * 0.16;
+        const startP = baseVertical + pixelDelay;
+        
+        // Each individual pixel completes its grow-in quickly (over 12% of the timeline) once its start threshold is crossed
+        const charP = Math.max(0, Math.min(1.0, (landProgress - startP) / 0.12));
+        
+        // Easing for individual character entrance
+        const easedCharP = charP * charP * (3 - 2 * charP); // smoothstep
+
+        // Elegant micro rising effect during growth (starts slightly lower and sprouts upwards)
+        const riseOffset = 8.0 * (1.0 - easedCharP);
+
+        const originalPx = startX + (item.col - minCol) * cw + sway;
+        const originalPy = startY + (item.row - minRow) * ch + riseOffset;
+
+        let warpX = originalPx;
+        let warpY = originalPy;
+        let influence = 0;
+
+        // Hover physical bending offset (no wave ripples, just immediate micro-attraction/bending)
+        if (hasActiveMouse) {
+          const dx = originalPx - m.x;
+          const dy = originalPy - m.y;
+          const distSq = dx * dx + dy * dy;
+
+          if (distSq < radiusSq) {
+            const dist = Math.sqrt(distSq);
+            influence = Math.cos((dist / m.radius) * Math.PI * 0.5);
+
+            // Bends gently away from the pointer, like true touch feedback
+            const angle = Math.atan2(dy, dx);
+            const pushAmt = influence * 12.0;
+
+            warpX += Math.cos(angle) * pushAmt;
+            warpY += Math.sin(angle) * pushAmt;
           }
         }
-        cache = { cols, rows, distToCenter: dists };
-        gridCacheRef.current = cache;
-      }
-      const dists = cache.distToCenter;
 
-      // 2. Precompute trigonometric tables for wave components to entirely bypass sine/cosine calculations inside nested loops
-      const sin_x = new Float32Array(cols);
-      for (let c = 0; c < cols; c++) {
-        sin_x[c] = Math.sin((c / cols) * 8.0 - t * 2.2);
-      }
+        // Only render if this character has started growing
+        if (easedCharP > 0) {
+          let color = "";
+          const baseOpacity = isDark
+            ? (isPreview ? 0.95 : 0.55 + (1.0 - item.v) * 0.40)
+            : (isPreview ? 0.95 : 0.65 + (1.0 - item.v) * 0.30);
 
-      const cos_y = new Float32Array(rows);
-      for (let r = 0; r < rows; r++) {
-        cos_y[r] = Math.cos((r / rows) * 6.0 + t * 1.8);
-      }
+          // Scaled opacity based on character growth progress
+          const activeOpacity = baseOpacity * easedCharP;
 
-      const cos_A = new Float32Array(cols);
-      const sin_A = new Float32Array(cols);
-      for (let c = 0; c < cols; c++) {
-        const A = (c / cols) * 5.0 - t * 1.5;
-        cos_A[c] = Math.cos(A) * 0.15;
-        sin_A[c] = Math.sin(A) * 0.15;
-      }
+          // Gentle tip glow (brightens slightly as the character is actively sprouting/unfurling)
+          const growthGlow = Math.sin(charP * Math.PI) * 0.45; // peaks at 0.45 when charP is 0.5
 
-      const cos_B = new Float32Array(rows);
-      const sin_B = new Float32Array(rows);
-      for (let r = 0; r < rows; r++) {
-        const B = (r / rows) * 5.0;
-        cos_B[r] = Math.cos(B);
-        sin_B[r] = Math.sin(B);
-      }
+          if (influence > 0 || growthGlow > 0) {
+            const totalGlow = Math.min(1.0, influence + growthGlow);
+            const hoverOpacity = activeOpacity + (1.0 - activeOpacity) * totalGlow;
 
-      // Draw the character coordinate grid
-      for (let r = 0; r < rows; r++) {
-        const ny = r / rows;
-        const baseSy = r * cellH + cellH / 2;
-        const cy = cos_y[r];
-        const cb = cos_B[r];
-        const sb = sin_B[r];
-
-        // Smoothly fade characters approaching the top border of the canvas to completely prevent hard edges
-        const topFade = Math.min(1.0, ny * 5.0);
-
-        for (let c = 0; c < cols; c++) {
-          const baseSx = c * cellW + cellW / 2;
-
-          // Compute overlapping multi-frequency waves for complex interference fluid dynamics
-          const distToCenter = dists[r * cols + c];
-          
-          let wave = sin_x[c] * cy * 0.5;
-          wave += Math.sin(distToCenter * 12.0 - t * 3.5) * 0.35;
-          wave += cos_A[c] * cb - sin_A[c] * sb;
-
-          // Compute per-cell spatial stagger delay to give characters an organic 'unfolding' feel
-          // Combining low-frequency spatial cosine and sine waves for dynamic staggered offsets
-          const cellStagger = Math.sin(c * 0.3 + r * 0.25) * 0.038 + Math.cos(c * 0.15 - r * 0.3) * 0.022;
-          const effectiveDist = distToCenter + cellStagger;
-
-          // Compute entrance ripple wave parameters and visibility state
-          let revealAlpha = 0;
-          let rippleSpike = 0;
-
-          if (effectiveDist < currentRadius) {
-            const depth = currentRadius - effectiveDist;
-            revealAlpha = Math.min(1.0, depth * 5.0); // smooth reveal fade behind the crest
-            rippleSpike = Math.max(0, Math.sin((currentRadius - effectiveDist) * 15.0) * Math.exp(-depth * 4.5));
-          } else {
-            const aheadDist = effectiveDist - currentRadius;
-            if (aheadDist < 0.05) {
-              rippleSpike = Math.cos((aheadDist / 0.05) * Math.PI * 0.5);
-            }
-          }
-
-          // Calculate interactive parameters
-          let rx = baseSx;
-          let ry = baseSy;
-          let warpFactor = 0;
-
-          if (hasActiveMouse) {
-            const dx = baseSx - m.x;
-            const dy = baseSy - m.y;
-            const distToMouseSq = dx * dx + dy * dy;
-
-            // Only perform complex Math.sqrt and trig if the cell is within the mouse radius range
-            if (distToMouseSq < radiusSq) {
-              const distToMouse = Math.sqrt(distToMouseSq);
-              const nd = distToMouse / m.radius;
-              const influence = Math.cos(nd * Math.PI * 0.5); // Cosine drop-off
-
-              // Fluid-like physical repulsion away from mouse pointer
-              warpFactor = influence;
-              const angle = Math.atan2(dy, dx);
-              const pushAmt = influence * 18.0;
-
-              rx += Math.cos(angle) * pushAmt;
-              ry += Math.sin(angle) * pushAmt;
-
-              // Wave amplification near cursor
-              wave += influence * 0.8;
-            }
-          }
-
-          // Normalize the final combined field strength [0 to 1], modulated by scroll landing reveal
-          let finalVal = Math.min(1.0, Math.max(0.0, (wave + 1.0) / 2.0));
-          finalVal = finalVal * topFade * revealAlpha;
-
-          // Blend in the high-voltage neon ripple effect right at the expanding wavefront
-          const displayVal = Math.min(1.0, finalVal + rippleSpike * 0.45);
-
-          // Fetch matching character
-          const rampIdx = Math.floor(displayVal * (asciiRamp.length - 1));
-          const char = asciiRamp[rampIdx];
-
-          // Skip completely empty background characters to optimize performance
-          if (char === " " || char === ".") continue;
-
-          // Color Scheme selection
-          let color = isDark ? "rgba(45, 45, 50, 0.25)" : "rgba(180, 180, 185, 0.20)"; // default subtle shadow
-
-          if (displayVal > 0.15) {
-            const highlight = Math.max(warpFactor, rippleSpike);
-            if (highlight > 0.05) {
-              if (isDark) {
-                // Mouse contact or ripple glow: transitions from core theme color to a vibrant spotlight white/glowing tint
-                const rCol = Math.floor(tr + (255 - tr) * highlight * 0.6);
-                const gCol = Math.floor(tg + (255 - tg) * highlight * 0.6);
-                const bCol = Math.floor(tb + (255 - tb) * highlight * 0.6);
-                const opacity = Math.min(1.0, 0.3 + highlight * 0.7);
-                color = `rgba(${rCol}, ${gCol}, ${bCol}, ${opacity * displayVal})`;
-              } else {
-                // Light mode highlight transition
-                const rCol = Math.floor(tr * (1 - highlight * 0.35));
-                const gCol = Math.floor(tg * (1 - highlight * 0.35));
-                const bCol = Math.floor(tb * (1 - highlight * 0.35));
-                const opacity = Math.min(1.0, 0.5 + highlight * 0.5);
-                color = `rgba(${rCol}, ${gCol}, ${bCol}, ${opacity * displayVal})`;
-              }
+            if (isDark) {
+              // Glow white-hot highlight when mouse is super close or sprouting
+              const rCol = Math.min(255, Math.floor(tr + (255 - tr) * totalGlow * 0.5));
+              const gCol = Math.min(255, Math.floor(tg + (255 - tg) * totalGlow * 0.5));
+              const bCol = Math.min(255, Math.floor(tb + (255 - tb) * totalGlow * 0.5));
+              color = `rgba(${rCol}, ${gCol}, ${bCol}, ${hoverOpacity})`;
             } else {
-              // High-end portfolio organic wave gradient using chosen theme color
-              const baseOpacity = isDark 
-                ? Math.min(isPreview ? 1.0 : 0.65, (isPreview ? 0.6 : 0.1) + displayVal * (isPreview ? 0.9 : 0.5))
-                : Math.min(isPreview ? 1.0 : 0.8, (isPreview ? 0.8 : 0.25) + displayVal * (isPreview ? 0.7 : 0.55));
-              color = `rgba(${tr}, ${tg}, ${tb}, ${baseOpacity})`;
+              // Darker, richer rose color when hovered or sprouting in light mode
+              const rCol = Math.max(0, Math.floor(tr * (1.0 - totalGlow * 0.25)));
+              const gCol = Math.max(0, Math.floor(tg * (1.0 - totalGlow * 0.25)));
+              const bCol = Math.max(0, Math.floor(tb * (1.0 - totalGlow * 0.25)));
+              color = `rgba(${rCol}, ${gCol}, ${bCol}, ${hoverOpacity})`;
             }
+          } else {
+            // Standard elegant rose color
+            color = `rgba(${tr}, ${tg}, ${tb}, ${activeOpacity})`;
           }
 
           ctx.fillStyle = color;
-          ctx.fillText(char, rx - 4, ry - 5);
+          ctx.fillText(item.char, warpX, warpY);
         }
-      }
+      });
 
-      // Smooth background particle stream to add extra cosmic depth
-      const starAmt = 20;
-      ctx.fillStyle = isDark 
-        ? `rgba(${tr}, ${tg}, ${tb}, 0.12)`
-        : `rgba(${tr}, ${tg}, ${tb}, 0.30)`;
-      for (let i = 0; i < starAmt; i++) {
-        const starX = (Math.sin(t * 0.08 + i * 37.2) * 0.5 + 0.5) * width;
-        const starY = (Math.cos(t * 0.05 + i * 19.8) * 0.5 + 0.5) * height;
-        ctx.fillRect(starX, starY, 1.5, 1.5);
+      // Shimmering cosmic ambient micro-particles
+      const starCount = 10;
+      ctx.fillStyle = isDark
+        ? `rgba(${tr}, ${tg}, ${tb}, 0.08)`
+        : `rgba(${tr}, ${tg}, ${tb}, 0.15)`;
+      for (let i = 0; i < starCount; i++) {
+        const starX = (Math.sin(t * 0.05 + i * 42.1) * 0.5 + 0.5) * width;
+        const starY = (Math.cos(t * 0.03 + i * 23.4) * 0.5 + 0.5) * height;
+        ctx.fillRect(starX, starY, 1.2, 1.2);
       }
 
       animId = requestAnimationFrame(render);
@@ -416,22 +449,21 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
   return (
     <div
       ref={containerRef}
-      className={containerClassName || "absolute -top-32 md:-top-48 left-0 right-0 bottom-0 pointer-events-auto overflow-hidden z-0"}
+      className={containerClassName || "absolute inset-0 pointer-events-auto overflow-hidden z-0"}
     >
       <canvas
         ref={canvasRef}
         className={`w-full h-full block transition-opacity duration-1000 ease-out ${
-          canvasOpacity || (isLanded ? "opacity-60 md:opacity-80" : "opacity-0")
+          canvasOpacity || (isLanded ? "opacity-95 md:opacity-100" : "opacity-0")
         }`}
       />
-      {/* Atmosphere top gradient fade overlay to integrate with preceding experiences section seamlessly */}
+      {/* Vibe Ambient Glow overlays */}
       <div className={`absolute top-0 left-0 right-0 h-48 md:h-64 bg-gradient-to-b ${
-        isDarkMode ? "from-black via-black/40" : "from-[#f4f4f5] via-[#f4f4f5]/40"
+        isDarkMode ? "from-black via-black/45" : "from-[#f4f4f5] via-[#f4f4f5]/45"
       } to-transparent pointer-events-none z-10 transition-colors duration-500`} />
-      
-      {/* Soft bottom gradient to gently fade canvas characters towards the bottom of the footer */}
+
       <div className={`absolute bottom-0 left-0 right-0 h-32 md:h-48 bg-gradient-to-t ${
-        isDarkMode ? "from-black via-black/20" : "from-[#f4f4f5] via-[#f4f4f5]/20"
+        isDarkMode ? "from-black via-black/25" : "from-[#f4f4f5] via-[#f4f4f5]/25"
       } to-transparent pointer-events-none z-10 transition-colors duration-500`} />
     </div>
   );
