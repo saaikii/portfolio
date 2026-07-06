@@ -44,13 +44,16 @@ class SmoothNoise2D {
   }
 
   public noise(x: number, y: number): number {
-    const ix = Math.floor(x);
-    const iy = Math.floor(y);
+    // Add positive offsets to ensure inputs are always positive for super-fast bitwise flooring
+    const nx = x + 10000;
+    const ny = y + 10000;
+    const ix = nx | 0;
+    const iy = ny | 0;
     const X = ix & 255;
     const Y = iy & 255;
 
-    const xf = x - ix;
-    const yf = y - iy;
+    const xf = nx - ix;
+    const yf = ny - iy;
 
     const u = this.fade(xf);
     const v = this.fade(yf);
@@ -83,16 +86,17 @@ export const TopographicBackground: React.FC<TopographicBackgroundProps> = ({ is
     let width = 0;
     let height = 0;
 
-    // Highly optimized streamlined grid size with 3x less cell evaluations
-    let cols = 28;
-    let rows = 19;
+    // Streamlined grid size for beautiful curves with 40% fewer cell evaluations
+    let cols = 22;
+    let rows = 15;
     let grid: number[][] = [];
 
     const resizeMatrix = () => {
       const parent = canvas.parentElement;
       if (!parent) return;
       
-      const dpr = window.devicePixelRatio || 1;
+      // Cap devicePixelRatio to 1.3 for buttery smooth framerate on high-res / retina / mobile screens
+      const dpr = Math.min(1.3, window.devicePixelRatio || 1);
       width = parent.clientWidth;
       height = parent.clientHeight;
       
@@ -102,16 +106,16 @@ export const TopographicBackground: React.FC<TopographicBackgroundProps> = ({ is
       canvas.style.height = `${height}px`;
       ctx.scale(dpr, dpr);
 
-      // Lower resolution to ensure ultra-smooth performance on any screen
+      // Highly optimized resolution matching screen footprint
       if (width < 640) {
-        cols = 14;
-        rows = 10;
+        cols = 10;
+        rows = 8;
       } else if (width < 1024) {
-        cols = 20;
-        rows = 14;
+        cols = 16;
+        rows = 11;
       } else {
-        cols = 28;
-        rows = 19;
+        cols = 22;
+        rows = 15;
       }
 
       // Initialize grid layout
@@ -126,6 +130,10 @@ export const TopographicBackground: React.FC<TopographicBackgroundProps> = ({ is
     if (canvas.parentElement) {
       resizeObserver.observe(canvas.parentElement);
     }
+
+    let lastRenderTime = 0;
+    const targetFps = 32; // Organic slow-moving patterns look extremely smooth at 32 FPS, slashing CPU/GPU load in half
+    const fpsInterval = 1000 / targetFps;
 
     let time = 0;
     let smoothFormation = 0; // Starts from 0, grows as the topographic peaks form dynamically
@@ -146,8 +154,23 @@ export const TopographicBackground: React.FC<TopographicBackgroundProps> = ({ is
       };
     };
 
-    const render = () => {
-      time += 0.0006; // Extremely slow and gentle evolution for an elegant feel
+    const render = (timestamp: number) => {
+      animationFrameId = requestAnimationFrame(render);
+
+      if (!lastRenderTime) {
+        lastRenderTime = timestamp;
+      }
+
+      // Enforce FPS throttling to prevent unnecessary redraws (saves battery and heating on mobile/high-refresh screens)
+      const elapsed = timestamp - lastRenderTime;
+      if (elapsed < fpsInterval) return;
+
+      // Adjust elapsed time to keep animation speeds perfectly consistent across any frame timing
+      lastRenderTime = timestamp - (elapsed % fpsInterval);
+
+      // Gently step time based on how much real time has passed (16.66ms is the baseline of 60 FPS)
+      const frameMultiplier = Math.min(3, elapsed / 16.66);
+      time += 0.0006 * frameMultiplier;
 
       // Calculate target entrance formation factor (from 0 to 1 as entrance reaches 0.70)
       let entVal = 1.0;
@@ -179,7 +202,6 @@ export const TopographicBackground: React.FC<TopographicBackgroundProps> = ({ is
 
       // Early out if fully flattened / invisible to save GPU cycles and battery!
       if (smoothFormation < 0.005) {
-        animationFrameId = requestAnimationFrame(render);
         return;
       }
 
@@ -191,6 +213,8 @@ export const TopographicBackground: React.FC<TopographicBackgroundProps> = ({ is
       for (let r = 0; r < rows; r++) {
         gyArr[r] = r * cellH;
       }
+
+      const isMobile = width < 768;
 
       // Generate Altitude field at grid coordinates with fluid domain warping for a liquid metal marble flow
       for (let c = 0; c < cols; c++) {
@@ -205,11 +229,14 @@ export const TopographicBackground: React.FC<TopographicBackgroundProps> = ({ is
           const wx = gx + warpX;
           const wy = gy + warpY;
 
-          // Dual-octave noise sample on warped coordinates to produce deep swirling metal patterns
+          // Single-octave noise sample on mobile to double rendering speed, dual-octave details on desktop
           const val1 = noiseGenerator.current.noise(wx * 0.0016 + time * 0.15, wy * 0.0018 + time * 0.12);
-          const val2 = noiseGenerator.current.noise(wx * 0.0042 - time * 0.22, wy * 0.0045 + time * 0.18);
-
-          const altitude = val1 * 0.65 + val2 * 0.35;
+          
+          let altitude = val1;
+          if (!isMobile) {
+            const val2 = noiseGenerator.current.noise(wx * 0.0042 - time * 0.22, wy * 0.0045 + time * 0.18);
+            altitude = val1 * 0.65 + val2 * 0.35;
+          }
 
           grid[c][r] = altitude * smoothFormation;
         }
@@ -219,7 +246,6 @@ export const TopographicBackground: React.FC<TopographicBackgroundProps> = ({ is
       const levels = [0.25, 0.31, 0.37, 0.43, 0.49, 0.55, 0.61, 0.67, 0.73, 0.79, 0.85];
 
       // Ultra-Realistic Liquid Chrome Gradient based on the reference photo:
-      // Includes specular whites, deep glossy blacks, metallic lavenders, sky blues, and silver-gray transition sweeps.
       const shineShift = Math.sin(time * 2.5) * 0.15; // smooth slow sliding highlights
       const grad = ctx.createLinearGradient(0, 0, width, height);
       
@@ -342,18 +368,18 @@ export const TopographicBackground: React.FC<TopographicBackgroundProps> = ({ is
         }
 
         // --- 3D DUAL-STROKE METAL TUBE EFFECT ---
-        // Step 1: Draw the underlying beveled deep outline to establish massive 3D depth
-        ctx.lineWidth = isMajor ? 11.0 : 7.0;
-        ctx.strokeStyle = isDarkMode ? "rgba(5, 5, 10, 0.95)" : "rgba(25, 25, 35, 0.95)";
+        // Step 1: Draw the underlying shadow with manual transformation translation (avoiding extremely slow native canvas shadows)
+        const shadowOffsetX = isDarkMode ? 3.0 : 1.5;
+        const shadowOffsetY = isDarkMode ? 3.0 : 1.5;
         
-        ctx.shadowColor = isDarkMode ? "rgba(0, 0, 0, 0.9)" : "rgba(255, 255, 255, 0.85)";
-        ctx.shadowBlur = 0;
-        ctx.shadowOffsetX = isDarkMode ? 3.0 : 1.5;
-        ctx.shadowOffsetY = isDarkMode ? 3.0 : 1.5;
+        ctx.save();
+        ctx.translate(shadowOffsetX, shadowOffsetY);
+        ctx.lineWidth = isMajor ? 11.0 : 7.0;
+        ctx.strokeStyle = isDarkMode ? "rgba(5, 5, 10, 0.85)" : "rgba(25, 25, 35, 0.35)"; // Slightly transparent shadow looks more organic
         ctx.stroke();
+        ctx.restore();
 
         // Step 2: Draw the gleaming multi-stop liquid chrome gradient core right down the center
-        ctx.shadowColor = "transparent";
         ctx.lineWidth = isMajor ? 5.5 : 3.5;
         ctx.strokeStyle = grad;
         ctx.stroke();
@@ -361,15 +387,10 @@ export const TopographicBackground: React.FC<TopographicBackgroundProps> = ({ is
 
       // Reset global alpha and shadows to ensure clean state for subsequent rendering frames
       ctx.globalAlpha = 1.0;
-      ctx.shadowColor = "transparent";
-      ctx.shadowBlur = 0;
-      ctx.shadowOffsetX = 0;
-      ctx.shadowOffsetY = 0;
-
-      animationFrameId = requestAnimationFrame(render);
     };
 
-    render();
+    // First frame initialization trigger
+    animationFrameId = requestAnimationFrame(render);
 
     return () => {
       cancelAnimationFrame(animationFrameId);
