@@ -2730,6 +2730,22 @@ export default function App() {
   const lenisRef = useRef<Lenis | null>(null);
   const isFirstRouteRef = useRef(true);
 
+  // Subtle haptic feedback whenever the active section changes
+  const prevActiveSectionRef = useRef("home");
+  useEffect(() => {
+    if (activeSection !== prevActiveSectionRef.current) {
+      if (typeof navigator !== "undefined" && navigator.vibrate) {
+        try {
+          // 8ms is extremely subtle and pleasant, giving a heavy section snap physical feeling
+          navigator.vibrate(8);
+        } catch (err) {
+          console.warn("Haptic feedback not supported or blocked: ", err);
+        }
+      }
+      prevActiveSectionRef.current = activeSection;
+    }
+  }, [activeSection]);
+
 
 
   const [featuredProjects, setFeaturedProjects] = useState<Project[]>(PROJECTS);
@@ -3476,15 +3492,39 @@ export default function App() {
 
   useEffect(() => {
     const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // easeOutExpo
+      lerp: 0.05, // Lower value for a luxurious, heavy smooth-scroll feeling
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
-      wheelMultiplier: 1.0,
-      touchMultiplier: 1.5,
+      wheelMultiplier: 0.85, // Weightier feel for mouse wheel input
+      touchMultiplier: 1.2, // Weightier feel for touch gestures
     });
     lenisRef.current = lenis;
+
+    // Track state to trigger boundary thump cleanly
+    let wasAtTop = true;
+    let wasAtBottom = false;
+
+    lenis.on("scroll", (e: any) => {
+      const isAtTop = e.scroll <= 0;
+      const isAtBottom = e.scroll >= e.limit - 2; // slight offset tolerance for reliability
+
+      if (isAtTop && !wasAtTop) {
+        if (typeof navigator !== "undefined" && navigator.vibrate) {
+          try {
+            navigator.vibrate(15); // satisfying heavy limit thump when landing at top
+          } catch {}
+        }
+      } else if (isAtBottom && !wasAtBottom) {
+        if (typeof navigator !== "undefined" && navigator.vibrate) {
+          try {
+            navigator.vibrate([15, 35, 12]); // dual physical landing compression feedback at bottom limit
+          } catch {}
+        }
+      }
+      wasAtTop = isAtTop;
+      wasAtBottom = isAtBottom;
+    });
 
     // Stop Lenis immediately during the initial preloading phase
     lenis.stop();
@@ -5038,6 +5078,13 @@ export default function App() {
       setIsMobileNavOpen(false);
 
       if (lenisRef.current) {
+        // Trigger extremely subtle snap click when initiating a section scroll transition
+        if (typeof navigator !== "undefined" && navigator.vibrate) {
+          try {
+            navigator.vibrate(5);
+          } catch {}
+        }
+
         lenisRef.current.scrollTo(targetScrollY, {
           duration: 1.8,
           easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // easeOutExpo
@@ -5045,6 +5092,12 @@ export default function App() {
             isScrollingToTopRef.current = false;
             if (id === "home") {
               setIsScrollToTopTransitioning(false);
+            }
+            // Trigger a physical landing sensation when successfully snapping exactly to the section
+            if (typeof navigator !== "undefined" && navigator.vibrate) {
+              try {
+                navigator.vibrate(12);
+              } catch {}
             }
           }
         });
@@ -5079,47 +5132,7 @@ export default function App() {
     }
   };
 
-  // Back to top triggered by scrolling down at the end of the page
-  useEffect(() => {
-    let touchStartY = 0;
-
-    const checkAndScrollToTop = (delta: number) => {
-      // Tolerance of ~2 pixels for device scaling variations
-      const isAtBottom =
-        Math.ceil(window.innerHeight + window.scrollY) >=
-        document.documentElement.scrollHeight - 2;
-      if (isAtBottom && delta > 0 && !isScrollingToTopRef.current) {
-        scrollToTop();
-      }
-    };
-
-    const handleWheel = (e: WheelEvent) => {
-      checkAndScrollToTop(e.deltaY);
-    };
-
-    const handleTouchStart = (e: TouchEvent) => {
-      touchStartY = e.touches[0].clientY;
-    };
-
-    const handleTouchMove = (e: TouchEvent) => {
-      const touchEndY = e.touches[0].clientY;
-      const delta = touchStartY - touchEndY; // Positive delta means scrolling down
-      // Only trigger if a significant swipe has been made
-      if (delta > 30) {
-        checkAndScrollToTop(delta);
-      }
-    };
-
-    window.addEventListener("wheel", handleWheel, { passive: true });
-    window.addEventListener("touchstart", handleTouchStart, { passive: true });
-    window.addEventListener("touchmove", handleTouchMove, { passive: true });
-
-    return () => {
-      window.removeEventListener("wheel", handleWheel);
-      window.removeEventListener("touchstart", handleTouchStart);
-      window.removeEventListener("touchmove", handleTouchMove);
-    };
-  }, []);
+  // Back to top button triggers can still call scrollToTop, but we removed the automatic scrolling-down-again trigger to prevent unintended curtain jumps.
 
   return (
     <div
@@ -6414,9 +6427,9 @@ export default function App() {
           {/* Column 2: Social Connectivity */}
           <motion.div 
             style={{ x: footerLinksX, y: footerLinksY }}
-            className="col-span-1 flex flex-col gap-2 md:gap-3 relative z-20"
+            className="col-span-1 flex flex-col gap-2 md:gap-3 items-center justify-start relative z-20"
           >
-            <div className="flex flex-row gap-4 items-center pointer-events-auto">
+            <div className="flex flex-row gap-4 items-center justify-center pointer-events-auto pt-0.5 md:pt-1">
               <a
                 href="https://github.com/saaikii"
                 target="_blank"
@@ -6424,7 +6437,7 @@ export default function App() {
                 className={`text-zinc-400 ${isDarkMode ? "hover:text-white" : "hover:text-zinc-900"} transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110`}
                 title="Github"
               >
-                <Github size={26} />
+                <Github size={24} />
               </a>
               <a
                 href="https://www.facebook.com/saikiiiiii/"
@@ -6433,7 +6446,7 @@ export default function App() {
                 className="text-zinc-400 hover:text-[#1877F2] transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110"
                 title="Facebook"
               >
-                <Facebook size={26} />
+                <Facebook size={24} />
               </a>
               <a
                 href="https://x.com/saitokki13"

@@ -87,7 +87,7 @@ export const VerticalScrollProgress: React.FC<VerticalScrollProgressProps> = ({
 
               {/* Dynamic Scroll Progress Filler */}
               <motion.div
-                className={`absolute top-0 w-[3px] h-full rounded-full origin-top transition-all duration-300 group-hover:w-[5px] ${
+                className={`absolute top-0 w-[3px] h-full rounded-full origin-top transition-[width,opacity,background-color] duration-300 group-hover:w-[5px] ${
                   isActive || isPreFill 
                     ? "opacity-100" 
                     : "opacity-30 group-hover:opacity-75"
@@ -97,11 +97,6 @@ export const VerticalScrollProgress: React.FC<VerticalScrollProgressProps> = ({
                   backgroundColor: fillColor,
                   boxShadow: isActive ? glowShadow : "none",
                 }}
-                transition={
-                  isActive
-                    ? { type: "spring", stiffness: 100, damping: 20 }
-                    : { duration: 0.3 }
-                }
               />
             </div>
           </div>
