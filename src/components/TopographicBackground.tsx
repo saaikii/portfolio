@@ -108,11 +108,11 @@ export const TopographicBackground: React.FC<TopographicBackgroundProps> = ({ is
 
       // Highly optimized resolution matching screen footprint
       if (width < 640) {
-        cols = 10;
-        rows = 8;
-      } else if (width < 1024) {
-        cols = 16;
+        cols = 14;
         rows = 11;
+      } else if (width < 1024) {
+        cols = 18;
+        rows = 13;
       } else {
         cols = 22;
         rows = 15;
@@ -216,18 +216,24 @@ export const TopographicBackground: React.FC<TopographicBackgroundProps> = ({ is
 
       const isMobile = width < 768;
 
+      // Adjust coordinate frequency scale for mobile/tablet screens so they match the beautiful desktop aspect ratio and zoom
+      const coordScale = width < 1024 ? Math.min(2.4, 960 / width) : 1.0;
+
       // Generate Altitude field at grid coordinates with fluid domain warping for a liquid metal marble flow
       for (let c = 0; c < cols; c++) {
         const gx = c * cellW;
         for (let r = 0; r < rows; r++) {
           const gy = gyArr[r];
 
-          // Domain warping (liquid marble flow effect matching the reference photo)
-          const warpX = noiseGenerator.current.noise(gx * 0.003 + time * 0.18, gy * 0.003 + time * 0.12) * 150.0;
-          const warpY = noiseGenerator.current.noise(gx * 0.003 - time * 0.12, gy * 0.003 + time * 0.18) * 150.0;
+          const sx = gx * coordScale;
+          const sy = gy * coordScale;
 
-          const wx = gx + warpX;
-          const wy = gy + warpY;
+          // Domain warping (liquid marble flow effect matching the reference photo)
+          const warpX = noiseGenerator.current.noise(sx * 0.003 + time * 0.18, sy * 0.003 + time * 0.12) * 150.0;
+          const warpY = noiseGenerator.current.noise(sx * 0.003 - time * 0.12, sy * 0.003 + time * 0.18) * 150.0;
+
+          const wx = sx + warpX;
+          const wy = sy + warpY;
 
           // Single-octave noise sample on mobile to double rendering speed, dual-octave details on desktop
           const val1 = noiseGenerator.current.noise(wx * 0.0016 + time * 0.15, wy * 0.0018 + time * 0.12);

@@ -99,6 +99,7 @@ import { Marquee } from "./components/Marquee";
 import { TopographicBackground } from "./components/TopographicBackground";
 import { VinylRecord } from "./components/VinylRecord";
 import { ProjectHeatmap } from "./components/ProjectHeatmap";
+import { VerticalScrollProgress } from "./components/VerticalScrollProgress";
 import { Analytics } from "@vercel/analytics/react";
 
 import { InkRevealPortrait } from "./components/InkRevealPortrait";
@@ -2727,6 +2728,7 @@ export default function App() {
   const projectModalRef = useRef<HTMLDivElement | null>(null);
   const projectRightContentRef = useRef<HTMLDivElement | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
+  const isFirstRouteRef = useRef(true);
 
 
 
@@ -3302,16 +3304,24 @@ export default function App() {
     // Use a small timeout to guarantee the DOM elements are fully mounted and sized
     // when moving from /resume (404) or initial load to a section.
     const timer = setTimeout(() => {
+      const isFirst = isFirstRouteRef.current;
+      if (isFirst) {
+        isFirstRouteRef.current = false;
+      }
+
       if (section === "home") {
         if (window.scrollY > 50) {
-          performScroll("home");
+          // Always play the elegant curtain reveal transition when returning to home from another section
+          performScroll("home", true);
+        } else {
+          isFirstRouteRef.current = false;
         }
       } else if (section === "about") {
-        performScroll("about");
+        performScroll("about", isFirst);
       } else if (section === "experiences") {
-        performScroll("experiences");
+        performScroll("experiences", isFirst);
       } else if (section === "works") {
-        performScroll("works");
+        performScroll("works", isFirst);
       } else if (section === "contact") {
         handleContactAction();
       }
@@ -3597,10 +3607,10 @@ export default function App() {
             setActiveSection((prev) => (prev !== "experiences" ? "experiences" : prev));
           }
 
-          // Check if footer has truly landed in view (e.g. at least covers 85% of viewport height, or scrolled to bottom)
+          // Check if footer has truly entered or landed in view (or scrolled to bottom)
           if (footerRef.current) {
             const footerRect = footerRef.current.getBoundingClientRect();
-            const landed = footerRect.top <= window.innerHeight * 0.15 || scrolledToBottom;
+            const landed = footerRect.top <= window.innerHeight * 0.95 || scrolledToBottom;
             setIsFooterLanded((prev) => (prev !== landed ? landed : prev));
           } else {
             setIsFooterLanded((prev) => (prev !== false ? false : prev));
@@ -4899,42 +4909,100 @@ export default function App() {
     }
   };
 
-  const performScroll = (id: string) => {
-    if (isScrollingToTopRef.current || scrollCurtainPhase !== "idle" || contactCurtainPhase !== "idle") return;
+  const performScroll = (id: string, instant = false) => {
+    // Only block if we are in the middle of a curtain phase transition or contact animation
+    if (contactCurtainPhase !== "idle" || scrollCurtainPhase !== "idle") return;
 
-    isScrollingToTopRef.current = true;
-    if (id === "home") {
-      setIsScrollToTopTransitioning(true);
+    // 1. Calculate target scroll Y
+    let targetScrollY = 0;
+    if (id === "about") {
+      const aboutEl = document.getElementById("about-wrapper");
+      if (aboutEl) {
+        // Push the viewport down slightly (approx 18% of viewport height) so the main quote's intro
+        // is already beautifully revealed and legible instead of landing on a blank screen.
+        targetScrollY = aboutEl.getBoundingClientRect().top + window.scrollY + window.innerHeight * 0.18;
+      }
+    } else if (id !== "home") {
+      const element = document.getElementById(id);
+      if (element) {
+        targetScrollY = element.getBoundingClientRect().top + window.scrollY;
+      }
     }
-    setScrollCurtainPhase("incoming");
 
-    // The incoming curtain animation takes: duration (0.6s) + max delay (4 * 0.05 = 0.2s) = 0.8s
-    setTimeout(() => {
-      try {
-        // 1. Calculate target scroll Y
-        let targetScrollY = 0;
-        if (id === "about") {
-          const aboutEl = document.getElementById("about-wrapper");
-          if (aboutEl) {
-            // Push the viewport down slightly (approx 18% of viewport height) so the main quote's intro
-            // is already beautifully revealed and legible instead of landing on a blank screen.
-            targetScrollY = aboutEl.getBoundingClientRect().top + window.scrollY + window.innerHeight * 0.18;
+    if (instant) {
+      if (scrollCurtainPhase !== "idle") return;
+      isScrollingToTopRef.current = true;
+      if (id === "home") {
+        setIsScrollToTopTransitioning(true);
+      }
+      setScrollCurtainPhase("incoming");
+
+      // The incoming curtain animation takes: duration (0.6s) + max delay (4 * 0.05 = 0.2s) = 0.8s
+      setTimeout(() => {
+        try {
+          // Perform the instant jump (covered cleanly by curtains)
+          window.scrollTo({ top: targetScrollY, left: 0, behavior: "instant" as ScrollBehavior });
+
+          // Clear mobile nav if open
+          setIsMobileNavOpen(false);
+
+          // Reset physics bodies if we scrolled back to home/hero
+          if (id === "home" && physicsObjectsRef.current) {
+            const { photoBody, vinylBody } = physicsObjectsRef.current;
+            const rect = sceneRef.current?.getBoundingClientRect() || { width: window.innerWidth, height: window.innerHeight };
+            const isMobile = window.innerWidth < 768;
+            const dockStation = document.getElementById("dock-station");
+            const isCurrentlyDocked = isMusicPlayerDockedPersisted() && !isMobile && dockStation;
+
+            if (!isCurrentlyDocked) {
+              if (photoBody) {
+                Matter.Body.setPosition(photoBody, {
+                  x: rect.width * (0.35 + (Math.random() * 0.08 - 0.04)),
+                  y: -150 - Math.random() * 200,
+                });
+                Matter.Body.setVelocity(photoBody, { x: 0, y: 0 });
+                Matter.Body.setAngle(photoBody, (Math.random() - 0.5) * 0.5);
+                Matter.Body.setAngularVelocity(photoBody, 0);
+              }
+              if (vinylBody) {
+                Matter.Body.setPosition(vinylBody, {
+                  x: rect.width * (0.65 + (Math.random() * 0.08 - 0.04)),
+                  y: -250 - Math.random() * 200,
+                });
+                Matter.Body.setVelocity(vinylBody, { x: 0, y: 0 });
+                Matter.Body.setAngle(vinylBody, (Math.random() - 0.5) * 1.5);
+                Matter.Body.setAngularVelocity(vinylBody, 0);
+              }
+            }
           }
-        } else if (id !== "home") {
-          const element = document.getElementById(id);
-          if (element) {
-            targetScrollY = element.getBoundingClientRect().top + window.scrollY;
+        } catch (err) {
+          console.error("Error during transition scroll/physics reset:", err);
+        } finally {
+          // Trigger revealing phase (which starts sliding up the columns)
+          setScrollCurtainPhase("revealing");
+          
+          // Trigger the text animations to slide in
+          if (id === "home") {
+            setIsScrollToTopTransitioning(false);
           }
+
+          // Revealing animation takes: duration (0.85s) + max delay (4 * 0.08 = 0.32s) = 1.17s
+          setTimeout(() => {
+            setScrollCurtainPhase("idle");
+            isScrollingToTopRef.current = false;
+          }, 1250);
         }
+      }, 800);
+    } else {
+      // Lenis Smooth Scroll Mode
+      isScrollingToTopRef.current = true;
+      if (id === "home") {
+        setIsScrollToTopTransitioning(true);
+      }
 
-        // 2. Perform the instant jump (covered cleanly by curtains)
-        window.scrollTo({ top: targetScrollY, left: 0, behavior: "instant" as ScrollBehavior });
-
-        // 3. Clear mobile nav if open
-        setIsMobileNavOpen(false);
-
-        // 4. Reset physics bodies if we scrolled back to home/hero
-        if (id === "home" && physicsObjectsRef.current) {
+      // Reset physics bodies if we scrolled back to home/hero
+      if (id === "home" && physicsObjectsRef.current) {
+        try {
           const { photoBody, vinylBody } = physicsObjectsRef.current;
           const rect = sceneRef.current?.getBoundingClientRect() || { width: window.innerWidth, height: window.innerHeight };
           const isMobile = window.innerWidth < 768;
@@ -4961,25 +5029,43 @@ export default function App() {
               Matter.Body.setAngularVelocity(vinylBody, 0);
             }
           }
+        } catch (e) {
+          console.error("Error resetting physics in smooth scroll: ", e);
         }
-      } catch (err) {
-        console.error("Error during transition scroll/physics reset:", err);
-      } finally {
-        // 5. Trigger revealing phase (which starts sliding up the columns)
-        setScrollCurtainPhase("revealing");
-        
-        // 6. Trigger the text animations to slide in
-        if (id === "home") {
-          setIsScrollToTopTransitioning(false);
-        }
-
-        // Revealing animation takes: duration (0.85s) + max delay (4 * 0.08 = 0.32s) = 1.17s
-        setTimeout(() => {
-          setScrollCurtainPhase("idle");
-          isScrollingToTopRef.current = false;
-        }, 1250);
       }
-    }, 800);
+
+      // Clear mobile nav if open
+      setIsMobileNavOpen(false);
+
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(targetScrollY, {
+          duration: 1.8,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // easeOutExpo
+          onComplete: () => {
+            isScrollingToTopRef.current = false;
+            if (id === "home") {
+              setIsScrollToTopTransitioning(false);
+            }
+          }
+        });
+
+        // Safety timeout to prevent lockups if Lenis scroll is interrupted by manual user inputs or gestures
+        setTimeout(() => {
+          isScrollingToTopRef.current = false;
+          if (id === "home") {
+            setIsScrollToTopTransitioning(false);
+          }
+        }, 2000);
+      } else {
+        window.scrollTo({ top: targetScrollY, left: 0, behavior: "smooth" });
+        setTimeout(() => {
+          isScrollingToTopRef.current = false;
+          if (id === "home") {
+            setIsScrollToTopTransitioning(false);
+          }
+        }, 1000);
+      }
+    }
   };
 
   const scrollToTop = () => {
@@ -4989,7 +5075,7 @@ export default function App() {
       window.history.pushState(null, "", "/");
       setCurrentPath("/");
     } else {
-      performScroll("home");
+      performScroll("home", true);
     }
   };
 
@@ -5249,56 +5335,22 @@ export default function App() {
         )}
       </div>
 
-      {(() => {
-        const sectionMapping: Record<string, number> = {
-          "about": 0,
-          "works": 1,
-          "experiences": 2,
-        };
-        const isProgressVisible = activeSection !== "home" && !isFooterLanded;
+      {/* Desktop Vertical Scroll Progress Bar (aligned to left, similar to photo) */}
+      {!isAppLoading && !isCurvedMenuOpen && (
+        <VerticalScrollProgress
+          activeSection={activeSection}
+          isDarkMode={isDarkMode}
+          activeThemeHex={activeTheme.hex}
+          isFooterLanded={isFooterLanded}
+          scrollToSection={scrollToSection}
+          heroScroll={heroScroll}
+          aboutScroll={aboutScrollProgress}
+          worksScroll={worksScrollProgress}
+          experiencesScroll={experienceProgress}
+        />
+      )}
 
-        return (
-          <div
-            className={`fixed bottom-8 left-1/2 -translate-x-1/2 z-40 transition-all duration-300 flex items-center gap-2 ${
-              isProgressVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10 pointer-events-none"
-            }`}
-          >
-            {/* Dynamic Glow Light Bar Indicator with custom theme sync */}
-            <div className={`p-1.5 rounded-full flex items-center gap-1.5 blur-[0.3px] border ${
-              isDarkMode
-                ? "bg-zinc-950/85 border-zinc-800/80 shadow-xl shadow-black/40 backdrop-blur-md"
-                : "bg-white/85 border-zinc-200/80 shadow-xl shadow-black/5 backdrop-blur-md"
-            }`}>
-              {["about", "works", "experiences"].map((sec, idx) => {
-                const isActive = activeSection === sec;
-                return (
-                  <button
-                    key={sec}
-                    onClick={(e) => scrollToSection(e, sec)}
-                    className={`relative w-8 h-1.5 rounded-full focus:outline-none transition-all duration-300 overflow-hidden ${
-                      isDarkMode
-                        ? "bg-white/10 hover:bg-white/30"
-                        : "bg-black/10 hover:bg-black/25"
-                    }`}
-                    title={`Go to ${sec}`}
-                  >
-                    {isActive && (
-                      <motion.div
-                        layoutId="activeBarGlow"
-                        className="absolute inset-0 rounded-full"
-                        style={{
-                          backgroundColor: "var(--theme-color-hex, " + activeTheme.hex + ")",
-                          boxShadow: `0 0 10px var(--theme-color-hex, ${activeTheme.hex}), 0 0 20px var(--theme-color-hex, ${activeTheme.hex})`
-                        }}
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        );
-      })()}
+
 
 
       {/* Symmetrical Elegant NewJeans "How Sweet" Lyrics in the Top Left Corner */}
