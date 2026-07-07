@@ -3492,12 +3492,12 @@ export default function App() {
 
   useEffect(() => {
     const lenis = new Lenis({
-      lerp: 0.05, // Lower value for a luxurious, heavy smooth-scroll feeling
+      lerp: 0.1, // Adjusted for a lighter, faster, and more responsive smooth-scroll feeling
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
-      wheelMultiplier: 0.85, // Weightier feel for mouse wheel input
-      touchMultiplier: 1.2, // Weightier feel for touch gestures
+      wheelMultiplier: 1.0, // More natural, standard mouse wheel speed
+      touchMultiplier: 1.0, // Standard touch gesture speed
     });
     lenisRef.current = lenis;
 
@@ -3526,110 +3526,6 @@ export default function App() {
       wasAtBottom = isAtBottom;
     });
 
-    // Magnetic scroll snapping logic
-    let isSnapping = false;
-    let snapTimeout: NodeJS.Timeout | null = null;
-
-    lenis.on("scroll", (e: any) => {
-      // Don't snap if already snapping, or a programmatic menu scroll is active, or if screen is mobile device
-      // (Optional: mobile devices often feel better with native inertial scrolling alone, but we support both gently)
-      if (isSnapping || isScrollingToTopRef.current) return;
-
-      // Don't snap if scroll velocity is still high (meaning active scrolling is happening)
-      if (e && e.velocity !== undefined && Math.abs(e.velocity) > 0.5) {
-        if (snapTimeout) {
-          clearTimeout(snapTimeout);
-          snapTimeout = null;
-        }
-        return;
-      }
-
-      // If user is actively dragging or gliding, avoid interfering
-      if (e && (e.isDragging || e.isGliding)) {
-        if (snapTimeout) {
-          clearTimeout(snapTimeout);
-          snapTimeout = null;
-        }
-        return;
-      }
-
-      // Debounce the snap: wait 180ms after scroll events settle down
-      if (snapTimeout) {
-        clearTimeout(snapTimeout);
-      }
-
-      snapTimeout = setTimeout(() => {
-        if (isSnapping || isScrollingToTopRef.current) return;
-
-        // Elements we want to snap to
-        const snapTargets = [
-          { id: "home" },
-          { id: "about-wrapper" },
-          { id: "works" },
-          { id: "experiences" },
-          { id: "certifications" },
-        ];
-
-        const snapThreshold = 150; // pixels from viewport top to pull magnetically
-        const currentScroll = e.scroll;
-
-        let bestTarget: { id: string; targetY: number; distance: number } | null = null;
-
-        for (const target of snapTargets) {
-          let targetY = 0;
-
-          if (target.id === "home") {
-            targetY = 0;
-          } else {
-            const el = document.getElementById(target.id);
-            if (!el) continue;
-
-            const rect = el.getBoundingClientRect();
-            // rect.top gives position relative to viewport top
-            // targetY is the absolute document scroll position where this element starts
-            targetY = currentScroll + rect.top;
-
-            // Adjustments or custom offsets for better alignments
-            if (target.id === "certifications") {
-              // Certifications is an inner element, so let's snap to it if we scroll close to it
-              targetY = currentScroll + rect.top - 80; // offset a bit for padding
-            }
-          }
-
-          const distance = targetY - currentScroll;
-
-          // If we are within the magnetic pull threshold
-          if (Math.abs(distance) > 5 && Math.abs(distance) < snapThreshold) {
-            if (!bestTarget || Math.abs(distance) < Math.abs(bestTarget.distance)) {
-              bestTarget = { id: target.id, targetY, distance };
-            }
-          }
-        }
-
-        if (bestTarget) {
-          isSnapping = true;
-          
-          // Gently vibrate for tactile feedback on compatible mobile/touch devices
-          if (typeof navigator !== "undefined" && navigator.vibrate) {
-            try {
-              navigator.vibrate(5);
-            } catch {}
-          }
-
-          lenis.scrollTo(bestTarget.targetY, {
-            duration: 1.4,
-            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // easeOutExpo
-            onComplete: () => {
-              // Reset snapping state after a tiny delay to allow scroll stabilization
-              setTimeout(() => {
-                isSnapping = false;
-              }, 100);
-            },
-          });
-        }
-      }, 180);
-    });
-
     // Stop Lenis immediately during the initial preloading phase
     lenis.stop();
 
@@ -3649,7 +3545,6 @@ export default function App() {
       lenis.destroy();
       lenisRef.current = null;
       cancelAnimationFrame(rafId);
-      if (snapTimeout) clearTimeout(snapTimeout);
     };
   }, []);
 
@@ -6449,7 +6344,6 @@ export default function App() {
 
                 {/* Professional IT Certifications Redesign */}
                 <motion.div
-                  id="certifications"
                   initial={{ opacity: 0, y: 30 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
