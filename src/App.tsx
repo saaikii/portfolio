@@ -5029,11 +5029,9 @@ export default function App() {
           // Trigger revealing phase (which starts sliding up the columns)
           setScrollCurtainPhase("revealing");
           
-          // Trigger the text animations to slide in beautifully as the curtains open
+          // Trigger the text animations to slide in beautifully at the exact moment the curtains start opening
           if (id === "home") {
-            setTimeout(() => {
-              setIsScrollToTopTransitioning(false);
-            }, 300);
+            setIsScrollToTopTransitioning(false);
           }
 
           // Revealing animation takes: duration (0.85s) + max delay (4 * 0.08 = 0.32s) = 1.17s
