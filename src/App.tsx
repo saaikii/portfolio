@@ -3492,16 +3492,16 @@ export default function App() {
 
   useEffect(() => {
     const lenis = new Lenis({
-      lerp: 0.1, // Adjusted for a lighter, faster, and more responsive smooth-scroll feeling
+      lerp: 0.05, // Beautiful, deliberate "heavy weight" scroll feel with a smooth, premium deceleration curve
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
-      wheelMultiplier: 1.0, // More natural, standard mouse wheel speed
-      touchMultiplier: 1.0, // Standard touch gesture speed
+      wheelMultiplier: 0.9, // Balanced standard wheel speed for the heavier lerp
+      touchMultiplier: 1.0, // Natural touch scrolling multiplier
     });
     lenisRef.current = lenis;
 
-    // Track state to trigger boundary thump cleanly
+    // Track state to trigger boundary thump cleanly using Lenis scroll event
     let wasAtTop = true;
     let wasAtBottom = false;
 
@@ -3525,9 +3525,6 @@ export default function App() {
       wasAtTop = isAtTop;
       wasAtBottom = isAtBottom;
     });
-
-    // Stop Lenis immediately during the initial preloading phase
-    lenis.stop();
 
     let rafId: number;
     function raf(time: number) {
@@ -3782,14 +3779,14 @@ export default function App() {
   }, [isMobileDevice, activeSection, heroScroll, isCurvedMenuOpen]);
 
   const smoothedHeroScroll = useSpring(heroScroll, {
-    stiffness: 100,
-    damping: 28,
+    stiffness: 90,
+    damping: 24,
     restDelta: 0.001,
   });
 
   const scale = useTransform(smoothedHeroScroll, (value) => {
-    const input = [0, 0.4, 0.7, 0.95, 1];
-    const output = isMobileDevice ? [1, 1.8, 3.2, 6, 10] : [1, 2.2, 6, 15, 30];
+    const input = [0, 0.15, 0.3, 0.45, 1];
+    const output = isMobileDevice ? [1, 1.8, 3.2, 12, 12] : [1, 2.2, 6, 30, 30];
     
     for (let i = 0; i < input.length - 1; i++) {
       if (value >= input[i] && value <= input[i + 1]) {
@@ -3801,13 +3798,13 @@ export default function App() {
   });
   const heroScrollOpacity = useTransform(
     smoothedHeroScroll,
-    [0, 0.5, 0.95, 1],
-    [1, 1, 0, 0],
+    [0, 0.15, 0.3, 0.45, 1],
+    [1, 1, 0.5, 0, 0],
   );
   const blur = useTransform(smoothedHeroScroll, (value) => {
     const maxBlur = isMobileDevice ? 6 : 12;
-    const input = [0, 0.35, 0.7, 1];
-    const output = [0, 0, maxBlur * 0.65, maxBlur];
+    const input = [0, 0.15, 0.3, 0.45, 1];
+    const output = [0, 0, maxBlur * 0.65, maxBlur, maxBlur];
     
     let bVal = 0;
     for (let i = 0; i < input.length - 1; i++) {
@@ -3824,7 +3821,7 @@ export default function App() {
   });
   const homeBackdropBlur = useTransform(smoothedHeroScroll, (value) => {
     const maxBackdropBlur = isMobileDevice ? 12 : 32;
-    const input = [0, 0.4, 0.8, 0.95, 1];
+    const input = [0, 0.15, 0.3, 0.45, 1];
     const output = [0, 0, maxBackdropBlur, maxBackdropBlur, 0];
     
     let bVal = 0;
@@ -3840,7 +3837,7 @@ export default function App() {
   });
   const homeOverlayOpacity = useTransform(
     smoothedHeroScroll,
-    [0, 0.4, 0.8, 0.95, 1],
+    [0, 0.15, 0.3, 0.45, 1],
     [0, 0, 0.7, 0.7, 0]
   );
   const physicsOpacity = useTransform(smoothedHeroScroll, [0, 0.15], [1, 0]);
@@ -4163,7 +4160,7 @@ export default function App() {
     [0, 1, 0]
   );
 
-  const heroDisplay = useTransform(smoothedHeroScroll, (val) => val >= 0.95 ? "none" : "block");
+  const heroDisplay = useTransform(smoothedHeroScroll, (val) => val >= 0.45 ? "none" : "block");
   const aboutDisplay = useTransform(aboutEntranceProgress, (val) => val > 0 ? "block" : "none");
 
   // Synchronized scroll-based interactions for About & Skills (simplified/removed testimonials listener)
@@ -4992,6 +4989,7 @@ export default function App() {
         try {
           // Perform the instant jump (covered cleanly by curtains)
           window.scrollTo({ top: targetScrollY, left: 0, behavior: "instant" as ScrollBehavior });
+          lenisRef.current?.scrollTo(targetScrollY, { immediate: true });
 
           // Clear mobile nav if open
           setIsMobileNavOpen(false);
@@ -5031,9 +5029,11 @@ export default function App() {
           // Trigger revealing phase (which starts sliding up the columns)
           setScrollCurtainPhase("revealing");
           
-          // Trigger the text animations to slide in
+          // Trigger the text animations to slide in beautifully as the curtains open
           if (id === "home") {
-            setIsScrollToTopTransitioning(false);
+            setTimeout(() => {
+              setIsScrollToTopTransitioning(false);
+            }, 300);
           }
 
           // Revealing animation takes: duration (0.85s) + max delay (4 * 0.08 = 0.32s) = 1.17s
