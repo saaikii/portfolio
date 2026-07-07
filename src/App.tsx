@@ -3526,6 +3526,110 @@ export default function App() {
       wasAtBottom = isAtBottom;
     });
 
+    // Magnetic scroll snapping logic
+    let isSnapping = false;
+    let snapTimeout: NodeJS.Timeout | null = null;
+
+    lenis.on("scroll", (e: any) => {
+      // Don't snap if already snapping, or a programmatic menu scroll is active, or if screen is mobile device
+      // (Optional: mobile devices often feel better with native inertial scrolling alone, but we support both gently)
+      if (isSnapping || isScrollingToTopRef.current) return;
+
+      // Don't snap if scroll velocity is still high (meaning active scrolling is happening)
+      if (e && e.velocity !== undefined && Math.abs(e.velocity) > 0.5) {
+        if (snapTimeout) {
+          clearTimeout(snapTimeout);
+          snapTimeout = null;
+        }
+        return;
+      }
+
+      // If user is actively dragging or gliding, avoid interfering
+      if (e && (e.isDragging || e.isGliding)) {
+        if (snapTimeout) {
+          clearTimeout(snapTimeout);
+          snapTimeout = null;
+        }
+        return;
+      }
+
+      // Debounce the snap: wait 180ms after scroll events settle down
+      if (snapTimeout) {
+        clearTimeout(snapTimeout);
+      }
+
+      snapTimeout = setTimeout(() => {
+        if (isSnapping || isScrollingToTopRef.current) return;
+
+        // Elements we want to snap to
+        const snapTargets = [
+          { id: "home" },
+          { id: "about-wrapper" },
+          { id: "works" },
+          { id: "experiences" },
+          { id: "certifications" },
+        ];
+
+        const snapThreshold = 150; // pixels from viewport top to pull magnetically
+        const currentScroll = e.scroll;
+
+        let bestTarget: { id: string; targetY: number; distance: number } | null = null;
+
+        for (const target of snapTargets) {
+          let targetY = 0;
+
+          if (target.id === "home") {
+            targetY = 0;
+          } else {
+            const el = document.getElementById(target.id);
+            if (!el) continue;
+
+            const rect = el.getBoundingClientRect();
+            // rect.top gives position relative to viewport top
+            // targetY is the absolute document scroll position where this element starts
+            targetY = currentScroll + rect.top;
+
+            // Adjustments or custom offsets for better alignments
+            if (target.id === "certifications") {
+              // Certifications is an inner element, so let's snap to it if we scroll close to it
+              targetY = currentScroll + rect.top - 80; // offset a bit for padding
+            }
+          }
+
+          const distance = targetY - currentScroll;
+
+          // If we are within the magnetic pull threshold
+          if (Math.abs(distance) > 5 && Math.abs(distance) < snapThreshold) {
+            if (!bestTarget || Math.abs(distance) < Math.abs(bestTarget.distance)) {
+              bestTarget = { id: target.id, targetY, distance };
+            }
+          }
+        }
+
+        if (bestTarget) {
+          isSnapping = true;
+          
+          // Gently vibrate for tactile feedback on compatible mobile/touch devices
+          if (typeof navigator !== "undefined" && navigator.vibrate) {
+            try {
+              navigator.vibrate(5);
+            } catch {}
+          }
+
+          lenis.scrollTo(bestTarget.targetY, {
+            duration: 1.4,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // easeOutExpo
+            onComplete: () => {
+              // Reset snapping state after a tiny delay to allow scroll stabilization
+              setTimeout(() => {
+                isSnapping = false;
+              }, 100);
+            },
+          });
+        }
+      }, 180);
+    });
+
     // Stop Lenis immediately during the initial preloading phase
     lenis.stop();
 
@@ -3545,6 +3649,7 @@ export default function App() {
       lenis.destroy();
       lenisRef.current = null;
       cancelAnimationFrame(rafId);
+      if (snapTimeout) clearTimeout(snapTimeout);
     };
   }, []);
 
@@ -3781,7 +3886,13 @@ export default function App() {
     return () => unsub();
   }, [isMobileDevice, activeSection, heroScroll, isCurvedMenuOpen]);
 
-  const scale = useTransform(heroScroll, (value) => {
+  const smoothedHeroScroll = useSpring(heroScroll, {
+    stiffness: 100,
+    damping: 28,
+    restDelta: 0.001,
+  });
+
+  const scale = useTransform(smoothedHeroScroll, (value) => {
     const input = [0, 0.4, 0.7, 0.95, 1];
     const output = isMobileDevice ? [1, 1.8, 3.2, 6, 10] : [1, 2.2, 6, 15, 30];
     
@@ -3794,11 +3905,11 @@ export default function App() {
     return value < input[0] ? output[0] : output[output.length - 1];
   });
   const heroScrollOpacity = useTransform(
-    heroScroll,
+    smoothedHeroScroll,
     [0, 0.5, 0.95, 1],
     [1, 1, 0, 0],
   );
-  const blur = useTransform(heroScroll, (value) => {
+  const blur = useTransform(smoothedHeroScroll, (value) => {
     const maxBlur = isMobileDevice ? 6 : 12;
     const input = [0, 0.35, 0.7, 1];
     const output = [0, 0, maxBlur * 0.65, maxBlur];
@@ -3816,7 +3927,7 @@ export default function App() {
     if (value >= input[input.length - 1]) bVal = output[output.length - 1];
     return `blur(${bVal.toFixed(1)}px)`;
   });
-  const homeBackdropBlur = useTransform(heroScroll, (value) => {
+  const homeBackdropBlur = useTransform(smoothedHeroScroll, (value) => {
     const maxBackdropBlur = isMobileDevice ? 12 : 32;
     const input = [0, 0.4, 0.8, 0.95, 1];
     const output = [0, 0, maxBackdropBlur, maxBackdropBlur, 0];
@@ -3833,14 +3944,14 @@ export default function App() {
     return `blur(${bVal.toFixed(1)}px)`;
   });
   const homeOverlayOpacity = useTransform(
-    heroScroll,
+    smoothedHeroScroll,
     [0, 0.4, 0.8, 0.95, 1],
     [0, 0, 0.7, 0.7, 0]
   );
-  const physicsOpacity = useTransform(heroScroll, [0, 0.15], [1, 0]);
-  const physicsDisplay = useTransform(heroScroll, (val) => val >= 0.15 ? "none" : "block");
-  const lyricsScrollOpacity = useTransform(heroScroll, [0, 0.15], [1, 0]);
-  const lyricsScrollDisplay = useTransform(heroScroll, (val) => val >= 0.15 ? "none" : "flex");
+  const physicsOpacity = useTransform(smoothedHeroScroll, [0, 0.15], [1, 0]);
+  const physicsDisplay = useTransform(smoothedHeroScroll, (val) => val >= 0.15 ? "none" : "block");
+  const lyricsScrollOpacity = useTransform(smoothedHeroScroll, [0, 0.15], [1, 0]);
+  const lyricsScrollDisplay = useTransform(smoothedHeroScroll, (val) => val >= 0.15 ? "none" : "flex");
 
   const aboutScrollRef = useRef<HTMLElement>(null);
   const aboutScrollProgress = useMotionValue(0);
@@ -4157,7 +4268,7 @@ export default function App() {
     [0, 1, 0]
   );
 
-  const heroDisplay = useTransform(heroScroll, (val) => val >= 0.95 ? "none" : "block");
+  const heroDisplay = useTransform(smoothedHeroScroll, (val) => val >= 0.95 ? "none" : "block");
   const aboutDisplay = useTransform(aboutEntranceProgress, (val) => val > 0 ? "block" : "none");
 
   // Synchronized scroll-based interactions for About & Skills (simplified/removed testimonials listener)
@@ -6064,6 +6175,20 @@ export default function App() {
           className="relative z-20 px-6 md:px-12 lg:px-24 pt-16 md:pt-24 lg:pt-32 pb-0 md:pb-0 pointer-events-auto w-full"
         >
           <div className="w-full max-w-7xl mx-auto flex flex-col">
+            {/* Minimalist Section Heading */}
+            <motion.div
+              initial={{ opacity: 0, y: 15 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-50px" }}
+              transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
+              className="flex items-center gap-4 mb-4 md:mb-6"
+            >
+              <span className={`font-mono text-[10px] md:text-xs uppercase tracking-[0.25em] font-semibold ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}>
+                01 / {TRANSLATIONS[currentLang].works?.toUpperCase() || "PROJECTS"}
+              </span>
+              <div className={`h-[1px] flex-1 ${isDarkMode ? "bg-zinc-800/60" : "bg-zinc-200/60"}`} />
+            </motion.div>
+
             <motion.h2
               initial={{
                 opacity: 0,
@@ -6230,6 +6355,20 @@ export default function App() {
                   ),
                 }}
               >
+                {/* Minimalist Section Heading */}
+                <motion.div
+                  initial={{ opacity: 0, y: 15 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-50px" }}
+                  transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
+                  className="flex items-center gap-4 mb-4 md:mb-6"
+                >
+                  <span className={`font-mono text-[10px] md:text-xs uppercase tracking-[0.25em] font-semibold ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}>
+                    02 / {TRANSLATIONS[currentLang].experiences?.toUpperCase() || "EXPERIENCES"}
+                  </span>
+                  <div className={`h-[1px] flex-1 ${isDarkMode ? "bg-zinc-800/60" : "bg-zinc-200/60"}`} />
+                </motion.div>
+
                 <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-4 sm:mb-6 md:mb-10 lg:mb-16 gap-4 md:gap-8">
                   <motion.h2
                     initial={{
@@ -6310,12 +6449,27 @@ export default function App() {
 
                 {/* Professional IT Certifications Redesign */}
                 <motion.div
+                  id="certifications"
                   initial={{ opacity: 0, y: 30 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.8, delay: 0.15 }}
                   className="mt-12 sm:mt-16 md:mt-20 border-t border-dashed border-zinc-800/60 dark:border-zinc-800/40 pt-10"
                 >
+                  {/* Minimalist Section Heading */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 15 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: "-50px" }}
+                    transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
+                    className="flex items-center gap-4 mb-4 md:mb-6"
+                  >
+                    <span className={`font-mono text-[10px] md:text-xs uppercase tracking-[0.25em] font-semibold ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}>
+                      03 / {TRANSLATIONS[currentLang].achievements?.toUpperCase() || "CERTIFICATIONS"}
+                    </span>
+                    <div className={`h-[1px] flex-1 ${isDarkMode ? "bg-zinc-800/60" : "bg-zinc-200/60"}`} />
+                  </motion.div>
+
                   <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-4 sm:mb-6 md:mb-10 lg:mb-16 gap-4 md:gap-8">
                     <motion.h3
                       initial={{
