@@ -3779,9 +3779,10 @@ export default function App() {
   }, [isMobileDevice, activeSection, heroScroll, isCurvedMenuOpen]);
 
   const smoothedHeroScroll = useSpring(heroScroll, {
-    stiffness: 90,
-    damping: 24,
-    restDelta: 0.001,
+    stiffness: 320,
+    damping: 34,
+    mass: 0.25,
+    restDelta: 0.0001,
   });
 
   const scale = useTransform(smoothedHeroScroll, (value) => {
