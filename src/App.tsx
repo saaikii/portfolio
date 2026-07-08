@@ -96,7 +96,6 @@ const CurvedMenu = lazy(() =>
 import { MusicPlayerProfile } from "./components/MusicPlayerProfile";
 import { InteractiveAsciiArt } from "./components/InteractiveAsciiArt";
 import { Marquee } from "./components/Marquee";
-import { TopographicBackground } from "./components/TopographicBackground";
 import { VinylRecord } from "./components/VinylRecord";
 import { ProjectHeatmap } from "./components/ProjectHeatmap";
 import { VerticalScrollProgress } from "./components/VerticalScrollProgress";
@@ -3492,12 +3491,12 @@ export default function App() {
 
   useEffect(() => {
     const lenis = new Lenis({
-      lerp: 0.05, // Beautiful, deliberate "heavy weight" scroll feel with a smooth, premium deceleration curve
+      lerp: 0.10, // Optimally balanced for liquid-smooth scrolling that stops instantly with zero floaty drift or overshoot bounce
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
-      wheelMultiplier: 0.9, // Balanced standard wheel speed for the heavier lerp
-      touchMultiplier: 1.0, // Natural touch scrolling multiplier
+      wheelMultiplier: 1.0, // Standard responsive multiplier
+      touchMultiplier: 1.0, // Standard touch response
     });
     lenisRef.current = lenis;
 
@@ -3744,7 +3743,6 @@ export default function App() {
   });
 
   // Performance optimization: disable WebGL and physics simulation when not needed
-  const [isSimulationActive, setIsSimulationActive] = useState(true);
   const isSimulationActiveRef = useRef(true);
   const engineRef = useRef<Matter.Engine | null>(null);
 
@@ -3752,10 +3750,9 @@ export default function App() {
     const checkSimulationState = () => {
       const latest = heroScroll.get() || 0;
       const isActive =
-        latest <= 0.15 && !isMobileDevice && activeSection === "home" && !isCurvedMenuOpen;
+        latest <= 0.25 && !isMobileDevice && activeSection === "home" && !isCurvedMenuOpen;
 
       if (isActive !== isSimulationActiveRef.current) {
-        setIsSimulationActive(isActive);
         isSimulationActiveRef.current = isActive;
 
         if (engineRef.current && engineRef.current.timing) {
@@ -3778,77 +3775,52 @@ export default function App() {
     return () => unsub();
   }, [isMobileDevice, activeSection, heroScroll, isCurvedMenuOpen]);
 
-  const smoothedHeroScroll = useSpring(heroScroll, {
-    stiffness: 320,
-    damping: 34,
-    mass: 0.25,
-    restDelta: 0.0001,
-  });
-
-  const scale = useTransform(smoothedHeroScroll, (value) => {
-    const input = [0, 0.15, 0.3, 0.45, 1];
-    const output = isMobileDevice ? [1, 1.8, 3.2, 12, 12] : [1, 2.2, 6, 30, 30];
-    
-    for (let i = 0; i < input.length - 1; i++) {
-      if (value >= input[i] && value <= input[i + 1]) {
-        const t = (value - input[i]) / (input[i + 1] - input[i]);
-        return output[i] + t * (output[i + 1] - output[i]);
-      }
-    }
-    return value < input[0] ? output[0] : output[output.length - 1];
-  });
-  const heroScrollOpacity = useTransform(
-    smoothedHeroScroll,
-    [0, 0.15, 0.3, 0.45, 1],
-    [1, 1, 0.5, 0, 0],
-  );
-  const blur = useTransform(smoothedHeroScroll, (value) => {
-    const maxBlur = isMobileDevice ? 6 : 12;
-    const input = [0, 0.15, 0.3, 0.45, 1];
-    const output = [0, 0, maxBlur * 0.65, maxBlur, maxBlur];
-    
-    let bVal = 0;
-    for (let i = 0; i < input.length - 1; i++) {
-       if (value >= input[i] && value <= input[i + 1]) {
-        const t = (value - input[i]) / (input[i + 1] - input[i]);
-        // Apply smoothstep easing (3t^2 - 2t^3) for a less linear, more organic transition
-        const easedT = t * t * (3 - 2 * t);
-        bVal = output[i] + easedT * (output[i + 1] - output[i]);
-        break;
-      }
-    }
-    if (value >= input[input.length - 1]) bVal = output[output.length - 1];
-    return `blur(${bVal.toFixed(1)}px)`;
-  });
-  const homeBackdropBlur = useTransform(smoothedHeroScroll, (value) => {
-    const maxBackdropBlur = isMobileDevice ? 12 : 32;
-    const input = [0, 0.15, 0.3, 0.45, 1];
-    const output = [0, 0, maxBackdropBlur, maxBackdropBlur, 0];
-    
-    let bVal = 0;
-    for (let i = 0; i < input.length - 1; i++) {
-      if (value >= input[i] && value <= input[i + 1]) {
-        const t = (value - input[i]) / (input[i + 1] - input[i]);
-        bVal = output[i] + t * (output[i + 1] - output[i]);
-        break;
-      }
-    }
-    if (value >= input[input.length - 1]) bVal = output[output.length - 1];
-    return `blur(${bVal.toFixed(1)}px)`;
-  });
-  const homeOverlayOpacity = useTransform(
-    smoothedHeroScroll,
-    [0, 0.15, 0.3, 0.45, 1],
-    [0, 0, 0.7, 0.7, 0]
-  );
-  const physicsOpacity = useTransform(smoothedHeroScroll, [0, 0.15], [1, 0]);
-  const physicsDisplay = useTransform(smoothedHeroScroll, (val) => val >= 0.15 ? "none" : "block");
-  const lyricsScrollOpacity = useTransform(smoothedHeroScroll, [0, 0.15], [1, 0]);
-  const lyricsScrollDisplay = useTransform(smoothedHeroScroll, (val) => val >= 0.15 ? "none" : "flex");
-
   const aboutScrollRef = useRef<HTMLElement>(null);
   const aboutScrollProgress = useMotionValue(0);
   const aboutEntranceProgress = useMotionValue(0);
+
+  const smoothedHeroScroll = useSpring(heroScroll, {
+    stiffness: 150,
+    damping: 25,
+    mass: 0.1,
+    restDelta: 0.0001,
+  });
+
+  const scale = useTransform(
+    smoothedHeroScroll,
+    [0, 0.25, 0.5, 0.75, 1],
+    isMobileDevice ? [1, 1.8, 3.2, 12, 12] : [1, 2.2, 6, 30, 30]
+  );
+
+  const heroScrollOpacity = useTransform(
+    smoothedHeroScroll,
+    [0, 0.25, 0.5, 0.75, 1],
+    [1, 1, 0.5, 0, 0]
+  );
+
+  const blurRaw = useTransform(
+    smoothedHeroScroll,
+    [0, 0.25, 0.5, 0.75, 1],
+    isMobileDevice ? [0, 0, 6 * 0.65, 6, 6] : [0, 0, 12 * 0.65, 12, 12]
+  );
+  const blur = useTransform(blurRaw, (value) => `blur(${value}px)`);
+
+  const homeBackdropBlurRaw = useTransform(
+    smoothedHeroScroll,
+    [0, 0.25, 0.5, 0.75, 1],
+    isMobileDevice ? [0, 0, 12, 12, 0] : [0, 0, 32, 32, 0]
+  );
+  const homeBackdropBlur = useTransform(homeBackdropBlurRaw, (value) => `blur(${value}px)`);
+
+  const homeOverlayOpacity = useTransform(
+    smoothedHeroScroll,
+    [0, 0.25, 0.5, 0.75, 1],
+    [0, 0, 0.7, 0.7, 0]
+  );
+  const physicsOpacity = useTransform(smoothedHeroScroll, [0, 0.1], [1, 0]);
+  const physicsDisplay = useTransform(smoothedHeroScroll, (val) => val >= 0.1 ? "none" : "block");
+  const lyricsScrollOpacity = useTransform(smoothedHeroScroll, [0, 0.1], [1, 0]);
+  const lyricsScrollDisplay = useTransform(smoothedHeroScroll, (val) => val >= 0.1 ? "none" : "flex");
 
   useEffect(() => {
     const handleScroll = () => {
@@ -3910,8 +3882,8 @@ export default function App() {
 
   // Use a spring to smooth out the scroll signal for high-perf buttery transitions
   const smoothedAboutProgress = useSpring(aboutScrollProgress, {
-    stiffness: 200,
-    damping: 25,
+    stiffness: 90,
+    damping: 24,
     restDelta: 0.0001,
   });
 
@@ -3947,36 +3919,18 @@ export default function App() {
   // Twin-stage scroll value mappings for About phase (word quote vs profile card)
   const firstQuoteOpacity = useTransform(
     aboutScrollProgress,
-    [0, 0.08, 0.48, 0.54],
+    [0, 0.04, 0.48, 0.54],
     [0, 1, 1, 0]
   );
   const firstQuoteScale = useTransform(
     aboutScrollProgress,
-    [0, 0.08, 0.48, 0.54],
+    [0, 0.04, 0.48, 0.54],
     [0.96, 1.0, 1.0, 0.96]
   );
   const firstQuoteY = useTransform(
     aboutScrollProgress,
-    [0, 0.08, 0.48, 0.54],
+    [0, 0.04, 0.48, 0.54],
     [20, 0, 0, -20]
-  );
-
-  const topographicScale = useTransform(
-    [aboutEntranceProgress, aboutScrollProgress],
-    ([entVal, scrVal]: number[]) => {
-      const entranceScale = entVal < 0.15 ? 0.90 : entVal > 0.70 ? 1.00 : 0.90 + ((entVal - 0.15) / 0.55) * 0.10;
-      const exitScale = scrVal <= 0.48 ? 1.00 : scrVal >= 0.54 ? 1.10 : 1.00 + ((scrVal - 0.48) / (0.54 - 0.48)) * 0.10;
-      return scrVal <= 0.48 ? entranceScale : exitScale;
-    }
-  );
-
-  const topographicOpacity = useTransform(
-    [aboutEntranceProgress, aboutScrollProgress],
-    ([entVal, scrVal]: number[]) => {
-      const entranceFade = entVal < 0.15 ? 0.0 : entVal > 0.70 ? 1.0 : (entVal - 0.15) / 0.55;
-      const exitFade = scrVal <= 0.48 ? 1.0 : scrVal >= 0.54 ? 0.0 : (0.54 - scrVal) / (0.54 - 0.48);
-      return entranceFade * exitFade;
-    }
   );
 
   const secondPartOpacity = useTransform(
@@ -4161,7 +4115,7 @@ export default function App() {
     [0, 1, 0]
   );
 
-  const heroDisplay = useTransform(smoothedHeroScroll, (val) => val >= 0.45 ? "none" : "block");
+  const heroDisplay = useTransform(aboutEntranceProgress, (val) => val >= 0.99 ? "none" : "block");
   const aboutDisplay = useTransform(aboutEntranceProgress, (val) => val > 0 ? "block" : "none");
 
   // Synchronized scroll-based interactions for About & Skills (simplified/removed testimonials listener)
@@ -4966,9 +4920,9 @@ export default function App() {
     if (id === "about") {
       const aboutEl = document.getElementById("about-wrapper");
       if (aboutEl) {
-        // Push the viewport down slightly (approx 18% of viewport height) so the main quote's intro
+        // Push the viewport down slightly (approx 8% of viewport height) so the main quote's intro
         // is already beautifully revealed and legible instead of landing on a blank screen.
-        targetScrollY = aboutEl.getBoundingClientRect().top + window.scrollY + window.innerHeight * 0.18;
+        targetScrollY = aboutEl.getBoundingClientRect().top + window.scrollY + window.innerHeight * 0.08;
       }
     } else if (id !== "home") {
       const element = document.getElementById(id);
@@ -5486,7 +5440,7 @@ export default function App() {
             <section
               ref={heroContainerRef}
               id="home"
-              className="h-[200vh] relative z-20"
+              className="h-[180vh] relative z-20"
             >
           <div className="sticky top-0 h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-transparent pointer-events-none">
             <motion.div
@@ -5671,23 +5625,6 @@ export default function App() {
         </section>
         {/* Topographic Contour Background Wrapper: active after hero up to experiences */}
         <div className="relative w-full">
-          {/* Dynamic canvas container background fixed to viewport with NO sliding or hard lines */}
-          <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-            <motion.div
-              style={{
-                opacity: topographicOpacity,
-                scale: topographicScale,
-                willChange: "transform, opacity",
-              }}
-              className="w-full h-full"
-            >
-              <TopographicBackground 
-                isDarkMode={isDarkMode} 
-                progress={aboutScrollProgress} 
-                entranceProgress={aboutEntranceProgress}
-              />
-            </motion.div>
-          </div>
 
           <section
             id="about-wrapper"
