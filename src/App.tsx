@@ -164,8 +164,6 @@ interface Project {
   category: string;
   image: string;
   images?: string[];
-  video?: string;
-  videos?: string[];
   description: string;
   technologies?: Technology[];
   tags: string[];
@@ -1169,24 +1167,13 @@ const ProjectCardInner = ({
                       src={project.image}
                       alt={getProjectLocalizedValue(project, "title", currentLang)}
                       style={{ scale: 1.05 }}
-                      className={`absolute inset-0 w-full h-full object-cover group-hover:scale-[1.10] transition-transform duration-[1.5s] ease-out mix-blend-luminosity hover:mix-blend-normal opacity-80 group-hover:opacity-100 ${(project.video || project.videos?.length) ? "group-hover:opacity-0" : ""}`}
+                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.10] transition-transform duration-[1.5s] ease-out mix-blend-luminosity hover:mix-blend-normal opacity-80 group-hover:opacity-100"
                       referrerPolicy="no-referrer"
                       loading="lazy"
                       aspectRatio="4/3"
                       containerClassName="w-full h-full"
                       fallbackSrc="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80"
                     />
-                    
-                    {isHovered && (project.video || (project.videos && project.videos.length > 0)) && (
-                      <video
-                        src={project.videos?.[0] || project.video}
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        className="absolute inset-0 w-full h-full object-cover opacity-100 scale-105 hover:scale-100 transition-all duration-700 pointer-events-none"
-                      />
-                    )}
                   </>
                 )
               ) : (
@@ -1393,13 +1380,6 @@ const VirtualProjectCard = ({
       )}
     </div>
   );
-};
-
-const formatVideoTime = (timeInSeconds: number) => {
-  if (isNaN(timeInSeconds)) return "00:00";
-  const mins = Math.floor(timeInSeconds / 60);
-  const secs = Math.floor(timeInSeconds % 60);
-  return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
 };
 
 const ABOUT_INTRO_TRANSLATIONS: Record<string, {
@@ -2717,6 +2697,10 @@ export default function App() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isFooterLanded, setIsFooterLanded] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
+  const isHomeAlive = useMemo(() => activeSection === "home" || activeSection === "about", [activeSection]);
+  const isAboutAlive = useMemo(() => activeSection === "home" || activeSection === "about" || activeSection === "works", [activeSection]);
+  const isWorksAlive = useMemo(() => activeSection === "about" || activeSection === "works" || activeSection === "experiences", [activeSection]);
+  const isExperiencesAlive = useMemo(() => activeSection === "works" || activeSection === "experiences", [activeSection]);
   const [isPaused, setIsPaused] = useState(false);
   const [isContactAlert, setIsContactAlert] = useState(false);
   const [isHiVisible, setIsHiVisible] = useState(false);
@@ -2913,103 +2897,6 @@ export default function App() {
       };
     }
   }, [selectedProject]);
-  const [isVideoMuted, setIsVideoMuted] = useState(true);
-  const [videoVolume, setVideoVolume] = useState(0.8);
-  const [isPipActive, setIsPipActive] = useState(false);
-  const [showControls, setShowControls] = useState(false);
-  
-  const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
-  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    e.stopPropagation();
-    const newVolume = parseFloat(e.target.value);
-    setVideoVolume(newVolume);
-    if (videoRef.current) {
-      videoRef.current.volume = newVolume;
-    }
-    if (newVolume > 0 && isVideoMuted) {
-      setIsVideoMuted(false);
-    } else if (newVolume === 0 && !isVideoMuted) {
-      setIsVideoMuted(true);
-    }
-  };
-
-  const handleToggleMute = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    e.preventDefault();
-    setIsVideoMuted((prev) => {
-      const newMuted = !prev;
-      if (!newMuted && videoVolume === 0) {
-        setVideoVolume(0.8);
-      }
-      return newMuted;
-    });
-  };
-
-  useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.volume = videoVolume;
-      videoRef.current.muted = isVideoMuted;
-    }
-  }, [videoVolume, isVideoMuted, currentImageIndex, selectedProject]);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const videoContainerRef = useRef<HTMLDivElement | null>(null);
-  const [isFullscreenActive, setIsFullscreenActive] = useState(false);
-
-  useEffect(() => {
-    const handleFullscreenChange = () => {
-      if (document.fullscreenElement && document.fullscreenElement === videoContainerRef.current) {
-        setIsFullscreenActive(true);
-      } else {
-        setIsFullscreenActive(false);
-      }
-    };
-
-    document.addEventListener("fullscreenchange", handleFullscreenChange);
-    document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
-    document.addEventListener("mozfullscreenchange", handleFullscreenChange);
-    document.addEventListener("MSFullscreenChange", handleFullscreenChange);
-
-    return () => {
-      document.removeEventListener("fullscreenchange", handleFullscreenChange);
-      document.removeEventListener("webkitfullscreenchange", handleFullscreenChange);
-      document.removeEventListener("mozfullscreenchange", handleFullscreenChange);
-      document.removeEventListener("MSFullscreenChange", handleFullscreenChange);
-    };
-  }, []);
-
-  const [videoCurrentTime, setVideoCurrentTime] = useState(0);
-  const [videoDuration, setVideoDuration] = useState(0);
-  const [isVideoPlaying, setIsVideoPlaying] = useState(true);
-  const [videoPlaybackSpeed, setVideoPlaybackSpeed] = useState(1);
-  const [isHoveringSlider, setIsHoveringSlider] = useState(false);
-  const [previewTime, setPreviewTime] = useState(0);
-  const [previewPositionPercent, setPreviewPositionPercent] = useState(0);
-
-  const videoProgressPercent = videoDuration ? (videoCurrentTime / videoDuration) * 100 : 0;
-  const videoProgressColor = `hsl(${(195 + videoProgressPercent * 1.15) % 360}, 90%, 60%)`;
-
-  useEffect(() => {
-    setVideoCurrentTime(0);
-    setVideoDuration(0);
-    setIsVideoPlaying(false);
-    
-    if (videoRef.current) {
-      try {
-        videoRef.current.load();
-        // Do not auto-play
-      } catch (err) {
-        console.log("Video load failed:", err);
-      }
-    }
-  }, [selectedProject, currentImageIndex]);
-
-  useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.playbackRate = videoPlaybackSpeed;
-    }
-  }, [selectedProject, currentImageIndex, videoPlaybackSpeed]);
-
   const thumbnailContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -3025,139 +2912,9 @@ export default function App() {
     }
   }, [currentImageIndex]);
 
-  const togglePlayPause = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    e.preventDefault();
-    if (!videoRef.current) return;
-    if (isVideoPlaying) {
-      videoRef.current.pause();
-    } else {
-      videoRef.current.play().catch((err) => console.log("Play failed:", err));
-    }
-  };
-
-  const handleVideoClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    // On mobile, just show controls instead of pausing immediately
-    if (window.innerWidth < 1024) {
-      setShowControls(prev => {
-        const next = !prev;
-        if (controlsTimeoutRef.current) {
-          clearTimeout(controlsTimeoutRef.current);
-        }
-        if (next) {
-          controlsTimeoutRef.current = setTimeout(() => setShowControls(false), 3500);
-        }
-        return next;
-      });
-    } else {
-      togglePlayPause(e);
-    }
-  };
-
-  const handleSeekChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    e.stopPropagation();
-    const newTime = parseFloat(e.target.value);
-    if (videoRef.current) {
-      videoRef.current.currentTime = newTime;
-      setVideoCurrentTime(newTime);
-    }
-  };
-
-  const handlePlaybackSpeedChange = (speed: number) => {
-    setVideoPlaybackSpeed(speed);
-    if (videoRef.current) {
-      videoRef.current.playbackRate = speed;
-    }
-  };
-
-  const toggleFullscreen = async (e: React.MouseEvent) => {
-    e.stopPropagation();
-    e.preventDefault();
-    const container = videoContainerRef.current;
-    if (!container) return;
-
-    try {
-      if (!document.fullscreenElement) {
-        if (container.requestFullscreen) {
-          await container.requestFullscreen();
-        } else if ((container as any).webkitRequestFullscreen) {
-          await (container as any).webkitRequestFullscreen();
-        } else if ((container as any).msRequestFullscreen) {
-          await (container as any).msRequestFullscreen();
-        }
-      } else {
-        if (document.exitFullscreen) {
-          await document.exitFullscreen();
-        } else if ((document as any).webkitExitFullscreen) {
-          await (document as any).webkitExitFullscreen();
-        } else if ((document as any).msExitFullscreen) {
-          await (document as any).msExitFullscreen();
-        }
-      }
-    } catch (err) {
-      console.error("Fullscreen toggle failed:", err);
-    }
-  };
-
-  useEffect(() => {
-    const videoEl = videoRef.current;
-    if (!videoEl) return;
-
-    const handleEnterPiP = () => setIsPipActive(true);
-    const handleLeavePiP = () => setIsPipActive(false);
-
-    videoEl.addEventListener("enterpictureinpicture", handleEnterPiP);
-    videoEl.addEventListener("leavepictureinpicture", handleLeavePiP);
-
-    // Check if the current video corresponds to active PiP
-    if (document.pictureInPictureElement === videoEl) {
-      setIsPipActive(true);
-    } else {
-      setIsPipActive(false);
-    }
-
-    return () => {
-      videoEl.removeEventListener("enterpictureinpicture", handleEnterPiP);
-      videoEl.removeEventListener("leavepictureinpicture", handleLeavePiP);
-    };
-  }, [currentImageIndex, selectedProject]);
-
-  const togglePictureInPicture = async (e: React.MouseEvent) => {
-    e.stopPropagation();
-    e.preventDefault();
-    if (!videoRef.current) return;
-    try {
-      if (document.pictureInPictureElement) {
-        await document.exitPictureInPicture();
-      } else if (document.pictureInPictureEnabled && videoRef.current.readyState >= 1) {
-        await videoRef.current.requestPictureInPicture();
-      } else if (document.pictureInPictureEnabled) {
-        // Just in case it's not ready yet, we will try to load it first but PiP might be blocked without gesture
-        videoRef.current.load();
-        await videoRef.current.requestPictureInPicture();
-      } else {
-        console.warn("Picture-in-Picture is not supported or enabled on this browser.");
-      }
-    } catch (err) {
-      console.error("Picture-in-Picture failed:", err);
-      setIsPipActive(false);
-    }
-  };
-
   const mediaItems = useMemo(() => {
     if (!selectedProject) return [];
-    const items: { type: "image" | "video"; url: string }[] = [];
-    if (selectedProject.video) {
-      items.push({ type: "video", url: selectedProject.video });
-    }
-    if (selectedProject.videos) {
-      selectedProject.videos.forEach((v) => {
-        if (!items.some((i) => i.url === v)) {
-          items.push({ type: "video", url: v });
-        }
-      });
-    }
+    const items: { type: "image"; url: string }[] = [];
     if (selectedProject.images && selectedProject.images.length > 0) {
       selectedProject.images.forEach((img) => {
         items.push({ type: "image", url: img });
@@ -5444,7 +5201,10 @@ export default function App() {
               id="home"
               className="h-[180vh] relative z-20"
             >
-          <div className="sticky top-0 h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-transparent pointer-events-none">
+          <div 
+            style={{ display: isHomeAlive ? undefined : "none" }}
+            className="sticky top-0 h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-transparent pointer-events-none"
+          >
             <motion.div
               style={{
                 backgroundColor: isDarkMode ? "#09090b" : "#fafafa",
@@ -5634,7 +5394,10 @@ export default function App() {
             style={{ pointerEvents: aboutWrapperPointerEvents as any }}
             className="relative z-20 h-[380vh] bg-transparent mt-[-100vh]"
           >
-          <div className="sticky top-0 h-screen w-full flex items-center overflow-hidden">
+          <div 
+            style={{ display: isAboutAlive ? undefined : "none" }}
+            className="sticky top-0 h-screen w-full flex items-center overflow-hidden"
+          >
             {/* slide 1: About */}
             <div
               id="about"
@@ -6038,13 +5801,17 @@ export default function App() {
           </div>
         </motion.section>
 
-        <div className="mt-24 md:mt-36 lg:mt-44 mb-12 md:mb-16">
+        <div 
+          style={{ visibility: (isAboutAlive || isWorksAlive) ? "visible" : "hidden" }}
+          className="mt-24 md:mt-36 lg:mt-44 mb-12 md:mb-16"
+        >
           <Marquee isDarkMode={isDarkMode} />
         </div>
 
         <section
           id="works"
           ref={worksRef}
+          style={{ visibility: isWorksAlive ? "visible" : "hidden" }}
           className="relative z-20 px-6 md:px-12 lg:px-24 pt-16 md:pt-24 lg:pt-32 pb-0 md:pb-0 pointer-events-auto w-full"
         >
           <div className="w-full max-w-7xl mx-auto flex flex-col">
@@ -6208,7 +5975,10 @@ export default function App() {
           ref={experiencesRef}
           className="h-[600vh] relative z-20 bg-transparent"
         >
-          <div className="sticky top-0 h-[100dvh] w-full flex flex-col justify-start px-6 md:px-12 lg:px-24 pt-16 md:pt-24 lg:pt-32 pb-6 md:pb-8 overflow-hidden">
+          <div 
+            style={{ display: isExperiencesAlive ? undefined : "none" }}
+            className="sticky top-0 h-[100dvh] w-full flex flex-col justify-start px-6 md:px-12 lg:px-24 pt-16 md:pt-24 lg:pt-32 pb-6 md:pb-8 overflow-hidden"
+          >
             <div className="w-full max-w-[1600px] mx-auto flex flex-col justify-start">
               <motion.div
                 style={{
@@ -6615,21 +6385,6 @@ export default function App() {
               </button>
             </div>
 
-            {mediaItems[currentImageIndex]?.type === "video" && (
-              <div className="fixed top-4 right-4 sm:top-6 sm:right-6 md:top-8 md:right-8 z-[120] flex items-center pointer-events-auto">
-                <button
-                  onClick={togglePictureInPicture}
-                  className={`flex items-center gap-2 sm:gap-2.5 p-2 sm:px-4 sm:py-3 rounded-full backdrop-blur-xl transition-all duration-300 hover:scale-105 group border ${isDarkMode ? "bg-black/30 border-white/10 hover:bg-black/50 text-white" : "bg-white/50 border-black/10 hover:bg-white/80 text-black shadow-sm"}`}
-                  title={isPipActive ? "Exit Picture-in-Picture" : "Picture-in-Picture"}
-                >
-                  <PictureInPicture size={20} className="sm:w-[15px] sm:h-[15px]" />
-                  <span className="hidden sm:inline-block font-mono text-[9px] sm:text-[10px] uppercase tracking-widest font-semibold pt-[1px]">
-                    {isPipActive ? "Minimize" : "PiP View"}
-                  </span>
-                </button>
-              </div>
-            )}
-
             <motion.div
               layoutId={`project-${selectedProject.id}`}
               transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
@@ -6667,248 +6422,7 @@ export default function App() {
                     }
                   }}
                 >
-                  {mediaItems[currentImageIndex]?.type === "video" ? (
-                    <div ref={videoContainerRef} className="video-player-container w-full h-full relative group/vid overflow-hidden bg-black">
-                      <video
-                        ref={videoRef}
-                        src={`${mediaItems[currentImageIndex].url}#t=0.001`}
-                        className="w-full h-full object-contain cursor-pointer"
-                        loop
-                        muted={isVideoMuted}
-                        playsInline
-                        onTimeUpdate={(e) => setVideoCurrentTime(e.currentTarget.currentTime)}
-                        onDurationChange={(e) => setVideoDuration(e.currentTarget.duration || 0)}
-                        onLoadedMetadata={(e) => {
-                          setVideoDuration(e.currentTarget.duration || 0);
-                          e.currentTarget.playbackRate = videoPlaybackSpeed;
-                        }}
-                        onPlay={() => setIsVideoPlaying(true)}
-                        onPause={() => setIsVideoPlaying(false)}
-                        onClick={handleVideoClick}
-                      />
-                      
-                      {/* Play/Pause Large Central Button overlay on Hover / Paused */}
-                      <div className={`absolute inset-0 flex items-center justify-center bg-black/10 transition-opacity duration-300 pointer-events-none ${(!isVideoPlaying || showControls) ? "opacity-100" : "opacity-0 lg:group-hover/vid:opacity-100"}`}>
-                        <button
-                          onClick={togglePlayPause}
-                          className={`flex items-center justify-center w-20 h-20 sm:w-16 sm:h-16 rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-white hover:scale-110 active:scale-95 transition-all duration-300 shadow-lg ${
-                            (!isVideoPlaying || showControls) ? "pointer-events-auto" : "pointer-events-none lg:group-hover/vid:pointer-events-auto"
-                          }`}
-                        >
-                          {isVideoPlaying ? (
-                            <Pause size={28} className="sm:w-[24px] sm:h-[24px]" fill="currentColor" />
-                          ) : (
-                            <Play size={28} className="sm:w-[24px] sm:h-[24px] ml-1 sm:ml-0.5" fill="currentColor" />
-                          )}
-                        </button>
-                      </div>
-
-                      {/* Custom Controls Bar at the bottom of the video player */}
-                      <div 
-                        onClick={(e) => e.stopPropagation()}
-                        className={`absolute left-2 right-2 sm:left-4 sm:right-4 md:left-6 md:right-6 lg:left-8 lg:right-8 p-2 sm:p-3 md:p-4 bg-black/75 backdrop-blur-md border border-white/10 rounded-lg z-30 flex flex-col gap-1.5 sm:gap-2 transition-all duration-300 ${(!isVideoPlaying || showControls) ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none lg:group-hover/vid:opacity-100 lg:group-hover/vid:pointer-events-auto"} ${
-                          mediaItems.length > 1 && !isFullscreenActive
-                            ? "bottom-[56px] sm:bottom-[76px] md:bottom-[96px] lg:bottom-[112px]" 
-                            : "bottom-2 sm:bottom-4 md:bottom-6"
-                        }`}
-                      >
-                        {/* Progress Bar Container */}
-                        <div className="flex flex-col gap-2 w-full">
-                          <div 
-                            onMouseMove={(e) => {
-                              const rect = e.currentTarget.getBoundingClientRect();
-                              const hoverPercent = (e.clientX - rect.left) / rect.width;
-                              const hoverTime = hoverPercent * videoDuration;
-                              setPreviewTime(Math.max(0, Math.min(videoDuration, hoverTime)));
-                              setPreviewPositionPercent(hoverPercent * 100);
-                              setIsHoveringSlider(true);
-                            }}
-                            onMouseEnter={() => setIsHoveringSlider(true)}
-                            onMouseLeave={() => setIsHoveringSlider(false)}
-                            className="relative group/slider w-full h-4 flex items-center cursor-pointer select-none"
-                          >
-                            {/* Track background */}
-                            <div className="absolute left-0 right-0 h-1.5 rounded-full bg-white/20 transition-all group-hover/slider:h-2" />
-                            {/* Progress track highlight */}
-                            <div 
-                              className="absolute left-0 h-1.5 rounded-full transition-all group-hover/slider:h-2 pointer-events-none animate-none" 
-                              style={{ 
-                                width: `${videoProgressPercent}%`,
-                                backgroundColor: videoProgressColor,
-                                boxShadow: `0 0 10px ${videoProgressColor}`
-                              }}
-                            />
-                            {/* Input range for seeking */}
-                            <input
-                              type="range"
-                              min="0"
-                              max={videoDuration || 100}
-                              step="0.05"
-                              value={videoCurrentTime}
-                              onChange={handleSeekChange}
-                              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer accent-white z-10"
-                            />
-                            {/* Slider thumb dot (custom overlay) */}
-                            <div 
-                              className="absolute w-3 h-3 rounded-full opacity-0 group-hover/slider:opacity-100 shadow transition-all duration-150 pointer-events-none -translate-x-1/2"
-                              style={{ 
-                                left: `${videoProgressPercent}%`,
-                                backgroundColor: videoProgressColor,
-                                boxShadow: `0 0 8px ${videoProgressColor}`
-                              }}
-                            />
-
-                            {/* Snapshot Thumbnail Preview */}
-                            {isHoveringSlider && videoDuration > 0 && (
-                              <div 
-                                className="absolute bottom-6 flex flex-col items-center gap-1 z-50 pointer-events-none -translate-x-1/2"
-                                style={{ 
-                                  left: `${previewPositionPercent}%`,
-                                  transform: `translate(calc(-50% + ${
-                                    previewPositionPercent < 15
-                                      ? (15 - previewPositionPercent) * 1.5 
-                                      : previewPositionPercent > 85 
-                                        ? (85 - previewPositionPercent) * 1.5 
-                                        : 0
-                                  }px), 0)` 
-                                }}
-                              >
-                                {/* Thumbnail Frame */}
-                                <div className="p-1 bg-black/95 backdrop-blur-md rounded-lg border border-white/20 shadow-2xl flex flex-col items-center gap-1 w-28 sm:w-36">
-                                  <div className="relative aspect-video w-full rounded overflow-hidden bg-black border border-white/10">
-                                    <video
-                                      src={mediaItems[currentImageIndex]?.url}
-                                      ref={(el) => {
-                                        if (el) {
-                                          if (Math.abs(el.currentTime - previewTime) > 0.05) {
-                                            el.currentTime = previewTime;
-                                          }
-                                        }
-                                      }}
-                                      preload="auto"
-                                      muted
-                                      playsInline
-                                      className="w-full h-full object-cover"
-                                    />
-                                  </div>
-                                  <span className="font-mono text-[9px] sm:text-[10px] text-white/95 font-medium tracking-wider">
-                                    {formatVideoTime(previewTime)}
-                                  </span>
-                                </div>
-                                {/* Arrow segment pointing to track */}
-                                <div className="w-2 h-2 rotate-45 bg-black/95 border-r border-b border-white/20 -mt-1" />
-                              </div>
-                            )}
-                          </div>
-
-                          {/* Time and Controls Row */}
-                          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-0.5">
-                            <div className="flex items-center gap-3">
-                              <button
-                                onClick={togglePlayPause}
-                                className="text-white/80 hover:text-white transition-colors duration-200 flex items-center justify-center p-1.5 sm:p-2 rounded-md pointer-events-auto"
-                                title={isVideoPlaying ? "Pause" : "Play"}
-                              >
-                                {isVideoPlaying ? (
-                                  <Pause size={18} className="sm:w-[14px] sm:h-[14px]" fill="currentColor" />
-                                ) : (
-                                  <Play size={18} className="sm:w-[14px] sm:h-[14px] ml-0.5" fill="currentColor" />
-                                )}
-                              </button>
-
-                              <div className="h-3 w-[1px] bg-white/10 hidden xs:block" />
-
-                              {/* Volume Controls */}
-                              <div className="flex items-center gap-2 group/vol">
-                                <button
-                                  onClick={handleToggleMute}
-                                  className="text-white/80 hover:text-white transition-colors duration-200 flex items-center justify-center p-1.5 sm:p-2 rounded-md pointer-events-auto"
-                                  title={isVideoMuted ? "Unmute" : "Mute"}
-                                >
-                                  {isVideoMuted || videoVolume === 0 ? (
-                                    <VolumeX size={16} className="sm:w-[14px] sm:h-[14px]" />
-                                  ) : videoVolume < 0.5 ? (
-                                    <Volume1 size={16} className="sm:w-[14px] sm:h-[14px]" />
-                                  ) : (
-                                    <Volume2 size={16} className="sm:w-[14px] sm:h-[14px]" />
-                                  )}
-                                </button>
-                                <input
-                                  type="range"
-                                  min="0"
-                                  max="1"
-                                  step="0.05"
-                                  value={isVideoMuted ? 0 : videoVolume}
-                                  onChange={handleVolumeChange}
-                                  className="w-12 sm:w-16 md:w-20 h-1 rounded-lg appearance-none cursor-pointer accent-white focus:outline-none"
-                                  style={{
-                                    background: `linear-gradient(to right, #ffffff ${(isVideoMuted ? 0 : videoVolume) * 100}%, rgba(255, 255, 255, 0.2) ${(isVideoMuted ? 0 : videoVolume) * 100}%)`
-                                  }}
-                                />
-                              </div>
-
-                              <div className="h-3 w-[1px] bg-white/10" />
-                              
-                              {/* Time Display */}
-                              <span className="font-mono text-[9px] sm:text-[10px] md:text-xs text-white/80 tracking-wider">
-                                {formatVideoTime(videoCurrentTime)}
-                                <span className="opacity-40 mx-1.5 sm:mx-2">/</span>
-                                {formatVideoTime(videoDuration)}
-                              </span>
-                            </div>
-
-                            {/* Extra selectors and status indicators */}
-                            <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 w-full sm:w-auto border-t border-white/5 sm:border-t-0 pt-2 sm:pt-0">
-                              {/* Playback Speed Selector */}
-                              <div className="flex items-center gap-0.5 sm:gap-1 bg-white/5 rounded-md p-0.5 border border-white/5">
-                                {[0.5, 1, 1.5, 2].map((speed) => (
-                                  <button
-                                    key={speed}
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      e.preventDefault();
-                                      handlePlaybackSpeedChange(speed);
-                                    }}
-                                    className={`text-[9px] sm:text-[8px] md:text-[9px] font-mono px-2 py-1.5 sm:px-1.5 sm:py-0.5 rounded transition-all duration-200 pointer-events-auto ${
-                                      videoPlaybackSpeed === speed
-                                        ? "bg-white text-black font-semibold shadow-sm"
-                                        : "text-white/60 hover:text-white hover:bg-white/10"
-                                    }`}
-                                  >
-                                    {speed}x
-                                  </button>
-                                ))}
-                              </div>
-
-                              <div className="h-4 w-[1px] bg-white/10 hidden sm:block" />
-
-                              {/* Fullscreen toggle Button */}
-                              <button
-                                onClick={toggleFullscreen}
-                                className="flex items-center justify-center p-1.5 sm:p-2 rounded-md text-white/60 hover:text-white hover:bg-white/10 transition-all duration-200 cursor-pointer pointer-events-auto"
-                                title={isFullscreenActive ? "Exit Fullscreen" : "Fullscreen"}
-                              >
-                                {isFullscreenActive ? (
-                                  <Minimize size={18} className="sm:w-[15px] sm:h-[15px] text-white" />
-                                ) : (
-                                  <Maximize size={18} className="sm:w-[15px] sm:h-[15px] text-white" />
-                                )}
-                              </button>
-
-                              <div className="h-4 w-[1px] bg-white/10 hidden sm:block" />
-
-                              <div className="flex items-center gap-1.5 sm:gap-2">
-                                <span className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                                <span className="font-mono text-[7px] sm:text-[8px] md:text-[9px] text-white/60 uppercase tracking-widest leading-none pt-[1px]">
-                                  HD PREVIEW
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ) : mediaItems.length === 0 ? (
+                  {mediaItems.length === 0 ? (
                     <div className="flex flex-col items-center justify-center gap-4 w-full h-full p-8 text-center bg-zinc-950/20 dark:bg-zinc-950/45">
                       <motion.div
                         initial={{ scale: 0.8, opacity: 0 }}
@@ -6998,28 +6512,13 @@ export default function App() {
                         }}
                         className={`relative shrink-0 w-12 h-9 sm:w-16 sm:h-12 md:w-20 md:h-14 lg:w-24 lg:h-16 rounded overflow-hidden transition-all duration-300 snap-center ${idx === currentImageIndex ? "ring-2 ring-white opacity-100 scale-95" : "opacity-40 hover:opacity-100 scale-100 hover:scale-95"}`}
                       >
-                        {media.type === "video" ? (
-                          <div className="absolute inset-0 w-full h-full bg-black">
-                            <video
-                              src={`${media.url}#t=0.001`}
-                              className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-                              preload="metadata"
-                              muted
-                              playsInline
-                            />
-                            <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                              <Play size={14} className="text-white opacity-90" fill="currentColor" />
-                            </div>
-                          </div>
-                        ) : (
-                          <SafeImage
-                            src={media.url}
-                            alt={`${selectedProject.title} thumbnail ${idx + 1}`}
-                            className="absolute inset-0 w-full h-full object-cover animate-none"
-                            containerClassName="w-full h-full"
-                            aspectRatio="none"
-                          />
-                        )}
+                        <SafeImage
+                          src={media.url}
+                          alt={`${selectedProject.title} thumbnail ${idx + 1}`}
+                          className="absolute inset-0 w-full h-full object-cover animate-none"
+                          containerClassName="w-full h-full"
+                          aspectRatio="none"
+                        />
                       </button>
                     ))}
                   </div>
