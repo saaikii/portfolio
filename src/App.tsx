@@ -3646,7 +3646,7 @@ export default function App() {
           // Check if footer has truly entered or landed in view (or scrolled to bottom)
           if (footerRef.current) {
             const footerRect = footerRef.current.getBoundingClientRect();
-            const landed = footerRect.top <= window.innerHeight * 0.95 || scrolledToBottom;
+            const landed = footerRect.top <= window.innerHeight * 0.4 || scrolledToBottom;
             setIsFooterLanded((prev) => (prev !== landed ? landed : prev));
           } else {
             setIsFooterLanded((prev) => (prev !== false ? false : prev));
@@ -5353,12 +5353,12 @@ export default function App() {
 
                     {/* --- REDESIGNED MINIMALIST NAVIGATION HEADER & MENU (21st.dev Curved Menu Inspired) --- */}
       <div
-        className={`fixed top-6 right-6 md:top-8 md:right-8 transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`fixed top-6 right-6 md:top-8 md:right-8 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           menuButtonHasHighZ ? "z-[120]" : "z-50"
-        } ${isFooterLanded ? "opacity-0 pointer-events-none" : "opacity-100"}`}
+        } ${isFooterLanded ? "opacity-0 pointer-events-none invisible" : "opacity-100 pointer-events-auto visible"}`}
       >
         {/* High-contrast elite minimalist custom-shaped navigation trigger */}
-        <div className="pointer-events-auto">
+        <div className={isFooterLanded ? "pointer-events-none" : "pointer-events-auto"}>
           {(() => {
             const isButtonLight = isCurvedMenuOpen ? !isDarkMode : isDarkMode;
             const lineColorClass = isButtonLight ? "bg-white" : "bg-zinc-950";
