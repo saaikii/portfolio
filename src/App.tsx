@@ -3890,30 +3890,30 @@ export default function App() {
   // Mapped directly to aboutEntranceProgress so zoom-out happens precisely as the section enters the screen
   const aboutScale = useTransform(
     aboutEntranceProgress,
-    [0, 0.8, 1],
-    [2.2, 1.0, 1.0],
+    [0.8, 1],
+    [1.3, 1.0],
   );
   const aboutOpacity = useTransform(
     aboutEntranceProgress,
-    [0, 0.15, 0.8, 1],
-    [0, 0.2, 1, 1],
+    [0.8, 1],
+    [0, 1],
   );
   const aboutY = useTransform(
     aboutEntranceProgress,
-    [0, 0.8, 1],
-    [80, 0, 0],
+    [0.8, 1],
+    [30, 0],
   ); // Fluid settling motion Y
 
   // Secondary content delayed fade-in after the headline completes its zoom-out
   const contentOpacity = useTransform(
     aboutEntranceProgress,
-    [0, 0.65, 0.95, 1],
-    [0, 0, 1, 1],
+    [0.8, 1],
+    [0, 1],
   );
   const contentY = useTransform(
     aboutEntranceProgress,
-    [0, 0.65, 0.95, 1],
-    [30, 30, 0, 0],
+    [0.8, 1],
+    [30, 0],
   );
 
   // Twin-stage scroll value mappings for About phase (word quote vs profile card)
@@ -5335,7 +5335,7 @@ export default function App() {
           opacity: (!isMobileDevice && activeSection === "home" && !isFooterLanded && !isCurvedMenuOpen) ? lyricsScrollOpacity : 0,
           display: (!isMobileDevice && activeSection === "home" && !isFooterLanded && !isCurvedMenuOpen) ? lyricsScrollDisplay : "none",
         }}
-        className={`hidden md:flex fixed top-8 left-6 md:top-10 md:left-8 z-40 transition-all duration-400 select-text flex-col gap-0.5 md:gap-1 max-w-none ${
+        className={`hidden md:flex fixed top-8 left-6 md:top-10 md:left-8 z-40 select-text flex-col gap-0.5 md:gap-1 max-w-none ${
           activeSection === "home" && !isFooterLanded && !isCurvedMenuOpen ? "pointer-events-auto" : "pointer-events-none"
         }`}
       >
@@ -5629,7 +5629,7 @@ export default function App() {
           <section
             id="about-wrapper"
             ref={aboutScrollRef}
-            className="relative z-20 h-[380vh] bg-transparent"
+            className="relative z-20 h-[380vh] bg-transparent mt-[-100vh]"
           >
           <div className="sticky top-0 h-screen w-full flex items-center overflow-hidden">
             {/* slide 1: About */}
