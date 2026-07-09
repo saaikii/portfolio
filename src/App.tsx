@@ -2398,9 +2398,9 @@ export default function App() {
   const [isFluidEnabled, setIsFluidEnabled] = useState(() => {
     try {
       const saved = localStorage.getItem("isFluidEnabled");
-      return saved !== null ? JSON.parse(saved) : true;
+      return saved !== null ? JSON.parse(saved) : false;
     } catch {
-      return true;
+      return false;
     }
   });
 
@@ -5560,7 +5560,7 @@ export default function App() {
                 }}
                 className={`relative text-[20vw] md:text-[20vw] font-display font-light italic tracking-tighter leading-none whitespace-nowrap pointer-events-none z-[-1] flex items-center justify-center overflow-visible ${isDarkMode ? "text-zinc-200" : "text-zinc-950"}`}
                 initial="hidden"
-                animate={progress >= 100 && !isScrollToTopTransitioning ? "visible" : "hidden"}
+                animate={progress >= 100 ? "visible" : "hidden"}
                 variants={{
                   visible: {
                     opacity: 1,
@@ -5584,7 +5584,7 @@ export default function App() {
                         transition: { type: "spring", stiffness: 200, damping: 10 },
                       }}
                       initial={{ y: 90, opacity: 0 }}
-                      animate={progress >= 100 && !isScrollToTopTransitioning ? { y: 0, opacity: 1 } : { y: 90, opacity: 0 }}
+                      animate={progress >= 100 ? { y: 0, opacity: 1 } : { y: 90, opacity: 0 }}
                       transition={{
                         duration: 1.1,
                         ease: [0.16, 1, 0.3, 1],
@@ -5607,7 +5607,7 @@ export default function App() {
                           transition: { type: "spring", stiffness: 200, damping: 10 },
                         }}
                         initial={{ y: 90, opacity: 0 }}
-                        animate={progress >= 100 && !isScrollToTopTransitioning ? { y: 0, opacity: 1 } : { y: 90, opacity: 0 }}
+                        animate={progress >= 100 ? { y: 0, opacity: 1 } : { y: 90, opacity: 0 }}
                         transition={{
                           duration: 1.1,
                           ease: [0.16, 1, 0.3, 1],
@@ -5733,12 +5733,21 @@ export default function App() {
                   }}
                   className="absolute inset-0 w-full h-full flex flex-col md:flex-row items-center justify-center md:justify-between text-left gap-8 md:gap-8 outline-none select-none z-20"
                 >
-                  {/* Invisible tap-to-close overlay for mobile portrait drawers */}
+                  {/* Beautiful blur backdrop overlay for mobile portrait drawers */}
                   {isMobilePortraitOpen && (
-                    <div 
+                    <motion.div 
                       id="mobile-drawer-backdrop"
-                      className="md:hidden fixed inset-0 bg-transparent z-40 cursor-pointer"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.3 }}
+                      className="md:hidden fixed -top-[100vh] -bottom-[100vh] -left-[100vw] -right-[100vw] bg-black/60 backdrop-blur-[4px] z-[55] cursor-pointer"
                       onClick={() => setIsMobilePortraitOpen(false)}
+                      onTouchEnd={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setIsMobilePortraitOpen(false);
+                      }}
                     />
                   )}
                   {/* Left Column: Bio and Title */}
@@ -5892,30 +5901,60 @@ export default function App() {
                       }
                     >
                       {/* Mobile Drawer Pull Tab */}
-                      <div 
-                        className="flex md:hidden absolute top-1/2 -translate-y-1/2 items-center justify-center cursor-pointer pointer-events-auto transition-all duration-700 ease-[0.16,1,0.3,1] z-50 group hover:scale-105 opacity-80 hover:opacity-100"
+                      <motion.div 
+                        className="flex md:hidden absolute top-1/2 -translate-y-1/2 items-center justify-center cursor-pointer pointer-events-auto transition-all duration-700 ease-[0.16,1,0.3,1] z-50 group hover:scale-105 opacity-90 hover:opacity-100 touch-manipulation select-none"
                         style={{
-                          left: '-28px',
-                          width: '28px',
-                          height: '60px',
-                          borderTopLeftRadius: '14px',
-                          borderBottomLeftRadius: '14px',
-                          backgroundColor: isDarkMode ? "rgba(24, 24, 27, 0.65)" : "rgba(255, 255, 255, 0.7)",
-                          borderTop: `1px solid ${isDarkMode ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.05)"}`,
-                          borderBottom: `1px solid ${isDarkMode ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.05)"}`,
-                          borderLeft: `1px solid ${isDarkMode ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.05)"}`,
-                          borderRight: "none",
-                          backdropFilter: "blur(12px)",
-                          boxShadow: "-2px 0 12px -2px rgba(0,0,0,0.15)",
+                          left: '-44px',
+                          width: '44px',
+                          height: '80px',
+                          borderTopLeftRadius: '22px',
+                          borderBottomLeftRadius: '22px',
+                          backgroundColor: isDarkMode ? "rgba(24, 24, 27, 0.85)" : "rgba(255, 255, 255, 0.9)",
+                          borderWidth: "1px 0px 1px 1px",
+                          borderStyle: "solid",
+                          backdropFilter: "blur(20px)",
+                        }}
+                        animate={{
+                          borderColor: !isMobilePortraitOpen 
+                            ? [
+                                `rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.25)`,
+                                `rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.75)`,
+                                `rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.25)`
+                              ]
+                            : `rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.2)`,
+                          boxShadow: !isMobilePortraitOpen 
+                            ? [
+                                `-4px 0 16px -2px rgba(0,0,0,0.25), 0px 0px 0px 0px rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0)`,
+                                `-4px 0 24px -2px rgba(0,0,0,0.35), -10px 0px 20px 4px rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.4)`,
+                                `-4px 0 16px -2px rgba(0,0,0,0.25), 0px 0px 0px 0px rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0)`
+                              ]
+                            : "-4px 0 16px -2px rgba(0,0,0,0.25)",
+                        }}
+                        transition={{
+                          borderColor: {
+                            duration: 2.2,
+                            repeat: Infinity,
+                            ease: "easeInOut"
+                          },
+                          boxShadow: {
+                            duration: 2.2,
+                            repeat: Infinity,
+                            ease: "easeInOut"
+                          }
                         }}
                         onClick={() => setIsMobilePortraitOpen(!isMobilePortraitOpen)}
+                        onTouchEnd={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setIsMobilePortraitOpen(!isMobilePortraitOpen);
+                        }}
                       >
                         <ChevronLeft 
-                          strokeWidth={1.5}
-                          className={`w-4 h-4 transition-transform duration-700 ease-[0.16,1,0.3,1] ${isMobilePortraitOpen ? 'rotate-180' : ''}`} 
-                          style={{ color: isDarkMode ? "#e4e4e7" : "#18181b" }}
+                          strokeWidth={2.0}
+                          className={`w-5 h-5 transition-transform duration-700 ease-[0.16,1,0.3,1] ${isMobilePortraitOpen ? 'rotate-180' : ''}`} 
+                          style={{ color: isDarkMode ? "#ffffff" : "#09090b" }}
                         />
-                      </div>
+                      </motion.div>
 
                       {/* Warm atmospheric mood backlight synced to footer active theme */}
                       {!isMobileDevice && (
