@@ -4029,8 +4029,9 @@ export default function App() {
   const firstQuoteDisplay = useTransform(aboutScrollProgress, (val) => val < 0.54 ? "flex" : "none");
   const secondPartDisplay = useTransform(aboutScrollProgress, (val) => val >= 0.54 ? "flex" : "none");
 
-  const firstQuotePointerEvents = useTransform(aboutScrollProgress, (val) => val < 0.54 ? "auto" : "none");
+  const firstQuotePointerEvents = useTransform(aboutScrollProgress, (val) => (val >= 0.04 && val < 0.54) ? "auto" : "none");
   const secondPartPointerEvents = useTransform(aboutScrollProgress, (val) => val >= 0.54 ? "auto" : "none");
+  const aboutWrapperPointerEvents = useTransform(aboutScrollProgress, (val) => val < 0.04 ? "none" : "auto");
 
   const profileImageClipPath = useTransform(
     aboutScrollProgress,
@@ -4424,8 +4425,8 @@ export default function App() {
     ]);
 
     const mouse = Mouse.create(sceneRef.current);
-    // Ensure mouse offset is correct for the scene container
-    mouse.pixelRatio = window.devicePixelRatio || 1;
+    // Ensure mouse offset is correct for the scene container (1:1 with CSS pixels)
+    mouse.pixelRatio = 1;
 
     // Allow page scrolling by removing matter.js scroll capture
     mouse.element.removeEventListener("mousewheel", (mouse as any).mousewheel);
@@ -5452,11 +5453,11 @@ export default function App() {
             ></motion.div>
             <div
               ref={sceneRef}
-              className="absolute inset-0 z-0 w-full h-screen pointer-events-none"
+              className="absolute inset-0 z-0 w-full h-screen pointer-events-auto"
             >
               <motion.div
                 style={{ opacity: physicsOpacity, display: physicsDisplay }}
-                className="absolute inset-0 z-0 w-full h-screen pointer-events-none"
+                className="absolute inset-0 z-0 w-full h-screen pointer-events-auto"
               >
                 <div
                   ref={photoRef}
@@ -5626,9 +5627,10 @@ export default function App() {
         {/* Topographic Contour Background Wrapper: active after hero up to experiences */}
         <div className="relative w-full">
 
-          <section
+          <motion.section
             id="about-wrapper"
             ref={aboutScrollRef}
+            style={{ pointerEvents: aboutWrapperPointerEvents as any }}
             className="relative z-20 h-[380vh] bg-transparent mt-[-100vh]"
           >
           <div className="sticky top-0 h-screen w-full flex items-center overflow-hidden">
@@ -6033,7 +6035,7 @@ export default function App() {
               </motion.div>
             </div>
           </div>
-        </section>
+        </motion.section>
 
         <div className="mt-24 md:mt-36 lg:mt-44 mb-12 md:mb-16">
           <Marquee isDarkMode={isDarkMode} />
