@@ -3491,7 +3491,8 @@ export default function App() {
 
   useEffect(() => {
     const lenis = new Lenis({
-      lerp: 0.10, // Optimally balanced for liquid-smooth scrolling that stops instantly with zero floaty drift or overshoot bounce
+      duration: 1.1, // Time-based duration makes scrolling completely frame-rate independent and silky smooth on both 60Hz and 144Hz screens
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Beautiful exponential decel curve for professional organic glide
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
