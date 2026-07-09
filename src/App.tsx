@@ -6422,7 +6422,7 @@ export default function App() {
           isDarkMode
             ? "bg-black text-white shadow-[0_-50px_100px_rgba(12,12,14,0.95)]"
             : "bg-[#f4f4f5] text-zinc-900 shadow-[0_-50px_100px_rgba(244,244,245,0.95)]"
-        } w-full min-h-screen md:h-screen flex flex-col justify-between cursor-crosshair px-6 sm:px-12 md:px-16 lg:px-24 py-10 md:py-16 transition-colors duration-500`}
+        } w-full min-h-screen md:h-screen flex flex-col justify-between cursor-crosshair px-4 md:px-6 py-10 md:py-16 transition-colors duration-500`}
       >
         {/* 3D Parallax Container for ASCII Art Only */}
         <motion.div
@@ -6439,134 +6439,139 @@ export default function App() {
         </motion.div>
 
         {/* Top Grid Area with Multi-Column Links */}
-        <div className="relative z-10 w-full grid grid-cols-2 md:grid-cols-3 gap-y-10 gap-x-6 md:gap-12 text-sm md:text-base font-mono pointer-events-none">
-          {/* Column 1: Personal Coordinates */}
-          <div 
-            className="col-span-2 md:col-span-1 flex flex-col gap-4 leading-relaxed relative z-20"
-          >
-            <div className="flex flex-col gap-1">
-              <a 
-                href="mailto:imadummy72@gmail.com" 
-                onClick={(e) => {
-                  e.preventDefault();
-                  copyEmail();
-                }}
-                onMouseEnter={() => setIsHoveringFooterEmail(true)}
-                onMouseLeave={() => setIsHoveringFooterEmail(false)}
-                title="Click to copy email"
-                className={`tracking-tight font-sans text-base md:text-lg lowercase cursor-pointer pointer-events-auto font-bold ${(activeTheme as any).isRainbow ? "" : "transition-colors duration-300"}`}
-                style={{ color: isHoveringFooterEmail ? "var(--theme-color-hex, " + activeTheme.hex + ")" : (isDarkMode ? "#ffffff" : "#18181b") }}
-              >
-                imadummy72@gmail.com
-              </a>
-              <span className="text-zinc-505 text-xs md:text-sm tracking-widest uppercase font-bold">
-                © 2026
-              </span>
-            </div>
-            {renderThemeSwatches(false)}
-          </div>
-
-          {/* Column 2: Social Connectivity */}
-          <div 
-            className="col-span-1 flex flex-col gap-2 md:gap-3 items-start md:items-center justify-start relative z-20"
-          >
-            <div className="flex flex-row gap-4 items-center justify-start md:justify-center pointer-events-auto pt-0.5 md:pt-1">
-              <a
-                href="https://github.com/saaikii"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`text-zinc-400 ${isDarkMode ? "hover:text-white" : "hover:text-zinc-900"} transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110`}
-                title="Github"
-              >
-                <Github size={24} />
-              </a>
-              <a
-                href="https://www.facebook.com/saikiiiiii/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-zinc-400 hover:text-[#1877F2] transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110"
-                title="Facebook"
-              >
-                <Facebook size={24} />
-              </a>
-              <a
-                href="https://x.com/saitokki13"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`text-zinc-400 ${isDarkMode ? "hover:text-white" : "hover:text-zinc-900"} transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110`}
-                title="Twitter / X"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="w-[24px] h-[24px] fill-current"
-                  aria-hidden="true"
+        <div className="relative z-10 w-full flex flex-row justify-between flex-wrap gap-y-10 md:grid md:grid-cols-3 md:gap-y-0 md:gap-x-12 text-sm md:text-base font-mono pointer-events-none">
+          {/* Column 1 & 2 Wrapper */}
+          <div className="flex flex-col gap-8 md:contents">
+            {/* Column 1: Personal Coordinates */}
+            <div 
+              className="md:col-span-1 flex flex-col gap-3 relative z-20"
+            >
+              <div className="flex flex-col gap-1 md:gap-1.5 items-start text-left">
+                <a 
+                  href="mailto:imadummy72@gmail.com" 
+                  onClick={(e) => {
+                    e.preventDefault();
+                    copyEmail();
+                  }}
+                  onMouseEnter={() => setIsHoveringFooterEmail(true)}
+                  onMouseLeave={() => setIsHoveringFooterEmail(false)}
+                  title="Click to copy email"
+                  className={`tracking-tight font-sans text-xs sm:text-sm md:text-base lg:text-lg lowercase cursor-pointer pointer-events-auto font-normal ${(activeTheme as any).isRainbow ? "" : "transition-colors duration-300"}`}
+                  style={{ color: isHoveringFooterEmail ? "var(--theme-color-hex, " + activeTheme.hex + ")" : (isDarkMode ? "#ffffff" : "#18181b") }}
                 >
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                </svg>
-              </a>
+                  imadummy72@gmail.com
+                </a>
+                <span className="text-zinc-505 text-[10px] sm:text-xs md:text-sm tracking-widest uppercase font-normal">
+                  © 2026
+                </span>
+              </div>
+              {renderThemeSwatches(false)}
             </div>
 
-            {renderThemeSwatches(true)}
+            {/* Column 2: Social Connectivity */}
+            <div 
+              className="md:col-span-1 flex flex-col gap-2 items-start md:items-center justify-start relative z-20 pointer-events-auto"
+            >
+              <div className="flex flex-row gap-3 sm:gap-4 items-center justify-start md:justify-center pointer-events-auto pt-0.5 md:pt-1">
+                <a
+                  href="https://github.com/saaikii"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`text-zinc-400 ${isDarkMode ? "hover:text-white" : "hover:text-zinc-900"} transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110`}
+                  title="Github"
+                >
+                  <Github size={20} className="sm:w-[24px] sm:h-[24px]" />
+                </a>
+                <a
+                  href="https://www.facebook.com/saikiiiiii/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-zinc-400 hover:text-[#1877F2] transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110"
+                  title="Facebook"
+                >
+                  <Facebook size={20} className="sm:w-[24px] sm:h-[24px]" />
+                </a>
+                <a
+                  href="https://x.com/saitokki13"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`text-zinc-400 ${isDarkMode ? "hover:text-white" : "hover:text-zinc-900"} transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110`}
+                  title="Twitter / X"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="w-[20px] h-[20px] sm:w-[24px] sm:h-[24px] fill-current"
+                    aria-hidden="true"
+                  >
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                  </svg>
+                </a>
+              </div>
+
+              {renderThemeSwatches(true)}
+            </div>
           </div>
 
           {/* Column 3: Site Navigation */}
           <div 
-            className="col-span-1 flex flex-col gap-2 md:gap-3 items-end"
+            className="md:col-span-1 flex flex-col items-end justify-start relative z-20 pointer-events-auto"
           >
-            <a
-              href="#home"
-              onClick={(e) => scrollToSection(e, "home")}
-              className={`group flex items-center justify-end font-extrabold transition-colors duration-300 tracking-wider text-xs uppercase text-right pointer-events-auto ${isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-500"}`}
-            >
-              {TRANSLATIONS[currentLang].home?.toUpperCase() || "HOME"}
-              <ArrowUpRight
-                size={14}
-                className="ml-2 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-1 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-              />
-            </a>
-            <a
-              href="#about"
-              onClick={(e) => scrollToSection(e, "about")}
-              className={`group flex items-center justify-end font-extrabold transition-colors duration-300 tracking-wider text-xs uppercase text-right pointer-events-auto ${isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-500"}`}
-            >
-              {TRANSLATIONS[currentLang].about?.toUpperCase() || "ABOUT"}
-              <ArrowUpRight
-                size={14}
-                className="ml-2 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-1 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-              />
-            </a>
-            <a
-              href="#works"
-              onClick={(e) => scrollToSection(e, "works")}
-              className={`group flex items-center justify-end font-extrabold transition-colors duration-300 tracking-wider text-xs uppercase text-right pointer-events-auto ${isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-500"}`}
-            >
-              {TRANSLATIONS[currentLang].works?.toUpperCase() || "WORKS"}
-              <ArrowUpRight
-                size={14}
-                className="ml-2 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-1 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-              />
-            </a>
-            <a
-              href="#experiences"
-              onClick={(e) => scrollToSection(e, "experiences")}
-              className={`group flex items-center justify-end font-extrabold transition-colors duration-300 tracking-wider text-xs uppercase text-right pointer-events-auto ${isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-500"}`}
-            >
-              {TRANSLATIONS[currentLang].experiences?.toUpperCase() || "EXPERIENCES"}
-              <ArrowUpRight
-                size={14}
-                className="ml-2 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-1 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-              />
-            </a>
-            <button
-              onClick={handleContactAction}
-              className={`group flex items-center justify-end font-extrabold transition-colors duration-300 tracking-wider text-xs uppercase cursor-pointer text-right pointer-events-auto ${isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-500"}`}
-            >
-              {TRANSLATIONS[currentLang].letsTalk?.toUpperCase() || "CONTACT"}
-              <ArrowUpRight
-                size={14}
-                className="ml-2 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-1 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-              />
-            </button>
+            <div className="flex flex-col gap-1 md:gap-1.5 items-end text-right">
+              <a
+                href="#home"
+                onClick={(e) => scrollToSection(e, "home")}
+                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-xs sm:text-sm md:text-lg lg:text-xl uppercase text-right ${isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-500"}`}
+              >
+                {TRANSLATIONS[currentLang].home?.toUpperCase() || "HOME"}
+                <ArrowUpRight
+                  size={14}
+                  className="ml-1 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-0.5 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                />
+              </a>
+              <a
+                href="#about"
+                onClick={(e) => scrollToSection(e, "about")}
+                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-xs sm:text-sm md:text-lg lg:text-xl uppercase text-right ${isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-500"}`}
+              >
+                {TRANSLATIONS[currentLang].about?.toUpperCase() || "ABOUT"}
+                <ArrowUpRight
+                  size={14}
+                  className="ml-1 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-0.5 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                />
+              </a>
+              <a
+                href="#works"
+                onClick={(e) => scrollToSection(e, "works")}
+                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-xs sm:text-sm md:text-lg lg:text-xl uppercase text-right ${isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-500"}`}
+              >
+                {TRANSLATIONS[currentLang].works?.toUpperCase() || "WORKS"}
+                <ArrowUpRight
+                  size={14}
+                  className="ml-1 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-0.5 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                />
+              </a>
+              <a
+                href="#experiences"
+                onClick={(e) => scrollToSection(e, "experiences")}
+                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-xs sm:text-sm md:text-lg lg:text-xl uppercase text-right ${isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-500"}`}
+              >
+                {TRANSLATIONS[currentLang].experiences?.toUpperCase() || "EXPERIENCES"}
+                <ArrowUpRight
+                  size={14}
+                  className="ml-1 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-0.5 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                />
+              </a>
+              <button
+                onClick={handleContactAction}
+                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-xs sm:text-sm md:text-lg lg:text-xl uppercase cursor-pointer text-right ${isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-500"}`}
+              >
+                {TRANSLATIONS[currentLang].letsTalk?.toUpperCase() || "CONTACT"}
+                <ArrowUpRight
+                  size={14}
+                  className="ml-1 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-0.5 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                />
+              </button>
+            </div>
           </div>
         </div>
 
