@@ -226,35 +226,63 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
         </div>
 
         {/* --- FOOTER: EXTRA SETTINGS & SOCIAL ACTIONS --- */}
-        <div className={`flex flex-col gap-6 pt-6 border-t transition-colors duration-300 ${
+        <div className={`flex flex-col gap-4 pt-6 border-t transition-colors duration-300 ${
           isMenuDark ? "border-zinc-900" : "border-zinc-100"
         }`}>
-          {/* Quick controls row (theme, fluid, language) */}
+          {/* Controls & Socials Row */}
           <div className="flex items-center justify-between flex-wrap gap-4">
-            {/* Lang switcher in a clean row */}
-            <div className={`flex flex-wrap items-center gap-1 p-1 rounded-lg border transition-colors duration-300 ${
-              isMenuDark ? "bg-zinc-900/60 border-zinc-850" : "bg-zinc-50 border-zinc-100"
+            {/* Social icons group */}
+            <div className={`flex items-center gap-4 transition-colors duration-350 ${
+              isMenuDark ? "text-zinc-500" : "text-zinc-400"
             }`}>
-              {LANGUAGES.map((lang) => (
-                <button
-                  key={lang.code}
-                  onClick={() => handleLangChange(lang)}
-                  className={`px-2 py-1 rounded-sm text-[9px] font-mono font-extrabold tracking-wider transition-all ${
-                    currentLang === lang.code
-                      ? isMenuDark
-                        ? "bg-white text-zinc-950 shadow-sm"
-                        : "bg-zinc-950 text-white shadow-sm"
-                      : isMenuDark
-                        ? "text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800/40"
-                        : "text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100/50"
-                  }`}
+              <a
+                href="https://www.facebook.com/saikiiiiii/"
+                target="_blank"
+                rel="noreferrer"
+                className={`hover:scale-110 transition-all p-3 rounded-full border ${
+                  isMenuDark
+                    ? "border-zinc-900 hover:bg-zinc-900 hover:text-white"
+                    : "border-zinc-100 hover:bg-zinc-50 hover:text-zinc-900"
+                }`}
+                aria-label="Facebook"
+              >
+                <Facebook size={24} />
+              </a>
+              <a
+                href="https://github.com/saaikii"
+                target="_blank"
+                rel="noreferrer"
+                className={`hover:scale-110 transition-all p-3 rounded-full border ${
+                  isMenuDark
+                    ? "border-zinc-900 hover:bg-zinc-900 hover:text-white"
+                    : "border-zinc-100 hover:bg-zinc-50 hover:text-zinc-900"
+                }`}
+                aria-label="GitHub"
+              >
+                <Github size={24} />
+              </a>
+              <a
+                href="https://x.com/saitokki13"
+                target="_blank"
+                rel="noreferrer"
+                className={`hover:scale-110 transition-all p-3 rounded-full border ${
+                  isMenuDark
+                    ? "border-zinc-900 hover:bg-zinc-900 hover:text-white"
+                    : "border-zinc-100 hover:bg-zinc-50 hover:text-zinc-900"
+                }`}
+                aria-label="Twitter / X"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  className="w-[24px] h-[24px] fill-current"
+                  aria-hidden="true"
                 >
-                  {lang.initial}
-                </button>
-              ))}
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                </svg>
+              </a>
             </div>
 
-            {/* Micro visual settings and theme selectors */}
+            {/* Quick controls group */}
             <div className="flex items-center gap-2">
               {/* Fluid Trail Toggle */}
               <button
@@ -295,59 +323,8 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
             </div>
           </div>
 
-          {/* Social icons row */}
-          <div className="flex items-center justify-between w-full">
-            <div className={`flex items-center gap-4 transition-colors duration-350 ${
-              isMenuDark ? "text-zinc-500" : "text-zinc-400"
-            }`}>
-              <a
-                href="https://www.facebook.com/saikiiiiii/"
-                target="_blank"
-                rel="noreferrer"
-                className={`hover:scale-110 transition-all p-1.5 rounded-full border ${
-                  isMenuDark
-                    ? "border-zinc-900 hover:bg-zinc-900 hover:text-white"
-                    : "border-zinc-100 hover:bg-zinc-50 hover:text-zinc-900"
-                }`}
-                aria-label="Facebook"
-              >
-                <Facebook size={15} />
-              </a>
-              <a
-                href="https://github.com/saaikii"
-                target="_blank"
-                rel="noreferrer"
-                className={`hover:scale-110 transition-all p-1.5 rounded-full border ${
-                  isMenuDark
-                    ? "border-zinc-900 hover:bg-zinc-900 hover:text-white"
-                    : "border-zinc-100 hover:bg-zinc-50 hover:text-zinc-900"
-                }`}
-                aria-label="GitHub"
-              >
-                <Github size={15} />
-              </a>
-              <a
-                href="https://x.com/saitokki13"
-                target="_blank"
-                rel="noreferrer"
-                className={`hover:scale-110 transition-all p-1.5 rounded-full border ${
-                  isMenuDark
-                    ? "border-zinc-900 hover:bg-zinc-900 hover:text-white"
-                    : "border-zinc-100 hover:bg-zinc-50 hover:text-zinc-900"
-                }`}
-                aria-label="Twitter / X"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="w-[15.2px] h-[15.2px] fill-current"
-                  aria-hidden="true"
-                >
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                </svg>
-              </a>
-            </div>
-
-            {/* Minor branding citation */}
+          {/* Minor branding citation */}
+          <div className="flex justify-end w-full">
             <span className={`font-mono text-[9px] tracking-wider transition-colors duration-300 ${
               isMenuDark ? "text-zinc-600" : "text-zinc-400"
             }`}>

@@ -2652,22 +2652,10 @@ export default function App() {
 
   const LANGUAGES = [
     { code: "en", name: "English", enName: "English", initial: "EN" },
-    { code: "es", name: "Español", enName: "Spanish", initial: "ES" },
-    { code: "fr", name: "Français", enName: "French", initial: "FR" },
-    { code: "de", name: "Deutsch", enName: "German", initial: "DE" },
-    { code: "ja", name: "日本語", enName: "Japanese", initial: "JA" },
-    { code: "zh", name: "中文", enName: "Chinese", initial: "ZH" },
   ];
   
-  const [currentLang, setCurrentLang] = useState(() => {
-    const saved = localStorage.getItem("currentLang");
-    return saved !== null ? saved : LANGUAGES[0].code;
-  });
+  const [currentLang] = useState("en");
 
-  useEffect(() => {
-    localStorage.setItem("currentLang", currentLang);
-  }, [currentLang]);
-  const [isLangMenuOpen, setIsLangMenuOpen] = useState(false);
   const [isCompactMenuOpen, setIsCompactMenuOpen] = useState(false);
   const [isCurvedMenuOpen, setIsCurvedMenuOpen] = useState(false);
   const [menuButtonHasHighZ, setMenuButtonHasHighZ] = useState(false);
@@ -2685,22 +2673,7 @@ export default function App() {
       if (timer) clearTimeout(timer);
     };
   }, [isCurvedMenuOpen]);
-  const langToastTimer = useRef<NodeJS.Timeout | null>(null);
-  const [langToast, setLangToast] = useState({ visible: false, name: "", initial: "" });
-
-  const handleLangChange = (lang: { code: string; name: string; initial: string }) => {
-    setCurrentLang(lang.code);
-    setIsLangMenuOpen(false);
-    setLangToast({ visible: true, name: lang.name, initial: lang.initial });
-    
-    if (langToastTimer.current) {
-      clearTimeout(langToastTimer.current);
-    }
-    
-    langToastTimer.current = setTimeout(() => {
-      setLangToast(prev => ({ ...prev, visible: false }));
-    }, 2500);
-  };
+  const handleLangChange = () => {};
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [isFooterLanded, setIsFooterLanded] = useState(false);
@@ -7135,25 +7108,7 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      <AnimatePresence>
-        {langToast.visible && (
-          <motion.div
-            initial={{ opacity: 0, y: 30, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.95 }}
-            className={`fixed bottom-6 m-auto left-0 right-0 w-max max-w-xs z-[60] flex items-center gap-3 px-5 py-3 rounded-full shadow-2xl border ${
-              isDarkMode ? "bg-zinc-900 border-zinc-800 text-white" : "bg-white border-zinc-200 text-black"
-            }`}
-          >
-            <span className={`flex flex-shrink-0 items-center justify-center w-6 h-6 rounded-md font-mono text-[9px] font-bold ${
-              isDarkMode ? "bg-white text-black" : "bg-black text-white"
-            }`}>
-              {langToast.initial}
-            </span>
-            <span className="text-sm font-medium tracking-tight">{TRANSLATIONS[currentLang].languageChangedTo}{langToast.name}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
+
 
       <AnimatePresence>
         {showToast && (
