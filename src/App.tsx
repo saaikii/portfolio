@@ -74,7 +74,6 @@ import {
   useMotionTemplate,
 } from "motion/react";
 import TerminalLoader from "./components/TerminalLoader";
-import { AsciiRainBackground } from "./components/AsciiRainBackground";
 import { getPrecalculatedColors } from "./utils/rainbow";
 import { FluidCanvas, type FluidCanvasHandle } from "react-webgl-fluid-canvas";
 import {
@@ -6832,9 +6831,6 @@ export default function App() {
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
             className={`fixed inset-0 z-[100] flex flex-col p-6 md:p-12 lg:p-24 overflow-y-auto ${isDarkMode ? "bg-zinc-950 text-white" : "bg-zinc-50 text-zinc-900"}`}
           >
-            {/* Ambient matrix raining ascii characters style background */}
-            <AsciiRainBackground isDarkMode={isDarkMode} themeColorRgb={activeTheme.rgb} isRainbow={(activeTheme as any).isRainbow} />
-
             {/* Header / Close */}
             <motion.div
               initial={{ opacity: 0, y: -20 }}
