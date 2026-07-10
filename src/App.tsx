@@ -3248,8 +3248,9 @@ export default function App() {
 
   useEffect(() => {
     const lenis = new Lenis({
-      duration: 1.1, // Time-based duration makes scrolling completely frame-rate independent and silky smooth on both 60Hz and 144Hz screens
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Beautiful exponential decel curve for professional organic glide
+      duration: 1.6, // Longer duration for a luxurious, high-inertia glide/slip
+      // Quintic ease-out curve: starts responsive and has a very long, smooth "slip" tail to decelerate naturally
+      easing: (t) => 1 - Math.pow(1 - t, 5),
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,

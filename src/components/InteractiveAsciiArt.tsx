@@ -122,6 +122,69 @@ ROSE_ART.forEach((line, r) => {
   }
 });
 
+// Complete pre-drawn ASCII Rose Art 2 from rose-art2.txt
+const ROSE_ART_2 = [
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⠖⠉⠉⠁⠀⠉⠛⣁⣤⢧⣄⣀⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⢠⣦⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⢾⠀⠀⢠⣀⡔⠊⠘⣧⠤⢄⡀⠀⠘⠶⣄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⣾⣿⣷⣄⠀⠀⠀⠀⢀⡄⣰⠇⠘⡆⢰⡿⠟⢀⡴⢂⡉⣓⣦⠹⣧⢀⠀⡸⠷⣄⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⢸⣿⣿⡿⣿⡆⠀⢀⣴⣻⢸⠃⠠⣸⠃⣼⣄⣰⠏⢷⡃⣾⣿⡏⢳⡝⡧⠂⣷⣦⣠⣸⠄⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⣀⠘⣿⣿⣿⣿⣇⣴⣿⣿⣿⣼⡄⠀⢹⡄⢻⡙⠛⠂⠨⣕⢿⡯⠤⣾⣼⡧⠋⣏⠁⠀⠉⣦⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⢹⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠁⠹⢮⣢⣿⡈⣧⠀⠀⠀⠀⠙⠽⠤⣯⣿⠀⣰⣟⠀⠀⠀⠘⠆⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⢸⣿⣿⣿⣿⣿⡿⠿⠿⠟⠻⣆⡀⣀⣉⣛⣿⣿⣦⢰⠀⡀⠀⠀⢀⣟⣣⡾⠋⠀⠀⢀⣀⣠⠎⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠘⣿⣿⣿⡿⠋⠀⠀⢄⣠⠶⠺⠿⠁⠈⠉⠀⠉⠛⠻⣷⣷⣶⢾⡛⠻⠉⠉⠀⣠⡶⢋⡽⣤⣶⣿⣿⣿⣿⣶⣤⣄",
+  "⠀⠀⠀⠀⠀⠀⠈⣿⠥⣀⠀⠀⠐⣼⠏⠀⣀⣤⣀⣀⣀⣸⠀⢀⠀⠈⢹⡿⣶⣤⠤⡤⣶⡾⠉⢀⣏⡼⢿⣿⣿⣿⣿⡿⠛⠉⠉",
+  "⠀⠀⠀⠀⠀⠀⢸⡇⠀⠀⠈⠑⣵⠏⢀⡼⣋⣽⡳⣟⠻⣿⣷⡌⡰⠀⠀⣿⡆⠙⠆⠀⣠⣤⣶⣿⣟⣀⣀⣈⠉⠉⠁⠀⠀⠀⠀",
+  "⠀⠀⠀⣠⣶⣿⣿⡇⠀⠀⠀⠢⣿⡞⢁⡼⡿⣿⡇⢸⠀⡟⣸⢿⣧⠁⠀⢿⢷⣶⣶⣾⣿⣿⣿⣿⡿⣍⡁⠈⠳⣄⠀⠀⠀⠀⠀",
+  "⠀⠀⣴⣿⣿⣿⣿⣄⠀⠀⠑⣛⣿⣄⠈⣷⣻⣛⡵⢏⡼⣷⠁⢸⣧⢇⠇⣼⠀⢻⣿⣿⣿⣿⠟⠀⠓⠮⣍⣲⠶⠒⠛⠒⠀⠀⠀",
+  "⢠⡾⠿⠿⠿⠿⠿⡟⠀⠀⠀⠀⣘⣿⡀⣿⠀⠀⠒⠉⢀⢹⣷⠟⣿⣫⣾⠃⠀⠈⣿⣿⣋⣁⣠⣖⣒⡦⣄⡀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠘⣇⡀⠀⠐⠒⠚⠛⠻⣾⣦⣦⣈⣲⠶⠟⢁⣼⠿⣿⡄⠀⠀⢠⣁⣤⡴⠞⠻⣿⣛⣓⠞⠋⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⡇⠉⠉⠳⢶⣄⠀⠈⡥⠚⠛⠉⠀⢀⣴⣿⠃⠀⠈⢳⢀⣴⣿⣟⣿⣷⣶⣤⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠉⠒⢦⣀⠉⢛⣦⣈⣀⣠⣤⣴⣶⠿⠃⠁⡀⠀⢀⡞⠙⣿⣿⣿⣿⣿⣿⣿⣿⣦⣄⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠙⠶⠤⠼⠟⣏⠉⠙⠈⠀⠀⣀⣸⡶⣯⣀⣀⠈⠛⠿⠿⠿⠿⠿⠟⠛⠋⠁⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⢶⣄⣠⠶⠋⣹⢹⠃⣿⣿⣿⣿⣦⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣟⣽⡇⠀⢠⣿⠏⠀⣿⣿⣿⣿⣿⣿⣆⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣾⠞⠁⡇⣠⠟⠁⠀⠀⠹⣿⣿⣿⣿⣽⣿⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠁⠀⢠⠟⠁⠀⠀⠀⠀⠀⠈⠻⢿⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+  "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠻⣿⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀"
+];
+
+// Statically compile active non-space characters of Rose 2
+const activeChars2: ActiveChar[] = [];
+let minRow2 = 1e9, maxRow2 = -1e9;
+let minCol2 = 1e9, maxCol2 = -1e9;
+
+ROSE_ART_2.forEach((line, r) => {
+  for (let c = 0; c < line.length; c++) {
+    const char = line[c];
+    if (!isSpace(char)) {
+      if (r < minRow2) minRow2 = r;
+      if (r > maxRow2) maxRow2 = r;
+      if (c < minCol2) minCol2 = c;
+      if (c > maxCol2) maxCol2 = c;
+    }
+  }
+});
+
+const widthCols2 = maxCol2 - minCol2 + 1;
+const heightRows2 = maxRow2 - minRow2 + 1;
+
+ROSE_ART_2.forEach((line, r) => {
+  for (let c = 0; c < line.length; c++) {
+    const char = line[c];
+    if (!isSpace(char)) {
+      const noiseVal = Math.abs(Math.sin(r * 12.9898 + c * 78.233) * 43758.5453) % 1.0;
+      activeChars2.push({
+        char,
+        row: r,
+        col: c,
+        u: (c - minCol2) / widthCols2,
+        v: (r - minRow2) / heightRows2,
+        noise: noiseVal,
+      });
+    }
+  }
+});
+
 export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
   isDarkMode = true,
   themeColorRgb = [244, 63, 94], // elegant rose red default
@@ -249,8 +312,10 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
     const container = containerRef.current;
     if (!container) return;
 
-    // Persist cell trail trace levels in a Float32Array
+        // Persist cell trail trace levels in a Float32Array
     const trailVal = new Float32Array(activeChars.length);
+    const trailValLeft = new Float32Array(activeChars2.length);
+    const trailValRight = new Float32Array(activeChars2.length);
     let lastTime = 0;
 
     let animId: number;
@@ -433,6 +498,203 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
           ctx.fillText(item.char, warpX, warpY);
         }
       });
+
+      // Sizing and positioning calculations for small roses (ROSE_ART_2)
+      const finalFontSize2 = finalFontSize * 0.8; // Increased from 0.65 to 0.8 for a slightly larger and more detailed presence
+      const cw2 = finalFontSize2 * 0.52;
+      const ch2 = finalFontSize2 * 1.1;
+
+      const artW2 = widthCols2 * cw2;
+      const artH2 = heightRows2 * ch2;
+
+      // Position them flanking the middle area of the big rose with elegant, spacious separation
+      const gap = Math.max(35, cw * 7); // Clean, comfortable clearance on either side of the wide middle petals
+      const leftStartX = startX - artW2 - gap;
+      const rightStartX = startX + artW + gap;
+      const sideStartY = startY + (artH - artH2) / 2; // Positioned symmetrically in the middle vertical zone
+
+      // Only show side roses if there is plenty of room on screen
+      const showSideRoses = width >= 1024 && (leftStartX > 20) && (rightStartX + artW2 < width - 20);
+
+      if (showSideRoses) {
+        // Draw Left small rose
+        ctx.font = `bold ${finalFontSize2.toFixed(1)}px system-ui, -apple-system, sans-serif`;
+
+        activeChars2.forEach((item, idx) => {
+          // Sway out-of-phase with the main rose for a nice, natural wind gust feel
+          const sway = Math.sin(t * 0.75 + item.v * 1.5 + 1.2) * 4.0 * (1.0 - item.v);
+
+          const baseVertical = (1.0 - item.v) * 0.72;
+          const pixelDelay = item.noise * 0.16;
+          const startP = baseVertical + pixelDelay;
+          const charP = Math.max(0, Math.min(1.0, (landProgress - startP) / 0.12));
+          const easedCharP = charP * charP * (3 - 2 * charP);
+          const riseOffset = 6.0 * (1.0 - easedCharP);
+
+          const originalPx = leftStartX + (item.col - minCol2) * cw2 + sway;
+          const originalPy = sideStartY + (item.row - minRow2) * ch2 + riseOffset;
+
+          let warpX = originalPx;
+          let warpY = originalPy;
+          let influence = 0;
+
+          if (hasActiveMouse) {
+            const dx = originalPx - m.x;
+            const dy = originalPy - m.y;
+            const distSq = dx * dx + dy * dy;
+
+            if (distSq < radiusSq) {
+              const dist = Math.sqrt(distSq);
+              influence = Math.cos((dist / m.radius) * Math.PI * 0.5);
+            }
+          }
+
+          if (influence > 0) {
+            if (influence > trailValLeft[idx]) {
+              trailValLeft[idx] = influence;
+            }
+          }
+
+          if (trailValLeft[idx] > 0) {
+            trailValLeft[idx] -= dt * 0.85;
+            if (trailValLeft[idx] < 0) {
+              trailValLeft[idx] = 0;
+            }
+          }
+
+          const activeTrail = trailValLeft[idx];
+
+          if (easedCharP > 0) {
+            const baseOpacity = isDark
+              ? (isPreview ? 0.95 : 0.45 + (1.0 - item.v) * 0.35)
+              : (isPreview ? 0.95 : 0.55 + (1.0 - item.v) * 0.25);
+
+            const activeOpacity = baseOpacity * easedCharP;
+            const growthGlow = Math.sin(charP * Math.PI) * 0.45;
+
+            if (activeTrail > 0.02) {
+              const blockOpacity = activeTrail * easedCharP;
+              ctx.fillStyle = `rgba(${tr}, ${tg}, ${tb}, ${blockOpacity})`;
+              ctx.fillRect(warpX - 0.5, warpY, cw2 + 1.0, ch2);
+
+              if (isDark) {
+                ctx.fillStyle = `rgba(0, 0, 0, ${blockOpacity})`;
+              } else {
+                ctx.fillStyle = `rgba(255, 255, 255, ${blockOpacity})`;
+              }
+            } else {
+              let color = "";
+              if (growthGlow > 0) {
+                const hoverOpacity = activeOpacity + (1.0 - activeOpacity) * growthGlow;
+                if (isDark) {
+                  const rCol = Math.min(255, Math.floor(tr + (255 - tr) * growthGlow * 0.5));
+                  const gCol = Math.min(255, Math.floor(tg + (255 - tg) * growthGlow * 0.5));
+                  const bCol = Math.min(255, Math.floor(tb + (255 - tb) * growthGlow * 0.5));
+                  color = `rgba(${rCol}, ${gCol}, ${bCol}, ${hoverOpacity})`;
+                } else {
+                  const rCol = Math.max(0, Math.floor(tr * (1.0 - growthGlow * 0.25)));
+                  const gCol = Math.max(0, Math.floor(tg * (1.0 - growthGlow * 0.25)));
+                  const bCol = Math.max(0, Math.floor(tb * (1.0 - growthGlow * 0.25)));
+                  color = `rgba(${rCol}, ${gCol}, ${bCol}, ${hoverOpacity})`;
+                }
+              } else {
+                color = `rgba(${tr}, ${tg}, ${tb}, ${activeOpacity})`;
+              }
+              ctx.fillStyle = color;
+            }
+
+            ctx.fillText(item.char, warpX, warpY);
+          }
+        });
+
+        // Draw Right small rose
+        activeChars2.forEach((item, idx) => {
+          // Sway out-of-phase with different offset
+          const sway = Math.sin(t * 0.75 + item.v * 1.5 + 2.4) * 4.0 * (1.0 - item.v);
+
+          const baseVertical = (1.0 - item.v) * 0.72;
+          const pixelDelay = item.noise * 0.16;
+          const startP = baseVertical + pixelDelay;
+          const charP = Math.max(0, Math.min(1.0, (landProgress - startP) / 0.12));
+          const easedCharP = charP * charP * (3 - 2 * charP);
+          const riseOffset = 6.0 * (1.0 - easedCharP);
+
+          const originalPx = rightStartX + (item.col - minCol2) * cw2 + sway;
+          const originalPy = sideStartY + (item.row - minRow2) * ch2 + riseOffset;
+
+          let warpX = originalPx;
+          let warpY = originalPy;
+          let influence = 0;
+
+          if (hasActiveMouse) {
+            const dx = originalPx - m.x;
+            const dy = originalPy - m.y;
+            const distSq = dx * dx + dy * dy;
+
+            if (distSq < radiusSq) {
+              const dist = Math.sqrt(distSq);
+              influence = Math.cos((dist / m.radius) * Math.PI * 0.5);
+            }
+          }
+
+          if (influence > 0) {
+            if (influence > trailValRight[idx]) {
+              trailValRight[idx] = influence;
+            }
+          }
+
+          if (trailValRight[idx] > 0) {
+            trailValRight[idx] -= dt * 0.85;
+            if (trailValRight[idx] < 0) {
+              trailValRight[idx] = 0;
+            }
+          }
+
+          const activeTrail = trailValRight[idx];
+
+          if (easedCharP > 0) {
+            const baseOpacity = isDark
+              ? (isPreview ? 0.95 : 0.45 + (1.0 - item.v) * 0.35)
+              : (isPreview ? 0.95 : 0.55 + (1.0 - item.v) * 0.25);
+
+            const activeOpacity = baseOpacity * easedCharP;
+            const growthGlow = Math.sin(charP * Math.PI) * 0.45;
+
+            if (activeTrail > 0.02) {
+              const blockOpacity = activeTrail * easedCharP;
+              ctx.fillStyle = `rgba(${tr}, ${tg}, ${tb}, ${blockOpacity})`;
+              ctx.fillRect(warpX - 0.5, warpY, cw2 + 1.0, ch2);
+
+              if (isDark) {
+                ctx.fillStyle = `rgba(0, 0, 0, ${blockOpacity})`;
+              } else {
+                ctx.fillStyle = `rgba(255, 255, 255, ${blockOpacity})`;
+              }
+            } else {
+              let color = "";
+              if (growthGlow > 0) {
+                const hoverOpacity = activeOpacity + (1.0 - activeOpacity) * growthGlow;
+                if (isDark) {
+                  const rCol = Math.min(255, Math.floor(tr + (255 - tr) * growthGlow * 0.5));
+                  const gCol = Math.min(255, Math.floor(tg + (255 - tg) * growthGlow * 0.5));
+                  const bCol = Math.min(255, Math.floor(tb + (255 - tb) * growthGlow * 0.5));
+                  color = `rgba(${rCol}, ${gCol}, ${bCol}, ${hoverOpacity})`;
+                } else {
+                  const rCol = Math.max(0, Math.floor(tr * (1.0 - growthGlow * 0.25)));
+                  const gCol = Math.max(0, Math.floor(tg * (1.0 - growthGlow * 0.25)));
+                  const bCol = Math.max(0, Math.floor(tb * (1.0 - growthGlow * 0.25)));
+                  color = `rgba(${rCol}, ${gCol}, ${bCol}, ${hoverOpacity})`;
+                }
+              } else {
+                color = `rgba(${tr}, ${tg}, ${tb}, ${activeOpacity})`;
+              }
+              ctx.fillStyle = color;
+            }
+
+            ctx.fillText(item.char, warpX, warpY);
+          }
+        });
+      }
 
       // Shimmering cosmic ambient micro-particles
       const starCount = 10;
