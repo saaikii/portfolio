@@ -1118,7 +1118,6 @@ const ProjectCardInner = ({
         style={{ willChange: "transform, opacity" }}
       >
         <motion.div
-          layoutId={`project-${project.id}`}
           className={`group cursor-pointer w-full relative pl-6 md:pl-8 ${
             index % 2 === 1 ? "md:mt-32" : ""
           }`}
@@ -6386,16 +6385,11 @@ export default function App() {
               </button>
             </div>
 
-            <motion.div
-              layoutId={`project-${selectedProject.id}`}
-              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute inset-0 w-full h-full pointer-events-none"
+            {/* Background container */}
+            <div
+              className={`absolute inset-0 w-full h-full pointer-events-none ${isDarkMode ? "bg-[#09090b]" : "bg-[#f8f9fa]"}`}
               style={{ zIndex: 0 }}
-            >
-              <div
-                className={`w-full h-full ${isDarkMode ? "bg-[#09090b]" : "bg-[#f8f9fa]"}`}
-              />
-            </motion.div>
+            />
 
             {/* Scrollable container grid */}
             <div
