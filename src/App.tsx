@@ -1131,6 +1131,13 @@ const ProjectCardInner = ({
           onMouseLeave={() => setIsHovered(false)}
           style={{ willChange: "transform" }}
         >
+          {/* Shared background container for layout animation */}
+          <motion.div
+            layoutId={`project-bg-${project.id}`}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            className={`absolute inset-0 -inset-x-2 md:-inset-x-4 rounded-xl -z-10 pointer-events-none ${isDarkMode ? "bg-[#09090b]/0" : "bg-[#f8f9fa]/0"}`}
+          />
+
           {/* Scroll progress marker line along the left edge */}
           <div className="absolute left-0 top-2 bottom-2 w-[1.5px] rounded-full overflow-hidden bg-zinc-200/50 dark:bg-zinc-800/30">
             <motion.div
@@ -1141,8 +1148,11 @@ const ProjectCardInner = ({
 
           <div className="flex flex-col gap-4 md:gap-8">
             {/* Image Container */}
-            <div
-              className={`aspect-[4/3] rounded-sm overflow-hidden relative transition-all duration-700 flex items-center justify-center ${
+            <motion.div
+              layoutId={`project-image-${project.id}`}
+              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+              style={{ willChange: "transform" }}
+              className={`aspect-[4/3] rounded-sm overflow-hidden relative flex items-center justify-center ${
                 isDarkMode ? "bg-zinc-900 border-zinc-800" : "bg-zinc-100 border-zinc-200"
               }`}
             >
@@ -1199,7 +1209,7 @@ const ProjectCardInner = ({
                   </motion.div>
                 )}
               </AnimatePresence>
-            </div>
+            </motion.div>
 
             {/* Content Container */}
             <div className="flex flex-col gap-4 px-1">
@@ -6363,14 +6373,14 @@ export default function App() {
       <AnimatePresence onExitComplete={() => setIsProjectModalActive(false)}>
         {selectedProject && (
           <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 15 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            style={{ willChange: "transform, opacity", backfaceVisibility: "hidden", transform: "translateZ(0)" }}
-            className={`fixed inset-0 z-[100] w-full h-[100dvh] overflow-hidden overscroll-none select-none ${isDarkMode ? "bg-[#09090b] text-zinc-100" : "bg-[#f8f9fa] text-zinc-900"}`}
+            style={{ willChange: "opacity", backfaceVisibility: "hidden", transform: "translateZ(0)" }}
+            className={`fixed inset-0 z-[100] w-full h-[100dvh] overflow-hidden overscroll-none select-none bg-transparent ${isDarkMode ? "text-zinc-100" : "text-zinc-900"}`}
           >
             {/* Viewport-Fixed Back/Close Controls */}
             <div className="fixed top-4 left-4 sm:top-6 sm:left-6 md:top-8 md:left-8 z-[120] pointer-events-auto">
@@ -6389,7 +6399,9 @@ export default function App() {
             </div>
 
             {/* Background container */}
-            <div
+            <motion.div
+              layoutId={`project-bg-${selectedProject.id}`}
+              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
               className={`absolute inset-0 w-full h-full pointer-events-none ${isDarkMode ? "bg-[#09090b]" : "bg-[#f8f9fa]"}`}
               style={{ zIndex: 0 }}
             />
@@ -6401,7 +6413,12 @@ export default function App() {
               data-lenis-prevent
             >
               {/* Left Content / Image Viewer */}
-              <div className={`w-full h-[50vh] md:h-full sticky top-0 md:relative md:top-auto z-40 md:z-10 group ${isDarkMode ? "bg-[#09090b]" : "bg-[#f8f9fa]"} overflow-hidden flex flex-col justify-end md:justify-center p-6 sm:p-12 border-b border-neutral-200/50 dark:border-zinc-800/80 shadow-md md:shadow-none`}>
+              <motion.div
+                layoutId={`project-image-${selectedProject.id}`}
+                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                style={{ willChange: "transform" }}
+                className={`w-full h-[50vh] md:h-full sticky top-0 md:relative md:top-auto z-40 md:z-10 group ${isDarkMode ? "bg-[#09090b]" : "bg-[#f8f9fa]"} overflow-hidden flex flex-col justify-end md:justify-center p-6 sm:p-12 border-b border-neutral-200/50 dark:border-zinc-800/80 shadow-md md:shadow-none`}
+              >
 
               <AnimatePresence mode="wait">
                 <motion.div
@@ -6522,7 +6539,7 @@ export default function App() {
                   </div>
                 </div>
               )}
-            </div>
+            </motion.div>
 
             {/* Right Content */}
             <div
