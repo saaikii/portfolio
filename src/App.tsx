@@ -2707,6 +2707,7 @@ export default function App() {
   const [clickAnimation, setClickAnimation] = useState(false);
   const [showCookieConsent, setShowCookieConsent] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [isProjectModalActive, setIsProjectModalActive] = useState(false);
   const projectModalRef = useRef<HTMLDivElement | null>(null);
   const projectRightContentRef = useRef<HTMLDivElement | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
@@ -4583,7 +4584,7 @@ export default function App() {
       }
     };
 
-    const isAnyModalOpen = selectedProject || isResumeOpen || isContactModalOpen;
+    const isAnyModalOpen = isProjectModalActive || isResumeOpen || isContactModalOpen;
     const shouldLockScroll = isAnyModalOpen || isAppLoading;
 
     if (shouldLockScroll) {
@@ -4631,7 +4632,7 @@ export default function App() {
       window.removeEventListener("touchmove", preventDefault);
       window.removeEventListener("keydown", preventScrollKeys);
     };
-  }, [selectedProject, isResumeOpen, isContactModalOpen, currentPath, isAppLoading]);
+  }, [isProjectModalActive, isResumeOpen, isContactModalOpen, currentPath, isAppLoading]);
 
   useEffect(() => {
     setIsImageLoading(true);
@@ -4641,6 +4642,7 @@ export default function App() {
     if (selectedProject) {
       setIsImageLoading(true);
       setIsDataLoading(true);
+      setIsProjectModalActive(true);
       const timer = setTimeout(() => setIsDataLoading(false), 500);
       return () => clearTimeout(timer);
     }
@@ -6358,15 +6360,16 @@ export default function App() {
         </div>
       </motion.footer>
 
-      <AnimatePresence>
+      <AnimatePresence onExitComplete={() => setIsProjectModalActive(false)}>
         {selectedProject && (
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            exit={{ opacity: 0, y: 15 }}
+            transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
+            style={{ willChange: "transform, opacity", backfaceVisibility: "hidden", transform: "translateZ(0)" }}
             className={`fixed inset-0 z-[100] w-full h-[100dvh] overflow-hidden overscroll-none select-none ${isDarkMode ? "bg-[#09090b] text-zinc-100" : "bg-[#f8f9fa] text-zinc-900"}`}
           >
             {/* Viewport-Fixed Back/Close Controls */}
