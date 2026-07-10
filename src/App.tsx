@@ -97,7 +97,6 @@ import { MusicPlayerProfile } from "./components/MusicPlayerProfile";
 import { InteractiveAsciiArt } from "./components/InteractiveAsciiArt";
 import { Marquee } from "./components/Marquee";
 import { VinylRecord } from "./components/VinylRecord";
-import { ProjectHeatmap } from "./components/ProjectHeatmap";
 import { VerticalScrollProgress } from "./components/VerticalScrollProgress";
 import { Analytics } from "@vercel/analytics/react";
 
@@ -6598,22 +6597,7 @@ export default function App() {
                 </motion.div>
               )}
 
-              <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  delay: 0.35,
-                  duration: 0.8,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-                className="mb-10 md:mb-16 w-full max-w-xl"
-              >
-                <ProjectHeatmap
-                  repoFullName={selectedProject.fullName}
-                  projectTitle={selectedProject.title}
-                  isDarkMode={isDarkMode}
-                />
-              </motion.div>
+
 
               <motion.p
                 initial={{ opacity: 0, y: 30 }}
