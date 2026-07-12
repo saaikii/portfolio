@@ -54,6 +54,7 @@ interface InkRevealPortraitProps {
   isMobileDevice: boolean;
   onMouseMove: (event: React.MouseEvent<HTMLDivElement>) => void;
   onMouseLeave: () => void;
+  themeColorRgb: number[];
 }
 
 export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
@@ -65,7 +66,8 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
   profileImageTranslateX,
   isMobileDevice,
   onMouseMove,
-  onMouseLeave
+  onMouseLeave,
+  themeColorRgb
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -298,6 +300,11 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
   const hoverProgressRef = useRef(0);
   const startTimeWebGLRef = useRef(performance.now());
 
+  const themeColorRef = useRef(themeColorRgb);
+  useEffect(() => {
+    themeColorRef.current = themeColorRgb;
+  }, [themeColorRgb]);
+
   // Preload images for WebGL textures
   useEffect(() => {
     if (isActuallyMobile) return;
@@ -379,6 +386,7 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
       
       uniform sampler2D u_imgDark;
       uniform sampler2D u_imgInk;
+      uniform vec3 u_theme_color;
       
       uniform vec2 u_spring1;
       uniform vec2 u_spring2;
@@ -500,76 +508,87 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
         // Map gl_FragCoord directly to CSS coordinates where (0,0) is top-left
         vec2 p = vec2(gl_FragCoord.x, u_resolution.y - gl_FragCoord.y) / u_dpr;
         
-        // Beautiful coordinate liquid warping
-        vec2 warp = vec2(
-          snoise(p * 0.0035 + vec2(u_time * 0.2, u_time * 0.15)),
-          snoise(p * 0.0035 + vec2(u_time * -0.12, u_time * 0.25))
-        );
-        vec2 warped_p = p + warp * 45.0;
+        // Matrix grid sizing: 12px wide, 16px high cells
+        float cell_w = 12.0;
+        float cell_h = 16.0;
+        vec2 cell_coord = floor(p / vec2(cell_w, cell_h));
+        vec2 cell_uv = fract(p / vec2(cell_w, cell_h));
         
-        // Calculate dynamic gooey SDF distance for image blend
-        float d = getDistance(warped_p);
+        // Random values based on column and row
+        float col_rand = fract(sin(cell_coord.x * 12.9898) * 43758.5453);
+        float row_rand = fract(sin(cell_coord.y * 35.1274) * 43758.5453);
         
-        // Anti-aliased edge mask for central ink core
-        float mask = smoothstep(1.5, -1.5, d);
+        // Compute dynamic column reveal factor based on hover progress
+        // Each column cascades down at slightly different speeds and delayed thresholds
+        float col_reveal = clamp((u_hover_progress * 1.45) - (col_rand * 0.45), 0.0, 1.0);
         
-        // Monospace ASCII character cell layout calculations
-        float cell_size = 12.0;
-        vec2 cell_coord = floor(p / cell_size);
-        vec2 cell_center = (cell_coord + 0.5) * cell_size;
-        vec2 cell_uv = fract(p / cell_size);
+        // Grid vertical fraction from 0.0 (top) to 1.0 (bottom)
+        float total_rows = u_resolution.y / cell_h;
+        float cell_y_frac = cell_coord.y / total_rows;
         
-        // Evaluate the liquid warped distance field at the stable cell center
-        vec2 warped_center = cell_center + warp * 45.0;
-        float d_cell = getDistance(warped_center);
+        // Determine mask state (0.0 = dark, 1.0 = color revealed)
+        float mask = step(cell_y_frac, col_reveal);
         
-        // Ripple intensity evaluated at cell center for perfect monospace block alignments
-        float distRipple1 = length(warped_center - u_spring1) - u_ripple_radius1;
-        float ripple1 = smoothstep(u_ripple_width1, 0.0, abs(distRipple1)) * (u_ripple_width1 / 30.0);
+        // Dynamic cascading leading edge difference
+        float reveal_diff = col_reveal - cell_y_frac;
         
-        float distRipple2 = length(warped_center - u_spring1) - u_ripple_radius2;
-        float ripple2 = smoothstep(u_ripple_width2, 0.0, abs(distRipple2)) * (u_ripple_width2 / 18.0);
+        // Time-dependent flicker for selecting random matrix characters
+        float f_time = floor(u_time * 15.0 + col_rand * 120.0);
+        float cell_rand = fract(sin(dot(cell_coord + vec2(f_time * 0.03, f_time * -0.01), vec2(12.9898, 78.233))) * 43758.5453);
         
-        float totalRipple = ripple1 + ripple2;
-        
-        // Modulate distance field using ripples to trigger outward expanding ASCII density ripples
-        float d_cell_offset = d_cell - totalRipple * 48.0;
-        
-        // Character density indexing bands
         float charId = 0.0;
-        vec4 glowColor = vec4(1.0);
-        float glowIntensity = 0.0;
+        if (cell_rand < 0.15) charId = 1.0;      // '.'
+        else if (cell_rand < 0.35) charId = 2.0; // ':'
+        else if (cell_rand < 0.55) charId = 3.0; // '+'
+        else if (cell_rand < 0.75) charId = 4.0; // 'x'
+        else if (cell_rand < 0.95) charId = 5.0; // '#'
         
-        if (d_cell_offset < 0.0) {
-          // Inside core: a subtle dot-grid overlay to form a neat monospace halftone overlay
-          charId = 1.0;
-          glowColor = vec4(1.0, 1.0, 1.0, 1.0);
-          glowIntensity = 0.08;
-        } else if (d_cell_offset < 16.0) {
-          charId = 5.0; // Hash '#'
-          glowColor = vec4(16.0/255.0, 185.0/255.0, 129.0/255.0, 1.0); // Emerald Green
-          glowIntensity = 0.65;
-        } else if (d_cell_offset < 36.0) {
-          charId = 4.0; // Cross 'x'
-          glowColor = vec4(16.0/255.0, 185.0/255.0, 129.0/255.0, 1.0); // Emerald Green
-          glowIntensity = 0.5;
-        } else if (d_cell_offset < 56.0) {
-          charId = 3.0; // Plus '+'
-          glowColor = vec4(1.0, 1.0, 1.0, 1.0); // White
-          glowIntensity = 0.4;
-        } else if (d_cell_offset < 76.0) {
-          charId = 2.0; // Colon ':'
-          glowColor = vec4(1.0, 1.0, 1.0, 1.0); // White
-          glowIntensity = 0.3;
-        } else if (d_cell_offset < 96.0) {
-          charId = 1.0; // Dot '.'
-          glowColor = vec4(1.0, 1.0, 1.0, 1.0); // White
-          glowIntensity = 0.15;
+        // Interactive mouse scanline cursor influence
+        float dist_to_mouse = length(p - u_spring1);
+        float mouse_influence = smoothstep(120.0, 0.0, dist_to_mouse);
+        
+        // Setup default variables for overlay characters
+        float finalGlow = 0.0;
+        vec4 glowColor = vec4(u_theme_color, 1.0); // Matrix Theme Color
+        
+        // Background slow falling matrix rain on unrevealed/dark cells
+        float bg_time = u_time * (1.5 + col_rand * 2.5) + col_rand * 100.0;
+        float bg_pos = mod(bg_time * 12.0, total_rows + 40.0);
+        float bg_diff = bg_pos - cell_coord.y;
+        float bg_glowing = 0.0;
+        if (bg_diff > 0.0 && bg_diff < 15.0) {
+          bg_glowing = (15.0 - bg_diff) / 15.0;
         }
         
-        // Draw the selected ASCII vector character inside the monospace cell
-        float charShape = drawChar(charId, cell_uv);
-        float finalGlow = charShape * glowIntensity * u_hover_progress;
+        if (reveal_diff < 0.0) {
+          // Cell not yet revealed: show background slow matrix trail
+          float charShape = drawChar(charId, cell_uv);
+          // Very subtle rain, made slightly more active near the cursor
+          float active_bg = bg_glowing * 0.16 + mouse_influence * 0.35;
+          finalGlow = charShape * active_bg;
+        } else {
+          // Cell is revealed: active cascade leading edge
+          float lead_rows = 14.0;
+          float lead_frac = (reveal_diff * total_rows) / lead_rows;
+          
+          float active_glow = 0.0;
+          if (lead_frac >= 0.0 && lead_frac <= 1.0) {
+            // Highly glowing active stream head
+            active_glow = 1.0 - lead_frac;
+            
+            // Front-most head characters are bright white
+            if (lead_frac < 0.15) {
+              glowColor = mix(vec4(1.0, 1.0, 1.0, 1.0), vec4(u_theme_color, 1.0), lead_frac / 0.15);
+            }
+          }
+          
+          // Let the mouse hover over revealed parts boost a glowing digital ripple
+          active_glow += mouse_influence * 0.55;
+          active_glow = clamp(active_glow, 0.0, 1.0);
+          
+          float charShape = drawChar(charId, cell_uv);
+          finalGlow = charShape * active_glow;
+        }
         
         // Dynamic "object-fit: cover" centering/cropping texture UV scale
         vec2 uvCover = (v_texCoord - 0.5) * u_ratio + 0.5;
@@ -577,9 +596,6 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
         // Sample dark vs revealed color textures
         vec4 colDark = texture2D(u_imgDark, uvCover);
         vec4 colInk = texture2D(u_imgInk, uvCover);
-        
-        // Hover state fading multiplier for image mask
-        mask *= u_hover_progress;
         
         // Core reveal mix
         vec4 finalCol = mix(colDark, colInk, mask);
@@ -649,7 +665,9 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
       const elapsed = (now - startTimeWebGLRef.current) / 1000.0;
 
       const targetHover = isPortraitHoveredRef.current ? 1.0 : 0.0;
-      hoverProgressRef.current += (targetHover - hoverProgressRef.current) * 0.12;
+      // Slower, highly elegant vertical cascading rain speed on hover, normal speed exit
+      const lerpSpeed = isPortraitHoveredRef.current ? 0.015 : 0.045;
+      hoverProgressRef.current += (targetHover - hoverProgressRef.current) * lerpSpeed;
 
       gl.clearColor(0.0, 0.0, 0.0, 1.0);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -666,6 +684,14 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
       gl.uniform1f(gl.getUniformLocation(program, "u_dpr"), dpr);
       gl.uniform1f(gl.getUniformLocation(program, "u_hover_progress"), hoverProgressRef.current);
       gl.uniform1f(gl.getUniformLocation(program, "u_time"), elapsed);
+      
+      // Bind theme color rgb normalized components
+      gl.uniform3f(
+        gl.getUniformLocation(program, "u_theme_color"),
+        themeColorRef.current[0] / 255.0,
+        themeColorRef.current[1] / 255.0,
+        themeColorRef.current[2] / 255.0
+      );
 
       const imgW = darkImageRef.current?.naturalWidth || 800;
       const imgH = darkImageRef.current?.naturalHeight || 1000;

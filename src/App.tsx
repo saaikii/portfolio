@@ -5774,6 +5774,7 @@ export default function App() {
                           isMobileDevice={isMobileDevice}
                           onMouseMove={handlePortraitMouseMove}
                           onMouseLeave={handlePortraitMouseLeave}
+                          themeColorRgb={activeTheme.rgb}
                         />
                       </motion.div>
                     </div>
