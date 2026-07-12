@@ -454,6 +454,48 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
         return d;
       }
       
+      // Crisp, high-performance vector ASCII rendering functions
+      float drawDot(vec2 uv) {
+        return step(length(uv - 0.5), 0.12);
+      }
+      
+      float drawColon(vec2 uv) {
+        float d1 = length(uv - vec2(0.5, 0.35));
+        float d2 = length(uv - vec2(0.5, 0.65));
+        return step(d1, 0.08) + step(d2, 0.08);
+      }
+      
+      float drawPlus(vec2 uv) {
+        float h = step(abs(uv.x - 0.5), 0.06) * step(abs(uv.y - 0.5), 0.28);
+        float v = step(abs(uv.y - 0.5), 0.06) * step(abs(uv.x - 0.5), 0.28);
+        return clamp(h + v, 0.0, 1.0);
+      }
+      
+      float drawCross(vec2 uv) {
+        vec2 relative = uv - 0.5;
+        float d1 = abs(relative.x - relative.y);
+        float d2 = abs(relative.x + relative.y);
+        return step(d1, 0.06) * step(length(relative), 0.28) +
+               step(d2, 0.06) * step(length(relative), 0.28);
+      }
+      
+      float drawHash(vec2 uv) {
+        float h1 = step(abs(uv.x - 0.35), 0.05) * step(abs(uv.y - 0.5), 0.32);
+        float h2 = step(abs(uv.x - 0.65), 0.05) * step(abs(uv.y - 0.5), 0.32);
+        float v1 = step(abs(uv.y - 0.35), 0.05) * step(abs(uv.x - 0.5), 0.32);
+        float v2 = step(abs(uv.y - 0.65), 0.05) * step(abs(uv.x - 0.5), 0.32);
+        return clamp(h1 + h2 + v1 + v2, 0.0, 1.0);
+      }
+      
+      float drawChar(float charId, vec2 uv) {
+        if (charId < 0.5) return 0.0;
+        if (charId < 1.5) return drawDot(uv);
+        if (charId < 2.5) return drawColon(uv);
+        if (charId < 3.5) return drawPlus(uv);
+        if (charId < 4.5) return drawCross(uv);
+        return drawHash(uv);
+      }
+      
       void main() {
         // Map gl_FragCoord directly to CSS coordinates where (0,0) is top-left
         vec2 p = vec2(gl_FragCoord.x, u_resolution.y - gl_FragCoord.y) / u_dpr;
@@ -465,43 +507,69 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
         );
         vec2 warped_p = p + warp * 45.0;
         
-        // Calculate dynamic gooey SDF distance
+        // Calculate dynamic gooey SDF distance for image blend
         float d = getDistance(warped_p);
         
         // Anti-aliased edge mask for central ink core
         float mask = smoothstep(1.5, -1.5, d);
         
-        // Level 1 concentric topographic lines
-        float c1 = smoothstep(1.2, 0.0, abs(d - 12.0)) +
-                   smoothstep(1.2, 0.0, abs(d - 28.0)) +
-                   smoothstep(1.2, 0.0, abs(d - 48.0));
-        c1 = clamp(c1, 0.0, 1.0) * smoothstep(130.0, 20.0, d);
-
-        // Ripples as outward expanding topographic lines
-        float distRipple1 = length(warped_p - u_spring1) - u_ripple_radius1;
+        // Monospace ASCII character cell layout calculations
+        float cell_size = 12.0;
+        vec2 cell_coord = floor(p / cell_size);
+        vec2 cell_center = (cell_coord + 0.5) * cell_size;
+        vec2 cell_uv = fract(p / cell_size);
+        
+        // Evaluate the liquid warped distance field at the stable cell center
+        vec2 warped_center = cell_center + warp * 45.0;
+        float d_cell = getDistance(warped_center);
+        
+        // Ripple intensity evaluated at cell center for perfect monospace block alignments
+        float distRipple1 = length(warped_center - u_spring1) - u_ripple_radius1;
         float ripple1 = smoothstep(u_ripple_width1, 0.0, abs(distRipple1)) * (u_ripple_width1 / 30.0);
         
-        float distRipple2 = length(warped_p - u_spring1) - u_ripple_radius2;
+        float distRipple2 = length(warped_center - u_spring1) - u_ripple_radius2;
         float ripple2 = smoothstep(u_ripple_width2, 0.0, abs(distRipple2)) * (u_ripple_width2 / 18.0);
-
-        c1 = clamp(c1 + ripple1 * 0.8 + ripple2 * 0.8, 0.0, 1.0);
         
-        // Emerald Green index contours
-        float c_green = smoothstep(1.0, 0.0, abs(d - 72.0)) +
-                        smoothstep(1.0, 0.0, abs(d - 104.0));
-        c_green = clamp(c_green, 0.0, 1.0) * smoothstep(170.0, 40.0, d);
+        float totalRipple = ripple1 + ripple2;
         
-        // Dashed auxiliary contours
-        float dashNoise = snoise(p * 0.08 + vec2(u_time * 0.1));
-        float dash = step(0.0, sin(dashNoise * 10.0));
-        float c_dash = (smoothstep(0.8, 0.0, abs(d - 38.0)) + smoothstep(0.8, 0.0, abs(d - 58.0))) * dash;
-        c_dash = clamp(c_dash, 0.0, 1.0) * smoothstep(150.0, 30.0, d);
+        // Modulate distance field using ripples to trigger outward expanding ASCII density ripples
+        float d_cell_offset = d_cell - totalRipple * 48.0;
         
-        // Hover state fading multiplier
-        mask *= u_hover_progress;
-        c1 *= u_hover_progress;
-        c_green *= u_hover_progress;
-        c_dash *= u_hover_progress;
+        // Character density indexing bands
+        float charId = 0.0;
+        vec4 glowColor = vec4(1.0);
+        float glowIntensity = 0.0;
+        
+        if (d_cell_offset < 0.0) {
+          // Inside core: a subtle dot-grid overlay to form a neat monospace halftone overlay
+          charId = 1.0;
+          glowColor = vec4(1.0, 1.0, 1.0, 1.0);
+          glowIntensity = 0.08;
+        } else if (d_cell_offset < 16.0) {
+          charId = 5.0; // Hash '#'
+          glowColor = vec4(16.0/255.0, 185.0/255.0, 129.0/255.0, 1.0); // Emerald Green
+          glowIntensity = 0.65;
+        } else if (d_cell_offset < 36.0) {
+          charId = 4.0; // Cross 'x'
+          glowColor = vec4(16.0/255.0, 185.0/255.0, 129.0/255.0, 1.0); // Emerald Green
+          glowIntensity = 0.5;
+        } else if (d_cell_offset < 56.0) {
+          charId = 3.0; // Plus '+'
+          glowColor = vec4(1.0, 1.0, 1.0, 1.0); // White
+          glowIntensity = 0.4;
+        } else if (d_cell_offset < 76.0) {
+          charId = 2.0; // Colon ':'
+          glowColor = vec4(1.0, 1.0, 1.0, 1.0); // White
+          glowIntensity = 0.3;
+        } else if (d_cell_offset < 96.0) {
+          charId = 1.0; // Dot '.'
+          glowColor = vec4(1.0, 1.0, 1.0, 1.0); // White
+          glowIntensity = 0.15;
+        }
+        
+        // Draw the selected ASCII vector character inside the monospace cell
+        float charShape = drawChar(charId, cell_uv);
+        float finalGlow = charShape * glowIntensity * u_hover_progress;
         
         // Dynamic "object-fit: cover" centering/cropping texture UV scale
         vec2 uvCover = (v_texCoord - 0.5) * u_ratio + 0.5;
@@ -510,16 +578,14 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
         vec4 colDark = texture2D(u_imgDark, uvCover);
         vec4 colInk = texture2D(u_imgInk, uvCover);
         
-        // Core mix
+        // Hover state fading multiplier for image mask
+        mask *= u_hover_progress;
+        
+        // Core reveal mix
         vec4 finalCol = mix(colDark, colInk, mask);
         
-        // Glowing topographic line overlays
-        vec4 whiteGlow = vec4(1.0, 1.0, 1.0, 1.0);
-        vec4 greenGlow = vec4(16.0/255.0, 185.0/255.0, 129.0/255.0, 1.0);
-        
-        finalCol = mix(finalCol, whiteGlow, c1 * 0.55);
-        finalCol = mix(finalCol, whiteGlow, c_dash * 0.4);
-        finalCol = mix(finalCol, greenGlow, c_green * 0.5);
+        // Overlays: blend the glowing vector ASCII character shape
+        finalCol = mix(finalCol, glowColor, finalGlow);
         
         gl_FragColor = finalCol;
       }
