@@ -88,6 +88,7 @@ import {
 import Lenis from "lenis";
 import { SafeImage } from "./components/SafeImage";
 import { ResumeModal } from "./components/ResumeModal";
+import { Confetti } from "./components/Confetti";
 
 const CurvedMenu = lazy(() =>
   import("./components/CurvedMenu").then((m) => ({ default: m.CurvedMenu }))
@@ -3093,6 +3094,26 @@ export default function App() {
   const [isContactSubmitting, setIsContactSubmitting] = useState(false);
   const [contactSubmitSuccess, setContactSubmitSuccess] = useState(false);
   const [contactSubmitError, setContactSubmitError] = useState("");
+  const [successCountdown, setSuccessCountdown] = useState(4);
+  const [contactFormShake, setContactFormShake] = useState(false);
+
+  useEffect(() => {
+    if (!contactSubmitSuccess) return;
+    setSuccessCountdown(4);
+    
+    const interval = setInterval(() => {
+      setSuccessCountdown((prev) => {
+        if (prev <= 1) {
+          clearInterval(interval);
+          setContactSubmitSuccess(false);
+          return 4;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [contactSubmitSuccess]);
   const [contactFormErrors, setContactFormErrors] = useState<{
     name?: string;
     email?: string;
@@ -3316,6 +3337,8 @@ export default function App() {
     const isMessageValid = validateField("message", contactFormData.message);
 
     if (!isNameValid || !isEmailValid || !isMessageValid) {
+      setContactFormShake(true);
+      setTimeout(() => setContactFormShake(false), 500);
       return;
     }
 
@@ -7195,12 +7218,13 @@ export default function App() {
                     initial={{ opacity: 0, y: 30 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.5, duration: 0.8 }}
-                    className={`p-5 xs:p-6 sm:p-10 rounded-2xl sm:rounded-[28px] border ${
+                    className={`relative p-5 xs:p-6 sm:p-10 rounded-2xl sm:rounded-[28px] border ${
                       isDarkMode 
                         ? "bg-zinc-900/20 border-zinc-900/80 backdrop-blur-md shadow-2xl shadow-black/20" 
                         : "bg-white border-zinc-200/80 shadow-2xl shadow-zinc-200/40"
                     }`}
                   >
+                    {contactSubmitSuccess && <Confetti />}
                     {contactSubmitSuccess ? (
                       <motion.div
                         initial={{ opacity: 0, scale: 0.95 }}
@@ -7220,20 +7244,28 @@ export default function App() {
                         <p className={`text-xs sm:text-sm font-light max-w-sm ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}>
                           Thank you for reaching out. I have received your message and will get back to you as soon as possible.
                         </p>
+                        <p className={`text-[11px] font-mono tracking-wider ${isDarkMode ? "text-emerald-500/80" : "text-emerald-600/80"} mt-1`}>
+                          Auto-returning to form in {successCountdown}s...
+                        </p>
                         <button
                           type="button"
                           onClick={() => setContactSubmitSuccess(false)}
-                          className={`mt-4 sm:mt-6 text-xs font-mono tracking-widest uppercase font-semibold px-5 py-2.5 sm:px-6 sm:py-3 border rounded-full transition-all duration-300 hover:scale-105 ${
+                          className={`mt-3 sm:mt-4 text-xs font-mono tracking-widest uppercase font-semibold px-5 py-2 sm:px-6 sm:py-2.5 border rounded-full transition-all duration-300 hover:scale-105 ${
                             isDarkMode 
                               ? "border-zinc-800 hover:border-zinc-650 hover:bg-zinc-900 text-zinc-300" 
                               : "border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50 text-zinc-600"
                           }`}
                         >
-                          Send another message
+                          Send another message now
                         </button>
                       </motion.div>
                     ) : (
-                      <form onSubmit={handleFormSubmit} className="flex flex-col gap-4 sm:gap-6">
+                      <motion.form
+                        onSubmit={handleFormSubmit}
+                        className="flex flex-col gap-4 sm:gap-6"
+                        animate={contactFormShake ? { x: [-8, 8, -6, 6, -4, 4, -2, 2, 0] } : {}}
+                        transition={{ duration: 0.4 }}
+                      >
                         {contactSubmitError && (
                           <div className={`p-4 rounded-xl border text-xs sm:text-sm font-light ${
                             isDarkMode 
@@ -7245,10 +7277,7 @@ export default function App() {
                         )}
 
                         {/* Name Field */}
-                        <div className="flex flex-col gap-1.5 sm:gap-2">
-                          <label htmlFor="contact-name" className="text-[10px] sm:text-xs font-mono uppercase tracking-[0.15em] opacity-50 font-medium">
-                            {TRANSLATIONS[currentLang].fullName || "Full Name"}
-                          </label>
+                        <div className="relative flex flex-col">
                           <input
                             id="contact-name"
                             type="text"
@@ -7261,8 +7290,8 @@ export default function App() {
                               setFocusedField(null);
                             }}
                             disabled={isContactSubmitting}
-                            placeholder={TRANSLATIONS[currentLang].placeholderName || "John Doe"}
-                            className={`w-full px-4 sm:px-4.5 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl border text-xs sm:text-sm font-light focus:outline-none transition-all duration-300 ${
+                            placeholder={focusedField === "name" ? (TRANSLATIONS[currentLang].placeholderName || "John Doe") : ""}
+                            className={`w-full px-4 sm:px-4.5 pt-6 pb-2 rounded-xl sm:rounded-2xl border text-[16px] md:text-sm font-light focus:outline-none transition-all duration-300 ${
                               contactFormErrors.name
                                 ? "border-rose-500/50 bg-rose-500/5"
                                 : isDarkMode
@@ -7274,6 +7303,17 @@ export default function App() {
                                boxShadow: `0 0 0 1px ${activeTheme.hex}` 
                             } : {}}
                           />
+                          <label 
+                            htmlFor="contact-name" 
+                            className={`absolute left-4 font-mono uppercase tracking-[0.15em] font-medium pointer-events-none transition-all duration-300 ${
+                              focusedField === "name" || contactFormData.name 
+                                ? "top-1.5 text-[9px] opacity-70" 
+                                : "top-3.5 sm:top-4 text-[11px] sm:text-xs opacity-50"
+                            }`}
+                            style={focusedField === "name" && !contactFormErrors.name ? { color: activeTheme.hex } : {}}
+                          >
+                            {TRANSLATIONS[currentLang].fullName || "Full Name"}
+                          </label>
                           {contactFormErrors.name && (
                             <span className="text-[11px] sm:text-xs text-rose-500 font-light mt-0.5">
                               {contactFormErrors.name}
@@ -7282,10 +7322,7 @@ export default function App() {
                         </div>
 
                         {/* Email Field */}
-                        <div className="flex flex-col gap-1.5 sm:gap-2">
-                          <label htmlFor="contact-email" className="text-[10px] sm:text-xs font-mono uppercase tracking-[0.15em] opacity-50 font-medium">
-                            {TRANSLATIONS[currentLang].emailAddress || "Email Address"}
-                          </label>
+                        <div className="relative flex flex-col">
                           <input
                             id="contact-email"
                             type="email"
@@ -7298,8 +7335,8 @@ export default function App() {
                               setFocusedField(null);
                             }}
                             disabled={isContactSubmitting}
-                            placeholder={TRANSLATIONS[currentLang].placeholderEmail || "hello@example.com"}
-                            className={`w-full px-4 sm:px-4.5 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl border text-xs sm:text-sm font-light focus:outline-none transition-all duration-300 ${
+                            placeholder={focusedField === "email" ? (TRANSLATIONS[currentLang].placeholderEmail || "hello@example.com") : ""}
+                            className={`w-full px-4 sm:px-4.5 pt-6 pb-2 rounded-xl sm:rounded-2xl border text-[16px] md:text-sm font-light focus:outline-none transition-all duration-300 ${
                               contactFormErrors.email
                                 ? "border-rose-500/50 bg-rose-500/5"
                                 : isDarkMode
@@ -7311,6 +7348,17 @@ export default function App() {
                               boxShadow: `0 0 0 1px ${activeTheme.hex}` 
                             } : {}}
                           />
+                          <label 
+                            htmlFor="contact-email" 
+                            className={`absolute left-4 font-mono uppercase tracking-[0.15em] font-medium pointer-events-none transition-all duration-300 ${
+                              focusedField === "email" || contactFormData.email 
+                                ? "top-1.5 text-[9px] opacity-70" 
+                                : "top-3.5 sm:top-4 text-[11px] sm:text-xs opacity-50"
+                            }`}
+                            style={focusedField === "email" && !contactFormErrors.email ? { color: activeTheme.hex } : {}}
+                          >
+                            {TRANSLATIONS[currentLang].emailAddress || "Email Address"}
+                          </label>
                           {contactFormErrors.email && (
                             <span className="text-[11px] sm:text-xs text-rose-500 font-light mt-0.5">
                               {contactFormErrors.email}
@@ -7319,10 +7367,7 @@ export default function App() {
                         </div>
 
                         {/* Message Field */}
-                        <div className="flex flex-col gap-1.5 sm:gap-2">
-                          <label htmlFor="contact-message" className="text-[10px] sm:text-xs font-mono uppercase tracking-[0.15em] opacity-50 font-medium">
-                            {TRANSLATIONS[currentLang].projectDetails || "Message"}
-                          </label>
+                        <div className="relative flex flex-col">
                           <textarea
                             id="contact-message"
                             name="message"
@@ -7335,8 +7380,8 @@ export default function App() {
                               setFocusedField(null);
                             }}
                             disabled={isContactSubmitting}
-                            placeholder={TRANSLATIONS[currentLang].placeholderProject || "Tell me about your project, idea, or role..."}
-                            className={`w-full px-4 sm:px-4.5 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl border text-xs sm:text-sm font-light focus:outline-none resize-none transition-all duration-300 ${
+                            placeholder={focusedField === "message" ? (TRANSLATIONS[currentLang].placeholderProject || "Tell me about your project, idea, or role...") : ""}
+                            className={`w-full px-4 sm:px-4.5 pt-6 pb-2 rounded-xl sm:rounded-2xl border text-[16px] md:text-sm font-light focus:outline-none resize-none transition-all duration-300 ${
                               contactFormErrors.message
                                 ? "border-rose-500/50 bg-rose-500/5"
                                 : isDarkMode
@@ -7348,6 +7393,17 @@ export default function App() {
                               boxShadow: `0 0 0 1px ${activeTheme.hex}` 
                             } : {}}
                           />
+                          <label 
+                            htmlFor="contact-message" 
+                            className={`absolute left-4 font-mono uppercase tracking-[0.15em] font-medium pointer-events-none transition-all duration-300 ${
+                              focusedField === "message" || contactFormData.message 
+                                ? "top-1.5 text-[9px] opacity-70" 
+                                : "top-3.5 sm:top-4 text-[11px] sm:text-xs opacity-50"
+                            }`}
+                            style={focusedField === "message" && !contactFormErrors.message ? { color: activeTheme.hex } : {}}
+                          >
+                            {TRANSLATIONS[currentLang].projectDetails || "Message"}
+                          </label>
                           {contactFormErrors.message && (
                             <span className="text-[11px] sm:text-xs text-rose-500 font-light mt-0.5">
                               {contactFormErrors.message}
@@ -7409,7 +7465,7 @@ export default function App() {
                             )}
                           </button>
                         </div>
-                      </form>
+                      </motion.form>
                     )}
                   </motion.div>
                 </div>
