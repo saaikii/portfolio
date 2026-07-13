@@ -80,7 +80,7 @@ async function startServer() {
   });
 
   app.post("/api/contact", async (req, res) => {
-    const { name, email, message, websiteUrl } = req.body || {};
+    const { name, email, message, websiteUrl, clientDate, clientTime } = req.body || {};
 
     // Honeypot spam protection check
     if (websiteUrl) {
@@ -136,7 +136,7 @@ async function startServer() {
                         </td>
                         <td style="text-align: right;">
                           <span style="font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.15em; color: #a8a29e;">
-                            ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                            ${clientDate || new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                           </span>
                         </td>
                       </tr>
@@ -172,7 +172,7 @@ async function startServer() {
                           Received
                         </td>
                         <td style="font-size: 14px; color: #57534e;">
-                          ${new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' })}
+                          ${clientTime || new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' })}
                         </td>
                       </tr>
                     </table>
@@ -187,7 +187,7 @@ async function startServer() {
                   </div>
 
                   <!-- Reply CTA -->
-                  <div style="margin-top: 35px; border-top: 1px solid #f5f5f4; padding-top: 25px; text-align: left;">
+                  <div style="margin-top: 35px; border-top: 1px solid #f5f5f4; padding-top: 25px; text-align: center;">
                     <a href="mailto:${email}?subject=Re:%20Portfolio%20Inquiry" style="display: inline-block; background-color: #1c1917; color: #ffffff; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 600; padding: 14px 28px; text-decoration: none; border-radius: 4px;">
                       Open Reply Email
                     </a>

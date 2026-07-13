@@ -3324,12 +3324,19 @@ export default function App() {
     setContactSubmitError("");
 
     try {
+      const clientDate = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      const clientTime = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' });
+
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
-        body: JSON.stringify(contactFormData)
+        body: JSON.stringify({
+          ...contactFormData,
+          clientDate,
+          clientTime
+        })
       });
 
       const result = await response.json();
