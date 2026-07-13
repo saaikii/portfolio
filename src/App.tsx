@@ -59,6 +59,7 @@ import {
   RefreshCw,
   Trash2,
   RotateCcw,
+  Send,
 } from "lucide-react";
 import React, { useEffect, useRef, useState, useMemo, lazy, Suspense, useCallback } from "react";
 import Matter from "matter-js";
@@ -3090,6 +3091,8 @@ export default function App() {
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
   const [isContactSubmitting, setIsContactSubmitting] = useState(false);
+  const [contactSubmitSuccess, setContactSubmitSuccess] = useState(false);
+  const [contactSubmitError, setContactSubmitError] = useState("");
   const [contactFormErrors, setContactFormErrors] = useState<{
     name?: string;
     email?: string;
@@ -3100,11 +3103,29 @@ export default function App() {
     email?: boolean;
     message?: boolean;
   }>({});
-  const [contactFormData, setContactFormData] = useState({
-    name: "",
-    email: "",
-    message: "",
+  const [contactFormData, setContactFormData] = useState(() => {
+    try {
+      const saved = localStorage.getItem("portfolio_contact_draft");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return {
+          name: parsed.name || "",
+          email: parsed.email || "",
+          message: parsed.message || "",
+          websiteUrl: "",
+        };
+      }
+    } catch (e) {
+      console.error("Failed to load contact draft", e);
+    }
+    return {
+      name: "",
+      email: "",
+      message: "",
+      websiteUrl: "",
+    };
   });
+  const [focusedField, setFocusedField] = useState<string | null>(null);
   const [isEmailCopied, setIsEmailCopied] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -3125,6 +3146,35 @@ export default function App() {
     };
   }, []);
 
+  // Autosave contact form draft to localStorage
+  useEffect(() => {
+    try {
+      const draft = {
+        name: contactFormData.name,
+        email: contactFormData.email,
+        message: contactFormData.message,
+      };
+      if (draft.name || draft.email || draft.message) {
+        localStorage.setItem("portfolio_contact_draft", JSON.stringify(draft));
+      } else {
+        localStorage.removeItem("portfolio_contact_draft");
+      }
+    } catch (e) {
+      console.error("Failed to save draft", e);
+    }
+  }, [contactFormData.name, contactFormData.email, contactFormData.message]);
+
+  const handleClearDraft = () => {
+    setContactFormData({ name: "", email: "", message: "", websiteUrl: "" });
+    setContactFormErrors({});
+    setContactFormTouched({});
+    try {
+      localStorage.removeItem("portfolio_contact_draft");
+    } catch (e) {
+      console.error("Failed to clear contact draft", e);
+    }
+  };
+
   const [contactCurtainPhase, setContactCurtainPhase] = useState<"idle" | "incoming" | "revealing">("idle");
   const [contactCurtainColorMode, setContactCurtainColorMode] = useState<"dark" | "light">("dark");
 
@@ -3133,8 +3183,28 @@ export default function App() {
 
     setContactFormErrors({});
     setContactFormTouched({});
-    setContactFormData({ name: "", email: "", message: "" });
+    
+    // Load from localStorage if present
+    try {
+      const saved = localStorage.getItem("portfolio_contact_draft");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        setContactFormData({
+          name: parsed.name || "",
+          email: parsed.email || "",
+          message: parsed.message || "",
+          websiteUrl: "",
+        });
+      } else {
+        setContactFormData({ name: "", email: "", message: "", websiteUrl: "" });
+      }
+    } catch (e) {
+      setContactFormData({ name: "", email: "", message: "", websiteUrl: "" });
+    }
+
     setIsContactSubmitting(false);
+    setContactSubmitSuccess(false);
+    setContactSubmitError("");
 
     const targetMode = isDarkMode ? "dark" : "light";
     setContactCurtainColorMode(targetMode);
@@ -3153,6 +3223,9 @@ export default function App() {
   const handleContactClose = () => {
     if (contactCurtainPhase !== "idle" || themeCurtainPhase !== "idle" || scrollCurtainPhase !== "idle") return;
 
+    setContactSubmitSuccess(false);
+    setContactSubmitError("");
+
     const targetMode = isDarkMode ? "dark" : "light";
     setContactCurtainColorMode(targetMode);
     setContactCurtainPhase("incoming");
@@ -3168,22 +3241,23 @@ export default function App() {
   };
 
   const validateField = (name: string, value: string) => {
+    const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
     let error = "";
     if (name === "name") {
       if (!value.trim())
-        error = "I'll need your name to know who I'm talking to.";
+        error = dict.errNameRequired || "I'll need your name to know who I'm talking to.";
       else if (value.trim().length < 2)
-        error = "That's a bit short for a name, isn't it?";
+        error = dict.errNameShort || "That's a bit short for a name, isn't it?";
     } else if (name === "email") {
       if (!value.trim())
-        error = "Please provide an email so I can get back to you.";
+        error = dict.errEmailRequired || "Please provide an email so I can get back to you.";
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
-        error = "This doesn't look like a valid email address.";
+        error = dict.errEmailInvalid || "This doesn't look like a valid email address.";
     } else if (name === "message") {
       if (!value.trim())
-        error = "The message field is empty. What's on your mind?";
+        error = dict.errMessageRequired || "The message field is empty. What's on your mind?";
       else if (value.trim().length < 10)
-        error = "Could you provide a bit more detail? (Min. 10 chars)";
+        error = dict.errMessageShort || "Could you provide a bit more detail? (Min. 10 chars)";
     }
 
     setContactFormErrors((prev) => ({ ...prev, [name]: error }));
@@ -3225,6 +3299,54 @@ export default function App() {
       setIsEmailCopied(false);
       setShowToast(false);
     }, 2500);
+  };
+
+  const handleFormSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    // Mark all as touched
+    setContactFormTouched({
+      name: true,
+      email: true,
+      message: true
+    });
+
+    const isNameValid = validateField("name", contactFormData.name);
+    const isEmailValid = validateField("email", contactFormData.email);
+    const isMessageValid = validateField("message", contactFormData.message);
+
+    if (!isNameValid || !isEmailValid || !isMessageValid) {
+      return;
+    }
+
+    setIsContactSubmitting(true);
+    setContactSubmitSuccess(false);
+    setContactSubmitError("");
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(contactFormData)
+      });
+
+      const result = await response.json();
+
+      if (response.ok && result.success) {
+        setContactSubmitSuccess(true);
+        setContactFormData({ name: "", email: "", message: "", websiteUrl: "" });
+        setContactFormTouched({});
+      } else {
+        setContactSubmitError(result.error || "Failed to send message. Please try again later.");
+      }
+    } catch (error) {
+      console.error("Failed to submit contact form:", error);
+      setContactSubmitError("An error occurred. Please try again later.");
+    } finally {
+      setIsContactSubmitting(false);
+    }
   };
 
   useEffect(() => {
@@ -6639,13 +6761,13 @@ export default function App() {
                   {selectedProject.languageStats && Object.keys(selectedProject.languageStats).length > 0 && (
                     <div>
                       <h4
-                        className={`font-mono text-[10px] sm:text-[11px] mb-6 uppercase tracking-widest font-semibold ${isDarkMode ? "text-zinc-650" : "text-zinc-400"}`}
+                        className={`font-mono text-[10px] sm:text-[11px] mb-6 uppercase tracking-widest font-semibold ${isDarkMode ? "text-zinc-600" : "text-zinc-400"}`}
                       >
                         Languages
                       </h4>
                       
                       {/* Horizontal Bar */}
-                      <div className={`flex h-2.5 w-full overflow-hidden rounded-full mb-4 ${isDarkMode ? "bg-zinc-805" : "bg-zinc-200/50"}`}>
+                      <div className={`flex h-2.5 w-full overflow-hidden rounded-full mb-4 ${isDarkMode ? "bg-zinc-800/50" : "bg-zinc-200/50"}`}>
                         {getLanguagesForProject(selectedProject).map((lang, idx) => (
                           <motion.div
                             key={`${selectedProject.id}-${lang.name}`}
@@ -6670,10 +6792,10 @@ export default function App() {
                               style={{ backgroundColor: lang.color }}
                             />
                             <span className="text-xs font-semibold flex items-center gap-2 leading-none">
-                              <span className={isDarkMode ? "text-zinc-200" : "text-zinc-850"}>
+                              <span className={isDarkMode ? "text-zinc-200" : "text-zinc-800"}>
                                 {lang.name}
                               </span>
-                              <span className={isDarkMode ? "text-zinc-500 font-normal" : "text-zinc-450 font-normal"}>
+                              <span className={isDarkMode ? "text-zinc-500 font-normal" : "text-zinc-400 font-normal"}>
                                 <AnimatedPercentage value={lang.percentage} />
                               </span>
                             </span>
@@ -6695,8 +6817,8 @@ export default function App() {
                   ease: [0.16, 1, 0.3, 1],
                 }}
                 className={`mt-10 pt-10 border-t ${
-                  isDarkMode ? "border-zinc-800 bg-transparent" : "border-zinc-200"
-                } ${isDarkMode ? "border-zinc-800/80" : "border-zinc-200"}`}
+                  isDarkMode ? "border-zinc-800 bg-transparent" : "border-zinc-250"
+                }`}
               >
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                   {/* Previous Project Button */}
@@ -6830,205 +6952,464 @@ export default function App() {
             animate={{ clipPath: "inset(0% 0% 0% 0%)", opacity: 1 }}
             exit={{ clipPath: "inset(100% 0% 0% 0%)", opacity: 0 }}
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className={`fixed inset-0 z-[100] flex flex-col p-6 md:p-12 lg:p-24 overflow-y-auto ${isDarkMode ? "bg-zinc-950 text-white" : "bg-zinc-50 text-zinc-900"}`}
+            className={`fixed inset-0 z-[100] flex flex-col p-5 xs:p-6 sm:p-12 lg:p-16 overflow-y-auto ${isDarkMode ? "bg-zinc-950 text-white" : "bg-zinc-50 text-zinc-900"}`}
           >
             {/* Header / Close */}
             <motion.div
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3, duration: 0.6 }}
-              className="relative z-10 flex justify-between items-center mb-8 sm:mb-16 lg:mb-24 shrink-0 w-full max-w-[1600px] mx-auto"
+              className="relative z-10 flex justify-between items-center mb-8 sm:mb-16 shrink-0 w-full max-w-[1200px] mx-auto"
             >
-              <div />
+              <div className="flex items-center gap-3">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span 
+                    className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
+                    style={{ backgroundColor: activeTheme.hex }}
+                  />
+                  <span 
+                    className="relative inline-flex rounded-full h-2.5 w-2.5"
+                    style={{ backgroundColor: activeTheme.hex }}
+                  />
+                </span>
+                <span className="text-[10px] sm:text-xs font-mono uppercase tracking-[0.2em] opacity-60">
+                  {TRANSLATIONS[currentLang].directConnection || "Direct Connection"}
+                </span>
+              </div>
               <button
                 onClick={handleContactClose}
-                className={`flex items-center gap-2 group text-xs sm:text-sm font-medium tracking-widest uppercase px-5 py-2.5 sm:px-6 sm:py-3 border rounded-full transition-colors ${isDarkMode ? "border-zinc-800 hover:border-zinc-600 bg-zinc-900" : "border-zinc-300 hover:border-zinc-500 bg-white"}`}
+                className={`flex items-center gap-2 group text-xs font-medium tracking-widest uppercase px-3 sm:px-4 py-2 border rounded-full transition-all duration-300 ${
+                  isDarkMode 
+                    ? "border-zinc-800 hover:border-zinc-700 bg-zinc-900 text-zinc-300 hover:text-white" 
+                    : "border-zinc-200 hover:border-zinc-400 bg-white text-zinc-600 hover:text-black"
+                }`}
               >
-                {TRANSLATIONS[currentLang].close}{" "}
+                <span className="hidden xs:inline">{TRANSLATIONS[currentLang].close}</span>{" "}
                 <X
-                  size={16}
+                  size={14}
                   className="group-hover:rotate-90 transition-transform duration-300"
                 />
               </button>
             </motion.div>
 
             {/* Content Body */}
-            <div className="relative z-10 flex flex-col items-center justify-center gap-10 w-full max-w-[800px] mx-auto flex-1 -mt-6 sm:-mt-12 lg:-mt-20">
-              <div className="w-full flex flex-col items-center gap-6 text-center">
-                {/* Social Links on Contact Form */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.6, duration: 0.8 }}
-                  className="flex gap-4 mb-2 justify-center"
-                >
-                  <a
-                    href="https://x.com/saitokki13"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-full border transition-all duration-300 hover:scale-110 ${isDarkMode ? "border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-600 bg-zinc-900/50" : "border-zinc-300 text-zinc-500 hover:text-black hover:border-zinc-500 bg-white"}`}
+            <div className="relative z-10 w-full max-w-[1200px] mx-auto flex-1 flex flex-col justify-center py-4 sm:py-10">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
+                
+                {/* Left Column: Info & Copy Email */}
+                <div className="lg:col-span-5 flex flex-col items-center lg:items-start text-center lg:text-left gap-5 sm:gap-8">
+                  {/* Social Links on Contact Form */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.6, duration: 0.8 }}
+                    className="flex gap-3 justify-center lg:justify-start"
                   >
-                    <svg
-                      viewBox="0 0 24 24"
-                      className="w-[18px] h-[18px] md:w-5 md:h-5 fill-current"
+                    <a
+                      href="https://x.com/saitokki13"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`w-10 h-10 flex items-center justify-center rounded-full border transition-all duration-300 hover:scale-110 ${
+                        isDarkMode 
+                          ? "border-zinc-900 text-zinc-400 hover:text-white hover:border-zinc-700 bg-zinc-900/40" 
+                          : "border-zinc-200 text-zinc-500 hover:text-black hover:border-zinc-300 bg-white shadow-sm"
+                      }`}
                     >
-                      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 22.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                    </svg>
-                  </a>
-                  <a
-                    href="https://www.facebook.com/saikiiiiii/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-full border transition-all duration-300 hover:scale-110 ${isDarkMode ? "border-zinc-800 text-zinc-400 hover:text-[#1877F2] hover:border-zinc-650 bg-zinc-900/50" : "border-zinc-300 text-zinc-500 hover:text-[#1877F2] hover:border-zinc-500 bg-white"}`}
-                  >
-                    <Facebook
-                      size={20}
-                      className="md:w-6 md:h-6"
-                      fill="currentColor"
-                      strokeWidth={0}
-                    />
-                  </a>
-                  <a
-                    href="https://github.com/saaikii"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-full border transition-all duration-300 hover:scale-110 ${isDarkMode ? "border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-650 bg-zinc-900/50" : "border-zinc-300 text-zinc-500 hover:text-black hover:border-black bg-white"}`}
-                  >
-                    <Github size={20} className="md:w-6 md:h-6" />
-                  </a>
-                </motion.div>
-                <motion.h2
-                  initial={{ opacity: 0, x: -30 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{
-                    delay: 0.4,
-                    duration: 0.8,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
-                  className="text-4xl sm:text-7xl lg:text-[7rem] font-light tracking-tighter leading-[0.9]"
-                >
-                  {TRANSLATIONS[currentLang].letsBuild} <br />{" "}
-                  <em 
-                    className={`font-display italic ${(activeTheme as any).isRainbow ? "" : "transition-colors duration-300"}`}
-                    style={{ color: "var(--theme-color-hex, " + activeTheme.hex + ")" }}
-                  >
-                    {TRANSLATIONS[currentLang].together}
-                  </em>
-                </motion.h2>
-                <motion.p
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.5, duration: 0.8 }}
-                  className={`text-base md:text-2xl font-light max-w-md mt-4 sm:mt-10 leading-relaxed ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}
-                >
-                  {TRANSLATIONS[currentLang].skipFormalities}
-                  <br />
-                  {TRANSLATIONS[currentLang].tellMeWhat}
-                </motion.p>
+                      <svg
+                        viewBox="0 0 24 24"
+                        className="w-4.5 h-4.5 fill-current"
+                      >
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 22.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                      </svg>
+                    </a>
+                    <a
+                      href="https://www.facebook.com/saikiiiiii/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`w-10 h-10 flex items-center justify-center rounded-full border transition-all duration-300 hover:scale-110 ${
+                        isDarkMode 
+                          ? "border-zinc-900 text-zinc-400 hover:text-[#1877F2] hover:border-zinc-700 bg-zinc-900/40" 
+                          : "border-zinc-200 text-zinc-500 hover:text-[#1877F2] hover:border-zinc-300 bg-white shadow-sm"
+                      }`}
+                    >
+                      <Facebook
+                        size={16}
+                        fill="currentColor"
+                        strokeWidth={0}
+                      />
+                    </a>
+                    <a
+                      href="https://github.com/saaikii"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`w-10 h-10 flex items-center justify-center rounded-full border transition-all duration-300 hover:scale-110 ${
+                        isDarkMode 
+                          ? "border-zinc-900 text-zinc-400 hover:text-white hover:border-zinc-700 bg-zinc-900/40" 
+                          : "border-zinc-200 text-zinc-500 hover:text-black hover:border-zinc-300 bg-white shadow-sm"
+                      }`}
+                    >
+                      <Github size={16} />
+                    </a>
+                  </motion.div>
 
-                {/* Clickable, copyable developer email */}
-                <motion.button
-                  type="button"
-                  onClick={copyEmail}
-                  initial={{ opacity: 1, y: 0 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.55, duration: 0.8 }}
-                  className={`group relative overflow-hidden flex items-center justify-between w-full max-w-md px-4 py-4 sm:px-6 sm:py-5 mt-6 sm:mt-8 rounded-2xl border text-left transition-all duration-500 cursor-pointer ${
-                    isDarkMode
-                      ? "bg-zinc-900/40 border-zinc-800/80 hover:border-zinc-700 hover:bg-zinc-900"
-                      : "bg-zinc-50 border-zinc-200/80 hover:border-zinc-300 hover:bg-zinc-100/50"
-                  }`}
-                >
-                  {/* Background interactive slide-in overlay (neutral, high end) */}
-                  <div
-                    className={`absolute inset-0 -translate-x-[101%] group-hover:translate-x-0 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                      isDarkMode ? "bg-white/[0.02]" : "bg-black/[0.01]"
+                  <motion.h2
+                    initial={{ opacity: 0, x: -30 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{
+                      delay: 0.4,
+                      duration: 0.8,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    className="text-3xl xs:text-4xl sm:text-5xl lg:text-[4.2rem] font-light tracking-tighter leading-[1.0] lg:leading-[0.95]"
+                  >
+                    {TRANSLATIONS[currentLang].letsBuild} <br />{" "}
+                    <em 
+                      className={`font-display italic ${(activeTheme as any).isRainbow ? "" : "transition-colors duration-300"}`}
+                      style={{ color: "var(--theme-color-hex, " + activeTheme.hex + ")" }}
+                    >
+                      {TRANSLATIONS[currentLang].together}
+                    </em>
+                  </motion.h2>
+
+                  <motion.p
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.5, duration: 0.8 }}
+                    className={`text-xs xs:text-sm sm:text-base md:text-lg font-light max-w-md leading-relaxed ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}
+                  >
+                    {TRANSLATIONS[currentLang].skipFormalities}
+                    <br />
+                    {TRANSLATIONS[currentLang].tellMeWhat}
+                  </motion.p>
+
+                  {/* Clickable, copyable developer email */}
+                  <motion.button
+                    type="button"
+                    onClick={copyEmail}
+                    initial={{ opacity: 1, y: 0 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.55, duration: 0.8 }}
+                    className={`group relative overflow-hidden flex items-center justify-between w-full max-w-sm px-4 sm:px-5 py-4 sm:py-5 mt-1 rounded-xl sm:rounded-2xl border text-left transition-all duration-500 cursor-pointer ${
+                      isDarkMode
+                        ? "bg-zinc-900/40 border-zinc-900/80 hover:border-zinc-800 hover:bg-zinc-900"
+                        : "bg-zinc-100/50 border-zinc-200/80 hover:border-zinc-300 hover:bg-zinc-100"
                     }`}
-                  />
+                  >
+                    {/* Background interactive slide-in overlay (neutral, high end) */}
+                    <div
+                      className={`absolute inset-0 -translate-x-[101%] group-hover:translate-x-0 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                        isDarkMode ? "bg-white/[0.02]" : "bg-black/[0.01]"
+                      }`}
+                    />
 
-                  <div className="relative z-10 flex flex-col gap-1 w-full pr-8">
-                    <div className="flex items-center gap-2">
-                       <span className="font-mono text-[9px] uppercase tracking-[0.2em] opacity-50">
-                        {TRANSLATIONS[currentLang].directConnection}
-                      </span>
-                      {isEmailCopied && (
-                        <motion.span
-                          initial={{ opacity: 0, scale: 0.8 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          className={`font-mono text-[8px] uppercase tracking-widest px-1.5 py-0.5 rounded ${
-                            isDarkMode ? "bg-white text-black" : "bg-black text-white"
-                          }`}
-                        >
-                          {TRANSLATIONS[currentLang].copied}
-                        </motion.span>
-                      )}
-                    </div>
-                    <div className="relative h-6 mt-0.5 overflow-hidden">
-                      <AnimatePresence mode="wait">
-                        {!isEmailCopied ? (
-                          <span
-                            className="absolute text-xs xs:text-sm sm:text-base md:text-lg font-light tracking-tight font-mono"
-                          >
-                            imadummy72@gmail.com
-                          </span>
-                        ) : (
+                    <div className="relative z-10 flex flex-col gap-1 w-full pr-8">
+                      <div className="flex items-center gap-2">
+                         <span className="font-mono text-[9px] uppercase tracking-[0.2em] opacity-50">
+                          {TRANSLATIONS[currentLang].directConnection || "Direct Connection"}
+                        </span>
+                        {isEmailCopied && (
                           <motion.span
-                            key="copied-text"
-                            initial={{ y: 20, opacity: 0 }}
-                            animate={{ y: 0, opacity: 1 }}
-                            exit={{ y: -20, opacity: 0 }}
-                            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                            className="absolute text-xs xs:text-sm sm:text-base font-mono uppercase tracking-widest font-semibold flex items-center gap-1.5"
+                            initial={{ opacity: 0, scale: 0.8 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            className={`font-mono text-[8px] uppercase tracking-widest px-1.5 py-0.5 rounded ${
+                              isDarkMode ? "bg-white text-black" : "bg-black text-white"
+                            }`}
                           >
-                            <span>{TRANSLATIONS[currentLang].readyToPaste}</span>
-                            <motion.span 
-                              animate={{ opacity: [0.4, 1, 0.4] }} 
-                              transition={{ repeat: Infinity, duration: 1.2 }}
-                              className="inline-block w-1.5 h-1.5 rounded-full bg-current" 
-                            />
+                            {TRANSLATIONS[currentLang].copied}
                           </motion.span>
                         )}
-                      </AnimatePresence>
+                      </div>
+                      <div className="relative h-6 mt-0.5 overflow-hidden">
+                        <AnimatePresence mode="wait">
+                          {!isEmailCopied ? (
+                            <span
+                              className="absolute text-[11px] xs:text-xs sm:text-sm md:text-base font-mono tracking-tight font-medium"
+                            >
+                              imadummy72@gmail.com
+                            </span>
+                          ) : (
+                            <motion.span
+                              key="copied-text"
+                              initial={{ y: 20, opacity: 0 }}
+                              animate={{ y: 0, opacity: 1 }}
+                              exit={{ y: -20, opacity: 0 }}
+                              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                              className="absolute text-[11px] xs:text-xs sm:text-sm md:text-base font-mono uppercase tracking-widest font-semibold flex items-center gap-1.5"
+                            >
+                              <span>{TRANSLATIONS[currentLang].readyToPaste}</span>
+                              <motion.span 
+                                animate={{ opacity: [0.4, 1, 0.4] }} 
+                                transition={{ repeat: Infinity, duration: 1.2 }}
+                                className="inline-block w-1.5 h-1.5 rounded-full bg-current" 
+                              />
+                            </motion.span>
+                          )}
+                        </AnimatePresence>
+                      </div>
                     </div>
-                  </div>
 
-                  {/* Absolute positioned elegant button on right */}
-                  <div className="relative z-10 flex items-center justify-center w-10 h-10 rounded-full transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105">
-                    <div className={`absolute inset-0 rounded-full transition-all duration-500 ${isDarkMode ? "bg-white/5 border border-white/10 group-hover:bg-white/10" : "bg-black/5 border border-black/5 group-hover:bg-black/10"}`} />
-                    <div className="relative overflow-hidden w-4 h-4">
-                      <AnimatePresence mode="wait">
-                        {!isEmailCopied ? (
-                          <motion.div
-                            key="icon-copy"
-                            initial={{ y: 15, opacity: 0 }}
-                            animate={{ y: 0, opacity: 1 }}
-                            exit={{ y: -15, opacity: 0 }}
-                            transition={{ duration: 0.25 }}
-                            className="absolute inset-0 flex items-center justify-center text-zinc-400 group-hover:text-zinc-100"
-                          >
-                            <Copy size={13} />
-                          </motion.div>
-                        ) : (
-                          <motion.div
-                            key="icon-check"
-                            initial={{ y: 15, opacity: 0 }}
-                            animate={{ y: 0, opacity: 1 }}
-                            exit={{ y: -15, opacity: 0 }}
-                            transition={{ duration: 0.25 }}
-                            className="absolute inset-0 flex items-center justify-center text-emerald-400"
-                          >
-                            <Check size={13} />
-                          </motion.div>
+                    {/* Absolute positioned elegant button on right */}
+                    <div className="relative z-10 flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105">
+                      <div className={`absolute inset-0 rounded-full transition-all duration-500 ${isDarkMode ? "bg-white/5 border border-white/10 group-hover:bg-white/10" : "bg-black/5 border border-black/5 group-hover:bg-black/10"}`} />
+                      <div className="relative overflow-hidden w-4 h-4">
+                        <AnimatePresence mode="wait">
+                          {!isEmailCopied ? (
+                            <motion.div
+                              key="icon-copy"
+                              initial={{ y: 15, opacity: 0 }}
+                              animate={{ y: 0, opacity: 1 }}
+                              exit={{ y: -15, opacity: 0 }}
+                              transition={{ duration: 0.25 }}
+                              className="absolute inset-0 flex items-center justify-center text-zinc-400 group-hover:text-zinc-100"
+                            >
+                              <Copy size={13} />
+                            </motion.div>
+                          ) : (
+                            <motion.div
+                              key="icon-check"
+                              initial={{ y: 15, opacity: 0 }}
+                              animate={{ y: 0, opacity: 1 }}
+                              exit={{ y: -15, opacity: 0 }}
+                              transition={{ duration: 0.25 }}
+                              className="absolute inset-0 flex items-center justify-center text-emerald-400"
+                            >
+                              <Check size={13} />
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    </div>
+                  </motion.button>
+                </div>
+
+                {/* Right Column: Interactive Form */}
+                <div className="lg:col-span-7 w-full max-w-xl mx-auto lg:max-w-none">
+                  <motion.div
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.5, duration: 0.8 }}
+                    className={`p-5 xs:p-6 sm:p-10 rounded-2xl sm:rounded-[28px] border ${
+                      isDarkMode 
+                        ? "bg-zinc-900/20 border-zinc-900/80 backdrop-blur-md shadow-2xl shadow-black/20" 
+                        : "bg-white border-zinc-200/80 shadow-2xl shadow-zinc-200/40"
+                    }`}
+                  >
+                    {contactSubmitSuccess ? (
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className="flex flex-col items-center text-center py-6 sm:py-8 gap-4"
+                      >
+                        <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center border-2 ${
+                          isDarkMode 
+                            ? "border-emerald-500/30 text-emerald-400 bg-emerald-950/20" 
+                            : "border-emerald-500/20 text-emerald-600 bg-emerald-50"
+                        }`}>
+                          <Check size={28} />
+                        </div>
+                        <h3 className="text-lg sm:text-2xl font-light tracking-tight mt-2">
+                          Message Sent!
+                        </h3>
+                        <p className={`text-xs sm:text-sm font-light max-w-sm ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}>
+                          Thank you for reaching out. I have received your message and will get back to you as soon as possible.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setContactSubmitSuccess(false)}
+                          className={`mt-4 sm:mt-6 text-xs font-mono tracking-widest uppercase font-semibold px-5 py-2.5 sm:px-6 sm:py-3 border rounded-full transition-all duration-300 hover:scale-105 ${
+                            isDarkMode 
+                              ? "border-zinc-800 hover:border-zinc-650 hover:bg-zinc-900 text-zinc-300" 
+                              : "border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50 text-zinc-600"
+                          }`}
+                        >
+                          Send another message
+                        </button>
+                      </motion.div>
+                    ) : (
+                      <form onSubmit={handleFormSubmit} className="flex flex-col gap-4 sm:gap-6">
+                        {contactSubmitError && (
+                          <div className={`p-4 rounded-xl border text-xs sm:text-sm font-light ${
+                            isDarkMode 
+                              ? "bg-rose-950/20 border-rose-900/30 text-rose-400" 
+                              : "bg-rose-50 border-rose-200 text-rose-600"
+                          }`}>
+                            {contactSubmitError}
+                          </div>
                         )}
-                      </AnimatePresence>
-                    </div>
-                  </div>
-                </motion.button>
+
+                        {/* Name Field */}
+                        <div className="flex flex-col gap-1.5 sm:gap-2">
+                          <label htmlFor="contact-name" className="text-[10px] sm:text-xs font-mono uppercase tracking-[0.15em] opacity-50 font-medium">
+                            {TRANSLATIONS[currentLang].fullName || "Full Name"}
+                          </label>
+                          <input
+                            id="contact-name"
+                            type="text"
+                            name="name"
+                            value={contactFormData.name}
+                            onChange={handleInputChange}
+                            onFocus={() => setFocusedField("name")}
+                            onBlur={(e) => {
+                              handleBlur(e);
+                              setFocusedField(null);
+                            }}
+                            disabled={isContactSubmitting}
+                            placeholder={TRANSLATIONS[currentLang].placeholderName || "John Doe"}
+                            className={`w-full px-4 sm:px-4.5 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl border text-xs sm:text-sm font-light focus:outline-none transition-all duration-300 ${
+                              contactFormErrors.name
+                                ? "border-rose-500/50 bg-rose-500/5"
+                                : isDarkMode
+                                  ? "bg-zinc-900/30 border-zinc-800/80"
+                                  : "bg-zinc-50/50 border-zinc-200"
+                            }`}
+                            style={focusedField === "name" && !contactFormErrors.name ? { 
+                              borderColor: activeTheme.hex, 
+                               boxShadow: `0 0 0 1px ${activeTheme.hex}` 
+                            } : {}}
+                          />
+                          {contactFormErrors.name && (
+                            <span className="text-[11px] sm:text-xs text-rose-500 font-light mt-0.5">
+                              {contactFormErrors.name}
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Email Field */}
+                        <div className="flex flex-col gap-1.5 sm:gap-2">
+                          <label htmlFor="contact-email" className="text-[10px] sm:text-xs font-mono uppercase tracking-[0.15em] opacity-50 font-medium">
+                            {TRANSLATIONS[currentLang].emailAddress || "Email Address"}
+                          </label>
+                          <input
+                            id="contact-email"
+                            type="email"
+                            name="email"
+                            value={contactFormData.email}
+                            onChange={handleInputChange}
+                            onFocus={() => setFocusedField("email")}
+                            onBlur={(e) => {
+                              handleBlur(e);
+                              setFocusedField(null);
+                            }}
+                            disabled={isContactSubmitting}
+                            placeholder={TRANSLATIONS[currentLang].placeholderEmail || "hello@example.com"}
+                            className={`w-full px-4 sm:px-4.5 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl border text-xs sm:text-sm font-light focus:outline-none transition-all duration-300 ${
+                              contactFormErrors.email
+                                ? "border-rose-500/50 bg-rose-500/5"
+                                : isDarkMode
+                                  ? "bg-zinc-900/30 border-zinc-800/80"
+                                  : "bg-zinc-50/50 border-zinc-200"
+                            }`}
+                            style={focusedField === "email" && !contactFormErrors.email ? { 
+                              borderColor: activeTheme.hex, 
+                              boxShadow: `0 0 0 1px ${activeTheme.hex}` 
+                            } : {}}
+                          />
+                          {contactFormErrors.email && (
+                            <span className="text-[11px] sm:text-xs text-rose-500 font-light mt-0.5">
+                              {contactFormErrors.email}
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Message Field */}
+                        <div className="flex flex-col gap-1.5 sm:gap-2">
+                          <label htmlFor="contact-message" className="text-[10px] sm:text-xs font-mono uppercase tracking-[0.15em] opacity-50 font-medium">
+                            {TRANSLATIONS[currentLang].projectDetails || "Message"}
+                          </label>
+                          <textarea
+                            id="contact-message"
+                            name="message"
+                            rows={4}
+                            value={contactFormData.message}
+                            onChange={handleInputChange}
+                            onFocus={() => setFocusedField("message")}
+                            onBlur={(e) => {
+                              handleBlur(e);
+                              setFocusedField(null);
+                            }}
+                            disabled={isContactSubmitting}
+                            placeholder={TRANSLATIONS[currentLang].placeholderProject || "Tell me about your project, idea, or role..."}
+                            className={`w-full px-4 sm:px-4.5 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl border text-xs sm:text-sm font-light focus:outline-none resize-none transition-all duration-300 ${
+                              contactFormErrors.message
+                                ? "border-rose-500/50 bg-rose-500/5"
+                                : isDarkMode
+                                  ? "bg-zinc-900/30 border-zinc-800/80"
+                                  : "bg-zinc-50/50 border-zinc-200"
+                            }`}
+                            style={focusedField === "message" && !contactFormErrors.message ? { 
+                              borderColor: activeTheme.hex, 
+                              boxShadow: `0 0 0 1px ${activeTheme.hex}` 
+                            } : {}}
+                          />
+                          {contactFormErrors.message && (
+                            <span className="text-[11px] sm:text-xs text-rose-500 font-light mt-0.5">
+                              {contactFormErrors.message}
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Honeypot Field for Spam Protection */}
+                        <div style={{ display: "none" }} aria-hidden="true">
+                          <input
+                            type="text"
+                            name="websiteUrl"
+                            value={contactFormData.websiteUrl || ""}
+                            onChange={handleInputChange}
+                            tabIndex={-1}
+                            autoComplete="off"
+                          />
+                        </div>
+
+                        {/* Submit Button & Clear Draft Action Group */}
+                        <div className="flex gap-3 mt-1 w-full">
+                          {/* Clear Draft Button */}
+                          {(contactFormData.name || contactFormData.email || contactFormData.message) && (
+                            <button
+                              type="button"
+                              onClick={handleClearDraft}
+                              title="Clear draft"
+                              className={`flex items-center justify-center gap-2 px-4 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl text-xs font-mono tracking-widest uppercase font-semibold transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] cursor-pointer shrink-0 ${
+                                isDarkMode
+                                  ? "bg-zinc-900/50 hover:bg-zinc-800 border border-zinc-850 text-zinc-400 hover:text-zinc-200"
+                                  : "bg-zinc-100 hover:bg-zinc-200 border border-zinc-200/60 text-zinc-500 hover:text-zinc-800"
+                              }`}
+                            >
+                              <Trash2 size={13} />
+                              <span className="hidden xs:inline">Clear</span>
+                            </button>
+                          )}
+
+                          {/* Submit Button */}
+                          <button
+                            type="submit"
+                            disabled={isContactSubmitting}
+                            className={`group flex-1 relative overflow-hidden flex items-center justify-center gap-2 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl text-xs font-mono tracking-widest uppercase font-semibold transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none cursor-pointer ${
+                              isDarkMode
+                                ? "bg-white text-black hover:bg-zinc-100"
+                                : "bg-black text-white hover:bg-zinc-900"
+                            }`}
+                          >
+                            {isContactSubmitting ? (
+                              <>
+                                <span className="animate-spin inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full" />
+                                {TRANSLATIONS[currentLang].sending || "Sending..."}
+                              </>
+                            ) : (
+                              <>
+                                {TRANSLATIONS[currentLang].sendInquiry || "Send Message"}
+                                <Send size={13} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300" />
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </form>
+                    )}
+                  </motion.div>
+                </div>
 
               </div>
-
-              </div>
-            </motion.div>
+            </div>
+          </motion.div>
         )}
       </AnimatePresence>
 
