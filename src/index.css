@@ -330,6 +330,20 @@ html:not(.dark) textarea.border-rose-500\/50:-webkit-autofill {
   -webkit-box-shadow: 0 0 0px 1000px #fef2f2 inset !important;
 }
 
+/* Prevent iOS Safari auto-zooming on input/textarea focus by enforcing at least 16px font size */
+@media screen and (max-width: 767px) {
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"],
+  input[type="tel"],
+  input[type="search"],
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
 /* Print Styles for Professional CV PDF Export */
 @media print {
   @page {

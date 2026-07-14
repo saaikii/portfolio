@@ -4771,11 +4771,9 @@ export default function App() {
 
     if (shouldLockScroll) {
       document.body.style.overflow = "hidden";
-      document.documentElement.style.overflow = "hidden";
       lenisRef.current?.stop();
     } else {
       document.body.style.overflow = "unset";
-      document.documentElement.style.overflow = "unset";
       lenisRef.current?.start();
     }
 
@@ -4807,7 +4805,6 @@ export default function App() {
 
     return () => {
       document.body.style.overflow = "unset";
-      document.documentElement.style.overflow = "unset";
       lenisRef.current?.start();
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("wheel", preventDefault);
