@@ -3192,26 +3192,16 @@ export default function App() {
   const sceneRef = useRef<HTMLDivElement>(null);
   const contactNameInputRef = useRef<HTMLInputElement>(null);
 
-  const lastScrollYRef = useRef<number>(0);
+  const scrollPositionRef = useRef<number>(0);
 
   useEffect(() => {
     if (isContactModalOpen) {
-      lastScrollYRef.current = window.scrollY;
       const timer = setTimeout(() => {
         if (contactNameInputRef.current) {
           contactNameInputRef.current.focus({ preventScroll: true });
         }
       }, 850);
       return () => clearTimeout(timer);
-    } else {
-      // Restore scroll position when contact modal closes to prevent background jumps on mobile Safari
-      const lastPos = lastScrollYRef.current;
-      if (lastPos !== undefined && lastPos !== window.scrollY) {
-        window.scrollTo(0, lastPos);
-        if (lenisRef.current) {
-          lenisRef.current.scrollTo(lastPos, { immediate: true });
-        }
-      }
     }
   }, [isContactModalOpen]);
 
@@ -4782,10 +4772,32 @@ export default function App() {
     const shouldLockScroll = isAnyModalOpen || isAppLoading;
 
     if (shouldLockScroll) {
-      document.body.style.overflow = "hidden";
+      if (document.body.style.position !== "fixed" && !isAppLoading) {
+        const currentScrollY = window.scrollY;
+        scrollPositionRef.current = currentScrollY;
+        document.body.style.overflow = "hidden";
+        document.body.style.position = "fixed";
+        document.body.style.top = `-${currentScrollY}px`;
+        document.body.style.width = "100%";
+        document.documentElement.style.overflow = "hidden";
+      } else if (isAppLoading) {
+        document.body.style.overflow = "hidden";
+      }
       lenisRef.current?.stop();
     } else {
-      document.body.style.overflow = "unset";
+      if (document.body.style.position === "fixed") {
+        document.body.style.position = "";
+        document.body.style.top = "";
+        document.body.style.width = "";
+        document.body.style.overflow = "";
+        document.documentElement.style.overflow = "";
+        const savedScrollY = scrollPositionRef.current;
+        window.scrollTo(0, savedScrollY);
+        lenisRef.current?.scrollTo(savedScrollY, { immediate: true });
+      } else {
+        document.body.style.overflow = "unset";
+        document.documentElement.style.overflow = "unset";
+      }
       lenisRef.current?.start();
     }
 
@@ -4816,7 +4828,19 @@ export default function App() {
     }
 
     return () => {
-      document.body.style.overflow = "unset";
+      if (document.body.style.position === "fixed") {
+        document.body.style.position = "";
+        document.body.style.top = "";
+        document.body.style.width = "";
+        document.body.style.overflow = "";
+        document.documentElement.style.overflow = "";
+        const savedScrollY = scrollPositionRef.current;
+        window.scrollTo(0, savedScrollY);
+        lenisRef.current?.scrollTo(savedScrollY, { immediate: true });
+      } else {
+        document.body.style.overflow = "unset";
+        document.documentElement.style.overflow = "unset";
+      }
       lenisRef.current?.start();
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("wheel", preventDefault);
@@ -7081,7 +7105,7 @@ export default function App() {
             </motion.div>
 
             {/* Content Body */}
-            <div className="relative z-10 w-full max-w-[1200px] mx-auto flex-1 flex flex-col justify-center py-4 sm:py-10">
+            <div className="relative z-10 w-full max-w-[1200px] mx-auto flex-1 flex flex-col justify-start lg:justify-center py-4 sm:py-10">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
                 
                 {/* Left Column: Info & Copy Email */}
