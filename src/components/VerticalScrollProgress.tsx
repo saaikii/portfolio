@@ -174,8 +174,8 @@ export const VerticalScrollProgress: React.FC<VerticalScrollProgressProps> = ({
               transform: `translate(-50%, -50%) rotate(0deg) translateY(-67px)`,
               width: "5px",
               height: "5px",
-              backgroundColor: activeThemeHex || "#3b82f6",
-              boxShadow: `0 0 8px ${activeThemeHex || "#3b82f6"}`,
+              backgroundColor: "var(--theme-color-hex, " + (activeThemeHex || "#3b82f6") + ")",
+              boxShadow: `0 0 8px var(--theme-color-hex, ${activeThemeHex || "#3b82f6"})`,
             }}
           />
         </div>
@@ -195,8 +195,8 @@ export const VerticalScrollProgress: React.FC<VerticalScrollProgressProps> = ({
             }`}
             style={{
               textShadow: isDarkMode
-                ? `0 0 6px rgba(255, 255, 255, 0.4), 0 0 12px ${activeThemeHex || "#3b82f6"}88`
-                : `0 0 4px ${activeThemeHex || "#3b82f6"}66`,
+                ? `0 0 6px rgba(255, 255, 255, 0.4), 0 0 12px rgba(var(--theme-color-rgb, 6,182,212), 0.5)`
+                : `0 0 4px rgba(var(--theme-color-rgb, 6,182,212), 0.4)`,
             }}
           >
             {activeLabel.split("").map((char, index) => (

@@ -2367,11 +2367,12 @@ export default function App() {
     }
   }, [footerThemeId]);
 
-  // Rainbow cycling effect that writes directly to document root CSS properties instead of triggering React state updates 60fps
+  // Theme styling/cycling effect that writes directly to document root CSS properties instead of triggering React state updates 60fps
   useEffect(() => {
     if (footerThemeId !== "rainbow") {
-      document.documentElement.style.removeProperty("--theme-color-rgb");
-      document.documentElement.style.removeProperty("--theme-color-hex");
+      const active = FOOTER_THEMES.find(t => t.id === footerThemeId) || FOOTER_THEMES[0];
+      document.documentElement.style.setProperty("--theme-color-rgb", `${active.rgb[0]},${active.rgb[1]},${active.rgb[2]}`);
+      document.documentElement.style.setProperty("--theme-color-hex", active.hex);
       return;
     }
 
@@ -2392,8 +2393,6 @@ export default function App() {
     animationFrameId = requestAnimationFrame(animateRainbow);
     return () => {
       cancelAnimationFrame(animationFrameId);
-      document.documentElement.style.removeProperty("--theme-color-rgb");
-      document.documentElement.style.removeProperty("--theme-color-hex");
     };
   }, [footerThemeId]);
 
@@ -3123,7 +3122,7 @@ export default function App() {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
             className="absolute right-3.5 top-[18px] sm:top-[20px] flex items-center justify-center pointer-events-none z-10"
-            style={{ color: activeTheme.hex }}
+            style={{ color: "var(--theme-color-hex, " + activeTheme.hex + ")" }}
           >
             <Check size={16} className="stroke-[3]" />
           </motion.div>
@@ -6167,11 +6166,25 @@ export default function App() {
                       {TRANSLATIONS[currentLang].timelineDesc || "A chronological overview of my structural study paths, combining system engineering with cloud and database deployments."}
                     </p>
                     <div className="relative group p-[2px] rounded-full overflow-hidden transition-transform duration-300 hover:scale-[1.02] shadow-lg">
-                      {/* Interactive RGB Strip Border - Always active for visibility */}
-                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400%] h-[400%] aspect-square bg-[conic-gradient(from_0deg,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)] animate-beam opacity-80" />
+                      {/* Interactive Border - Syncs with selected theme or shows RGB spectrum */}
+                      <div 
+                        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400%] h-[400%] aspect-square animate-beam opacity-80"
+                        style={{
+                          backgroundImage: (activeTheme as any).isRainbow
+                            ? "conic-gradient(from 0deg,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)"
+                            : `conic-gradient(from 0deg, var(--theme-color-hex), rgba(var(--theme-color-rgb), 0.65), var(--theme-color-hex))`
+                        }}
+                      />
 
-                      {/* RGB Glow Layer - Intense on Hover */}
-                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400%] h-[400%] aspect-square bg-[conic-gradient(from_0deg,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)] animate-beam opacity-0 group-hover:opacity-100 blur-2xl transition-opacity duration-500" />
+                      {/* Glow Layer - Intense on Hover */}
+                      <div 
+                        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400%] h-[400%] aspect-square animate-beam opacity-0 group-hover:opacity-100 blur-2xl transition-opacity duration-500"
+                        style={{
+                          backgroundImage: (activeTheme as any).isRainbow
+                            ? "conic-gradient(from 0deg,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)"
+                            : `conic-gradient(from 0deg, var(--theme-color-hex), rgba(var(--theme-color-rgb), 0.65), var(--theme-color-hex))`
+                        }}
+                      />
 
                       <button
                         onClick={() => setIsResumeOpen(true)}
@@ -6985,11 +6998,11 @@ export default function App() {
                 <span className="relative flex h-2.5 w-2.5">
                   <span 
                     className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
-                    style={{ backgroundColor: activeTheme.hex }}
+                    style={{ backgroundColor: "var(--theme-color-hex, " + activeTheme.hex + ")" }}
                   />
                   <span 
                     className="relative inline-flex rounded-full h-2.5 w-2.5"
-                    style={{ backgroundColor: activeTheme.hex }}
+                    style={{ backgroundColor: "var(--theme-color-hex, " + activeTheme.hex + ")" }}
                   />
                 </span>
                 <span className="text-[10px] sm:text-xs font-mono uppercase tracking-[0.2em] opacity-60">
@@ -7290,8 +7303,8 @@ export default function App() {
                                   : "bg-zinc-50/50 border-zinc-200"
                             }`}
                             style={focusedField === "name" && !contactFormErrors.name ? { 
-                              borderColor: activeTheme.hex, 
-                               boxShadow: `0 0 0 1px ${activeTheme.hex}` 
+                              borderColor: "var(--theme-color-hex, " + activeTheme.hex + ")", 
+                              boxShadow: `0 0 0 1px var(--theme-color-hex, ${activeTheme.hex})` 
                             } : {}}
                           />
                           <label 
@@ -7301,7 +7314,7 @@ export default function App() {
                                 ? "top-1.5 text-[9px] opacity-70" 
                                 : "top-3.5 sm:top-4 text-[11px] sm:text-xs opacity-50"
                             }`}
-                            style={focusedField === "name" && !contactFormErrors.name ? { color: activeTheme.hex } : {}}
+                            style={focusedField === "name" && !contactFormErrors.name ? { color: "var(--theme-color-hex, " + activeTheme.hex + ")" } : {}}
                           >
                             {TRANSLATIONS[currentLang].fullName || "Full Name"}
                           </label>
@@ -7336,8 +7349,8 @@ export default function App() {
                                   : "bg-zinc-50/50 border-zinc-200"
                             }`}
                             style={focusedField === "email" && !contactFormErrors.email ? { 
-                              borderColor: activeTheme.hex, 
-                              boxShadow: `0 0 0 1px ${activeTheme.hex}` 
+                              borderColor: "var(--theme-color-hex, " + activeTheme.hex + ")", 
+                              boxShadow: `0 0 0 1px var(--theme-color-hex, ${activeTheme.hex})` 
                             } : {}}
                           />
                           <label 
@@ -7347,7 +7360,7 @@ export default function App() {
                                 ? "top-1.5 text-[9px] opacity-70" 
                                 : "top-3.5 sm:top-4 text-[11px] sm:text-xs opacity-50"
                             }`}
-                            style={focusedField === "email" && !contactFormErrors.email ? { color: activeTheme.hex } : {}}
+                            style={focusedField === "email" && !contactFormErrors.email ? { color: "var(--theme-color-hex, " + activeTheme.hex + ")" } : {}}
                           >
                             {TRANSLATIONS[currentLang].emailAddress || "Email Address"}
                           </label>
@@ -7382,8 +7395,8 @@ export default function App() {
                                   : "bg-zinc-50/50 border-zinc-200"
                             }`}
                             style={focusedField === "message" && !contactFormErrors.message ? { 
-                              borderColor: activeTheme.hex, 
-                              boxShadow: `0 0 0 1px ${activeTheme.hex}` 
+                              borderColor: "var(--theme-color-hex, " + activeTheme.hex + ")", 
+                              boxShadow: `0 0 0 1px var(--theme-color-hex, ${activeTheme.hex})` 
                             } : {}}
                           />
                           <label 
@@ -7393,7 +7406,7 @@ export default function App() {
                                 ? "top-1.5 text-[9px] opacity-70" 
                                 : "top-3.5 sm:top-4 text-[11px] sm:text-xs opacity-50"
                             }`}
-                            style={focusedField === "message" && !contactFormErrors.message ? { color: activeTheme.hex } : {}}
+                            style={focusedField === "message" && !contactFormErrors.message ? { color: "var(--theme-color-hex, " + activeTheme.hex + ")" } : {}}
                           >
                             {TRANSLATIONS[currentLang].projectDetails || "Message"}
                           </label>
