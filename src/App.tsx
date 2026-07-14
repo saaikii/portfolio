@@ -4836,9 +4836,9 @@ export default function App() {
     if (id === "about") {
       const aboutEl = document.getElementById("about-wrapper");
       if (aboutEl) {
-        // Push the viewport down slightly (approx 8% of viewport height) so the main quote's intro
+        // Push the viewport down slightly (approx 38% of viewport height) so the main quote's intro
         // is already beautifully revealed and legible instead of landing on a blank screen.
-        targetScrollY = aboutEl.getBoundingClientRect().top + window.scrollY + window.innerHeight * 0.08;
+        targetScrollY = aboutEl.getBoundingClientRect().top + window.scrollY + window.innerHeight * 0.38;
       }
     } else if (id !== "home") {
       const element = document.getElementById(id);
