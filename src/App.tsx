@@ -7064,7 +7064,8 @@ export default function App() {
             animate={{ clipPath: "inset(0% 0% 0% 0%)", opacity: 1 }}
             exit={{ clipPath: "inset(100% 0% 0% 0%)", opacity: 0 }}
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className={`fixed inset-0 z-[100] flex flex-col p-5 xs:p-6 sm:p-12 lg:p-16 overflow-y-auto ${isDarkMode ? "bg-zinc-950 text-white" : "bg-zinc-50 text-zinc-900"}`}
+            data-lenis-prevent
+            className={`fixed inset-0 z-[100] flex flex-col p-5 xs:p-6 sm:p-12 lg:p-16 overflow-y-auto overscroll-contain ${isDarkMode ? "bg-zinc-950 text-white" : "bg-zinc-50 text-zinc-900"}`}
           >
             {/* Header / Close */}
             <motion.div
