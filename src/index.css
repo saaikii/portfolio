@@ -331,7 +331,7 @@ html:not(.dark) textarea.border-rose-500\/50:-webkit-autofill {
 }
 
 /* Prevent iOS Safari auto-zooming on input/textarea focus by enforcing at least 16px font size */
-@media screen and (max-width: 767px) {
+@media screen and (max-width: 1023px) {
   input[type="text"],
   input[type="email"],
   input[type="password"],

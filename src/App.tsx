@@ -3192,14 +3192,26 @@ export default function App() {
   const sceneRef = useRef<HTMLDivElement>(null);
   const contactNameInputRef = useRef<HTMLInputElement>(null);
 
+  const lastScrollYRef = useRef<number>(0);
+
   useEffect(() => {
     if (isContactModalOpen) {
+      lastScrollYRef.current = window.scrollY;
       const timer = setTimeout(() => {
         if (contactNameInputRef.current) {
-          contactNameInputRef.current.focus();
+          contactNameInputRef.current.focus({ preventScroll: true });
         }
       }, 850);
       return () => clearTimeout(timer);
+    } else {
+      // Restore scroll position when contact modal closes to prevent background jumps on mobile Safari
+      const lastPos = lastScrollYRef.current;
+      if (lastPos !== undefined && lastPos !== window.scrollY) {
+        window.scrollTo(0, lastPos);
+        if (lenisRef.current) {
+          lenisRef.current.scrollTo(lastPos, { immediate: true });
+        }
+      }
     }
   }, [isContactModalOpen]);
 
