@@ -291,6 +291,45 @@ html.dark .animate-rainbow-gradient {
   scrollbar-width: none;
 }
 
+/* Prevent Chrome/Safari/Firefox autofill from turning input background white or yellow */
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+textarea:-webkit-autofill:active {
+  /* Use a long transition delay to prevent the browser from flashing or coloring the background */
+  transition: background-color 999999s ease-in-out 0s, color 999999s ease-in-out 0s;
+}
+
+/* Ensure the text and background color matches perfectly when browser autofill is active */
+html.dark input:-webkit-autofill,
+html.dark textarea:-webkit-autofill {
+  -webkit-text-fill-color: #fafafc !important; /* matches text-white */
+  -webkit-box-shadow: 0 0 0px 1000px #09090b inset !important; /* matches bg-zinc-950 */
+  caret-color: #fafafc;
+}
+
+html:not(.dark) input:-webkit-autofill,
+html:not(.dark) textarea:-webkit-autofill {
+  -webkit-text-fill-color: #18181b !important; /* matches text-zinc-900 */
+  -webkit-box-shadow: 0 0 0px 1000px #fafafa inset !important; /* matches bg-zinc-50 */
+  caret-color: #18181b;
+}
+
+/* Maintain beautiful rose tint when field has error and is autofilled */
+html.dark input.border-rose-500\/50:-webkit-autofill,
+html.dark textarea.border-rose-500\/50:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0px 1000px #1c0f12 inset !important;
+}
+
+html:not(.dark) input.border-rose-500\/50:-webkit-autofill,
+html:not(.dark) textarea.border-rose-500\/50:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0px 1000px #fef2f2 inset !important;
+}
+
 /* Print Styles for Professional CV PDF Export */
 @media print {
   @page {

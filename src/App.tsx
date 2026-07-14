@@ -60,6 +60,7 @@ import {
   Trash2,
   RotateCcw,
   Send,
+  AlertCircle,
 } from "lucide-react";
 import React, { useEffect, useRef, useState, useMemo, lazy, Suspense, useCallback } from "react";
 import Matter from "matter-js";
@@ -3147,12 +3148,60 @@ export default function App() {
     };
   });
   const [focusedField, setFocusedField] = useState<string | null>(null);
+
+  const renderFieldStatusIcon = (fieldName: "name" | "email" | "message") => {
+    const isTouched = contactFormTouched[fieldName];
+    const error = contactFormErrors[fieldName];
+    const value = contactFormData[fieldName];
+    const hasValue = typeof value === "string" && value.trim() !== "";
+
+    if (!isTouched) return null;
+
+    return (
+      <AnimatePresence mode="wait">
+        {error ? (
+          <motion.div
+            key="error"
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.8 }}
+            className="absolute right-3.5 top-[18px] sm:top-[20px] text-rose-500 flex items-center justify-center pointer-events-none z-10"
+          >
+            <AlertCircle size={16} />
+          </motion.div>
+        ) : hasValue ? (
+          <motion.div
+            key="success"
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.8 }}
+            className="absolute right-3.5 top-[18px] sm:top-[20px] flex items-center justify-center pointer-events-none z-10"
+            style={{ color: activeTheme.hex }}
+          >
+            <Check size={16} className="stroke-[3]" />
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+    );
+  };
   const [isEmailCopied, setIsEmailCopied] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [showInquiryToast, setShowInquiryToast] = useState(false);
   const inquiryToastTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
+  const contactNameInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (isContactModalOpen) {
+      const timer = setTimeout(() => {
+        if (contactNameInputRef.current) {
+          contactNameInputRef.current.focus();
+        }
+      }, 850);
+      return () => clearTimeout(timer);
+    }
+  }, [isContactModalOpen]);
 
   useEffect(() => {
     const timer = setTimeout(() => setIsInitialLoad(false), 3000);
@@ -7279,6 +7328,7 @@ export default function App() {
                         {/* Name Field */}
                         <div className="relative flex flex-col">
                           <input
+                            ref={contactNameInputRef}
                             id="contact-name"
                             type="text"
                             name="name"
@@ -7291,7 +7341,7 @@ export default function App() {
                             }}
                             disabled={isContactSubmitting}
                             placeholder={focusedField === "name" ? (TRANSLATIONS[currentLang].placeholderName || "John Doe") : ""}
-                            className={`w-full px-4 sm:px-4.5 pt-6 pb-2 rounded-xl sm:rounded-2xl border text-[16px] md:text-sm font-light focus:outline-none transition-all duration-300 ${
+                            className={`w-full pl-4 pr-11 sm:pl-4.5 sm:pr-12 pt-6 pb-2 rounded-xl sm:rounded-2xl border text-[16px] md:text-sm font-light focus:outline-none transition-all duration-300 ${
                               contactFormErrors.name
                                 ? "border-rose-500/50 bg-rose-500/5"
                                 : isDarkMode
@@ -7314,6 +7364,7 @@ export default function App() {
                           >
                             {TRANSLATIONS[currentLang].fullName || "Full Name"}
                           </label>
+                          {renderFieldStatusIcon("name")}
                           {contactFormErrors.name && (
                             <span className="text-[11px] sm:text-xs text-rose-500 font-light mt-0.5">
                               {contactFormErrors.name}
@@ -7336,7 +7387,7 @@ export default function App() {
                             }}
                             disabled={isContactSubmitting}
                             placeholder={focusedField === "email" ? (TRANSLATIONS[currentLang].placeholderEmail || "hello@example.com") : ""}
-                            className={`w-full px-4 sm:px-4.5 pt-6 pb-2 rounded-xl sm:rounded-2xl border text-[16px] md:text-sm font-light focus:outline-none transition-all duration-300 ${
+                            className={`w-full pl-4 pr-11 sm:pl-4.5 sm:pr-12 pt-6 pb-2 rounded-xl sm:rounded-2xl border text-[16px] md:text-sm font-light focus:outline-none transition-all duration-300 ${
                               contactFormErrors.email
                                 ? "border-rose-500/50 bg-rose-500/5"
                                 : isDarkMode
@@ -7359,6 +7410,7 @@ export default function App() {
                           >
                             {TRANSLATIONS[currentLang].emailAddress || "Email Address"}
                           </label>
+                          {renderFieldStatusIcon("email")}
                           {contactFormErrors.email && (
                             <span className="text-[11px] sm:text-xs text-rose-500 font-light mt-0.5">
                               {contactFormErrors.email}
@@ -7381,7 +7433,7 @@ export default function App() {
                             }}
                             disabled={isContactSubmitting}
                             placeholder={focusedField === "message" ? (TRANSLATIONS[currentLang].placeholderProject || "Tell me about your project, idea, or role...") : ""}
-                            className={`w-full px-4 sm:px-4.5 pt-6 pb-2 rounded-xl sm:rounded-2xl border text-[16px] md:text-sm font-light focus:outline-none resize-none transition-all duration-300 ${
+                            className={`w-full pl-4 pr-11 sm:pl-4.5 sm:pr-12 pt-6 pb-2 rounded-xl sm:rounded-2xl border text-[16px] md:text-sm font-light focus:outline-none resize-none transition-all duration-300 ${
                               contactFormErrors.message
                                 ? "border-rose-500/50 bg-rose-500/5"
                                 : isDarkMode
@@ -7404,6 +7456,7 @@ export default function App() {
                           >
                             {TRANSLATIONS[currentLang].projectDetails || "Message"}
                           </label>
+                          {renderFieldStatusIcon("message")}
                           {contactFormErrors.message && (
                             <span className="text-[11px] sm:text-xs text-rose-500 font-light mt-0.5">
                               {contactFormErrors.message}
