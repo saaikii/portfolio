@@ -325,10 +325,16 @@ const Word = ({
 
   return (
     <motion.span
-      style={{ opacity, x, filter, willChange: "transform, opacity, filter" }}
+      style={{ 
+        opacity, 
+        x, 
+        filter, 
+        willChange: "transform, opacity, filter",
+        color: isItalic ? "var(--theme-color-hex)" : undefined
+      }}
       className={`inline-block transition-colors duration-300 ${
         isItalic
-          ? "font-display italic text-zinc-500 font-normal pr-1"
+          ? "font-display italic font-normal pr-1"
           : isDarkMode
             ? "text-zinc-100 font-light"
             : "text-zinc-900 font-light"
@@ -5971,7 +5977,7 @@ export default function App() {
               className={`text-3xl sm:text-5xl md:text-7xl font-light tracking-tighter mb-8 md:mb-16`}
             >
               {TRANSLATIONS[currentLang].selected || "Selected"}{" "}
-              <em className="font-display italic text-zinc-500">{TRANSLATIONS[currentLang].worksTitle || "Works"}</em>
+              <em className="font-display italic" style={{ color: "var(--theme-color-hex)" }}>{TRANSLATIONS[currentLang].worksTitle || "Works"}</em>
             </motion.h2>
 
             <div className="mb-12 max-w-2xl">
@@ -6155,7 +6161,7 @@ export default function App() {
                     className={`text-4xl md:text-5xl lg:text-[4.5rem] leading-[1.05] font-light tracking-tighter`}
                   >
                     {TRANSLATIONS[currentLang].professional || "Academic"} <br className="hidden md:block" />
-                    <em className="font-display italic text-zinc-500">
+                    <em className="font-display italic" style={{ color: "var(--theme-color-hex)" }}>
                       {TRANSLATIONS[currentLang].timeline || "Timeline"}
                     </em>
                   </motion.h2>
@@ -6270,7 +6276,7 @@ export default function App() {
                     >
                       {TRANSLATIONS[currentLang].professionalTitle || "Professional"}{" "}
                       <br className="hidden md:block" />
-                      <em className="font-display italic text-zinc-500">
+                      <em className="font-display italic" style={{ color: "var(--theme-color-hex)" }}>
                         {TRANSLATIONS[currentLang].achievements || "Certifications"}
                       </em>
                     </motion.h3>
