@@ -778,6 +778,7 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
         <img
           src={imgDark}
           alt="Rafael Portrait Mobile"
+          loading="lazy"
           className="w-full h-full object-cover select-none pointer-events-none"
         />
       ) : (
@@ -785,6 +786,7 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
           <img
             src={imgDark}
             alt="Rafael Portrait Placeholder"
+            loading="lazy"
             className="w-full h-full object-cover select-none pointer-events-none scale-[1.05] absolute inset-0 transition-opacity duration-500"
             style={{
               opacity: texturesLoaded ? 0 : 1,

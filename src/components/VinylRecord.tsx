@@ -84,6 +84,7 @@ export const VinylRecord: React.FC<VinylRecordProps> = ({ isDarkMode, isAttached
               <img
                 src="/supernatural_logo.png"
                 alt="Supernatural Logo"
+                loading="lazy"
                 className="absolute inset-0 w-full h-full object-contain z-0 rounded-full"
                 onError={() => setImgError(true)}
                 referrerPolicy="no-referrer"

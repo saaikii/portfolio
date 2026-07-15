@@ -88,6 +88,7 @@ export const SafeImage: React.FC<SafeImageProps & MotionProps> = ({
           {...(props as any)}
           src={imageSrc}
           alt={alt}
+          loading="lazy"
           className={className}
           style={style}
           onLoad={handleLoad}

@@ -152,46 +152,47 @@ const getTechIcon = (name: string, isDarkMode: boolean, customIcon?: React.React
   const lowercase = name.toLowerCase().trim();
   
   if (lowercase === "react" || lowercase === "reactjs" || lowercase === "react.js") {
-    return <img src={reactLogo} alt="React" className="w-4 h-4 object-contain" />;
+    return <img src={reactLogo} alt="React" loading="lazy" className="w-4 h-4 object-contain" />;
   }
   if (lowercase === "typescript" || lowercase === "ts") {
-    return <img src={tsLogo} alt="TypeScript" className="w-4 h-4 object-contain" />;
+    return <img src={tsLogo} alt="TypeScript" loading="lazy" className="w-4 h-4 object-contain" />;
   }
   if (lowercase === "figma") {
-    return <img src={figmaLogo} alt="Figma" className="w-4 h-4 object-contain" />;
+    return <img src={figmaLogo} alt="Figma" loading="lazy" className="w-4 h-4 object-contain" />;
   }
   if (lowercase === "framer" || lowercase === "framer motion" || lowercase === "framer-motion" || lowercase === "motion") {
-    return <img src={framerLogo} alt="Framer" className="w-4 h-4 object-contain" />;
+    return <img src={framerLogo} alt="Framer" loading="lazy" className="w-4 h-4 object-contain" />;
   }
   if (lowercase === "gemini" || lowercase === "gemini api" || lowercase === "ai" || lowercase === "google genai") {
-    return <img src={geminiLogo} alt="Gemini" className="w-4 h-4 object-contain" />;
+    return <img src={geminiLogo} alt="Gemini" loading="lazy" className="w-4 h-4 object-contain" />;
   }
   if (lowercase === "adobe" || lowercase === "photoshop" || lowercase === "illustrator") {
-    return <img src={adobeLogo} alt="Adobe" className="w-4 h-4 object-contain" />;
+    return <img src={adobeLogo} alt="Adobe" loading="lazy" className="w-4 h-4 object-contain" />;
   }
   if (lowercase === "spline" || lowercase === "spline 3d" || lowercase === "3d") {
-    return <img src={splineLogo} alt="Spline" className="w-4 h-4 object-contain" />;
+    return <img src={splineLogo} alt="Spline" loading="lazy" className="w-4 h-4 object-contain" />;
   }
   if (lowercase === "javascript" || lowercase === "js" || lowercase === "es6") {
-    return <img src={jsLogo} alt="JavaScript" className="w-4 h-4 object-contain" />;
+    return <img src={jsLogo} alt="JavaScript" loading="lazy" className="w-4 h-4 object-contain" />;
   }
   if (lowercase === "php") {
-    return <img src={phpLogo} alt="PHP" className="w-4 h-4 object-contain" />;
+    return <img src={phpLogo} alt="PHP" loading="lazy" className="w-4 h-4 object-contain" />;
   }
   if (lowercase === "laravel") {
-    return <img src={laravelLogo} alt="Laravel" className="w-4 h-4 object-contain" />;
+    return <img src={laravelLogo} alt="Laravel" loading="lazy" className="w-4 h-4 object-contain" />;
   }
   if (lowercase === "github" || lowercase === "git hub") {
-    return <img src={githubLogo} alt="GitHub" className="w-4 h-4 object-contain" />;
+    return <img src={githubLogo} alt="GitHub" loading="lazy" className="w-4 h-4 object-contain" />;
   }
   if (lowercase === "git") {
-    return <img src={gitLogo} alt="Git" className="w-4 h-4 object-contain" />;
+    return <img src={gitLogo} alt="Git" loading="lazy" className="w-4 h-4 object-contain" />;
   }
   if (lowercase === "vercel" || lowercase === "vercel hosting") {
     return (
       <img 
         src={vercelLogo} 
         alt="Vercel" 
+        loading="lazy"
         className="w-4 h-4 object-contain" 
         style={isDarkMode ? {
           filter: 'drop-shadow(0.5px 0px 0px rgba(255, 255, 255, 0.6)) drop-shadow(-0.5px 0px 0px rgba(255, 255, 255, 0.6)) drop-shadow(0px 0.5px 0px rgba(255, 255, 255, 0.6)) drop-shadow(0px -0.5px 0px rgba(255, 255, 255, 0.6))'
@@ -590,13 +591,13 @@ const PROJECTS: Project[] = [
       {
         name: "Figma",
         icon: (
-          <img src={figmaLogo} alt="Figma" className="w-4 h-4 object-contain" />
+          <img src={figmaLogo} alt="Figma" loading="lazy" className="w-4 h-4 object-contain" />
         ),
       },
       {
         name: "React",
         icon: (
-          <img src={reactLogo} alt="React" className="w-4 h-4 object-contain" />
+          <img src={reactLogo} alt="React" loading="lazy" className="w-4 h-4 object-contain" />
         ),
       },
       { name: "Tailwind CSS", icon: <Layout size={16} /> },
@@ -619,7 +620,7 @@ const PROJECTS: Project[] = [
       {
         name: "React",
         icon: (
-          <img src={reactLogo} alt="React" className="w-4 h-4 object-contain" />
+          <img src={reactLogo} alt="React" loading="lazy" className="w-4 h-4 object-contain" />
         ),
       },
       {
@@ -628,6 +629,7 @@ const PROJECTS: Project[] = [
           <img
             src={tsLogo}
             alt="TypeScript"
+            loading="lazy"
             className="w-4 h-4 object-contain"
           />
         ),
@@ -652,7 +654,7 @@ const PROJECTS: Project[] = [
       {
         name: "React",
         icon: (
-          <img src={reactLogo} alt="React" className="w-4 h-4 object-contain" />
+          <img src={reactLogo} alt="React" loading="lazy" className="w-4 h-4 object-contain" />
         ),
       },
       {
@@ -661,6 +663,7 @@ const PROJECTS: Project[] = [
           <img
             src={framerLogo}
             alt="Framer"
+            loading="lazy"
             className="w-4 h-4 object-contain"
           />
         ),
@@ -671,6 +674,7 @@ const PROJECTS: Project[] = [
           <img
             src={tsLogo}
             alt="TypeScript"
+            loading="lazy"
             className="w-4 h-4 object-contain"
           />
         ),
