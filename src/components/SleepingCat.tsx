@@ -10,7 +10,7 @@ export const SleepingCat: React.FC<SleepingCatProps> = ({
 }) => {
   return (
     <motion.div
-      className="hidden md:flex absolute pointer-events-none select-none overflow-visible z-50 flex-col items-center justify-end"
+      className="sleeping-cat-container absolute pointer-events-none select-none overflow-visible z-50 flex-col items-center justify-end"
       style={{
         top: "9%",
         left: "67%",
@@ -44,6 +44,16 @@ export const SleepingCat: React.FC<SleepingCatProps> = ({
           width: 32px;
           height: 32px;
           animation: oneko-sleep 1s infinite steps(1);
+        }
+        /* Mobile-first: hidden by default on mobile phones */
+        .sleeping-cat-container {
+          display: none !important;
+        }
+        /* Desktop/Tablets: visible as flex on screens 640px and up */
+        @media (min-width: 640px) {
+          .sleeping-cat-container {
+            display: flex !important;
+          }
         }
       `}</style>
 
