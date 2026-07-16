@@ -8,9 +8,29 @@ interface SleepingCatProps {
 export const SleepingCat: React.FC<SleepingCatProps> = ({
   isDarkMode,
 }) => {
+  const [isMobile, setIsMobile] = React.useState(true);
+
+  React.useEffect(() => {
+    // Check if matching mobile screens (less than 640px wide)
+    const mediaQuery = window.matchMedia("(min-width: 640px)");
+    setIsMobile(!mediaQuery.matches);
+
+    const listener = (e: MediaQueryListEvent) => {
+      setIsMobile(!e.matches);
+    };
+
+    mediaQuery.addEventListener("change", listener);
+    return () => mediaQuery.removeEventListener("change", listener);
+  }, []);
+
+  // Completely omit rendering on mobile screens
+  if (isMobile) {
+    return null;
+  }
+
   return (
     <motion.div
-      className="hidden sm:flex absolute pointer-events-none select-none overflow-visible z-50 flex-col items-center justify-end"
+      className="absolute pointer-events-none select-none overflow-visible z-[9999] flex flex-col items-center justify-end"
       style={{
         top: "9%",
         left: "67%",
@@ -39,7 +59,7 @@ export const SleepingCat: React.FC<SleepingCatProps> = ({
         .oneko-pixel-cat {
           image-rendering: pixelated;
           image-rendering: crisp-edges;
-          background-image: url('https://raw.githubusercontent.com/adryd325/oneko.js/14bab15a755d0e35cd4ae19c931d96d306f99f42/oneko.gif');
+          background-image: url('https://cdn.jsdelivr.net/gh/adryd325/oneko.js@14bab15a755d0e35cd4ae19c931d96d306f99f42/oneko.gif');
           background-size: 256px 128px;
           width: 32px;
           height: 32px;
@@ -60,3 +80,4 @@ export const SleepingCat: React.FC<SleepingCatProps> = ({
     </motion.div>
   );
 };
+
