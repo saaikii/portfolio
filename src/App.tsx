@@ -2350,6 +2350,27 @@ export default function App() {
   const [isMobilePortraitOpen, setIsMobilePortraitOpen] = useState(false);
   const [isPortraitHovered, setIsPortraitHovered] = useState(false);
 
+  // Programmatically clear old asset caches on update
+  useEffect(() => {
+    const CURRENT_VERSION = "2.1";
+    try {
+      const storedVersion = localStorage.getItem("app_version");
+      if (storedVersion !== CURRENT_VERSION) {
+        localStorage.setItem("app_version", CURRENT_VERSION);
+        if ("caches" in window) {
+          caches.keys().then((names) => {
+            names.forEach((name) => {
+              caches.delete(name);
+            });
+          });
+        }
+        window.location.reload();
+      }
+    } catch (e) {
+      console.warn("Failed to process cache busting:", e);
+    }
+  }, []);
+
   const [isDarkMode, setIsDarkMode] = useState(() => {
     const saved = localStorage.getItem("isDarkMode");
     return saved !== null ? JSON.parse(saved) : true;

@@ -15,6 +15,7 @@ export const SleepingCat: React.FC<SleepingCatProps> = ({
         top: "9%",
         left: "67%",
         transform: "translate(-50%, -100%)",
+        overflow: "visible",
       }}
       // Gentle breathing float
       animate={{
@@ -39,7 +40,7 @@ export const SleepingCat: React.FC<SleepingCatProps> = ({
         .oneko-pixel-cat {
           image-rendering: pixelated;
           image-rendering: crisp-edges;
-          background-image: url('https://cdn.jsdelivr.net/gh/adryd325/oneko.js@14bab15a755d0e35cd4ae19c931d96d306f99f42/oneko.gif');
+          background-image: url('/oneko.gif?v=2');
           background-size: 256px 128px;
           width: 32px;
           height: 32px;
