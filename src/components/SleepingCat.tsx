@@ -9,62 +9,61 @@ export const SleepingCat: React.FC<SleepingCatProps> = ({
   isDarkMode,
 }) => {
   return (
-    <motion.div
-      className="sleeping-cat-wrapper absolute pointer-events-none select-none overflow-visible z-[9999] flex flex-col items-center justify-end"
+    <div
+      className="sleeping-cat-wrapper absolute pointer-events-none select-none overflow-visible z-[9999]"
       style={{
-        top: "9%",
-        left: "67%",
-        transform: "translate(-50%, -100%)",
+        top: "0%", // Align to the absolute top of the letter container
+        left: "65%", // Position near the slanted top-right of italic "l"
+        transform: "translate(-50%, -100%)", // Center horizontally and offset completely above the top edge
         overflow: "visible",
       }}
-      // Gentle breathing float
-      animate={{
-        y: [0, -0.6, 0],
-      }}
-      transition={{
-        duration: 3.2,
-        repeat: Infinity,
-        ease: "easeInOut",
-      }}
     >
-      {/* Self-contained styling for the crisp retro pixel cat sprite sheet */}
-      <style>{`
-        @keyframes oneko-sleep {
-          0%, 50% {
-            background-position: -64px 0px;
-          }
-          50.0001%, 100% {
-            background-position: -64px -32px;
-          }
-        }
-        .oneko-pixel-cat {
-          image-rendering: pixelated;
-          image-rendering: crisp-edges;
-          background-image: url('/oneko.gif?v=2');
-          background-size: 256px 128px;
-          width: 32px;
-          height: 32px;
-          animation: oneko-sleep 1s infinite steps(1);
-        }
-        /* Hide on mobile screens natively in CSS (no hydration mismatch) */
-        @media (max-width: 639px) {
-          .sleeping-cat-wrapper {
-            display: none !important;
-          }
-        }
-      `}</style>
-
-      {/* The Oneko sleeping sprite scaled responsively & slightly smaller */}
-      <div
-        className="oneko-pixel-cat scale-[0.75] sm:scale-[0.9] md:scale-[1.1] lg:scale-[1.3]"
-        style={{
-          filter: isDarkMode
-            ? "drop-shadow(0 2px 3px rgba(0,0,0,0.85)) drop-shadow(0 0 4px rgba(255,255,255,0.08))"
-            : "drop-shadow(0 1px 2px rgba(0,0,0,0.12))",
-          transformOrigin: "bottom center",
+      <motion.div
+        className="flex flex-col items-center justify-end overflow-visible"
+        // Gentle breathing float animation
+        animate={{
+          y: [0, -1.8, 0],
         }}
-      />
-    </motion.div>
+        transition={{
+          duration: 3.2,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+      >
+        {/* Self-contained styling for the crisp retro pixel cat sprite sheet */}
+        <style>{`
+          @keyframes oneko-sleep {
+            0%, 50% {
+              background-position: -64px -96px;
+            }
+            50.0001%, 100% {
+              background-position: -96px -96px;
+            }
+          }
+          .oneko-pixel-cat {
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            background-image: url('https://cdn.jsdelivr.net/gh/adryd325/oneko.js@14bab15a755d0e35cd4ae19c931d96d306f99f42/oneko.gif');
+            background-size: 256px 128px;
+            width: 32px;
+            height: 32px;
+            animation: oneko-sleep 1.2s infinite steps(1);
+          }
+        `}</style>
+
+        {/* The Oneko sleeping sprite scaled responsively & slightly smaller */}
+        <div
+          className="oneko-pixel-cat scale-[0.75] sm:scale-[0.9] md:scale-[1.1] lg:scale-[1.3]"
+          style={{
+            filter: isDarkMode
+              ? "drop-shadow(0 2px 3px rgba(0,0,0,0.85)) drop-shadow(0 0 4px rgba(255,255,255,0.08))"
+              : "drop-shadow(0 1px 2px rgba(0,0,0,0.12))",
+            transformOrigin: "bottom center",
+          }}
+        />
+      </motion.div>
+    </div>
   );
 };
+
 
