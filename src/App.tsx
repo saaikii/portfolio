@@ -5403,6 +5403,11 @@ export default function App() {
                     currentLang={currentLang}
                     translations={TRANSLATIONS[currentLang]}
                   />
+                  {isMusicPlayerDocked && (
+                    <SleepingCat
+                      isDarkMode={isDarkMode}
+                    />
+                  )}
                   <AnimatePresence>
                     {isMusicPlayerDocked && isVinylDragging && (
                       <motion.div
@@ -5509,11 +5514,6 @@ export default function App() {
                       }}
                     >
                       <span className="italic">{char}</span>
-                      {index === 5 && (
-                        <SleepingCat
-                          isDarkMode={isDarkMode}
-                        />
-                      )}
                     </motion.span>
                   ))}
 
