@@ -8,29 +8,9 @@ interface SleepingCatProps {
 export const SleepingCat: React.FC<SleepingCatProps> = ({
   isDarkMode,
 }) => {
-  const [isMobile, setIsMobile] = React.useState(true);
-
-  React.useEffect(() => {
-    // Check if matching mobile screens (less than 640px wide)
-    const mediaQuery = window.matchMedia("(min-width: 640px)");
-    setIsMobile(!mediaQuery.matches);
-
-    const listener = (e: MediaQueryListEvent) => {
-      setIsMobile(!e.matches);
-    };
-
-    mediaQuery.addEventListener("change", listener);
-    return () => mediaQuery.removeEventListener("change", listener);
-  }, []);
-
-  // Completely omit rendering on mobile screens
-  if (isMobile) {
-    return null;
-  }
-
   return (
     <motion.div
-      className="absolute pointer-events-none select-none overflow-visible z-[9999] flex flex-col items-center justify-end"
+      className="sleeping-cat-wrapper absolute pointer-events-none select-none overflow-visible z-[9999] flex flex-col items-center justify-end"
       style={{
         top: "9%",
         left: "67%",
@@ -64,6 +44,12 @@ export const SleepingCat: React.FC<SleepingCatProps> = ({
           width: 32px;
           height: 32px;
           animation: oneko-sleep 1s infinite steps(1);
+        }
+        /* Hide on mobile screens natively in CSS (no hydration mismatch) */
+        @media (max-width: 639px) {
+          .sleeping-cat-wrapper {
+            display: none !important;
+          }
         }
       `}</style>
 
