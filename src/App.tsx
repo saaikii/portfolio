@@ -98,6 +98,7 @@ import { InteractiveAsciiArt } from "./components/InteractiveAsciiArt";
 import { Marquee } from "./components/Marquee";
 import { VinylRecord } from "./components/VinylRecord";
 import { VerticalScrollProgress } from "./components/VerticalScrollProgress";
+import { SleepingCat } from "./components/SleepingCat";
 import { Analytics } from "@vercel/analytics/react";
 
 import { InkRevealPortrait } from "./components/InkRevealPortrait";
@@ -5472,7 +5473,7 @@ export default function App() {
                   {"rafael".split("").map((char, index) => (
                     <motion.span
                       key={`first-${index}`}
-                      className="inline-block cursor-pointer pointer-events-none"
+                      className={`relative inline-block cursor-pointer pointer-events-none not-italic ${index === 5 ? "overflow-visible" : ""}`}
                       whileHover={{ scale: 1.05 }}
                       whileTap={{
                         rotateY: 360,
@@ -5486,7 +5487,12 @@ export default function App() {
                         delay: 0.42 + index * 0.05,
                       }}
                     >
-                      {char}
+                      <span className="italic">{char}</span>
+                      {index === 5 && (
+                        <SleepingCat
+                          isDarkMode={isDarkMode}
+                        />
+                      )}
                     </motion.span>
                   ))}
 
