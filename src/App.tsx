@@ -1073,10 +1073,6 @@ const ProjectCardInner = ({
   currentLang = "en",
 }: ProjectCardProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start 90%", "end 10%"],
-  });
   const [isHovered, setIsHovered] = useState(false);
 
   return (
@@ -1114,11 +1110,12 @@ const ProjectCardInner = ({
             className={`absolute inset-0 -inset-x-2 md:-inset-x-4 rounded-xl -z-10 pointer-events-none ${isDarkMode ? "bg-[#09090b]/0" : "bg-[#f8f9fa]/0"}`}
           />
 
-          {/* Scroll progress marker line along the left edge */}
-          <div className="absolute left-0 top-2 bottom-2 w-[1.5px] rounded-full overflow-hidden bg-zinc-200/50 dark:bg-zinc-800/30">
-            <motion.div
-              style={{ scaleY: scrollYProgress, originY: 0 }}
-              className="w-full h-full bg-zinc-950 dark:bg-zinc-100"
+          {/* Elegant active marker line along the left edge - completely CSS driven with no scroll overhead */}
+          <div className="absolute left-0 top-2 bottom-2 w-[1.5px] rounded-full overflow-hidden bg-zinc-200/30 dark:bg-zinc-800/20">
+            <div
+              className={`w-full h-full bg-zinc-400 dark:bg-zinc-500 transition-transform duration-500 ease-out origin-top ${
+                isHovered ? "scale-y-100 bg-zinc-950 dark:bg-zinc-100" : "scale-y-[0.35]"
+              }`}
             />
           </div>
 
@@ -1152,7 +1149,7 @@ const ProjectCardInner = ({
                       src={project.image}
                       alt={getProjectLocalizedValue(project, "title", currentLang)}
                       style={{ scale: 1.05 }}
-                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.10] transition-transform duration-[1.5s] ease-out mix-blend-luminosity hover:mix-blend-normal opacity-80 group-hover:opacity-100"
+                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.10] transition-all duration-[1.5s] ease-out grayscale-[80%] group-hover:grayscale-0 opacity-80 group-hover:opacity-100"
                       referrerPolicy="no-referrer"
                       loading="lazy"
                       aspectRatio="4/3"

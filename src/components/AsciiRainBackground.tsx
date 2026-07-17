@@ -64,20 +64,36 @@ export const AsciiRainBackground: React.FC<AsciiRainBackgroundProps> = ({ isDark
 
     window.addEventListener("resize", handleResize);
 
+    let lastDrawTime = 0;
+    const fpsInterval = 1000 / 30; // Cap at 30 FPS for extreme performance saving (up to 75% fewer GPU operations)
+
     const draw = (timestamp: number) => {
       animationFrameId = requestAnimationFrame(draw);
+
+      if (!lastDrawTime) {
+        lastDrawTime = timestamp;
+      }
+      const elapsed = timestamp - lastDrawTime;
+
+      // Throttle draw calls
+      if (elapsed < fpsInterval) return;
+      lastDrawTime = timestamp - (elapsed % fpsInterval);
 
       // Clear layout completely on each frame to guarantee zero trailing vertical line artifacts
       ctx.clearRect(0, 0, width, height);
 
       ctx.font = `${fontSize}px monospace`;
 
-      const trailLength = 16;
+      const trailLength = 12; // Reduced slightly from 16 to 12 to reduce inner loop canvas draw calls by 25%
       let activeColor = themeColorRef.current;
       if (isRainbowRef.current) {
         const hue = (timestamp / 33.333) % 360; // Smooth 12s cycle exact phase-sync
         activeColor = getPrecalculatedColors(hue).rgb;
       }
+
+      // Physics speed multiplier normalized to standard 60fps (16.67ms per frame)
+      // Since we run at 30fps, elapsed is ~33.3ms, so physics speed multiplier is ~2.0
+      const physicsMultiplier = Math.min(4.0, elapsed / 16.67);
 
       for (let i = 0; i < columns; i++) {
         const headY = dropsY[i];
@@ -106,7 +122,7 @@ export const AsciiRainBackground: React.FC<AsciiRainBackgroundProps> = ({ isDark
                 ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.55)`;
               } else {
                 // Brightened trails
-                ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${0.25 * decay})`;
+                ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${0.22 * decay})`;
               }
             } else {
               const r = activeColor ? activeColor[0] : 9;
@@ -116,7 +132,7 @@ export const AsciiRainBackground: React.FC<AsciiRainBackgroundProps> = ({ isDark
               if (j === 0) {
                 ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.45)`;
               } else {
-                ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${0.18 * decay})`;
+                ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${0.15 * decay})`;
               }
             }
 
@@ -124,8 +140,8 @@ export const AsciiRainBackground: React.FC<AsciiRainBackgroundProps> = ({ isDark
           }
         }
 
-        // Move drop downwards smoothly by speed pixels per frame
-        dropsY[i] += speeds[i];
+        // Move drop downwards smoothly with frame-rate independent physics
+        dropsY[i] += speeds[i] * physicsMultiplier;
 
         // Reset drop index once whole trail goes off-screen
         if (headY - trailLength * fontSize > height) {
@@ -147,10 +163,6 @@ export const AsciiRainBackground: React.FC<AsciiRainBackgroundProps> = ({ isDark
     <canvas
       ref={canvasRef}
       className="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-80"
-      style={{
-        mixBlendMode: isDarkMode ? "screen" : "multiply",
-        filter: "blur(0.2px)",
-      }}
     />
   );
 };

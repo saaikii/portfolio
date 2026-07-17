@@ -600,9 +600,6 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
         // Core reveal mix
         vec4 finalCol = mix(colDark, colInk, mask);
         
-        // Overlays: blend the glowing vector ASCII character shape
-        finalCol = mix(finalCol, glowColor, finalGlow);
-        
         gl_FragColor = finalCol;
       }
     `;

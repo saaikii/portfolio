@@ -93,16 +93,14 @@ export const SafeImage: React.FC<SafeImageProps & MotionProps> = ({
           style={style}
           onLoad={handleLoad}
           onError={handleError}
-          initial={{ opacity: 0, filter: 'blur(16px)', scale: 1.04 }}
+          initial={{ opacity: 0, scale: 1.02 }}
           animate={{ 
             opacity: isLoading ? 0 : 1, 
-            filter: isLoading ? 'blur(16px)' : 'blur(0px)',
-            scale: isLoading ? 1.04 : 1
+            scale: isLoading ? 1.02 : 1
           }}
           transition={{ 
-            opacity: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
-            filter: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
-            scale: { duration: 1.0, ease: [0.25, 1, 0.5, 1] }
+            opacity: { duration: 0.5, ease: "easeOut" },
+            scale: { duration: 0.6, ease: "easeOut" }
           }}
         />
       )}

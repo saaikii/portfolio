@@ -316,7 +316,9 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
     const trailVal = new Float32Array(activeChars.length);
     const trailValLeft = new Float32Array(activeChars2.length);
     const trailValRight = new Float32Array(activeChars2.length);
+    let lastDrawTime = 0;
     let lastTime = 0;
+    const fpsInterval = 1000 / 36; // Capped at 36 FPS for extremely low overhead while remaining silky smooth
 
     let animId: number;
     let width = (canvas.width = container.clientWidth || window.innerWidth);
@@ -330,6 +332,17 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
     window.addEventListener("resize", handleResize);
 
     const render = (timeFrame: number) => {
+      animId = requestAnimationFrame(render);
+
+      if (!lastDrawTime) {
+        lastDrawTime = timeFrame;
+      }
+      const elapsed = timeFrame - lastDrawTime;
+
+      // Throttle rendering
+      if (elapsed < fpsInterval) return;
+      lastDrawTime = timeFrame - (elapsed % fpsInterval);
+
       if (landStartTimeRef.current === null) {
         landStartTimeRef.current = timeFrame;
       }
@@ -389,8 +402,8 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
       const radiusSq = m.radius * m.radius;
 
       activeChars.forEach((item, idx) => {
-        // Natural breeze sway: sways more at the top (bloom), rooted at the bottom (stem)
-        const sway = Math.sin(t * 0.75 + item.v * 1.5) * 5.0 * (1.0 - item.v);
+        // Static rest state (no continuous sway) as requested
+        const sway = 0;
 
         // Growth progress calculation
         // item.v goes from 0 (top/bloom) to 1 (bottom/stem)
@@ -521,8 +534,8 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
         ctx.font = `bold ${finalFontSize2.toFixed(1)}px system-ui, -apple-system, sans-serif`;
 
         activeChars2.forEach((item, idx) => {
-          // Sway out-of-phase with the main rose for a nice, natural wind gust feel
-          const sway = Math.sin(t * 0.75 + item.v * 1.5 + 1.2) * 4.0 * (1.0 - item.v);
+          // Static rest state (no continuous sway) as requested
+          const sway = 0;
 
           const baseVertical = (1.0 - item.v) * 0.72;
           const pixelDelay = item.noise * 0.16;
@@ -609,8 +622,8 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
 
         // Draw Right small rose
         activeChars2.forEach((item, idx) => {
-          // Sway out-of-phase with different offset
-          const sway = Math.sin(t * 0.75 + item.v * 1.5 + 2.4) * 4.0 * (1.0 - item.v);
+          // Static rest state (no continuous sway) as requested
+          const sway = 0;
 
           const baseVertical = (1.0 - item.v) * 0.72;
           const pixelDelay = item.noise * 0.16;
@@ -706,8 +719,6 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
         const starY = (Math.cos(t * 0.03 + i * 23.4) * 0.5 + 0.5) * height;
         ctx.fillRect(starX, starY, 1.2, 1.2);
       }
-
-      animId = requestAnimationFrame(render);
     };
 
     animId = requestAnimationFrame(render);

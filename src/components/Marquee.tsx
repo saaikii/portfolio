@@ -80,17 +80,16 @@ const ToolItem = ({
   return (
     <motion.div
       variants={{
-        hidden: { scale: 0, opacity: 0, y: 35, filter: 'blur(4px)' },
+        hidden: { scale: 0.9, opacity: 0, y: 15 },
         visible: {
           scale: 1,
           opacity: 1,
           y: 0,
-          filter: 'blur(0px)',
           transition: {
             type: "spring",
-            stiffness: 150,
-            damping: 12,
-            delay: i * 0.04,
+            stiffness: 120,
+            damping: 14,
+            delay: i * 0.03,
           }
         }
       }}
@@ -112,27 +111,31 @@ const ToolItem = ({
             className="flex flex-col items-center gap-4 min-w-[5rem] sm:min-w-[8rem] cursor-pointer relative"
           >
             <div className="relative flex items-center justify-center">
-              {/* Charging / Buffering glow indicator */}
-              <motion.div 
-                className={`absolute rounded-full -inset-4 ${isDarkMode ? 'bg-white/10' : 'bg-black/5'}`}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{
-                  opacity: isCharging ? [0.4, 0.8, 0.4] : 0,
-                  scale: isCharging ? 1 : 0.8,
-                  boxShadow: isCharging 
-                    ? `0 0 30px 10px ${isDarkMode ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.1)'}`
-                    : '0 0 0px 0px rgba(0,0,0,0)'
-                }}
-                transition={{
-                  opacity: { repeat: Infinity, duration: 0.6, ease: "easeInOut" },
-                  scale: { duration: 0.2 }
-                }}
-                style={{ zIndex: 0 }}
-              />
+              {/* Charging / Buffering glow indicator - only active on click to save constant rendering */}
+              {isCharging && (
+                <motion.div 
+                  className={`absolute rounded-full -inset-4 ${isDarkMode ? 'bg-white/10' : 'bg-black/5'}`}
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{
+                    opacity: [0.4, 0.8, 0.4],
+                    scale: 1,
+                    boxShadow: isDarkMode 
+                      ? '0 0 30px 10px rgba(255,255,255,0.2)' 
+                      : '0 0 30px 10px rgba(0,0,0,0.1)'
+                  }}
+                  transition={{
+                    opacity: { repeat: Infinity, duration: 0.6, ease: "easeInOut" },
+                    scale: { duration: 0.2 }
+                  }}
+                  style={{ zIndex: 0 }}
+                />
+              )}
               <motion.img 
                 src={tool.logo} 
                 alt={tool.name} 
                 className="w-10 h-10 sm:w-16 sm:h-16 object-contain relative z-10" 
+                loading="lazy"
+                decoding="async"
                 style={tool.name === 'Vercel' && isDarkMode ? {
                   filter: 'drop-shadow(1px 0px 0px rgba(255, 255, 255, 0.5)) drop-shadow(-1px 0px 0px rgba(255, 255, 255, 0.5)) drop-shadow(0px 1px 0px rgba(255, 255, 255, 0.5)) drop-shadow(0px -1px 0px rgba(255, 255, 255, 0.5)) drop-shadow(0 0 4px rgba(255, 255, 255, 0.2))'
                 } : undefined}
@@ -167,6 +170,7 @@ const MarqueeRow = ({
   const trackRef = useRef<HTMLDivElement>(null);
   const x = useMotionValue(0);
   const isInView = useInView(containerRef, { once: true, amount: 0.15 });
+  const isCurrentlyInView = useInView(containerRef, { once: false, amount: 0.02 });
 
   // Physics, inertia, and dragging state variables (stored in refs for raw performance)
   const isDragging = useRef(false);
@@ -257,6 +261,7 @@ const MarqueeRow = ({
 
   // High performance game-loop rendering
   useAnimationFrame((time, delta) => {
+    if (!isCurrentlyInView) return; // Completely freeze loop calculations when off-screen to save 100% of CPU cycles!
     if (!trackRef.current) return;
 
     const totalWidth = trackRef.current.scrollWidth;
@@ -324,7 +329,7 @@ const MarqueeRow = ({
     >
       <motion.div
         ref={trackRef}
-        style={{ x, y: 0 }}
+        style={{ x, y: 0, willChange: "transform" }}
         className="flex w-max"
       >
         {[...tools, ...tools].map((tool, i) => (
