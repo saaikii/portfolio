@@ -351,8 +351,8 @@ html:not(.dark) textarea.border-rose-500\/50:-webkit-autofill {
     margin: 8mm 10mm 8mm 10mm;
   }
 
-  /* Completely hide the main screen element `#root` and any elements marked `print:hidden` */
-  #root,
+  /* Completely hide all direct children of body except the cv-modal-print-panel, and any elements marked print:hidden */
+  body > *:not(.cv-modal-print-panel),
   .print\:hidden {
     display: none !important;
     visibility: hidden !important;
@@ -377,10 +377,10 @@ html:not(.dark) textarea.border-rose-500\/50:-webkit-autofill {
   /* Make modal panel render static and full size on the page */
   .cv-modal-print-panel {
     display: block !important;
-    position: relative !important;
-    left: auto !important;
+    position: absolute !important;
+    left: 0 !important;
     right: auto !important;
-    top: auto !important;
+    top: 0 !important;
     bottom: auto !important;
     width: 100% !important;
     max-width: 100% !important;
