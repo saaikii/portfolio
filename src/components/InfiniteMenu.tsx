@@ -704,7 +704,7 @@ class InfiniteGridMenu {
   }
 
   #init(onInit: ((menu: InfiniteGridMenu) => void) | null) {
-    const glCtx = this.canvas.getContext('webgl2', { antialias: true, alpha: false });
+    const glCtx = this.canvas.getContext('webgl2', { antialias: true, alpha: true });
     if (!glCtx) {
       throw new Error('No WebGL 2 context!');
     }
