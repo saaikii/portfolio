@@ -156,6 +156,7 @@ interface MarqueeRowProps {
   onHover: (tool: typeof TOOLS[0] | null, element: HTMLDivElement | null) => void;
   tools: typeof TOOLS;
   onSpeedUpdate: (speed: number) => void;
+  isPaused?: boolean;
 }
 
 const MarqueeRow = ({
@@ -164,7 +165,8 @@ const MarqueeRow = ({
   isDarkMode,
   onHover,
   tools,
-  onSpeedUpdate
+  onSpeedUpdate,
+  isPaused = false
 }: MarqueeRowProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -183,6 +185,7 @@ const MarqueeRow = ({
   const lastMouseX = useRef(0);
   const lastMouseTime = useRef(0);
   const kineticBoost = useRef(0);
+  const currentSpeed = useRef(0);
 
   // Touch and drag handlers
   const handleDragStart = (e: React.MouseEvent | React.TouchEvent) => {
@@ -227,8 +230,8 @@ const MarqueeRow = ({
     // Convert pixels/ms to pixels/sec
     const velocityPxPerSec = dragVelocity.current * 1000;
     
-    // Smoothly apply physical momentum boost
-    kineticBoost.current = Math.max(-2200, Math.min(2200, kineticBoost.current + velocityPxPerSec));
+    // Smoothly apply physical momentum boost, capped gently to avoid visual lag
+    kineticBoost.current = Math.max(-800, Math.min(800, kineticBoost.current + velocityPxPerSec));
   };
 
   // Kinetic boost when sweeping cursor fast across rows
@@ -240,9 +243,9 @@ const MarqueeRow = ({
 
     if (dt > 0 && dt < 100) {
       const mouseVel = dx / dt; // px/ms
-      if (Math.abs(mouseVel) > 0.45) {
-        // Boost velocity based on cursor speed
-        kineticBoost.current = Math.max(-2500, Math.min(2500, kineticBoost.current + mouseVel * 16));
+      if (Math.abs(mouseVel) > 0.3) {
+        // Boost velocity based on cursor speed, capped gently for elegant flow
+        kineticBoost.current = Math.max(-800, Math.min(800, kineticBoost.current + mouseVel * 8));
       }
     }
 
@@ -256,10 +259,10 @@ const MarqueeRow = ({
     const rowBaseDir = isReverseRow ? -1 : 1;
     const netDirection = rowBaseDir;
     
-    kineticBoost.current += netDirection * 450;
+    kineticBoost.current += netDirection * 250;
   };
 
-  // High performance game-loop rendering
+  // High performance game-loop rendering with smooth physical deceleration/acceleration
   useAnimationFrame((time, delta) => {
     if (!isCurrentlyInView) return; // Completely freeze loop calculations when off-screen to save 100% of CPU cycles!
     if (!trackRef.current) return;
@@ -273,14 +276,16 @@ const MarqueeRow = ({
 
     // Apply natural physical decay/friction to momentum boost
     if (Math.abs(kineticBoost.current) > 0.1) {
-      kineticBoost.current *= Math.pow(0.96, delta / 16.6); // framerate independent friction
+      kineticBoost.current *= Math.pow(0.92, delta / 16.6); // framerate independent friction
     } else {
       kineticBoost.current = 0;
     }
 
     if (isDragging.current) {
       // Direct drag manipulation
-      onSpeedUpdate(dragVelocity.current * 1000);
+      const dragSpeed = dragVelocity.current * 1000;
+      currentSpeed.current = dragSpeed;
+      onSpeedUpdate(dragSpeed);
       return;
     }
 
@@ -290,11 +295,16 @@ const MarqueeRow = ({
 
     const baseSpeed = baseSpeedPxPerSec * netDirection;
     
-    // Absolute velocity is base + current kinetic momentum boost
-    const finalVelocity = baseSpeed + kineticBoost.current;
-    onSpeedUpdate(finalVelocity);
+    // Smooth pause: target velocity is 0 when paused (hovered), else base + kinetic momentum boost
+    const targetVelocity = isPaused ? 0 : (baseSpeed + kineticBoost.current);
+    
+    // Smoothly interpolate speed to prevent jerky start-stops
+    const lerpFactor = 1 - Math.exp(-12 * seconds);
+    currentSpeed.current += (targetVelocity - currentSpeed.current) * lerpFactor;
+    
+    onSpeedUpdate(currentSpeed.current);
 
-    const step = finalVelocity * seconds;
+    const step = currentSpeed.current * seconds;
     let newX = x.get() - step; // Translate leftwards for positive velocities
 
     // Infinite repeat looping checks
@@ -362,27 +372,44 @@ export const Marquee = ({ isDarkMode }: { isDarkMode: boolean }) => {
   const row1Speed = useRef(0);
   const row2Speed = useRef(0);
 
+  const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+    };
+  }, []);
+
   const handleHover = (tool: typeof TOOLS[0] | null, element: HTMLDivElement | null) => {
+    if (hoverTimeoutRef.current) {
+      clearTimeout(hoverTimeoutRef.current);
+      hoverTimeoutRef.current = null;
+    }
+
     if (tool && element && containerRef.current) {
-      const toolRect = element.getBoundingClientRect();
-      const marqueeRect = containerRef.current.getBoundingClientRect();
-      
-      const screenX = toolRect.left + toolRect.width / 2;
-      const tooltipWidth = 208;
-      const horizontalPadding = 16;
-      
-      const minScreenX = tooltipWidth / 2 + horizontalPadding;
-      const maxScreenX = window.innerWidth - (tooltipWidth / 2) - horizontalPadding;
-      const clampedScreenX = Math.max(minScreenX, Math.min(maxScreenX, screenX));
-      
-      const targetX = clampedScreenX - marqueeRect.left;
-      
-      setActiveTooltip({
-        name: tool.name,
-        desc: tool.desc,
-        x: targetX,
-        y: toolRect.top - marqueeRect.top,
-      });
+      // Delay active state activation by 80ms to filter out rapid mouse glides (preventing React re-render spikes)
+      hoverTimeoutRef.current = setTimeout(() => {
+        if (!containerRef.current || !element) return;
+        const toolRect = element.getBoundingClientRect();
+        const marqueeRect = containerRef.current.getBoundingClientRect();
+        
+        const screenX = toolRect.left + toolRect.width / 2;
+        const tooltipWidth = 208;
+        const horizontalPadding = 16;
+        
+        const minScreenX = tooltipWidth / 2 + horizontalPadding;
+        const maxScreenX = window.innerWidth - (tooltipWidth / 2) - horizontalPadding;
+        const clampedScreenX = Math.max(minScreenX, Math.min(maxScreenX, screenX));
+        
+        const targetX = clampedScreenX - marqueeRect.left;
+        
+        setActiveTooltip({
+          name: tool.name,
+          desc: tool.desc,
+          x: targetX,
+          y: toolRect.top - marqueeRect.top,
+        });
+      }, 80);
     } else {
       setActiveTooltip(null);
     }
@@ -397,6 +424,7 @@ export const Marquee = ({ isDarkMode }: { isDarkMode: boolean }) => {
         isDarkMode={isDarkMode}
         onHover={handleHover}
         onSpeedUpdate={(v) => { row1Speed.current = v; }}
+        isPaused={activeTooltip !== null}
       />
 
       {/* Marquee Row 2 (reverses direction relative to Row 1) */}
@@ -406,6 +434,7 @@ export const Marquee = ({ isDarkMode }: { isDarkMode: boolean }) => {
         isDarkMode={isDarkMode}
         onHover={handleHover}
         onSpeedUpdate={(v) => { row2Speed.current = v; }}
+        isPaused={activeTooltip !== null}
       />
 
       <AnimatePresence>
