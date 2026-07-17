@@ -2078,6 +2078,8 @@ export default function App() {
   const [startMainAnimations, setStartMainAnimations] = useState(false);
   const [isMobileDevice, setIsMobileDevice] = useState(false);
 
+  const isAnyModalOpenRef = useRef(false);
+
   useEffect(() => {
     // Check local storage for consent
     const consent = localStorage.getItem("cookieConsent");
@@ -2202,6 +2204,8 @@ export default function App() {
   const [contactSubmitError, setContactSubmitError] = useState("");
   const [successCountdown, setSuccessCountdown] = useState(4);
   const [contactFormShake, setContactFormShake] = useState(false);
+
+  isAnyModalOpenRef.current = isProjectModalActive || isResumeOpen || isContactModalOpen || isAppLoading;
 
   useEffect(() => {
     if (!contactSubmitSuccess) return;
@@ -2624,6 +2628,7 @@ export default function App() {
     let isTicking = false;
 
     const handleScroll = () => {
+      if (isAnyModalOpenRef.current) return;
       if (!isTicking) {
         window.requestAnimationFrame(() => {
           const aboutEl = document.getElementById("about-wrapper");
@@ -5245,10 +5250,10 @@ export default function App() {
                     itemCount: projects.length,
                   };
                   projects.forEach((proj, idx) => {
-                    const imageSrc = proj.image || "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80";
+                    const imageSrc = proj.image || "";
                     itemsData[`item${idx + 1}`] = {
                       text: getProjectLocalizedValue(proj, "title", currentLang).toUpperCase(),
-                      image: { src: imageSrc },
+                      image: imageSrc ? { src: imageSrc } : undefined,
                     };
                   });
                   return itemsData;

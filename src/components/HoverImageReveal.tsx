@@ -7,6 +7,7 @@ import {
   useSpring,
   type Transition as MotionTransition,
 } from "motion/react";
+import { Github } from "lucide-react";
 
 interface Item {
   text?: string;
@@ -159,6 +160,7 @@ export default function HoverImageReveal({
   const y = useSpring(rawY, springCfg);
 
   const data = items || DEFAULT_ITEMS;
+  const isDefaultData = data === DEFAULT_ITEMS;
   const count = Math.max(
     1,
     Math.min(MAX_ITEMS, (data.itemCount as number) || 5)
@@ -166,7 +168,7 @@ export default function HoverImageReveal({
   const list: Item[] = [];
   for (let i = 1; i <= count; i++) {
     const it = data[`item${i}`] as Item | undefined;
-    const fallback = i <= DEFAULT_ITEMS_DATA.length ? DEFAULT_ITEMS_DATA[i - 1] : undefined;
+    const fallback = isDefaultData && i <= DEFAULT_ITEMS_DATA.length ? DEFAULT_ITEMS_DATA[i - 1] : undefined;
     list.push({
       text: it?.text ?? fallback?.text ?? `Item ${i}`,
       image: it?.image ?? (fallback ? { src: fallback.src } : undefined),
@@ -299,11 +301,44 @@ export default function HoverImageReveal({
                   style={{
                     width: "100%",
                     height: "100%",
-                    background: "linear-gradient(135deg,#333,#111)",
+                    background: "linear-gradient(135deg, #18181b, #09090b)",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "12px",
+                    border: "1px solid rgba(255, 255, 255, 0.08)",
+                    borderRadius: "inherit",
                     WebkitBackfaceVisibility: "hidden",
                     backfaceVisibility: "hidden",
                   }}
-                />
+                >
+                  <div
+                    style={{
+                      padding: "16px",
+                      borderRadius: "50%",
+                      background: "rgba(255, 255, 255, 0.03)",
+                      border: "1px solid rgba(255, 255, 255, 0.1)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      color: "rgba(255, 255, 255, 0.6)",
+                    }}
+                  >
+                    <Github size={40} strokeWidth={1.5} />
+                  </div>
+                  <span
+                    style={{
+                      fontFamily: "var(--font-mono)",
+                      fontSize: "10px",
+                      textTransform: "uppercase",
+                      letterSpacing: "0.15em",
+                      color: "rgba(255, 255, 255, 0.4)",
+                    }}
+                  >
+                    GitHub Repository
+                  </span>
+                </div>
               )}
             </motion.div>
           );
