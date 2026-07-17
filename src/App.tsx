@@ -100,7 +100,6 @@ import { VinylRecord } from "./components/VinylRecord";
 import { VerticalScrollProgress } from "./components/VerticalScrollProgress";
 import { SleepingCat } from "./components/SleepingCat";
 import { Analytics } from "@vercel/analytics/react";
-import InfiniteMenu from "./components/InfiniteMenu";
 
 import { InkRevealPortrait } from "./components/InkRevealPortrait";
 import imgDark from "./assets/profile.jpg";
@@ -2824,18 +2823,6 @@ export default function App() {
     }
   }, [featuredProjects, showcaseMode]);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-
-  const menuItems = useMemo(() => {
-    return projects.map((proj) => {
-      const image = proj.image || (proj.images && proj.images.length > 0 ? proj.images[0] : "") || "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80";
-      return {
-        image,
-        title: getProjectLocalizedValue(proj, "title", currentLang),
-        description: getProjectLocalizedValue(proj, "description", currentLang),
-        project: proj,
-      };
-    });
-  }, [projects, currentLang]);
 
   useEffect(() => {
     if (selectedProject) {
@@ -5974,7 +5961,7 @@ export default function App() {
           style={{ visibility: isWorksAlive ? "visible" : "hidden" }}
           className="relative z-20 px-6 md:px-12 lg:px-24 pt-16 md:pt-24 lg:pt-32 pb-0 md:pb-0 pointer-events-auto w-full"
         >
-          <div className="w-full max-w-[1600px] mx-auto flex flex-col">
+          <div className="w-full max-w-7xl mx-auto flex flex-col">
             {/* Minimalist Section Heading */}
             <motion.div
               initial={{ opacity: 0, y: 15 }}
@@ -6112,13 +6099,18 @@ export default function App() {
               </AnimatePresence>
             </div>
 
-            <div className="w-full h-[600px] relative overflow-hidden">
-              <InfiniteMenu
-                items={menuItems}
-                scale={1.0}
-                onItemClick={setSelectedProject}
-                isDarkMode={isDarkMode}
-              />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-x-12 md:gap-y-24 w-full">
+              {projects.map((project, index) => (
+                <VirtualProjectCard
+                  key={project.id}
+                  project={project}
+                  index={index}
+                  isDarkMode={isDarkMode}
+                  setSelectedProject={setSelectedProject}
+                  setCurrentImageIndex={setCurrentImageIndex}
+                  currentLang={currentLang}
+                />
+              ))}
             </div>
           </div>
         </section>
