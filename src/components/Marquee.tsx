@@ -452,7 +452,7 @@ export const Marquee = ({ isDarkMode }: { isDarkMode: boolean }) => {
               pointerEvents: 'none',
               zIndex: 50,
             }}
-            className={`w-52 text-center py-1.5 px-2.5 rounded-lg text-[10px] leading-snug font-mono border backdrop-blur-md shadow-lg ${
+            className={`w-52 text-center py-1.5 px-2.5 rounded-lg text-[10px] leading-snug font-mono border shadow-lg ${
               isDarkMode 
                 ? 'bg-zinc-950/95 border-zinc-850 text-zinc-400 font-light' 
                 : 'bg-white/98 border-zinc-200 text-zinc-500 font-light'

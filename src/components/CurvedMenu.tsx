@@ -105,15 +105,15 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
       exit="closed"
       className="fixed inset-0 z-[110] pointer-events-none"
     >
-      {/* Dimmed Overlay with backdrop-blur */}
+      {/* Dimmed Overlay */}
       <motion.div
         variants={{
           initial: { opacity: 0 },
-          open: { opacity: 0.45 },
+          open: { opacity: 0.65 },
           closed: { opacity: 0 },
         }}
         transition={{ duration: 0.32, ease: "linear" }}
-        className="absolute inset-0 bg-black/50 backdrop-blur-[2px] cursor-pointer pointer-events-auto"
+        className="absolute inset-0 bg-black/65 cursor-pointer pointer-events-auto"
         onClick={onClose}
       />
 

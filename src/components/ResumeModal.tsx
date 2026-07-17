@@ -76,7 +76,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 z-[110] bg-black/60 backdrop-blur-sm print:hidden"
+            className="fixed inset-0 z-[110] bg-black/75 print:hidden"
           />
 
           {/* Modal Panel - Styled as an Elegant Resume Document */}
@@ -92,8 +92,8 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
             data-lenis-prevent
           >
             {/* Header / Controls */}
-            <div className={`sticky top-0 z-10 flex items-center justify-between px-6 sm:px-8 py-4 backdrop-blur-md border-b ${
-              isDarkMode ? 'bg-zinc-950/80 border-zinc-800/80' : 'bg-white/80 border-zinc-200/80'
+            <div className={`sticky top-0 z-10 flex items-center justify-between px-6 sm:px-8 py-4 border-b ${
+              isDarkMode ? 'bg-zinc-950 border-zinc-800/80' : 'bg-white border-zinc-200/80'
             } print:hidden`}>
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />

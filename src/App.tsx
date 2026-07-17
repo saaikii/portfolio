@@ -1012,10 +1012,10 @@ const ScrollSegment = ({
             style={{ originX: isNearRightEdge ? 0 : 1 }}
             className={`absolute ${
               isNearRightEdge ? "left-auto -left-8 origin-left" : "right-7 origin-right"
-            } px-2.5 py-1 rounded-sm text-[9px] font-mono uppercase tracking-widest pointer-events-none shadow-md border backdrop-blur-md select-none whitespace-nowrap ${
+            } px-2.5 py-1 rounded-sm text-[9px] font-mono uppercase tracking-widest pointer-events-none shadow-md border select-none whitespace-nowrap ${
               isDarkMode
-                ? "bg-zinc-950/90 border-zinc-800 text-zinc-100"
-                : "bg-white/90 border-zinc-200 text-zinc-900"
+                ? "bg-zinc-950 border-zinc-800 text-zinc-100"
+                : "bg-white border-zinc-200 text-zinc-900"
             }`}
           >
             {translatedName}
@@ -1163,10 +1163,10 @@ const ProjectCardInner = ({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 8, scale: 0.95 }}
                     transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                    className={`absolute bottom-4 right-4 z-20 flex items-center gap-2 px-3.5 py-1.5 rounded-full border backdrop-blur-xl shadow-lg pointer-events-none font-mono text-[9px] md:text-[10px] uppercase tracking-widest font-semibold ${
+                    className={`absolute bottom-4 right-4 z-20 flex items-center gap-2 px-3.5 py-1.5 rounded-full border shadow-lg pointer-events-none font-mono text-[9px] md:text-[10px] uppercase tracking-widest font-semibold ${
                       isDarkMode
-                        ? "bg-black/60 border-white/10 text-zinc-350"
-                        : "bg-white/80 border-black/10 text-zinc-700"
+                        ? "bg-zinc-900 border-white/10 text-zinc-350"
+                        : "bg-zinc-100 border-black/10 text-zinc-700"
                     }`}
                   >
                     {(TRANSLATIONS[currentLang] || TRANSLATIONS.en).clickForDetails || "Click for full details"}
@@ -5654,7 +5654,7 @@ export default function App() {
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.3 }}
-                      className="md:hidden fixed -top-[100vh] -bottom-[100vh] -left-[100vw] -right-[100vw] bg-black/60 backdrop-blur-[4px] z-[55] cursor-pointer"
+                      className="md:hidden fixed -top-[100vh] -bottom-[100vh] -left-[100vw] -right-[100vw] bg-black/75 z-[55] cursor-pointer"
                       onClick={() => setIsMobilePortraitOpen(false)}
                       onTouchEnd={(e) => {
                         e.preventDefault();
@@ -5822,10 +5822,9 @@ export default function App() {
                           height: '80px',
                           borderTopLeftRadius: '22px',
                           borderBottomLeftRadius: '22px',
-                          backgroundColor: isDarkMode ? "rgba(24, 24, 27, 0.85)" : "rgba(255, 255, 255, 0.9)",
+                          backgroundColor: isDarkMode ? "rgb(24, 24, 27)" : "rgb(255, 255, 255)",
                           borderWidth: "1px 0px 1px 1px",
                           borderStyle: "solid",
-                          backdropFilter: "blur(20px)",
                         }}
                         animate={{
                           borderColor: !isMobilePortraitOpen 
@@ -6530,7 +6529,7 @@ export default function App() {
             <div className="fixed top-4 left-4 sm:top-6 sm:left-6 md:top-8 md:left-8 z-[120] pointer-events-auto">
               <button
                 onClick={() => setSelectedProject(null)}
-                className={`flex items-center gap-2 sm:gap-3 p-3 sm:px-5 sm:py-3 rounded-full backdrop-blur-xl transition-all duration-300 hover:scale-105 group border ${isDarkMode ? "bg-black/30 border-white/10 hover:bg-black/50 text-white" : "bg-white/50 border-black/10 hover:bg-white/80 text-black shadow-sm"}`}
+                className={`flex items-center gap-2 sm:gap-3 p-3 sm:px-5 sm:py-3 rounded-full transition-all duration-300 hover:scale-105 group border ${isDarkMode ? "bg-zinc-900 border-white/10 hover:bg-zinc-800 text-white" : "bg-white border-black/10 hover:bg-zinc-50 text-black shadow-sm"}`}
               >
                 <ArrowLeft
                   size={16}
@@ -6659,7 +6658,7 @@ export default function App() {
                 <div className="absolute bottom-2 sm:bottom-4 md:bottom-8 left-0 right-0 z-40 flex justify-center px-2 sm:px-4 md:px-12 w-full pointer-events-none">
                   <div
                     ref={thumbnailContainerRef}
-                    className="flex gap-1.5 sm:gap-2 p-1.5 sm:p-2 rounded-xl backdrop-blur-md bg-black/50 border border-white/10 w-fit max-w-[90vw] sm:max-w-[80vw] md:max-w-2xl overflow-x-auto snap-x pointer-events-auto shadow-xl scroll-smooth"
+                    className="flex gap-1.5 sm:gap-2 p-1.5 sm:p-2 rounded-xl bg-zinc-950/95 border border-white/10 w-fit max-w-[90vw] sm:max-w-[80vw] md:max-w-2xl overflow-x-auto snap-x pointer-events-auto shadow-xl scroll-smooth"
                     style={{ scrollbarWidth: "none" }}
                   >
                     {mediaItems.map((media, idx) => (
@@ -6969,7 +6968,7 @@ export default function App() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.8, y: 20 }}
             onClick={scrollToTop}
-            className={`fixed bottom-8 left-8 z-50 p-3 rounded-full shadow-lg backdrop-blur-md transition-colors duration-300 ${isDarkMode ? "bg-zinc-800/80 hover:bg-zinc-700 text-white" : "bg-white/80 hover:bg-zinc-100 text-black border border-zinc-200"}`}
+            className={`fixed bottom-8 left-8 z-50 p-3 rounded-full shadow-lg transition-colors duration-300 ${isDarkMode ? "bg-zinc-800 hover:bg-zinc-700 text-white" : "bg-white hover:bg-zinc-100 text-black border border-zinc-200"}`}
             aria-label="Scroll to top"
           >
             <ArrowUp size={24} />
@@ -7241,7 +7240,7 @@ export default function App() {
                     transition={{ delay: 0.5, duration: 0.8 }}
                     className={`relative p-5 xs:p-6 sm:p-10 rounded-2xl sm:rounded-[28px] border ${
                       isDarkMode 
-                        ? "bg-zinc-900/20 border-zinc-900/80 backdrop-blur-md shadow-2xl shadow-black/20" 
+                        ? "bg-zinc-900 border-zinc-800/80 shadow-2xl shadow-black/20" 
                         : "bg-white border-zinc-200/80 shadow-2xl shadow-zinc-200/40"
                     }`}
                   >
@@ -7510,10 +7509,10 @@ export default function App() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 20, scale: 0.95 }}
               transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-              className={`relative pointer-events-auto w-full max-w-[400px] p-6 sm:p-8 rounded-[24px] shadow-2xl backdrop-blur-xl border ${
+              className={`relative pointer-events-auto w-full max-w-[400px] p-6 sm:p-8 rounded-[24px] shadow-2xl border ${
                 isDarkMode
-                  ? "bg-zinc-900/90 border-zinc-800 text-zinc-100 shadow-black/50"
-                  : "bg-white/90 border-zinc-200 text-zinc-900 shadow-zinc-200/50"
+                  ? "bg-zinc-900 border-zinc-800 text-zinc-100 shadow-black/50"
+                  : "bg-white border-zinc-200 text-zinc-900 shadow-zinc-200/50"
               }`}
             >
               <div className="flex flex-col gap-4">
@@ -7585,8 +7584,8 @@ export default function App() {
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
             className={`fixed bottom-6 m-auto left-0 right-0 w-max max-w-xs z-[60] flex items-center gap-3 px-5 py-3 rounded-full shadow-2xl border ${
               isDarkMode 
-                ? "bg-zinc-950/90 text-white backdrop-blur-md" 
-                : "bg-white/90 text-black backdrop-blur-md"
+                ? "bg-zinc-950 text-white" 
+                : "bg-white text-black"
             }`}
             style={{ borderColor: `rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.37)` }}
           >
@@ -7611,8 +7610,8 @@ export default function App() {
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
             className={`fixed bottom-6 m-auto left-0 right-0 w-max max-w-sm z-[60] flex items-center gap-3 px-5 py-3 rounded-full shadow-2xl border ${
               isDarkMode 
-                ? "bg-zinc-950/90 border-emerald-800/60 text-white backdrop-blur-md" 
-                : "bg-white/90 border-emerald-200/80 text-black backdrop-blur-md"
+                ? "bg-zinc-950 border-emerald-800/60 text-white" 
+                : "bg-white border-emerald-200/80 text-black"
             }`}
           >
             <span className={`flex flex-shrink-0 items-center justify-center w-6 h-6 rounded-md ${
