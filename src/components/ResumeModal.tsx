@@ -1,7 +1,7 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Mail, Github, MapPin, Briefcase, Award, Printer } from 'lucide-react';
+import { X, Mail, Github, MapPin, Briefcase, Award } from 'lucide-react';
 import { type Experience } from './ExperienceAccordionItem';
 import { type Certification } from './CertificationAccordionItem';
 
@@ -76,7 +76,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 z-[110] bg-black/75 print:hidden"
+            className="fixed inset-0 z-[110] bg-black/75"
           />
 
           {/* Modal Panel - Styled as an Elegant Resume Document */}
@@ -86,7 +86,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className={`fixed top-0 right-0 bottom-0 z-[120] w-full max-w-2xl overflow-y-auto border-l shadow-2xl overscroll-contain cv-modal-print-panel ${
+            className={`fixed top-0 right-0 bottom-0 z-[120] w-full max-w-2xl overflow-y-auto border-l shadow-2xl overscroll-contain ${
               isDarkMode ? 'bg-zinc-950 border-zinc-800 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-900'
             }`}
             data-lenis-prevent
@@ -94,7 +94,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
             {/* Header / Controls */}
             <div className={`sticky top-0 z-10 flex items-center justify-between px-6 sm:px-8 py-4 border-b ${
               isDarkMode ? 'bg-zinc-950 border-zinc-800/80' : 'bg-white border-zinc-200/80'
-            } print:hidden`}>
+            }`}>
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                 <span className="font-mono text-xs uppercase tracking-widest text-zinc-400">
@@ -102,18 +102,6 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
                 </span>
               </div>
               <div className="flex items-center gap-3">
-                <button
-                  onClick={() => window.print()}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono uppercase tracking-wider transition-colors ${
-                    isDarkMode 
-                      ? 'bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 text-zinc-300 hover:text-zinc-100' 
-                      : 'bg-zinc-100 border border-zinc-200 hover:bg-zinc-200 text-zinc-700 hover:text-zinc-900'
-                  }`}
-                  title="Print or Save as PDF"
-                >
-                  <Printer size={13} />
-                  <span className="hidden sm:inline">Print / PDF</span>
-                </button>
                 <button
                   onClick={onClose}
                   className={`p-1.5 rounded-full transition-colors ${
@@ -127,7 +115,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
             </div>
 
             {/* ATS document canvas */}
-            <div id="print-cv-container" className="px-6 sm:px-8 py-10 space-y-10 print:p-0">
+            <div className="px-6 sm:px-8 py-10 space-y-10">
               
               {/* Main ATS Header Block (Standardized, High-Contrast and Centralized) */}
               <div className="text-center space-y-4 border-b pb-8 border-dashed border-zinc-800/30">
