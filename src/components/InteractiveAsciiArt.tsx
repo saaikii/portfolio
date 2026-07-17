@@ -318,6 +318,8 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
     const trailValRight = new Float32Array(activeChars2.length);
     let lastDrawTime = 0;
     let lastTime = 0;
+    let smoothDevX = 0;
+    let smoothDevY = 0;
     const fpsInterval = 1000 / 36; // Capped at 36 FPS for extremely low overhead while remaining silky smooth
 
     let animId: number;
@@ -361,6 +363,26 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
       m.x += (m.targetX - m.x) * 0.12;
       m.y += (m.targetY - m.y) * 0.12;
 
+      const hasActiveMouse = m.targetX > -500;
+      // Use m.targetX / m.targetY directly to avoid double-lag or bounce, for a direct/straight parallax feel
+      const targetDevX = hasActiveMouse ? (m.targetX / width) - 0.5 : 0;
+      const targetDevY = hasActiveMouse ? (m.targetY / height) - 0.5 : 0;
+
+      // Snappy single-layer tracking (0.35) for instant, non-bouncy response
+      smoothDevX += (targetDevX - smoothDevX) * 0.35;
+      smoothDevY += (targetDevY - smoothDevY) * 0.35;
+
+      const maxParallaxX = 40;
+      const maxParallaxY = 30;
+
+      // Left Rose: horizontal is inverted (moves inward on left move); vertical is NOT inverted (moves down on down move)
+      const leftRoseParallaxX = -smoothDevX * maxParallaxX;
+      const leftRoseParallaxY = smoothDevY * maxParallaxY;
+
+      // Right Rose: horizontal is NOT inverted (moves inward on left move); vertical is NOT inverted (moves down on down move)
+      const rightRoseParallaxX = smoothDevX * maxParallaxX;
+      const rightRoseParallaxY = smoothDevY * maxParallaxY;
+
       if (lastTime === 0) {
         lastTime = timeFrame;
       }
@@ -398,7 +420,6 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
       ctx.font = `bold ${finalFontSize.toFixed(1)}px system-ui, -apple-system, sans-serif`;
       ctx.textBaseline = "top";
 
-      const hasActiveMouse = m.targetX > -500;
       const radiusSq = m.radius * m.radius;
 
       activeChars.forEach((item, idx) => {
@@ -547,13 +568,13 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
           const originalPx = leftStartX + (item.col - minCol2) * cw2 + sway;
           const originalPy = sideStartY + (item.row - minRow2) * ch2 + riseOffset;
 
-          let warpX = originalPx;
-          let warpY = originalPy;
+          let warpX = originalPx + leftRoseParallaxX;
+          let warpY = originalPy + leftRoseParallaxY;
           let influence = 0;
 
           if (hasActiveMouse) {
-            const dx = originalPx - m.x;
-            const dy = originalPy - m.y;
+            const dx = warpX - m.x;
+            const dy = warpY - m.y;
             const distSq = dx * dx + dy * dy;
 
             if (distSq < radiusSq) {
@@ -635,13 +656,13 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
           const originalPx = rightStartX + (item.col - minCol2) * cw2 + sway;
           const originalPy = sideStartY + (item.row - minRow2) * ch2 + riseOffset;
 
-          let warpX = originalPx;
-          let warpY = originalPy;
+          let warpX = originalPx + rightRoseParallaxX;
+          let warpY = originalPy + rightRoseParallaxY;
           let influence = 0;
 
           if (hasActiveMouse) {
-            const dx = originalPx - m.x;
-            const dy = originalPy - m.y;
+            const dx = warpX - m.x;
+            const dy = warpY - m.y;
             const distSq = dx * dx + dy * dy;
 
             if (distSq < radiusSq) {
