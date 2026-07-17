@@ -317,21 +317,12 @@ const Word = ({
     return -30 * (1 - pct);
   });
 
-  const filter = useTransform(progress, (latest: number) => {
-    if (latest <= range[0]) return "blur(12px)";
-    if (latest >= range[1]) return "blur(0px)";
-    const pct = (latest - range[0]) / (range[1] - range[0]);
-    const currentBlur = 12 * (1 - pct);
-    return `blur(${currentBlur.toFixed(2)}px)`;
-  });
-
   return (
     <motion.span
       style={{ 
         opacity, 
         x, 
-        filter, 
-        willChange: "transform, opacity, filter",
+        willChange: "transform, opacity",
         color: isItalic ? "var(--theme-color-hex)" : undefined
       }}
       className={`inline-block transition-colors duration-300 ${
@@ -5474,7 +5465,6 @@ export default function App() {
                   scale,
                   opacity: heroScrollOpacity,
                   display: heroDisplay,
-                  filter: blur,
                   transformOrigin: "220% center",
                 }}
                 className={`relative text-[20vw] md:text-[20vw] font-display font-light italic tracking-tighter leading-none whitespace-nowrap pointer-events-none z-[-1] flex items-center justify-center overflow-visible ${isDarkMode ? "text-zinc-200" : "text-zinc-950"}`}
@@ -5991,13 +5981,11 @@ export default function App() {
               initial={{
                 opacity: 0,
                 y: 30,
-                filter: "blur(8px)",
                 color: isDarkMode ? "#52525b" : "#a1a1aa",
               }}
               whileInView={{
                 opacity: 1,
                 y: 0,
-                filter: "blur(0px)",
                 color: isDarkMode ? "#f4f4f5" : "#18181b",
               }}
               viewport={{ once: true, margin: "-50px" }}
@@ -6175,13 +6163,11 @@ export default function App() {
                     initial={{
                       opacity: 0,
                       y: 30,
-                      filter: "blur(8px)",
                       color: isDarkMode ? "#52525b" : "#a1a1aa",
                     }}
                     whileInView={{
                       opacity: 1,
                       y: 0,
-                      filter: "blur(0px)",
                       color: isDarkMode ? "#f4f4f5" : "#18181b",
                     }}
                     viewport={{ once: true, margin: "-50px" }}
@@ -6289,13 +6275,11 @@ export default function App() {
                       initial={{
                         opacity: 0,
                         y: 30,
-                        filter: "blur(8px)",
                         color: isDarkMode ? "#52525b" : "#a1a1aa",
                       }}
                       whileInView={{
                         opacity: 1,
                         y: 0,
-                        filter: "blur(0px)",
                         color: isDarkMode ? "#f4f4f5" : "#18181b",
                       }}
                       viewport={{ once: true, margin: "-50px" }}
