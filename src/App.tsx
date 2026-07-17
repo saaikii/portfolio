@@ -5244,44 +5244,60 @@ export default function App() {
             </div>
 
             <div className="w-full">
-              <HoverImageReveal
-                items={(() => {
-                  const itemsData: any = {
-                    itemCount: projects.length,
-                  };
-                  projects.forEach((proj, idx) => {
-                    const imageSrc = proj.image || "";
-                    itemsData[`item${idx + 1}`] = {
-                      text: getProjectLocalizedValue(proj, "title", currentLang).toUpperCase(),
-                      image: imageSrc ? { src: imageSrc } : undefined,
+              {isMobileDevice ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 sm:gap-12 w-full mt-4 pb-12">
+                  {projects.map((proj, idx) => (
+                    <VirtualProjectCard
+                      key={proj.id}
+                      project={proj}
+                      index={idx}
+                      isDarkMode={isDarkMode}
+                      setSelectedProject={setSelectedProject}
+                      setCurrentImageIndex={setCurrentImageIndex}
+                      currentLang={currentLang}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <HoverImageReveal
+                  items={(() => {
+                    const itemsData: any = {
+                      itemCount: projects.length,
                     };
-                  });
-                  return itemsData;
-                })()}
-                align="left"
-                textColor={isDarkMode ? "#ffffff" : "#18181b"}
-                dimColor={isDarkMode ? "rgba(255,255,255,0.25)" : "rgba(24,24,27,0.25)"}
-                backgroundColor="transparent"
-                imageWidth={isMobileDevice ? 240 : 400}
-                imageHeight={isMobileDevice ? 180 : 300}
-                rounded={8}
-                offsetX={isMobileDevice ? 120 : 200}
-                rowGap={isMobileDevice ? 16 : 28}
-                font={{
-                  fontFamily: "var(--font-sans)",
-                  fontWeight: "300",
-                  fontSize: "clamp(1.75rem, 5vw, 4rem)",
-                  lineHeight: "1.1em",
-                  letterSpacing: "-0.03em"
-                }}
-                onItemClick={(idx) => {
-                  const project = projects[idx];
-                  if (project) {
-                    setSelectedProject(project);
-                    setCurrentImageIndex(0);
-                  }
-                }}
-              />
+                    projects.forEach((proj, idx) => {
+                      const imageSrc = proj.image || "";
+                      itemsData[`item${idx + 1}`] = {
+                        text: getProjectLocalizedValue(proj, "title", currentLang).toUpperCase(),
+                        image: imageSrc ? { src: imageSrc } : undefined,
+                      };
+                    });
+                    return itemsData;
+                  })()}
+                  align="left"
+                  textColor={isDarkMode ? "#ffffff" : "#18181b"}
+                  dimColor={isDarkMode ? "rgba(255,255,255,0.25)" : "rgba(24,24,27,0.25)"}
+                  backgroundColor="transparent"
+                  imageWidth={400}
+                  imageHeight={300}
+                  rounded={8}
+                  offsetX={200}
+                  rowGap={28}
+                  font={{
+                    fontFamily: "var(--font-sans)",
+                    fontWeight: "300",
+                    fontSize: "clamp(1.75rem, 5vw, 4rem)",
+                    lineHeight: "1.1em",
+                    letterSpacing: "-0.03em"
+                  }}
+                  onItemClick={(idx) => {
+                    const project = projects[idx];
+                    if (project) {
+                      setSelectedProject(project);
+                      setCurrentImageIndex(0);
+                    }
+                  }}
+                />
+              )}
             </div>
           </div>
         </section>
