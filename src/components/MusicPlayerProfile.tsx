@@ -141,10 +141,11 @@ export const MusicPlayerProfile = forwardRef(
 
           {/* Controls */}
           <div className="flex items-center justify-center gap-6">
-            <button className="opacity-70 hover:opacity-100 transition">
+            <button aria-label="Previous track" className="opacity-70 hover:opacity-100 transition">
               <SkipBack size={20} />
             </button>
             <button
+              aria-label={isPlaying ? "Pause" : "Play"}
               onClick={() => {
                 if (isVinylAttached) {
                   setIsPlaying(!isPlaying);
@@ -163,7 +164,7 @@ export const MusicPlayerProfile = forwardRef(
                 <Play size={20} fill="currentColor" />
               )}
             </button>
-            <button className="opacity-70 hover:opacity-100 transition">
+            <button aria-label="Next track" className="opacity-70 hover:opacity-100 transition">
               <SkipForward size={20} />
             </button>
           </div>

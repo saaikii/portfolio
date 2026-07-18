@@ -1,0 +1,13 @@
+# Selected Works Portfolio
+
+This is a portfolio application showcasing selected works and projects.
+
+## Projects
+
+- [Project 1](https://rafaelworks.vercel.app/)
+- [Project 2](https://rafaelworks.vercel.app/)
+
+## Links
+
+- [GitHub](https://github.com)
+- [LinkedIn](https://linkedin.com)

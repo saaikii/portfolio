@@ -1599,6 +1599,7 @@ export default function App() {
 
             return (
               <button
+                aria-label={`Select ${theme.id} theme`}
                 onMouseEnter={isMobile ? undefined : () => setHoveredThemeId(theme.id)}
                 onMouseLeave={isMobile ? undefined : () => setHoveredThemeId(null)}
                 key={theme.id}
@@ -5712,6 +5713,7 @@ export default function App() {
             {/* Viewport-Fixed Back/Close Controls */}
             <div className="fixed top-4 left-4 sm:top-6 sm:left-6 md:top-8 md:left-8 z-[120] pointer-events-auto">
               <button
+                aria-label="Close project details"
                 onClick={() => setSelectedProject(null)}
                 className={`flex items-center gap-2 sm:gap-3 p-3 sm:px-5 sm:py-3 rounded-full transition-all duration-300 hover:scale-105 group border ${isDarkMode ? "bg-zinc-900 border-white/10 hover:bg-zinc-800 text-white" : "bg-white border-black/10 hover:bg-zinc-50 text-black shadow-sm"}`}
               >
@@ -5809,6 +5811,7 @@ export default function App() {
               {mediaItems.length > 1 && (
                 <>
                   <button
+                    aria-label="Previous Slide"
                     onClick={(e) => {
                       e.stopPropagation();
                       e.preventDefault();
@@ -5823,6 +5826,7 @@ export default function App() {
                   </button>
 
                   <button
+                    aria-label="Next Slide"
                     onClick={(e) => {
                       e.stopPropagation();
                       e.preventDefault();
@@ -5847,6 +5851,7 @@ export default function App() {
                   >
                     {mediaItems.map((media, idx) => (
                       <button
+                        aria-label={`View thumbnail ${idx + 1}`}
                         key={`${selectedProject.id}-thumb-${idx}`}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -6211,6 +6216,7 @@ export default function App() {
                 </span>
               </div>
               <button
+                aria-label="Close contact form"
                 onClick={handleContactClose}
                 className={`flex items-center gap-2 group text-xs font-medium tracking-widest uppercase px-3 sm:px-4 py-2 border rounded-full transition-all duration-300 ${
                   isDarkMode 
@@ -6636,6 +6642,7 @@ export default function App() {
                           {/* Clear Draft Button */}
                           {(contactFormData.name || contactFormData.email || contactFormData.message) && (
                             <button
+                              aria-label="Clear draft"
                               type="button"
                               onClick={handleClearDraft}
                               title="Clear draft"
