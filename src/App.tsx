@@ -5130,127 +5130,132 @@ export default function App() {
               <div className={`h-[1px] flex-1 ${isDarkMode ? "bg-zinc-800/60" : "bg-zinc-200/60"}`} />
             </motion.div>
 
-            <motion.h2
-              initial={{
-                opacity: 0,
-                y: 30,
-                color: isDarkMode ? "#52525b" : "#a1a1aa",
-              }}
-              whileInView={{
-                opacity: 1,
-                y: 0,
-                color: isDarkMode ? "#f4f4f5" : "#18181b",
-              }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-              className={`text-3xl sm:text-5xl md:text-7xl font-light tracking-tighter mb-8 md:mb-16`}
-            >
-              {TRANSLATIONS[currentLang].selected || "Selected"}{" "}
-              <em className="font-display italic" style={{ color: "var(--theme-color-hex)" }}>{TRANSLATIONS[currentLang].worksTitle || "Works"}</em>
-            </motion.h2>
+            <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-8 sm:mb-10 md:mb-14 lg:mb-20 gap-4 md:gap-8">
+              <motion.h2
+                initial={{
+                  opacity: 0,
+                  y: 30,
+                  color: isDarkMode ? "#52525b" : "#a1a1aa",
+                }}
+                whileInView={{
+                  opacity: 1,
+                  y: 0,
+                  color: isDarkMode ? "#f4f4f5" : "#18181b",
+                }}
+                viewport={{ once: true, margin: "-50px" }}
+                transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+                className={`text-4xl md:text-5xl lg:text-[4.5rem] leading-[1.05] font-light tracking-tighter`}
+              >
+                {TRANSLATIONS[currentLang].selected || "Selected"}{" "}
+                <br className="hidden md:block" />
+                <em className="font-display italic" style={{ color: "var(--theme-color-hex)" }}>{TRANSLATIONS[currentLang].worksTitle || "Works"}</em>
+              </motion.h2>
 
-            <div className="mb-12 max-w-2xl">
-              <div className={`flex gap-2 p-[3px] rounded-full border max-w-xs md:max-w-md mb-6 transition-all duration-300 ${
-                isDarkMode 
-                  ? "bg-zinc-900/30 border-zinc-800/80 shadow-black/20" 
-                  : "bg-zinc-100/80 border-zinc-200/80 shadow-xs"
-              }`}>
-                <button
-                  type="button"
-                  onClick={() => setShowcaseMode("featured")}
-                  className={`flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-full text-xs font-mono uppercase tracking-wider transition-all duration-300 ${
-                    showcaseMode === "featured"
-                      ? isDarkMode
-                        ? "bg-zinc-100 text-zinc-950 font-bold shadow-md"
-                        : "bg-white text-zinc-950 font-bold shadow-sm border border-zinc-200/85"
-                      : isDarkMode
-                        ? "text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800/10"
-                        : "text-zinc-500 hover:text-zinc-900 hover:bg-white/40"
-                  }`}
-                >
-                  <AppWindow size={12} />
-                  <span>{TRANSLATIONS[currentLang].featured || "Featured"}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowcaseMode("github")}
-                  className={`flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-full text-xs font-mono uppercase tracking-wider transition-all duration-300 ${
-                    showcaseMode === "github"
-                      ? isDarkMode
-                        ? "bg-zinc-100 text-zinc-950 font-bold shadow-md"
-                        : "bg-white text-zinc-950 font-bold shadow-sm border border-zinc-205"
-                      : isDarkMode
-                        ? "text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800/10"
-                        : "text-zinc-500 hover:text-zinc-906 hover:bg-white/40"
-                  }`}
-                >
-                  <Github size={12} />
-                  <span>{TRANSLATIONS[currentLang].allProjects || "All Projects"}</span>
-                </button>
-              </div>
-
-              <AnimatePresence>
-                {showcaseMode === "github" && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0, y: -5 }}
-                    animate={{ opacity: 1, height: "auto", y: 0 }}
-                    exit={{ opacity: 0, height: 0, y: -5 }}
-                    transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                    className="overflow-hidden mb-8"
+              <div className="flex flex-col items-start xl:items-end gap-3 w-full xl:w-auto">
+                <div className={`flex gap-1.5 p-[3px] rounded-full border w-fit transition-all duration-300 ${
+                  isDarkMode 
+                    ? "bg-zinc-900/30 border-zinc-800/80 shadow-black/20" 
+                    : "bg-zinc-100/80 border-zinc-200/80 shadow-xs"
+                }`}>
+                  <button
+                    type="button"
+                    onClick={() => setShowcaseMode("featured")}
+                    className={`flex items-center justify-center gap-2 py-1.5 px-4 rounded-full text-xs font-mono uppercase tracking-wider transition-all duration-300 whitespace-nowrap ${
+                      showcaseMode === "featured"
+                        ? isDarkMode
+                          ? "bg-zinc-100 text-zinc-950 font-bold shadow-md"
+                          : "bg-white text-zinc-950 font-bold shadow-sm border border-zinc-200/85"
+                        : isDarkMode
+                          ? "text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800/10"
+                          : "text-zinc-500 hover:text-zinc-900 hover:bg-white/40"
+                    }`}
                   >
-                    <div className="flex flex-wrap items-center gap-4">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (githubUsername) {
-                            fetchGitHubProjects(githubUsername);
-                          }
-                        }}
-                        disabled={isFetchingGitHub}
-                        className={`flex items-center gap-2 py-2 px-5 rounded-full font-mono text-xs uppercase tracking-widest font-bold transition-all duration-300 disabled:opacity-50 border ${
-                          isDarkMode
-                            ? "bg-zinc-900 border-zinc-800 text-zinc-100 hover:bg-zinc-800 hover:border-zinc-700"
-                            : "bg-white border-zinc-200 text-zinc-900 hover:bg-zinc-50 shadow-xs"
-                        }`}
-                      >
-                        <RefreshCw size={12} className={isFetchingGitHub ? "animate-spin" : ""} />
-                        <span>
-                          {isFetchingGitHub 
-                            ? (TRANSLATIONS[currentLang].syncing || "Syncing...") 
-                            : (TRANSLATIONS[currentLang].syncProjects || "Sync Projects")}
-                        </span>
-                      </button>
+                    <AppWindow size={12} />
+                    <span>{TRANSLATIONS[currentLang].featured || "Featured"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowcaseMode("github")}
+                    className={`flex items-center justify-center gap-2 py-1.5 px-4 rounded-full text-xs font-mono uppercase tracking-wider transition-all duration-300 whitespace-nowrap ${
+                      showcaseMode === "github"
+                        ? isDarkMode
+                          ? "bg-zinc-100 text-zinc-950 font-bold shadow-md"
+                          : "bg-white text-zinc-950 font-bold shadow-sm border border-zinc-205"
+                        : isDarkMode
+                          ? "text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800/10"
+                          : "text-zinc-500 hover:text-zinc-906 hover:bg-white/40"
+                    }`}
+                  >
+                    <Github size={12} />
+                    <span>{TRANSLATIONS[currentLang].allProjects || "All Projects"}</span>
+                  </button>
+                </div>
 
-                      {githubError && (
-                        <div className="text-xs font-mono text-red-500 flex items-center gap-1.5 leading-none">
-                          <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
-                          <span>{githubError}</span>
-                        </div>
-                      )}
+                <AnimatePresence>
+                  {showcaseMode === "github" && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0, y: -5 }}
+                      animate={{ opacity: 1, height: "auto", y: 0 }}
+                      exit={{ opacity: 0, height: 0, y: -5 }}
+                      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                      className="overflow-hidden w-full"
+                    >
+                      <div className="flex flex-col xl:items-end gap-3 pt-1">
+                        <div className="flex flex-wrap items-center gap-3 xl:justify-end">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (githubUsername) {
+                                fetchGitHubProjects(githubUsername);
+                              }
+                            }}
+                            disabled={isFetchingGitHub}
+                            className={`flex items-center gap-2 py-1.5 px-4 rounded-full font-mono text-[10px] uppercase tracking-widest font-bold transition-all duration-300 disabled:opacity-50 border ${
+                              isDarkMode
+                                ? "bg-zinc-900 border-zinc-800 text-zinc-100 hover:bg-zinc-800 hover:border-zinc-700"
+                                : "bg-white border-zinc-200 text-zinc-900 hover:bg-zinc-50 shadow-xs"
+                            }`}
+                          >
+                            <RefreshCw size={10} className={isFetchingGitHub ? "animate-spin" : ""} />
+                            <span>
+                              {isFetchingGitHub 
+                                ? (TRANSLATIONS[currentLang].syncing || "Syncing...") 
+                                : (TRANSLATIONS[currentLang].syncProjects || "Sync Projects")}
+                            </span>
+                          </button>
 
-                      {!githubError && !isFetchingGitHub && projects.length > 0 && (
-                        <div className="flex items-center gap-2 text-[10px] font-mono lowercase">
-                          {isGitHubPlaceholder ? (
-                            <div className="flex items-center gap-2">
-                              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-                              <span className="text-amber-500 font-semibold uppercase tracking-wider text-[10px]">
-                                {TRANSLATIONS[currentLang].curatedShowcasesActive || "Curated Showcases Active"}
-                              </span>
+                          {githubError && (
+                            <div className="text-[10px] font-mono text-red-500 flex items-center gap-1.5 leading-none">
+                              <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
+                              <span>{githubError}</span>
                             </div>
-                          ) : (
-                            <>
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                              <span className={isDarkMode ? "text-zinc-505" : "text-zinc-600"}>
-                                {(TRANSLATIONS[currentLang].synchronizedWithGithub || "synchronized with github")} @{githubUsername} ({projects.length} {TRANSLATIONS[currentLang].repos || "repos"})
-                              </span>
-                            </>
                           )}
                         </div>
-                      )}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+
+                        {!githubError && !isFetchingGitHub && projects.length > 0 && (
+                          <div className="flex items-center gap-2 text-[10px] font-mono lowercase xl:justify-end">
+                            {isGitHubPlaceholder ? (
+                              <div className="flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                                <span className="text-amber-500 font-semibold uppercase tracking-wider text-[9px]">
+                                  {TRANSLATIONS[currentLang].curatedShowcasesActive || "Curated Showcases Active"}
+                                </span>
+                              </div>
+                            ) : (
+                              <>
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                <span className={isDarkMode ? "text-zinc-500" : "text-zinc-500"}>
+                                  {(TRANSLATIONS[currentLang].synchronizedWithGithub || "synchronized with github")} @{githubUsername} ({projects.length} {TRANSLATIONS[currentLang].repos || "repos"})
+                                </span>
+                              </>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
             </div>
 
             <div className="w-full">
