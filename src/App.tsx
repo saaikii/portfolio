@@ -3872,7 +3872,7 @@ export default function App() {
       }
     };
 
-    const isAnyModalOpen = isProjectModalActive || isResumeOpen || isContactModalOpen;
+    const isAnyModalOpen = !!selectedProject || isResumeOpen || isContactModalOpen;
     const shouldLockScroll = isAnyModalOpen || isAppLoading;
 
     if (shouldLockScroll) {
@@ -3895,6 +3895,11 @@ export default function App() {
         document.body.style.width = "";
         document.body.style.overflow = "";
         document.documentElement.style.overflow = "";
+        
+        // Force reflow so the browser recalculates the true document height before we scroll.
+        // This prevents the scroll from being clamped to 0 (which causes an unwanted jump to the home section).
+        void document.body.offsetHeight;
+        
         const savedScrollY = scrollPositionRef.current;
         window.scrollTo(0, savedScrollY);
         lenisRef.current?.scrollTo(savedScrollY, { immediate: true });
@@ -3938,6 +3943,10 @@ export default function App() {
         document.body.style.width = "";
         document.body.style.overflow = "";
         document.documentElement.style.overflow = "";
+        
+        // Force reflow
+        void document.body.offsetHeight;
+        
         const savedScrollY = scrollPositionRef.current;
         window.scrollTo(0, savedScrollY);
         lenisRef.current?.scrollTo(savedScrollY, { immediate: true });
@@ -3951,7 +3960,7 @@ export default function App() {
       window.removeEventListener("touchmove", preventDefault);
       window.removeEventListener("keydown", preventScrollKeys);
     };
-  }, [isProjectModalActive, isResumeOpen, isContactModalOpen, currentPath, isAppLoading]);
+  }, [selectedProject, isResumeOpen, isContactModalOpen, isAppLoading]);
 
   useEffect(() => {
     setIsImageLoading(true);
@@ -5713,6 +5722,7 @@ export default function App() {
             {/* Viewport-Fixed Back/Close Controls */}
             <div className="fixed top-4 left-4 sm:top-6 sm:left-6 md:top-8 md:left-8 z-[120] pointer-events-auto">
               <button
+                type="button"
                 aria-label="Close project details"
                 onClick={() => setSelectedProject(null)}
                 className={`flex items-center gap-2 sm:gap-3 p-3 sm:px-5 sm:py-3 rounded-full transition-all duration-300 hover:scale-105 group border ${isDarkMode ? "bg-zinc-900 border-white/10 hover:bg-zinc-800 text-white" : "bg-white border-black/10 hover:bg-zinc-50 text-black shadow-sm"}`}
