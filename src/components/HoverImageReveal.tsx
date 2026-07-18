@@ -34,6 +34,7 @@ interface HoverImageRevealProps {
   font?: FontValue;
   textColor?: string;
   dimColor?: string;
+  activeThemeHex?: string;
   align?: "left" | "center" | "right";
   rowGap?: number;
   imageWidth?: number;
@@ -135,6 +136,7 @@ export default function HoverImageReveal({
   font = DEFAULT_FONT,
   textColor = "#FFFFFF",
   dimColor = "#51565A",
+  activeThemeHex,
   align = "center",
   rowGap = 30,
   imageWidth = 300,
@@ -211,7 +213,7 @@ export default function HoverImageReveal({
         position: "relative",
         width: "100%",
         height: "100%",
-        overflow: "hidden",
+        overflow: "visible",
         backgroundColor,
         display: "flex",
         flexDirection: "column",
@@ -243,7 +245,7 @@ export default function HoverImageReveal({
           borderRadius: rounded,
           overflow: "hidden",
           pointerEvents: "none",
-          zIndex: 2,
+          zIndex: 50,
           willChange: "transform, opacity",
           isolation: "isolate",
           transformStyle: "preserve-3d",
@@ -352,6 +354,7 @@ export default function HoverImageReveal({
           flexDirection: "column",
           alignItems: alignToFlex[align],
           gap: `${rowGap}px`,
+          width: "100%",
         }}
       >
         {list.map((item, i) => {
@@ -364,25 +367,48 @@ export default function HoverImageReveal({
             whiteSpace: "pre",
             textAlign: alignToText[align],
           };
+
+          const formattedNumber = String(i + 1).padStart(2, "0");
+          const numberColor = isHovered 
+            ? (activeThemeHex || "#3178c6") 
+            : dimColor;
+
+          const numberStyle: CSSProperties = {
+            display: "block",
+            color: numberColor,
+            transition: "color 0.25s ease",
+            fontFamily: "var(--font-display), 'Playfair Display', serif",
+            fontStyle: "italic",
+            fontSize: "0.3em",
+            fontWeight: "400",
+            letterSpacing: "0.03em",
+          };
+
           const inner = (
             <motion.div
-              style={{ position: "relative" }}
+              style={{ position: "relative", width: "100%" }}
               animate={{ y: isHovered ? "-100%" : "0%" }}
               transition={transition}
             >
-              <span style={copyStyle}>{item.text}</span>
-              <span
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" }}>
+                <span style={copyStyle}>{item.text}</span>
+                <span style={numberStyle}>{formattedNumber}</span>
+              </div>
+              <div
                 aria-hidden
                 style={{
-                  ...copyStyle,
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  width: "100%",
                   position: "absolute",
                   top: "100%",
                   left: 0,
-                  width: "100%",
                 }}
               >
-                {item.text}
-              </span>
+                <span style={copyStyle}>{item.text}</span>
+                <span style={numberStyle}>{formattedNumber}</span>
+              </div>
             </motion.div>
           );
           return (
@@ -393,6 +419,7 @@ export default function HoverImageReveal({
               style={{
                 overflow: "hidden",
                 cursor: (item.link || onItemClick) ? "pointer" : "default",
+                width: "100%",
               }}
             >
               {item.link ? (

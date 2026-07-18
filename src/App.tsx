@@ -5276,6 +5276,7 @@ export default function App() {
                   align="left"
                   textColor={isDarkMode ? "#ffffff" : "#18181b"}
                   dimColor={isDarkMode ? "rgba(255,255,255,0.25)" : "rgba(24,24,27,0.25)"}
+                  activeThemeHex={activeTheme.hex}
                   backgroundColor="transparent"
                   imageWidth={400}
                   imageHeight={300}
@@ -5285,7 +5286,7 @@ export default function App() {
                   font={{
                     fontFamily: "var(--font-sans)",
                     fontWeight: "300",
-                    fontSize: "clamp(1.75rem, 5vw, 4rem)",
+                    fontSize: "clamp(3rem, 10vw, 8rem)",
                     lineHeight: "1.1em",
                     letterSpacing: "-0.03em"
                   }}
