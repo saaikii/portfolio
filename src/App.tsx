@@ -4355,8 +4355,13 @@ export default function App() {
               ))}
             </div>
 
-            {/* Foreground Terminal Boot Screen (Only visible until progress reaches 100) */}
-            {progress < 100 && (
+            {/* Foreground Terminal Boot Screen */}
+            <motion.div
+              animate={{ opacity: progress >= 100 ? 0 : 1 }}
+              transition={{ duration: 0.35, ease: "easeInOut" }}
+              className="absolute inset-0 z-[2]"
+              style={{ pointerEvents: progress >= 100 ? "none" : "auto" }}
+            >
               <TerminalLoader 
                 onComplete={() => setProgress(100)} 
                 setProgress={setProgress} 
@@ -4364,7 +4369,7 @@ export default function App() {
                 isDarkMode={isDarkMode}
                 currentLang={currentLang}
               />
-            )}
+            </motion.div>
           </div>
         )}
       </AnimatePresence>
@@ -5113,7 +5118,7 @@ export default function App() {
           id="works"
           ref={worksRef}
           style={{ visibility: isWorksAlive ? "visible" : "hidden" }}
-          className="relative z-20 px-6 md:px-12 lg:px-24 pt-16 md:pt-24 lg:pt-32 pb-0 md:pb-0 pointer-events-auto w-full"
+          className="relative z-20 px-6 md:px-12 lg:px-24 pt-4 md:pt-8 pb-0 md:pb-0 pointer-events-auto w-full"
         >
           <div className="w-full max-w-[1600px] mx-auto flex flex-col">
             {/* Minimalist Section Heading */}

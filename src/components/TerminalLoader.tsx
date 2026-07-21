@@ -104,6 +104,7 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex, isDa
   const [asciiTyped, setAsciiTyped] = useState(false);
 
   // States for live progress bar scanning
+  const [activeDep, setActiveDep] = useState<string | null>(null);
   const [reactProgress, setReactProgress] = useState(0);
   const [threeProgress, setThreeProgress] = useState(0);
   const [gsapProgress, setGsapProgress] = useState(0);
@@ -161,21 +162,21 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex, isDa
       const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
       // --- ENVIRONMENT CHECKS (Cyan) ---
-      await wait(100);
+      await wait(60);
       setLogs((prev) => [
         ...prev,
         { text: "✓ System node verified: v20.11.0", color: "cyan" },
       ]);
       setProgressRef.current(12);
 
-      await wait(80);
+      await wait(50);
       setLogs((prev) => [
         ...prev,
         { text: "✓ Package manager bun verified: v1.0.30", color: "cyan" },
       ]);
       setProgressRef.current(20);
 
-      await wait(60);
+      await wait(50);
       setLogs((prev) => [
         ...prev,
         { text: "✓ Version control git verified: v2.43.0", color: "cyan" },
@@ -183,80 +184,84 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex, isDa
       setProgressRef.current(28);
 
       // --- DEPS SCAN HEADER ---
-      await wait(100);
+      await wait(60);
       setLogs((prev) => [
         ...prev,
         { text: `\n${TERMINAL_LOCALES[currentLang].scanningDeps}`, color: "white" },
       ]);
 
       // --- ANIMATING BARS ---
-      // We'll increment react progress
-      await wait(50);
+      setActiveDep("react");
+      setReactProgress(0);
       for (let i = 0; i <= 100; i += 20) {
         setReactProgress(i);
         setProgressRef.current((prev) => Math.min(60, prev + 0.6));
-        await wait(10);
+        await wait(12);
       }
       setLogs((prev) => [
         ...prev,
         { text: "  ↳ react             [████████████████████] 100% (v18.2.0)", color: "cyan" },
       ]);
 
-      await wait(40);
+      setActiveDep("three");
+      setThreeProgress(0);
       for (let i = 0; i <= 100; i += 20) {
         setThreeProgress(i);
         setProgressRef.current((prev) => Math.min(60, prev + 0.6));
-        await wait(10);
+        await wait(12);
       }
       setLogs((prev) => [
         ...prev,
         { text: "  ↳ three.js          [████████████████████] 100% (v0.160.0)", color: "cyan" },
       ]);
 
-      await wait(40);
+      setActiveDep("gsap");
+      setGsapProgress(0);
       for (let i = 0; i <= 100; i += 20) {
         setGsapProgress(i);
         setProgressRef.current((prev) => Math.min(60, prev + 0.6));
-        await wait(10);
+        await wait(12);
       }
       setLogs((prev) => [
         ...prev,
         { text: "  ↳ gsap              [████████████████████] 100% (v3.12.5)", color: "cyan" },
       ]);
 
-      await wait(40);
+      setActiveDep("motion");
+      setMotionProgress(0);
       for (let i = 0; i <= 100; i += 20) {
         setMotionProgress(i);
         setProgressRef.current((prev) => Math.min(60, prev + 0.6));
-        await wait(10);
+        await wait(12);
       }
       setLogs((prev) => [
         ...prev,
         { text: "  ↳ motion/react      [████████████████████] 100% (v11.11.17)", color: "cyan" },
       ]);
+      setActiveDep(null);
 
       // --- ASSET VERIFICATION (Yellow) ---
-      await wait(100);
+      await wait(60);
       setLogs((prev) => [
         ...prev,
         { text: `\n${TERMINAL_LOCALES[currentLang].assetVerification}`, color: "white" },
       ]);
 
-      await wait(100);
+      await wait(50);
       setLogs((prev) => [
         ...prev,
         { text: TERMINAL_LOCALES[currentLang].verifyingProjects, color: "yellow" },
       ]);
       setProgressRef.current(68);
 
-      await wait(80);
+      await wait(50);
       setLogs((prev) => [
         ...prev,
         { text: TERMINAL_LOCALES[currentLang].validatingLayouts, color: "yellow" },
       ]);
       setProgressRef.current(75);
 
-      await wait(80);
+      await wait(50);
       setLogs((prev) => [
         ...prev,
         { text: TERMINAL_LOCALES[currentLang].preloadingFonts, color: "yellow" },
@@ -264,27 +269,27 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex, isDa
       setProgressRef.current(82);
 
       // --- PREFLIGHT CHECKS (Blue) ---
-      await wait(100);
+      await wait(60);
       setLogs((prev) => [
         ...prev,
         { text: `\n${TERMINAL_LOCALES[currentLang].undertakingNet}`, color: "white" },
       ]);
 
-      await wait(100);
+      await wait(50);
       setLogs((prev) => [
         ...prev,
         { text: TERMINAL_LOCALES[currentLang].sslValid, color: "blue" },
       ]);
       setProgressRef.current(88);
 
-      await wait(80);
+      await wait(50);
       setLogs((prev) => [
         ...prev,
         { text: TERMINAL_LOCALES[currentLang].telemetryActive, color: "blue" },
       ]);
       setProgressRef.current(92);
 
-      await wait(80);
+      await wait(50);
       setLogs((prev) => [
         ...prev,
         { text: TERMINAL_LOCALES[currentLang].apiIntegrated, color: "blue" },
@@ -292,7 +297,7 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex, isDa
       setProgressRef.current(96);
 
       // --- FINAL SYSTEM NOMINAL (Theme Greenized/Custom color) ---
-      await wait(150);
+      await wait(100);
       setLogs((prev) => [
         ...prev,
         { text: TERMINAL_LOCALES[currentLang].allSystemsNominal, color: "green" },
@@ -300,7 +305,7 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex, isDa
       setProgressRef.current(99);
 
       // Short delay, then transition to full ASCII Name reveal
-      await wait(420);
+      await wait(280);
       setShowAscii(true);
     };
 
@@ -333,14 +338,14 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex, isDa
 
   return (
     <div className={`fixed inset-0 z-[110] ${isDarkMode ? "bg-zinc-950 text-zinc-300" : "bg-zinc-50 text-zinc-800"} flex flex-col font-mono select-none overflow-hidden`}>
-      <AnimatePresence mode="wait">
+      <AnimatePresence>
         {!showAscii ? (
           <motion.div
             key="console-boot"
             initial={{ opacity: 1 }}
-            exit={{ opacity: 0, scale: 0.98 }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className={`w-full h-full flex flex-col ${isDarkMode ? "bg-zinc-950" : "bg-zinc-50"} p-6 md:p-12 select-none`}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3, ease: "easeOut" }}
+            className={`w-full h-full flex flex-col ${isDarkMode ? "bg-zinc-950" : "bg-zinc-50"} p-6 md:p-12 select-none absolute inset-0 z-[1]`}
           >
             {/* Immersive status dashboard line and overlay */}
             <div className={`flex flex-col md:flex-row md:items-center justify-between border-b ${isDarkMode ? "border-zinc-900" : "border-zinc-200"} pb-4 mb-6 gap-2`}>
@@ -400,22 +405,22 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex, isDa
               })}
 
               {/* In-Place live compiling modules bars */}
-              {step > 0 && reactProgress < 100 && (
+              {activeDep === "react" && (
                 <div className={`${isDarkMode ? "text-cyan-400" : "text-cyan-600 font-medium"} font-mono`}>
                   {"  ↳ react             " + renderProgressBar(reactProgress)}
                 </div>
               )}
-              {step > 0 && reactProgress === 100 && threeProgress < 100 && (
+              {activeDep === "three" && (
                 <div className={`${isDarkMode ? "text-cyan-400" : "text-cyan-600 font-medium"} font-mono`}>
                   {"  ↳ three.js          " + renderProgressBar(threeProgress)}
                 </div>
               )}
-              {step > 0 && threeProgress === 100 && gsapProgress < 100 && (
+              {activeDep === "gsap" && (
                 <div className={`${isDarkMode ? "text-cyan-400" : "text-cyan-600 font-medium"} font-mono`}>
                   {"  ↳ gsap              " + renderProgressBar(gsapProgress)}
                 </div>
               )}
-              {step > 0 && gsapProgress === 100 && motionProgress < 100 && (
+              {activeDep === "motion" && (
                 <div className={`${isDarkMode ? "text-cyan-400" : "text-cyan-600 font-medium"} font-mono`}>
                   {"  ↳ motion/react      " + renderProgressBar(motionProgress)}
                 </div>
@@ -427,8 +432,8 @@ export default function TerminalLoader({ onComplete, setProgress, themeHex, isDa
             key="ascii-reveal"
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className={`w-full h-full flex flex-col items-center justify-center text-center space-y-12 font-mono ${isDarkMode ? "bg-zinc-950" : "bg-zinc-50"} px-4 select-none relative`}
+            transition={{ duration: 0.4, ease: "easeOut" }}
+            className={`w-full h-full flex flex-col items-center justify-center text-center space-y-12 font-mono ${isDarkMode ? "bg-zinc-950" : "bg-zinc-50"} px-4 select-none absolute inset-0 z-[2]`}
           >
             {/* Blinking Prompt Cursor first */}
             <div className="flex flex-col items-center space-y-6">
