@@ -5104,7 +5104,7 @@ export default function App() {
 
         <div 
           style={{ visibility: (isAboutAlive || isWorksAlive) ? "visible" : "hidden" }}
-          className="mt-24 md:mt-36 lg:mt-44 mb-12 md:mb-16"
+          className="py-0"
         >
           <Marquee isDarkMode={isDarkMode} />
         </div>
