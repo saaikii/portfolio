@@ -5118,7 +5118,7 @@ export default function App() {
           id="works"
           ref={worksRef}
           style={{ visibility: isWorksAlive ? "visible" : "hidden" }}
-          className="relative z-20 px-6 md:px-12 lg:px-24 pt-4 md:pt-8 pb-0 md:pb-0 pointer-events-auto w-full"
+          className="relative z-20 px-6 md:px-12 lg:px-24 pt-12 sm:pt-16 md:pt-8 pb-0 md:pb-0 pointer-events-auto w-full"
         >
           <div className="w-full max-w-[1600px] mx-auto flex flex-col">
 
