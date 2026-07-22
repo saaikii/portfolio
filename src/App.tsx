@@ -50,22 +50,39 @@ import {
 } from "./components/CertificationAccordionItem";
 import Lenis from "lenis";
 import { SafeImage } from "./components/SafeImage";
-import { ResumeModal } from "./components/ResumeModal";
-import { Confetti } from "./components/Confetti";
 
 const CurvedMenu = lazy(() =>
   import("./components/CurvedMenu").then((m) => ({ default: m.CurvedMenu }))
 );
+const ResumeModal = lazy(() =>
+  import("./components/ResumeModal").then((m) => ({ default: m.ResumeModal }))
+);
+const Confetti = lazy(() =>
+  import("./components/Confetti").then((m) => ({ default: m.Confetti }))
+);
+const MusicPlayerProfile = lazy(() =>
+  import("./components/MusicPlayerProfile").then((m) => ({ default: m.MusicPlayerProfile }))
+);
+const InteractiveAsciiArt = lazy(() =>
+  import("./components/InteractiveAsciiArt").then((m) => ({ default: m.InteractiveAsciiArt }))
+);
+const Marquee = lazy(() =>
+  import("./components/Marquee").then((m) => ({ default: m.Marquee }))
+);
+const VinylRecord = lazy(() =>
+  import("./components/VinylRecord").then((m) => ({ default: m.VinylRecord }))
+);
+const VerticalScrollProgress = lazy(() =>
+  import("./components/VerticalScrollProgress").then((m) => ({ default: m.VerticalScrollProgress }))
+);
+const SleepingCat = lazy(() =>
+  import("./components/SleepingCat").then((m) => ({ default: m.SleepingCat }))
+);
+const InkRevealPortrait = lazy(() =>
+  import("./components/InkRevealPortrait").then((m) => ({ default: m.InkRevealPortrait }))
+);
 
-import { MusicPlayerProfile } from "./components/MusicPlayerProfile";
-import { InteractiveAsciiArt } from "./components/InteractiveAsciiArt";
-import { Marquee } from "./components/Marquee";
-import { VinylRecord } from "./components/VinylRecord";
-import { VerticalScrollProgress } from "./components/VerticalScrollProgress";
-import { SleepingCat } from "./components/SleepingCat";
 import { Analytics } from "@vercel/analytics/react";
-
-import { InkRevealPortrait } from "./components/InkRevealPortrait";
 import imgDark from "./assets/profile.jpg";
 import imgInk from "./assets/profile-ink.jpg";
 import figmaLogo from "./assets/figma.png";
@@ -1255,17 +1272,19 @@ export default function App() {
         
         {!isMobile && hoveredThemeId && (
           <div className="mt-4 p-2 border border-zinc-800 rounded-lg bg-zinc-950 overflow-hidden" style={{ width: "300px", height: "200px" }}>
-            <InteractiveAsciiArt 
-              key={hoveredThemeId}
-              isDarkMode={isDarkMode} 
-              themeColorRgb={(FOOTER_THEMES.find(t => t.id === hoveredThemeId) as any).rgb} 
-              isRainbow={(FOOTER_THEMES.find(t => t.id === hoveredThemeId) as any).isRainbow} 
-              isLanded={true}
-              animationTrigger={0}
-              containerClassName="relative w-full h-full"
-              canvasOpacity="opacity-100"
-              isPreview={true}
-            />
+            <Suspense fallback={null}>
+              <InteractiveAsciiArt 
+                key={hoveredThemeId}
+                isDarkMode={isDarkMode} 
+                themeColorRgb={(FOOTER_THEMES.find(t => t.id === hoveredThemeId) as any).rgb} 
+                isRainbow={(FOOTER_THEMES.find(t => t.id === hoveredThemeId) as any).isRainbow} 
+                isLanded={true}
+                animationTrigger={0}
+                containerClassName="relative w-full h-full"
+                canvasOpacity="opacity-100"
+                isPreview={true}
+              />
+            </Suspense>
           </div>
         )}
       </div>
@@ -2409,60 +2428,71 @@ export default function App() {
   const lyricsScrollDisplay = useTransform(smoothedHeroScroll, (val) => val >= 0.1 ? "none" : "flex");
 
   useEffect(() => {
-    const handleScroll = () => {
+    let cachedTop = 0;
+    let cachedHeight = 0;
+
+    const measure = () => {
       const element = aboutScrollRef.current;
       if (!element) return;
-
       const rect = element.getBoundingClientRect();
       const scrollTop = window.scrollY || window.pageYOffset;
-      const elementTop = rect.top + scrollTop;
-      const elementHeight = rect.height;
-      const viewportHeight = window.innerHeight;
-
-      // 1. Calculate aboutEntranceProgress (offset: ["start end", "start start"])
-      const startEntrance = elementTop - viewportHeight;
-      const endEntrance = elementTop;
-      const entranceRange = endEntrance - startEntrance;
-      let entranceVal = 0;
-      if (entranceRange > 0) {
-        entranceVal = Math.max(0, Math.min(1, (scrollTop - startEntrance) / entranceRange));
-      } else {
-        entranceVal = scrollTop >= endEntrance ? 1 : 0;
-      }
-      aboutEntranceProgress.set(entranceVal);
-
-      // 2. Calculate aboutScrollProgress (offset: ["start start", "end end"])
-      const startScroll = elementTop;
-      const endScroll = elementTop + elementHeight - viewportHeight;
-      const scrollRange = endScroll - startScroll;
-      let scrollVal = 0;
-      if (scrollRange > 0) {
-        scrollVal = Math.max(0, Math.min(1, (scrollTop - startScroll) / scrollRange));
-      } else {
-        scrollVal = scrollTop >= endScroll ? 1 : 0;
-      }
-      aboutScrollProgress.set(scrollVal);
+      cachedTop = rect.top + scrollTop;
+      cachedHeight = rect.height;
     };
 
-    // Initial check
+    let isTicking = false;
+
+    const handleScroll = () => {
+      if (!isTicking) {
+        window.requestAnimationFrame(() => {
+          if (!cachedTop && !cachedHeight) measure();
+          const scrollTop = window.scrollY || window.pageYOffset;
+          const viewportHeight = window.innerHeight;
+
+          // 1. Calculate aboutEntranceProgress (offset: ["start end", "start start"])
+          const startEntrance = cachedTop - viewportHeight;
+          const endEntrance = cachedTop;
+          const entranceRange = endEntrance - startEntrance;
+          let entranceVal = 0;
+          if (entranceRange > 0) {
+            entranceVal = Math.max(0, Math.min(1, (scrollTop - startEntrance) / entranceRange));
+          } else {
+            entranceVal = scrollTop >= endEntrance ? 1 : 0;
+          }
+          aboutEntranceProgress.set(entranceVal);
+
+          // 2. Calculate aboutScrollProgress (offset: ["start start", "end end"])
+          const startScroll = cachedTop;
+          const endScroll = cachedTop + cachedHeight - viewportHeight;
+          const scrollRange = endScroll - startScroll;
+          let scrollVal = 0;
+          if (scrollRange > 0) {
+            scrollVal = Math.max(0, Math.min(1, (scrollTop - startScroll) / scrollRange));
+          } else {
+            scrollVal = scrollTop >= endScroll ? 1 : 0;
+          }
+          aboutScrollProgress.set(scrollVal);
+          isTicking = false;
+        });
+        isTicking = true;
+      }
+    };
+
+    const handleResize = () => {
+      measure();
+      handleScroll();
+    };
+
+    // Initial measurement
+    measure();
     handleScroll();
 
-    // Attach scroll and resize listeners for maximum viewport responsiveness and reliability
     window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("resize", handleScroll, { passive: true });
-
-    // Also run a couple of animation frame updates to guarantee layout sync on mount
-    let rId: number;
-    const runSync = () => {
-      handleScroll();
-      rId = requestAnimationFrame(runSync);
-    };
-    rId = requestAnimationFrame(runSync);
+    window.addEventListener("resize", handleResize, { passive: true });
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleScroll);
-      cancelAnimationFrame(rId);
+      window.removeEventListener("resize", handleResize);
     };
   }, [aboutEntranceProgress, aboutScrollProgress]);
 
@@ -3711,17 +3741,19 @@ export default function App() {
 
       {/* Desktop Vertical Scroll Progress Bar (aligned to left, similar to photo) */}
       {!isAppLoading && !isCurvedMenuOpen && (
-        <VerticalScrollProgress
-          activeSection={activeSection}
-          isDarkMode={isDarkMode}
-          activeThemeHex={activeTheme.hex}
-          isFooterLanded={isFooterLanded}
-          scrollToSection={scrollToSection}
-          heroScroll={heroScroll}
-          aboutScroll={aboutScrollProgress}
-          worksScroll={worksScrollProgress}
-          experiencesScroll={experienceProgress}
-        />
+        <Suspense fallback={null}>
+          <VerticalScrollProgress
+            activeSection={activeSection}
+            isDarkMode={isDarkMode}
+            activeThemeHex={activeTheme.hex}
+            isFooterLanded={isFooterLanded}
+            scrollToSection={scrollToSection}
+            heroScroll={heroScroll}
+            aboutScroll={aboutScrollProgress}
+            worksScroll={worksScrollProgress}
+            experiencesScroll={experienceProgress}
+          />
+        </Suspense>
       )}
 
 
@@ -3865,19 +3897,21 @@ export default function App() {
                       "opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s",
                   }}
                 >
-                  <MusicPlayerProfile
-                    ref={musicPlayerRef}
-                    image={imgDark}
-                    isDarkMode={isDarkMode}
-                    isVinylAttached={isVinylAttached}
-                    currentLang={currentLang}
-                    translations={TRANSLATIONS[currentLang]}
-                  />
-                  {isMusicPlayerDocked && (
-                    <SleepingCat
+                  <Suspense fallback={null}>
+                    <MusicPlayerProfile
+                      ref={musicPlayerRef}
+                      image={imgDark}
                       isDarkMode={isDarkMode}
+                      isVinylAttached={isVinylAttached}
+                      currentLang={currentLang}
+                      translations={TRANSLATIONS[currentLang]}
                     />
-                  )}
+                    {isMusicPlayerDocked && (
+                      <SleepingCat
+                        isDarkMode={isDarkMode}
+                      />
+                    )}
+                  </Suspense>
                   <AnimatePresence>
                     {isMusicPlayerDocked && isVinylDragging && (
                       <motion.div
@@ -3935,7 +3969,9 @@ export default function App() {
                     transition: "opacity 1s",
                   }}
                 >
-                  <VinylRecord isDarkMode={isDarkMode} isAttached={isVinylAttached && !isCurvedMenuOpen} />
+                  <Suspense fallback={null}>
+                    <VinylRecord isDarkMode={isDarkMode} isAttached={isVinylAttached && !isCurvedMenuOpen} />
+                  </Suspense>
                 </div>
               </motion.div>
             </div>
@@ -4408,16 +4444,18 @@ export default function App() {
                           />
                         )}
 
-                        <InkRevealPortrait
-                          imgDark={imgDark}
-                          imgInk={imgInk}
-                          isPortraitHovered={isPortraitHovered}
-                          setIsPortraitHovered={setIsPortraitHovered}
-                          profileImageScale={profileImageScale}
-                          profileImageTranslateX={profileImageTranslateX}
-                          isMobileDevice={isMobileDevice}
-                          themeColorRgb={activeTheme.rgb}
-                        />
+                        <Suspense fallback={null}>
+                          <InkRevealPortrait
+                            imgDark={imgDark}
+                            imgInk={imgInk}
+                            isPortraitHovered={isPortraitHovered}
+                            setIsPortraitHovered={setIsPortraitHovered}
+                            profileImageScale={profileImageScale}
+                            profileImageTranslateX={profileImageTranslateX}
+                            isMobileDevice={isMobileDevice}
+                            themeColorRgb={activeTheme.rgb}
+                          />
+                        </Suspense>
                       </motion.div>
                     </div>
                   </motion.div>
@@ -4431,7 +4469,9 @@ export default function App() {
           style={{ visibility: (isAboutAlive || isWorksAlive) ? "visible" : "hidden" }}
           className="py-0"
         >
-          <Marquee isDarkMode={isDarkMode} />
+          <Suspense fallback={null}>
+            <Marquee isDarkMode={isDarkMode} />
+          </Suspense>
         </div>
 
         <section
@@ -4848,7 +4888,9 @@ export default function App() {
           }}
           className="absolute inset-0 pointer-events-auto overflow-hidden z-0"
         >
-          <InteractiveAsciiArt isDarkMode={isDarkMode} themeColorRgb={activeTheme.rgb} isLanded={isFooterLanded} isRainbow={(activeTheme as any).isRainbow} animationTrigger={animationTrigger} />
+          <Suspense fallback={null}>
+            <InteractiveAsciiArt isDarkMode={isDarkMode} themeColorRgb={activeTheme.rgb} isLanded={isFooterLanded} isRainbow={(activeTheme as any).isRainbow} animationTrigger={animationTrigger} />
+          </Suspense>
         </motion.div>
 
         {/* Top Grid Area with Multi-Column Links */}
@@ -5469,21 +5511,23 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      <ResumeModal
-        isOpen={isResumeOpen}
-        onClose={() => setIsResumeOpen(false)}
-        isDarkMode={isDarkMode}
-        experiences={EXPERIENCES.map((exp) => ({
-          ...exp,
-          year: TRANSLATIONS[currentLang][`exp${exp.id}_year`] || exp.year,
-          role: TRANSLATIONS[currentLang][`exp${exp.id}_role`] || exp.role,
-          company: TRANSLATIONS[currentLang][`exp${exp.id}_company`] || exp.company,
-          description: TRANSLATIONS[currentLang][`exp${exp.id}_desc`] || exp.description,
-        }))}
-        certifications={CERTIFICATIONS_LIST[currentLang] || CERTIFICATIONS_LIST.en}
-        profileImageUrl={imgDark}
-        translations={TRANSLATIONS[currentLang]}
-      />
+      <Suspense fallback={null}>
+        <ResumeModal
+          isOpen={isResumeOpen}
+          onClose={() => setIsResumeOpen(false)}
+          isDarkMode={isDarkMode}
+          experiences={EXPERIENCES.map((exp) => ({
+            ...exp,
+            year: TRANSLATIONS[currentLang][`exp${exp.id}_year`] || exp.year,
+            role: TRANSLATIONS[currentLang][`exp${exp.id}_role`] || exp.role,
+            company: TRANSLATIONS[currentLang][`exp${exp.id}_company`] || exp.company,
+            description: TRANSLATIONS[currentLang][`exp${exp.id}_desc`] || exp.description,
+          }))}
+          certifications={CERTIFICATIONS_LIST[currentLang] || CERTIFICATIONS_LIST.en}
+          profileImageUrl={imgDark}
+          translations={TRANSLATIONS[currentLang]}
+        />
+      </Suspense>
 
       {/* Contact Modal (Brutalist Takeover) */}
       <AnimatePresence>
@@ -5738,7 +5782,11 @@ export default function App() {
                         : "bg-white border-zinc-200/80 shadow-2xl shadow-zinc-200/40"
                     }`}
                   >
-                    {contactSubmitSuccess && <Confetti />}
+                    {contactSubmitSuccess && (
+                      <Suspense fallback={null}>
+                        <Confetti />
+                      </Suspense>
+                    )}
                     {contactSubmitSuccess ? (
                       <motion.div
                         initial={{ opacity: 0, scale: 0.95 }}
