@@ -5121,19 +5121,7 @@ export default function App() {
           className="relative z-20 px-6 md:px-12 lg:px-24 pt-4 md:pt-8 pb-0 md:pb-0 pointer-events-auto w-full"
         >
           <div className="w-full max-w-[1600px] mx-auto flex flex-col">
-            {/* Minimalist Section Heading */}
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
-              className="flex items-center gap-4 mb-4 md:mb-6"
-            >
-              <span className={`font-mono text-[10px] md:text-xs uppercase tracking-[0.25em] font-semibold ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}>
-                01 / {TRANSLATIONS[currentLang].works?.toUpperCase() || "PROJECTS"}
-              </span>
-              <div className={`h-[1px] flex-1 ${isDarkMode ? "bg-zinc-800/60" : "bg-zinc-200/60"}`} />
-            </motion.div>
+
 
             <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-8 sm:mb-10 md:mb-14 lg:mb-20 gap-4 md:gap-8">
               <motion.h2
@@ -5351,19 +5339,7 @@ export default function App() {
                   ),
                 }}
               >
-                {/* Minimalist Section Heading */}
-                <motion.div
-                  initial={{ opacity: 0, y: 15 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-50px" }}
-                  transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
-                  className="flex items-center gap-4 mb-4 md:mb-6"
-                >
-                  <span className={`font-mono text-[10px] md:text-xs uppercase tracking-[0.25em] font-semibold ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}>
-                    02 / {TRANSLATIONS[currentLang].experiences?.toUpperCase() || "EXPERIENCES"}
-                  </span>
-                  <div className={`h-[1px] flex-1 ${isDarkMode ? "bg-zinc-800/60" : "bg-zinc-200/60"}`} />
-                </motion.div>
+
 
                 <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-4 sm:mb-6 md:mb-10 lg:mb-16 gap-4 md:gap-8">
                   <motion.h2
@@ -5463,19 +5439,7 @@ export default function App() {
                   transition={{ duration: 0.8, delay: 0.15 }}
                   className="mt-12 sm:mt-16 md:mt-20 border-t border-dashed border-zinc-800/60 dark:border-zinc-800/40 pt-10"
                 >
-                  {/* Minimalist Section Heading */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 15 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: "-50px" }}
-                    transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
-                    className="flex items-center gap-4 mb-4 md:mb-6"
-                  >
-                    <span className={`font-mono text-[10px] md:text-xs uppercase tracking-[0.25em] font-semibold ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}>
-                      03 / {TRANSLATIONS[currentLang].achievements?.toUpperCase() || "CERTIFICATIONS"}
-                    </span>
-                    <div className={`h-[1px] flex-1 ${isDarkMode ? "bg-zinc-800/60" : "bg-zinc-200/60"}`} />
-                  </motion.div>
+
 
                   <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-4 sm:mb-6 md:mb-10 lg:mb-16 gap-4 md:gap-8">
                     <motion.h3
