@@ -348,14 +348,6 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
       if (landStartTimeRef.current === null) {
         landStartTimeRef.current = timeFrame;
       }
-      const elapsedLand = timeFrame - landStartTimeRef.current;
-      const landDuration = 3200;
-      const landProgress = Math.min(1.0, elapsedLand / landDuration);
-
-      // Smooth step easing
-      const easedProgress = landProgress < 0.5
-        ? 4 * landProgress * landProgress * landProgress
-        : 1 - Math.pow(-2 * landProgress + 2, 3) / 2;
 
       ctx.clearRect(0, 0, width, height);
 
@@ -391,6 +383,7 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
 
       const t = timeFrame * 0.001;
       const isDark = isDarkModeRef.current;
+      const landProgress = 1.0;
       let [tr, tg, tb] = themeColorRef.current;
       if (isRainbowRef.current) {
         const hue = (timeFrame / 33.333) % 360;

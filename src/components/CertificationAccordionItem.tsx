@@ -160,27 +160,6 @@ export const CertificationAccordionItem: React.FC<CertificationAccordionItemProp
     }
   };
 
-  const getSkillTags = (code: string) => {
-    switch (code) {
-      case "TESDA-CSS":
-        return ["Computer Assembly", "OS Configuration", "Network Diagnostics", "Server Setup"];
-      case "CISCO-CTM":
-        return ["Cybersecurity Governance", "Threat Management", "Risk Assessment", "Network Defense"];
-      case "CISCO-IC":
-        return ["Cybersecurity Principles", "Threat Defense", "Network Security", "Vulnerability Assessment"];
-      case "CISCO-PT":
-        return ["Cisco Packet Tracer", "Network Prototyping", "Switching & Routing", "Virtual Lab Diagnostics"];
-      case "CISCO-NETACAD":
-        return ["Cybersecurity Operations", "Threat Diagnostics", "Cisco Packet Tracer", "Network Prototyping"];
-      case "AWS-CP":
-        return ["AWS Cloud Practitioner", "IAM Roles & Security", "Data Governance Policy", "Elastic Infrastructures"];
-      case "Google-IT":
-        return ["Linux Command Line", "System Administration", "IT Diagnosis & Repair", "Active Directory Tools"];
-      default:
-        return [];
-    }
-  };
-
   return (
     <motion.div
       ref={containerRef}

@@ -12,7 +12,6 @@ export const MusicPlayerProfile = forwardRef(
       image,
       isDarkMode,
       isVinylAttached,
-      currentLang = "en",
       translations,
     }: {
       image: string;

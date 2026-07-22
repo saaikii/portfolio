@@ -4,60 +4,24 @@
  */
 
 import {
-  ArrowDown,
   ArrowUp,
-  Mail,
   Facebook,
   Github,
-  Twitter,
-  Linkedin,
-  Youtube,
-  Sun,
-  Moon,
   X,
-  Figma,
-  Code,
-  Smartphone,
-  PenTool,
   Layout,
   Layers,
-  MonitorSmartphone,
-  ExternalLink,
-  FileText,
-  Palette,
-  Type,
-  Box,
   ArrowUpRight,
   Copy,
   Check,
   AppWindow,
-  Cpu,
-  Wind,
-  Activity,
-  Zap,
   BoxSelect,
-  Loader2,
   Briefcase,
-  Award,
   ChevronLeft,
   ChevronRight,
-  ChevronDown,
   ArrowLeft,
   ArrowRight,
-  Play,
-  Pause,
-  Volume1,
-  Volume2,
-  VolumeX,
-  PictureInPicture,
-  Maximize,
-  Minimize,
-  Languages,
-  GitFork,
-  Star,
   RefreshCw,
   Trash2,
-  RotateCcw,
   Send,
   AlertCircle,
 } from "lucide-react";
@@ -72,7 +36,6 @@ import {
   useMotionValue,
   useMotionValueEvent,
   useInView,
-  useMotionTemplate,
 } from "motion/react";
 import TerminalLoader from "./components/TerminalLoader";
 import HoverImageReveal from "./components/HoverImageReveal";
@@ -109,15 +72,6 @@ import figmaLogo from "./assets/figma.png";
 import reactLogo from "./assets/react.png";
 import tsLogo from "./assets/typescript.png";
 import framerLogo from "./assets/framer.png";
-import adobeLogo from "./assets/adobe.png";
-import splineLogo from "./assets/spline.png";
-import jsLogo from "./assets/javascript.png";
-import phpLogo from "./assets/php.png";
-import githubLogo from "./assets/github.png";
-import gitLogo from "./assets/git.png";
-import geminiLogo from "./assets/gemini.png";
-import vercelLogo from "./assets/vercel.png";
-import laravelLogo from "./assets/laravel.png";
 
 interface Technology {
   name: string;
@@ -143,90 +97,6 @@ interface Project {
   languageStats?: Record<string, number>;
   updatedAt?: string;
 }
-
-const Skeleton = ({ className }: { className?: string }) => (
-  <div className={`animate-pulse bg-zinc-800 rounded ${className}`} />
-);
-
-const getTechIcon = (name: string, isDarkMode: boolean, customIcon?: React.ReactNode): React.ReactNode => {
-  if (customIcon) return customIcon;
-  
-  const lowercase = name.toLowerCase().trim();
-  
-  if (lowercase === "react" || lowercase === "reactjs" || lowercase === "react.js") {
-    return <img src={reactLogo} alt="React" loading="lazy" className="w-4 h-4 object-contain" />;
-  }
-  if (lowercase === "typescript" || lowercase === "ts") {
-    return <img src={tsLogo} alt="TypeScript" loading="lazy" className="w-4 h-4 object-contain" />;
-  }
-  if (lowercase === "figma") {
-    return <img src={figmaLogo} alt="Figma" loading="lazy" className="w-4 h-4 object-contain" />;
-  }
-  if (lowercase === "framer" || lowercase === "framer motion" || lowercase === "framer-motion" || lowercase === "motion") {
-    return <img src={framerLogo} alt="Framer" loading="lazy" className="w-4 h-4 object-contain" />;
-  }
-  if (lowercase === "gemini" || lowercase === "gemini api" || lowercase === "ai" || lowercase === "google genai") {
-    return <img src={geminiLogo} alt="Gemini" loading="lazy" className="w-4 h-4 object-contain" />;
-  }
-  if (lowercase === "adobe" || lowercase === "photoshop" || lowercase === "illustrator") {
-    return <img src={adobeLogo} alt="Adobe" loading="lazy" className="w-4 h-4 object-contain" />;
-  }
-  if (lowercase === "spline" || lowercase === "spline 3d" || lowercase === "3d") {
-    return <img src={splineLogo} alt="Spline" loading="lazy" className="w-4 h-4 object-contain" />;
-  }
-  if (lowercase === "javascript" || lowercase === "js" || lowercase === "es6") {
-    return <img src={jsLogo} alt="JavaScript" loading="lazy" className="w-4 h-4 object-contain" />;
-  }
-  if (lowercase === "php") {
-    return <img src={phpLogo} alt="PHP" loading="lazy" className="w-4 h-4 object-contain" />;
-  }
-  if (lowercase === "laravel") {
-    return <img src={laravelLogo} alt="Laravel" loading="lazy" className="w-4 h-4 object-contain" />;
-  }
-  if (lowercase === "github" || lowercase === "git hub") {
-    return <img src={githubLogo} alt="GitHub" loading="lazy" className="w-4 h-4 object-contain" />;
-  }
-  if (lowercase === "git") {
-    return <img src={gitLogo} alt="Git" loading="lazy" className="w-4 h-4 object-contain" />;
-  }
-  if (lowercase === "vercel" || lowercase === "vercel hosting") {
-    return (
-      <img 
-        src={vercelLogo} 
-        alt="Vercel" 
-        loading="lazy"
-        className="w-4 h-4 object-contain" 
-        style={isDarkMode ? {
-          filter: 'drop-shadow(0.5px 0px 0px rgba(255, 255, 255, 0.6)) drop-shadow(-0.5px 0px 0px rgba(255, 255, 255, 0.6)) drop-shadow(0px 0.5px 0px rgba(255, 255, 255, 0.6)) drop-shadow(0px -0.5px 0px rgba(255, 255, 255, 0.6))'
-        } : undefined}
-      />
-    );
-  }
-
-  if (lowercase.includes("python") || lowercase.includes("django") || lowercase.includes("flask") || lowercase.includes("go") || lowercase.includes("rust") || lowercase.includes("ruby") || lowercase === "c++" || lowercase === "c#" || lowercase === "java" || lowercase === "cpu") {
-    return <Cpu size={14} />;
-  }
-  if (lowercase.includes("css") || lowercase.includes("html") || lowercase.includes("tailwind") || lowercase.includes("bootstrap") || lowercase === "layout") {
-    return <Layout size={14} />;
-  }
-  if (lowercase.includes("javascript") || lowercase.includes("node") || lowercase.includes("js") || lowercase.includes("express") || lowercase.includes("nest")) {
-    return <Code size={14} />;
-  }
-  if (lowercase.includes("database") || lowercase.includes("sql") || lowercase.includes("mongo") || lowercase.includes("postgres") || lowercase.includes("db") || lowercase.includes("prisma") || lowercase.includes("supabase") || lowercase.includes("firebase")) {
-    return <Layers size={14} />;
-  }
-  if (lowercase.includes("vulkan") || lowercase.includes("webgl") || lowercase.includes("three")) {
-    return <Box size={14} />;
-  }
-  if (lowercase.includes("stripe") || lowercase.includes("payment") || lowercase.includes("android") || lowercase.includes("ios") || lowercase.includes("mobile")) {
-    return <Smartphone size={14} />;
-  }
-  if (lowercase.includes("design") || lowercase.includes("sketch") || lowercase.includes("canva") || lowercase.includes("vector") || lowercase.includes("tool") || lowercase === "photoshop") {
-    return <PenTool size={14} />;
-  }
-  
-  return <Code size={14} />;
-};
 
 interface ProjectLanguage {
   name: string;
@@ -448,7 +318,6 @@ const getLanguagesForProject = (project: any): ProjectLanguage[] => {
 
   const totalWeight = items.reduce((sum, item) => sum + item.weight, 0);
 
-  let percentageSum = 0;
   const languages: ProjectLanguage[] = items
     .map((item) => {
       let pct = parseFloat(((item.weight / totalWeight) * 100).toFixed(1));
@@ -730,168 +599,6 @@ const EXPERIENCES: Experience[] = [
       desc: "Hands-on virtual simulation experience designing switches, routing topologies, subnet arrays, and testing live packet telemetry."
     }
   ]
-};
-
-interface Testimonial {
-  id: number;
-  quote: string;
-  author: string;
-  title: string;
-  company: string;
-}
-
-const TESTIMONIALS: Testimonial[] = [
-  {
-    id: 1,
-    quote:
-      "Working with Rafael was a masterclass in design thinking. He doesn't just build pixels; he builds emotional connections. Our conversion rates spiked significantly after the redesign.",
-    author: "Elena Rodriguez",
-    title: "Head of Product",
-    company: "SaaSify",
-  },
-  {
-    id: 2,
-    quote:
-      "One of the most talented creative engineers I've ever had the pleasure of collaborating with. His ability to bridge the gap between design and high-performance code is truly rare.",
-    author: "Marcus Chen",
-    title: "CTO",
-    company: "FinStream",
-  },
-  {
-    id: 3,
-    quote:
-      "Rafael has an uncanny ability to simplify the complex. He stripped away the noise of our legacy platform and delivered a design system that is both beautiful and incredibly scalable.",
-    author: "Sarah Jenkins",
-    title: "Design Director",
-    company: "Nexus Labs",
-  },
-];
-
-const HoppingText = ({ text }: { text: string }) => (
-  <span>
-    {text.split("").map((char, i) => (
-      <motion.span
-        key={i}
-        animate={{ y: [0, -5, 0] }}
-        transition={{
-          duration: 0.5,
-          repeat: Infinity,
-          delay: i * 0.1,
-          repeatDelay: 2,
-        }}
-        className="inline-block"
-      >
-        {char}
-      </motion.span>
-    ))}
-  </span>
-);
-
-interface ScrollSegmentProps {
-  key?: any;
-  index: number;
-  activeIndex: number;
-  sectionProgress: any;
-  isDarkMode: boolean;
-  sectionId: string;
-  currentLang: string;
-  onClick: () => void;
-}
-
-const ScrollSegment = ({
-  index,
-  activeIndex,
-  sectionProgress,
-  isDarkMode,
-  sectionId,
-  currentLang,
-  onClick,
-}: ScrollSegmentProps) => {
-  const [isHovered, setIsHovered] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [isNearRightEdge, setIsNearRightEdge] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-
-  const scale = useTransform(sectionProgress, (val: number) => {
-    if (activeIndex > index) return 1;
-    if (activeIndex < index) return 0;
-    return typeof val === "number" ? val : 0;
-  });
-
-  const translatedName =
-    (TRANSLATIONS[currentLang] || TRANSLATIONS.en)[sectionId] || sectionId;
-
-  useEffect(() => {
-    const checkMobile = () => {
-      const mobileStatus =
-        window.innerWidth < 768 ||
-        "ontouchstart" in window ||
-        navigator.maxTouchPoints > 0 ||
-        window.matchMedia("(pointer: coarse)").matches;
-      setIsMobile(mobileStatus);
-    };
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
-  }, []);
-
-  useEffect(() => {
-    if (isHovered && containerRef.current) {
-      const rect = containerRef.current.getBoundingClientRect();
-      const distanceToRight = window.innerWidth - rect.right;
-      // If the parent is very near the right viewport edge, we use left-auto -left-8 to flip it inside
-      setIsNearRightEdge(distanceToRight < 120);
-    }
-  }, [isHovered]);
-
-  return (
-    <div
-      ref={containerRef}
-      id={`scroll-segment-hitbox-${index}`}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      onClick={onClick}
-      className="relative h-full flex-1 flex items-center justify-end group pointer-events-auto cursor-pointer px-4 -mx-4 transition-all duration-300"
-    >
-      <AnimatePresence>
-        {isHovered && !isMobile && (
-          <motion.div
-            initial={{ opacity: 0, x: isNearRightEdge ? 8 : -8, scale: 0.95 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            exit={{ opacity: 0, x: isNearRightEdge ? 8 : -8, scale: 0.95 }}
-            transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-            style={{ originX: isNearRightEdge ? 0 : 1 }}
-            className={`absolute ${
-              isNearRightEdge ? "left-auto -left-8 origin-left" : "right-7 origin-right"
-            } px-2.5 py-1 rounded-sm text-[9px] font-mono uppercase tracking-widest pointer-events-none shadow-md border select-none whitespace-nowrap ${
-              isDarkMode
-                ? "bg-zinc-950 border-zinc-800 text-zinc-100"
-                : "bg-white border-zinc-200 text-zinc-900"
-            }`}
-          >
-            {translatedName}
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <div
-        className={`w-[3px] md:w-[4px] h-full rounded-full relative overflow-hidden transition-all duration-300 origin-center ${
-          isDarkMode ? "bg-white/10" : "bg-black/10"
-        } ${
-          isHovered
-            ? "scale-x-[2] md:scale-x-[2.2] scale-y-[1.03]"
-            : ""
-        }`}
-      >
-        <motion.div
-          className={`absolute inset-x-0 top-0 bottom-0 origin-top ${
-            isDarkMode ? "bg-white" : "bg-black"
-          }`}
-          style={{ scaleY: scale }}
-        />
-      </div>
-    </div>
-  );
 };
 
 interface ProjectCardProps {
@@ -1350,98 +1057,6 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
 };
 
 
-const MEGA_MENU_ITEMS = [
-  {
-    id: "home",
-    titleKey: "home",
-    descKey: "homeMenuDesc",
-    visual: (isDark: boolean) => (
-      <div className={`relative w-full h-full overflow-hidden flex items-center justify-center rounded-xl bg-gradient-to-br ${
-        isDark ? "from-indigo-950 via-zinc-900 to-slate-950" : "from-indigo-50/70 via-zinc-100 to-slate-100"
-      }`}>
-        <div className={`absolute w-12 h-12 rounded-full border border-dashed animate-spin ${isDark ? "border-white/15" : "border-black/5"}`} style={{ animationDuration: '24s' }} />
-        <div className={`absolute w-7 h-7 rounded-full border border-dotted animate-spin ${isDark ? "border-white/20" : "border-black/10"}`} style={{ animationDuration: '14s', animationDirection: 'reverse' }} />
-        <div className={`w-2 h-2 rounded-full ${isDark ? "bg-teal-400 shadow-[0_0_10px_rgba(45,212,191,0.6)]" : "bg-teal-500 shadow-[0_0_8px_rgba(20,184,166,0.3)]"}`} />
-      </div>
-    )
-  },
-  {
-    id: "about",
-    titleKey: "about",
-    descKey: "aboutMenuDesc",
-    visual: (isDark: boolean) => (
-      <div className={`relative w-full h-full overflow-hidden p-2 flex flex-col justify-between rounded-xl bg-gradient-to-br ${
-        isDark ? "from-zinc-900 to-stone-950" : "from-zinc-100 to-stone-200"
-      }`}>
-        <div className="flex gap-1 justify-start">
-          <div className={`w-1 h-1 rounded-full ${isDark ? "bg-white/30" : "bg-black/20"}`} />
-          <div className={`w-3.5 h-1 rounded-full ${isDark ? "bg-white/45" : "bg-black/30"}`} />
-        </div>
-        <div className={`font-display italic text-[14px] leading-none self-end ${isDark ? "text-zinc-650" : "text-zinc-400"}`}>
-          R
-        </div>
-      </div>
-    )
-  },
-  {
-    id: "works",
-    titleKey: "works",
-    descKey: "worksMenuDesc",
-    visual: (isDark: boolean) => (
-      <div className={`relative w-full h-full overflow-hidden p-2 flex flex-col justify-between rounded-xl bg-gradient-to-br ${
-        isDark ? "from-zinc-904 via-zinc-965 to-neutral-900" : "from-stone-100 via-neutral-100 to-slate-200"
-      }`}>
-        <div className="grid grid-cols-2 gap-1 h-full w-full">
-          <div className={`rounded border p-1 flex items-center justify-center ${isDark ? "bg-zinc-800/60 border-white/5" : "bg-white border-black/5"}`}>
-            <div className={`h-1 w-full rounded-full ${isDark ? "bg-white/15" : "bg-black/15"}`} />
-          </div>
-          <div className={`rounded border p-1 flex flex-col justify-between ${isDark ? "bg-zinc-900/60 border-white/5" : "bg-white border-black/5"}`}>
-            <div className={`h-[3px] w-2 rounded-full ${isDark ? "bg-teal-500/50" : "bg-teal-400/50"}`} />
-            <div className={`h-[3px] w-full rounded-full ${isDark ? "bg-white/10" : "bg-black/10"}`} />
-          </div>
-        </div>
-      </div>
-    )
-  },
-  {
-    id: "experiences",
-    titleKey: "experiences",
-    descKey: "experiencesMenuDesc",
-    visual: (isDark: boolean) => (
-      <div className={`relative w-full h-full overflow-hidden p-2 flex flex-col justify-center gap-1.5 rounded-xl bg-gradient-to-br ${
-        isDark ? "from-indigo-950/40 via-zinc-900 to-slate-900" : "from-indigo-50/75 via-zinc-100 to-slate-100"
-      }`}>
-        <div className="flex items-center gap-1 pb-0.5">
-          <div className={`w-1.5 h-1.5 rounded-full ${isDark ? "bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.5)]" : "bg-emerald-600"}`} />
-          <div className={`h-0.5 flex-1 rounded-full ${isDark ? "bg-white/15" : "bg-black/15"}`} />
-        </div>
-        <div className="flex items-center gap-1 pl-2.5">
-          <div className={`w-1 h-1 rounded-full ${isDark ? "bg-zinc-700" : "bg-zinc-400"}`} />
-          <div className={`h-0.5 flex-1 rounded-full ${isDark ? "bg-white/10" : "bg-black/10"}`} />
-        </div>
-      </div>
-    )
-  }
-];
-
-function hslToRgb(h: number, s: number, l: number): [number, number, number] {
-  s /= 100;
-  l /= 100;
-  const k = (n: number) => (n + h / 30) % 12;
-  const a = s * Math.min(l, 1 - l);
-  const f = (n: number) =>
-    l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
-  return [
-    Math.round(255 * f(0)),
-    Math.round(255 * f(8)),
-    Math.round(255 * f(4))
-  ];
-}
-
-function rgbToHex(r: number, g: number, b: number): string {
-  return "#" + [r, g, b].map(x => x.toString(16).padStart(2, "0")).join("");
-}
-
 const FOOTER_THEMES = [
   { id: "cyan", rgb: [6, 182, 212] as [number, number, number], hex: "#06b6d4" },
   { id: "emerald", rgb: [16, 185, 129] as [number, number, number], hex: "#10b981" },
@@ -1557,7 +1172,6 @@ export default function App() {
 
   const activeTheme = FOOTER_THEMES.find(t => t.id === footerThemeId) || FOOTER_THEMES[0];
   const [isHoveringFooterEmail, setIsHoveringFooterEmail] = useState(false);
-  const [isFooterThemeDropdownOpen, setIsFooterThemeDropdownOpen] = useState(false);
 
   const [themeCurtainPhase, setThemeCurtainPhase] = useState<"idle" | "incoming" | "revealing">("idle");
   const [themeCurtainColorMode, setThemeCurtainColorMode] = useState<"dark" | "light">("dark");
@@ -1790,11 +1404,6 @@ export default function App() {
   const isAboutAlive = useMemo(() => activeSection === "home" || activeSection === "about" || activeSection === "works", [activeSection]);
   const isWorksAlive = useMemo(() => activeSection === "about" || activeSection === "works" || activeSection === "experiences", [activeSection]);
   const isExperiencesAlive = useMemo(() => activeSection === "works" || activeSection === "experiences", [activeSection]);
-  const [isPaused, setIsPaused] = useState(false);
-  const [isContactAlert, setIsContactAlert] = useState(false);
-  const [isHiVisible, setIsHiVisible] = useState(false);
-  const [clickCount, setClickCount] = useState<number>(0);
-  const [clickAnimation, setClickAnimation] = useState(false);
   const [showCookieConsent, setShowCookieConsent] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [isProjectModalActive, setIsProjectModalActive] = useState(false);
@@ -1834,8 +1443,6 @@ export default function App() {
   const [isFetchingGitHub, setIsFetchingGitHub] = useState(false);
   const [githubError, setGithubError] = useState<string | null>(null);
   const [isGitHubPlaceholder, setIsGitHubPlaceholder] = useState(false);
-  const [githubHasToken, setGithubHasToken] = useState<boolean | null>(null);
-  const [githubDebug, setGithubDebug] = useState<string | null>(null);
 
   // Eradicate any old legacy local storage cached usernames (typos or falbacks) on mount
   useEffect(() => {
@@ -1919,8 +1526,6 @@ export default function App() {
       }
       
       setIsGitHubPlaceholder(!!data.isPlaceholder);
-      setGithubHasToken(data.hasToken !== undefined ? data.hasToken : null);
-      setGithubDebug(data.debug || null);
       
       const resolvedUser = data.username || target;
       if (resolvedUser) {
@@ -1931,20 +1536,9 @@ export default function App() {
       setGithubError(err.message || "Failed to load GitHub repositories.");
       setGithubUsername("saaikii");
       setIsGitHubPlaceholder(false);
-      setGithubHasToken(null);
-      setGithubDebug(null);
     } finally {
       setIsFetchingGitHub(false);
     }
-  };
-
-  const clearGitHubCache = () => {
-    try {
-      localStorage.removeItem("portfolio_github_username");
-    } catch (e) {}
-    setGithubUsername("saaikii");
-    setGithubError(null);
-    fetchGitHubProjects("saaikii");
   };
 
   useEffect(() => {
@@ -2066,16 +1660,11 @@ export default function App() {
       setSelectedProject(projects[nextIndex]);
     }
   };
-  const [isImageLoading, setIsImageLoading] = useState(true);
-  const [isDataLoading, setIsDataLoading] = useState(true);
   const [isAppLoading, setIsAppLoading] = useState(true);
   const [scrollCurtainPhase, setScrollCurtainPhase] = useState<"idle" | "incoming" | "revealing">("idle");
-  const [isScrollToTopTransitioning, setIsScrollToTopTransitioning] = useState(false);
   const [progress, setProgress] = useState(0);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
 
-  const [currentTestimonial, setCurrentTestimonial] = useState(0);
-  const [activeSkillCategory, setActiveSkillCategory] = useState(-1);
   const [startMainAnimations, setStartMainAnimations] = useState(false);
   const [isMobileDevice, setIsMobileDevice] = useState(false);
 
@@ -2090,31 +1679,6 @@ export default function App() {
       return () => clearTimeout(timer);
     }
   }, [isAppLoading]);
-
-  useEffect(() => {
-    // Initialize click count
-    const consent = localStorage.getItem("cookieConsent");
-    const currentCount =
-      consent === "true"
-        ? parseInt(localStorage.getItem("globalClickCount") || "0")
-        : 0;
-    setClickCount(currentCount);
-
-    const handleGlobalClick = () => {
-      setClickCount((prev) => {
-        const next = prev + 1;
-        if (localStorage.getItem("cookieConsent") === "true") {
-          localStorage.setItem("globalClickCount", next.toString());
-        }
-        return next;
-      });
-      setClickAnimation(true);
-      setTimeout(() => setClickAnimation(false), 300);
-    };
-
-    window.addEventListener("click", handleGlobalClick);
-    return () => window.removeEventListener("click", handleGlobalClick);
-  }, []);
 
   useEffect(() => {
     const handleResize = () => {
@@ -2198,7 +1762,6 @@ export default function App() {
 
   // Loader progress is driven reactively by TerminalLoader now
 
-  const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
   const [isContactSubmitting, setIsContactSubmitting] = useState(false);
   const [contactSubmitSuccess, setContactSubmitSuccess] = useState(false);
@@ -2297,8 +1860,6 @@ export default function App() {
   const [isEmailCopied, setIsEmailCopied] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const [showInquiryToast, setShowInquiryToast] = useState(false);
-  const inquiryToastTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
   const contactNameInputRef = useRef<HTMLInputElement>(null);
 
@@ -2316,14 +1877,9 @@ export default function App() {
   }, [isContactModalOpen]);
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsInitialLoad(false), 3000);
     return () => {
-      clearTimeout(timer);
       if (toastTimeoutRef.current) {
         clearTimeout(toastTimeoutRef.current);
-      }
-      if (inquiryToastTimeoutRef.current) {
-        clearTimeout(inquiryToastTimeoutRef.current);
       }
     };
   }, []);
@@ -2662,9 +2218,6 @@ export default function App() {
                   rect.top <= thresholdY &&
                   rect.bottom >= thresholdY
                 ) {
-                  // Inside the container, are we in the first half or second half?
-                  const progress =
-                    -rect.top / (rect.height - window.innerHeight);
                   if (sectionId === "about") {
                     setActiveSection((prev) => (prev !== sectionId ? sectionId : prev));
                     break;
@@ -2845,20 +2398,6 @@ export default function App() {
     [1, 1, 0.5, 0, 0]
   );
 
-  const blurRaw = useTransform(
-    smoothedHeroScroll,
-    [0, 0.25, 0.5, 0.75, 1],
-    isMobileDevice ? [0, 0, 6 * 0.65, 6, 6] : [0, 0, 12 * 0.65, 12, 12]
-  );
-  const blur = useTransform(blurRaw, (value) => `blur(${value}px)`);
-
-  const homeBackdropBlurRaw = useTransform(
-    smoothedHeroScroll,
-    [0, 0.25, 0.5, 0.75, 1],
-    isMobileDevice ? [0, 0, 12, 12, 0] : [0, 0, 32, 32, 0]
-  );
-  const homeBackdropBlur = useTransform(homeBackdropBlurRaw, (value) => `blur(${value}px)`);
-
   const homeOverlayOpacity = useTransform(
     smoothedHeroScroll,
     [0, 0.25, 0.5, 0.75, 1],
@@ -2927,42 +2466,6 @@ export default function App() {
     };
   }, [aboutEntranceProgress, aboutScrollProgress]);
 
-  // Use a spring to smooth out the scroll signal for high-perf buttery transitions
-  const smoothedAboutProgress = useSpring(aboutScrollProgress, {
-    stiffness: 90,
-    damping: 24,
-    restDelta: 0.0001,
-  });
-
-  // Mapped directly to aboutEntranceProgress so zoom-out happens precisely as the section enters the screen
-  const aboutScale = useTransform(
-    aboutEntranceProgress,
-    [0.8, 1],
-    [1.3, 1.0],
-  );
-  const aboutOpacity = useTransform(
-    aboutEntranceProgress,
-    [0.8, 1],
-    [0, 1],
-  );
-  const aboutY = useTransform(
-    aboutEntranceProgress,
-    [0.8, 1],
-    [30, 0],
-  ); // Fluid settling motion Y
-
-  // Secondary content delayed fade-in after the headline completes its zoom-out
-  const contentOpacity = useTransform(
-    aboutEntranceProgress,
-    [0.8, 1],
-    [0, 1],
-  );
-  const contentY = useTransform(
-    aboutEntranceProgress,
-    [0.8, 1],
-    [30, 0],
-  );
-
   // Twin-stage scroll value mappings for About phase (word quote vs profile card)
   const firstQuoteOpacity = useTransform(
     aboutScrollProgress,
@@ -2980,22 +2483,6 @@ export default function App() {
     [20, 0, 0, -20]
   );
 
-  const secondPartOpacity = useTransform(
-    aboutScrollProgress,
-    [0.54, 0.62, 1.0, 1.0],
-    [0, 1, 1, 1]
-  );
-  const secondPartScale = useTransform(
-    aboutScrollProgress,
-    [0.54, 0.62, 1.0, 1.0],
-    [0.96, 1.0, 1.0, 1.0]
-  );
-  const secondPartY = useTransform(
-    aboutScrollProgress,
-    [0.54, 0.62, 1.0, 1.0],
-    [30, 0, 0, 0]
-  );
-
   // Staggered text component transforms for an elegant unified entry
   const introHeadlineOpacity = useTransform(
     aboutScrollProgress,
@@ -3008,22 +2495,6 @@ export default function App() {
     [25, 0, 0, 0]
   );
 
-  const introHeadlineClipPath = useTransform(
-    aboutScrollProgress,
-    [0.54, 0.61],
-    ["inset(0% 100% 0% 0%)", "inset(0% 0% 0% 0%)"]
-  );
-  const headlineCurtainLeft = useTransform(
-    aboutScrollProgress,
-    [0.54, 0.61],
-    ["0%", "100%"]
-  );
-  const headlineCurtainOpacity = useTransform(
-    aboutScrollProgress,
-    [0.54, 0.55, 0.60, 0.61],
-    [0, 1, 1, 0]
-  );
-
   const introBioOpacity = useTransform(
     aboutScrollProgress,
     [0.57, 0.64, 1.0, 1.0],
@@ -3033,22 +2504,6 @@ export default function App() {
     aboutScrollProgress,
     [0.57, 0.64, 1.0, 1.0],
     [30, 0, 0, 0]
-  );
-
-  const introBioClipPath = useTransform(
-    aboutScrollProgress,
-    [0.57, 0.64],
-    ["inset(0% 100% 0% 0%)", "inset(0% 0% 0% 0%)"]
-  );
-  const bioCurtainLeft = useTransform(
-    aboutScrollProgress,
-    [0.57, 0.64],
-    ["0%", "100%"]
-  );
-  const bioCurtainOpacity = useTransform(
-    aboutScrollProgress,
-    [0.57, 0.58, 0.63, 0.64],
-    [0, 1, 1, 0]
   );
 
   const introInfoOpacity = useTransform(
@@ -3098,53 +2553,6 @@ export default function App() {
     [40, 0]
   );
 
-  // Interactive Portrait Parallax
-  const portraitMouseX = useMotionValue(0);
-  const portraitMouseY = useMotionValue(0);
-  
-  const portraitSpringX = useSpring(portraitMouseX, { stiffness: 100, damping: 20 });
-  const portraitSpringY = useSpring(portraitMouseY, { stiffness: 100, damping: 20 });
-
-  const portraitRotateX = useTransform(portraitSpringY, [-0.5, 0.5], ["5deg", "-5deg"]);
-  const portraitRotateY = useTransform(portraitSpringX, [-0.5, 0.5], ["-5deg", "5deg"]);
-  const portraitParallaxX = useTransform(portraitSpringX, [-0.5, 0.5], [-15, 15]);
-  const portraitParallaxY = useTransform(portraitSpringY, [-0.5, 0.5], [-15, 15]);
-
-  // Dynamic ink spotlight coordinates following the cursor in standard objectBoundingBox range [0, 1]
-  const inkCX1 = useTransform(portraitSpringX, x => x + 0.5);
-  const inkCY1 = useTransform(portraitSpringY, y => y + 0.5);
-
-  const inkCX2 = useTransform(portraitSpringX, x => x + 0.5 - 0.05);
-  const inkCY2 = useTransform(portraitSpringY, y => y + 0.5 - 0.04);
-
-  const inkCX3 = useTransform(portraitSpringX, x => x + 0.5 + 0.06);
-  const inkCY3 = useTransform(portraitSpringY, y => y + 0.5 + 0.05);
-
-  const inkCX4 = useTransform(portraitSpringX, x => x + 0.5 + 0.04);
-  const inkCY4 = useTransform(portraitSpringY, y => y + 0.5 - 0.05);
-
-  const inkCX5 = useTransform(portraitSpringX, x => x + 0.5 - 0.04);
-  const inkCY5 = useTransform(portraitSpringY, y => y + 0.5 + 0.06);
-
-  const inkCX6 = useTransform(portraitSpringX, x => x + 0.5 + 0.01);
-  const inkCY6 = useTransform(portraitSpringY, y => y + 0.5 - 0.09);
-
-  const inkCX7 = useTransform(portraitSpringX, x => x + 0.5 - 0.02);
-  const inkCY7 = useTransform(portraitSpringY, y => y + 0.5 + 0.10);
-
-  const handlePortraitMouseMove = (event: React.MouseEvent<HTMLDivElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-    portraitMouseX.set(x / rect.width - 0.5);
-    portraitMouseY.set(y / rect.height - 0.5);
-  };
-
-  const handlePortraitMouseLeave = () => {
-    portraitMouseX.set(0);
-    portraitMouseY.set(0);
-  };
-
   const backlightOpacity = useTransform(
     aboutScrollProgress,
     [0.54, 0.68, 1.0, 1.0],
@@ -3166,42 +2574,11 @@ export default function App() {
   const heroDisplay = useTransform(aboutEntranceProgress, (val) => val >= 0.99 ? "none" : "block");
   const aboutDisplay = useTransform(aboutEntranceProgress, (val) => val > 0 ? "block" : "none");
 
-  // Synchronized scroll-based interactions for About & Skills (simplified/removed testimonials listener)
-  useMotionValueEvent(smoothedAboutProgress, "change", (latest) => {
-    // Stage 1: About (0.1 to 0.9)
-  });
-
-  // Multi-stage pinning logic remains the same but uses the raw progress for the actual 'pin' to avoid lag
-
-  const { scrollYProgress: globalScroll } = useScroll();
-  const scaleX = useSpring(globalScroll, {
-    stiffness: 100,
-    damping: 30,
-    restDelta: 0.001,
-  });
-
   // --- Dynamic Footer 3D Hooks ---
   const footerRef = useRef<HTMLDivElement>(null);
   const isFooterInView = useInView(footerRef, { amount: 0.3 });
   const footerMouseX = useMotionValue(0.5);
   const footerMouseY = useMotionValue(0.5);
-  const footerSmoothX = useSpring(footerMouseX, {
-    damping: 40,
-    stiffness: 150,
-  });
-  const footerSmoothY = useSpring(footerMouseY, {
-    damping: 40,
-    stiffness: 150,
-  });
-
-  // Map mouse positions to 3D rotations and translations
-  const footerRotateY = useTransform(footerSmoothX, [0, 1], [3, -3]);
-  const footerRotateX = useTransform(footerSmoothY, [0, 1], [-3, 3]);
-
-  const footerLogoX = useTransform(footerSmoothX, [0, 1], ["2%", "-2%"]);
-  const footerLogoY = useTransform(footerSmoothY, [0, 1], ["2%", "-2%"]);
-  const footerLinksX = useTransform(footerSmoothX, [0, 1], ["-2%", "2%"]);
-  const footerLinksY = useTransform(footerSmoothY, [0, 1], ["-2%", "2%"]);
 
   const handleFooterMouseMove = (e: React.MouseEvent) => {
     if (!isFooterInView || !footerRef.current) return;
@@ -3288,20 +2665,6 @@ export default function App() {
       };
     }
   }, [isCompactMenuOpen]);
-
-  const handleMouseDown = (e: React.MouseEvent) => {
-    dragStartPos.current = { x: e.clientX, y: e.clientY };
-  };
-
-  const handleLinkClick = (e: React.MouseEvent) => {
-    const dx = e.clientX - dragStartPos.current.x;
-    const dy = e.clientY - dragStartPos.current.y;
-    const distance = Math.sqrt(dx * dx + dy * dy);
-
-    if (distance > 5) {
-      e.preventDefault();
-    }
-  };
 
   // Helper to check if music player is docked in persistent/session storage
   const isMusicPlayerDockedPersisted = (): boolean => {
@@ -3963,16 +3326,8 @@ export default function App() {
   }, [selectedProject, isResumeOpen, isContactModalOpen, isAppLoading]);
 
   useEffect(() => {
-    setIsImageLoading(true);
-  }, [currentImageIndex]);
-
-  useEffect(() => {
     if (selectedProject) {
-      setIsImageLoading(true);
-      setIsDataLoading(true);
       setIsProjectModalActive(true);
-      const timer = setTimeout(() => setIsDataLoading(false), 500);
-      return () => clearTimeout(timer);
     }
   }, [selectedProject]);
 
@@ -4023,9 +3378,6 @@ export default function App() {
     if (instant) {
       if (scrollCurtainPhase !== "idle") return;
       isScrollingToTopRef.current = true;
-      if (id === "home") {
-        setIsScrollToTopTransitioning(true);
-      }
       setScrollCurtainPhase("incoming");
 
       // The incoming curtain animation takes: duration (0.6s) + max delay (4 * 0.05 = 0.2s) = 0.8s
@@ -4072,11 +3424,6 @@ export default function App() {
         } finally {
           // Trigger revealing phase (which starts sliding up the columns)
           setScrollCurtainPhase("revealing");
-          
-          // Trigger the text animations to slide in beautifully at the exact moment the curtains start opening
-          if (id === "home") {
-            setIsScrollToTopTransitioning(false);
-          }
 
           // Revealing animation takes: duration (0.85s) + max delay (4 * 0.08 = 0.32s) = 1.17s
           setTimeout(() => {
@@ -4088,9 +3435,6 @@ export default function App() {
     } else {
       // Lenis Smooth Scroll Mode
       isScrollingToTopRef.current = true;
-      if (id === "home") {
-        setIsScrollToTopTransitioning(true);
-      }
 
       // Reset physics bodies if we scrolled back to home/hero
       if (id === "home" && physicsObjectsRef.current) {
@@ -4142,9 +3486,6 @@ export default function App() {
           easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // easeOutExpo
           onComplete: () => {
             isScrollingToTopRef.current = false;
-            if (id === "home") {
-              setIsScrollToTopTransitioning(false);
-            }
             // Trigger a physical landing sensation when successfully snapping exactly to the section
             if (typeof navigator !== "undefined" && navigator.vibrate) {
               try {
@@ -4157,17 +3498,11 @@ export default function App() {
         // Safety timeout to prevent lockups if Lenis scroll is interrupted by manual user inputs or gestures
         setTimeout(() => {
           isScrollingToTopRef.current = false;
-          if (id === "home") {
-            setIsScrollToTopTransitioning(false);
-          }
         }, 2000);
       } else {
         window.scrollTo({ top: targetScrollY, left: 0, behavior: "smooth" });
         setTimeout(() => {
           isScrollingToTopRef.current = false;
-          if (id === "home") {
-            setIsScrollToTopTransitioning(false);
-          }
         }, 1000);
       }
     }
@@ -4530,18 +3865,6 @@ export default function App() {
                       "opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s",
                   }}
                 >
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0, y: 10 }}
-                    animate={
-                      isHiVisible
-                        ? { opacity: 1, scale: 1, y: 0 }
-                        : { opacity: 0, scale: 0, y: 10 }
-                    }
-                    transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                    className={`absolute -top-10 -right-8 md:-top-12 md:-right-12 px-3 py-1.5 md:px-4 md:py-2 rounded-xl md:rounded-2xl shadow-lg border text-xs md:text-sm font-semibold whitespace-nowrap ${isDarkMode ? "bg-zinc-800 border-zinc-700 text-white" : "bg-white border-zinc-200 text-black"}`}
-                  >
-                    Hi! 👋
-                  </motion.div>
                   <MusicPlayerProfile
                     ref={musicPlayerRef}
                     image={imgDark}
@@ -5049,8 +4372,7 @@ export default function App() {
                             : "radial-gradient(ellipse 60% 60% at 50% 40%, black 50%, transparent 96%)"
                         }}
                         onMouseEnter={() => setIsPortraitHovered(true)}
-                        onMouseLeave={() => { setIsPortraitHovered(false); handlePortraitMouseLeave(); }}
-                        onMouseMove={handlePortraitMouseMove}
+                        onMouseLeave={() => setIsPortraitHovered(false)}
                         className={isMobileDevice
                           ? "relative w-full h-full rounded-l-[1.75rem] rounded-r-none overflow-hidden z-10 will-change-transform shadow-2xl border border-r-0 border-zinc-800/20 dark:border-zinc-100/10"
                           : "relative w-full h-full overflow-hidden rounded-none z-10 will-change-transform cursor-pointer pointer-events-auto"
@@ -5094,8 +4416,6 @@ export default function App() {
                           profileImageScale={profileImageScale}
                           profileImageTranslateX={profileImageTranslateX}
                           isMobileDevice={isMobileDevice}
-                          onMouseMove={handlePortraitMouseMove}
-                          onMouseLeave={handlePortraitMouseLeave}
                           themeColorRgb={activeTheme.rgb}
                         />
                       </motion.div>
@@ -5118,7 +4438,7 @@ export default function App() {
           id="works"
           ref={worksRef}
           style={{ visibility: isWorksAlive ? "visible" : "hidden" }}
-          className="relative z-20 px-6 md:px-12 lg:px-24 pt-8 sm:pt-10 md:pt-8 pb-0 md:pb-0 pointer-events-auto w-full"
+          className="relative z-20 px-6 md:px-12 lg:px-24 pt-4 md:pt-8 pb-0 md:pb-0 pointer-events-auto w-full"
         >
           <div className="w-full max-w-[1600px] mx-auto flex flex-col">
 
@@ -6730,7 +6050,6 @@ export default function App() {
                       localStorage.setItem("cookieConsent", "refused");
                       localStorage.removeItem("globalClickCount");
                       localStorage.removeItem("musicPlayerDocked");
-                      setClickCount(0);
                       setShowCookieConsent(false);
                     }}
                     className={`flex-1 py-3 px-4 rounded-full text-xs font-mono tracking-widest uppercase transition-colors border ${
@@ -6771,31 +6090,6 @@ export default function App() {
             </span>
             <span className="text-sm font-medium tracking-tight">
               Email {TRANSLATIONS[currentLang].copied || "Copied"}!
-            </span>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {showInquiryToast && (
-          <motion.div
-            initial={{ opacity: 0, y: 30, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.95 }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className={`fixed bottom-6 m-auto left-0 right-0 w-max max-w-sm z-[60] flex items-center gap-3 px-5 py-3 rounded-full shadow-2xl border ${
-              isDarkMode 
-                ? "bg-zinc-950 border-emerald-800/60 text-white" 
-                : "bg-white border-emerald-200/80 text-black"
-            }`}
-          >
-            <span className={`flex flex-shrink-0 items-center justify-center w-6 h-6 rounded-md ${
-              isDarkMode ? "bg-emerald-500 text-black" : "bg-emerald-500 text-white"
-            }`}>
-              <Check size={12} className="stroke-[3]" />
-            </span>
-            <span className="text-sm font-medium tracking-tight">
-              {TRANSLATIONS[currentLang].inquirySuccess}
             </span>
           </motion.div>
         )}

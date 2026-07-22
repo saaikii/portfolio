@@ -2,11 +2,11 @@ import React, { useState } from "react";
 import { motion } from "motion/react";
 
 interface VinylRecordProps {
-  isDarkMode: boolean;
+  isDarkMode?: boolean;
   isAttached?: boolean;
 }
 
-export const VinylRecord: React.FC<VinylRecordProps> = ({ isDarkMode, isAttached = false }) => {
+export const VinylRecord: React.FC<VinylRecordProps> = ({ isAttached = false }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [imgError, setImgError] = useState(false);
 

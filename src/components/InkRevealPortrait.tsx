@@ -52,8 +52,8 @@ interface InkRevealPortraitProps {
   profileImageScale: MotionValue<number> | number;
   profileImageTranslateX: MotionValue<number> | number;
   isMobileDevice: boolean;
-  onMouseMove: (event: React.MouseEvent<HTMLDivElement>) => void;
-  onMouseLeave: () => void;
+  onMouseMove?: (event: React.MouseEvent<HTMLDivElement>) => void;
+  onMouseLeave?: () => void;
   themeColorRgb: number[];
 }
 
@@ -205,7 +205,7 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
   }, [isActuallyMobile, mouseSpeed]);
 
   const handleMouseMove = (event: React.MouseEvent<HTMLDivElement>) => {
-    onMouseMove(event);
+    onMouseMove?.(event);
 
     if (isActuallyMobile) return;
 
@@ -277,7 +277,7 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
   };
 
   const handleMouseLeave = () => {
-    onMouseLeave();
+    onMouseLeave?.();
     if (isActuallyMobile) return;
     setIsPortraitHovered(false);
     mouseSpeed.set(0); // Instantly restore resting state settings

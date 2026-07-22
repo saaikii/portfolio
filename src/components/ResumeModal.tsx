@@ -1,7 +1,7 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Mail, Github, MapPin, Briefcase, Award } from 'lucide-react';
+import { X, Briefcase, Award } from 'lucide-react';
 import { type Experience } from './ExperienceAccordionItem';
 import { type Certification } from './CertificationAccordionItem';
 

@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 interface VerticalScrollProgressProps {
   activeSection: string;
   isDarkMode: boolean;
-  activeThemeHex: string;
+  activeThemeHex?: string;
   isFooterLanded: boolean;
   scrollToSection: (e: React.MouseEvent, id: string) => void;
   heroScroll: any;
@@ -16,38 +16,13 @@ interface VerticalScrollProgressProps {
 export const VerticalScrollProgress: React.FC<VerticalScrollProgressProps> = ({
   activeSection,
   isDarkMode,
-  activeThemeHex,
   isFooterLanded,
-  scrollToSection,
-  heroScroll,
-  aboutScroll,
-  worksScroll,
-  experiencesScroll,
 }) => {
   const [imgError, setImgError] = useState(false);
   const vinylRef = useRef<HTMLDivElement | null>(null);
   const tonearmRef = useRef<SVGGElement | null>(null);
   const progressCircleRef = useRef<SVGCircleElement | null>(null);
   const percentTextRef = useRef<HTMLSpanElement | null>(null);
-
-  // Keep references to satisfy any TypeScript unused-locals checks
-  useEffect(() => {
-    const _dummy = {
-      activeSection,
-      scrollToSection,
-      heroScroll,
-      aboutScroll,
-      worksScroll,
-      experiencesScroll,
-    };
-  }, [
-    activeSection,
-    scrollToSection,
-    heroScroll,
-    aboutScroll,
-    worksScroll,
-    experiencesScroll,
-  ]);
 
   useEffect(() => {
     const handleScroll = () => {

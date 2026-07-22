@@ -1,13 +1,11 @@
 import React from "react";
 import { motion } from "motion/react";
 import {
-  X,
   Facebook,
   Github,
   ArrowUpRight,
   Sun,
   Moon,
-  Languages,
 } from "lucide-react";
 
 interface CurvedMenuProps {
@@ -18,8 +16,8 @@ interface CurvedMenuProps {
   currentLang: string;
   isDarkMode: boolean;
   toggleTheme: () => void;
-  LANGUAGES: Array<{ code: string; name: string; initial: string; enName: string }>;
-  handleLangChange: (lang: any) => void;
+  LANGUAGES?: Array<{ code: string; name: string; initial: string; enName: string }>;
+  handleLangChange?: (lang: any) => void;
   TRANSLATIONS: Record<string, Record<string, string>>;
   handleContactAction: () => void;
 }
@@ -32,8 +30,6 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
   currentLang,
   isDarkMode,
   toggleTheme,
-  LANGUAGES,
-  handleLangChange,
   TRANSLATIONS,
   handleContactAction,
 }) => {

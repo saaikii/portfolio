@@ -225,7 +225,6 @@ export function StickerPeeling(__props: {
     const isAnimatingRef = useRef(false);
     const renderLoopIdRef = useRef<number | null>(null);
 
-    const [contextLost, setContextLost] = useState(false);
     const [sceneReady, setSceneReady] = useState(false);
 
     const curlAmountMotion = useMotionValue(0);
@@ -410,7 +409,6 @@ export function StickerPeeling(__props: {
             });
             const gl = renderer.getContext();
             if (!gl || gl.isContextLost()) {
-                setContextLost(true);
                 renderer.dispose();
                 return null;
             }
@@ -420,7 +418,6 @@ export function StickerPeeling(__props: {
             renderer.shadowMap.type = PCFSoftShadowMap;
             rendererRef.current = renderer;
         } catch (_) {
-            setContextLost(true);
             return null;
         }
 
@@ -1016,10 +1013,10 @@ export const Marquee = ({ isDarkMode }: { isDarkMode: boolean }) => {
   const row2 = TOOLS.slice(6, 12);
 
   return (
-    <div className="w-full pt-8 sm:pt-10 md:pt-48 lg:pt-56 xl:pt-64 pb-8 sm:pb-10 md:pb-36 lg:pb-44 xl:pb-52 min-h-0 md:min-h-[80vh] flex flex-col items-center justify-center relative overflow-visible select-none">
+    <div className="w-full py-10 sm:py-14 md:pt-48 md:pb-36 lg:pt-56 lg:pb-44 xl:pt-64 xl:pb-52 min-h-0 md:min-h-[80vh] flex flex-col items-center justify-center relative overflow-visible select-none">
       
       {/* Sticker Layout Container - Thin padding on sides to prevent wrapping */}
-      <div className="flex flex-col gap-10 md:gap-16 lg:gap-20 items-center justify-center w-full max-w-7xl mx-auto px-1 sm:px-2 md:px-3 overflow-visible">
+      <div className="flex flex-col gap-4 sm:gap-5 md:gap-16 lg:gap-20 items-center justify-center w-full max-w-7xl mx-auto px-1 sm:px-2 md:px-3 overflow-visible">
         
         {/* Row 1 */}
         <div className="flex flex-wrap justify-center gap-4 sm:gap-5 md:gap-4 lg:gap-8 xl:gap-10 w-full overflow-visible">
