@@ -4823,7 +4823,7 @@ export default function App() {
                     />
                   )}
                   {/* Left Column: Bio and Title */}
-                  <div className="flex flex-col justify-between md:justify-center items-start h-full md:h-auto w-full md:w-[50%] lg:w-[55%] relative pr-4 md:pr-12 z-50 pt-16 sm:pt-20 pb-8 sm:pb-10 md:pt-0 md:pb-0 gap-6 md:gap-20">
+                  <div className="flex flex-col items-start gap-8 md:gap-20 w-full md:w-[50%] lg:w-[55%] relative pr-4 md:pr-12 z-50 pt-8 md:pt-0">
                     {(() => {
                       const activeLang = ABOUT_INTRO_TRANSLATIONS[currentLang] || ABOUT_INTRO_TRANSLATIONS.en;
                       const isCjk = currentLang === "ja" || currentLang === "zh";
