@@ -2341,19 +2341,19 @@ export default function App() {
     let nextExpIndex: number | null = null;
     let nextCertIndex: number | null = null;
 
-    if (latest >= 0.05 && latest < 0.18) {
+    if (latest >= 0.04 && latest < 0.16) {
       nextExpIndex = 0;
-    } else if (latest >= 0.18 && latest < 0.30) {
+    } else if (latest >= 0.16 && latest < 0.32) {
       nextExpIndex = 1;
     }
 
-    if (latest >= 0.30 && latest < 0.47) {
+    if (latest >= 0.65 && latest < 0.72) {
       nextCertIndex = 0;
-    } else if (latest >= 0.47 && latest < 0.64) {
+    } else if (latest >= 0.72 && latest < 0.80) {
       nextCertIndex = 1;
-    } else if (latest >= 0.64 && latest < 0.81) {
+    } else if (latest >= 0.80 && latest < 0.88) {
       nextCertIndex = 2;
-    } else if (latest >= 0.81) {
+    } else if (latest >= 0.88) {
       nextCertIndex = 3;
     }
 
@@ -4685,123 +4685,108 @@ export default function App() {
                 style={{
                   y: useTransform(
                     experienceProgress,
-                    [0, 0.05, 0.18, 0.30, 0.47, 0.64, 0.81, 1],
-                    [
-                      "0%",
-                      "0%",
-                      isMobileDevice ? "-12%" : "-10%",
-                      isMobileDevice ? "-24%" : "-20%",
-                      isMobileDevice ? "-38%" : "-32%",
-                      isMobileDevice ? "-51%" : "-42%",
-                      isMobileDevice ? "-65%" : "-55%",
-                      isMobileDevice ? "-65%" : "-55%",
-                    ],
+                    [0, 0.05, 0.35, 0.65, 0.95, 1],
+                    ["0%", "0%", "0%", "-50%", "-50%", "-50%"],
                   ),
                 }}
               >
 
 
-                <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-4 sm:mb-6 md:mb-10 lg:mb-16 gap-4 md:gap-8">
-                  <motion.h2
-                    initial={{
-                      opacity: 0,
-                      y: 30,
-                      color: isDarkMode ? "#52525b" : "#a1a1aa",
-                    }}
-                    whileInView={{
-                      opacity: 1,
-                      y: 0,
-                      color: isDarkMode ? "#f4f4f5" : "#18181b",
-                    }}
-                    viewport={{ once: true, margin: "-50px" }}
-                    transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-                    className={`text-4xl md:text-5xl lg:text-[4.5rem] leading-[1.05] font-light tracking-tighter`}
-                  >
-                    {TRANSLATIONS[currentLang].professional || "Academic"} <br className="hidden md:block" />
-                    <em className="font-display italic" style={{ color: "var(--theme-color-hex)" }}>
-                      {TRANSLATIONS[currentLang].timeline || "Timeline"}
-                    </em>
-                  </motion.h2>
-                  <div className="flex flex-col items-start md:items-end gap-6">
-                    <p
-                      className={`max-w-md text-lg lg:text-xl font-light md:text-right ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}
+                {/* Academic Timeline Block - Full Viewport */}
+                <div className="flex flex-col justify-between min-h-[calc(100dvh-5rem)] md:min-h-[calc(100dvh-10rem)] lg:min-h-[calc(100dvh-12rem)] pb-4 md:pb-8">
+                  <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-4 sm:mb-6 md:mb-10 lg:mb-12 gap-4 md:gap-8">
+                    <motion.h2
+                      initial={{
+                        opacity: 0,
+                        y: 30,
+                        color: isDarkMode ? "#52525b" : "#a1a1aa",
+                      }}
+                      whileInView={{
+                        opacity: 1,
+                        y: 0,
+                        color: isDarkMode ? "#f4f4f5" : "#18181b",
+                      }}
+                      viewport={{ once: true, margin: "-50px" }}
+                      transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+                      className={`text-4xl md:text-5xl lg:text-[4.5rem] leading-[1.05] font-light tracking-tighter`}
                     >
-                      {TRANSLATIONS[currentLang].timelineDesc || "A chronological overview of my structural study paths, combining system engineering with cloud and database deployments."}
-                    </p>
-                    <div className="relative group p-[2px] rounded-full overflow-hidden transition-transform duration-300 hover:scale-[1.02] shadow-lg">
-                      {/* Interactive Border - Syncs with selected theme or shows RGB spectrum */}
-                      <div 
-                        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400%] h-[400%] aspect-square animate-beam opacity-80"
-                        style={{
-                          backgroundImage: (activeTheme as any).isRainbow
-                            ? "conic-gradient(from 0deg,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)"
-                            : `conic-gradient(from 0deg, var(--theme-color-hex), rgba(var(--theme-color-rgb), 0.65), var(--theme-color-hex))`
-                        }}
-                      />
-
-                      {/* Glow Layer - Intense on Hover */}
-                      <div 
-                        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400%] h-[400%] aspect-square animate-beam opacity-0 group-hover:opacity-100 blur-2xl transition-opacity duration-500"
-                        style={{
-                          backgroundImage: (activeTheme as any).isRainbow
-                            ? "conic-gradient(from 0deg,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)"
-                            : `conic-gradient(from 0deg, var(--theme-color-hex), rgba(var(--theme-color-rgb), 0.65), var(--theme-color-hex))`
-                        }}
-                      />
-
-                      <button
-                        onClick={() => setIsResumeOpen(true)}
-                        className={`relative z-10 flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${isDarkMode ? "bg-zinc-950 text-zinc-300 group-hover:text-white" : "bg-white text-zinc-650 group-hover:text-black"}`}
-                      >
-                        <Briefcase
-                          size={16}
-                          className="transition-transform group-hover:scale-110"
+                      {TRANSLATIONS[currentLang].professional || "Academic"} <br className="hidden md:block" />
+                      <em className="font-display italic" style={{ color: "var(--theme-color-hex)" }}>
+                        {TRANSLATIONS[currentLang].timeline || "Timeline"}
+                      </em>
+                    </motion.h2>
+                    <div className="flex flex-col items-start md:items-end gap-6">
+                      <div className="relative group p-[2px] rounded-full overflow-hidden transition-transform duration-300 hover:scale-[1.02] shadow-lg">
+                        {/* Interactive Border - Syncs with selected theme or shows RGB spectrum */}
+                        <div 
+                          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400%] h-[400%] aspect-square animate-beam opacity-80"
+                          style={{
+                            backgroundImage: (activeTheme as any).isRainbow
+                              ? "conic-gradient(from 0deg,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)"
+                              : `conic-gradient(from 0deg, var(--theme-color-hex), rgba(var(--theme-color-rgb), 0.65), var(--theme-color-hex))`
+                          }}
                         />
-                        {TRANSLATIONS[currentLang].viewFullCV}
-                      </button>
+
+                        {/* Glow Layer - Intense on Hover */}
+                        <div 
+                          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400%] h-[400%] aspect-square animate-beam opacity-0 group-hover:opacity-100 blur-2xl transition-opacity duration-500"
+                          style={{
+                            backgroundImage: (activeTheme as any).isRainbow
+                              ? "conic-gradient(from 0deg,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)"
+                              : `conic-gradient(from 0deg, var(--theme-color-hex), rgba(var(--theme-color-rgb), 0.65), var(--theme-color-hex))`
+                          }}
+                        />
+
+                        <button
+                          onClick={() => setIsResumeOpen(true)}
+                          className={`relative z-10 flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${isDarkMode ? "bg-zinc-950 text-zinc-300 group-hover:text-white" : "bg-white text-zinc-650 group-hover:text-black"}`}
+                        >
+                          <Briefcase
+                            size={16}
+                            className="transition-transform group-hover:scale-110"
+                          />
+                          {TRANSLATIONS[currentLang].viewFullCV}
+                        </button>
+                      </div>
                     </div>
+                  </div>
+
+                  <div
+                    className={`flex flex-col border-t ${isDarkMode ? "border-zinc-800" : "border-zinc-200"} md:my-auto`}
+                  >
+                    {EXPERIENCES.map((exp, i) => {
+                      const translatedExp = {
+                        ...exp,
+                        year: TRANSLATIONS[currentLang][`exp${exp.id}_year`] || exp.year,
+                        role: TRANSLATIONS[currentLang][`exp${exp.id}_role`] || exp.role,
+                        company: TRANSLATIONS[currentLang][`exp${exp.id}_company`] || exp.company,
+                        description: TRANSLATIONS[currentLang][`exp${exp.id}_desc`] || exp.description,
+                      };
+                      return (
+                        <ExperienceAccordionItem
+                          key={exp.id}
+                          exp={translatedExp}
+                          i={i}
+                          isDarkMode={isDarkMode}
+                          isOpen={openExperienceIndex === i}
+                          onToggle={() =>
+                            setOpenExperienceIndex(
+                              openExperienceIndex === i ? null : i,
+                            )
+                          }
+                        />
+                      );
+                    })}
                   </div>
                 </div>
 
+                {/* Professional IT Certifications Block - Full Viewport */}
                 <div
-                  className={`flex flex-col border-t ${isDarkMode ? "border-zinc-800" : "border-zinc-200"}`}
-                >
-                  {EXPERIENCES.map((exp, i) => {
-                    const translatedExp = {
-                      ...exp,
-                      year: TRANSLATIONS[currentLang][`exp${exp.id}_year`] || exp.year,
-                      role: TRANSLATIONS[currentLang][`exp${exp.id}_role`] || exp.role,
-                      company: TRANSLATIONS[currentLang][`exp${exp.id}_company`] || exp.company,
-                      description: TRANSLATIONS[currentLang][`exp${exp.id}_desc`] || exp.description,
-                    };
-                    return (
-                      <ExperienceAccordionItem
-                        key={exp.id}
-                        exp={translatedExp}
-                        i={i}
-                        isDarkMode={isDarkMode}
-                        isOpen={openExperienceIndex === i}
-                        onToggle={() =>
-                          setOpenExperienceIndex(
-                            openExperienceIndex === i ? null : i,
-                          )
-                        }
-                      />
-                    );
-                  })}
-                </div>
-
-                {/* Professional IT Certifications Redesign */}
-                <motion.div
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.8, delay: 0.15 }}
-                  className="mt-12 sm:mt-16 md:mt-20 border-t border-dashed border-zinc-800/60 dark:border-zinc-800/40 pt-10"
+                  className="flex flex-col justify-between min-h-[calc(100dvh-5rem)] md:min-h-[calc(100dvh-10rem)] lg:min-h-[calc(100dvh-12rem)] pb-4 md:pb-8 border-t border-dashed border-zinc-800/60 dark:border-zinc-800/40 pt-6 md:pt-8"
                 >
 
 
-                  <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-4 sm:mb-6 md:mb-10 lg:mb-16 gap-4 md:gap-8">
+                  <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-4 sm:mb-6 md:mb-8 lg:mb-10 gap-4 md:gap-8">
                     <motion.h3
                       initial={{
                         opacity: 0,
@@ -4823,16 +4808,10 @@ export default function App() {
                         {TRANSLATIONS[currentLang].achievements || "Certifications"}
                       </em>
                     </motion.h3>
-                    <div className="flex flex-col items-start md:items-end gap-6">
-                      <p
-                        className={`max-w-md text-lg lg:text-xl font-light md:text-right ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}
-                      >
-                        {TRANSLATIONS[currentLang].achievementsDesc || TRANSLATIONS.en.achievementsDesc}
-                      </p>
-                    </div>
+
                   </div>
 
-                  <div className="flex flex-col pt-6 border-t border-zinc-800/20 dark:border-zinc-800/10">
+                  <div className="flex flex-col pt-4 border-t border-zinc-800/20 dark:border-zinc-800/10">
                     {(() => {
                       const list = CERTIFICATIONS_LIST;
                       const certs = list[currentLang] || list.en;
@@ -4852,16 +4831,12 @@ export default function App() {
                       ));
                     })()}
                   </div>
-                  {/* Generous bottom spacer to prevent overlap from absolute gradient overlays */}
-                  <div className="h-40 sm:h-56 md:h-72 lg:h-96 xl:h-[28rem] pointer-events-none" />
-                </motion.div>
+                </div>
               </motion.div>
             </div>
           </div>
-            {/* Sticky bottom ambient gradient to fade contents in and out at the bottom viewport edge */}
-            <div className={`absolute bottom-0 left-0 right-0 h-16 md:h-32 bg-gradient-to-t ${isDarkMode ? "from-black via-black/80" : "from-[#f4f4f5] via-[#f4f4f5]/80"} to-transparent pointer-events-none z-30`} />
-          {/* Gradient overlay to seamlessly blend with the footer */}
-          <div className={`absolute bottom-0 left-0 right-0 h-20 sm:h-32 md:h-48 lg:h-64 pointer-events-none bg-gradient-to-t ${isDarkMode ? "from-[#0c0c0e]" : "from-[#f4f4f5]"} to-transparent z-30`} />
+          {/* Subtle bottom edge blend */}
+          <div className={`absolute bottom-0 left-0 right-0 h-10 md:h-16 bg-gradient-to-t ${isDarkMode ? "from-black/60" : "from-[#f4f4f5]/60"} to-transparent pointer-events-none z-20`} />
         </section>
         </div>
       </main>

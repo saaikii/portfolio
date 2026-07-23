@@ -244,7 +244,7 @@ export const CertificationAccordionItem: React.FC<CertificationAccordionItemProp
             <div className="pt-2 md:pt-4 pb-2 md:pb-4 px-4 md:px-6 flex flex-col md:flex-row gap-4 md:gap-16">
               {/* Spacer offset with the active certification logo */}
               <div className="w-32 shrink-0 hidden md:flex items-start">
-                <div className="w-12 h-12 md:w-14 md:h-14 rounded-xl flex items-center justify-center border overflow-hidden bg-white border-black border-2">
+                <div className="w-10 h-10 md:w-12 md:h-12 rounded-xl flex items-center justify-center border overflow-hidden bg-white border-black border-2">
                   {getCertLogo(cert.code)}
                 </div>
               </div>
