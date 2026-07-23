@@ -4034,7 +4034,7 @@ export default function App() {
             id="about-wrapper"
             ref={aboutScrollRef}
             style={{ pointerEvents: aboutWrapperPointerEvents as any }}
-            className="relative z-20 h-[210vh] sm:h-[220vh] md:h-[360vh] lg:h-[380vh] bg-transparent mt-[-100vh]"
+            className="relative z-20 h-[180vh] sm:h-[190vh] md:h-[360vh] lg:h-[380vh] bg-transparent mt-[-100vh]"
           >
           <div 
             style={{ display: isAboutAlive ? undefined : "none" }}
