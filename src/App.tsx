@@ -590,7 +590,7 @@ const EXPERIENCES: Experience[] = [
     {
       id: "01",
       code: "TESDA-CSS",
-      title: "TESDA CSS (Computer System Servicing) NC II",
+      title: "TESDA CSS NC II",
       issuer: "TESDA",
       desc: "National certificate validating core competencies in setting up computer networks, configuring servers, and maintaining systems hardware."
     },
@@ -994,7 +994,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     achievementsDesc: "Professional industry credentials validating masteries in systems, clouds, and routing defenses.",
     designAndHuman: "B.S. in Information Technology",
     academyOfArt: "Bachelor of Science in Information Technology",
-    ach1: "TESDA CSS (Computer System Servicing) NC II & Cisco Networking Academy — Credentialed in PC maintenance, network configurations, Cisco Packet Tracer diagnostics, and cyber security operations.",
+    ach1: "TESDA CSS NC II & Cisco Networking Academy — Credentialed in PC maintenance, network configurations, Cisco Packet Tracer diagnostics, and cyber security operations.",
     ach2: "Database Systems & Design — Robust knowledge of PostgreSQL schemas, complex relational networks, and security-hardened systems administration.",
     cvFooterText: "Created for Academic & Technical Excellence",
     backToWorks: "Back to Works",
@@ -4631,7 +4631,7 @@ export default function App() {
                   font={{
                     fontFamily: "var(--font-sans)",
                     fontWeight: "300",
-                    fontSize: "clamp(3rem, 10vw, 8rem)",
+                    fontSize: "clamp(1.75rem, 7.5vw, 8rem)",
                     lineHeight: "1.1em",
                     letterSpacing: "-0.03em"
                   }}
@@ -4713,9 +4713,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div
-                className={`flex flex-col border-t ${isDarkMode ? "border-zinc-800" : "border-zinc-200"}`}
-              >
+              <div className="flex flex-col">
                 {EXPERIENCES.map((exp, i) => {
                   const translatedExp = {
                     ...exp,
@@ -4729,6 +4727,7 @@ export default function App() {
                       key={exp.id}
                       exp={translatedExp}
                       i={i}
+                      isLast={i === EXPERIENCES.length - 1}
                       isDarkMode={isDarkMode}
                       isOpen={openExperienceIndex === i}
                       onToggle={() =>
@@ -4744,7 +4743,7 @@ export default function App() {
 
             {/* Professional IT Certifications Block */}
             <div
-              className="flex flex-col justify-start border-t border-dashed border-zinc-800/60 dark:border-zinc-800/40 pt-12 md:pt-16"
+              className="flex flex-col justify-start pt-12 md:pt-16"
             >
               <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-6 sm:mb-8 md:mb-10 gap-4 md:gap-8">
                 <motion.h3
@@ -4770,7 +4769,7 @@ export default function App() {
                 </motion.h3>
               </div>
 
-              <div className={`flex flex-col border-t ${isDarkMode ? "border-zinc-800" : "border-zinc-200"}`}>
+              <div className="flex flex-col">
                 {(() => {
                   const list = CERTIFICATIONS_LIST;
                   const certs = list[currentLang] || list.en;
@@ -4779,6 +4778,7 @@ export default function App() {
                       key={cert.title}
                       cert={cert}
                       i={idx}
+                      isLast={idx === certs.length - 1}
                       isDarkMode={isDarkMode}
                       isOpen={openCertificationIndex === idx}
                       onToggle={() =>

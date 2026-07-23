@@ -14,6 +14,7 @@ export interface Experience {
 interface ExperienceAccordionItemProps {
   exp: Experience; 
   i: number; 
+  isLast?: boolean;
   isDarkMode: boolean;
   isOpen?: boolean;
   onToggle?: () => void;
@@ -22,6 +23,7 @@ interface ExperienceAccordionItemProps {
 export const ExperienceAccordionItem: React.FC<ExperienceAccordionItemProps> = ({ 
   exp, 
   i, 
+  isLast,
   isDarkMode, 
   isOpen: externalIsOpen,
   onToggle 
@@ -57,7 +59,9 @@ export const ExperienceAccordionItem: React.FC<ExperienceAccordionItemProps> = (
       viewport={{ once: true, margin: "-50px" }}
       transition={{ duration: 0.8, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
       onMouseMove={handleMouseMove}
-      className={`group flex flex-col py-4 sm:py-5 md:py-8 border-b transition-all duration-700 cursor-pointer overflow-hidden relative ${isDarkMode ? 'border-zinc-800' : 'border-zinc-200'} ${isOpen && !isDarkMode ? 'bg-zinc-200/50' : ''} ${isOpen && isDarkMode ? 'bg-white/5' : ''}`}
+      className={`group flex flex-col py-4 sm:py-6 md:py-10 transition-all duration-700 cursor-pointer overflow-hidden relative ${
+        isOpen && !isDarkMode ? 'bg-zinc-200/50' : ''
+      } ${isOpen && isDarkMode ? 'bg-white/5' : ''}`}
       onClick={handleToggle}
     >
       {/* Active state left accent indicator */}
@@ -71,25 +75,30 @@ export const ExperienceAccordionItem: React.FC<ExperienceAccordionItemProps> = (
         }}
       />
 
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center w-full relative z-10 px-4 md:px-6">
-        <div className="flex flex-col md:flex-row md:items-center gap-3 md:gap-16 w-full">
-          <span className={`w-32 font-mono text-[10px] uppercase tracking-[0.3em] shrink-0 transition-colors duration-500 ${isDarkMode ? 'text-zinc-650 group-hover:text-zinc-400' : 'text-zinc-400 group-hover:text-zinc-600'}`}>
-            {exp.year}
-          </span>
-          <h3 className={`text-2xl md:text-4xl lg:text-5xl font-light tracking-tighter transition-all duration-700 ease-[0.16,1,0.3,1] ${isOpen ? '' : 'group-hover:translate-x-2'} ${isDarkMode ? 'text-zinc-200 group-hover:text-white' : 'text-zinc-800 group-hover:text-black'} ${isOpen ? (isDarkMode ? 'text-white' : 'text-black') : ''}`}>
+      <div className="flex flex-row justify-between items-center w-full relative z-10 px-3 sm:px-4 md:px-6 gap-2 sm:gap-4 md:gap-8">
+        <span className={`w-20 sm:w-28 md:w-36 font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.15em] sm:tracking-[0.3em] shrink-0 min-w-0 break-words transition-colors duration-500 ${
+          isDarkMode ? 'text-zinc-650 group-hover:text-zinc-400' : 'text-zinc-400 group-hover:text-zinc-600'
+        }`}>
+          {exp.year}
+        </span>
+
+        <div className="flex items-center justify-end flex-1 gap-2 sm:gap-4 md:gap-8 min-w-0">
+          <h3 className={`text-3xl sm:text-5xl md:text-7xl lg:text-8xl font-light tracking-tight text-right leading-[1.05] break-words transition-all duration-700 ease-[0.16,1,0.3,1] ${
+            isOpen ? '' : 'group-hover:-translate-x-2'
+          } ${
+            isDarkMode ? 'text-zinc-200 group-hover:text-white' : 'text-zinc-800 group-hover:text-black'
+          } ${isOpen ? (isDarkMode ? 'text-white' : 'text-black') : ''}`}>
             {exp.role}
           </h3>
-        </div>
-        <div className="mt-4 md:mt-0 flex items-center justify-between md:justify-end w-full md:w-auto gap-8">
-          <span className={`font-display italic text-xl md:text-3xl transition-all duration-700 ease-[0.16,1,0.3,1] ${isOpen ? '' : 'group-hover:-translate-x-2'} ${isDarkMode ? 'text-zinc-600 group-hover:text-zinc-400' : 'text-zinc-400 group-hover:text-zinc-600'} ${isOpen ? (isDarkMode ? 'text-zinc-100' : 'text-zinc-900') : ''}`}>
-            {exp.company}
-          </span>
-          <div className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all duration-700 ease-[0.16,1,0.3,1] shrink-0 ${
+
+          <div className={`w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all duration-700 ease-[0.16,1,0.3,1] shrink-0 ${
             isOpen 
               ? (isDarkMode ? 'bg-white text-black rotate-[225deg]' : 'bg-black text-white rotate-[225deg]') 
-              : `opacity-100 translate-x-0 md:opacity-0 md:-translate-x-4 md:group-hover:opacity-100 md:group-hover:translate-x-0 group-hover:scale-110 ${isDarkMode ? 'bg-zinc-800 text-white' : 'bg-zinc-100 text-black'}`
+              : `opacity-100 translate-x-0 md:opacity-0 md:-translate-x-4 md:group-hover:opacity-100 md:group-hover:translate-x-0 group-hover:scale-110 ${
+                  isDarkMode ? 'bg-zinc-800 text-white' : 'bg-zinc-100 text-black'
+                }`
           }`}>
-            <Plus size={20} />
+            <Plus size={18} className="sm:w-5 sm:h-5" />
           </div>
         </div>
       </div>
@@ -103,13 +112,15 @@ export const ExperienceAccordionItem: React.FC<ExperienceAccordionItemProps> = (
             transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
             className="overflow-hidden"
           >
-            <div className="pt-2 md:pt-4 pb-2 md:pb-4 px-4 md:px-6 flex flex-col md:flex-row gap-4 md:gap-16">
-              <div className="w-32 shrink-0 hidden md:block" />
-              <div className="flex-1 max-w-3xl flex flex-col gap-4 md:gap-8">
-                <p className={`text-lg font-light leading-relaxed ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
+            <div className="pt-3 md:pt-6 pb-2 md:pb-4 px-4 md:px-6 flex flex-col md:flex-row gap-4 md:gap-16">
+              <div className="w-28 md:w-36 shrink-0 hidden md:block" />
+              <div className="flex-1 max-w-3xl flex flex-col gap-2 md:gap-4 ml-auto text-right">
+                <p className={`font-display italic text-lg md:text-2xl text-right ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'}`}>
+                  {exp.company}
+                </p>
+                <p className={`text-base md:text-lg font-light leading-relaxed text-right ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
                   {exp.description}
                 </p>
-
               </div>
             </div>
           </motion.div>

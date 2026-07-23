@@ -364,7 +364,9 @@ export default function HoverImageReveal({
             display: "block",
             color,
             transition: "color 0.2s ease",
-            whiteSpace: "pre",
+            whiteSpace: "normal",
+            wordBreak: "break-word",
+            overflowWrap: "break-word",
             textAlign: alignToText[align],
           };
 
