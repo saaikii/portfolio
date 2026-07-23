@@ -165,10 +165,15 @@ export const CertificationAccordionItem: React.FC<CertificationAccordionItemProp
   return (
     <motion.div
       ref={containerRef}
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{ duration: 0.8, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
+      initial={{ opacity: 0, y: 28, scale: 0.99 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, margin: "0px 0px -40px 0px", amount: 0.15 }}
+      transition={{ 
+        duration: 0.7, 
+        delay: Math.min(i * 0.08, 0.3), 
+        ease: [0.16, 1, 0.3, 1] 
+      }}
+      style={{ willChange: "transform, opacity" }}
       onMouseMove={handleMouseMove}
       className={`group flex flex-col py-4 sm:py-6 md:py-10 transition-all duration-700 cursor-pointer overflow-hidden relative ${
         isOpen && !isDarkMode ? 'bg-zinc-200/50' : ''

@@ -656,7 +656,7 @@ const ProjectCardInner = ({
         style={{ willChange: "transform, opacity" }}
       >
         <motion.div
-          className={`group cursor-pointer w-full relative pl-6 md:pl-8 ${
+          className={`group cursor-pointer w-full relative pl-0 md:pl-8 ${
             index % 2 === 1 ? "md:mt-32" : ""
           }`}
           onClick={() => {
@@ -677,7 +677,7 @@ const ProjectCardInner = ({
           />
 
           {/* Elegant active marker line along the left edge - completely CSS driven with no scroll overhead */}
-          <div className="absolute left-0 top-2 bottom-2 w-[1.5px] rounded-full overflow-hidden bg-zinc-200/30 dark:bg-zinc-800/20">
+          <div className="hidden md:block absolute left-0 top-2 bottom-2 w-[1.5px] rounded-full overflow-hidden bg-zinc-200/30 dark:bg-zinc-800/20">
             <div
               className={`w-full h-full bg-zinc-400 dark:bg-zinc-500 transition-transform duration-500 ease-out origin-top ${
                 isHovered ? "scale-y-100 bg-zinc-950 dark:bg-zinc-100" : "scale-y-[0.35]"
@@ -780,7 +780,7 @@ const ProjectCardInner = ({
                   {getProjectLocalizedValue(project, "title", currentLang)}
                 </h3>
                 {project.updatedAt && (
-                  <div className="flex items-center gap-1.5 mt-2 md:mt-3 font-mono text-[10px] uppercase tracking-wider">
+                  <div className="hidden md:flex items-center gap-1.5 mt-2 md:mt-3 font-mono text-[10px] uppercase tracking-wider">
                     <span className={`w-1 h-1 rounded-full ${isDarkMode ? "bg-zinc-600" : "bg-zinc-400"}`} />
                     <span className={isDarkMode ? "text-zinc-500" : "text-zinc-400"}>
                       {(TRANSLATIONS[currentLang] || TRANSLATIONS.en).lastUpdated || "Last Updated"}: {formatLastUpdated(project.updatedAt, currentLang)}
@@ -829,9 +829,9 @@ const PlaceholderProjectCard = ({
   currentLang?: string;
 }) => {
   return (
-    <div className={`w-full relative pl-6 md:pl-8 ${index % 2 === 1 ? "md:mt-32" : ""}`}>
+    <div className={`w-full relative pl-0 md:pl-8 ${index % 2 === 1 ? "md:mt-32" : ""}`}>
       {/* Scroll progress marker line placeholder */}
-      <div className="absolute left-0 top-2 bottom-2 w-[1.5px] rounded-full bg-zinc-250 dark:bg-zinc-850/40" />
+      <div className="hidden md:block absolute left-0 top-2 bottom-2 w-[1.5px] rounded-full bg-zinc-250 dark:bg-zinc-850/40" />
       
       <div className="flex flex-col gap-4 md:gap-8">
         {/* Image Container Placeholder */}
@@ -859,7 +859,7 @@ const PlaceholderProjectCard = ({
               {getProjectLocalizedValue(project, "title", currentLang)}
             </h3>
             {project.updatedAt && (
-              <div className="flex items-center gap-1.5 mt-2 md:mt-3 font-mono text-[10px] opacity-0 select-none">
+              <div className="hidden md:flex items-center gap-1.5 mt-2 md:mt-3 font-mono text-[10px] opacity-0 select-none">
                 <span className="w-1 h-1 rounded-full" />
                 <span>LAST UPDATED placeholder</span>
               </div>
@@ -4034,7 +4034,7 @@ export default function App() {
             id="about-wrapper"
             ref={aboutScrollRef}
             style={{ pointerEvents: aboutWrapperPointerEvents as any }}
-            className="relative z-20 h-[180vh] sm:h-[190vh] md:h-[360vh] lg:h-[380vh] bg-transparent mt-[-100vh]"
+            className="relative z-20 h-[340vh] sm:h-[360vh] md:h-[360vh] lg:h-[380vh] bg-transparent mt-[-100vh]"
           >
           <div 
             style={{ display: isAboutAlive ? undefined : "none" }}
@@ -5197,7 +5197,7 @@ export default function App() {
                     duration: 0.8,
                     ease: [0.16, 1, 0.3, 1],
                   }}
-                  className="flex items-center gap-1.5 -mt-3 md:-mt-4 mb-8 md:mb-10 font-mono text-[10px] md:text-xs uppercase tracking-wider"
+                  className="hidden md:flex items-center gap-1.5 -mt-3 md:-mt-4 mb-8 md:mb-10 font-mono text-[10px] md:text-xs uppercase tracking-wider"
                 >
                   <span className={`w-1.5 h-1.5 rounded-full ${isDarkMode ? "bg-zinc-650" : "bg-zinc-450"}`} />
                   <span className={isDarkMode ? "text-zinc-500" : "text-zinc-450"}>
