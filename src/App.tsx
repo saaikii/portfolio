@@ -2476,105 +2476,105 @@ export default function App() {
   // Twin-stage scroll value mappings for About phase (word quote vs profile card)
   const firstQuoteOpacity = useTransform(
     aboutScrollProgress,
-    [0, 0.04, 0.48, 0.54],
+    [0, 0.04, 0.38, 0.44],
     [0, 1, 1, 0]
   );
   const firstQuoteScale = useTransform(
     aboutScrollProgress,
-    [0, 0.04, 0.48, 0.54],
+    [0, 0.04, 0.38, 0.44],
     [0.96, 1.0, 1.0, 0.96]
   );
   const firstQuoteY = useTransform(
     aboutScrollProgress,
-    [0, 0.04, 0.48, 0.54],
+    [0, 0.04, 0.38, 0.44],
     [20, 0, 0, -20]
   );
 
   // Staggered text component transforms for an elegant unified entry
   const introHeadlineOpacity = useTransform(
     aboutScrollProgress,
-    [0.54, 0.61, 1.0, 1.0],
+    [0.44, 0.52, 1.0, 1.0],
     [0, 1, 1, 1]
   );
   const introHeadlineY = useTransform(
     aboutScrollProgress,
-    [0.54, 0.61, 1.0, 1.0],
+    [0.44, 0.52, 1.0, 1.0],
     [25, 0, 0, 0]
   );
 
   const introBioOpacity = useTransform(
     aboutScrollProgress,
-    [0.57, 0.64, 1.0, 1.0],
+    [0.47, 0.55, 1.0, 1.0],
     [0, 1, 1, 1]
   );
   const introBioY = useTransform(
     aboutScrollProgress,
-    [0.57, 0.64, 1.0, 1.0],
+    [0.47, 0.55, 1.0, 1.0],
     [30, 0, 0, 0]
   );
 
   const introInfoOpacity = useTransform(
     aboutScrollProgress,
-    [0.60, 0.67, 1.0, 1.0],
+    [0.50, 0.58, 1.0, 1.0],
     [0, 1, 1, 1]
   );
   const introInfoY = useTransform(
     aboutScrollProgress,
-    [0.60, 0.67, 1.0, 1.0],
+    [0.50, 0.58, 1.0, 1.0],
     [20, 0, 0, 0]
   );
 
   const profileColumnOpacity = useTransform(
     aboutScrollProgress,
-    [0.54, 0.63, 1.0, 1.0],
+    [0.44, 0.54, 1.0, 1.0],
     [0, 1, 1, 1]
   );
   const profileColumnY = useTransform(
     aboutScrollProgress,
-    [0.54, 0.63, 1.0, 1.0],
+    [0.44, 0.54, 1.0, 1.0],
     [20, 0, 0, 0]
   );
 
-  const firstQuoteDisplay = useTransform(aboutScrollProgress, (val) => val < 0.54 ? "flex" : "none");
-  const secondPartDisplay = useTransform(aboutScrollProgress, (val) => val >= 0.54 ? "flex" : "none");
+  const firstQuoteDisplay = useTransform(aboutScrollProgress, (val) => val < 0.44 ? "flex" : "none");
+  const secondPartDisplay = useTransform(aboutScrollProgress, (val) => val >= 0.44 ? "flex" : "none");
 
-  const firstQuotePointerEvents = useTransform(aboutScrollProgress, (val) => (val >= 0.04 && val < 0.54) ? "auto" : "none");
-  const secondPartPointerEvents = useTransform(aboutScrollProgress, (val) => val >= 0.54 ? "auto" : "none");
+  const firstQuotePointerEvents = useTransform(aboutScrollProgress, (val) => (val >= 0.04 && val < 0.44) ? "auto" : "none");
+  const secondPartPointerEvents = useTransform(aboutScrollProgress, (val) => val >= 0.44 ? "auto" : "none");
   const aboutWrapperPointerEvents = useTransform(aboutScrollProgress, (val) => val < 0.04 ? "none" : "auto");
 
   const profileImageClipPath = useTransform(
     aboutScrollProgress,
-    [0.54, 0.68],
+    [0.44, 0.60],
     ["inset(0% 100% 0% 0%)", "inset(0% 0% 0% 0%)"]
   );
 
   const profileImageScale = useTransform(
     aboutScrollProgress,
-    [0.54, 0.68],
+    [0.44, 0.60],
     [1.18, 1.00]
   );
 
   const profileImageTranslateX = useTransform(
     aboutScrollProgress,
-    [0.54, 0.68],
+    [0.44, 0.60],
     [40, 0]
   );
 
   const backlightOpacity = useTransform(
     aboutScrollProgress,
-    [0.54, 0.68, 1.0, 1.0],
+    [0.44, 0.60, 1.0, 1.0],
     [0, 1, 1, 1]
   );
 
   const wipeLineLeft = useTransform(
     aboutScrollProgress,
-    [0.54, 0.68],
+    [0.44, 0.60],
     ["0%", "100%"]
   );
 
   const wipeLineOpacity = useTransform(
     aboutScrollProgress,
-    [0.54, 0.66, 0.68],
+    [0.44, 0.58, 0.60],
     [0, 1, 0]
   );
 
@@ -4034,7 +4034,7 @@ export default function App() {
             id="about-wrapper"
             ref={aboutScrollRef}
             style={{ pointerEvents: aboutWrapperPointerEvents as any }}
-            className="relative z-20 h-[380vh] bg-transparent mt-[-100vh]"
+            className="relative z-20 h-[210vh] sm:h-[220vh] md:h-[360vh] lg:h-[380vh] bg-transparent mt-[-100vh]"
           >
           <div 
             style={{ display: isAboutAlive ? undefined : "none" }}
@@ -4183,9 +4183,9 @@ export default function App() {
                         const idx = bioGlobalIndex;
                         bioGlobalIndex++;
 
-                        // Calculate word-reveal ranges to happen completely inside the second scroll threshold [0.55, 0.81]
-                        const startOffset = 0.55;
-                        const endOffset = 0.81;
+                        // Calculate word-reveal ranges to happen completely inside the second scroll threshold [0.48, 0.82]
+                        const startOffset = 0.48;
+                        const endOffset = 0.82;
                         const totalDuration = endOffset - startOffset;
                         
                         // Each word has its own dedicated step size so they reveal sequentially one after another
