@@ -81,31 +81,23 @@ export const ExperienceAccordionItem: React.FC<ExperienceAccordionItemProps> = (
       />
 
       <div className="flex flex-row justify-between items-center w-full relative z-10 px-3 sm:px-4 md:px-6 gap-2 sm:gap-4 md:gap-8">
-        <span className={`w-20 sm:w-28 md:w-36 font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.15em] sm:tracking-[0.3em] shrink-0 min-w-0 break-words transition-colors duration-500 ${
-          isDarkMode ? 'text-zinc-650 group-hover:text-zinc-400' : 'text-zinc-400 group-hover:text-zinc-600'
+        <div className={`w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all duration-700 ease-[0.16,1,0.3,1] shrink-0 ${
+          isOpen 
+            ? (isDarkMode ? 'bg-white text-black rotate-[225deg]' : 'bg-black text-white rotate-[225deg]') 
+            : `opacity-100 translate-x-0 md:opacity-0 md:-translate-x-4 md:group-hover:opacity-100 md:group-hover:translate-x-0 group-hover:scale-110 ${
+                isDarkMode ? 'bg-zinc-800 text-white' : 'bg-zinc-100 text-black'
+              }`
         }`}>
-          {exp.year}
-        </span>
-
-        <div className="flex items-center justify-end flex-1 gap-2 sm:gap-4 md:gap-8 min-w-0">
-          <h3 className={`text-3xl sm:text-5xl md:text-7xl lg:text-8xl font-light tracking-tight text-right leading-[1.05] break-words transition-all duration-700 ease-[0.16,1,0.3,1] ${
-            isOpen ? '' : 'group-hover:-translate-x-2'
-          } ${
-            isDarkMode ? 'text-zinc-200 group-hover:text-white' : 'text-zinc-800 group-hover:text-black'
-          } ${isOpen ? (isDarkMode ? 'text-white' : 'text-black') : ''}`}>
-            {exp.role}
-          </h3>
-
-          <div className={`w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all duration-700 ease-[0.16,1,0.3,1] shrink-0 ${
-            isOpen 
-              ? (isDarkMode ? 'bg-white text-black rotate-[225deg]' : 'bg-black text-white rotate-[225deg]') 
-              : `opacity-100 translate-x-0 md:opacity-0 md:-translate-x-4 md:group-hover:opacity-100 md:group-hover:translate-x-0 group-hover:scale-110 ${
-                  isDarkMode ? 'bg-zinc-800 text-white' : 'bg-zinc-100 text-black'
-                }`
-          }`}>
-            <Plus size={18} className="sm:w-5 sm:h-5" />
-          </div>
+          <Plus size={18} className="sm:w-5 sm:h-5" />
         </div>
+
+        <h3 className={`text-3xl sm:text-5xl md:text-7xl lg:text-8xl font-light tracking-tight text-right leading-[1.05] break-words flex-1 min-w-0 transition-all duration-700 ease-[0.16,1,0.3,1] ${
+          isOpen ? '' : 'group-hover:-translate-x-2'
+        } ${
+          isDarkMode ? 'text-zinc-200 group-hover:text-white' : 'text-zinc-800 group-hover:text-black'
+        } ${isOpen ? (isDarkMode ? 'text-white' : 'text-black') : ''}`}>
+          {exp.role}
+        </h3>
       </div>
 
       <AnimatePresence initial={false}>
@@ -118,8 +110,10 @@ export const ExperienceAccordionItem: React.FC<ExperienceAccordionItemProps> = (
             className="overflow-hidden"
           >
             <div className="pt-3 md:pt-6 pb-2 md:pb-4 px-4 md:px-6 flex flex-col md:flex-row gap-4 md:gap-16">
-              <div className="w-28 md:w-36 shrink-0 hidden md:block" />
               <div className="flex-1 max-w-3xl flex flex-col gap-2 md:gap-4 ml-auto text-right">
+                <div className={`text-xs md:text-sm font-mono uppercase tracking-widest text-right ${isDarkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                  {exp.year}
+                </div>
                 <p className={`font-display italic text-lg md:text-2xl text-right ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'}`}>
                   {exp.company}
                 </p>

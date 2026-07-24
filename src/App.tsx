@@ -754,16 +754,6 @@ const ProjectCardInner = ({
             <div className="flex flex-col gap-4 px-1">
               <div>
                 <div className="flex items-center gap-3 mb-2 md:mb-3">
-                  <span
-                    className={`font-mono text-[10px] md:text-xs uppercase tracking-widest ${
-                      isDarkMode ? "text-zinc-500" : "text-zinc-400"
-                    }`}
-                  >
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span
-                    className={`h-px flex-1 ${isDarkMode ? "bg-zinc-800" : "bg-zinc-200"}`}
-                  />
                   <p
                     className={`text-[10px] md:text-xs font-mono uppercase tracking-widest ${
                       isDarkMode ? "text-zinc-500" : "text-zinc-400"
@@ -771,6 +761,9 @@ const ProjectCardInner = ({
                   >
                     {getProjectLocalizedValue(project, "category", currentLang)}
                   </p>
+                  <span
+                    className={`h-px flex-1 ${isDarkMode ? "bg-zinc-800" : "bg-zinc-200"}`}
+                  />
                 </div>
                 <h3
                   className={`text-2xl sm:text-3xl md:text-4xl font-light tracking-tighter transition-colors group-hover:text-zinc-500 ${
@@ -847,13 +840,10 @@ const PlaceholderProjectCard = ({
         <div className="flex flex-col gap-4 px-1">
           <div>
             <div className="flex items-center gap-3 mb-2 md:mb-3">
-              <span className={`font-mono text-[10px] md:text-xs uppercase tracking-widest ${isDarkMode ? "text-zinc-550" : "text-zinc-400"}`}>
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <span className={`h-px flex-1 ${isDarkMode ? "bg-zinc-805" : "bg-zinc-205"}`} />
               <p className={`text-[10px] md:text-xs font-mono uppercase tracking-widest ${isDarkMode ? "text-zinc-550" : "text-zinc-400"}`}>
                 {getProjectLocalizedValue(project, "category", currentLang)}
               </p>
+              <span className={`h-px flex-1 ${isDarkMode ? "bg-zinc-805" : "bg-zinc-205"}`} />
             </div>
             <h3 className={`text-2xl sm:text-3xl md:text-4xl font-light tracking-tighter ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}>
               {getProjectLocalizedValue(project, "title", currentLang)}

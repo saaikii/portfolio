@@ -370,37 +370,20 @@ export default function HoverImageReveal({
             textAlign: alignToText[align],
           };
 
-          const formattedNumber = String(i + 1).padStart(2, "0");
-          const numberColor = isHovered 
-            ? (activeThemeHex || "#3178c6") 
-            : dimColor;
-
-          const numberStyle: CSSProperties = {
-            display: "block",
-            color: numberColor,
-            transition: "color 0.25s ease",
-            fontFamily: "var(--font-display), 'Playfair Display', serif",
-            fontStyle: "italic",
-            fontSize: "0.3em",
-            fontWeight: "400",
-            letterSpacing: "0.03em",
-          };
-
           const inner = (
             <motion.div
               style={{ position: "relative", width: "100%" }}
               animate={{ y: isHovered ? "-100%" : "0%" }}
               transition={transition}
             >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" }}>
+              <div style={{ display: "flex", justifyContent: alignToFlex[align], alignItems: "center", width: "100%" }}>
                 <span style={copyStyle}>{item.text}</span>
-                <span style={numberStyle}>{formattedNumber}</span>
               </div>
               <div
                 aria-hidden
                 style={{
                   display: "flex",
-                  justifyContent: "space-between",
+                  justifyContent: alignToFlex[align],
                   alignItems: "center",
                   width: "100%",
                   position: "absolute",
@@ -409,7 +392,6 @@ export default function HoverImageReveal({
                 }}
               >
                 <span style={copyStyle}>{item.text}</span>
-                <span style={numberStyle}>{formattedNumber}</span>
               </div>
             </motion.div>
           );
