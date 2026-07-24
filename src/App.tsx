@@ -2466,105 +2466,105 @@ export default function App() {
   // Twin-stage scroll value mappings for About phase (word quote vs profile card)
   const firstQuoteOpacity = useTransform(
     aboutScrollProgress,
-    [0, 0.04, 0.38, 0.44],
+    [0, 0.04, 0.42, 0.48],
     [0, 1, 1, 0]
   );
   const firstQuoteScale = useTransform(
     aboutScrollProgress,
-    [0, 0.04, 0.38, 0.44],
+    [0, 0.04, 0.42, 0.48],
     [0.96, 1.0, 1.0, 0.96]
   );
   const firstQuoteY = useTransform(
     aboutScrollProgress,
-    [0, 0.04, 0.38, 0.44],
+    [0, 0.04, 0.42, 0.48],
     [20, 0, 0, -20]
   );
 
   // Staggered text component transforms for an elegant unified entry
   const introHeadlineOpacity = useTransform(
     aboutScrollProgress,
-    [0.44, 0.52, 1.0, 1.0],
+    [0.48, 0.56, 1.0, 1.0],
     [0, 1, 1, 1]
   );
   const introHeadlineY = useTransform(
     aboutScrollProgress,
-    [0.44, 0.52, 1.0, 1.0],
+    [0.48, 0.56, 1.0, 1.0],
     [25, 0, 0, 0]
   );
 
   const introBioOpacity = useTransform(
     aboutScrollProgress,
-    [0.47, 0.55, 1.0, 1.0],
+    [0.51, 0.59, 1.0, 1.0],
     [0, 1, 1, 1]
   );
   const introBioY = useTransform(
     aboutScrollProgress,
-    [0.47, 0.55, 1.0, 1.0],
+    [0.51, 0.59, 1.0, 1.0],
     [30, 0, 0, 0]
   );
 
   const introInfoOpacity = useTransform(
     aboutScrollProgress,
-    [0.50, 0.58, 1.0, 1.0],
+    [0.54, 0.62, 1.0, 1.0],
     [0, 1, 1, 1]
   );
   const introInfoY = useTransform(
     aboutScrollProgress,
-    [0.50, 0.58, 1.0, 1.0],
+    [0.54, 0.62, 1.0, 1.0],
     [20, 0, 0, 0]
   );
 
   const profileColumnOpacity = useTransform(
     aboutScrollProgress,
-    [0.44, 0.54, 1.0, 1.0],
+    [0.48, 0.58, 1.0, 1.0],
     [0, 1, 1, 1]
   );
   const profileColumnY = useTransform(
     aboutScrollProgress,
-    [0.44, 0.54, 1.0, 1.0],
+    [0.48, 0.58, 1.0, 1.0],
     [20, 0, 0, 0]
   );
 
-  const firstQuoteDisplay = useTransform(aboutScrollProgress, (val) => val < 0.44 ? "flex" : "none");
-  const secondPartDisplay = useTransform(aboutScrollProgress, (val) => val >= 0.44 ? "flex" : "none");
+  const firstQuoteDisplay = useTransform(aboutScrollProgress, (val) => val < 0.48 ? "flex" : "none");
+  const secondPartDisplay = useTransform(aboutScrollProgress, (val) => val >= 0.48 ? "flex" : "none");
 
-  const firstQuotePointerEvents = useTransform(aboutScrollProgress, (val) => (val >= 0.04 && val < 0.44) ? "auto" : "none");
-  const secondPartPointerEvents = useTransform(aboutScrollProgress, (val) => val >= 0.44 ? "auto" : "none");
+  const firstQuotePointerEvents = useTransform(aboutScrollProgress, (val) => (val >= 0.04 && val < 0.48) ? "auto" : "none");
+  const secondPartPointerEvents = useTransform(aboutScrollProgress, (val) => val >= 0.48 ? "auto" : "none");
   const aboutWrapperPointerEvents = useTransform(aboutScrollProgress, (val) => val < 0.04 ? "none" : "auto");
 
   const profileImageClipPath = useTransform(
     aboutScrollProgress,
-    [0.44, 0.60],
+    [0.48, 0.64],
     ["inset(0% 100% 0% 0%)", "inset(0% 0% 0% 0%)"]
   );
 
   const profileImageScale = useTransform(
     aboutScrollProgress,
-    [0.44, 0.60],
+    [0.48, 0.64],
     [1.18, 1.00]
   );
 
   const profileImageTranslateX = useTransform(
     aboutScrollProgress,
-    [0.44, 0.60],
+    [0.48, 0.64],
     [40, 0]
   );
 
   const backlightOpacity = useTransform(
     aboutScrollProgress,
-    [0.44, 0.60, 1.0, 1.0],
+    [0.48, 0.64, 1.0, 1.0],
     [0, 1, 1, 1]
   );
 
   const wipeLineLeft = useTransform(
     aboutScrollProgress,
-    [0.44, 0.60],
+    [0.48, 0.64],
     ["0%", "100%"]
   );
 
   const wipeLineOpacity = useTransform(
     aboutScrollProgress,
-    [0.44, 0.58, 0.60],
+    [0.48, 0.62, 0.64],
     [0, 1, 0]
   );
 
@@ -3952,7 +3952,7 @@ export default function App() {
                   display: heroDisplay,
                   transformOrigin: "220% center",
                 }}
-                className={`relative text-[20vw] md:text-[20vw] font-display font-light italic tracking-tighter leading-none whitespace-nowrap pointer-events-none z-[-1] flex items-center justify-center overflow-visible ${isDarkMode ? "text-zinc-200" : "text-zinc-950"}`}
+                className={`relative text-[26vw] sm:text-[22vw] md:text-[20vw] font-display font-light italic tracking-tighter leading-none whitespace-nowrap pointer-events-none z-[-1] flex items-center justify-center overflow-visible ${isDarkMode ? "text-zinc-200" : "text-zinc-950"}`}
                 initial="hidden"
                 animate={progress >= 100 ? "visible" : "hidden"}
                 variants={{
@@ -4024,7 +4024,7 @@ export default function App() {
             id="about-wrapper"
             ref={aboutScrollRef}
             style={{ pointerEvents: aboutWrapperPointerEvents as any }}
-            className="relative z-20 h-[340vh] sm:h-[360vh] md:h-[360vh] lg:h-[380vh] bg-transparent mt-[-100vh]"
+            className="relative z-20 h-[540vh] sm:h-[360vh] md:h-[360vh] lg:h-[380vh] bg-transparent mt-[-100vh]"
           >
           <div 
             style={{ display: isAboutAlive ? undefined : "none" }}
@@ -4072,9 +4072,9 @@ export default function App() {
                       const idx = globalIndex;
                       globalIndex++;
 
-                      // Calculate word-reveal ranges to happen completely inside the first scroll threshold [0.02, 0.41]
+                      // Calculate word-reveal ranges to happen completely inside [0.02, 0.28]
                       const startOffset = 0.02;
-                      const endOffset = 0.41;
+                      const endOffset = 0.28;
                       const totalDuration = endOffset - startOffset;
                       
                       // Each word has its own dedicated step size so they reveal sequentially one after another
@@ -4895,7 +4895,7 @@ export default function App() {
               <a
                 href="#home"
                 onClick={(e) => scrollToSection(e, "home")}
-                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-xs sm:text-sm md:text-lg lg:text-xl uppercase text-right ${isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-500"}`}
+                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right ${isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-500"}`}
               >
                 {TRANSLATIONS[currentLang].home?.toUpperCase() || "HOME"}
                 <ArrowUpRight
@@ -4906,7 +4906,7 @@ export default function App() {
               <a
                 href="#about"
                 onClick={(e) => scrollToSection(e, "about")}
-                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-xs sm:text-sm md:text-lg lg:text-xl uppercase text-right ${isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-500"}`}
+                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right ${isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-500"}`}
               >
                 {TRANSLATIONS[currentLang].about?.toUpperCase() || "ABOUT"}
                 <ArrowUpRight
@@ -4917,7 +4917,7 @@ export default function App() {
               <a
                 href="#works"
                 onClick={(e) => scrollToSection(e, "works")}
-                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-xs sm:text-sm md:text-lg lg:text-xl uppercase text-right ${isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-500"}`}
+                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right ${isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-500"}`}
               >
                 {TRANSLATIONS[currentLang].works?.toUpperCase() || "WORKS"}
                 <ArrowUpRight
@@ -4928,7 +4928,7 @@ export default function App() {
               <a
                 href="#experiences"
                 onClick={(e) => scrollToSection(e, "experiences")}
-                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-xs sm:text-sm md:text-lg lg:text-xl uppercase text-right ${isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-500"}`}
+                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right ${isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-500"}`}
               >
                 {TRANSLATIONS[currentLang].experiences?.toUpperCase() || "EXPERIENCES"}
                 <ArrowUpRight
@@ -4938,7 +4938,7 @@ export default function App() {
               </a>
               <button
                 onClick={handleContactAction}
-                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-xs sm:text-sm md:text-lg lg:text-xl uppercase cursor-pointer text-right ${isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-500"}`}
+                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase cursor-pointer text-right ${isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-500"}`}
               >
                 {TRANSLATIONS[currentLang].letsTalk?.toUpperCase() || "CONTACT"}
                 <ArrowUpRight

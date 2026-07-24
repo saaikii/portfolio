@@ -117,7 +117,7 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
       <motion.nav
         variants={menuVariants}
         style={{ willChange: "transform" }}
-        className={`absolute top-0 right-0 h-full w-full sm:w-[500px] md:w-[540px] shadow-2xl flex flex-col justify-between pt-6 pr-6 pb-12 pl-12 md:pt-8 md:pr-8 md:pb-16 md:pl-20 border-l pointer-events-auto transition-colors duration-500 ${
+        className={`absolute top-0 right-0 h-full w-full sm:w-[500px] md:w-[540px] shadow-2xl flex flex-col justify-between pt-6 pr-6 pb-12 pl-8 sm:pl-12 md:pt-8 md:pr-8 md:pb-16 md:pl-20 border-l pointer-events-auto transition-colors duration-500 ${
           isMenuDark 
             ? "bg-zinc-950 text-zinc-100 border-zinc-900" 
             : "bg-white text-zinc-900 border-zinc-100"
@@ -177,10 +177,10 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
                       }
                       onClose();
                     }}
-                    className="group flex items-baseline w-full text-left font-sans text-3xl sm:text-4xl md:text-5xl font-light tracking-tight transition-all duration-350 py-1"
+                    className="group flex items-baseline w-full text-left font-sans text-4xl sm:text-4xl md:text-5xl font-light tracking-tight transition-all duration-350 py-1"
                   >
                      {/* Number label in fine grey font */}
-                    <span className={`font-mono text-xs sm:text-sm mr-4 md:mr-6 transition-colors duration-300 ${
+                    <span className={`font-mono text-xs sm:text-sm mr-3 sm:mr-4 md:mr-6 transition-colors duration-300 ${
                       isMenuDark
                         ? "text-zinc-600 group-hover:text-zinc-400"
                         : "text-zinc-400 group-hover:text-zinc-600"
