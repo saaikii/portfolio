@@ -34,7 +34,6 @@ import {
   useTransform,
   useSpring,
   useMotionValue,
-  useMotionValueEvent,
   useInView,
 } from "motion/react";
 import TerminalLoader from "./components/TerminalLoader";
@@ -638,11 +637,10 @@ const ProjectCardInner = ({
   isVisible = true,
   currentLang = "en",
 }: ProjectCardProps) => {
-  const containerRef = useRef<HTMLDivElement>(null);
   const [isHovered, setIsHovered] = useState(false);
 
   return (
-    <div id={`project-card-${project.id}`} ref={containerRef} className="w-full relative">
+    <div id={`project-card-${project.id}`} className="w-full relative">
       <motion.div
         initial={{ opacity: 0, x: index % 2 === 0 ? -25 : 25, y: 15 }}
         whileInView={{ opacity: 1, x: 0, y: 0 }}
@@ -1412,7 +1410,6 @@ export default function App() {
   const isHomeAlive = useMemo(() => activeSection === "home" || activeSection === "about", [activeSection]);
   const isAboutAlive = useMemo(() => activeSection === "home" || activeSection === "about" || activeSection === "works", [activeSection]);
   const isWorksAlive = useMemo(() => activeSection === "about" || activeSection === "works" || activeSection === "experiences", [activeSection]);
-  const isExperiencesAlive = useMemo(() => activeSection === "works" || activeSection === "experiences", [activeSection]);
   const [showCookieConsent, setShowCookieConsent] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [isProjectModalActive, setIsProjectModalActive] = useState(false);
