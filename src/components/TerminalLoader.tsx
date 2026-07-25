@@ -1,11 +1,10 @@
 import React, { useEffect, useState, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import GridScan from "./GridScan";
 
 interface TerminalLoaderProps {
   onComplete: () => void;
   setProgress: React.Dispatch<React.SetStateAction<number>>;
-  themeHex: string;
+  themeHex?: string;
   isDarkMode?: boolean;
   currentLang?: string;
 }
@@ -53,11 +52,10 @@ export default function TerminalLoader({
       if (progressRatio < 1) {
         animationFrameId = requestAnimationFrame(step);
       } else {
-        // Mark as finished to stop WebGL render before curtain opens
         setIsFinished(true);
         setTimeout(() => {
           onCompleteRef.current();
-        }, 100);
+        }, 80);
       }
     };
 
@@ -68,16 +66,14 @@ export default function TerminalLoader({
     };
   }, []);
 
-  // Strict high-contrast colors (White for dark mode, Dark Zinc for light mode - NOT synced with footer theme)
+  // Pure high-contrast bar fill color (White for dark mode, Dark Zinc for light mode)
   const barFillColor = isDarkMode ? "#ffffff" : "#18181b";
-  const gridScanColor = isDarkMode ? "#ffffff" : "#18181b";
-  const gridLinesColor = isDarkMode ? "#27272a" : "#d4d4d8";
 
   return (
     <AnimatePresence>
       {!isFinished && (
         <motion.div
-          key="gridscan-minimalist-loader"
+          key="minimalist-loader"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2, ease: "easeOut" }}
@@ -85,26 +81,6 @@ export default function TerminalLoader({
             isDarkMode ? "bg-[#09090b] text-zinc-100" : "bg-[#fafafa] text-zinc-900"
           }`}
         >
-          {/* ReactBits GridScan Background Layer - Pure White in dark mode, Dark in light mode */}
-          {!isFinished && (
-            <div className="absolute inset-0 pointer-events-none z-0 opacity-80">
-              <GridScan
-                sensitivity={0.4}
-                lineThickness={1}
-                linesColor={gridLinesColor}
-                scanColor={gridScanColor}
-                scanOpacity={0.8}
-                gridScale={0.12}
-                scanDuration={0.8}
-                scanDelay={0.05}
-                scanGlow={0.85}
-                scanDirection="pingpong"
-                enablePost={false}
-                noiseIntensity={0.005}
-              />
-            </div>
-          )}
-
           {/* Center Stage: Pure Percentage & Progress Bar */}
           <div className="relative z-10 flex flex-col items-center justify-center w-full max-w-sm sm:max-w-md mx-auto text-center space-y-6 sm:space-y-8 p-8">
             {/* Numerical Display Counter */}
