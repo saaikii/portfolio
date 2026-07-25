@@ -3651,12 +3651,12 @@ export default function App() {
               {[...Array(5)].map((_, i) => (
                 <motion.div
                   key={i}
-                  initial={{ y: 0 }}
-                  animate={progress >= 100 ? { y: "-100%" } : { y: 0 }}
+                  initial={{ y: "0%" }}
+                  animate={progress >= 100 ? { y: "-100%" } : { y: "0%" }}
                   transition={{
-                    duration: 0.85,
+                    duration: 0.8,
                     ease: [0.76, 0, 0.24, 1],
-                    delay: i * 0.08
+                    delay: progress >= 100 ? 0.1 + i * 0.07 : 0
                   }}
                   style={{
                     left: `${i * 20}%`,
@@ -3664,6 +3664,8 @@ export default function App() {
                     position: "absolute",
                     top: 0,
                     height: "100%",
+                    willChange: "transform",
+                    transform: "translate3d(0,0,0)",
                     borderLeft: isDarkMode 
                       ? "1px solid rgba(255,255,255,0.18)" 
                       : "1px solid rgba(0,0,0,0.15)",
@@ -3674,7 +3676,7 @@ export default function App() {
                       ? "1px solid rgba(255,255,255,0.18)" 
                       : "1px solid rgba(0,0,0,0.15)"
                   }}
-                  className={`h-full ${isDarkMode ? "bg-zinc-950" : "bg-zinc-100"}`}
+                  className={`h-full ${isDarkMode ? "bg-[#09090b]" : "bg-[#fafafa]"}`}
                   onAnimationComplete={() => {
                     if (progress >= 100 && i === 4) {
                       setIsAppLoading(false);
@@ -3687,7 +3689,7 @@ export default function App() {
             {/* Foreground Terminal Boot Screen */}
             <motion.div
               animate={{ opacity: progress >= 100 ? 0 : 1 }}
-              transition={{ duration: 0.35, ease: "easeInOut" }}
+              transition={{ duration: 0.15, ease: "easeOut" }}
               className="absolute inset-0 z-[2]"
               style={{ pointerEvents: progress >= 100 ? "none" : "auto" }}
             >
