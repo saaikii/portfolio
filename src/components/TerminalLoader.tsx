@@ -3,36 +3,28 @@ import { motion, AnimatePresence } from "motion/react";
 
 interface TerminalLoaderProps {
   onComplete: () => void;
-  setProgress: React.Dispatch<React.SetStateAction<number>>;
-  themeHex?: string;
   isDarkMode?: boolean;
-  currentLang?: string;
 }
 
 export default function TerminalLoader({
   onComplete,
-  setProgress,
   isDarkMode = true,
 }: TerminalLoaderProps) {
   const [displayProgress, setDisplayProgress] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
 
   const onCompleteRef = useRef(onComplete);
-  const setProgressRef = useRef(setProgress);
 
   useEffect(() => {
     onCompleteRef.current = onComplete;
   }, [onComplete]);
 
-  useEffect(() => {
-    setProgressRef.current = setProgress;
-  }, [setProgress]);
-
   // Smooth numerical counter animation from 0 to 100
+  // Optimized to ONLY update local component state, avoiding parent App re-renders
   useEffect(() => {
     let animationFrameId: number;
     let startTime: number | null = null;
-    const DURATION = 1500; // 1.5s smooth duration
+    const DURATION = 1400; // 1.4s buttery smooth duration
 
     const step = (timestamp: number) => {
       if (!startTime) startTime = timestamp;
@@ -47,15 +39,15 @@ export default function TerminalLoader({
       );
 
       setDisplayProgress(easedProgress);
-      setProgressRef.current(easedProgress);
 
       if (progressRatio < 1) {
         animationFrameId = requestAnimationFrame(step);
       } else {
         setIsFinished(true);
-        setTimeout(() => {
+        // Slightly yield before calling parent onComplete to ensure last frame render
+        requestAnimationFrame(() => {
           onCompleteRef.current();
-        }, 80);
+        });
       }
     };
 
@@ -76,7 +68,7 @@ export default function TerminalLoader({
           key="minimalist-loader"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.2, ease: "easeOut" }}
+          transition={{ duration: 0.15, ease: "easeOut" }}
           className={`fixed inset-0 z-[110] flex items-center justify-center p-6 sm:p-10 font-mono select-none overflow-hidden transition-colors duration-300 ${
             isDarkMode ? "bg-[#09090b] text-zinc-100" : "bg-[#fafafa] text-zinc-900"
           }`}

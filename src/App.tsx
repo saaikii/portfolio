@@ -1696,13 +1696,11 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (progress >= 100 && !startMainAnimations) {
-      const timer = setTimeout(() => {
-        setStartMainAnimations(true);
-      }, 300);
-      return () => clearTimeout(timer);
+    // Only trigger main animations if loader is done or skipped
+    if (!isAppLoading && !startMainAnimations) {
+      setStartMainAnimations(true);
     }
-  }, [progress, startMainAnimations]);
+  }, [isAppLoading, startMainAnimations]);
 
   const lastRoutedPathRef = useRef("");
   const isScrollingToTopRef = useRef(false);
@@ -3654,9 +3652,9 @@ export default function App() {
                   initial={{ y: "0%" }}
                   animate={progress >= 100 ? { y: "-100%" } : { y: "0%" }}
                   transition={{
-                    duration: 0.8,
+                    duration: 0.75,
                     ease: [0.76, 0, 0.24, 1],
-                    delay: progress >= 100 ? 0.1 + i * 0.07 : 0
+                    delay: progress >= 100 ? 0.05 + i * 0.06 : 0
                   }}
                   style={{
                     left: `${i * 20}%`,
@@ -3680,6 +3678,7 @@ export default function App() {
                   onAnimationComplete={() => {
                     if (progress >= 100 && i === 4) {
                       setIsAppLoading(false);
+                      setStartMainAnimations(true);
                     }
                   }}
                 />
@@ -3695,10 +3694,7 @@ export default function App() {
             >
               <TerminalLoader 
                 onComplete={() => setProgress(100)} 
-                setProgress={setProgress} 
-                themeHex={activeTheme.hex}
                 isDarkMode={isDarkMode}
-                currentLang={currentLang}
               />
             </motion.div>
           </div>
