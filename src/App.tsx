@@ -7,6 +7,7 @@ import {
   ArrowUp,
   Facebook,
   Github,
+  Linkedin,
   X,
   Layout,
   Layers,
@@ -4844,6 +4845,15 @@ export default function App() {
             >
               <div className="flex flex-row gap-3 sm:gap-4 items-center justify-start md:justify-center pointer-events-auto pt-0.5 md:pt-1">
                 <a
+                  href="https://www.linkedin.com/in/rafael-abad-1ba458417"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`text-zinc-400 ${isDarkMode ? "hover:text-white" : "hover:text-zinc-900"} transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110`}
+                  title="LinkedIn"
+                >
+                  <Linkedin size={20} className="sm:w-[24px] sm:h-[24px]" />
+                </a>
+                <a
                   href="https://github.com/saaikii"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -5540,6 +5550,19 @@ export default function App() {
                         fill="currentColor"
                         strokeWidth={0}
                       />
+                    </a>
+                    <a
+                      href="https://www.linkedin.com/in/rafael-abad-1ba458417"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`w-10 h-10 flex items-center justify-center rounded-full border transition-all duration-300 hover:scale-110 ${
+                        isDarkMode 
+                          ? "border-zinc-900 text-zinc-400 hover:text-[#0A66C2] hover:border-zinc-700 bg-zinc-900/40" 
+                          : "border-zinc-200 text-zinc-500 hover:text-[#0A66C2] hover:border-zinc-300 bg-white shadow-sm"
+                      }`}
+                      title="LinkedIn"
+                    >
+                      <Linkedin size={16} />
                     </a>
                     <a
                       href="https://github.com/saaikii"

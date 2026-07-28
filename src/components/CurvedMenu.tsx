@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import {
   Facebook,
   Github,
+  Linkedin,
   ArrowUpRight,
   Sun,
   Moon,
@@ -239,6 +240,19 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
                 aria-label="Facebook"
               >
                 <Facebook size={24} />
+              </a>
+              <a
+                href="https://www.linkedin.com/in/rafael-abad-1ba458417"
+                target="_blank"
+                rel="noreferrer"
+                className={`hover:scale-110 transition-all p-3 rounded-full border ${
+                  isMenuDark
+                    ? "border-zinc-900 hover:bg-zinc-900 hover:text-white"
+                    : "border-zinc-100 hover:bg-zinc-50 hover:text-zinc-900"
+                }`}
+                aria-label="LinkedIn"
+              >
+                <Linkedin size={24} />
               </a>
               <a
                 href="https://github.com/saaikii"
