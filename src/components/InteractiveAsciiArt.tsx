@@ -197,15 +197,39 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const landStartTimeRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    landStartTimeRef.current = null;
-  }, [animationTrigger]);
-
   const [isInView, setIsInView] = useState(false);
+  const scrollProgressRef = useRef<number>(0);
+  const targetScrollProgressRef = useRef<number>(0);
 
-  // Screen intersection check to pause execution off-screen
+  // Passive window scroll & resize listener to track container scroll progress without RAF layout thrashing
+  useEffect(() => {
+    const updateScrollProgress = () => {
+      const container = containerRef.current;
+      if (!container) return;
+      const rect = container.getBoundingClientRect();
+      const windowHeight = window.innerHeight || 800;
+
+      // Emergence starts when footer top enters lower viewport (0.95 * windowHeight)
+      // and completes as user scrolls down through the footer section (0.05 * windowHeight)
+      const startY = windowHeight * 0.95;
+      const endY = windowHeight * 0.05;
+      const totalDist = Math.max(100, startY - endY);
+
+      const progress = (startY - rect.top) / totalDist;
+      targetScrollProgressRef.current = Math.max(0, Math.min(1.0, progress));
+    };
+
+    window.addEventListener("scroll", updateScrollProgress, { passive: true });
+    window.addEventListener("resize", updateScrollProgress, { passive: true });
+    updateScrollProgress();
+
+    return () => {
+      window.removeEventListener("scroll", updateScrollProgress);
+      window.removeEventListener("resize", updateScrollProgress);
+    };
+  }, [isInView]);
+
+  // Screen intersection check to pause execution off-screen with wide margin for instant emergence
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -215,7 +239,7 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
         setIsInView(entry.isIntersecting);
       },
       {
-        rootMargin: "250px 0px 250px 0px",
+        rootMargin: "450px 0px 450px 0px",
         threshold: 0.01,
       }
     );
@@ -304,7 +328,7 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    if (!isInView || !isLanded) {
+    if (!isInView) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       return;
     }
@@ -320,7 +344,7 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
     let lastTime = 0;
     let smoothDevX = 0;
     let smoothDevY = 0;
-    const fpsInterval = 1000 / 36; // Capped at 36 FPS for extremely low overhead while remaining silky smooth
+    const fpsInterval = 1000 / 60; // 60 FPS for ultra-smooth rendering and motion
 
     let animId: number;
     let width = (canvas.width = container.clientWidth || window.innerWidth);
@@ -335,19 +359,6 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
 
     const render = (timeFrame: number) => {
       animId = requestAnimationFrame(render);
-
-      if (!lastDrawTime) {
-        lastDrawTime = timeFrame;
-      }
-      const elapsed = timeFrame - lastDrawTime;
-
-      // Throttle rendering
-      if (elapsed < fpsInterval) return;
-      lastDrawTime = timeFrame - (elapsed % fpsInterval);
-
-      if (landStartTimeRef.current === null) {
-        landStartTimeRef.current = timeFrame;
-      }
 
       ctx.clearRect(0, 0, width, height);
 
@@ -367,6 +378,10 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
       const maxParallaxX = 40;
       const maxParallaxY = 30;
 
+      // Smoothly interpolate scroll progress for liquid motion without frame drops
+      scrollProgressRef.current += (targetScrollProgressRef.current - scrollProgressRef.current) * 0.12;
+      const scrollProgress = scrollProgressRef.current;
+
       // Left Rose: horizontal is inverted (moves inward on left move); vertical is NOT inverted (moves down on down move)
       const leftRoseParallaxX = -smoothDevX * maxParallaxX;
       const leftRoseParallaxY = smoothDevY * maxParallaxY;
@@ -383,7 +398,7 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
 
       const t = timeFrame * 0.001;
       const isDark = isDarkModeRef.current;
-      const landProgress = 1.0;
+
       let [tr, tg, tb] = themeColorRef.current;
       if (isRainbowRef.current) {
         const hue = (timeFrame / 33.333) % 360;
@@ -410,36 +425,32 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
       // Centered position slightly shifted down so it doesn't get cut off at the top
       const startY = (height - artH) / 2 + (isMobile ? 15 : 30);
 
-      ctx.font = `bold ${finalFontSize.toFixed(1)}px system-ui, -apple-system, sans-serif`;
+      let currentFillStyle = "";
+      let currentFont = "";
+
+      const setFillStyle = (style: string) => {
+        if (style !== currentFillStyle) {
+          ctx.fillStyle = style;
+          currentFillStyle = style;
+        }
+      };
+
+      const setFont = (fontStr: string) => {
+        if (fontStr !== currentFont) {
+          ctx.font = fontStr;
+          currentFont = fontStr;
+        }
+      };
+
+      const fontMain = `bold ${finalFontSize.toFixed(1)}px system-ui, -apple-system, sans-serif`;
+      setFont(fontMain);
       ctx.textBaseline = "top";
 
       const radiusSq = m.radius * m.radius;
 
       activeChars.forEach((item, idx) => {
-        // Static rest state (no continuous sway) as requested
-        const sway = 0;
-
-        // Growth progress calculation
-        // item.v goes from 0 (top/bloom) to 1 (bottom/stem)
-        // We want bottom to grow first (v=1), top to grow last (v=0)
-        // baseVertical ranges from 0.0 at the bottom (v=1.0) to 0.72 at the top (v=0.0)
-        const baseVertical = (1.0 - item.v) * 0.72;
-        
-        // Add a high-frequency stable per-pixel stagger delay to make characters appear individually by pixel
-        const pixelDelay = item.noise * 0.16;
-        const startP = baseVertical + pixelDelay;
-        
-        // Each individual pixel completes its grow-in quickly (over 12% of the timeline) once its start threshold is crossed
-        const charP = Math.max(0, Math.min(1.0, (landProgress - startP) / 0.12));
-        
-        // Easing for individual character entrance
-        const easedCharP = charP * charP * (3 - 2 * charP); // smoothstep
-
-        // Elegant micro rising effect during growth (starts slightly lower and sprouts upwards)
-        const riseOffset = 8.0 * (1.0 - easedCharP);
-
-        const originalPx = startX + (item.col - minCol) * cw + sway;
-        const originalPy = startY + (item.row - minRow) * ch + riseOffset;
+        const originalPx = startX + (item.col - minCol) * cw;
+        const originalPy = startY + (item.row - minRow) * ch;
 
         let warpX = originalPx;
         let warpY = originalPy;
@@ -474,56 +485,24 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
 
         const activeTrail = trailVal[idx];
 
-        // Only render if this character has started growing
-        if (easedCharP > 0) {
-          const baseOpacity = isDark
-            ? (isPreview ? 0.95 : 0.55 + (1.0 - item.v) * 0.40)
-            : (isPreview ? 0.95 : 0.65 + (1.0 - item.v) * 0.30);
+        const activeOpacity = isDark
+          ? (isPreview ? 0.95 : 0.55 + (1.0 - item.v) * 0.40)
+          : (isPreview ? 0.95 : 0.65 + (1.0 - item.v) * 0.30);
 
-          // Scaled opacity based on character growth progress
-          const activeOpacity = baseOpacity * easedCharP;
+        if (activeTrail > 0.02) {
+          // High-fidelity block cell background highlight trail
+          const trailAlphaStr = activeTrail.toFixed(2);
+          setFillStyle(`rgba(${tr}, ${tg}, ${tb}, ${trailAlphaStr})`);
+          ctx.fillRect((warpX - 0.5) | 0, warpY | 0, (cw + 1) | 0, ch | 0);
 
-          // Gentle tip glow (brightens slightly as the character is actively sprouting/unfurling)
-          const growthGlow = Math.sin(charP * Math.PI) * 0.45; // peaks at 0.45 when charP is 0.5
-
-          if (activeTrail > 0.02) {
-            // High-fidelity block cell background highlight trail
-            const blockOpacity = activeTrail * easedCharP;
-
-            // Draw solid rectangular background block covering the character cell
-            ctx.fillStyle = `rgba(${tr}, ${tg}, ${tb}, ${blockOpacity})`;
-            ctx.fillRect(warpX - 0.5, warpY, cw + 1.0, ch);
-
-            // Draw the character on top of the block in its flat negative cutout color (the background color)
-            if (isDark) {
-              ctx.fillStyle = `rgba(0, 0, 0, ${blockOpacity})`;
-            } else {
-              ctx.fillStyle = `rgba(255, 255, 255, ${blockOpacity})`;
-            }
-          } else {
-            // Normal elegant render state (no hover block highlight)
-            let color = "";
-            if (growthGlow > 0) {
-              const hoverOpacity = activeOpacity + (1.0 - activeOpacity) * growthGlow;
-              if (isDark) {
-                const rCol = Math.min(255, Math.floor(tr + (255 - tr) * growthGlow * 0.5));
-                const gCol = Math.min(255, Math.floor(tg + (255 - tg) * growthGlow * 0.5));
-                const bCol = Math.min(255, Math.floor(tb + (255 - tb) * growthGlow * 0.5));
-                color = `rgba(${rCol}, ${gCol}, ${bCol}, ${hoverOpacity})`;
-              } else {
-                const rCol = Math.max(0, Math.floor(tr * (1.0 - growthGlow * 0.25)));
-                const gCol = Math.max(0, Math.floor(tg * (1.0 - growthGlow * 0.25)));
-                const bCol = Math.max(0, Math.floor(tb * (1.0 - growthGlow * 0.25)));
-                color = `rgba(${rCol}, ${gCol}, ${bCol}, ${hoverOpacity})`;
-              }
-            } else {
-              color = `rgba(${tr}, ${tg}, ${tb}, ${activeOpacity})`;
-            }
-            ctx.fillStyle = color;
-          }
-
-          ctx.fillText(item.char, warpX, warpY);
+          // Draw the character on top of the block in its flat negative cutout color (the background color)
+          setFillStyle(isDark ? `rgba(0, 0, 0, ${trailAlphaStr})` : `rgba(255, 255, 255, ${trailAlphaStr})`);
+        } else {
+          const roundedOp = (Math.round(activeOpacity * 40) / 40).toFixed(2);
+          setFillStyle(`rgba(${tr}, ${tg}, ${tb}, ${roundedOp})`);
         }
+
+        ctx.fillText(item.char, (warpX + 0.5) | 0, (warpY + 0.5) | 0);
       });
 
       // Sizing and positioning calculations for small roses (ROSE_ART_2)
@@ -544,22 +523,22 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
       const showSideRoses = width >= 1024 && (leftStartX > 20) && (rightStartX + artW2 < width - 20);
 
       if (showSideRoses) {
+        // Smoothstep curve for natural, cinematic scroll-driven emergence
+        const easedSideProgress = scrollProgress * scrollProgress * (3.0 - 2.0 * scrollProgress);
+        const emergenceOpacity = Math.min(1.0, scrollProgress * 1.8);
+
+        // Offsets to emerge smoothly from outer screen edges as you scroll down
+        const leftSideSlideX = -(leftStartX + artW2 + 90) * (1.0 - easedSideProgress);
+        const rightSideSlideX = (width - rightStartX + 90) * (1.0 - easedSideProgress);
+        const sideRiseOffset = 20.0 * (1.0 - easedSideProgress);
+
         // Draw Left small rose
-        ctx.font = `bold ${finalFontSize2.toFixed(1)}px system-ui, -apple-system, sans-serif`;
+        const fontSide = `bold ${finalFontSize2.toFixed(1)}px system-ui, -apple-system, sans-serif`;
+        setFont(fontSide);
 
         activeChars2.forEach((item, idx) => {
-          // Static rest state (no continuous sway) as requested
-          const sway = 0;
-
-          const baseVertical = (1.0 - item.v) * 0.72;
-          const pixelDelay = item.noise * 0.16;
-          const startP = baseVertical + pixelDelay;
-          const charP = Math.max(0, Math.min(1.0, (landProgress - startP) / 0.12));
-          const easedCharP = charP * charP * (3 - 2 * charP);
-          const riseOffset = 6.0 * (1.0 - easedCharP);
-
-          const originalPx = leftStartX + (item.col - minCol2) * cw2 + sway;
-          const originalPy = sideStartY + (item.row - minRow2) * ch2 + riseOffset;
+          const originalPx = leftStartX + leftSideSlideX + (item.col - minCol2) * cw2;
+          const originalPy = sideStartY + (item.row - minRow2) * ch2 + sideRiseOffset;
 
           let warpX = originalPx + leftRoseParallaxX;
           let warpY = originalPy + leftRoseParallaxY;
@@ -591,63 +570,28 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
 
           const activeTrail = trailValLeft[idx];
 
-          if (easedCharP > 0) {
-            const baseOpacity = isDark
-              ? (isPreview ? 0.95 : 0.45 + (1.0 - item.v) * 0.35)
-              : (isPreview ? 0.95 : 0.55 + (1.0 - item.v) * 0.25);
+          const activeOpacity = (isDark
+            ? (isPreview ? 0.95 : 0.45 + (1.0 - item.v) * 0.35)
+            : (isPreview ? 0.95 : 0.55 + (1.0 - item.v) * 0.25)) * emergenceOpacity;
 
-            const activeOpacity = baseOpacity * easedCharP;
-            const growthGlow = Math.sin(charP * Math.PI) * 0.45;
+          if (activeTrail > 0.02) {
+            const trailAlphaStr = activeTrail.toFixed(2);
+            setFillStyle(`rgba(${tr}, ${tg}, ${tb}, ${trailAlphaStr})`);
+            ctx.fillRect((warpX - 0.5) | 0, warpY | 0, (cw2 + 1) | 0, ch2 | 0);
 
-            if (activeTrail > 0.02) {
-              const blockOpacity = activeTrail * easedCharP;
-              ctx.fillStyle = `rgba(${tr}, ${tg}, ${tb}, ${blockOpacity})`;
-              ctx.fillRect(warpX - 0.5, warpY, cw2 + 1.0, ch2);
-
-              if (isDark) {
-                ctx.fillStyle = `rgba(0, 0, 0, ${blockOpacity})`;
-              } else {
-                ctx.fillStyle = `rgba(255, 255, 255, ${blockOpacity})`;
-              }
-            } else {
-              let color = "";
-              if (growthGlow > 0) {
-                const hoverOpacity = activeOpacity + (1.0 - activeOpacity) * growthGlow;
-                if (isDark) {
-                  const rCol = Math.min(255, Math.floor(tr + (255 - tr) * growthGlow * 0.5));
-                  const gCol = Math.min(255, Math.floor(tg + (255 - tg) * growthGlow * 0.5));
-                  const bCol = Math.min(255, Math.floor(tb + (255 - tb) * growthGlow * 0.5));
-                  color = `rgba(${rCol}, ${gCol}, ${bCol}, ${hoverOpacity})`;
-                } else {
-                  const rCol = Math.max(0, Math.floor(tr * (1.0 - growthGlow * 0.25)));
-                  const gCol = Math.max(0, Math.floor(tg * (1.0 - growthGlow * 0.25)));
-                  const bCol = Math.max(0, Math.floor(tb * (1.0 - growthGlow * 0.25)));
-                  color = `rgba(${rCol}, ${gCol}, ${bCol}, ${hoverOpacity})`;
-                }
-              } else {
-                color = `rgba(${tr}, ${tg}, ${tb}, ${activeOpacity})`;
-              }
-              ctx.fillStyle = color;
-            }
-
-            ctx.fillText(item.char, warpX, warpY);
+            setFillStyle(isDark ? `rgba(0, 0, 0, ${trailAlphaStr})` : `rgba(255, 255, 255, ${trailAlphaStr})`);
+          } else {
+            const roundedOp = (Math.round(activeOpacity * 40) / 40).toFixed(2);
+            setFillStyle(`rgba(${tr}, ${tg}, ${tb}, ${roundedOp})`);
           }
+
+          ctx.fillText(item.char, (warpX + 0.5) | 0, (warpY + 0.5) | 0);
         });
 
         // Draw Right small rose
         activeChars2.forEach((item, idx) => {
-          // Static rest state (no continuous sway) as requested
-          const sway = 0;
-
-          const baseVertical = (1.0 - item.v) * 0.72;
-          const pixelDelay = item.noise * 0.16;
-          const startP = baseVertical + pixelDelay;
-          const charP = Math.max(0, Math.min(1.0, (landProgress - startP) / 0.12));
-          const easedCharP = charP * charP * (3 - 2 * charP);
-          const riseOffset = 6.0 * (1.0 - easedCharP);
-
-          const originalPx = rightStartX + (item.col - minCol2) * cw2 + sway;
-          const originalPy = sideStartY + (item.row - minRow2) * ch2 + riseOffset;
+          const originalPx = rightStartX + rightSideSlideX + (item.col - minCol2) * cw2;
+          const originalPy = sideStartY + (item.row - minRow2) * ch2 + sideRiseOffset;
 
           let warpX = originalPx + rightRoseParallaxX;
           let warpY = originalPy + rightRoseParallaxY;
@@ -679,47 +623,22 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
 
           const activeTrail = trailValRight[idx];
 
-          if (easedCharP > 0) {
-            const baseOpacity = isDark
-              ? (isPreview ? 0.95 : 0.45 + (1.0 - item.v) * 0.35)
-              : (isPreview ? 0.95 : 0.55 + (1.0 - item.v) * 0.25);
+          const activeOpacity = (isDark
+            ? (isPreview ? 0.95 : 0.45 + (1.0 - item.v) * 0.35)
+            : (isPreview ? 0.95 : 0.55 + (1.0 - item.v) * 0.25)) * emergenceOpacity;
 
-            const activeOpacity = baseOpacity * easedCharP;
-            const growthGlow = Math.sin(charP * Math.PI) * 0.45;
+          if (activeTrail > 0.02) {
+            const trailAlphaStr = activeTrail.toFixed(2);
+            setFillStyle(`rgba(${tr}, ${tg}, ${tb}, ${trailAlphaStr})`);
+            ctx.fillRect((warpX - 0.5) | 0, warpY | 0, (cw2 + 1) | 0, ch2 | 0);
 
-            if (activeTrail > 0.02) {
-              const blockOpacity = activeTrail * easedCharP;
-              ctx.fillStyle = `rgba(${tr}, ${tg}, ${tb}, ${blockOpacity})`;
-              ctx.fillRect(warpX - 0.5, warpY, cw2 + 1.0, ch2);
-
-              if (isDark) {
-                ctx.fillStyle = `rgba(0, 0, 0, ${blockOpacity})`;
-              } else {
-                ctx.fillStyle = `rgba(255, 255, 255, ${blockOpacity})`;
-              }
-            } else {
-              let color = "";
-              if (growthGlow > 0) {
-                const hoverOpacity = activeOpacity + (1.0 - activeOpacity) * growthGlow;
-                if (isDark) {
-                  const rCol = Math.min(255, Math.floor(tr + (255 - tr) * growthGlow * 0.5));
-                  const gCol = Math.min(255, Math.floor(tg + (255 - tg) * growthGlow * 0.5));
-                  const bCol = Math.min(255, Math.floor(tb + (255 - tb) * growthGlow * 0.5));
-                  color = `rgba(${rCol}, ${gCol}, ${bCol}, ${hoverOpacity})`;
-                } else {
-                  const rCol = Math.max(0, Math.floor(tr * (1.0 - growthGlow * 0.25)));
-                  const gCol = Math.max(0, Math.floor(tg * (1.0 - growthGlow * 0.25)));
-                  const bCol = Math.max(0, Math.floor(tb * (1.0 - growthGlow * 0.25)));
-                  color = `rgba(${rCol}, ${gCol}, ${bCol}, ${hoverOpacity})`;
-                }
-              } else {
-                color = `rgba(${tr}, ${tg}, ${tb}, ${activeOpacity})`;
-              }
-              ctx.fillStyle = color;
-            }
-
-            ctx.fillText(item.char, warpX, warpY);
+            setFillStyle(isDark ? `rgba(0, 0, 0, ${trailAlphaStr})` : `rgba(255, 255, 255, ${trailAlphaStr})`);
+          } else {
+            const roundedOp = (Math.round(activeOpacity * 40) / 40).toFixed(2);
+            setFillStyle(`rgba(${tr}, ${tg}, ${tb}, ${roundedOp})`);
           }
+
+          ctx.fillText(item.char, (warpX + 0.5) | 0, (warpY + 0.5) | 0);
         });
       }
 
@@ -741,7 +660,7 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
       window.removeEventListener("resize", handleResize);
       cancelAnimationFrame(animId);
     };
-  }, [isInView, isLanded]);
+  }, [isInView]);
 
   return (
     <div
@@ -750,8 +669,8 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
     >
       <canvas
         ref={canvasRef}
-        className={`w-full h-full block transition-opacity duration-1000 ease-out ${
-          canvasOpacity || (isLanded ? "opacity-95 md:opacity-100" : "opacity-0")
+        className={`w-full h-full block ${
+          canvasOpacity || "opacity-95 md:opacity-100"
         }`}
       />
     </div>

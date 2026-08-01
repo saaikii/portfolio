@@ -2255,10 +2255,10 @@ export default function App() {
             setActiveSection((prev) => (prev !== "experiences" ? "experiences" : prev));
           }
 
-          // Check if footer has truly entered or landed in view (or scrolled to bottom)
+          // Check if footer is in view or landed
           if (footerRef.current) {
             const footerRect = footerRef.current.getBoundingClientRect();
-            const landed = footerRect.top <= window.innerHeight * 0.4 || scrolledToBottom;
+            const landed = footerRect.top <= window.innerHeight * 0.90 || scrolledToBottom;
             setIsFooterLanded((prev) => (prev !== landed ? landed : prev));
           } else {
             setIsFooterLanded((prev) => (prev !== false ? false : prev));
@@ -2313,42 +2313,6 @@ export default function App() {
     target: worksRef,
     offset: ["start start", "end end"],
   });
-
-  // Scroll-driven drawer pull animation as Works enters the viewport
-  const { scrollYProgress: worksEntryScrollProgress } = useScroll({
-    target: worksRef,
-    offset: ["start 100%", "start 0%"],
-  });
-
-  const rawWorksDrawerY = useTransform(worksEntryScrollProgress, [0, 1], [180, 0]);
-  const rawWorksDrawerScale = useTransform(worksEntryScrollProgress, [0, 1], [0.93, 1]);
-
-  const worksDrawerY = useSpring(rawWorksDrawerY, { stiffness: 180, damping: 25, restDelta: 0.001 });
-  const worksDrawerScale = useSpring(rawWorksDrawerScale, { stiffness: 180, damping: 25, restDelta: 0.001 });
-
-  // Scroll-driven drawer pull animation as Experiences enters the viewport
-  const { scrollYProgress: experiencesEntryScrollProgress } = useScroll({
-    target: experiencesRef,
-    offset: ["start 100%", "start 0%"],
-  });
-
-  const rawExperiencesDrawerY = useTransform(experiencesEntryScrollProgress, [0, 1], [180, 0]);
-  const rawExperiencesDrawerScale = useTransform(experiencesEntryScrollProgress, [0, 1], [0.93, 1]);
-
-  const experiencesDrawerY = useSpring(rawExperiencesDrawerY, { stiffness: 180, damping: 25, restDelta: 0.001 });
-  const experiencesDrawerScale = useSpring(rawExperiencesDrawerScale, { stiffness: 180, damping: 25, restDelta: 0.001 });
-
-  // Scroll-driven drawer pull animation as Footer enters the viewport
-  const { scrollYProgress: footerEntryScrollProgress } = useScroll({
-    target: footerRef,
-    offset: ["start 100%", "start 0%"],
-  });
-
-  const rawFooterDrawerY = useTransform(footerEntryScrollProgress, [0, 1], [180, 0]);
-  const rawFooterDrawerScale = useTransform(footerEntryScrollProgress, [0, 1], [0.93, 1]);
-
-  const footerDrawerY = useSpring(rawFooterDrawerY, { stiffness: 180, damping: 25, restDelta: 0.001 });
-  const footerDrawerScale = useSpring(rawFooterDrawerScale, { stiffness: 180, damping: 25, restDelta: 0.001 });
 
   const [openExperienceIndex, setOpenExperienceIndex] = useState<number | null>(
     null,
@@ -4483,18 +4447,18 @@ export default function App() {
           className="relative z-20 px-0 pt-4 md:pt-8 pb-0 pointer-events-auto w-full"
         >
           <motion.div
-            style={{
-              y: worksDrawerY,
-              scale: worksDrawerScale,
-              transformOrigin: "top center",
-              willChange: "transform",
-            }}
-            className={`w-full flex flex-col rounded-t-[28px] sm:rounded-t-[36px] md:rounded-t-[44px] pt-8 sm:pt-10 md:pt-14 pb-8 sm:pb-12 border-t ${
+            className={`w-full flex flex-col rounded-t-[28px] sm:rounded-t-[36px] md:rounded-t-[44px] pt-6 sm:pt-8 md:pt-12 pb-8 sm:pb-12 border-t ${
               isDarkMode 
                 ? "bg-[#09090b] border-zinc-800/40 text-zinc-100" 
                 : "bg-[#fafafa] border-zinc-200/80 text-zinc-900"
             } transition-colors duration-500`}
           >
+            {/* Drawer Handle Indicator */}
+            <div className="flex justify-center -mt-2 sm:-mt-4 mb-4 sm:mb-6 pointer-events-none">
+              <div className={`w-12 h-1 sm:w-16 sm:h-1.5 rounded-full ${
+                isDarkMode ? "bg-zinc-700/60" : "bg-zinc-300/80"
+              }`} />
+            </div>
             <div className="w-full max-w-[1600px] mx-auto px-6 md:px-12 lg:px-24 flex flex-col">
             <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-8 sm:mb-10 md:mb-14 lg:mb-20 gap-4 md:gap-8">
               <motion.h2
@@ -4691,18 +4655,18 @@ export default function App() {
           className="relative z-20 px-0 pt-4 md:pt-8 pb-0 pointer-events-auto w-full"
         >
           <motion.div
-            style={{
-              y: experiencesDrawerY,
-              scale: experiencesDrawerScale,
-              transformOrigin: "top center",
-              willChange: "transform",
-            }}
-            className={`w-full flex flex-col rounded-t-[28px] sm:rounded-t-[36px] md:rounded-t-[44px] pt-8 sm:pt-10 md:pt-14 pb-16 md:pb-24 lg:pb-32 border-t ${
+            className={`w-full flex flex-col rounded-t-[28px] sm:rounded-t-[36px] md:rounded-t-[44px] rounded-b-[28px] sm:rounded-b-[36px] md:rounded-b-[44px] pt-6 sm:pt-8 md:pt-12 pb-16 md:pb-24 lg:pb-32 border-t border-b ${
               isDarkMode 
                 ? "bg-[#09090b] border-zinc-800/40 text-zinc-100" 
                 : "bg-[#fafafa] border-zinc-200/80 text-zinc-900"
             } transition-colors duration-500`}
           >
+            {/* Drawer Handle Indicator */}
+            <div className="flex justify-center -mt-2 sm:-mt-4 mb-4 sm:mb-6 pointer-events-none">
+              <div className={`w-12 h-1 sm:w-16 sm:h-1.5 rounded-full ${
+                isDarkMode ? "bg-zinc-700/60" : "bg-zinc-300/80"
+              }`} />
+            </div>
             <div className="w-full max-w-[1600px] mx-auto px-6 md:px-12 lg:px-24 flex flex-col space-y-16 md:space-y-24">
               {/* Academic Timeline Block */}
             <div className="flex flex-col justify-start pb-8 md:pb-12">
@@ -4853,15 +4817,11 @@ export default function App() {
         onMouseLeave={handleFooterMouseLeave}
         style={{
           perspective: 1000,
-          y: footerDrawerY,
-          scale: footerDrawerScale,
-          transformOrigin: "top center",
-          willChange: "transform",
         }}
-        className={`relative z-30 overflow-hidden rounded-t-[28px] sm:rounded-t-[36px] md:rounded-t-[44px] border-t ${
+        className={`relative z-30 overflow-hidden rounded-t-none border-t-0 ${
           isDarkMode
-            ? "bg-[#09090b] border-zinc-800/40 text-zinc-100"
-            : "bg-[#fafafa] border-zinc-200/80 text-zinc-900"
+            ? "bg-[#09090b] text-zinc-100"
+            : "bg-[#fafafa] text-zinc-900"
         } w-full min-h-screen md:h-screen flex flex-col justify-between cursor-crosshair px-6 md:px-12 lg:px-24 pt-8 sm:pt-10 md:pt-12 pb-10 md:pb-16 transition-colors duration-500`}
       >
         {/* 3D Parallax Container for ASCII Art Only */}
