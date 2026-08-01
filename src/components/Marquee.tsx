@@ -1013,7 +1013,7 @@ export const Marquee = ({ isDarkMode }: { isDarkMode: boolean }) => {
   const row2 = TOOLS.slice(6, 12);
 
   return (
-    <div className="w-full -mt-8 sm:-mt-12 md:mt-0 pt-0 sm:pt-0 md:pt-48 md:pb-36 lg:pt-56 lg:pb-44 xl:pt-64 xl:pb-52 min-h-0 md:min-h-[80vh] pb-24 sm:pb-32 flex flex-col items-center justify-center relative overflow-visible select-none">
+    <div className="w-full py-8 sm:py-12 md:py-16 flex flex-col items-center justify-center relative overflow-visible select-none">
       
       {/* Sticker Layout Container - Thin padding on sides to prevent wrapping */}
       <div className="flex flex-col gap-4 sm:gap-5 md:gap-16 lg:gap-20 items-center justify-center w-full max-w-7xl mx-auto px-1 sm:px-2 md:px-3 overflow-visible">

@@ -46,6 +46,8 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
 
   if (typeof window === "undefined") return null;
 
+  const isModalDark = !isDarkMode;
+
   // Converts standard sentences into ATS-friendly clean bullet points
   const renderATSParagraphAsBullets = (text: string) => {
     const rawPoints = text.split('.').map(p => p.trim()).filter(p => p.length > 0);
@@ -58,7 +60,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
     return (
       <ul className="list-disc pl-5 mt-2 space-y-2 text-sm leading-relaxed tracking-wide">
         {points.map((point, index) => (
-          <li key={index} className={isDarkMode ? 'text-zinc-300' : 'text-zinc-750'}>
+          <li key={index} className={isModalDark ? 'text-zinc-300' : 'text-zinc-800'}>
             {point}.
           </li>
         ))}
@@ -86,18 +88,18 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className={`fixed top-0 right-0 bottom-0 z-[120] w-full max-w-2xl overflow-y-auto border-l shadow-2xl overscroll-contain ${
-              isDarkMode ? 'bg-zinc-950 border-zinc-800 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-900'
+            className={`fixed top-0 right-0 bottom-0 z-[120] w-full max-w-2xl overflow-y-auto border-l shadow-2xl overscroll-contain transition-colors duration-300 ${
+              isModalDark ? 'bg-zinc-950 border-zinc-800 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-900'
             }`}
             data-lenis-prevent
           >
             {/* Header / Controls */}
             <div className={`sticky top-0 z-10 flex items-center justify-between px-6 sm:px-8 py-4 border-b ${
-              isDarkMode ? 'bg-zinc-950 border-zinc-800/80' : 'bg-white border-zinc-200/80'
+              isModalDark ? 'bg-zinc-950 border-zinc-800/80' : 'bg-white border-zinc-200/80'
             }`}>
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="font-mono text-xs uppercase tracking-widest text-zinc-400">
+                <span className={`font-mono text-xs uppercase tracking-widest ${isModalDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
                   {translations?.cvTitle || "ATS-Optimized Resume View"}
                 </span>
               </div>
@@ -105,7 +107,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
                 <button
                   onClick={onClose}
                   className={`p-1.5 rounded-full transition-colors ${
-                    isDarkMode ? 'hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100' : 'hover:bg-zinc-100 text-zinc-500 hover:text-zinc-900'
+                    isModalDark ? 'hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100' : 'hover:bg-zinc-100 text-zinc-500 hover:text-zinc-900'
                   }`}
                   aria-label="Close resume"
                 >
@@ -118,7 +120,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
             <div className="px-6 sm:px-8 py-10 space-y-10">
               
               {/* Main ATS Header Block (Standardized, High-Contrast and Centralized) */}
-              <div className="text-center space-y-4 border-b pb-8 border-dashed border-zinc-800/30">
+              <div className={`text-center space-y-4 border-b pb-8 border-dashed ${isModalDark ? 'border-zinc-800/50' : 'border-zinc-300'}`}>
                 <h1 className="text-3xl sm:text-4xl font-semibold tracking-wide uppercase font-sans">
                   RAFAEL C. ABAD
                 </h1>
@@ -126,19 +128,19 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
 
               {/* Professional Summary */}
               <div className="space-y-4">
-                <h3 className="font-mono text-xs uppercase tracking-[0.2em] font-semibold text-zinc-400 border-b pb-1.5 border-zinc-800/30">
+                <h3 className={`font-mono text-xs uppercase tracking-[0.2em] font-semibold border-b pb-1.5 ${isModalDark ? 'text-zinc-400 border-zinc-800/50' : 'text-zinc-500 border-zinc-200'}`}>
                   Professional Summary
                 </h3>
-                <p className={`text-sm leading-relaxed tracking-wide ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'}`}>
+                <p className={`text-sm leading-relaxed tracking-wide ${isModalDark ? 'text-zinc-300' : 'text-zinc-700'}`}>
                   {translations?.portfolioResumeSub || "Specializing in the intersection of systems architecture, technology automation, secure cloud deployment, and robust backend database integration to deliver scalable web applications with outstanding technical performance."}
                 </p>
               </div>
 
               {/* Experience Section */}
               <div className="space-y-6">
-                <div className="flex items-center gap-2 border-b pb-1.5 border-zinc-800/30">
-                  <Briefcase size={14} className="text-zinc-400" aria-hidden="true" />
-                  <h3 className="font-mono text-xs uppercase tracking-[0.2em] font-semibold text-zinc-400">
+                <div className={`flex items-center gap-2 border-b pb-1.5 ${isModalDark ? 'border-zinc-800/50' : 'border-zinc-200'}`}>
+                  <Briefcase size={14} className={isModalDark ? 'text-zinc-400' : 'text-zinc-500'} aria-hidden="true" />
+                  <h3 className={`font-mono text-xs uppercase tracking-[0.2em] font-semibold ${isModalDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
                     {translations?.professionalExperience || "Professional Experience"}
                   </h3>
                 </div>
@@ -150,12 +152,12 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
                         <h4 className="text-base font-semibold tracking-tight">
                           {exp.role}
                         </h4>
-                        <span className="font-mono text-xs text-zinc-500 whitespace-nowrap">
+                        <span className={`font-mono text-xs ${isModalDark ? 'text-zinc-500' : 'text-zinc-600'} whitespace-nowrap`}>
                           {exp.year}
                         </span>
                       </div>
                       
-                      <div className="flex justify-between text-xs font-mono text-zinc-400 italic">
+                      <div className={`flex justify-between text-xs font-mono italic ${isModalDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
                         <span>{exp.company}</span>
                         <span>{translations?.globalRemote || "Remote"}</span>
                       </div>
@@ -173,9 +175,9 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
 
               {/* Technical Certifications */}
               <div className="space-y-6">
-                <div className="flex items-center gap-2 border-b pb-1.5 border-zinc-800/30">
-                  <Award size={14} className="text-zinc-400" aria-hidden="true" />
-                  <h3 className="font-mono text-xs uppercase tracking-[0.2em] font-semibold text-zinc-400">
+                <div className={`flex items-center gap-2 border-b pb-1.5 ${isModalDark ? 'border-zinc-800/50' : 'border-zinc-200'}`}>
+                  <Award size={14} className={isModalDark ? 'text-zinc-400' : 'text-zinc-500'} aria-hidden="true" />
+                  <h3 className={`font-mono text-xs uppercase tracking-[0.2em] font-semibold ${isModalDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
                     {translations?.achievements || "Professional Certifications"}
                   </h3>
                 </div>
@@ -188,11 +190,11 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
                           <h4 className="text-sm font-semibold tracking-tight">
                             {cert.title}
                           </h4>
-                          <span className="font-mono text-xs text-zinc-500 whitespace-nowrap uppercase">
+                          <span className={`font-mono text-xs ${isModalDark ? 'text-zinc-500' : 'text-zinc-600'} whitespace-nowrap uppercase`}>
                             {cert.code}
                           </span>
                         </div>
-                        <div className="text-xs font-mono text-zinc-400 italic">
+                        <div className={`text-xs font-mono italic ${isModalDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
                           {cert.issuer}
                         </div>
                         {renderATSParagraphAsBullets(cert.desc)}
@@ -203,27 +205,27 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
                       <div className="space-y-1">
                         <div className="flex justify-between">
                           <h4 className="text-sm font-semibold tracking-tight">TESDA CSS NC II</h4>
-                          <span className="font-mono text-xs text-zinc-500">TESDA-CSS</span>
+                          <span className={`font-mono text-xs ${isModalDark ? 'text-zinc-500' : 'text-zinc-600'}`}>TESDA-CSS</span>
                         </div>
-                        <div className="text-xs font-mono text-zinc-400 italic">TESDA</div>
+                        <div className={`text-xs font-mono italic ${isModalDark ? 'text-zinc-400' : 'text-zinc-500'}`}>TESDA</div>
                         {renderATSParagraphAsBullets("National certificate validating core competencies in setting up computer networks, configuring servers, and maintaining systems hardware.")}
                       </div>
 
                       <div className="space-y-1">
                         <div className="flex justify-between">
                           <h4 className="text-sm font-semibold tracking-tight">Cisco Networking Academy Certifications</h4>
-                          <span className="font-mono text-xs text-zinc-500">CISCO-NETACAD</span>
+                          <span className={`font-mono text-xs ${isModalDark ? 'text-zinc-500' : 'text-zinc-600'}`}>CISCO-NETACAD</span>
                         </div>
-                        <div className="text-xs font-mono text-zinc-400 italic">Cisco Networking Academy</div>
+                        <div className={`text-xs font-mono italic ${isModalDark ? 'text-zinc-400' : 'text-zinc-500'}`}>Cisco Networking Academy</div>
                         {renderATSParagraphAsBullets("Completed professional courses including Introduction to Cybersecurity and Exploring Networking with Cisco Packet Tracer, validating core competencies in threat management, Cisco Packet Tracer diagnostics, and device security configuration.")}
                       </div>
 
                       <div className="space-y-1">
                         <div className="flex justify-between">
                           <h4 className="text-sm font-semibold tracking-tight">AWS Certified Cloud Practitioner</h4>
-                          <span className="font-mono text-xs text-zinc-500">AWS-CP</span>
+                          <span className={`font-mono text-xs ${isModalDark ? 'text-zinc-500' : 'text-zinc-600'}`}>AWS-CP</span>
                         </div>
-                        <div className="text-xs font-mono text-zinc-400 italic">Amazon Web Services</div>
+                        <div className={`text-xs font-mono italic ${isModalDark ? 'text-zinc-400' : 'text-zinc-500'}`}>Amazon Web Services</div>
                         {renderATSParagraphAsBullets("Comprehensive validation of global AWS Cloud operations, compliance frameworks, key security configurations, and virtualized computing resources.")}
                       </div>
                     </div>
@@ -234,7 +236,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
 
 
               {/* Footer */}
-              <div className={`pt-8 border-t font-mono text-[10px] uppercase tracking-widest ${isDarkMode ? 'border-zinc-900 text-zinc-600' : 'border-zinc-200 text-zinc-400'} flex justify-between`}>
+              <div className={`pt-8 border-t font-mono text-[10px] uppercase tracking-widest ${isModalDark ? 'border-zinc-900 text-zinc-500' : 'border-zinc-200 text-zinc-500'} flex justify-between`}>
                 <span>© 2026 Rafael</span>
                 <span>{translations?.cvFooterText || "Engineered for technical compatibility"}</span>
               </div>

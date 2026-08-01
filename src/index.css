@@ -6,6 +6,15 @@ html, body {
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* IE and Edge */
   overflow-x: hidden;
+  background-color: #09090b;
+}
+
+html.dark, html.dark body {
+  background-color: #09090b !important;
+}
+
+html:not(.dark), html:not(.dark) body {
+  background-color: #fafafa !important;
 }
 
 /* Pause all CSS animations and transitions on background elements when the menu is open, to save CPU usage and keep the menu super smooth! */

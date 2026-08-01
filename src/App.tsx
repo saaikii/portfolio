@@ -2297,6 +2297,7 @@ export default function App() {
   const heroContainerRef = useRef<HTMLDivElement>(null);
   const experiencesRef = useRef<HTMLDivElement>(null);
   const worksRef = useRef<HTMLElement>(null);
+  const footerRef = useRef<HTMLElement>(null);
 
   const heroScroll = useScroll({
     target: heroContainerRef,
@@ -2312,6 +2313,42 @@ export default function App() {
     target: worksRef,
     offset: ["start start", "end end"],
   });
+
+  // Scroll-driven drawer pull animation as Works enters the viewport
+  const { scrollYProgress: worksEntryScrollProgress } = useScroll({
+    target: worksRef,
+    offset: ["start 100%", "start 0%"],
+  });
+
+  const rawWorksDrawerY = useTransform(worksEntryScrollProgress, [0, 1], [180, 0]);
+  const rawWorksDrawerScale = useTransform(worksEntryScrollProgress, [0, 1], [0.93, 1]);
+
+  const worksDrawerY = useSpring(rawWorksDrawerY, { stiffness: 180, damping: 25, restDelta: 0.001 });
+  const worksDrawerScale = useSpring(rawWorksDrawerScale, { stiffness: 180, damping: 25, restDelta: 0.001 });
+
+  // Scroll-driven drawer pull animation as Experiences enters the viewport
+  const { scrollYProgress: experiencesEntryScrollProgress } = useScroll({
+    target: experiencesRef,
+    offset: ["start 100%", "start 0%"],
+  });
+
+  const rawExperiencesDrawerY = useTransform(experiencesEntryScrollProgress, [0, 1], [180, 0]);
+  const rawExperiencesDrawerScale = useTransform(experiencesEntryScrollProgress, [0, 1], [0.93, 1]);
+
+  const experiencesDrawerY = useSpring(rawExperiencesDrawerY, { stiffness: 180, damping: 25, restDelta: 0.001 });
+  const experiencesDrawerScale = useSpring(rawExperiencesDrawerScale, { stiffness: 180, damping: 25, restDelta: 0.001 });
+
+  // Scroll-driven drawer pull animation as Footer enters the viewport
+  const { scrollYProgress: footerEntryScrollProgress } = useScroll({
+    target: footerRef,
+    offset: ["start 100%", "start 0%"],
+  });
+
+  const rawFooterDrawerY = useTransform(footerEntryScrollProgress, [0, 1], [180, 0]);
+  const rawFooterDrawerScale = useTransform(footerEntryScrollProgress, [0, 1], [0.93, 1]);
+
+  const footerDrawerY = useSpring(rawFooterDrawerY, { stiffness: 180, damping: 25, restDelta: 0.001 });
+  const footerDrawerScale = useSpring(rawFooterDrawerScale, { stiffness: 180, damping: 25, restDelta: 0.001 });
 
   const [openExperienceIndex, setOpenExperienceIndex] = useState<number | null>(
     null,
@@ -2568,7 +2605,6 @@ export default function App() {
   const aboutDisplay = useTransform(aboutEntranceProgress, (val) => val > 0 ? "block" : "none");
 
   // --- Dynamic Footer 3D Hooks ---
-  const footerRef = useRef<HTMLDivElement>(null);
   const isFooterInView = useInView(footerRef, { amount: 0.3 });
   const footerMouseX = useMotionValue(0.5);
   const footerMouseY = useMotionValue(0.5);
@@ -4428,24 +4464,38 @@ export default function App() {
           </div>
         </motion.section>
 
+        {/* Sticky Stickers Section */}
         <div 
           style={{ visibility: (isAboutAlive || isWorksAlive) ? "visible" : "hidden" }}
-          className="py-0"
+          className="relative z-10 w-full h-[220vh] -mb-[120vh]"
         >
-          <Suspense fallback={null}>
-            <Marquee isDarkMode={isDarkMode} />
-          </Suspense>
+          <div className="sticky top-0 h-screen w-full flex items-center justify-center overflow-hidden pointer-events-auto">
+            <Suspense fallback={null}>
+              <Marquee isDarkMode={isDarkMode} />
+            </Suspense>
+          </div>
         </div>
 
         <section
           id="works"
           ref={worksRef}
           style={{ visibility: isWorksAlive ? "visible" : "hidden" }}
-          className="relative z-20 px-6 md:px-12 lg:px-24 pt-4 md:pt-8 pb-0 md:pb-0 pointer-events-auto w-full"
+          className="relative z-20 px-0 pt-4 md:pt-8 pb-0 pointer-events-auto w-full"
         >
-          <div className="w-full max-w-[1600px] mx-auto flex flex-col">
-
-
+          <motion.div
+            style={{
+              y: worksDrawerY,
+              scale: worksDrawerScale,
+              transformOrigin: "top center",
+              willChange: "transform",
+            }}
+            className={`w-full flex flex-col rounded-t-[28px] sm:rounded-t-[36px] md:rounded-t-[44px] pt-8 sm:pt-10 md:pt-14 pb-8 sm:pb-12 border-t ${
+              isDarkMode 
+                ? "bg-[#09090b] border-zinc-800/40 text-zinc-100" 
+                : "bg-[#fafafa] border-zinc-200/80 text-zinc-900"
+            } transition-colors duration-500`}
+          >
+            <div className="w-full max-w-[1600px] mx-auto px-6 md:px-12 lg:px-24 flex flex-col">
             <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-8 sm:mb-10 md:mb-14 lg:mb-20 gap-4 md:gap-8">
               <motion.h2
                 initial={{
@@ -4632,15 +4682,29 @@ export default function App() {
               )}
             </div>
           </div>
-        </section>
+        </motion.div>
+      </section>
 
         <section
           id="experiences"
           ref={experiencesRef}
-          className="relative z-20 bg-transparent px-6 md:px-12 lg:px-24 py-16 md:py-24 lg:py-32"
+          className="relative z-20 px-0 pt-4 md:pt-8 pb-0 pointer-events-auto w-full"
         >
-          <div className="w-full max-w-[1600px] mx-auto flex flex-col space-y-16 md:space-y-24">
-            {/* Academic Timeline Block */}
+          <motion.div
+            style={{
+              y: experiencesDrawerY,
+              scale: experiencesDrawerScale,
+              transformOrigin: "top center",
+              willChange: "transform",
+            }}
+            className={`w-full flex flex-col rounded-t-[28px] sm:rounded-t-[36px] md:rounded-t-[44px] pt-8 sm:pt-10 md:pt-14 pb-16 md:pb-24 lg:pb-32 border-t ${
+              isDarkMode 
+                ? "bg-[#09090b] border-zinc-800/40 text-zinc-100" 
+                : "bg-[#fafafa] border-zinc-200/80 text-zinc-900"
+            } transition-colors duration-500`}
+          >
+            <div className="w-full max-w-[1600px] mx-auto px-6 md:px-12 lg:px-24 flex flex-col space-y-16 md:space-y-24">
+              {/* Academic Timeline Block */}
             <div className="flex flex-col justify-start pb-8 md:pb-12">
               <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-6 sm:mb-8 md:mb-12 gap-4 md:gap-8">
                 <motion.h2
@@ -4778,7 +4842,8 @@ export default function App() {
               </div>
             </div>
           </div>
-        </section>
+        </motion.div>
+      </section>
         </div>
       </main>
 
@@ -4786,16 +4851,18 @@ export default function App() {
         ref={footerRef}
         onMouseMove={handleFooterMouseMove}
         onMouseLeave={handleFooterMouseLeave}
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true, amount: 0.05 }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
-        style={{ perspective: 1000 }}
-        className={`relative z-30 ${
+        style={{
+          perspective: 1000,
+          y: footerDrawerY,
+          scale: footerDrawerScale,
+          transformOrigin: "top center",
+          willChange: "transform",
+        }}
+        className={`relative z-30 overflow-hidden rounded-t-[28px] sm:rounded-t-[36px] md:rounded-t-[44px] border-t ${
           isDarkMode
-            ? "bg-black text-white shadow-[0_-50px_100px_rgba(12,12,14,0.95)]"
-            : "bg-[#f4f4f5] text-zinc-900 shadow-[0_-50px_100px_rgba(244,244,245,0.95)]"
-        } w-full min-h-screen md:h-screen flex flex-col justify-between cursor-crosshair px-4 md:px-6 py-10 md:py-16 transition-colors duration-500`}
+            ? "bg-[#09090b] border-zinc-800/40 text-zinc-100"
+            : "bg-[#fafafa] border-zinc-200/80 text-zinc-900"
+        } w-full min-h-screen md:h-screen flex flex-col justify-between cursor-crosshair px-6 md:px-12 lg:px-24 pt-8 sm:pt-10 md:pt-12 pb-10 md:pb-16 transition-colors duration-500`}
       >
         {/* 3D Parallax Container for ASCII Art Only */}
         <motion.div
@@ -4809,8 +4876,10 @@ export default function App() {
           </Suspense>
         </motion.div>
 
-        {/* Top Grid Area with Multi-Column Links */}
-        <div className="relative z-10 w-full flex flex-row justify-between flex-wrap gap-y-10 md:grid md:grid-cols-3 md:gap-y-0 md:gap-x-12 text-sm md:text-base font-mono pointer-events-none">
+        {/* Top Drawer Header & Grid Area */}
+        <div className="relative z-10 w-full flex flex-col">
+          {/* Top Grid Area with Multi-Column Links */}
+          <div className="w-full flex flex-row justify-between flex-wrap gap-y-10 md:grid md:grid-cols-3 md:gap-y-0 md:gap-x-12 text-sm md:text-base font-mono pointer-events-none">
           {/* Column 1 & 2 Wrapper */}
           <div className="flex flex-col gap-8 md:contents">
             {/* Column 1: Personal Coordinates */}
@@ -4953,6 +5022,7 @@ export default function App() {
               </button>
             </div>
           </div>
+        </div>
         </div>
 
 
