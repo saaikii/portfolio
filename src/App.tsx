@@ -4405,64 +4405,18 @@ export default function App() {
                         />
                       </motion.div>
 
-                      {/* Warm atmospheric mood backlight synced to footer active theme */}
-                      {!isMobileDevice && (
-                        <motion.div
-                          style={{ 
-                            opacity: backlightOpacity,
-                            backgroundColor: `rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.15)`
-                          }}
-                          className="absolute inset-0 blur-[50px] rounded-full scale-110 pointer-events-none z-[-1]"
-                        />
-                      )}
-                      
                       <motion.div
                         style={{ 
-                          clipPath: isMobileDevice ? "none" : profileImageClipPath,
-                          WebkitMaskImage: isMobileDevice 
-                            ? "none" 
-                            : "radial-gradient(ellipse 60% 60% at 50% 40%, black 50%, transparent 96%)",
-                          maskImage: isMobileDevice 
-                            ? "none" 
-                            : "radial-gradient(ellipse 60% 60% at 50% 40%, black 50%, transparent 96%)"
+                          scale: isMobileDevice ? 1 : profileImageScale,
+                          x: isMobileDevice ? 0 : profileImageTranslateX,
                         }}
                         onMouseEnter={() => setIsPortraitHovered(true)}
                         onMouseLeave={() => setIsPortraitHovered(false)}
                         className={isMobileDevice
-                          ? "relative w-full h-full rounded-l-[1.75rem] rounded-r-none overflow-hidden z-10 will-change-transform shadow-2xl border border-r-0 border-zinc-800/20 dark:border-zinc-100/10"
-                          : "relative w-full h-full overflow-hidden rounded-none z-10 will-change-transform cursor-pointer pointer-events-auto"
+                          ? "relative w-full h-full rounded-l-[1.75rem] rounded-r-none overflow-hidden z-10 will-change-transform shadow-2xl border border-r-0 border-zinc-800/20 dark:border-zinc-100/10 cursor-pointer pointer-events-auto touch-manipulation"
+                          : "relative w-full h-full overflow-hidden rounded-2xl z-10 will-change-transform cursor-pointer pointer-events-auto border border-zinc-800/20 dark:border-zinc-100/10 shadow-2xl"
                         }
                       >
-                        {/* Subtle dramatic shadow overlay */}
-                        {!isMobileDevice && (
-                          <div className="absolute inset-0 bg-gradient-to-tr from-black/5 via-transparent to-black/10 z-[2] pointer-events-none" />
-                        )}
-                        
-                        {/* Traveling thin glowing light edge of the wipe reveal synced to active theme color */}
-                        {!isMobileDevice && (
-                          <motion.div
-                            style={{
-                              left: wipeLineLeft,
-                              opacity: wipeLineOpacity,
-                              background: `linear-gradient(to bottom, transparent, rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 1), transparent)`,
-                              boxShadow: `0 0 10px rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.8), 0 0 20px rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.4)`
-                            }}
-                            className="absolute top-0 bottom-0 w-[4px] z-[3] pointer-events-none"
-                          />
-                        )}
-
-                        {/* Moving soft blur bleed highlight right under the wipe reveal to soften the edges */}
-                        {!isMobileDevice && (
-                          <motion.div
-                            style={{
-                              left: wipeLineLeft,
-                              opacity: wipeLineOpacity,
-                              background: `linear-gradient(to bottom, transparent, rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.8), transparent)`,
-                            }}
-                            className="absolute top-0 bottom-0 w-[40px] -translate-x-1/2 blur-lg z-[2] pointer-events-none"
-                          />
-                        )}
-
                         <Suspense fallback={null}>
                           <InkRevealPortrait
                             imgDark={imgDark}

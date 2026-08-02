@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion, MotionValue, useMotionValue, useSpring, useTransform, animate } from "motion/react";
+import { RefreshCw } from "lucide-react";
 
 function compileShader(gl: WebGLRenderingContext, source: string, type: number): WebGLShader | null {
   const shader = gl.createShader(type);
@@ -73,6 +74,7 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
 
   // Local physical screen size detection for mobile boundary double-safety
   const [isActuallyMobile, setIsActuallyMobile] = useState(isMobileDevice);
+  const [isFlipped, setIsFlipped] = useState(false);
 
   // Monitor physical screen width dynamically to guarantee no hover computations run on mobile
   useEffect(() => {
@@ -379,7 +381,8 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
       varying vec2 v_texCoord;
       
       uniform vec2 u_resolution;
-      uniform vec2 u_ratio;
+      uniform vec2 u_ratioDark;
+      uniform vec2 u_ratioInk;
       uniform float u_dpr;
       uniform float u_hover_progress;
       uniform float u_time;
@@ -591,11 +594,12 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
         }
         
         // Dynamic "object-fit: cover" centering/cropping texture UV scale
-        vec2 uvCover = (v_texCoord - 0.5) * u_ratio + 0.5;
+        vec2 uvCoverDark = (v_texCoord - 0.5) * u_ratioDark + 0.5;
+        vec2 uvCoverInk = (v_texCoord - 0.5) * u_ratioInk + 0.5;
         
         // Sample dark vs revealed color textures
-        vec4 colDark = texture2D(u_imgDark, uvCover);
-        vec4 colInk = texture2D(u_imgInk, uvCover);
+        vec4 colDark = texture2D(u_imgDark, uvCoverDark);
+        vec4 colInk = texture2D(u_imgInk, uvCoverInk);
         
         // Core reveal mix
         vec4 finalCol = mix(colDark, colInk, mask);
@@ -690,19 +694,33 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
         themeColorRef.current[2] / 255.0
       );
 
-      const imgW = darkImageRef.current?.naturalWidth || 800;
-      const imgH = darkImageRef.current?.naturalHeight || 1000;
-      
       const canvasAspect = canvas.width / canvas.height;
-      const imgAspect = imgW / imgH;
-      let ratioX = 1.0;
-      let ratioY = 1.0;
-      if (canvasAspect > imgAspect) {
-        ratioY = imgAspect / canvasAspect;
+
+      // Dark Image ratio (profile.jpg)
+      const imgDarkW = darkImageRef.current?.naturalWidth || 800;
+      const imgDarkH = darkImageRef.current?.naturalHeight || 1000;
+      const imgDarkAspect = imgDarkW / imgDarkH;
+      let ratioDarkX = 1.0;
+      let ratioDarkY = 1.0;
+      if (canvasAspect > imgDarkAspect) {
+        ratioDarkY = imgDarkAspect / canvasAspect;
       } else {
-        ratioX = canvasAspect / imgAspect;
+        ratioDarkX = canvasAspect / imgDarkAspect;
       }
-      gl.uniform2f(gl.getUniformLocation(program, "u_ratio"), ratioX, ratioY);
+      gl.uniform2f(gl.getUniformLocation(program, "u_ratioDark"), ratioDarkX, ratioDarkY);
+
+      // Ink Image ratio (profile-ink.jpg)
+      const imgInkW = inkImageRef.current?.naturalWidth || 800;
+      const imgInkH = inkImageRef.current?.naturalHeight || 1000;
+      const imgInkAspect = imgInkW / imgInkH;
+      let ratioInkX = 1.0;
+      let ratioInkY = 1.0;
+      if (canvasAspect > imgInkAspect) {
+        ratioInkY = imgInkAspect / canvasAspect;
+      } else {
+        ratioInkX = canvasAspect / imgInkAspect;
+      }
+      gl.uniform2f(gl.getUniformLocation(program, "u_ratioInk"), ratioInkX, ratioInkY);
 
       // Coordinate scale helper
       const setVec2Uniform = (name: string, mX: MotionValue<number>, mY: MotionValue<number>) => {
@@ -771,13 +789,59 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
       style={motionStyle}
     >
       {isActuallyMobile ? (
-        // Standard static physical layout asset for general mobile environments (No heavy masking calculations)
-        <img
-          src={imgDark}
-          alt="Rafael Portrait Mobile"
-          loading="lazy"
-          className="w-full h-full object-cover select-none pointer-events-none"
-        />
+        <div 
+          className="w-full h-full relative" 
+          style={{ perspective: "1000px" }}
+          onClick={(e) => {
+            e.stopPropagation();
+            setIsFlipped(!isFlipped);
+          }}
+        >
+          <motion.div
+            className="w-full h-full relative"
+            style={{ transformStyle: "preserve-3d" }}
+            animate={{ rotateY: isFlipped ? 180 : 0 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          >
+            {/* Front Side: Dark Portrait */}
+            <div 
+              className="absolute inset-0 w-full h-full"
+              style={{ 
+                WebkitBackfaceVisibility: "hidden", 
+                backfaceVisibility: "hidden" 
+              }}
+            >
+              <img
+                src={imgDark}
+                alt="Rafael Portrait Mobile Front"
+                loading="lazy"
+                className="w-full h-full object-cover select-none pointer-events-none rounded-l-[1.75rem] rounded-r-none"
+              />
+            </div>
+
+            {/* Back Side: Ink Portrait */}
+            <div 
+              className="absolute inset-0 w-full h-full"
+              style={{ 
+                WebkitBackfaceVisibility: "hidden", 
+                backfaceVisibility: "hidden",
+                transform: "rotateY(180deg)" 
+              }}
+            >
+              <img
+                src={imgInk}
+                alt="Rafael Portrait Mobile Back"
+                loading="lazy"
+                className="w-full h-full object-cover select-none pointer-events-none rounded-l-[1.75rem] rounded-r-none"
+              />
+            </div>
+          </motion.div>
+
+          {/* Dedicated icon on top left indicating you can tap to flip */}
+          <div className="absolute top-4 left-4 z-20 pointer-events-none bg-black/60 backdrop-blur-md rounded-full w-8 h-8 border border-white/10 opacity-75 hover:opacity-100 flex items-center justify-center shadow-lg select-none">
+            <RefreshCw className="w-3.5 h-3.5 text-white/90 animate-spin" style={{ animationDuration: '4s' }} />
+          </div>
+        </div>
       ) : (
         <>
           <img
