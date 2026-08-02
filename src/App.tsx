@@ -2264,6 +2264,62 @@ export default function App() {
             setIsFooterLanded((prev) => (prev !== false ? false : prev));
           }
 
+          // Check if experiences top enters the viewport to fade out works content (restoring old timing & optimized)
+          if (experiencesRef.current) {
+            const expRect = experiencesRef.current.getBoundingClientRect();
+            const windowHeight = window.innerHeight || 800;
+            // Fades out from when experiences is 95% down the screen, reaching 0 when experiences is 35% down
+            const startFade = windowHeight * 0.95;
+            const endFade = windowHeight * 0.35;
+            let opacity = 1;
+            if (expRect.top < startFade) {
+              const progress = (expRect.top - endFade) / (startFade - endFade);
+              opacity = Math.max(0, Math.min(1, progress));
+            }
+            const roundedOpacity = Math.round(opacity * 100) / 100;
+            const worksFadeEl = document.getElementById("works-fade-container");
+            if (worksFadeEl) {
+              worksFadeEl.style.opacity = roundedOpacity.toString();
+              worksFadeEl.style.transform = `translateY(${(1 - roundedOpacity) * -20}px)`;
+              worksFadeEl.style.pointerEvents = roundedOpacity === 0 ? "none" : "auto";
+            }
+          } else {
+            const worksFadeEl = document.getElementById("works-fade-container");
+            if (worksFadeEl) {
+              worksFadeEl.style.opacity = "1";
+              worksFadeEl.style.transform = "translateY(0px)";
+              worksFadeEl.style.pointerEvents = "auto";
+            }
+          }
+
+          // Check if footer top enters the viewport to fade out experiences content (matching flow & optimized)
+          if (footerRef.current) {
+            const footerRect = footerRef.current.getBoundingClientRect();
+            const windowHeight = window.innerHeight || 800;
+            // Fades out from when footer is 95% down the screen, reaching 0 when footer is 35% down
+            const startFade = windowHeight * 0.95;
+            const endFade = windowHeight * 0.35;
+            let opacity = 1;
+            if (footerRect.top < startFade) {
+              const progress = (footerRect.top - endFade) / (startFade - endFade);
+              opacity = Math.max(0, Math.min(1, progress));
+            }
+            const roundedOpacity = Math.round(opacity * 100) / 100;
+            const expFadeEl = document.getElementById("experiences-fade-container");
+            if (expFadeEl) {
+              expFadeEl.style.opacity = roundedOpacity.toString();
+              expFadeEl.style.transform = `translateY(${(1 - roundedOpacity) * -20}px)`;
+              expFadeEl.style.pointerEvents = roundedOpacity === 0 ? "none" : "auto";
+            }
+          } else {
+            const expFadeEl = document.getElementById("experiences-fade-container");
+            if (expFadeEl) {
+              expFadeEl.style.opacity = "1";
+              expFadeEl.style.transform = "translateY(0px)";
+              expFadeEl.style.pointerEvents = "auto";
+            }
+          }
+
           isTicking = false;
         });
         isTicking = true;
@@ -4453,13 +4509,21 @@ export default function App() {
                 : "bg-[#fafafa] border-zinc-200/80 text-zinc-900"
             } transition-colors duration-500`}
           >
-            {/* Drawer Handle Indicator */}
-            <div className="flex justify-center -mt-2 sm:-mt-4 mb-4 sm:mb-6 pointer-events-none">
-              <div className={`w-12 h-1 sm:w-16 sm:h-1.5 rounded-full ${
-                isDarkMode ? "bg-zinc-700/60" : "bg-zinc-300/80"
-              }`} />
-            </div>
-            <div className="w-full max-w-[1600px] mx-auto px-6 md:px-12 lg:px-24 flex flex-col">
+            <div
+              id="works-fade-container"
+              style={{
+                transition: "opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
+                willChange: "transform, opacity"
+              }}
+              className="w-full flex flex-col"
+            >
+              {/* Drawer Handle Indicator */}
+              <div className="flex justify-center -mt-2 sm:-mt-4 mb-4 sm:mb-6 pointer-events-none">
+                <div className={`w-12 h-1 sm:w-16 sm:h-1.5 rounded-full ${
+                  isDarkMode ? "bg-zinc-700/60" : "bg-zinc-300/80"
+                }`} />
+              </div>
+              <div className="w-full max-w-[1600px] mx-auto px-6 md:px-12 lg:px-24 flex flex-col">
             <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-8 sm:mb-10 md:mb-14 lg:mb-20 gap-4 md:gap-8">
               <motion.h2
                 initial={{
@@ -4644,6 +4708,7 @@ export default function App() {
                   }}
                 />
               )}
+              </div>
             </div>
           </div>
         </motion.div>
@@ -4661,13 +4726,21 @@ export default function App() {
                 : "bg-[#fafafa] border-zinc-200/80 text-zinc-900"
             } transition-colors duration-500`}
           >
-            {/* Drawer Handle Indicator */}
-            <div className="flex justify-center -mt-2 sm:-mt-4 mb-4 sm:mb-6 pointer-events-none">
-              <div className={`w-12 h-1 sm:w-16 sm:h-1.5 rounded-full ${
-                isDarkMode ? "bg-zinc-700/60" : "bg-zinc-300/80"
-              }`} />
-            </div>
-            <div className="w-full max-w-[1600px] mx-auto px-6 md:px-12 lg:px-24 flex flex-col space-y-16 md:space-y-24">
+            <div
+              id="experiences-fade-container"
+              style={{
+                transition: "opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
+                willChange: "transform, opacity"
+              }}
+              className="w-full flex flex-col"
+            >
+              {/* Drawer Handle Indicator */}
+              <div className="flex justify-center -mt-2 sm:-mt-4 mb-4 sm:mb-6 pointer-events-none">
+                <div className={`w-12 h-1 sm:w-16 sm:h-1.5 rounded-full ${
+                  isDarkMode ? "bg-zinc-700/60" : "bg-zinc-300/80"
+                }`} />
+              </div>
+              <div className="w-full max-w-[1600px] mx-auto px-6 md:px-12 lg:px-24 flex flex-col space-y-16 md:space-y-24">
               {/* Academic Timeline Block */}
             <div className="flex flex-col justify-start pb-8 md:pb-12">
               <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-6 sm:mb-8 md:mb-12 gap-4 md:gap-8">
@@ -4805,6 +4878,7 @@ export default function App() {
                 })()}
               </div>
             </div>
+          </div>
           </div>
         </motion.div>
       </section>
