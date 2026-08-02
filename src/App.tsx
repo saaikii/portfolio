@@ -3819,6 +3819,19 @@ export default function App() {
                 className="w-[48px] h-[48px] md:w-[52px] md:h-[52px] flex justify-center items-center relative bg-transparent border-0 outline-none cursor-pointer group"
                 aria-label={isCurvedMenuOpen ? "Close navigation menu" : "Open navigation menu"}
               >
+                {/* Beautiful Hover Tooltip */}
+                {!isCurvedMenuOpen && (
+                  <div className="absolute right-full mr-3 top-1/2 -translate-y-1/2 pointer-events-none opacity-0 group-hover:opacity-100 group-hover:translate-x-0 translate-x-1.5 transition-all duration-200 ease-out whitespace-nowrap z-20">
+                    <div className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold tracking-wider uppercase shadow-xl backdrop-blur-md border ${
+                      isButtonLight 
+                        ? "bg-zinc-900/90 text-white border-white/15 shadow-black/40" 
+                        : "bg-white/95 text-zinc-950 border-zinc-200/80 shadow-zinc-950/10"
+                    }`}>
+                      {TRANSLATIONS[currentLang]?.navMenu || "Navigation Menu"}
+                    </div>
+                  </div>
+                )}
+
                 {/* Symmetrical hamburger-to-X line engine */}
                 <div className="relative w-[24px] md:w-[28px] h-[18px] md:h-[22px] z-10">
                   {/* Top Line */}
@@ -5774,8 +5787,8 @@ export default function App() {
                     transition={{ delay: 0.5, duration: 0.8 }}
                     className={`relative p-5 xs:p-6 sm:p-10 rounded-2xl sm:rounded-[28px] border ${
                       isDarkMode 
-                        ? "bg-zinc-900 border-zinc-800/80 shadow-2xl shadow-black/20" 
-                        : "bg-white border-zinc-200/80 shadow-2xl shadow-zinc-200/40"
+                        ? "bg-zinc-900/40 border-zinc-900/80 shadow-2xl shadow-black/20" 
+                        : "bg-zinc-100/50 border-zinc-200/80 shadow-2xl shadow-zinc-200/40"
                     }`}
                   >
                     {contactSubmitSuccess && (
