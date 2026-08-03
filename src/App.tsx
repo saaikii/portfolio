@@ -50,6 +50,7 @@ import {
 } from "./components/CertificationAccordionItem";
 import Lenis from "lenis";
 import { SafeImage } from "./components/SafeImage";
+import TextEmerge from "./components/TextEmerge";
 
 const CurvedMenu = lazy(() =>
   import("./components/CurvedMenu").then((m) => ({ default: m.CurvedMenu }))
@@ -4306,28 +4307,26 @@ export default function App() {
                           </motion.h3>
 
                           <div className="flex flex-col w-full max-w-xl md:pl-0 lg:pl-[15%]">
-                            <motion.p 
+                            <motion.div 
                               style={{
                                 opacity: introBioOpacity,
                                 y: introBioY,
                                 willChange: "transform, opacity",
                               }}
-                              className={`text-base sm:text-lg md:text-xl lg:text-[1.35rem] font-light leading-relaxed tracking-tight transition-colors duration-300 ${isDarkMode ? "text-zinc-400" : "text-zinc-600"}`}
+                              className="p-4 -m-4 rounded-2xl cursor-pointer transition-colors duration-200"
                             >
-                              {activeLang.aboutBio}
-                            </motion.p>
-
-                            <motion.div 
-                              style={{
-                                opacity: introInfoOpacity,
-                                y: introInfoY,
-                                willChange: "transform, opacity",
-                              }}
-                              className="flex flex-col items-start pt-8"
-                            >
-                              <span className={`font-mono text-[10px] uppercase tracking-widest ${isDarkMode ? "text-zinc-500" : "text-zinc-400"}`}>
-                                INFO
-                              </span>
+                              <TextEmerge
+                                text={activeLang.aboutBio}
+                                tag="p"
+                                className={`text-base sm:text-lg md:text-xl lg:text-[1.35rem] font-light leading-relaxed tracking-tight transition-colors duration-300 ${isDarkMode ? "text-zinc-400" : "text-zinc-600"}`}
+                                staggerFrom="center"
+                                replayOnHover={true}
+                                transition={{
+                                  duration: 0.55,
+                                  staggerChildren: 0.02,
+                                  ease: "easeOut",
+                                }}
+                              />
                             </motion.div>
                           </div>
                         </>
