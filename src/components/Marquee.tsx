@@ -883,9 +883,36 @@ const StickerItem = ({
   index
 }: StickerItemProps) => {
   const [isHovered, setIsHovered] = useState(false);
+  const [align, setAlign] = useState<'center' | 'left' | 'right'>('center');
+  const itemRef = useRef<HTMLDivElement>(null);
+
+  const handlePointerEnter = () => {
+    if (itemRef.current) {
+      const rect = itemRef.current.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const halfTooltipWidth = vw < 640 ? 90 : 112;
+
+      if (rect.left + rect.width / 2 < halfTooltipWidth + 12) {
+        setAlign('left');
+      } else if (rect.left + rect.width / 2 > vw - (halfTooltipWidth + 12)) {
+        setAlign('right');
+      } else {
+        setAlign('center');
+      }
+    }
+    setIsHovered(true);
+  };
+
+  let alignClasses = "left-1/2 -translate-x-1/2 text-center";
+  if (align === 'left') {
+    alignClasses = "left-0 translate-x-0 text-left";
+  } else if (align === 'right') {
+    alignClasses = "right-0 left-auto translate-x-0 text-right";
+  }
 
   return (
     <motion.div
+      ref={itemRef}
       initial={{ opacity: 0, scale: 0.3, y: 50, rotate: index % 2 === 0 ? -12 : 12 }}
       whileInView={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
       viewport={{ once: true, margin: "-80px" }}
@@ -896,8 +923,9 @@ const StickerItem = ({
         delay: index * 0.04
       }}
       className="relative flex items-center justify-center p-2"
-      onMouseEnter={() => setIsHovered(true)}
+      onMouseEnter={handlePointerEnter}
       onMouseLeave={() => setIsHovered(false)}
+      onTouchStart={handlePointerEnter}
     >
       {/* Tooltip */}
       <AnimatePresence>
@@ -907,14 +935,18 @@ const StickerItem = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.95 }}
             transition={{ duration: 0.15, ease: "easeOut" }}
-            className={`absolute bottom-full left-1/2 -translate-x-1/2 mb-4 w-56 text-center py-2 px-3 rounded-xl text-[10px] leading-snug font-mono border shadow-2xl pointer-events-none z-50 ${
-              isDarkMode 
-                ? 'bg-zinc-950/98 border-zinc-800 text-zinc-300 font-light' 
-                : 'bg-white/98 border-zinc-200 text-zinc-600 font-light'
-            }`}
+            className={`absolute bottom-full mb-3 w-44 sm:w-56 max-w-[calc(100vw-2rem)] pointer-events-none z-50 drop-shadow-lg ${alignClasses}`}
           >
-            <div className={`font-semibold mb-0.5 ${isDarkMode ? 'text-zinc-100' : 'text-zinc-800'}`}>{tool.name}</div>
-            {tool.desc}
+            <div className={`font-mono text-xs font-semibold tracking-wide mb-0.5 ${
+              isDarkMode ? 'text-zinc-100' : 'text-zinc-900'
+            }`}>
+              {tool.name}
+            </div>
+            <div className={`font-mono text-[10px] leading-snug font-light ${
+              isDarkMode ? 'text-zinc-400' : 'text-zinc-600'
+            }`}>
+              {tool.desc}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

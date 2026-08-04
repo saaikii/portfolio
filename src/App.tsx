@@ -3820,16 +3820,14 @@ export default function App() {
                 className="w-[48px] h-[48px] md:w-[52px] md:h-[52px] flex justify-center items-center relative bg-transparent border-0 outline-none cursor-pointer group"
                 aria-label={isCurvedMenuOpen ? "Close navigation menu" : "Open navigation menu"}
               >
-                {/* Beautiful Hover Tooltip */}
+                {/* Floating Text Hover Tooltip */}
                 {!isCurvedMenuOpen && (
                   <div className="absolute right-full mr-3 top-1/2 -translate-y-1/2 pointer-events-none opacity-0 group-hover:opacity-100 group-hover:translate-x-0 translate-x-1.5 transition-all duration-200 ease-out whitespace-nowrap z-20">
-                    <div className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold tracking-wider uppercase shadow-xl backdrop-blur-md border ${
-                      isButtonLight 
-                        ? "bg-zinc-900/90 text-white border-white/15 shadow-black/40" 
-                        : "bg-white/95 text-zinc-950 border-zinc-200/80 shadow-zinc-950/10"
+                    <span className={`text-[11px] font-mono font-semibold tracking-wider uppercase drop-shadow-md ${
+                      isButtonLight ? "text-white" : "text-zinc-900"
                     }`}>
                       {TRANSLATIONS[currentLang]?.navMenu || "Navigation Menu"}
-                    </div>
+                    </span>
                   </div>
                 )}
 
@@ -4197,23 +4195,14 @@ export default function App() {
                   }}
                   className="absolute inset-0 w-full h-full flex flex-col md:flex-row items-center justify-center md:justify-between text-left gap-8 md:gap-8 outline-none select-none z-20"
                 >
-                  {/* Beautiful blur backdrop overlay for mobile portrait drawers */}
-                  {isMobilePortraitOpen && (
-                    <motion.div 
-                      id="mobile-drawer-backdrop"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.3 }}
-                      className="md:hidden fixed -top-[100vh] -bottom-[100vh] -left-[100vw] -right-[100vw] bg-black/75 z-[55] cursor-pointer"
-                      onClick={() => setIsMobilePortraitOpen(false)}
-                      onTouchEnd={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        setIsMobilePortraitOpen(false);
-                      }}
-                    />
-                  )}
+                  {/* Beautiful dark backdrop overlay for mobile portrait drawers */}
+                  <div 
+                    id="mobile-drawer-backdrop"
+                    className={`md:hidden fixed -top-[100vh] -bottom-[100vh] -left-[100vw] -right-[100vw] bg-black/75 z-[55] cursor-pointer transition-opacity duration-300 ease-out ${
+                      isMobilePortraitOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+                    }`}
+                    onClick={() => setIsMobilePortraitOpen(false)}
+                  />
                   {/* Left Column: Bio and Title */}
                   <div className="flex flex-col items-start gap-8 md:gap-20 w-full md:w-[50%] lg:w-[55%] relative pr-4 md:pr-12 z-50 pt-8 md:pt-0">
                     {(() => {
@@ -4354,11 +4343,11 @@ export default function App() {
                         setIsMobilePortraitOpen(true); // Swipe Left to open
                       }
                     }}
-                    className={`flex absolute -right-6 md:right-[calc(50%-50vw)] top-0 w-[65%] sm:w-[48%] md:w-[45%] lg:w-[41%] h-full z-[60] md:z-10 items-center justify-end md:justify-center transition-transform duration-700 ease-[0.16,1,0.3,1] md:!translate-x-0 md:mr-0 ${isMobilePortraitOpen ? 'translate-x-0' : 'translate-x-[100%]'}`}
+                    className={`flex absolute -right-6 md:right-[calc(50%-50vw)] top-0 w-[88%] sm:w-[65%] md:w-[45%] lg:w-[41%] h-full z-[60] md:z-10 items-center justify-end md:justify-center transition-transform duration-700 ease-[0.16,1,0.3,1] md:!translate-x-0 md:mr-0 ${isMobilePortraitOpen ? 'translate-x-0' : 'translate-x-[100%]'}`}
                   >
                     <div 
                       className={isMobileDevice 
-                        ? "relative w-full h-[75%] mr-0 z-10 pointer-events-auto" 
+                        ? "relative w-full h-[82%] sm:h-[85%] mr-0 z-10 pointer-events-auto" 
                         : "relative w-full h-full pointer-events-auto"
                       }
                     >
@@ -4366,11 +4355,11 @@ export default function App() {
                       <motion.div 
                         className="flex md:hidden absolute top-1/2 -translate-y-1/2 items-center justify-center cursor-pointer pointer-events-auto transition-all duration-700 ease-[0.16,1,0.3,1] z-50 group hover:scale-105 opacity-90 hover:opacity-100 touch-manipulation select-none"
                         style={{
-                          left: '-44px',
-                          width: '44px',
-                          height: '80px',
-                          borderTopLeftRadius: '22px',
-                          borderBottomLeftRadius: '22px',
+                          left: '-32px',
+                          width: '32px',
+                          height: '56px',
+                          borderTopLeftRadius: '16px',
+                          borderBottomLeftRadius: '16px',
                           backgroundColor: isDarkMode ? "rgb(24, 24, 27)" : "rgb(255, 255, 255)",
                           borderWidth: "1px 0px 1px 1px",
                           borderStyle: "solid",
@@ -4411,8 +4400,8 @@ export default function App() {
                         }}
                       >
                         <ChevronLeft 
-                          strokeWidth={2.0}
-                          className={`w-5 h-5 transition-transform duration-700 ease-[0.16,1,0.3,1] ${isMobilePortraitOpen ? 'rotate-180' : ''}`} 
+                          strokeWidth={2.2}
+                          className={`w-4 h-4 transition-transform duration-700 ease-[0.16,1,0.3,1] ${isMobilePortraitOpen ? 'rotate-180' : ''}`} 
                           style={{ color: isDarkMode ? "#ffffff" : "#09090b" }}
                         />
                       </motion.div>
@@ -5492,7 +5481,7 @@ export default function App() {
       </AnimatePresence>
 
       <AnimatePresence>
-        {isScrolled && !isFooterLanded && (
+        {isScrolled && !isFooterLanded && !isMobilePortraitOpen && (
           <motion.button
             initial={{ opacity: 0, scale: 0.8, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
