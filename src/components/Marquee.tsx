@@ -1026,32 +1026,41 @@ export const Marquee = ({ isDarkMode }: { isDarkMode: boolean }) => {
   }, []);
 
   // Dynamic scale calculation to ensure stickers are perfectly sized and never wrap on desktops/tablets
-  const size = windowWidth < 400 
-    ? 85 
+  const size = windowWidth < 380 
+    ? 76 
     : windowWidth < 480 
-      ? 95 
+      ? 86 
       : windowWidth < 640 
-        ? 105 
+        ? 100 
         : windowWidth < 768 
-          ? 110 
+          ? 108 
           : windowWidth < 1024 
             ? 110 
             : windowWidth < 1280 
-              ? 140 
-              : 160;
+              ? 135 
+              : 155;
 
   // Split into Row 1 & Row 2 for a beautifully staggered developer deck
   const row1 = TOOLS.slice(0, 6);
   const row2 = TOOLS.slice(6, 12);
 
   return (
-    <div className="w-full py-8 sm:py-12 md:py-16 flex flex-col items-center justify-center relative overflow-visible select-none">
+    <div className="w-full py-6 sm:py-10 md:py-14 flex flex-col items-center justify-center relative overflow-visible select-none">
       
+      {/* Centered Section Title */}
+      <div className="flex flex-col items-center justify-center text-center mb-5 sm:mb-8 md:mb-12 lg:mb-14 px-4 z-20 pointer-events-none">
+        <h2 className={`text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-light tracking-tighter ${
+          isDarkMode ? "text-white" : "text-zinc-900"
+        }`}>
+          Skills &amp; <em className="font-display italic" style={{ color: "var(--theme-color-hex)" }}>Technologies</em>
+        </h2>
+      </div>
+
       {/* Sticker Layout Container - Thin padding on sides to prevent wrapping */}
-      <div className="flex flex-col gap-4 sm:gap-5 md:gap-16 lg:gap-20 items-center justify-center w-full max-w-7xl mx-auto px-1 sm:px-2 md:px-3 overflow-visible">
+      <div className="flex flex-col gap-3 sm:gap-5 md:gap-12 lg:gap-16 items-center justify-center w-full max-w-7xl mx-auto px-1 sm:px-2 md:px-3 overflow-visible">
         
         {/* Row 1 */}
-        <div className="flex flex-wrap justify-center gap-4 sm:gap-5 md:gap-4 lg:gap-8 xl:gap-10 w-full overflow-visible">
+        <div className="flex flex-wrap justify-center gap-2.5 sm:gap-4 md:gap-4 lg:gap-8 xl:gap-10 w-full overflow-visible">
           {row1.map((tool, index) => (
             <StickerItem
               key={tool.name}
@@ -1067,7 +1076,7 @@ export const Marquee = ({ isDarkMode }: { isDarkMode: boolean }) => {
         </div>
 
         {/* Row 2 */}
-        <div className="flex flex-wrap justify-center gap-4 sm:gap-5 md:gap-4 lg:gap-8 xl:gap-10 w-full overflow-visible">
+        <div className="flex flex-wrap justify-center gap-2.5 sm:gap-4 md:gap-4 lg:gap-8 xl:gap-10 w-full overflow-visible">
           {row2.map((tool, index) => (
             <StickerItem
               key={tool.name}
