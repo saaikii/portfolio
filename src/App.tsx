@@ -4204,7 +4204,7 @@ export default function App() {
                     onClick={() => setIsMobilePortraitOpen(false)}
                   />
                   {/* Left Column: Bio and Title */}
-                  <div className="flex flex-col items-start gap-8 md:gap-20 w-full md:w-[50%] lg:w-[55%] relative pr-4 md:pr-12 z-50 pt-8 md:pt-0">
+                  <div className="flex flex-col items-center text-center gap-8 md:gap-20 w-full md:w-[50%] lg:w-[55%] relative pr-4 md:pr-12 z-50 pt-8 md:pt-0">
                     {(() => {
                       const activeLang = ABOUT_INTRO_TRANSLATIONS[currentLang] || ABOUT_INTRO_TRANSLATIONS.en;
                       const isCjk = currentLang === "ja" || currentLang === "zh";
@@ -4261,7 +4261,7 @@ export default function App() {
                               y: introHeadlineY,
                               willChange: "transform, opacity",
                             }}
-                            className={`text-3xl sm:text-4xl md:text-5xl lg:text-[4rem] xl:text-[4.5rem] font-extralight leading-[1.05] tracking-tight w-full select-none transition-colors duration-300 ${isDarkMode ? "text-white" : "text-zinc-900"}`}
+                            className={`text-3xl sm:text-4xl md:text-5xl lg:text-[4rem] xl:text-[4.5rem] font-extralight leading-[1.05] tracking-tight text-center w-full select-none transition-colors duration-300 ${isDarkMode ? "text-white" : "text-zinc-900"}`}
                           >
                             {words1.map((word, i) => (
                               <React.Fragment key={`b1-${i}`}>
@@ -4295,7 +4295,7 @@ export default function App() {
                             ))}
                           </motion.h3>
 
-                          <div className="flex flex-col w-full max-w-xl md:pl-0 lg:pl-[15%]">
+                          <div className="flex flex-col items-center justify-center w-full max-w-2xl mx-auto text-center">
                             <motion.div 
                               style={{
                                 opacity: introBioOpacity,
@@ -4307,7 +4307,7 @@ export default function App() {
                               <TextEmerge
                                 text={activeLang.aboutBio}
                                 tag="p"
-                                className={`text-base sm:text-lg md:text-xl lg:text-[1.35rem] font-light leading-relaxed tracking-tight transition-colors duration-300 ${isDarkMode ? "text-zinc-400" : "text-zinc-600"}`}
+                                className={`text-base sm:text-lg md:text-xl lg:text-[1.35rem] font-light leading-relaxed tracking-tight transition-colors duration-300 text-center ${isDarkMode ? "text-zinc-400" : "text-zinc-600"}`}
                                 staggerFrom="center"
                                 replayOnHover={true}
                                 transition={{

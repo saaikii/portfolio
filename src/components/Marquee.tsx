@@ -1047,8 +1047,8 @@ export const Marquee = ({ isDarkMode }: { isDarkMode: boolean }) => {
   return (
     <div className="w-full py-6 sm:py-10 md:py-14 flex flex-col items-center justify-center relative overflow-visible select-none">
       
-      {/* Centered Section Title */}
-      <div className="flex flex-col items-center justify-center text-center mb-5 sm:mb-8 md:mb-12 lg:mb-14 px-4 z-20 pointer-events-none">
+      {/* Centered Section Title - Elevated higher up on mobile & desktop */}
+      <div className="flex flex-col items-center justify-center text-center relative -translate-y-14 sm:-translate-y-16 md:-translate-y-18 lg:-translate-y-20 mb-0 px-4 z-20 pointer-events-none">
         <h2 className={`text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-light tracking-tighter ${
           isDarkMode ? "text-white" : "text-zinc-900"
         }`}>

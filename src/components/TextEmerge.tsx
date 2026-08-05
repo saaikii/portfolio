@@ -74,7 +74,7 @@ export default function TextEmerge({
   const containerRef = useRef<HTMLElement>(null);
   const [hasTriggered, setHasTriggered] = useState(!triggerOnView);
   const words = text.trim().split(/\s+/).filter(Boolean);
-  const textAlign = (font?.textAlign as React.CSSProperties["textAlign"]) ?? "left";
+  const textAlign = font?.textAlign as React.CSSProperties["textAlign"] | undefined;
 
   const duration = transition.duration ?? 0.5;
   const delay = transition.delay ?? 0;
@@ -154,7 +154,7 @@ export default function TextEmerge({
         whiteSpace: "pre-wrap",
         color,
         ...font,
-        textAlign,
+        ...(textAlign ? { textAlign } : {}),
       },
     },
     words.map((word, index) => (
