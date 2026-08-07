@@ -2103,15 +2103,23 @@ export default function App() {
   };
 
   useEffect(() => {
+    const isMobile = typeof window !== "undefined" && (
+      window.innerWidth < 768 ||
+      "ontouchstart" in window ||
+      (navigator && navigator.maxTouchPoints > 0)
+    );
+
     const lenis = new Lenis({
-      duration: 1.6, // Longer duration for a luxurious, high-inertia glide/slip
-      // Quintic ease-out curve: starts responsive and has a very long, smooth "slip" tail to decelerate naturally
-      easing: (t) => 1 - Math.pow(1 - t, 5),
+      duration: isMobile ? 0.8 : 1.6, // Nimble 0.8s on mobile to remove heavy drag; luxurious 1.6s on desktop
+      easing: isMobile
+        ? (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) // Fast, natural exponential ease-out for mobile
+        : (t) => 1 - Math.pow(1 - t, 5), // Quintic ease-out for desktop
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
-      wheelMultiplier: 1.0, // Standard responsive multiplier
-      touchMultiplier: 1.0, // Standard touch response
+      syncTouch: false, // Allows mobile touch gestures to remain native, light & effortless
+      wheelMultiplier: 1.0,
+      touchMultiplier: isMobile ? 1.8 : 1.0, // High-sensitivity light response on mobile
     });
     lenisRef.current = lenis;
 
