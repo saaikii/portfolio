@@ -71,7 +71,7 @@ async function startServer() {
     } else if (lowercaseMsg.includes("skill") || lowercaseMsg.includes("technolog") || lowercaseMsg.includes("stack")) {
       mockReply += "Rafael is highly proficient in interactive Figma prototyping, React, TypeScript, Tailwind CSS, Framer Motion, Spline 3D, and Adobe Creative Suite. You can view his skills marquee and experiences grid directly on the page!";
     } else if (lowercaseMsg.includes("contact") || lowercaseMsg.includes("email") || lowercaseMsg.includes("talk") || lowercaseMsg.includes("hire")) {
-      mockReply += "You can reach Rafael directly by using the 'Let's Talk' contact form on the page, or by copying his email address: imadummy72@gmail.com. He would love to hear from you!";
+      mockReply += "You can reach Rafael directly by using the 'Let's Talk' contact form on the page, or by copying his email address: abadrafael13@gmail.com. He would love to hear from you!";
     } else {
       mockReply += "Rafael is a Senior Product Designer focused on design systems, frontend craft, and immersive UI micro-interactions. You can check his professional work, experiences, and direct contact details right here on this page!";
     }
@@ -115,7 +115,7 @@ async function startServer() {
         },
         body: JSON.stringify({
           from: "Portfolio Contact <onboarding@resend.dev>",
-          to: "imadummy72@gmail.com",
+          to: "abadrafael13@gmail.com",
           subject: `New Portfolio Message from ${name}`,
         html: `
             <div style="background-color: #fcfcfc; padding: 40px 20px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; color: #1c1917; line-height: 1.5; -webkit-font-smoothing: antialiased;">

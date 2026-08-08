@@ -2028,7 +2028,7 @@ export default function App() {
 
   const copyEmail = () => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText("imadummy72@gmail.com").catch((err) => {
+      navigator.clipboard.writeText("abadrafael13@gmail.com").catch((err) => {
         console.error("Failed to copy email: ", err);
       });
     }
@@ -5718,7 +5718,7 @@ export default function App() {
                             <span
                               className="absolute text-[11px] xs:text-xs sm:text-sm md:text-base font-mono tracking-tight font-medium"
                             >
-                              imadummy72@gmail.com
+                              abadrafael13@gmail.com
                             </span>
                           ) : (
                             <motion.span
