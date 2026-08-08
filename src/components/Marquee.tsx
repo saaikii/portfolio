@@ -26,7 +26,7 @@ import {
     Mesh,
     Group,
     ShadowMaterial,
-    PCFSoftShadowMap,
+    PCFShadowMap,
 } from "three";
 
 // Asset imports
@@ -415,7 +415,7 @@ export function StickerPeeling(__props: {
             renderer.setSize(Math.round(canvasWidth * dpr), Math.round(canvasHeight * dpr), false);
             renderer.setPixelRatio(1);
             renderer.shadowMap.enabled = true;
-            renderer.shadowMap.type = PCFSoftShadowMap;
+            renderer.shadowMap.type = PCFShadowMap;
             rendererRef.current = renderer;
         } catch (_) {
             return null;

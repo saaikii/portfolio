@@ -4885,7 +4885,7 @@ export default function App() {
             >
               <div className="flex flex-col gap-1 md:gap-1.5 items-start text-left">
                 <a 
-                  href="mailto:imadummy72@gmail.com" 
+                  href="mailto:abadrafael13@gmail.com" 
                   onClick={(e) => {
                     e.preventDefault();
                     copyEmail();
@@ -4896,7 +4896,7 @@ export default function App() {
                   className={`tracking-tight font-sans text-xs sm:text-sm md:text-lg lg:text-xl lowercase cursor-pointer pointer-events-auto font-normal ${(activeTheme as any).isRainbow ? "" : "transition-colors duration-300"}`}
                   style={{ color: isHoveringFooterEmail ? "var(--theme-color-hex, " + activeTheme.hex + ")" : (isDarkMode ? "#ffffff" : "#18181b") }}
                 >
-                  imadummy72@gmail.com
+                  abadrafael13@gmail.com
                 </a>
                 <span className="text-zinc-505 text-[10px] sm:text-xs md:text-sm tracking-widest uppercase font-normal">
                   © 2026
