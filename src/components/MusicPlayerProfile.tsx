@@ -5,6 +5,7 @@ import React, {
   useImperativeHandle,
 } from "react";
 import { Play, Pause, SkipBack, SkipForward, Heart } from "lucide-react";
+import defaultNjIcon from "../assets/nj-icon.jpg";
 
 export const MusicPlayerProfile = forwardRef(
   (
@@ -22,10 +23,10 @@ export const MusicPlayerProfile = forwardRef(
     },
     ref,
   ) => {
-    const [imgSrc, setImgSrc] = useState(image || "/nj-icon.jpg");
+    const [imgSrc, setImgSrc] = useState(image || defaultNjIcon);
 
     useEffect(() => {
-      setImgSrc(image || "/nj-icon.jpg");
+      setImgSrc(image || defaultNjIcon);
     }, [image]);
     const getInitialDocked = () => {
       try {
@@ -105,8 +106,8 @@ export const MusicPlayerProfile = forwardRef(
             alt="Profile"
             loading="lazy"
             onError={() => {
-              if (imgSrc !== "/nj-icon.jpg") {
-                setImgSrc("/nj-icon.jpg");
+              if (imgSrc !== defaultNjIcon) {
+                setImgSrc(defaultNjIcon);
               }
             }}
             className={`w-14 h-14 md:w-16 md:h-16 rounded-xl object-cover shadow-lg shrink-0 ${isDocked ? "anim-photo-bounce" : ""}`}
