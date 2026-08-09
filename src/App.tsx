@@ -39,7 +39,6 @@ import {
 } from "motion/react";
 import TerminalLoader from "./components/TerminalLoader";
 import HoverImageReveal from "./components/HoverImageReveal";
-import { getPrecalculatedColors } from "./utils/rainbow";
 import {
   ExperienceAccordionItem,
   type Experience,
@@ -67,6 +66,7 @@ const MusicPlayerProfile = lazy(() =>
 const InteractiveAsciiArt = lazy(() =>
   import("./components/InteractiveAsciiArt").then((m) => ({ default: m.InteractiveAsciiArt }))
 );
+const AsciiCursor = lazy(() => import("./components/AsciiCursor"));
 const Marquee = lazy(() =>
   import("./components/Marquee").then((m) => ({ default: m.Marquee }))
 );
@@ -1070,8 +1070,7 @@ const FOOTER_THEMES = [
   { id: "daisy", rgb: [250, 204, 21] as [number, number, number], hex: "#facc15" },
   { id: "violet", rgb: [168, 85, 247] as [number, number, number], hex: "#a855f7" },
   { id: "rose", rgb: [236, 72, 153] as [number, number, number], hex: "#ec4899" },
-  { id: "silver", rgb: [148, 163, 184] as [number, number, number], hex: "#94a3b8" },
-  { id: "rainbow", rgb: [236, 72, 153] as [number, number, number], hex: "#ec4899", isRainbow: true }
+  { id: "silver", rgb: [148, 163, 184] as [number, number, number], hex: "#94a3b8" }
 ];
 
 const getProjectLocalizedValue = (
@@ -1148,33 +1147,11 @@ export default function App() {
     }
   }, [footerThemeId]);
 
-  // Theme styling/cycling effect that writes directly to document root CSS properties instead of triggering React state updates 60fps
+  // Theme styling effect that writes directly to document root CSS properties
   useEffect(() => {
-    if (footerThemeId !== "rainbow") {
-      const active = FOOTER_THEMES.find(t => t.id === footerThemeId) || FOOTER_THEMES[0];
-      document.documentElement.style.setProperty("--theme-color-rgb", `${active.rgb[0]},${active.rgb[1]},${active.rgb[2]}`);
-      document.documentElement.style.setProperty("--theme-color-hex", active.hex);
-      return;
-    }
-
-    let animationFrameId: number;
-
-    const animateRainbow = (time: number) => {
-      // Complete 360 degrees every 12 seconds in sync with canvas background rendering (12000ms / 360 deg = 33.33)
-      const hue = (time / 33.333) % 360;
-      
-      const { rgb, hex } = getPrecalculatedColors(hue);
-      
-      document.documentElement.style.setProperty("--theme-color-rgb", `${rgb[0]},${rgb[1]},${rgb[2]}`);
-      document.documentElement.style.setProperty("--theme-color-hex", hex);
-      
-      animationFrameId = requestAnimationFrame(animateRainbow);
-    };
-
-    animationFrameId = requestAnimationFrame(animateRainbow);
-    return () => {
-      cancelAnimationFrame(animationFrameId);
-    };
+    const active = FOOTER_THEMES.find(t => t.id === footerThemeId) || FOOTER_THEMES[0];
+    document.documentElement.style.setProperty("--theme-color-rgb", `${active.rgb[0]},${active.rgb[1]},${active.rgb[2]}`);
+    document.documentElement.style.setProperty("--theme-color-hex", active.hex);
   }, [footerThemeId]);
 
   const activeTheme = FOOTER_THEMES.find(t => t.id === footerThemeId) || FOOTER_THEMES[0];
@@ -1209,14 +1186,7 @@ export default function App() {
         <div className={`flex ${isMobile ? "flex-col items-start gap-4" : "flex-row items-center gap-3"} mt-1 pointer-events-auto`}>
           {FOOTER_THEMES.map((theme) => {
             const isSelected = theme.id === footerThemeId;
-            const isRainbowTheme = (theme as any).isRainbow;
-            const targetColor = isRainbowTheme ? "var(--theme-color-hex, " + theme.hex + ")" : theme.hex;
-            const swatchBgImage = isRainbowTheme 
-              ? (isSelected 
-                  ? "none" 
-                  : "linear-gradient(135deg, #ff0055 0%, #00ffcc 50%, #9900ff 100%)")
-              : "none";
-            const swatchBgColor = isRainbowTheme ? "var(--theme-color-hex, " + theme.hex + ")" : theme.hex;
+            const targetColor = theme.hex;
 
             return (
               <button
@@ -1249,8 +1219,7 @@ export default function App() {
                 <motion.span 
                   className={`w-3 h-3 rounded-full transition-shadow duration-300 ${isDarkMode ? "group-hover:shadow-[0_0_8px_rgba(255,255,255,0.45)]" : "group-hover:shadow-[0_0_8px_rgba(0,0,0,0.2)]"}`}
                   style={{ 
-                    backgroundColor: swatchBgColor,
-                    backgroundImage: swatchBgImage,
+                    backgroundColor: theme.hex,
                   }}
                   whileHover={{ scale: 1.25 }}
                   whileTap={{ scale: 0.9 }}
@@ -1267,7 +1236,6 @@ export default function App() {
                 key={hoveredThemeId}
                 isDarkMode={isDarkMode} 
                 themeColorRgb={(FOOTER_THEMES.find(t => t.id === hoveredThemeId) as any).rgb} 
-                isRainbow={(FOOTER_THEMES.find(t => t.id === hoveredThemeId) as any).isRainbow} 
                 isLanded={true}
                 animationTrigger={0}
                 containerClassName="relative w-full h-full"
@@ -1706,6 +1674,7 @@ export default function App() {
 
   const lastRoutedPathRef = useRef("");
   const isScrollingToTopRef = useRef(false);
+  const asciiArtHitTestRef = useRef<((x: number, y: number) => boolean) | null>(null);
 
   useEffect(() => {
     if (progress < 100) return;
@@ -4729,13 +4698,11 @@ export default function App() {
                 </motion.h2>
                 <div className="flex flex-col items-start md:items-end gap-6">
                   <div className="relative group p-[2px] rounded-full overflow-hidden transition-transform duration-300 hover:scale-[1.02] shadow-lg">
-                    {/* Interactive Border - Syncs with selected theme or shows RGB spectrum */}
+                    {/* Interactive Border - Syncs with selected theme */}
                     <div 
                       className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400%] h-[400%] aspect-square animate-beam opacity-80"
                       style={{
-                        backgroundImage: (activeTheme as any).isRainbow
-                          ? "conic-gradient(from 0deg,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)"
-                          : `conic-gradient(from 0deg, var(--theme-color-hex), rgba(var(--theme-color-rgb), 0.65), var(--theme-color-hex))`
+                        backgroundImage: `conic-gradient(from 0deg, var(--theme-color-hex), rgba(var(--theme-color-rgb), 0.65), var(--theme-color-hex))`
                       }}
                     />
 
@@ -4743,9 +4710,7 @@ export default function App() {
                     <div 
                       className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400%] h-[400%] aspect-square animate-beam opacity-0 group-hover:opacity-100 blur-2xl transition-opacity duration-500"
                       style={{
-                        backgroundImage: (activeTheme as any).isRainbow
-                          ? "conic-gradient(from 0deg,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)"
-                          : `conic-gradient(from 0deg, var(--theme-color-hex), rgba(var(--theme-color-rgb), 0.65), var(--theme-color-hex))`
+                        backgroundImage: `conic-gradient(from 0deg, var(--theme-color-hex), rgba(var(--theme-color-rgb), 0.65), var(--theme-color-hex))`
                       }}
                     />
 
@@ -4859,9 +4824,9 @@ export default function App() {
           isDarkMode
             ? "bg-[#09090b] text-zinc-100"
             : "bg-[#fafafa] text-zinc-900"
-        } w-full min-h-screen md:h-screen flex flex-col justify-between cursor-crosshair px-6 md:px-12 lg:px-24 pt-8 sm:pt-10 md:pt-12 pb-10 md:pb-16 transition-colors duration-500`}
+        } w-full min-h-screen md:h-screen flex flex-col justify-between px-6 md:px-12 lg:px-24 pt-8 sm:pt-10 md:pt-12 pb-10 md:pb-16 transition-colors duration-500`}
       >
-        {/* 3D Parallax Container for ASCII Art Only */}
+        {/* 3D Parallax Container for ASCII Art & Character Cursor */}
         <motion.div
           style={{
             transformStyle: "preserve-3d",
@@ -4869,7 +4834,13 @@ export default function App() {
           className="absolute inset-0 pointer-events-auto overflow-hidden z-0"
         >
           <Suspense fallback={null}>
-            <InteractiveAsciiArt isDarkMode={isDarkMode} themeColorRgb={activeTheme.rgb} isLanded={isFooterLanded} isRainbow={(activeTheme as any).isRainbow} animationTrigger={animationTrigger} />
+            <InteractiveAsciiArt isDarkMode={isDarkMode} themeColorRgb={activeTheme.rgb} isLanded={isFooterLanded} animationTrigger={animationTrigger} hitTestRef={asciiArtHitTestRef} />
+            <AsciiCursor
+              boxColor={activeTheme.hex}
+              textColor={isDarkMode ? "#000000" : "#ffffff"}
+              label={false}
+              hitTestRef={asciiArtHitTestRef}
+            />
           </Suspense>
         </motion.div>
 
@@ -4893,7 +4864,7 @@ export default function App() {
                   onMouseEnter={() => setIsHoveringFooterEmail(true)}
                   onMouseLeave={() => setIsHoveringFooterEmail(false)}
                   title="Click to copy email"
-                  className={`tracking-tight font-sans text-xs sm:text-sm md:text-lg lg:text-xl lowercase cursor-pointer pointer-events-auto font-normal ${(activeTheme as any).isRainbow ? "" : "transition-colors duration-300"}`}
+                  className="tracking-tight font-sans text-xs sm:text-sm md:text-lg lg:text-xl lowercase cursor-pointer pointer-events-auto font-normal transition-colors duration-300"
                   style={{ color: isHoveringFooterEmail ? "var(--theme-color-hex, " + activeTheme.hex + ")" : (isDarkMode ? "#ffffff" : "#18181b") }}
                 >
                   abadrafael13@gmail.com
@@ -5657,7 +5628,7 @@ export default function App() {
                   >
                     {TRANSLATIONS[currentLang].letsBuild} <br />{" "}
                     <em 
-                      className={`font-display italic ${(activeTheme as any).isRainbow ? "" : "transition-colors duration-300"}`}
+                      className="font-display italic transition-colors duration-300"
                       style={{ color: "var(--theme-color-hex, " + activeTheme.hex + ")" }}
                     >
                       {TRANSLATIONS[currentLang].together}
