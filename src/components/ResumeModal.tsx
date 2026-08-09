@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Download, ExternalLink } from 'lucide-react';
+import { X, Download, ExternalLink, RefreshCw, FileText } from 'lucide-react';
 import { type Experience } from './ExperienceAccordionItem';
 import { type Certification } from './CertificationAccordionItem';
 
@@ -21,6 +21,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
   isDarkMode
 }) => {
   const scrollRef = React.useRef<HTMLDivElement>(null);
+  const [useGoogleDocsViewer, setUseGoogleDocsViewer] = useState(false);
 
   React.useEffect(() => {
     if (isOpen) {
@@ -44,6 +45,9 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
   if (typeof window === "undefined") return null;
 
   const isModalDark = !isDarkMode;
+  const rawPdfUrl = "/rafael-resume.pdf";
+  const fullPdfUrl = typeof window !== "undefined" ? `${window.location.origin}/rafael-resume.pdf` : rawPdfUrl;
+  const googleDocsViewerUrl = `https://docs.google.com/gview?url=${encodeURIComponent(fullPdfUrl)}&embedded=true`;
 
   return createPortal(
     <AnimatePresence>
@@ -84,8 +88,25 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
 
               {/* Right: Actions */}
               <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setUseGoogleDocsViewer(!useGoogleDocsViewer)}
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-mono transition-colors border ${
+                    useGoogleDocsViewer
+                      ? 'bg-amber-500/10 border-amber-500/40 text-amber-400'
+                      : isModalDark
+                      ? 'bg-zinc-900 hover:bg-zinc-800 border-zinc-700 text-zinc-300'
+                      : 'bg-zinc-100 hover:bg-zinc-200 border-zinc-300 text-zinc-700'
+                  }`}
+                  title="Toggle alternative PDF viewer if browser shield blocks native viewer"
+                >
+                  <RefreshCw size={12} className={useGoogleDocsViewer ? "animate-spin" : ""} />
+                  <span className="hidden sm:inline">
+                    {useGoogleDocsViewer ? "Native Viewer" : "Alt Viewer"}
+                  </span>
+                </button>
+
                 <a
-                  href="/rafael-resume.pdf"
+                  href={rawPdfUrl}
                   download="Rafael_Abad_Resume.pdf"
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono transition-colors border ${
                     isModalDark
@@ -99,7 +120,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
                 </a>
 
                 <a
-                  href="/rafael-resume.pdf"
+                  href={rawPdfUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono transition-colors border ${
@@ -129,11 +150,53 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
 
             {/* Modal Body - PDF Document */}
             <div className="flex-1 w-full h-full p-2 sm:p-4 flex flex-col min-h-0 bg-zinc-950/50">
-              <iframe
-                src="/rafael-resume.pdf#view=FitH"
-                className="w-full h-full flex-1 rounded-xl border border-zinc-800/60 shadow-inner bg-zinc-900"
-                title="Rafael Abad Resume PDF"
-              />
+              {useGoogleDocsViewer ? (
+                <iframe
+                  src={googleDocsViewerUrl}
+                  className="w-full h-full flex-1 rounded-xl border border-zinc-800/60 shadow-inner bg-zinc-900"
+                  title="Rafael Abad Resume PDF - Cloud Viewer"
+                />
+              ) : (
+                <object
+                  data={`${fullPdfUrl}#view=FitH`}
+                  type="application/pdf"
+                  className="w-full h-full flex-1 rounded-xl border border-zinc-800/60 shadow-inner bg-zinc-900"
+                >
+                  <embed
+                    src={`${fullPdfUrl}#view=FitH`}
+                    type="application/pdf"
+                    className="w-full h-full flex-1 rounded-xl"
+                  />
+                  {/* Fallback if browser PDF plugin is blocked */}
+                  <div className="flex flex-col items-center justify-center h-full p-6 text-center space-y-4">
+                    <FileText size={48} className="text-zinc-500" />
+                    <div className="space-y-1">
+                      <p className="text-sm font-medium text-zinc-200">
+                        Unable to render PDF inside iframe on this browser.
+                      </p>
+                      <p className="text-xs text-zinc-400">
+                        Your browser or ad blocker may be restricting embedded PDF extensions.
+                      </p>
+                    </div>
+                    <div className="flex gap-3 pt-2">
+                      <button
+                        onClick={() => setUseGoogleDocsViewer(true)}
+                        className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-medium"
+                      >
+                        Use Google Cloud Viewer
+                      </button>
+                      <a
+                        href={rawPdfUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-mono font-medium flex items-center gap-1.5"
+                      >
+                        <ExternalLink size={14} /> Open Directly
+                      </a>
+                    </div>
+                  </div>
+                </object>
+              )}
             </div>
           </motion.div>
         </>

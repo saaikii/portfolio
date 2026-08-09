@@ -22,6 +22,11 @@ export const MusicPlayerProfile = forwardRef(
     },
     ref,
   ) => {
+    const [imgSrc, setImgSrc] = useState(image || "/nj-icon.jpg");
+
+    useEffect(() => {
+      setImgSrc(image || "/nj-icon.jpg");
+    }, [image]);
     const getInitialDocked = () => {
       try {
         const consent = localStorage.getItem("cookieConsent");
@@ -96,9 +101,14 @@ export const MusicPlayerProfile = forwardRef(
         {/* Top Section: Artwork, Info, Heart */}
         <div className="flex items-center gap-4">
           <img
-            src={image}
+            src={imgSrc}
             alt="Profile"
             loading="lazy"
+            onError={() => {
+              if (imgSrc !== "/nj-icon.jpg") {
+                setImgSrc("/nj-icon.jpg");
+              }
+            }}
             className={`w-14 h-14 md:w-16 md:h-16 rounded-xl object-cover shadow-lg shrink-0 ${isDocked ? "anim-photo-bounce" : ""}`}
           />
 
