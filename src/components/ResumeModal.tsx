@@ -1,7 +1,7 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Briefcase, Award } from 'lucide-react';
+import { X, Download, ExternalLink } from 'lucide-react';
 import { type Experience } from './ExperienceAccordionItem';
 import { type Certification } from './CertificationAccordionItem';
 
@@ -9,7 +9,7 @@ interface ResumeModalProps {
   isOpen: boolean;
   onClose: () => void;
   isDarkMode: boolean;
-  experiences: Experience[];
+  experiences?: Experience[];
   certifications?: Certification[];
   profileImageUrl?: string;
   translations?: Record<string, string>;
@@ -18,10 +18,7 @@ interface ResumeModalProps {
 export const ResumeModal: React.FC<ResumeModalProps> = ({ 
   isOpen, 
   onClose, 
-  isDarkMode, 
-  experiences, 
-  certifications,
-  translations 
+  isDarkMode
 }) => {
   const scrollRef = React.useRef<HTMLDivElement>(null);
 
@@ -35,7 +32,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
       
       resetScroll();
       
-      const intervals = [0, 10, 30, 50, 100, 150, 200, 300, 400, 600, 800, 1000];
+      const intervals = [0, 10, 30, 50, 100, 150, 200, 300];
       const timers = intervals.map(delay => setTimeout(resetScroll, delay));
       
       return () => {
@@ -48,26 +45,6 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
 
   const isModalDark = !isDarkMode;
 
-  // Converts standard sentences into ATS-friendly clean bullet points
-  const renderATSParagraphAsBullets = (text: string) => {
-    const rawPoints = text.split('.').map(p => p.trim()).filter(p => p.length > 0);
-    // filter out double spaces or dangling characters
-    const points = rawPoints.map(p => {
-      // capitalizes first letter of bullet point
-      return p.charAt(0).toUpperCase() + p.slice(1);
-    });
-
-    return (
-      <ul className="list-disc pl-5 mt-2 space-y-2 text-sm leading-relaxed tracking-wide">
-        {points.map((point, index) => (
-          <li key={index} className={isModalDark ? 'text-zinc-300' : 'text-zinc-800'}>
-            {point}.
-          </li>
-        ))}
-      </ul>
-    );
-  };
-
   return createPortal(
     <AnimatePresence>
       {isOpen && (
@@ -78,168 +55,85 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 z-[110] bg-black/75"
+            className="fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm"
           />
 
-          {/* Modal Panel - Styled as an Elegant Resume Document */}
+          {/* Modal Panel - PDF Viewer */}
           <motion.div
             ref={scrollRef}
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className={`fixed top-0 right-0 bottom-0 z-[120] w-full max-w-2xl overflow-y-auto border-l shadow-2xl overscroll-contain transition-colors duration-300 ${
+            className={`fixed top-0 right-0 bottom-0 z-[120] w-full max-w-4xl overflow-hidden border-l shadow-2xl overscroll-contain transition-colors duration-300 flex flex-col ${
               isModalDark ? 'bg-zinc-950 border-zinc-800 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-900'
             }`}
             data-lenis-prevent
           >
             {/* Header / Controls */}
-            <div className={`sticky top-0 z-10 flex items-center justify-between px-6 sm:px-8 py-4 border-b ${
-              isModalDark ? 'bg-zinc-950 border-zinc-800/80' : 'bg-white border-zinc-200/80'
-            }`}>
+            <div className={`sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b shadow-sm ${
+              isModalDark ? 'bg-zinc-950/95 border-zinc-800/80' : 'bg-white/95 border-zinc-200/80'
+            } backdrop-blur-md`}>
+              {/* Left: Title & Indicator */}
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className={`font-mono text-xs uppercase tracking-widest ${isModalDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                  {translations?.cvTitle || "ATS-Optimized Resume View"}
+                <span className={`font-mono text-xs uppercase tracking-wider font-semibold ${isModalDark ? 'text-zinc-200' : 'text-zinc-800'}`}>
+                  Rafael Abad Resume (PDF)
                 </span>
               </div>
-              <div className="flex items-center gap-3">
+
+              {/* Right: Actions */}
+              <div className="flex items-center gap-2">
+                <a
+                  href="/rafael-resume.pdf"
+                  download="Rafael_Abad_Resume.pdf"
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono transition-colors border ${
+                    isModalDark
+                      ? 'bg-zinc-900 hover:bg-zinc-800 border-zinc-700 text-zinc-200'
+                      : 'bg-zinc-100 hover:bg-zinc-200 border-zinc-300 text-zinc-800'
+                  }`}
+                  title="Download PDF"
+                >
+                  <Download size={13} />
+                  <span className="hidden sm:inline">Download</span>
+                </a>
+
+                <a
+                  href="/rafael-resume.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono transition-colors border ${
+                    isModalDark
+                      ? 'bg-zinc-900 hover:bg-zinc-800 border-zinc-700 text-zinc-200'
+                      : 'bg-zinc-100 hover:bg-zinc-200 border-zinc-300 text-zinc-800'
+                  }`}
+                  title="Open PDF in new tab"
+                >
+                  <ExternalLink size={13} />
+                  <span className="hidden sm:inline">Open</span>
+                </a>
+
                 <button
                   onClick={onClose}
-                  className={`p-1.5 rounded-full transition-colors ${
-                    isModalDark ? 'hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100' : 'hover:bg-zinc-100 text-zinc-500 hover:text-zinc-900'
+                  className={`p-1.5 rounded-lg transition-colors border ${
+                    isModalDark
+                      ? 'border-zinc-800 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100'
+                      : 'border-zinc-200 hover:bg-zinc-100 text-zinc-500 hover:text-zinc-900'
                   }`}
                   aria-label="Close resume"
                 >
-                  <X size={18} />
+                  <X size={16} />
                 </button>
               </div>
             </div>
 
-            {/* ATS document canvas */}
-            <div className="px-6 sm:px-8 py-10 space-y-10">
-              
-              {/* Main ATS Header Block (Standardized, High-Contrast and Centralized) */}
-              <div className={`text-center space-y-4 border-b pb-8 border-dashed ${isModalDark ? 'border-zinc-800/50' : 'border-zinc-300'}`}>
-                <h1 className="text-3xl sm:text-4xl font-semibold tracking-wide uppercase font-sans">
-                  RAFAEL C. ABAD
-                </h1>
-              </div>
-
-              {/* Professional Summary */}
-              <div className="space-y-4">
-                <h3 className={`font-mono text-xs uppercase tracking-[0.2em] font-semibold border-b pb-1.5 ${isModalDark ? 'text-zinc-400 border-zinc-800/50' : 'text-zinc-500 border-zinc-200'}`}>
-                  Professional Summary
-                </h3>
-                <p className={`text-sm leading-relaxed tracking-wide ${isModalDark ? 'text-zinc-300' : 'text-zinc-700'}`}>
-                  {translations?.portfolioResumeSub || "Specializing in the intersection of systems architecture, technology automation, secure cloud deployment, and robust backend database integration to deliver scalable web applications with outstanding technical performance."}
-                </p>
-              </div>
-
-              {/* Experience Section */}
-              <div className="space-y-6">
-                <div className={`flex items-center gap-2 border-b pb-1.5 ${isModalDark ? 'border-zinc-800/50' : 'border-zinc-200'}`}>
-                  <Briefcase size={14} className={isModalDark ? 'text-zinc-400' : 'text-zinc-500'} aria-hidden="true" />
-                  <h3 className={`font-mono text-xs uppercase tracking-[0.2em] font-semibold ${isModalDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                    {translations?.professionalExperience || "Professional Experience"}
-                  </h3>
-                </div>
-
-                <div className="space-y-8">
-                  {experiences.map((exp) => (
-                    <div key={exp.id} className="space-y-2">
-                      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-                        <h4 className="text-base font-semibold tracking-tight">
-                          {exp.role}
-                        </h4>
-                        <span className={`font-mono text-xs ${isModalDark ? 'text-zinc-500' : 'text-zinc-600'} whitespace-nowrap`}>
-                          {exp.year}
-                        </span>
-                      </div>
-                      
-                      <div className={`flex justify-between text-xs font-mono italic ${isModalDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                        <span>{exp.company}</span>
-                        <span>{translations?.globalRemote || "Remote"}</span>
-                      </div>
-
-                      {/* Convert raw description blocks into perfect machine-friendly bullet list */}
-                      {renderATSParagraphAsBullets(exp.description)}
-
-
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-
-
-              {/* Technical Certifications */}
-              <div className="space-y-6">
-                <div className={`flex items-center gap-2 border-b pb-1.5 ${isModalDark ? 'border-zinc-800/50' : 'border-zinc-200'}`}>
-                  <Award size={14} className={isModalDark ? 'text-zinc-400' : 'text-zinc-500'} aria-hidden="true" />
-                  <h3 className={`font-mono text-xs uppercase tracking-[0.2em] font-semibold ${isModalDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                    {translations?.achievements || "Professional Certifications"}
-                  </h3>
-                </div>
-
-                <div className="space-y-6">
-                  {certifications && certifications.length > 0 ? (
-                    certifications.map((cert) => (
-                      <div key={cert.id} className="space-y-1">
-                        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-                          <h4 className="text-sm font-semibold tracking-tight">
-                            {cert.title}
-                          </h4>
-                          <span className={`font-mono text-xs ${isModalDark ? 'text-zinc-500' : 'text-zinc-600'} whitespace-nowrap uppercase`}>
-                            {cert.code}
-                          </span>
-                        </div>
-                        <div className={`text-xs font-mono italic ${isModalDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                          {cert.issuer}
-                        </div>
-                        {renderATSParagraphAsBullets(cert.desc)}
-                      </div>
-                    ))
-                  ) : (
-                    <div className="space-y-3">
-                      <div className="space-y-1">
-                        <div className="flex justify-between">
-                          <h4 className="text-sm font-semibold tracking-tight">TESDA CSS NC II</h4>
-                          <span className={`font-mono text-xs ${isModalDark ? 'text-zinc-500' : 'text-zinc-600'}`}>TESDA-CSS</span>
-                        </div>
-                        <div className={`text-xs font-mono italic ${isModalDark ? 'text-zinc-400' : 'text-zinc-500'}`}>TESDA</div>
-                        {renderATSParagraphAsBullets("National certificate validating core competencies in setting up computer networks, configuring servers, and maintaining systems hardware.")}
-                      </div>
-
-                      <div className="space-y-1">
-                        <div className="flex justify-between">
-                          <h4 className="text-sm font-semibold tracking-tight">Cisco Networking Academy Certifications</h4>
-                          <span className={`font-mono text-xs ${isModalDark ? 'text-zinc-500' : 'text-zinc-600'}`}>CISCO-NETACAD</span>
-                        </div>
-                        <div className={`text-xs font-mono italic ${isModalDark ? 'text-zinc-400' : 'text-zinc-500'}`}>Cisco Networking Academy</div>
-                        {renderATSParagraphAsBullets("Completed professional courses including Introduction to Cybersecurity and Exploring Networking with Cisco Packet Tracer, validating core competencies in threat management, Cisco Packet Tracer diagnostics, and device security configuration.")}
-                      </div>
-
-                      <div className="space-y-1">
-                        <div className="flex justify-between">
-                          <h4 className="text-sm font-semibold tracking-tight">AWS Certified Cloud Practitioner</h4>
-                          <span className={`font-mono text-xs ${isModalDark ? 'text-zinc-500' : 'text-zinc-600'}`}>AWS-CP</span>
-                        </div>
-                        <div className={`text-xs font-mono italic ${isModalDark ? 'text-zinc-400' : 'text-zinc-500'}`}>Amazon Web Services</div>
-                        {renderATSParagraphAsBullets("Comprehensive validation of global AWS Cloud operations, compliance frameworks, key security configurations, and virtualized computing resources.")}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-
-
-              {/* Footer */}
-              <div className={`pt-8 border-t font-mono text-[10px] uppercase tracking-widest ${isModalDark ? 'border-zinc-900 text-zinc-500' : 'border-zinc-200 text-zinc-500'} flex justify-between`}>
-                <span>© 2026 Rafael</span>
-                <span>{translations?.cvFooterText || "Engineered for technical compatibility"}</span>
-              </div>
+            {/* Modal Body - PDF Document */}
+            <div className="flex-1 w-full h-full p-2 sm:p-4 flex flex-col min-h-0 bg-zinc-950/50">
+              <iframe
+                src="/rafael-resume.pdf#view=FitH"
+                className="w-full h-full flex-1 rounded-xl border border-zinc-800/60 shadow-inner bg-zinc-900"
+                title="Rafael Abad Resume PDF"
+              />
             </div>
           </motion.div>
         </>
@@ -248,3 +142,4 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
     document.body
   );
 };
+
