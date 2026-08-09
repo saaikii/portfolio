@@ -29,7 +29,13 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
       if (scrollRef.current) {
         scrollRef.current.scrollTop = 0;
       }
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
     }
+    return () => {
+      document.body.style.overflow = '';
+    };
   }, [isOpen]);
 
   if (typeof window === "undefined") return null;
@@ -125,7 +131,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
             exit={{ opacity: 0, scale: 0.96, y: 15 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
             onClick={onClose}
-            className="fixed inset-0 z-[120] flex flex-col items-center overflow-y-auto px-2 pt-0 pb-8 sm:px-6 md:px-8 md:py-4 md:justify-center overscroll-contain cursor-pointer"
+            className="fixed inset-0 z-[120] flex flex-col items-center overflow-y-auto px-2 pt-0 pb-8 sm:px-6 md:px-8 md:py-4 md:justify-center overscroll-contain cursor-pointer [&::-webkit-scrollbar]:hidden [scrollbar-width:none] [-ms-overflow-style:none]"
             data-lenis-prevent
           >
             {/* Resume Document Sheet */}
