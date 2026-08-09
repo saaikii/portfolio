@@ -969,7 +969,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     placeholderName: "John Doe",
     placeholderEmail: "hello@example.com",
     placeholderProject: "Tell me about your project...",
-    viewFullCV: "View Resume",
+    viewFullCV: "View Full CV",
     availableForWork: "AVAILABLE FOR NEW OPPORTUNITIES",
     allRightsReserved: "Rafael Abad. All Rights Reserved.",
     languageChangedTo: "Language changed to ",
