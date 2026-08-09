@@ -4864,7 +4864,7 @@ export default function App() {
                   onMouseEnter={() => setIsHoveringFooterEmail(true)}
                   onMouseLeave={() => setIsHoveringFooterEmail(false)}
                   title="Click to copy email"
-                  className="tracking-tight font-sans text-xs sm:text-sm md:text-lg lg:text-xl lowercase cursor-pointer pointer-events-auto font-normal transition-colors duration-300"
+                  className="tracking-tight font-sans text-base sm:text-base md:text-lg lg:text-xl lowercase cursor-pointer pointer-events-auto font-normal transition-colors duration-300"
                   style={{ color: isHoveringFooterEmail ? "var(--theme-color-hex, " + activeTheme.hex + ")" : (isDarkMode ? "#ffffff" : "#18181b") }}
                 >
                   abadrafael13@gmail.com

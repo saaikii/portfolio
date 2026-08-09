@@ -931,21 +931,30 @@ const StickerItem = ({
       <AnimatePresence>
         {isHovered && (
           <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.95 }}
+            initial={{ opacity: 0, y: 8, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 6, scale: 0.95 }}
+            exit={{ opacity: 0, y: 4, scale: 0.95 }}
             transition={{ duration: 0.15, ease: "easeOut" }}
-            className={`absolute bottom-full mb-3 w-44 sm:w-56 max-w-[calc(100vw-2rem)] pointer-events-none z-50 drop-shadow-lg ${alignClasses}`}
+            className={`absolute bottom-full mb-3 w-48 sm:w-60 max-w-[calc(100vw-2rem)] pointer-events-none z-50 ${alignClasses}`}
           >
-            <div className={`font-mono text-xs font-semibold tracking-wide mb-0.5 ${
-              isDarkMode ? 'text-zinc-100' : 'text-zinc-900'
+            <div className={`p-2.5 sm:p-3 rounded-xl border backdrop-blur-xl transition-all duration-200 text-left shadow-2xl ${
+              isDarkMode 
+                ? 'bg-zinc-900/80 border-white/10 ring-1 ring-black/50 text-zinc-100 shadow-black/80' 
+                : 'bg-white/85 border-zinc-200/80 ring-1 ring-white/60 text-zinc-900 shadow-zinc-900/10'
             }`}>
-              {tool.name}
-            </div>
-            <div className={`font-mono text-[10px] leading-snug font-light ${
-              isDarkMode ? 'text-zinc-400' : 'text-zinc-600'
-            }`}>
-              {tool.desc}
+              <div className="flex items-center gap-1.5 mb-1">
+                <span className="w-1.5 h-1.5 rounded-full shrink-0 shadow-sm" style={{ backgroundColor: colorCfg.back }} />
+                <div className={`font-sans text-xs font-semibold tracking-tight ${
+                  isDarkMode ? 'text-zinc-100' : 'text-zinc-900'
+                }`}>
+                  {tool.name}
+                </div>
+              </div>
+              <div className={`font-sans text-[11px] leading-normal font-normal ${
+                isDarkMode ? 'text-zinc-300' : 'text-zinc-600'
+              }`}>
+                {tool.desc}
+              </div>
             </div>
           </motion.div>
         )}
