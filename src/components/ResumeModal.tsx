@@ -125,44 +125,65 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
             exit={{ opacity: 0, scale: 0.96, y: 15 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
             onClick={onClose}
-            className="fixed inset-0 z-[120] flex flex-col items-center overflow-y-auto px-2 pt-0 pb-8 sm:px-6 md:px-8 overscroll-contain cursor-pointer"
+            className="fixed inset-0 z-[120] flex flex-col items-center overflow-y-auto px-2 pt-0 pb-8 sm:px-6 md:px-8 md:py-4 md:justify-center overscroll-contain cursor-pointer"
             data-lenis-prevent
           >
             {/* Resume Document Sheet */}
-            <div className="w-full max-w-4xl my-0 pt-0 pb-6 sm:pb-8">
+            <div className="relative w-full max-w-3xl lg:max-w-4xl my-0 md:my-auto pt-0 pb-6 sm:pb-8 md:pb-0">
+              {/* Desktop "CLICK ANYWHERE TO CLOSE" vertical text indicator next to document edge */}
+              <motion.div
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -10 }}
+                transition={{ delay: 0.15, duration: 0.3 }}
+                className="hidden md:flex absolute left-full ml-3 lg:ml-5 xl:ml-6 top-1/2 -translate-y-1/2 z-30 flex-col items-center select-none pointer-events-none"
+              >
+                <div className="flex flex-col items-center text-sm md:text-base lg:text-lg font-mono tracking-widest text-white/90 uppercase font-extrabold leading-none drop-shadow-lg">
+                  {"CLICK ANYWHERE TO CLOSE".split("").map((char, index) =>
+                    char === " " ? (
+                      <span key={index} className="h-3.5 lg:h-5" />
+                    ) : (
+                      <span key={index} className="py-[2px] lg:py-[2.5px] leading-tight">
+                        {char}
+                      </span>
+                    )
+                  )}
+                </div>
+              </motion.div>
+
               <div
                 id="resume-document"
                 onClick={(e) => e.stopPropagation()}
-                className={`relative w-full p-4 sm:p-10 md:p-12 rounded-lg sm:rounded-xl border transition-colors duration-200 font-sans cursor-default select-text ${theme.paperBg}`}
+                className={`relative w-full p-4 sm:p-8 md:p-6 lg:p-8 xl:p-10 rounded-lg sm:rounded-xl border transition-colors duration-200 font-sans cursor-default select-text ${theme.paperBg}`}
               >
-                {/* Sticky Top-Right Close Button */}
-                <div className="sticky top-2 sm:top-3 z-30 flex justify-end -mt-1 -mr-1 sm:-mt-6 sm:-mr-6 mb-2 sm:mb-0 pointer-events-none">
+                {/* Sticky Top-Right Close Button (Mobile Only) */}
+                <div className="sticky top-2 sm:top-3 z-30 md:hidden flex justify-end -mt-1 -mr-1 sm:-mt-4 sm:-mr-4 mb-2 sm:mb-0 pointer-events-none">
                   <button
                     id="resume-close-button"
                     type="button"
                     onClick={onClose}
                     aria-label="Close resume"
-                    className={`pointer-events-auto p-1.5 sm:p-2 rounded-full border shadow-md backdrop-blur-md transition-all cursor-pointer group flex items-center justify-center ${
+                    className={`pointer-events-auto p-1.5 rounded-full border shadow-md backdrop-blur-md transition-all cursor-pointer group flex items-center justify-center ${
                       isLightModal
                         ? 'bg-zinc-100/90 hover:bg-zinc-200 text-zinc-700 hover:text-zinc-900 border-zinc-300 shadow-zinc-300/40'
                         : 'bg-zinc-800/90 hover:bg-zinc-700 text-zinc-300 hover:text-zinc-100 border-zinc-700 shadow-black/40'
                     }`}
                   >
-                    <X size={15} className="group-hover:rotate-90 transition-transform duration-200" />
+                    <X size={14} className="group-hover:rotate-90 transition-transform duration-200" />
                   </button>
                 </div>
 
                 {/* Header Section */}
-                <div className={`flex flex-row justify-between items-start gap-3 sm:gap-6 pb-4 sm:pb-5 border-b ${theme.divider}`}>
-                  <div className="space-y-1 min-w-0 flex-1">
-                    <h1 className={`text-xl sm:text-3xl md:text-4xl font-extrabold tracking-tight ${theme.headingBlue} uppercase font-sans break-words`}>
+                <div className={`flex flex-row justify-between items-start gap-3 sm:gap-6 pb-3 sm:pb-4 md:pb-3 lg:pb-4 border-b ${theme.divider}`}>
+                  <div className="space-y-0.5 sm:space-y-1 min-w-0 flex-1">
+                    <h1 className={`text-xl sm:text-2xl md:text-2xl lg:text-3xl font-extrabold tracking-tight ${theme.headingBlue} uppercase font-sans break-words`}>
                       RAFAEL C. ABAD
                     </h1>
-                    <h2 className={`text-xs sm:text-lg tracking-wide ${theme.subTitle} uppercase`}>
+                    <h2 className={`text-xs sm:text-sm md:text-xs lg:text-sm tracking-wide ${theme.subTitle} uppercase`}>
                       WEB DEVELOPER
                     </h2>
                     
-                    <div className={`text-[11px] sm:text-sm ${theme.metaText} pt-1 leading-relaxed flex flex-wrap items-center gap-x-1.5 gap-y-1`}>
+                    <div className={`text-[11px] sm:text-xs md:text-[11px] lg:text-xs ${theme.metaText} pt-1 leading-normal sm:leading-relaxed flex flex-wrap items-center gap-x-1.5 gap-y-0.5`}>
                       <span className="whitespace-nowrap">General Santos City</span>
                       <span className="hidden sm:inline opacity-50">|</span>
                       <a href="tel:+639762392266" className={`transition-colors whitespace-nowrap ${theme.linkColor}`}>
@@ -186,7 +207,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
 
                   {/* Profile Photo - Top Right */}
                   <div className="shrink-0 self-start">
-                    <div className={`w-16 h-20 sm:w-24 sm:h-28 rounded-md sm:rounded-lg border ${theme.photoBorder} overflow-hidden shadow-sm flex items-center justify-center relative`}>
+                    <div className={`w-14 h-18 sm:w-20 sm:h-24 md:w-16 md:h-20 lg:w-20 lg:h-24 rounded-md sm:rounded-lg border ${theme.photoBorder} overflow-hidden shadow-sm flex items-center justify-center relative`}>
                       <img
                         src={avatarSrc}
                         alt="Rafael C. Abad"
@@ -195,58 +216,58 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
                           (e.currentTarget as HTMLElement).style.display = 'none';
                         }}
                       />
-                      <User size={28} className={`${theme.photoPlaceholder} absolute z-0`} />
+                      <User size={24} className={`${theme.photoPlaceholder} absolute z-0`} />
                     </div>
                   </div>
                 </div>
 
                 {/* Main Content Sections */}
-                <div className="mt-5 sm:mt-6 space-y-5 sm:space-y-6">
+                <div className="mt-3 sm:mt-4 md:mt-3 lg:mt-4 space-y-3 sm:space-y-4 md:space-y-2.5 lg:space-y-3.5">
                   
                   {/* OBJECTIVE */}
                   <section>
-                    <h3 className={`section-header-print text-xs sm:text-base font-bold tracking-wider ${theme.headingBlue} uppercase border-b-2 ${theme.headerBorder} pb-0.5 sm:pb-1 mb-2 sm:mb-2.5`}>
+                    <h3 className={`section-header-print text-xs sm:text-sm md:text-xs lg:text-sm font-bold tracking-wider ${theme.headingBlue} uppercase border-b-2 ${theme.headerBorder} pb-0.5 mb-1 sm:mb-1.5 md:mb-1 lg:mb-1.5`}>
                       OBJECTIVE
                     </h3>
-                    <p className={`text-xs sm:text-sm ${theme.bodyText} leading-relaxed text-left sm:text-justify`}>
+                    <p className={`text-xs sm:text-sm md:text-[11px] lg:text-xs ${theme.bodyText} leading-normal sm:leading-relaxed text-left sm:text-justify`}>
                       Dedicated Web Developer with a solid foundation in modern web technologies and a strong passion for creating user-friendly web applications. Possesses hands-on experience in both front-end and back-end development, with a focus on building responsive, high-quality websites that enhance user experience.
                     </p>
                   </section>
 
                   {/* EDUCATION */}
                   <section>
-                    <h3 className={`section-header-print text-xs sm:text-base font-bold tracking-wider ${theme.headingBlue} uppercase border-b-2 ${theme.headerBorder} pb-0.5 sm:pb-1 mb-2 sm:mb-2.5`}>
+                    <h3 className={`section-header-print text-xs sm:text-sm md:text-xs lg:text-sm font-bold tracking-wider ${theme.headingBlue} uppercase border-b-2 ${theme.headerBorder} pb-0.5 mb-1 sm:mb-1.5 md:mb-1 lg:mb-1.5`}>
                       EDUCATION
                     </h3>
-                    <div className="space-y-1 text-xs sm:text-sm">
+                    <div className="space-y-0.5 text-xs sm:text-sm md:text-[11px] lg:text-xs">
                       <div className={`flex flex-col sm:flex-row sm:justify-between sm:items-baseline ${theme.subTitle}`}>
                         <span className="font-bold">Bachelors of Science in Information Technology</span>
-                        <span className="shrink-0 font-normal opacity-90 text-[11px] sm:text-sm">2025 - 2026</span>
+                        <span className="shrink-0 font-normal opacity-90 text-[11px] sm:text-xs">2025 - 2026</span>
                       </div>
                       <div className={`flex flex-col sm:flex-row sm:justify-between sm:items-baseline italic ${theme.metaText}`}>
                         <span>Holy Trinity College</span>
-                        <span className="shrink-0 not-italic opacity-90 text-[11px] sm:text-sm">General Santos City</span>
+                        <span className="shrink-0 not-italic opacity-90 text-[11px] sm:text-xs">General Santos City</span>
                       </div>
                     </div>
                   </section>
 
                   {/* PROJECTS */}
                   <section>
-                    <h3 className={`section-header-print text-xs sm:text-base font-bold tracking-wider ${theme.headingBlue} uppercase border-b-2 ${theme.headerBorder} pb-0.5 sm:pb-1 mb-2 sm:mb-2.5`}>
+                    <h3 className={`section-header-print text-xs sm:text-sm md:text-xs lg:text-sm font-bold tracking-wider ${theme.headingBlue} uppercase border-b-2 ${theme.headerBorder} pb-0.5 mb-1 sm:mb-1.5 md:mb-1 lg:mb-1.5`}>
                       PROJECTS
                     </h3>
-                    <div className="space-y-4 text-xs sm:text-sm">
+                    <div className="space-y-2.5 sm:space-y-3.5 md:space-y-2 lg:space-y-2.5 text-xs sm:text-sm md:text-[11px] lg:text-xs">
                       
                       {/* Project 1 */}
                       <div>
                         <div className={`flex flex-col sm:flex-row sm:justify-between sm:items-baseline ${theme.subTitle}`}>
                           <span className="font-bold">CEMCDO Tourism Web</span>
-                          <span className="shrink-0 font-normal opacity-90 text-[11px] sm:text-sm">May 2026</span>
+                          <span className="shrink-0 font-normal opacity-90 text-[11px] sm:text-xs">May 2026</span>
                         </div>
-                        <div className={`italic ${theme.metaText} mb-1 sm:mb-1.5 text-xs`}>
+                        <div className={`italic ${theme.metaText} mb-0.5 sm:mb-1 text-[11px] sm:text-xs`}>
                           front-end developer
                         </div>
-                        <ul className={`list-disc pl-4 sm:pl-5 space-y-1 sm:space-y-1.5 ${theme.bodyText} ${theme.bulletDot} leading-relaxed`}>
+                        <ul className={`list-disc pl-4 sm:pl-5 space-y-0.5 sm:space-y-1 ${theme.bodyText} ${theme.bulletDot} leading-normal sm:leading-relaxed`}>
                           <li>Engineered a mobile-responsive tourism platform utilizing Laravel, enhancing user accessibility across devices.</li>
                           <li>Showcased local tourist spots, accommodations, food options, and events through an interactive map, driving visitor engagement.</li>
                           <li>Streamlined administrative content updates which improved media delivery speeds by ~20%.</li>
@@ -257,12 +278,12 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
                       <div>
                         <div className={`flex flex-col sm:flex-row sm:justify-between sm:items-baseline ${theme.subTitle}`}>
                           <span className="font-bold">GenSantos Web Redesign</span>
-                          <span className="shrink-0 font-normal opacity-90 text-[11px] sm:text-sm">Mar 2026</span>
+                          <span className="shrink-0 font-normal opacity-90 text-[11px] sm:text-xs">Mar 2026</span>
                         </div>
-                        <div className={`italic ${theme.metaText} mb-1 sm:mb-1.5 text-xs`}>
+                        <div className={`italic ${theme.metaText} mb-0.5 sm:mb-1 text-[11px] sm:text-xs`}>
                           front-end developer
                         </div>
-                        <ul className={`list-disc pl-4 sm:pl-5 space-y-1 sm:space-y-1.5 ${theme.bodyText} ${theme.bulletDot} leading-relaxed`}>
+                        <ul className={`list-disc pl-4 sm:pl-5 space-y-0.5 sm:space-y-1 ${theme.bodyText} ${theme.bulletDot} leading-normal sm:leading-relaxed`}>
                           <li>Revamped the portal's user experience by designing dynamic navigation bars and interactive city department directories.</li>
                           <li>Implemented the approved design into the website builder to facilitate easier future updates and maintenance.</li>
                           <li>Delivered a modern, responsive interface that reduced the average access time to municipal services by ~25%.</li>
@@ -274,10 +295,10 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
                         <div className={`flex flex-col sm:flex-row sm:justify-between sm:items-baseline ${theme.subTitle}`}>
                           <span className="font-bold">ABTC Capstone Project</span>
                         </div>
-                        <div className={`italic ${theme.metaText} mb-1 sm:mb-1.5 text-xs`}>
+                        <div className={`italic ${theme.metaText} mb-0.5 sm:mb-1 text-[11px] sm:text-xs`}>
                           front-end & back-end developer
                         </div>
-                        <ul className={`list-disc pl-4 sm:pl-5 space-y-1 sm:space-y-1.5 ${theme.bodyText} ${theme.bulletDot} leading-relaxed`}>
+                        <ul className={`list-disc pl-4 sm:pl-5 space-y-0.5 sm:space-y-1 ${theme.bodyText} ${theme.bulletDot} leading-normal sm:leading-relaxed`}>
                           <li>Developed a full-stack clinical tracking web application using Python (Django) and MySQL, enhancing patient intake and medical assessment workflows.</li>
                           <li>Managed multi-dose rabies vaccine schedules to ensure patient dose compliance and prevent missed vaccinations.</li>
                           <li>Improved data management efficiency which led to a ~30% reduction in appointment scheduling errors.</li>
@@ -289,10 +310,10 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
 
                   {/* CERTIFICATIONS & LICENSES */}
                   <section>
-                    <h3 className={`section-header-print text-xs sm:text-base font-bold tracking-wider ${theme.headingBlue} uppercase border-b-2 ${theme.headerBorder} pb-0.5 sm:pb-1 mb-2 sm:mb-2.5`}>
+                    <h3 className={`section-header-print text-xs sm:text-sm md:text-xs lg:text-sm font-bold tracking-wider ${theme.headingBlue} uppercase border-b-2 ${theme.headerBorder} pb-0.5 mb-1 sm:mb-1.5 md:mb-1 lg:mb-1.5`}>
                       CERTIFICATIONS & LICENSES
                     </h3>
-                    <ul className={`list-disc pl-4 sm:pl-5 space-y-1 ${theme.bodyText} ${theme.bulletDot} text-xs sm:text-sm`}>
+                    <ul className={`list-disc pl-4 sm:pl-5 space-y-0.5 sm:space-y-1 ${theme.bodyText} ${theme.bulletDot} text-xs sm:text-sm md:text-[11px] lg:text-xs`}>
                       <li>TESDA CSS NC II</li>
                       <li>CISCO - Cyber Threat Management</li>
                       <li>CISCO - Introduction to Cybersecurity</li>
@@ -302,10 +323,10 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
 
                   {/* SKILLS */}
                   <section>
-                    <h3 className={`section-header-print text-xs sm:text-base font-bold tracking-wider ${theme.headingBlue} uppercase border-b-2 ${theme.headerBorder} pb-0.5 sm:pb-1 mb-2 sm:mb-2.5`}>
+                    <h3 className={`section-header-print text-xs sm:text-sm md:text-xs lg:text-sm font-bold tracking-wider ${theme.headingBlue} uppercase border-b-2 ${theme.headerBorder} pb-0.5 mb-1 sm:mb-1.5 md:mb-1 lg:mb-1.5`}>
                       SKILLS
                     </h3>
-                    <ul className={`list-disc pl-4 sm:pl-5 space-y-1 ${theme.bodyText} ${theme.bulletDot} text-xs sm:text-sm`}>
+                    <ul className={`list-disc pl-4 sm:pl-5 space-y-0.5 sm:space-y-1 ${theme.bodyText} ${theme.bulletDot} text-xs sm:text-sm md:text-[11px] lg:text-xs`}>
                       <li>PHP; Laravel; React; Git; Github; Front-end development; Adaptability</li>
                     </ul>
                   </section>
