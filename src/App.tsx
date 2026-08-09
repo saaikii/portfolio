@@ -86,6 +86,7 @@ const InkRevealPortrait = lazy(() =>
 import { Analytics } from "@vercel/analytics/react";
 import imgDark from "./assets/profile.jpg";
 import imgInk from "./assets/profile-ink.jpg";
+import njIcon from "./assets/nj-icon.jpg";
 import figmaLogo from "./assets/figma.png";
 import reactLogo from "./assets/react.png";
 import tsLogo from "./assets/typescript.png";
@@ -3908,7 +3909,7 @@ export default function App() {
                   <Suspense fallback={null}>
                     <MusicPlayerProfile
                       ref={musicPlayerRef}
-                      image={imgDark}
+                      image={njIcon}
                       isDarkMode={isDarkMode}
                       isVinylAttached={isVinylAttached}
                       currentLang={currentLang}
