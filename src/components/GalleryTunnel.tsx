@@ -21,7 +21,7 @@ const DEFAULTS = {
 const TUNNEL_WIDTH = 2;
 const TUNNEL_HEIGHT = 1.8;
 const SEGMENT_DEPTH = 1;
-const NUM_SEGMENTS = 12; // Optimized segment count for high FPS
+const NUM_SEGMENTS = 10;
 const LINE_RADIUS = 0.003;
 
 const FOG_FAR = NUM_SEGMENTS * SEGMENT_DEPTH * 0.95;
@@ -69,10 +69,12 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const cursorRef = useRef<HTMLDivElement | null>(null);
 
-  const palette = useMemo(() => {
-    const list = (colors ?? []).filter(Boolean);
-    return list.length ? list : DEFAULTS.colors;
-  }, [colors]);
+  // References for live property updates without WebGL re-initialization
+  const onPressedChangeRef = useRef(onPressedChange);
+  onPressedChangeRef.current = onPressedChange;
+
+  const isBoostedRef = useRef(isBoosted);
+  isBoostedRef.current = isBoosted;
 
   const cfgRef = useRef<{ speed: number; boost: number }>({ speed: 1, boost: 3 });
   cfgRef.current = {
@@ -80,34 +82,61 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
     boost: Math.max(0, boost) / 100,
   };
 
-  const isBoostedRef = useRef(isBoosted);
-  useEffect(() => {
-    isBoostedRef.current = isBoosted;
-  }, [isBoosted]);
+  const palette = useMemo(() => {
+    const list = (colors ?? []).filter(Boolean);
+    return list.length ? list : DEFAULTS.colors;
+  }, [colors]);
 
+  const sceneRef = useRef<THREE.Scene | null>(null);
+  const lineMatRef = useRef<THREE.MeshBasicMaterial | null>(null);
+  const fogRef = useRef<THREE.Fog | null>(null);
+
+  // Dynamically update background color without destroying WebGL context
+  useEffect(() => {
+    if (sceneRef.current) {
+      const c = new THREE.Color(background);
+      sceneRef.current.background = c;
+      if (fogRef.current) fogRef.current.color = c;
+    }
+  }, [background]);
+
+  // Dynamically update line material properties
+  useEffect(() => {
+    if (lineMatRef.current) {
+      lineMatRef.current.color = new THREE.Color(lineColor);
+      lineMatRef.current.opacity = Math.min(100, Math.max(0, lineOpacity)) / 100;
+    }
+  }, [lineColor, lineOpacity]);
+
+  // Main WebGL Initialization - RUNS EXACTLY ONCE ON MOUNT
   useEffect(() => {
     const frame = frameRef.current;
     const canvas = canvasRef.current;
     if (!frame || !canvas) return;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(background);
+    sceneRef.current = scene;
+    const bgColor = new THREE.Color(background);
+    scene.background = bgColor;
 
     const fogNear = Math.min(
       FOG_FAR * (1 - Math.min(100, Math.max(0, fade)) / 100),
       FOG_FAR - 0.01
     );
-    scene.fog = new THREE.Fog(new THREE.Color(background), fogNear, FOG_FAR);
+    const fog = new THREE.Fog(bgColor, fogNear, FOG_FAR);
+    scene.fog = fog;
+    fogRef.current = fog;
 
-    const camera = new THREE.PerspectiveCamera(45, 1, 1, 1000);
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
     camera.position.set(0, 0, 0);
 
     const renderer = new THREE.WebGLRenderer({
       canvas,
-      antialias: false, // Turned off MSAA for ultra-fast rendering on mobile and low-tier GPU
+      antialias: false,
       alpha: false,
       powerPreference: "high-performance",
       precision: "mediump",
+      stencil: false,
     });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
 
@@ -116,8 +145,8 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
       transparent: true,
       opacity: Math.min(100, Math.max(0, lineOpacity)) / 100,
     });
+    lineMatRef.current = lineMaterial;
 
-    let colorIndex = 0;
     let populateIndex = 0;
     let raf = 0;
     let pressed = false;
@@ -134,7 +163,6 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
     const geoFloor = new THREE.PlaneGeometry(colW, SEGMENT_DEPTH);
     const geoWall = new THREE.PlaneGeometry(SEGMENT_DEPTH, rowH);
 
-    // Highly optimized box geometries for frame lines (significantly fewer vertices than TubeGeometry)
     const geoTubeZ = new THREE.BoxGeometry(LINE_RADIUS * 2, LINE_RADIUS * 2, SEGMENT_DEPTH);
     geoTubeZ.translate(0, 0, -SEGMENT_DEPTH / 2);
 
@@ -152,7 +180,6 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
         })
     );
 
-    // Pre-build single merged wireframe geometry per segment
     const tubeGeometriesToMerge: THREE.BufferGeometry[] = [];
 
     const addTubeGeo = (baseGeo: THREE.BufferGeometry, x: number, y: number, z = 0) => {
@@ -181,10 +208,7 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
       false
     ) || geoTubeZ;
 
-    // Clean up temporary clone geometries
-    for (const g of tubeGeometriesToMerge) {
-      g.dispose();
-    }
+    for (const g of tubeGeometriesToMerge) g.dispose();
 
     const SLOTS: Array<{
       geo: THREE.BufferGeometry;
@@ -230,24 +254,24 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
         const slab = slabs[i];
         if (!takesSlabs || Math.random() > 0.5) {
           slab.visible = false;
-          continue;
+        } else {
+          slab.visible = true;
         }
-        slab.visible = true;
-        slab.material = colorMats[(5 * colorIndex) % colorMats.length];
-        colorIndex++;
       }
     }
 
+    let colorIdxAcc = 0;
     function createSegment(z: number) {
       const group = new THREE.Group();
       group.position.z = z;
 
-      // Single merged tube mesh per segment
       const tubeMesh = new THREE.Mesh(mergedSegmentTubeGeo, lineMaterial);
       group.add(tubeMesh);
 
       const slabs: THREE.Mesh[] = SLOTS.map((slot) => {
-        const m = new THREE.Mesh(slot.geo, colorMats[0]);
+        const mat = colorMats[colorIdxAcc % colorMats.length];
+        colorIdxAcc++;
+        const m = new THREE.Mesh(slot.geo, mat);
         m.position.copy(slot.pos);
         m.rotation.copy(slot.rot);
         m.visible = false;
@@ -267,7 +291,6 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
       segments.push(g);
     }
 
-    // Maintain min/max bounds for O(1) recycling
     let minZ = -(NUM_SEGMENTS - 1) * SEGMENT_DEPTH;
 
     const resize = () => {
@@ -281,7 +304,6 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
     ro.observe(frame);
     resize();
 
-    // High-precision framerate-independent timing loop with lerp clamping
     let lastTime = performance.now();
     let currentSpeedVal = cfgRef.current.speed;
 
@@ -289,7 +311,6 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
       if (!alive) return;
       raf = requestAnimationFrame(animate);
 
-      // Clamp delta time to avoid frame skips/spikes
       const dt = Math.min((currentTime - lastTime) / 1000, 0.033);
       lastTime = currentTime;
 
@@ -297,10 +318,8 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
       const isBoosting = pressed || isBoostedRef.current;
       const targetSpeed = isBoosting ? cfg.boost : cfg.speed;
 
-      // Smooth interpolation for boost acceleration
       currentSpeedVal += (targetSpeed - currentSpeedVal) * Math.min(1, dt * 10);
 
-      // Camera motion
       const moveDistance = currentSpeedVal * dt * 3.0;
       camera.position.z -= moveDistance;
 
@@ -327,7 +346,7 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
     };
     raf = requestAnimationFrame(animate);
 
-    // Hardware-accelerated cursor placement
+    // Hardware accelerated cursor placement
     let isScalePressed = false;
     const updateCursorTransform = (x: number, y: number) => {
       const el = cursorRef.current;
@@ -351,7 +370,7 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
     const onLeave = () => {
       pressed = false;
       isScalePressed = false;
-      onPressedChange?.(false);
+      onPressedChangeRef.current?.(false);
       const el = cursorRef.current;
       if (el) {
         el.style.opacity = "0";
@@ -360,7 +379,7 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
     const onDown = (e: PointerEvent) => {
       pressed = true;
       isScalePressed = true;
-      onPressedChange?.(true);
+      onPressedChangeRef.current?.(true);
       const rect = frame.getBoundingClientRect();
       const sx = rect.width > 0 ? frame.clientWidth / rect.width : 1;
       const sy = rect.height > 0 ? frame.clientHeight / rect.height : 1;
@@ -369,7 +388,7 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
     const onUp = () => {
       pressed = false;
       isScalePressed = false;
-      onPressedChange?.(false);
+      onPressedChangeRef.current?.(false);
     };
 
     frame.addEventListener("pointermove", onMove, { passive: true });
@@ -388,17 +407,24 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
       frame.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
 
-      geoFloor.dispose();
-      geoWall.dispose();
-      geoTubeZ.dispose();
-      geoTubeX.dispose();
-      geoTubeY.dispose();
-      mergedSegmentTubeGeo.dispose();
-      for (const m of colorMats) m.dispose();
-      lineMaterial.dispose();
-      renderer.dispose();
+      // Non-blocking deferred disposal to avoid main-thread frame drops during unmount transition
+      setTimeout(() => {
+        geoFloor.dispose();
+        geoWall.dispose();
+        geoTubeZ.dispose();
+        geoTubeX.dispose();
+        geoTubeY.dispose();
+        mergedSegmentTubeGeo.dispose();
+        for (const m of colorMats) m.dispose();
+        lineMaterial.dispose();
+        renderer.dispose();
+      }, 100);
+
+      sceneRef.current = null;
+      lineMatRef.current = null;
+      fogRef.current = null;
     };
-  }, [palette, background, lineColor, lineOpacity, grid, fade, onPressedChange]);
+  }, []);
 
   return (
     <div
