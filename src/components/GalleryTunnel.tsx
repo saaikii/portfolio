@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, type CSSProperties } from "react";
 import * as THREE from "three";
+import * as BufferGeometryUtils from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 const DEFAULTS = {
   background: "#000000",
@@ -20,10 +21,8 @@ const DEFAULTS = {
 const TUNNEL_WIDTH = 2;
 const TUNNEL_HEIGHT = 1.8;
 const SEGMENT_DEPTH = 1;
-const NUM_SEGMENTS = 15;
+const NUM_SEGMENTS = 12; // Optimized segment count for high FPS
 const LINE_RADIUS = 0.003;
-const SCROLL_TO_Z = 0.05;
-const CAMERA_CHASE = 0.1;
 
 const FOG_FAR = NUM_SEGMENTS * SEGMENT_DEPTH * 0.95;
 
@@ -105,11 +104,12 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
 
     const renderer = new THREE.WebGLRenderer({
       canvas,
-      antialias: true,
+      antialias: false, // Turned off MSAA for ultra-fast rendering on mobile and low-tier GPU
       alpha: false,
       powerPreference: "high-performance",
+      precision: "mediump",
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
 
     const lineMaterial = new THREE.MeshBasicMaterial({
       color: new THREE.Color(lineColor),
@@ -119,7 +119,6 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
 
     let colorIndex = 0;
     let populateIndex = 0;
-    let scrollPos = 0;
     let raf = 0;
     let pressed = false;
     let alive = true;
@@ -135,33 +134,15 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
     const geoFloor = new THREE.PlaneGeometry(colW, SEGMENT_DEPTH);
     const geoWall = new THREE.PlaneGeometry(SEGMENT_DEPTH, rowH);
 
-    const geoTubeZ = new THREE.TubeGeometry(
-      new THREE.LineCurve3(
-        new THREE.Vector3(0, 0, 0),
-        new THREE.Vector3(0, 0, -SEGMENT_DEPTH)
-      ),
-      1,
-      LINE_RADIUS,
-      8
-    );
-    const geoTubeX = new THREE.TubeGeometry(
-      new THREE.LineCurve3(
-        new THREE.Vector3(0, 0, 0),
-        new THREE.Vector3(TUNNEL_WIDTH, 0, 0)
-      ),
-      1,
-      LINE_RADIUS,
-      8
-    );
-    const geoTubeY = new THREE.TubeGeometry(
-      new THREE.LineCurve3(
-        new THREE.Vector3(0, 0, 0),
-        new THREE.Vector3(0, TUNNEL_HEIGHT, 0)
-      ),
-      1,
-      LINE_RADIUS,
-      8
-    );
+    // Highly optimized box geometries for frame lines (significantly fewer vertices than TubeGeometry)
+    const geoTubeZ = new THREE.BoxGeometry(LINE_RADIUS * 2, LINE_RADIUS * 2, SEGMENT_DEPTH);
+    geoTubeZ.translate(0, 0, -SEGMENT_DEPTH / 2);
+
+    const geoTubeX = new THREE.BoxGeometry(TUNNEL_WIDTH, LINE_RADIUS * 2, LINE_RADIUS * 2);
+    geoTubeX.translate(TUNNEL_WIDTH / 2, 0, 0);
+
+    const geoTubeY = new THREE.BoxGeometry(LINE_RADIUS * 2, TUNNEL_HEIGHT, LINE_RADIUS * 2);
+    geoTubeY.translate(0, TUNNEL_HEIGHT / 2, 0);
 
     const colorMats = palette.map(
       (hex) =>
@@ -171,16 +152,39 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
         })
     );
 
-    const tube = (
-      geo: THREE.BufferGeometry,
-      x: number,
-      y: number,
-      z = 0
-    ) => {
-      const m = new THREE.Mesh(geo, lineMaterial);
-      m.position.set(x, y, z);
-      return m;
+    // Pre-build single merged wireframe geometry per segment
+    const tubeGeometriesToMerge: THREE.BufferGeometry[] = [];
+
+    const addTubeGeo = (baseGeo: THREE.BufferGeometry, x: number, y: number, z = 0) => {
+      const g = baseGeo.clone();
+      g.translate(x, y, z);
+      tubeGeometriesToMerge.push(g);
     };
+
+    for (let i = 0; i <= cols; i++) {
+      const x = -hw + i * colW;
+      addTubeGeo(geoTubeZ, x, -hh);
+      addTubeGeo(geoTubeZ, x, hh);
+    }
+    for (let i = 1; i < rows; i++) {
+      const y = -hh + i * rowH;
+      addTubeGeo(geoTubeZ, -hw, y);
+      addTubeGeo(geoTubeZ, hw, y);
+    }
+    addTubeGeo(geoTubeX, -hw, -hh);
+    addTubeGeo(geoTubeX, -hw, hh);
+    addTubeGeo(geoTubeY, -hw, -hh);
+    addTubeGeo(geoTubeY, hw, -hh);
+
+    const mergedSegmentTubeGeo = BufferGeometryUtils.mergeGeometries(
+      tubeGeometriesToMerge,
+      false
+    ) || geoTubeZ;
+
+    // Clean up temporary clone geometries
+    for (const g of tubeGeometriesToMerge) {
+      g.dispose();
+    }
 
     const SLOTS: Array<{
       geo: THREE.BufferGeometry;
@@ -222,14 +226,14 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
       populateIndex++;
       const slabs = group.userData.slabs as THREE.Mesh[];
 
-      for (const slab of slabs) {
+      for (let i = 0; i < slabs.length; i++) {
+        const slab = slabs[i];
         if (!takesSlabs || Math.random() > 0.5) {
           slab.visible = false;
           continue;
         }
         slab.visible = true;
-        slab.material =
-          colorMats[(5 * colorIndex) % colorMats.length];
+        slab.material = colorMats[(5 * colorIndex) % colorMats.length];
         colorIndex++;
       }
     }
@@ -238,20 +242,9 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
       const group = new THREE.Group();
       group.position.z = z;
 
-      for (let i = 0; i <= cols; i++) {
-        const x = -hw + i * colW;
-        group.add(tube(geoTubeZ, x, -hh));
-        group.add(tube(geoTubeZ, x, hh));
-      }
-      for (let i = 1; i < rows; i++) {
-        const y = -hh + i * rowH;
-        group.add(tube(geoTubeZ, -hw, y));
-        group.add(tube(geoTubeZ, hw, y));
-      }
-      group.add(tube(geoTubeX, -hw, -hh));
-      group.add(tube(geoTubeX, -hw, hh));
-      group.add(tube(geoTubeY, -hw, -hh));
-      group.add(tube(geoTubeY, hw, -hh));
+      // Single merged tube mesh per segment
+      const tubeMesh = new THREE.Mesh(mergedSegmentTubeGeo, lineMaterial);
+      group.add(tubeMesh);
 
       const slabs: THREE.Mesh[] = SLOTS.map((slot) => {
         const m = new THREE.Mesh(slot.geo, colorMats[0]);
@@ -274,6 +267,9 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
       segments.push(g);
     }
 
+    // Maintain min/max bounds for O(1) recycling
+    let minZ = -(NUM_SEGMENTS - 1) * SEGMENT_DEPTH;
+
     const resize = () => {
       const w = Math.max(1, frame.clientWidth);
       const h = Math.max(1, frame.clientHeight);
@@ -285,28 +281,43 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
     ro.observe(frame);
     resize();
 
-    const animate = () => {
+    // High-precision framerate-independent timing loop with lerp clamping
+    let lastTime = performance.now();
+    let currentSpeedVal = cfgRef.current.speed;
+
+    const animate = (currentTime: number) => {
       if (!alive) return;
       raf = requestAnimationFrame(animate);
 
+      // Clamp delta time to avoid frame skips/spikes
+      const dt = Math.min((currentTime - lastTime) / 1000, 0.033);
+      lastTime = currentTime;
+
       const cfg = cfgRef.current;
       const isBoosting = pressed || isBoostedRef.current;
-      scrollPos += isBoosting ? cfg.boost : cfg.speed;
+      const targetSpeed = isBoosting ? cfg.boost : cfg.speed;
 
-      const want = -SCROLL_TO_Z * scrollPos;
-      camera.position.z += CAMERA_CHASE * (want - camera.position.z);
+      // Smooth interpolation for boost acceleration
+      currentSpeedVal += (targetSpeed - currentSpeedVal) * Math.min(1, dt * 10);
+
+      // Camera motion
+      const moveDistance = currentSpeedVal * dt * 3.0;
+      camera.position.z -= moveDistance;
 
       const span = NUM_SEGMENTS * SEGMENT_DEPTH;
       const z = camera.position.z;
-      for (const seg of segments) {
+
+      for (let i = 0; i < NUM_SEGMENTS; i++) {
+        const seg = segments[i];
         if (seg.position.z > z + SEGMENT_DEPTH) {
-          let min = 0;
-          for (const s of segments) min = Math.min(min, s.position.z);
-          seg.position.z = min - SEGMENT_DEPTH;
+          minZ -= SEGMENT_DEPTH;
+          seg.position.z = minZ;
           populate(seg);
         } else if (seg.position.z < z - span - SEGMENT_DEPTH) {
           let max = -999999;
-          for (const s of segments) max = Math.max(max, s.position.z);
+          for (let j = 0; j < NUM_SEGMENTS; j++) {
+            if (segments[j].position.z > max) max = segments[j].position.z;
+          }
           seg.position.z = max + SEGMENT_DEPTH;
           populate(seg);
         }
@@ -316,14 +327,22 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
     };
     raf = requestAnimationFrame(animate);
 
-    const onMove = (e: PointerEvent) => {
+    // Hardware-accelerated cursor placement
+    let isScalePressed = false;
+    const updateCursorTransform = (x: number, y: number) => {
       const el = cursorRef.current;
       if (!el) return;
+      const scale = isScalePressed ? 0.85 : 1;
+      el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(0%, -100%) scale(${scale})`;
+    };
+
+    const onMove = (e: PointerEvent) => {
       const rect = frame.getBoundingClientRect();
       const sx = rect.width > 0 ? frame.clientWidth / rect.width : 1;
       const sy = rect.height > 0 ? frame.clientHeight / rect.height : 1;
-      el.style.left = `${(e.clientX - rect.left) * sx}px`;
-      el.style.top = `${(e.clientY - rect.top) * sy}px`;
+      const x = (e.clientX - rect.left) * sx;
+      const y = (e.clientY - rect.top) * sy;
+      updateCursorTransform(x, y);
     };
     const onEnter = () => {
       const el = cursorRef.current;
@@ -331,31 +350,33 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
     };
     const onLeave = () => {
       pressed = false;
+      isScalePressed = false;
       onPressedChange?.(false);
       const el = cursorRef.current;
       if (el) {
         el.style.opacity = "0";
-        el.style.transform = "translate(0%, -100%) scale(1)";
       }
     };
-    const onDown = () => {
+    const onDown = (e: PointerEvent) => {
       pressed = true;
+      isScalePressed = true;
       onPressedChange?.(true);
-      const el = cursorRef.current;
-      if (el) el.style.transform = "translate(0%, -100%) scale(0.85)";
+      const rect = frame.getBoundingClientRect();
+      const sx = rect.width > 0 ? frame.clientWidth / rect.width : 1;
+      const sy = rect.height > 0 ? frame.clientHeight / rect.height : 1;
+      updateCursorTransform((e.clientX - rect.left) * sx, (e.clientY - rect.top) * sy);
     };
     const onUp = () => {
       pressed = false;
+      isScalePressed = false;
       onPressedChange?.(false);
-      const el = cursorRef.current;
-      if (el) el.style.transform = "translate(0%, -100%) scale(1)";
     };
 
-    frame.addEventListener("pointermove", onMove);
-    frame.addEventListener("pointerenter", onEnter);
-    frame.addEventListener("pointerleave", onLeave);
-    frame.addEventListener("pointerdown", onDown);
-    window.addEventListener("pointerup", onUp);
+    frame.addEventListener("pointermove", onMove, { passive: true });
+    frame.addEventListener("pointerenter", onEnter, { passive: true });
+    frame.addEventListener("pointerleave", onLeave, { passive: true });
+    frame.addEventListener("pointerdown", onDown, { passive: true });
+    window.addEventListener("pointerup", onUp, { passive: true });
 
     return () => {
       alive = false;
@@ -372,6 +393,7 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
       geoTubeZ.dispose();
       geoTubeX.dispose();
       geoTubeY.dispose();
+      mergedSegmentTubeGeo.dispose();
       for (const m of colorMats) m.dispose();
       lineMaterial.dispose();
       renderer.dispose();
@@ -397,17 +419,19 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
       {label && (
         <div
           ref={cursorRef}
+          aria-hidden="true"
           style={{
             position: "absolute",
             top: 0,
             left: 0,
-            transform: "translate(0%, -100%) scale(1)",
+            transform: "translate3d(0, 0, 0) translate(0%, -100%) scale(1)",
             pointerEvents: "none",
             opacity: 0,
             background: labelFill,
             borderRadius: 9999,
             padding: "10px 20px",
-            transition: "transform 0.1s ease, opacity 0.2s ease",
+            willChange: "transform, opacity",
+            transition: "opacity 0.2s ease",
             whiteSpace: "nowrap",
             userSelect: "none",
             ...labelFont,

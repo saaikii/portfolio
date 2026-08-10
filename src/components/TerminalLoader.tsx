@@ -64,7 +64,7 @@ export default function TerminalLoader({
           onPointerDown={handleStartAcceleration}
           className="fixed inset-0 z-[110] select-none overflow-hidden bg-black text-white cursor-pointer"
         >
-          {/* Fullscreen Originkit Gallery Tunnel without loading indicators */}
+          {/* Fullscreen Originkit Gallery Tunnel */}
           <div className="absolute inset-0 z-0">
             <GalleryTunnel
               background="#000000"
@@ -89,6 +89,18 @@ export default function TerminalLoader({
                 if (pressed) handleStartAcceleration();
               }}
             />
+          </div>
+
+          {/* Readable center text badge for Mobile / Touch screens */}
+          <div className="md:hidden absolute inset-0 z-10 flex items-center justify-center pointer-events-none px-4">
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.3 }}
+              className="bg-white text-black font-sans font-medium text-xs sm:text-sm px-6 py-3 rounded-full shadow-[0_8px_32px_rgba(0,0,0,0.8)] border border-white/20 tracking-wider uppercase text-center"
+            >
+              {isAccelerating ? "Entering..." : "Press to Start"}
+            </motion.div>
           </div>
         </motion.div>
       )}
