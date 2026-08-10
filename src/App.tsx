@@ -85,7 +85,6 @@ const InkRevealPortrait = lazy(() =>
 
 import { Analytics } from "@vercel/analytics/react";
 import imgDark from "./assets/profile.jpg";
-import imgInk from "./assets/profile-ink.jpg";
 import njIcon from "./assets/nj-icon.jpg";
 import figmaLogo from "./assets/figma.png";
 import reactLogo from "./assets/react.png";
@@ -3731,6 +3730,7 @@ export default function App() {
               <TerminalLoader 
                 onComplete={() => setProgress(100)} 
                 isDarkMode={isDarkMode}
+                themeColorHex={activeTheme.hex}
               />
             </motion.div>
           </div>
@@ -4393,18 +4393,18 @@ export default function App() {
                         onMouseLeave={() => setIsPortraitHovered(false)}
                         className={isMobileDevice
                           ? "relative w-full h-full rounded-l-[1.75rem] rounded-r-none overflow-hidden z-10 will-change-transform shadow-2xl border border-r-0 border-zinc-800/20 dark:border-zinc-100/10 cursor-pointer pointer-events-auto touch-manipulation"
-                          : "relative w-full h-full overflow-hidden rounded-2xl z-10 will-change-transform cursor-pointer pointer-events-auto border border-zinc-800/20 dark:border-zinc-100/10 shadow-2xl"
+                          : "relative w-full h-full overflow-hidden rounded-2xl z-10 will-change-transform cursor-pointer pointer-events-auto"
                         }
                       >
                         <Suspense fallback={null}>
                           <InkRevealPortrait
                             imgDark={imgDark}
-                            imgInk={imgInk}
                             isPortraitHovered={isPortraitHovered}
                             setIsPortraitHovered={setIsPortraitHovered}
                             profileImageScale={profileImageScale}
                             profileImageTranslateX={profileImageTranslateX}
                             isMobileDevice={isMobileDevice}
+                            isDarkMode={isDarkMode}
                             themeColorRgb={activeTheme.rgb}
                           />
                         </Suspense>

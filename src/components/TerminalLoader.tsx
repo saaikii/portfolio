@@ -1,107 +1,94 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import GalleryTunnel from "./GalleryTunnel";
 
 interface TerminalLoaderProps {
   onComplete: () => void;
   isDarkMode?: boolean;
+  themeColorHex?: string;
 }
+
+const FOOTER_SWATCH_COLORS = [
+  "#06b6d4", // Cyan
+  "#10b981", // Emerald
+  "#facc15", // Daisy / Yellow
+  "#a855f7", // Violet
+  "#ec4899", // Rose
+  "#94a3b8", // Silver
+];
 
 export default function TerminalLoader({
   onComplete,
-  isDarkMode = true,
 }: TerminalLoaderProps) {
-  const [displayProgress, setDisplayProgress] = useState(0);
+  const [isAccelerating, setIsAccelerating] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
 
   const onCompleteRef = useRef(onComplete);
-
   useEffect(() => {
     onCompleteRef.current = onComplete;
   }, [onComplete]);
 
-  // Smooth numerical counter animation from 0 to 100
-  // Optimized to ONLY update local component state, avoiding parent App re-renders
+  // Handle user press/click to start accelerating into portfolio
+  const handleStartAcceleration = useCallback(() => {
+    if (isAccelerating) return;
+    setIsAccelerating(true);
+  }, [isAccelerating]);
+
+  // Animation timer when accelerating into portfolio
   useEffect(() => {
-    let animationFrameId: number;
-    let startTime: number | null = null;
-    const DURATION = 1400; // 1.4s buttery smooth duration
+    if (!isAccelerating) return;
 
-    const step = (timestamp: number) => {
-      if (!startTime) startTime = timestamp;
-      const elapsed = timestamp - startTime;
-      const progressRatio = Math.min(elapsed / DURATION, 1);
-      
-      // Smooth cubic-bezier-like easing curve
-      const easedProgress = Math.round(
-        (progressRatio < 0.5
-          ? 2 * progressRatio * progressRatio
-          : 1 - Math.pow(-2 * progressRatio + 2, 2) / 2) * 100
-      );
+    let timerId: NodeJS.Timeout;
+    const DURATION = 900; // 0.9s boost warp
 
-      setDisplayProgress(easedProgress);
-
-      if (progressRatio < 1) {
-        animationFrameId = requestAnimationFrame(step);
-      } else {
-        setIsFinished(true);
-        // Slightly yield before calling parent onComplete to ensure last frame render
-        requestAnimationFrame(() => {
-          onCompleteRef.current();
-        });
-      }
-    };
-
-    animationFrameId = requestAnimationFrame(step);
+    timerId = setTimeout(() => {
+      setIsFinished(true);
+      requestAnimationFrame(() => {
+        onCompleteRef.current();
+      });
+    }, DURATION);
 
     return () => {
-      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      if (timerId) clearTimeout(timerId);
     };
-  }, []);
-
-  // Pure high-contrast bar fill color (White for dark mode, Dark Zinc for light mode)
-  const barFillColor = isDarkMode ? "#ffffff" : "#18181b";
+  }, [isAccelerating]);
 
   return (
     <AnimatePresence>
       {!isFinished && (
         <motion.div
-          key="minimalist-loader"
+          key="tunnel-loader"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.15, ease: "easeOut" }}
-          className={`fixed inset-0 z-[110] flex items-center justify-center p-6 sm:p-10 font-mono select-none overflow-hidden transition-colors duration-300 ${
-            isDarkMode ? "bg-[#09090b] text-zinc-100" : "bg-[#fafafa] text-zinc-900"
-          }`}
+          transition={{ duration: 0.5, ease: "easeInOut" }}
+          onPointerDown={handleStartAcceleration}
+          className="fixed inset-0 z-[110] select-none overflow-hidden bg-black text-white cursor-pointer"
         >
-          {/* Center Stage: Pure Percentage & Progress Bar */}
-          <div className="relative z-10 flex flex-col items-center justify-center w-full max-w-sm sm:max-w-md mx-auto text-center space-y-6 sm:space-y-8 p-8">
-            {/* Numerical Display Counter */}
-            <div className="relative flex items-baseline justify-center">
-              <span className="font-sans font-extralight text-7xl sm:text-8xl md:text-9xl leading-none tracking-tighter tabular-nums select-none">
-                {String(displayProgress).padStart(3, "0")}
-              </span>
-              <span className="font-mono text-lg sm:text-2xl font-light opacity-40 ml-2">
-                %
-              </span>
-            </div>
-
-            {/* Progress Bar */}
-            <div className="w-full">
-              <div
-                className={`relative w-full h-[2px] rounded-full overflow-hidden ${
-                  isDarkMode ? "bg-zinc-800/80" : "bg-zinc-200"
-                }`}
-              >
-                <motion.div
-                  className="absolute top-0 left-0 bottom-0 rounded-full"
-                  style={{
-                    width: `${displayProgress}%`,
-                    backgroundColor: barFillColor,
-                  }}
-                  transition={{ ease: "linear", duration: 0.05 }}
-                />
-              </div>
-            </div>
+          {/* Fullscreen Originkit Gallery Tunnel without loading indicators */}
+          <div className="absolute inset-0 z-0">
+            <GalleryTunnel
+              background="#000000"
+              lineColor="#B0B0B0"
+              lineOpacity={50}
+              colors={FOOTER_SWATCH_COLORS}
+              grid={4}
+              speed={100}
+              boost={500}
+              fade={100}
+              label={true}
+              labelText={isAccelerating ? "Entering..." : "Press to Start"}
+              labelFill="#FFFFFF"
+              labelColor="#000000"
+              labelFont={{
+                fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                fontSize: 13,
+                fontWeight: 500,
+              }}
+              isBoosted={isAccelerating}
+              onPressedChange={(pressed) => {
+                if (pressed) handleStartAcceleration();
+              }}
+            />
           </div>
         </motion.div>
       )}
