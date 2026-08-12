@@ -243,17 +243,11 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
     }
 
     function populate(group: THREE.Group) {
-      const takesSlabs = populateIndex % 2 === 0;
       populateIndex++;
       const slabs = group.userData.slabs as THREE.Mesh[];
 
       for (let i = 0; i < slabs.length; i++) {
-        const slab = slabs[i];
-        if (!takesSlabs || Math.random() > 0.5) {
-          slab.visible = false;
-        } else {
-          slab.visible = true;
-        }
+        slabs[i].visible = false;
       }
     }
 
