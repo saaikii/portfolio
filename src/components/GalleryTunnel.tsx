@@ -21,10 +21,10 @@ const DEFAULTS = {
 const TUNNEL_WIDTH = 2;
 const TUNNEL_HEIGHT = 1.8;
 const SEGMENT_DEPTH = 1;
-const NUM_SEGMENTS = 12;
+const NUM_SEGMENTS = 10;
 const LINE_RADIUS = 0.003;
 
-const FOG_FAR = NUM_SEGMENTS * SEGMENT_DEPTH * 1.0;
+const FOG_FAR = NUM_SEGMENTS * SEGMENT_DEPTH * 0.95;
 
 interface ImageBoxProps {
   colors?: string[];
@@ -119,7 +119,10 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
     const bgColor = new THREE.Color(background);
     scene.background = bgColor;
 
-    const fogNear = FOG_FAR * 0.35;
+    const fogNear = Math.min(
+      FOG_FAR * (1 - Math.min(100, Math.max(0, fade)) / 100),
+      FOG_FAR - 0.01
+    );
     const fog = new THREE.Fog(bgColor, fogNear, FOG_FAR);
     scene.fog = fog;
     fogRef.current = fog;
@@ -243,11 +246,17 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
     }
 
     function populate(group: THREE.Group) {
+      const takesSlabs = populateIndex % 2 === 0;
       populateIndex++;
       const slabs = group.userData.slabs as THREE.Mesh[];
 
       for (let i = 0; i < slabs.length; i++) {
-        slabs[i].visible = false;
+        const slab = slabs[i];
+        if (!takesSlabs || Math.random() > 0.5) {
+          slab.visible = false;
+        } else {
+          slab.visible = true;
+        }
       }
     }
 
@@ -314,20 +323,19 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
       const moveDistance = currentSpeedVal * dt * 3.0;
       camera.position.z -= moveDistance;
 
-      const span = segments.length * SEGMENT_DEPTH;
+      const span = NUM_SEGMENTS * SEGMENT_DEPTH;
       const z = camera.position.z;
 
-      for (let i = 0; i < segments.length; i++) {
+      for (let i = 0; i < NUM_SEGMENTS; i++) {
         const seg = segments[i];
-        if (!seg) continue;
         if (seg.position.z > z + SEGMENT_DEPTH) {
           minZ -= SEGMENT_DEPTH;
           seg.position.z = minZ;
           populate(seg);
         } else if (seg.position.z < z - span - SEGMENT_DEPTH) {
           let max = -999999;
-          for (let j = 0; j < segments.length; j++) {
-            if (segments[j] && segments[j].position.z > max) max = segments[j].position.z;
+          for (let j = 0; j < NUM_SEGMENTS; j++) {
+            if (segments[j].position.z > max) max = segments[j].position.z;
           }
           seg.position.z = max + SEGMENT_DEPTH;
           populate(seg);
@@ -399,37 +407,8 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
       frame.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
 
-      // Explicit cleanup function to dispose of scene, geometries, materials, textures, and renderer
-      const disposeThreeResources = () => {
-        // Traverse scene and dispose of all meshes, geometries, materials, and textures
-        if (scene) {
-          scene.traverse((object) => {
-            if (object instanceof THREE.Mesh) {
-              if (object.geometry) {
-                object.geometry.dispose();
-              }
-              if (object.material) {
-                const materials = Array.isArray(object.material) ? object.material : [object.material];
-                materials.forEach((mat) => {
-                  // Dispose textures associated with materials if present
-                  if ('map' in mat && mat.map && typeof (mat.map as THREE.Texture).dispose === 'function') {
-                    (mat.map as THREE.Texture).dispose();
-                  }
-                  if ('alphaMap' in mat && mat.alphaMap && typeof (mat.alphaMap as THREE.Texture).dispose === 'function') {
-                    (mat.alphaMap as THREE.Texture).dispose();
-                  }
-                  if ('envMap' in mat && mat.envMap && typeof (mat.envMap as THREE.Texture).dispose === 'function') {
-                    (mat.envMap as THREE.Texture).dispose();
-                  }
-                  mat.dispose();
-                });
-              }
-            }
-          });
-          scene.clear();
-        }
-
-        // Dispose explicitly created geometries & materials
+      // Non-blocking deferred disposal to avoid main-thread frame drops during unmount transition
+      setTimeout(() => {
         geoFloor.dispose();
         geoWall.dispose();
         geoTubeZ.dispose();
@@ -438,13 +417,8 @@ function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
         mergedSegmentTubeGeo.dispose();
         for (const m of colorMats) m.dispose();
         lineMaterial.dispose();
-
-        // Dispose WebGLRenderer safely
         renderer.dispose();
-      };
-
-      // Non-blocking deferred disposal to avoid main-thread frame drops during unmount transition
-      setTimeout(disposeThreeResources, 100);
+      }, 100);
 
       sceneRef.current = null;
       lineMatRef.current = null;
