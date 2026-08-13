@@ -136,7 +136,6 @@ export default function HoverImageReveal({
   font = DEFAULT_FONT,
   textColor = "#FFFFFF",
   dimColor = "#51565A",
-  activeThemeHex,
   align = "center",
   rowGap = 30,
   imageWidth = 300,

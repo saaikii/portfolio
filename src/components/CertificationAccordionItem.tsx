@@ -67,7 +67,6 @@ interface CertificationAccordionItemProps {
 export const CertificationAccordionItem: React.FC<CertificationAccordionItemProps> = ({
   cert,
   i,
-  isLast,
   isDarkMode,
   isOpen,
   onToggle

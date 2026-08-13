@@ -187,8 +187,6 @@ ROSE_ART_2.forEach((line, r) => {
 export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
   isDarkMode = true,
   themeColorRgb = [244, 63, 94], // elegant rose red default
-  isLanded = true,
-  animationTrigger = 0,
   containerClassName,
   canvasOpacity,
   isPreview = false,
@@ -330,15 +328,9 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
     const container = containerRef.current;
     if (!container) return;
 
-        // Persist cell trail trace levels in a Float32Array
-    const trailVal = new Float32Array(activeChars.length);
-    const trailValLeft = new Float32Array(activeChars2.length);
-    const trailValRight = new Float32Array(activeChars2.length);
-    let lastDrawTime = 0;
     let lastTime = 0;
     let smoothDevX = 0;
     let smoothDevY = 0;
-    const fpsInterval = 1000 / 60; // 60 FPS for ultra-smooth rendering and motion
 
     let animId: number;
     let width = (canvas.width = container.clientWidth || window.innerWidth);
@@ -387,7 +379,6 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
       if (lastTime === 0) {
         lastTime = timeFrame;
       }
-      const dt = Math.min(0.1, (timeFrame - lastTime) * 0.001);
       lastTime = timeFrame;
 
       const t = timeFrame * 0.001;
@@ -435,8 +426,6 @@ export const InteractiveAsciiArt: React.FC<InteractiveAsciiArtProps> = ({
       const fontMain = `bold ${finalFontSize.toFixed(1)}px system-ui, -apple-system, sans-serif`;
       setFont(fontMain);
       ctx.textBaseline = "top";
-
-      const radiusSq = m.radius * m.radius;
 
       activeChars.forEach((item) => {
         const originalPx = startX + (item.col - minCol) * cw;

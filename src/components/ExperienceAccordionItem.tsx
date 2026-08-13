@@ -23,7 +23,6 @@ interface ExperienceAccordionItemProps {
 export const ExperienceAccordionItem: React.FC<ExperienceAccordionItemProps> = ({ 
   exp, 
   i, 
-  isLast,
   isDarkMode, 
   isOpen: externalIsOpen,
   onToggle 

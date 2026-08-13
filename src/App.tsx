@@ -2422,8 +2422,6 @@ export default function App() {
   );
   const physicsOpacity = useTransform(smoothedHeroScroll, [0, 0.1], [1, 0]);
   const physicsDisplay = useTransform(smoothedHeroScroll, (val) => val >= 0.1 ? "none" : "block");
-  const lyricsScrollOpacity = useTransform(smoothedHeroScroll, [0, 0.1], [1, 0]);
-  const lyricsScrollDisplay = useTransform(smoothedHeroScroll, (val) => val >= 0.1 ? "none" : "flex");
 
   useEffect(() => {
     let cachedTop = 0;
@@ -2534,17 +2532,6 @@ export default function App() {
     [30, 0, 0, 0]
   );
 
-  const introInfoOpacity = useTransform(
-    aboutScrollProgress,
-    [0.54, 0.62, 1.0, 1.0],
-    [0, 1, 1, 1]
-  );
-  const introInfoY = useTransform(
-    aboutScrollProgress,
-    [0.54, 0.62, 1.0, 1.0],
-    [20, 0, 0, 0]
-  );
-
   const profileColumnOpacity = useTransform(
     aboutScrollProgress,
     [0.48, 0.58, 1.0, 1.0],
@@ -2563,12 +2550,6 @@ export default function App() {
   const secondPartPointerEvents = useTransform(aboutScrollProgress, (val) => val >= 0.48 ? "auto" : "none");
   const aboutWrapperPointerEvents = useTransform(aboutScrollProgress, (val) => val < 0.04 ? "none" : "auto");
 
-  const profileImageClipPath = useTransform(
-    aboutScrollProgress,
-    [0.48, 0.64],
-    ["inset(0% 100% 0% 0%)", "inset(0% 0% 0% 0%)"]
-  );
-
   const profileImageScale = useTransform(
     aboutScrollProgress,
     [0.48, 0.64],
@@ -2579,24 +2560,6 @@ export default function App() {
     aboutScrollProgress,
     [0.48, 0.64],
     [40, 0]
-  );
-
-  const backlightOpacity = useTransform(
-    aboutScrollProgress,
-    [0.48, 0.64, 1.0, 1.0],
-    [0, 1, 1, 1]
-  );
-
-  const wipeLineLeft = useTransform(
-    aboutScrollProgress,
-    [0.48, 0.64],
-    ["0%", "100%"]
-  );
-
-  const wipeLineOpacity = useTransform(
-    aboutScrollProgress,
-    [0.48, 0.62, 0.64],
-    [0, 1, 0]
   );
 
   const heroDisplay = useTransform(aboutEntranceProgress, (val) => val >= 0.99 ? "none" : "block");
@@ -3757,26 +3720,7 @@ export default function App() {
 
 
 
-      {/* Symmetrical Elegant NewJeans "How Sweet" Lyrics in the Top Left Corner */}
-      <motion.div
-        style={{
-          opacity: (!isMobileDevice && activeSection === "home" && !isFooterLanded && !isCurvedMenuOpen) ? lyricsScrollOpacity : 0,
-          display: (!isMobileDevice && activeSection === "home" && !isFooterLanded && !isCurvedMenuOpen) ? lyricsScrollDisplay : "none",
-        }}
-        className={`hidden md:flex fixed top-8 left-6 md:top-10 md:left-8 z-40 select-text flex-col gap-0.5 md:gap-1 max-w-none ${
-          activeSection === "home" && !isFooterLanded && !isCurvedMenuOpen ? "pointer-events-auto" : "pointer-events-none"
-        }`}
-      >
-        <span className="font-display italic text-[11.5px] md:text-[13.5px] tracking-wider text-zinc-400/85 dark:text-zinc-600/65 leading-normal whitespace-nowrap">
-          And don't you know how sweet it tastes? (How sweet it tastes)
-        </span>
-        <span className="font-display italic text-[11.5px] md:text-[13.5px] tracking-wider text-zinc-400/85 dark:text-zinc-600/65 leading-normal whitespace-nowrap">
-          Yeah, don't you know how sweet it tastes? (How sweet it tastes)
-        </span>
-        <span className="font-display italic text-[11.5px] md:text-[13.5px] tracking-wider text-zinc-400/85 dark:text-zinc-600/65 leading-normal whitespace-nowrap">
-          Yeah, don't you know how sweet it tastes?
-        </span>
-      </motion.div>
+
 
                     {/* --- REDESIGNED MINIMALIST NAVIGATION HEADER & MENU (21st.dev Curved Menu Inspired) --- */}
       <div
