@@ -7,46 +7,76 @@
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
     <meta name="referrer" content="no-referrer" />
-    <link rel="icon" type="image/png" href="/favicon.png?v=2" />
-    <!-- Custom social image updated -->
     
-    <!-- Primary Meta Tags -->
-    <title>Rafael — Portfolio</title>
-    <meta name="title" content="Rafael — Portfolio" />
+    <!-- Favicon and App Icons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    <link rel="shortcut icon" href="/favicon.png" />
+
+    <!-- Site Identity & Primary Meta Tags -->
+    <title>Rafael Abad — Portfolio</title>
+    <meta name="title" content="Rafael Abad — Portfolio" />
     <meta name="description" content="A crafted interactive developer portfolio combining aesthetic purity with rigorous functional engineering." />
+    <meta name="application-name" content="Rafael Abad" />
+    <meta name="apple-mobile-web-app-title" content="Rafael Abad" />
     <meta name="google-site-verification" content="google6861c0055f75b8a7" />
     <link id="canonical-url" rel="canonical" href="https://rafaelworks.vercel.app/" />
 
     <!-- Open Graph / Facebook -->
+    <meta property="og:site_name" content="Rafael Abad" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://rafaelworks.vercel.app/" />
-    <meta property="og:title" content="Rafael — Portfolio" />
+    <meta property="og:title" content="Rafael Abad — Portfolio" />
     <meta property="og:description" content="A crafted interactive developer portfolio combining aesthetic purity with rigorous functional engineering." />
     <meta property="og:image" content="https://rafaelworks.vercel.app/hero_preview.jpg" />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="https://rafaelworks.vercel.app/" />
-    <meta name="twitter:title" content="Rafael — Portfolio" />
+    <meta name="twitter:title" content="Rafael Abad — Portfolio" />
     <meta name="twitter:description" content="A crafted interactive developer portfolio combining aesthetic purity with rigorous functional engineering." />
     <meta name="twitter:image" content="https://rafaelworks.vercel.app/hero_preview.jpg" />
 
-    <!-- Structured Data (JSON-LD) -->
+    <!-- Structured Data (JSON-LD) for Google Site Name & Profile -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "ProfilePage",
-        "mainEntity": {
-          "@type": "Person",
-          "name": "Rafael Abad",
-          "alternateName": ["Rafael C. Abad", "Rafael"],
-          "url": "https://rafaelworks.vercel.app/",
-          "jobTitle": "Frontend Developer & UI Engineer",
-          "sameAs": [
-            "https://www.linkedin.com/in/rafael-abad-1ba458417",
-            "https://github.com/abadrafael"
-          ]
-        }
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://rafaelworks.vercel.app/#website",
+            "url": "https://rafaelworks.vercel.app/",
+            "name": "Rafael Abad",
+            "alternateName": [
+              "Rafael Abad Portfolio",
+              "Rafael Works",
+              "rafaelworks"
+            ],
+            "publisher": {
+              "@id": "https://rafaelworks.vercel.app/#person"
+            }
+          },
+          {
+            "@type": "ProfilePage",
+            "@id": "https://rafaelworks.vercel.app/#profilepage",
+            "url": "https://rafaelworks.vercel.app/",
+            "name": "Rafael Abad — Portfolio",
+            "mainEntity": {
+              "@type": "Person",
+              "@id": "https://rafaelworks.vercel.app/#person",
+              "name": "Rafael Abad",
+              "alternateName": ["Rafael C. Abad", "Rafael"],
+              "url": "https://rafaelworks.vercel.app/",
+              "image": "https://rafaelworks.vercel.app/hero_preview.jpg",
+              "jobTitle": "Frontend Developer & UI Engineer",
+              "sameAs": [
+                "https://www.linkedin.com/in/rafael-abad-1ba458417",
+                "https://github.com/abadrafael"
+              ]
+            }
+          }
+        ]
       }
     </script>
   </head>
