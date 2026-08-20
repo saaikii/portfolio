@@ -38,6 +38,7 @@ import {
   useInView,
 } from "motion/react";
 import TerminalLoader from "./components/TerminalLoader";
+import { startSequentialPreload } from "./utils/assetPreloader";
 import HoverImageReveal from "./components/HoverImageReveal";
 import {
   ExperienceAccordionItem,
@@ -1645,6 +1646,12 @@ export default function App() {
   const [isMobileDevice, setIsMobileDevice] = useState(false);
 
   const isAnyModalOpenRef = useRef(false);
+
+  useEffect(() => {
+    // Sequentially preload and decode assets one-by-one with micro-delays
+    const cancelPreload = startSequentialPreload();
+    return () => cancelPreload();
+  }, []);
 
   useEffect(() => {
     // Check local storage for consent
