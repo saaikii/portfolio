@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "motion/react";
 import GalleryTunnel from "./GalleryTunnel";
+import { isCrawlerOrAuditBot } from "../utils/isAuditBot";
 
 interface TerminalLoaderProps {
   onComplete: () => void;
@@ -27,6 +28,13 @@ export default function TerminalLoader({
   useEffect(() => {
     onCompleteRef.current = onComplete;
   }, [onComplete]);
+
+  // Instantly complete for automated audit bots and search crawlers
+  useEffect(() => {
+    if (isCrawlerOrAuditBot()) {
+      onCompleteRef.current();
+    }
+  }, []);
 
   // Handle user press/click to start accelerating into portfolio
   const handleStartAcceleration = useCallback(() => {

@@ -11,7 +11,6 @@ const CRITICAL_ASSETS: string[] = [
   "/supernatural_logo.png",
   "/nj-icon.jpg",
   "/hero_preview.jpg",
-  "/oneko.gif",
   "/projects/cemcdo-tourism/thumbnail.jpg",
   "/projects/gensantos-portal/thumbnail.jpg",
   "/projects/cemcdo-tourism/screenshot1.jpg",

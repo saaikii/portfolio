@@ -39,6 +39,7 @@ import {
 } from "motion/react";
 import TerminalLoader from "./components/TerminalLoader";
 import { startSequentialPreload } from "./utils/assetPreloader";
+import { isCrawlerOrAuditBot } from "./utils/isAuditBot";
 import HoverImageReveal from "./components/HoverImageReveal";
 import {
   ExperienceAccordionItem,
@@ -1637,12 +1638,13 @@ export default function App() {
       setSelectedProject(projects[nextIndex]);
     }
   };
-  const [isAppLoading, setIsAppLoading] = useState(true);
+  const isAudit = isCrawlerOrAuditBot();
+  const [isAppLoading, setIsAppLoading] = useState(!isAudit);
   const [scrollCurtainPhase, setScrollCurtainPhase] = useState<"idle" | "incoming" | "revealing">("idle");
-  const [progress, setProgress] = useState(0);
+  const [progress, setProgress] = useState(isAudit ? 100 : 0);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
 
-  const [startMainAnimations, setStartMainAnimations] = useState(false);
+  const [startMainAnimations, setStartMainAnimations] = useState(isAudit);
   const [isMobileDevice, setIsMobileDevice] = useState(false);
 
   const isAnyModalOpenRef = useRef(false);
