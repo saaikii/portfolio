@@ -3648,64 +3648,25 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      <AnimatePresence mode="wait">
+      <AnimatePresence>
         {isAppLoading && (
-          <div className="fixed inset-0 z-[100] font-sans overflow-hidden select-none pointer-events-auto">
-            {/* Overlapping Staggered Curtain Reveal Columns */}
-            <div className="absolute inset-0 flex z-[1] pointer-events-none">
-              {[...Array(5)].map((_, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ y: "0%" }}
-                  animate={progress >= 100 ? { y: "-100%" } : { y: "0%" }}
-                  transition={{
-                    duration: 0.75,
-                    ease: [0.76, 0, 0.24, 1],
-                    delay: progress >= 100 ? 0.05 + i * 0.06 : 0
-                  }}
-                  style={{
-                    left: `${i * 20}%`,
-                    width: "20.2vw",
-                    position: "absolute",
-                    top: 0,
-                    height: "100%",
-                    willChange: "transform",
-                    transform: "translate3d(0,0,0)",
-                    borderLeft: isDarkMode 
-                      ? "1px solid rgba(255,255,255,0.18)" 
-                      : "1px solid rgba(0,0,0,0.15)",
-                    borderRight: isDarkMode 
-                      ? "1px solid rgba(255,255,255,0.18)" 
-                      : "1px solid rgba(0,0,0,0.15)",
-                    borderBottom: isDarkMode 
-                      ? "1px solid rgba(255,255,255,0.18)" 
-                      : "1px solid rgba(0,0,0,0.15)"
-                  }}
-                  className={`h-full ${isDarkMode ? "bg-[#09090b]" : "bg-[#fafafa]"}`}
-                  onAnimationComplete={() => {
-                    if (progress >= 100 && i === 4) {
-                      setIsAppLoading(false);
-                      setStartMainAnimations(true);
-                    }
-                  }}
-                />
-              ))}
-            </div>
-
-            {/* Foreground Terminal Boot Screen */}
-            <motion.div
-              animate={{ opacity: progress >= 100 ? 0 : 1 }}
-              transition={{ duration: 0.15, ease: "easeOut" }}
-              className="absolute inset-0 z-[2]"
-              style={{ pointerEvents: progress >= 100 ? "none" : "auto" }}
-            >
-              <TerminalLoader 
-                onComplete={() => setProgress(100)} 
-                isDarkMode={isDarkMode}
-                themeColorHex={activeTheme.hex}
-              />
-            </motion.div>
-          </div>
+          <motion.div
+            key="app-terminal-loader"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed inset-0 z-[100] font-sans overflow-hidden select-none pointer-events-auto"
+          >
+            <TerminalLoader 
+              onComplete={() => {
+                setProgress(100);
+                setIsAppLoading(false);
+                setStartMainAnimations(true);
+              }} 
+              isDarkMode={isDarkMode}
+              themeColorHex={activeTheme.hex}
+            />
+          </motion.div>
         )}
       </AnimatePresence>
 

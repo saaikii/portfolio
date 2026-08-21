@@ -1,476 +1,541 @@
-import React, { useEffect, useMemo, useRef, type CSSProperties } from "react";
+// Block Drift — Originkit (Optimized for 60fps & Smooth Loading)
+import React, { useEffect, useRef, type CSSProperties } from "react";
 import * as THREE from "three";
-import * as BufferGeometryUtils from "three/examples/jsm/utils/BufferGeometryUtils.js";
+
+/**
+ * Block Drift — sheets of cubes sliding past the camera, front or back.
+ * Optimized with shared base box geometry and bounded instance counts
+ * to eliminate page-load freezing and hitching.
+ */
 
 const DEFAULTS = {
-  background: "#000000",
-  lineColor: "#B0B0B0",
-  lineOpacity: 50,
-  colors: ["#06b6d4", "#10b981", "#facc15", "#a855f7", "#ec4899", "#94a3b8"],
-  grid: 4,
-  speed: 100,
-  boost: 300,
-  fade: 100,
-  label: true,
-  labelText: "Press to Start",
-  labelFill: "#FFFFFF",
-  labelColor: "#000000",
-  labelFont: { fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif", fontSize: 13, fontWeight: 500 } as CSSProperties,
+  near: "#FFFFFF",
+  far: "#029A00",
+  edge: "#000000",
+  grid: 15,
+  blockSize: 12,
+  gap: 20,
+  layers: 12,
+  density: 10,
+  cluster: 10,
+  edgeWidth: 1,
+  fade: 1,
+  shade: 20,
+  clearCentre: 3,
+  speed: 12,
+  direction: "front" as "front" | "back",
 };
 
-const TUNNEL_WIDTH = 2;
-const TUNNEL_HEIGHT = 1.8;
-const SEGMENT_DEPTH = 1;
-const NUM_SEGMENTS = 10;
-const LINE_RADIUS = 0.003;
+/** Clamped maximum grid size to prevent excessive GPU instance allocation */
+const MAX_GRID = 25;
 
-const FOG_FAR = NUM_SEGMENTS * SEGMENT_DEPTH * 0.95;
+export type BlockDriftConfig = {
+  near: string;
+  far: string;
+  edge: string;
+  grid: number;
+  blockSize: number;
+  gap: number;
+  layers: number;
+  density: number;
+  cluster: number;
+  edgeWidth: number;
+  fade: number;
+  shade: number;
+  clearCentre: number;
+  speed: number;
+  direction: "front" | "back";
+};
 
-interface ImageBoxProps {
-  colors?: string[];
-  background?: string;
-  lineColor?: string;
-  lineOpacity?: number;
-  grid?: number;
-  speed?: number;
-  boost?: number;
-  fade?: number;
-  label?: boolean;
-  labelText?: string;
-  labelFill?: string;
-  labelColor?: string;
-  labelFont?: CSSProperties;
-  style?: CSSProperties;
-  isBoosted?: boolean;
-  onPressedChange?: (pressed: boolean) => void;
+function clamp(v: number, lo: number, hi: number, fallback: number): number {
+  const n = typeof v === "number" && isFinite(v) ? v : fallback;
+  return Math.max(lo, Math.min(hi, n));
 }
 
-function __OriginkitBase_ImageBox(props: Partial<ImageBoxProps>) {
+/** Panel values are whole numbers; the shader wants the real ones. */
+function settingsFor(cfg: BlockDriftConfig) {
+  const grid = Math.round(clamp(cfg.grid, 3, 23, DEFAULTS.grid));
+  const block = 0.12 + clamp(cfg.blockSize, 1, 20, DEFAULTS.blockSize) * 0.05;
+  return {
+    grid: grid % 2 === 0 ? grid + 1 : grid,
+    layers: Math.round(clamp(cfg.layers, 5, 14, DEFAULTS.layers)),
+    block,
+    spacing: block,
+    gap: 0.4 + clamp(cfg.gap, 1, 20, DEFAULTS.gap) * 0.11,
+    density: clamp(cfg.density, 1, 20, DEFAULTS.density) / 20,
+    cluster: 1.4 - clamp(cfg.cluster, 1, 20, DEFAULTS.cluster) * 0.055,
+    edgeWidth: clamp(cfg.edgeWidth, 0, 20, DEFAULTS.edgeWidth) * 0.011,
+    fade: clamp(cfg.fade, 1, 20, DEFAULTS.fade) * 0.011,
+    shade: clamp(cfg.shade, 0, 20, DEFAULTS.shade) * 0.03,
+    speed: clamp(cfg.speed, 0, 20, DEFAULTS.speed) * 0.09,
+    heading: cfg.direction === "back" ? -1 : 1,
+    clearCentre: Math.round(clamp(cfg.clearCentre, 0, 5, DEFAULTS.clearCentre)),
+  };
+}
+
+// Single static base BoxGeometry shared across all mesh instances
+let sharedBoxGeo: THREE.BoxGeometry | null = null;
+function getSharedBoxGeometry(): THREE.BoxGeometry {
+  if (!sharedBoxGeo) {
+    sharedBoxGeo = new THREE.BoxGeometry(1, 1, 1);
+  }
+  return sharedBoxGeo;
+}
+
+/** One cube geometry with instanced cell and layer attributes. */
+function buildBlocks(grid: number, layers: number): THREE.BufferGeometry {
+  const cells = grid * grid;
+  const count = cells * layers;
+  const geometry = getSharedBoxGeometry().clone();
+  const cell = new Float32Array(count);
+  const layer = new Float32Array(count);
+
+  let i = 0;
+  for (let l = 0; l < layers; l++) {
+    for (let c = 0; c < cells; c++) {
+      cell[i] = c;
+      layer[i] = l;
+      i++;
+    }
+  }
+
+  geometry.setAttribute("aCell", new THREE.InstancedBufferAttribute(cell, 1));
+  geometry.setAttribute("aLayer", new THREE.InstancedBufferAttribute(layer, 1));
+  return geometry;
+}
+
+const BLOCK_VERTEX = /* glsl */ `
+  attribute float aCell;
+  attribute float aLayer;
+
+  uniform float uTime;
+  uniform float uGrid;
+  uniform float uBlock;
+  uniform float uSpacing;
+  uniform float uGap;
+  uniform float uDensity;
+  uniform float uCluster;
+  uniform float uClearCentre;
+  uniform float uHeading;
+  uniform float uLayers;
+
+  varying float vDepth;
+  varying vec3 vNormal;
+  varying float vAlive;
+  varying vec2 vFace;
+
+  float hash(vec2 p) {
+    p = fract(p * vec2(127.1, 311.7));
+    p += dot(p, p + 34.56);
+    return fract(p.x * p.y * 95.43);
+  }
+
+  float vnoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+      mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+      u.y
+    );
+  }
+
+  void main() {
+    float cx = mod(aCell, uGrid);
+    float cy = floor(aCell / uGrid);
+    float mid = (uGrid - 1.0) * 0.5;
+    vec2 cell = vec2(cx, cy) - mid;
+    vec2 xy = cell * uSpacing;
+
+    float beat = floor(uTime);
+    float f = fract(uTime);
+    float slide = uHeading > 0.0 ? f : 1.0 - f;
+    float depth = aLayer + 1.0 - slide;
+
+    float seed = beat * uHeading + aLayer;
+    float n = vnoise(vec2(cx, cy) * uCluster + seed * 19.3);
+    float alive = step(n, uDensity);
+
+    float ring = max(abs(cell.x), abs(cell.y));
+    alive *= step(uClearCentre + 0.5, ring);
+
+    float dn = depth / max(1.0, uLayers);
+    float grow = smoothstep(1.0, 0.84, dn);
+
+    vec3 p = position * uBlock * alive * grow;
+    p.xy += xy;
+    p.z += uGap - depth * uGap;
+
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+    vNormal = normalize(normalMatrix * normal);
+    vDepth = clamp(dn, 0.0, 1.0);
+    vAlive = alive;
+    vFace = uv;
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
+const BLOCK_FRAGMENT = /* glsl */ `
+  precision mediump float;
+  uniform vec3 uNear;
+  uniform vec3 uFar;
+  uniform vec3 uEdge;
+  uniform float uFade;
+  uniform float uShade;
+  uniform float uEdgeWidth;
+
+  varying float vDepth;
+  varying vec3 vNormal;
+  varying float vAlive;
+  varying vec2 vFace;
+
+  void main() {
+    if (vAlive < 0.5) discard;
+
+    vec3 col = mix(uNear, uFar, pow(vDepth, 1.0 - uFade * 8.0 + 0.9));
+
+    vec3 n = normalize(vNormal);
+    float face = 0.5 + 0.5 * dot(n, normalize(vec3(-0.4, 0.55, 0.75)));
+    col *= 1.0 - uShade + uShade * face * 2.0;
+
+    if (uEdgeWidth > 0.0001) {
+      float e = min(min(vFace.x, 1.0 - vFace.x), min(vFace.y, 1.0 - vFace.y));
+      float aa = max(fwidth(e), 0.0001);
+      float border = 1.0 - smoothstep(uEdgeWidth - aa, uEdgeWidth + aa, e);
+      col = mix(col, uEdge, border * (1.0 - vDepth * 0.65));
+    }
+
+    gl_FragColor = vec4(max(col, 0.0), 1.0);
+  }
+`;
+
+class BlockScene {
+  private container: HTMLElement;
+  private cfg: BlockDriftConfig;
+
+  private renderer: THREE.WebGLRenderer;
+  private scene = new THREE.Scene();
+  private camera = new THREE.PerspectiveCamera(60, 1, 0.02, 300);
+
+  private geometry!: THREE.BufferGeometry;
+  private material: THREE.ShaderMaterial;
+  private mesh!: THREE.InstancedMesh;
+
+  private gridUsed = 0;
+  private layersUsed = 0;
+  private time = 0;
+  private width = 0;
+  private height = 0;
+  private frameId = 0;
+  private lastT = 0;
+  private disposed = false;
+
+  constructor(container: HTMLElement, cfg: BlockDriftConfig) {
+    this.container = container;
+    this.cfg = cfg;
+    const S = settingsFor(cfg);
+
+    const initialWidth = container.clientWidth || (typeof window !== "undefined" ? window.innerWidth : 800);
+    const initialHeight = container.clientHeight || (typeof window !== "undefined" ? window.innerHeight : 600);
+    this.width = initialWidth;
+    this.height = initialHeight;
+
+    this.renderer = new THREE.WebGLRenderer({
+      antialias: false,
+      alpha: true,
+      powerPreference: "high-performance",
+    });
+    this.renderer.setPixelRatio(Math.min(typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1, 1.5));
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.setClearColor(0x000000, 0);
+
+    const el = this.renderer.domElement;
+    el.style.position = "absolute";
+    el.style.inset = "0";
+    el.style.width = "100%";
+    el.style.height = "100%";
+    container.appendChild(el);
+
+    this.material = new THREE.ShaderMaterial({
+      vertexShader: BLOCK_VERTEX,
+      fragmentShader: BLOCK_FRAGMENT,
+      uniforms: {
+        uTime: { value: 0 },
+        uGrid: { value: S.grid },
+        uBlock: { value: S.block },
+        uSpacing: { value: S.spacing },
+        uGap: { value: S.gap },
+        uDensity: { value: S.density },
+        uCluster: { value: S.cluster },
+        uClearCentre: { value: S.clearCentre },
+        uHeading: { value: S.heading },
+        uLayers: { value: S.layers },
+        uNear: { value: new THREE.Color(cfg.near) },
+        uFar: { value: new THREE.Color(cfg.far) },
+        uEdge: { value: new THREE.Color(cfg.edge) },
+        uFade: { value: S.fade },
+        uShade: { value: S.shade },
+        uEdgeWidth: { value: S.edgeWidth },
+      },
+    });
+
+    const aspect = Math.max(1, this.width) / Math.max(1, this.height);
+    const fov = aspect < 1 ? 78 : 62;
+    const grid = this.resolveGrid(S, aspect, fov);
+
+    this.gridUsed = grid;
+    this.layersUsed = S.layers;
+    this.geometry = buildBlocks(grid, S.layers);
+    this.mesh = this.makeMesh(grid * grid * S.layers);
+    this.scene.add(this.mesh);
+
+    this.material.uniforms.uGrid.value = grid;
+    this.renderer.setSize(this.width, this.height, false);
+    this.camera.aspect = aspect;
+    this.camera.fov = fov;
+    this.camera.position.set(0, 0, 0);
+    this.camera.lookAt(0, 0, -1);
+    this.camera.near = 0.02;
+    this.camera.far = S.gap * (S.layers + 2);
+    this.camera.updateProjectionMatrix();
+  }
+
+  private makeMesh(count: number): THREE.InstancedMesh {
+    const mesh = new THREE.InstancedMesh(this.geometry, this.material, count);
+    const identity = new THREE.Matrix4();
+    for (let i = 0; i < count; i++) mesh.setMatrixAt(i, identity);
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.frustumCulled = false;
+    return mesh;
+  }
+
+  start() {
+    this.lastT = performance.now();
+    const loop = () => {
+      this.frameId = requestAnimationFrame(loop);
+      this.step();
+    };
+    loop();
+  }
+
+  setSize(width: number, height: number) {
+    if (this.disposed || width <= 0 || height <= 0) return;
+    if (Math.abs(this.width - width) < 2 && Math.abs(this.height - height) < 2) return;
+    this.width = width;
+    this.height = height;
+    this.renderer.setSize(width, height, false);
+    this.updateCamera();
+  }
+
+  updateConfig(cfg: BlockDriftConfig) {
+    if (this.disposed) return;
+    this.cfg = cfg;
+    const S = settingsFor(cfg);
+    const u = this.material.uniforms;
+
+    u.uGrid.value = S.grid;
+    u.uBlock.value = S.block;
+    u.uSpacing.value = S.spacing;
+    u.uGap.value = S.gap;
+    u.uDensity.value = S.density;
+    u.uCluster.value = S.cluster;
+    u.uClearCentre.value = S.clearCentre;
+    u.uHeading.value = S.heading;
+    u.uLayers.value = S.layers;
+    u.uFade.value = S.fade;
+    u.uShade.value = S.shade;
+    u.uEdgeWidth.value = S.edgeWidth;
+    u.uNear.value.set(cfg.near || "#ffffff");
+    u.uFar.value.set(cfg.far || "#029A00");
+    u.uEdge.value.set(cfg.edge || "#000000");
+
+    this.updateCamera();
+  }
+
+  private resolveGrid(S: ReturnType<typeof settingsFor>, aspect: number, fov: number) {
+    const tanV = Math.tan((fov * Math.PI) / 360);
+    const reach = tanV * S.gap * 1.25 * Math.max(1, aspect);
+    const cells = 2 * Math.ceil(reach / S.block) + 1;
+    return Math.min(MAX_GRID, Math.max(S.grid, cells));
+  }
+
+  private updateCamera() {
+    const w = Math.max(1, this.width);
+    const h = Math.max(1, this.height);
+    const aspect = w / h;
+    const S = settingsFor(this.cfg);
+
+    const fov = aspect < 1 ? 78 : 62;
+    const grid = this.resolveGrid(S, aspect, fov);
+    if (grid !== this.gridUsed || S.layers !== this.layersUsed) {
+      this.gridUsed = grid;
+      this.layersUsed = S.layers;
+      this.scene.remove(this.mesh);
+      this.mesh.dispose();
+      this.geometry.dispose();
+      this.geometry = buildBlocks(grid, S.layers);
+      this.mesh = this.makeMesh(grid * grid * S.layers);
+      this.scene.add(this.mesh);
+    }
+    this.material.uniforms.uGrid.value = grid;
+
+    this.camera.aspect = aspect;
+    this.camera.fov = fov;
+    this.camera.position.set(0, 0, 0);
+    this.camera.lookAt(0, 0, -1);
+    this.camera.near = 0.02;
+    this.camera.far = S.gap * (S.layers + 2);
+    this.camera.updateProjectionMatrix();
+  }
+
+  private step() {
+    if (this.disposed) return;
+    const now = performance.now();
+    let dt = (now - this.lastT) / 1000;
+    this.lastT = now;
+    if (!isFinite(dt) || dt < 0) dt = 0;
+    if (dt > 0.05) dt = 0.05;
+
+    this.time += dt * settingsFor(this.cfg).speed;
+    this.material.uniforms.uTime.value = this.time;
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  dispose() {
+    this.disposed = true;
+    cancelAnimationFrame(this.frameId);
+    if (this.mesh) this.mesh.dispose();
+    if (this.geometry) this.geometry.dispose();
+    if (this.material) this.material.dispose();
+    if (this.renderer) this.renderer.dispose();
+    const el = this.renderer?.domElement;
+    if (el && el.parentNode === this.container) this.container.removeChild(el);
+  }
+}
+
+export interface BlockDriftProps {
+  near?: string;
+  far?: string;
+  edge?: string;
+  grid?: number;
+  blockSize?: number;
+  gap?: number;
+  layers?: number;
+  density?: number;
+  cluster?: number;
+  edgeWidth?: number;
+  fade?: number;
+  shade?: number;
+  clearCentre?: number;
+  speed?: number;
+  direction?: "front" | "back";
+  style?: CSSProperties;
+}
+
+export function BlockDrift(props: BlockDriftProps) {
   const {
-    colors,
-    background = DEFAULTS.background,
-    lineColor = DEFAULTS.lineColor,
-    lineOpacity = DEFAULTS.lineOpacity,
+    near = DEFAULTS.near,
+    far = DEFAULTS.far,
+    edge = DEFAULTS.edge,
     grid = DEFAULTS.grid,
-    speed = DEFAULTS.speed,
-    boost = DEFAULTS.boost,
+    blockSize = DEFAULTS.blockSize,
+    gap = DEFAULTS.gap,
+    layers = DEFAULTS.layers,
+    density = DEFAULTS.density,
+    cluster = DEFAULTS.cluster,
+    edgeWidth = DEFAULTS.edgeWidth,
     fade = DEFAULTS.fade,
-    label = DEFAULTS.label,
-    labelText = DEFAULTS.labelText,
-    labelFill = DEFAULTS.labelFill,
-    labelColor = DEFAULTS.labelColor,
-    labelFont = DEFAULTS.labelFont,
+    shade = DEFAULTS.shade,
+    clearCentre = DEFAULTS.clearCentre,
+    speed = DEFAULTS.speed,
+    direction = DEFAULTS.direction,
     style,
-    isBoosted = false,
-    onPressedChange,
   } = props;
 
-  const frameRef = useRef<HTMLDivElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const cursorRef = useRef<HTMLDivElement | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const sceneRef = useRef<BlockScene | null>(null);
 
-  // References for live property updates without WebGL re-initialization
-  const onPressedChangeRef = useRef(onPressedChange);
-  onPressedChangeRef.current = onPressedChange;
-
-  const isBoostedRef = useRef(isBoosted);
-  isBoostedRef.current = isBoosted;
-
-  const cfgRef = useRef<{ speed: number; boost: number }>({ speed: 1, boost: 3 });
+  const cfgRef = useRef<BlockDriftConfig>(null as any);
   cfgRef.current = {
-    speed: Math.max(0, speed) / 100,
-    boost: Math.max(0, boost) / 100,
+    near,
+    far,
+    edge,
+    grid,
+    blockSize,
+    gap,
+    layers,
+    density,
+    cluster,
+    edgeWidth,
+    fade,
+    shade,
+    clearCentre,
+    speed,
+    direction,
   };
 
-  const palette = useMemo(() => {
-    const list = (colors ?? []).filter(Boolean);
-    return list.length ? list : DEFAULTS.colors;
-  }, [colors]);
-
-  const sceneRef = useRef<THREE.Scene | null>(null);
-  const lineMatRef = useRef<THREE.MeshBasicMaterial | null>(null);
-  const fogRef = useRef<THREE.Fog | null>(null);
-
-  // Dynamically update background color without destroying WebGL context
   useEffect(() => {
-    if (sceneRef.current) {
-      const c = new THREE.Color(background);
-      sceneRef.current.background = c;
-      if (fogRef.current) fogRef.current.color = c;
+    const container = containerRef.current;
+    if (!container) return;
+    let scene: BlockScene;
+    try {
+      scene = new BlockScene(container, cfgRef.current);
+    } catch {
+      return;
     }
-  }, [background]);
-
-  // Dynamically update line material properties
-  useEffect(() => {
-    if (lineMatRef.current) {
-      lineMatRef.current.color = new THREE.Color(lineColor);
-      lineMatRef.current.opacity = Math.min(100, Math.max(0, lineOpacity)) / 100;
-    }
-  }, [lineColor, lineOpacity]);
-
-  // Main WebGL Initialization - RUNS EXACTLY ONCE ON MOUNT
-  useEffect(() => {
-    const frame = frameRef.current;
-    const canvas = canvasRef.current;
-    if (!frame || !canvas) return;
-
-    const scene = new THREE.Scene();
     sceneRef.current = scene;
-    const bgColor = new THREE.Color(background);
-    scene.background = bgColor;
+    scene.start();
 
-    const fogNear = Math.min(
-      FOG_FAR * (1 - Math.min(100, Math.max(0, fade)) / 100),
-      FOG_FAR - 0.01
-    );
-    const fog = new THREE.Fog(bgColor, fogNear, FOG_FAR);
-    scene.fog = fog;
-    fogRef.current = fog;
-
-    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-    camera.position.set(0, 0, 0);
-
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: false,
-      alpha: false,
-      powerPreference: "high-performance",
-      precision: "mediump",
-      stencil: false,
+    const ro = new ResizeObserver(() => {
+      if (container) {
+        scene.setSize(container.clientWidth, container.clientHeight);
+      }
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
-
-    const lineMaterial = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(lineColor),
-      transparent: true,
-      opacity: Math.min(100, Math.max(0, lineOpacity)) / 100,
-    });
-    lineMatRef.current = lineMaterial;
-
-    let populateIndex = 0;
-    let raf = 0;
-    let pressed = false;
-    let alive = true;
-
-    const hw = TUNNEL_WIDTH / 2;
-    const hh = TUNNEL_HEIGHT / 2;
-
-    const cols = Math.max(1, Math.round(grid));
-    const rows = Math.max(1, Math.round(grid));
-    const colW = TUNNEL_WIDTH / cols;
-    const rowH = TUNNEL_HEIGHT / rows;
-
-    const geoFloor = new THREE.PlaneGeometry(colW, SEGMENT_DEPTH);
-    const geoWall = new THREE.PlaneGeometry(SEGMENT_DEPTH, rowH);
-
-    const geoTubeZ = new THREE.BoxGeometry(LINE_RADIUS * 2, LINE_RADIUS * 2, SEGMENT_DEPTH);
-    geoTubeZ.translate(0, 0, -SEGMENT_DEPTH / 2);
-
-    const geoTubeX = new THREE.BoxGeometry(TUNNEL_WIDTH, LINE_RADIUS * 2, LINE_RADIUS * 2);
-    geoTubeX.translate(TUNNEL_WIDTH / 2, 0, 0);
-
-    const geoTubeY = new THREE.BoxGeometry(LINE_RADIUS * 2, TUNNEL_HEIGHT, LINE_RADIUS * 2);
-    geoTubeY.translate(0, TUNNEL_HEIGHT / 2, 0);
-
-    const colorMats = palette.map(
-      (hex) =>
-        new THREE.MeshBasicMaterial({
-          color: new THREE.Color(hex),
-          side: THREE.DoubleSide,
-        })
-    );
-
-    const tubeGeometriesToMerge: THREE.BufferGeometry[] = [];
-
-    const addTubeGeo = (baseGeo: THREE.BufferGeometry, x: number, y: number, z = 0) => {
-      const g = baseGeo.clone();
-      g.translate(x, y, z);
-      tubeGeometriesToMerge.push(g);
-    };
-
-    for (let i = 0; i <= cols; i++) {
-      const x = -hw + i * colW;
-      addTubeGeo(geoTubeZ, x, -hh);
-      addTubeGeo(geoTubeZ, x, hh);
-    }
-    for (let i = 1; i < rows; i++) {
-      const y = -hh + i * rowH;
-      addTubeGeo(geoTubeZ, -hw, y);
-      addTubeGeo(geoTubeZ, hw, y);
-    }
-    addTubeGeo(geoTubeX, -hw, -hh);
-    addTubeGeo(geoTubeX, -hw, hh);
-    addTubeGeo(geoTubeY, -hw, -hh);
-    addTubeGeo(geoTubeY, hw, -hh);
-
-    const mergedSegmentTubeGeo = BufferGeometryUtils.mergeGeometries(
-      tubeGeometriesToMerge,
-      false
-    ) || geoTubeZ;
-
-    for (const g of tubeGeometriesToMerge) g.dispose();
-
-    const SLOTS: Array<{
-      geo: THREE.BufferGeometry;
-      pos: THREE.Vector3;
-      rot: THREE.Euler;
-    }> = [];
-    {
-      const z = -SEGMENT_DEPTH / 2;
-      for (let i = 0; i < cols; i++) {
-        const x = -hw + i * colW + colW / 2;
-        SLOTS.push({
-          geo: geoFloor,
-          pos: new THREE.Vector3(x, -hh, z),
-          rot: new THREE.Euler(-Math.PI / 2, 0, 0),
-        });
-        SLOTS.push({
-          geo: geoFloor,
-          pos: new THREE.Vector3(x, hh, z),
-          rot: new THREE.Euler(Math.PI / 2, 0, 0),
-        });
-      }
-      for (let i = 0; i < rows; i++) {
-        const y = -hh + i * rowH + rowH / 2;
-        SLOTS.push({
-          geo: geoWall,
-          pos: new THREE.Vector3(-hw, y, z),
-          rot: new THREE.Euler(0, Math.PI / 2, 0),
-        });
-        SLOTS.push({
-          geo: geoWall,
-          pos: new THREE.Vector3(hw, y, z),
-          rot: new THREE.Euler(0, -Math.PI / 2, 0),
-        });
-      }
-    }
-
-    function populate(group: THREE.Group) {
-      const takesSlabs = populateIndex % 2 === 0;
-      populateIndex++;
-      const slabs = group.userData.slabs as THREE.Mesh[];
-
-      for (let i = 0; i < slabs.length; i++) {
-        const slab = slabs[i];
-        if (!takesSlabs || Math.random() > 0.5) {
-          slab.visible = false;
-        } else {
-          slab.visible = true;
-        }
-      }
-    }
-
-    let colorIdxAcc = 0;
-    function createSegment(z: number) {
-      const group = new THREE.Group();
-      group.position.z = z;
-
-      const tubeMesh = new THREE.Mesh(mergedSegmentTubeGeo, lineMaterial);
-      group.add(tubeMesh);
-
-      const slabs: THREE.Mesh[] = SLOTS.map((slot) => {
-        const mat = colorMats[colorIdxAcc % colorMats.length];
-        colorIdxAcc++;
-        const m = new THREE.Mesh(slot.geo, mat);
-        m.position.copy(slot.pos);
-        m.rotation.copy(slot.rot);
-        m.visible = false;
-        group.add(m);
-        return m;
-      });
-      group.userData.slabs = slabs;
-
-      populate(group);
-      return group;
-    }
-
-    const segments: THREE.Group[] = [];
-    for (let i = 0; i < NUM_SEGMENTS; i++) {
-      const g = createSegment(-i * SEGMENT_DEPTH);
-      scene.add(g);
-      segments.push(g);
-    }
-
-    let minZ = -(NUM_SEGMENTS - 1) * SEGMENT_DEPTH;
-
-    const resize = () => {
-      const w = Math.max(1, frame.clientWidth);
-      const h = Math.max(1, frame.clientHeight);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h, false);
-    };
-    const ro = new ResizeObserver(resize);
-    ro.observe(frame);
-    resize();
-
-    let lastTime = performance.now();
-    let currentSpeedVal = cfgRef.current.speed;
-
-    const animate = (currentTime: number) => {
-      if (!alive) return;
-      raf = requestAnimationFrame(animate);
-
-      const dt = Math.min((currentTime - lastTime) / 1000, 0.033);
-      lastTime = currentTime;
-
-      const cfg = cfgRef.current;
-      const isBoosting = pressed || isBoostedRef.current;
-      const targetSpeed = isBoosting ? cfg.boost : cfg.speed;
-
-      currentSpeedVal += (targetSpeed - currentSpeedVal) * Math.min(1, dt * 10);
-
-      const moveDistance = currentSpeedVal * dt * 3.0;
-      camera.position.z -= moveDistance;
-
-      const span = NUM_SEGMENTS * SEGMENT_DEPTH;
-      const z = camera.position.z;
-
-      for (let i = 0; i < NUM_SEGMENTS; i++) {
-        const seg = segments[i];
-        if (seg.position.z > z + SEGMENT_DEPTH) {
-          minZ -= SEGMENT_DEPTH;
-          seg.position.z = minZ;
-          populate(seg);
-        } else if (seg.position.z < z - span - SEGMENT_DEPTH) {
-          let max = -999999;
-          for (let j = 0; j < NUM_SEGMENTS; j++) {
-            if (segments[j].position.z > max) max = segments[j].position.z;
-          }
-          seg.position.z = max + SEGMENT_DEPTH;
-          populate(seg);
-        }
-      }
-
-      renderer.render(scene, camera);
-    };
-    raf = requestAnimationFrame(animate);
-
-    // Hardware accelerated cursor placement
-    let isScalePressed = false;
-    const updateCursorTransform = (x: number, y: number) => {
-      const el = cursorRef.current;
-      if (!el) return;
-      const scale = isScalePressed ? 0.85 : 1;
-      el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(0%, -100%) scale(${scale})`;
-    };
-
-    const onMove = (e: PointerEvent) => {
-      const rect = frame.getBoundingClientRect();
-      const sx = rect.width > 0 ? frame.clientWidth / rect.width : 1;
-      const sy = rect.height > 0 ? frame.clientHeight / rect.height : 1;
-      const x = (e.clientX - rect.left) * sx;
-      const y = (e.clientY - rect.top) * sy;
-      updateCursorTransform(x, y);
-    };
-    const onEnter = () => {
-      const el = cursorRef.current;
-      if (el) el.style.opacity = "1";
-    };
-    const onLeave = () => {
-      pressed = false;
-      isScalePressed = false;
-      onPressedChangeRef.current?.(false);
-      const el = cursorRef.current;
-      if (el) {
-        el.style.opacity = "0";
-      }
-    };
-    const onDown = (e: PointerEvent) => {
-      pressed = true;
-      isScalePressed = true;
-      onPressedChangeRef.current?.(true);
-      const rect = frame.getBoundingClientRect();
-      const sx = rect.width > 0 ? frame.clientWidth / rect.width : 1;
-      const sy = rect.height > 0 ? frame.clientHeight / rect.height : 1;
-      updateCursorTransform((e.clientX - rect.left) * sx, (e.clientY - rect.top) * sy);
-    };
-    const onUp = () => {
-      pressed = false;
-      isScalePressed = false;
-      onPressedChangeRef.current?.(false);
-    };
-
-    frame.addEventListener("pointermove", onMove, { passive: true });
-    frame.addEventListener("pointerenter", onEnter, { passive: true });
-    frame.addEventListener("pointerleave", onLeave, { passive: true });
-    frame.addEventListener("pointerdown", onDown, { passive: true });
-    window.addEventListener("pointerup", onUp, { passive: true });
-
+    ro.observe(container);
     return () => {
-      alive = false;
-      cancelAnimationFrame(raf);
       ro.disconnect();
-      frame.removeEventListener("pointermove", onMove);
-      frame.removeEventListener("pointerenter", onEnter);
-      frame.removeEventListener("pointerleave", onLeave);
-      frame.removeEventListener("pointerdown", onDown);
-      window.removeEventListener("pointerup", onUp);
-
-      // Non-blocking deferred disposal to avoid main-thread frame drops during unmount transition
-      setTimeout(() => {
-        geoFloor.dispose();
-        geoWall.dispose();
-        geoTubeZ.dispose();
-        geoTubeX.dispose();
-        geoTubeY.dispose();
-        mergedSegmentTubeGeo.dispose();
-        for (const m of colorMats) m.dispose();
-        lineMaterial.dispose();
-        renderer.dispose();
-      }, 100);
-
+      scene.dispose();
       sceneRef.current = null;
-      lineMatRef.current = null;
-      fogRef.current = null;
     };
   }, []);
 
+  useEffect(() => {
+    sceneRef.current?.updateConfig(cfgRef.current);
+  }, [
+    near,
+    far,
+    edge,
+    grid,
+    blockSize,
+    gap,
+    layers,
+    density,
+    cluster,
+    edgeWidth,
+    fade,
+    shade,
+    clearCentre,
+    speed,
+    direction,
+  ]);
+
   return (
     <div
-      ref={frameRef}
+      ref={containerRef}
+      role="img"
+      aria-label="Block drift"
       style={{
-        ...style,
         position: "relative",
         width: "100%",
         height: "100%",
+        minWidth: 120,
+        minHeight: 120,
         overflow: "hidden",
-        cursor: label ? "none" : "default",
+        ...style,
       }}
-    >
-      <canvas
-        ref={canvasRef}
-        style={{ display: "block", width: "100%", height: "100%" }}
-      />
-      {label && (
-        <div
-          ref={cursorRef}
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            transform: "translate3d(0, 0, 0) translate(0%, -100%) scale(1)",
-            pointerEvents: "none",
-            opacity: 0,
-            background: labelFill,
-            borderRadius: 9999,
-            padding: "10px 20px",
-            willChange: "transform, opacity",
-            transition: "opacity 0.2s ease",
-            whiteSpace: "nowrap",
-            userSelect: "none",
-            ...labelFont,
-            color: labelColor,
-          }}
-        >
-          {labelText}
-        </div>
-      )}
-    </div>
+    />
   );
 }
 
-export default function GalleryTunnel(props: Partial<ImageBoxProps>) {
-  return <__OriginkitBase_ImageBox {...props} />;
-}
+export default BlockDrift;

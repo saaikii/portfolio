@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "motion/react";
-import GalleryTunnel from "./GalleryTunnel";
+import BlockDrift from "./GalleryTunnel";
 import { isCrawlerOrAuditBot } from "../utils/isAuditBot";
 
 interface TerminalLoaderProps {
@@ -9,20 +9,13 @@ interface TerminalLoaderProps {
   themeColorHex?: string;
 }
 
-const FOOTER_SWATCH_COLORS = [
-  "#06b6d4", // Cyan
-  "#10b981", // Emerald
-  "#facc15", // Daisy / Yellow
-  "#a855f7", // Violet
-  "#ec4899", // Rose
-  "#94a3b8", // Silver
-];
-
 export default function TerminalLoader({
   onComplete,
-  isDarkMode = true,
+  themeColorHex = "#029A00",
 }: TerminalLoaderProps) {
   const [isAccelerating, setIsAccelerating] = useState(false);
+  const [cursorPos, setCursorPos] = useState<{ x: number; y: number } | null>(null);
+  const [isHovering, setIsHovering] = useState(false);
 
   const onCompleteRef = useRef(onComplete);
   useEffect(() => {
@@ -47,7 +40,7 @@ export default function TerminalLoader({
     if (!isAccelerating) return;
 
     // Trigger onComplete after smooth acceleration warp
-    const DURATION = 750; // 0.75s boost warp
+    const DURATION = 650;
 
     const timerId = setTimeout(() => {
       requestAnimationFrame(() => {
@@ -60,59 +53,76 @@ export default function TerminalLoader({
     };
   }, [isAccelerating]);
 
-  // Theme-aware styles for Light vs Dark mode
-  const bgHex = isDarkMode ? "#000000" : "#f8fafc";
-  const lineColorHex = isDarkMode ? "#B0B0B0" : "#475569";
-  const labelFillHex = isDarkMode ? "#FFFFFF" : "#000000";
-  const labelColorHex = isDarkMode ? "#000000" : "#FFFFFF";
+  const handlePointerMove = (e: React.PointerEvent) => {
+    setCursorPos({ x: e.clientX, y: e.clientY });
+    setIsHovering(true);
+  };
+
+  const handlePointerLeave = () => {
+    setIsHovering(false);
+  };
 
   return (
     <div
       onPointerDown={handleStartAcceleration}
-      className={`fixed inset-0 z-[110] select-none overflow-hidden cursor-pointer ${
-        isDarkMode ? "bg-black text-white" : "bg-slate-50 text-slate-900"
-      }`}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className="fixed inset-0 z-[110] select-none overflow-hidden cursor-pointer bg-black text-white"
     >
-      {/* Fullscreen Originkit Gallery Tunnel */}
-      <div className="absolute inset-0 z-0">
-        <GalleryTunnel
-          background={bgHex}
-          lineColor={lineColorHex}
-          lineOpacity={isDarkMode ? 50 : 60}
-          colors={FOOTER_SWATCH_COLORS}
-          grid={4}
-          speed={100}
-          boost={450}
-          fade={100}
-          label={true}
-          labelText={isAccelerating ? "Entering..." : "Press to Start"}
-          labelFill={labelFillHex}
-          labelColor={labelColorHex}
-          labelFont={{
-            fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-            fontSize: 13,
-            fontWeight: 500,
-          }}
-          isBoosted={isAccelerating}
-          onPressedChange={(pressed) => {
-            if (pressed) handleStartAcceleration();
-          }}
+      {/* Fullscreen Originkit Block Drift Tunnel with Synced Theme Accent */}
+      <div className="absolute inset-0 z-0 pointer-events-none">
+        <BlockDrift
+          near="#FFFFFF"
+          far={themeColorHex || "#029A00"}
+          edge="#000000"
+          grid={15}
+          blockSize={12}
+          gap={20}
+          layers={12}
+          density={10}
+          cluster={10}
+          edgeWidth={1}
+          fade={1}
+          shade={20}
+          clearCentre={3}
+          speed={isAccelerating ? 34 : 12}
+          direction="front"
         />
       </div>
 
-      {/* Readable center text badge for Mobile / Touch screens */}
+      {/* Floating Interactive Cursor Pill for Desktop */}
+      {cursorPos && isHovering && (
+        <div
+          className="hidden md:block fixed pointer-events-none z-20 transition-transform duration-75 ease-out"
+          style={{
+            transform: `translate3d(${cursorPos.x}px, ${cursorPos.y}px, 0) translate(-50%, -50%)`,
+          }}
+        >
+          <div
+            className={`px-4 py-2 rounded-full text-xs font-mono font-medium tracking-wider uppercase transition-all duration-300 shadow-2xl backdrop-blur-md ${
+              isAccelerating
+                ? "bg-white text-black scale-110 shadow-[0_0_30px_rgba(255,255,255,0.7)]"
+                : "bg-white/90 text-black hover:bg-white shadow-black/80"
+            }`}
+          >
+            {isAccelerating ? "Entering..." : "Press to Start"}
+          </div>
+        </div>
+      )}
+
+      {/* Mobile-only touch badge (hidden on desktop to avoid duplicate UI) */}
       <div className="md:hidden absolute inset-0 z-10 flex items-center justify-center pointer-events-none px-4">
         <motion.div
-          initial={{ scale: 0.95, opacity: 0 }}
+          initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.3 }}
-          className={`font-sans font-medium text-xs sm:text-sm px-6 py-3 rounded-full tracking-wider uppercase text-center ${
-            isDarkMode
-              ? "bg-white text-black border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.8)]"
-              : "bg-black text-white border border-black/20 shadow-[0_8px_32px_rgba(0,0,0,0.15)]"
+          transition={{ duration: 0.4 }}
+          className={`font-mono font-semibold text-xs px-5 py-2.5 rounded-full tracking-widest uppercase text-center backdrop-blur-md transition-all duration-300 ${
+            isAccelerating
+              ? "bg-white text-black border border-white/40 scale-105 shadow-[0_0_30px_rgba(255,255,255,0.5)]"
+              : "bg-white/90 text-black border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.8)]"
           }`}
         >
-          {isAccelerating ? "Entering..." : "Press to Start"}
+          {isAccelerating ? "Entering..." : "Tap to Start"}
         </motion.div>
       </div>
     </div>
