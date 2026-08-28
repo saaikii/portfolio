@@ -5424,23 +5424,8 @@ export default function App() {
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3, duration: 0.6 }}
-              className="relative z-10 flex justify-between items-center mb-8 sm:mb-16 shrink-0 w-full max-w-[1200px] mx-auto"
+              className="relative z-10 flex justify-end items-center mb-8 sm:mb-16 shrink-0 w-full max-w-[1200px] mx-auto"
             >
-              <div className="flex items-center gap-3">
-                <span className="relative flex h-2.5 w-2.5">
-                  <span 
-                    className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
-                    style={{ backgroundColor: "var(--theme-color-hex, " + activeTheme.hex + ")" }}
-                  />
-                  <span 
-                    className="relative inline-flex rounded-full h-2.5 w-2.5"
-                    style={{ backgroundColor: "var(--theme-color-hex, " + activeTheme.hex + ")" }}
-                  />
-                </span>
-                <span className="text-[10px] sm:text-xs font-mono uppercase tracking-[0.2em] opacity-60">
-                  {TRANSLATIONS[currentLang].directConnection || "Direct Connection"}
-                </span>
-              </div>
               <button
                 aria-label="Close contact form"
                 onClick={handleContactClose}
@@ -5583,8 +5568,8 @@ export default function App() {
 
                     <div className="relative z-10 flex flex-col gap-1 w-full pr-8">
                       <div className="flex items-center gap-2">
-                         <span className="font-mono text-[9px] uppercase tracking-[0.2em] opacity-50">
-                          {TRANSLATIONS[currentLang].directConnection || "Direct Connection"}
+                        <span className="font-mono text-[9px] uppercase tracking-[0.2em] opacity-50">
+                          {TRANSLATIONS[currentLang].emailAddress || "Email Address"}
                         </span>
                         {isEmailCopied && (
                           <motion.span
