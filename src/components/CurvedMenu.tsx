@@ -292,7 +292,7 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
             <div className="flex items-center gap-2">
               {/* Theme Toggle code in Sidebar */}
               <button
-                onClick={toggleTheme}
+                onClick={(e) => toggleTheme(e)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border transition-all font-mono text-[9px] uppercase tracking-wider ${
                   isMenuDark
                     ? "border-zinc-800 hover:bg-zinc-900 text-zinc-400 hover:text-white"

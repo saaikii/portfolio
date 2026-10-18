@@ -1157,9 +1157,16 @@ export default function App() {
 
   const [themeCurtainPhase, setThemeCurtainPhase] = useState<"idle" | "incoming" | "revealing">("idle");
   const [themeCurtainColorMode, setThemeCurtainColorMode] = useState<"dark" | "light">("dark");
+  const [themeRippleOrigin, setThemeRippleOrigin] = useState<{ x: number; y: number }>({ x: window.innerWidth - 80, y: 80 });
 
-  const toggleTheme = () => {
+  const toggleTheme = (e?: React.MouseEvent) => {
     if (themeCurtainPhase !== "idle" || scrollCurtainPhase !== "idle" || contactCurtainPhase !== "idle") return;
+
+    if (e && e.clientX && e.clientY) {
+      setThemeRippleOrigin({ x: e.clientX, y: e.clientY });
+    } else {
+      setThemeRippleOrigin({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
+    }
 
     const targetTheme = isDarkMode ? "light" : "dark";
     setThemeCurtainColorMode(targetTheme);
@@ -1171,8 +1178,8 @@ export default function App() {
 
       setTimeout(() => {
         setThemeCurtainPhase("idle");
-      }, 1250);
-    }, 650);
+      }, 900);
+    }, 450);
   };
 
   const renderThemeSwatches = (isMobile: boolean) => {
@@ -3562,43 +3569,75 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* Theme Toggle Curtain Overlay */}
+      {/* Theme Toggle Fluid Water Ripple Overlay */}
       <AnimatePresence>
         {themeCurtainPhase !== "idle" && (
           <div className="fixed inset-0 z-[130] font-sans overflow-hidden select-none pointer-events-none">
-            <div className="absolute inset-0 flex pointer-events-none">
-              {[...Array(5)].map((_, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ y: "-100%" }}
-                  animate={{
-                    y: themeCurtainPhase === "incoming" ? "0%" : "-100%",
-                  }}
-                  transition={{
-                    duration: themeCurtainPhase === "incoming" ? 0.6 : 0.85,
-                    ease: [0.76, 0, 0.24, 1],
-                    delay: themeCurtainPhase === "incoming" ? (4 - i) * 0.05 : i * 0.08,
-                  }}
-                  style={{
-                    left: `${i * 20}%`,
-                    width: "20.2vw",
-                    position: "absolute",
-                    top: 0,
-                    height: "100%",
-                    borderLeft: themeCurtainColorMode === "dark" 
-                      ? "1px solid rgba(255,255,255,0.18)" 
-                      : "1px solid rgba(0,0,0,0.15)",
-                    borderRight: themeCurtainColorMode === "dark" 
-                      ? "1px solid rgba(255,255,255,0.18)" 
-                      : "1px solid rgba(0,0,0,0.15)",
-                    borderBottom: themeCurtainColorMode === "dark" 
-                      ? "1px solid rgba(255,255,255,0.18)" 
-                      : "1px solid rgba(0,0,0,0.15)"
-                  }}
-                  className={`h-full ${themeCurtainColorMode === "dark" ? "bg-zinc-950" : "bg-zinc-100"}`}
-                />
-              ))}
-            </div>
+            {/* Main expanding water wave layer */}
+            <motion.div
+              initial={{
+                clipPath: `circle(0px at ${themeRippleOrigin.x}px ${themeRippleOrigin.y}px)`,
+              }}
+              animate={{
+                clipPath: themeCurtainPhase === "incoming"
+                  ? `circle(175% at ${themeRippleOrigin.x}px ${themeRippleOrigin.y}px)`
+                  : `circle(0px at ${themeRippleOrigin.x}px ${themeRippleOrigin.y}px)`,
+              }}
+              exit={{
+                clipPath: `circle(0px at ${themeRippleOrigin.x}px ${themeRippleOrigin.y}px)`,
+              }}
+              transition={{
+                type: "spring",
+                stiffness: 85,
+                damping: 18,
+                mass: 0.8
+              }}
+              className={`absolute inset-0 ${
+                themeCurtainColorMode === "dark" ? "bg-zinc-950 text-white" : "bg-zinc-50 text-zinc-900"
+              }`}
+            />
+
+            {/* Secondary secondary harmonic concentric water ripple ring */}
+            <motion.div
+              initial={{
+                clipPath: `circle(0px at ${themeRippleOrigin.x}px ${themeRippleOrigin.y}px)`,
+                opacity: 0.6,
+              }}
+              animate={{
+                clipPath: themeCurtainPhase === "incoming"
+                  ? `circle(160% at ${themeRippleOrigin.x}px ${themeRippleOrigin.y}px)`
+                  : `circle(0px at ${themeRippleOrigin.x}px ${themeRippleOrigin.y}px)`,
+                opacity: themeCurtainPhase === "incoming" ? [0.6, 0.2, 0] : 0,
+              }}
+              transition={{
+                duration: 0.85,
+                ease: [0.25, 1, 0.5, 1],
+                delay: 0.08
+              }}
+              className={`absolute inset-0 border-2 ${
+                themeCurtainColorMode === "dark" ? "border-white/40 bg-white/10" : "border-black/30 bg-black/5"
+              }`}
+            />
+
+            {/* Third micro-ripple caustic ring */}
+            <motion.div
+              initial={{
+                clipPath: `circle(0px at ${themeRippleOrigin.x}px ${themeRippleOrigin.y}px)`,
+                opacity: 0.4,
+              }}
+              animate={{
+                clipPath: themeCurtainPhase === "incoming"
+                  ? `circle(140% at ${themeRippleOrigin.x}px ${themeRippleOrigin.y}px)`
+                  : `circle(0px at ${themeRippleOrigin.x}px ${themeRippleOrigin.y}px)`,
+                opacity: themeCurtainPhase === "incoming" ? [0.4, 0.1, 0] : 0,
+              }}
+              transition={{
+                duration: 0.7,
+                ease: "easeOut",
+                delay: 0.16
+              }}
+              className="absolute inset-0 border border-current opacity-20"
+            />
           </div>
         )}
       </AnimatePresence>
@@ -3614,8 +3653,8 @@ export default function App() {
           >
             <Tiles 
               minTime={2.2}
-              background={isDarkMode ? "#09090b" : "#EEEAE3"}
-              accent={isDarkMode ? "#ffffff" : "#151412"}
+              background={isDarkMode ? "#09090b" : "#fafafa"}
+              accent={isDarkMode ? "#ffffff" : "#09090b"}
               onComplete={() => {
                 setProgress(100);
                 setIsAppLoading(false);
