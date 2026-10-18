@@ -4688,9 +4688,7 @@ export default function App() {
 
       <motion.footer
         ref={footerRef}
-        className={`relative z-30 overflow-hidden border-t ${
-          isDarkMode ? "border-zinc-800/40" : "border-zinc-300/80"
-        } bg-[#09090b] text-zinc-100 w-full min-h-screen md:h-screen flex flex-col justify-between px-6 md:px-12 lg:px-24 pt-4 sm:pt-6 md:pt-8 pb-10 md:pb-16`}
+        className="relative z-30 overflow-hidden border-t border-[#09090b] bg-[#09090b] text-zinc-100 w-full min-h-screen md:h-screen flex flex-col justify-between px-6 md:px-12 lg:px-24 pt-4 sm:pt-6 md:pt-8 pb-10 md:pb-16"
       >
         {/* Lattice Flight 3D Background */}
         <div className="absolute inset-0 pointer-events-auto overflow-hidden z-0">
@@ -4711,10 +4709,10 @@ export default function App() {
 
         {/* --- Specific Edge Blending System: Pure Solid Black Top Rim & Seamless Fade --- */}
         {/* 1. Solid Pure Black Top Perimeter Band */}
-        <div className="absolute top-0 left-0 right-0 h-10 sm:h-14 md:h-16 bg-[#09090b] pointer-events-none z-[1]" />
+        <div className="absolute top-0 left-0 right-0 h-16 sm:h-24 md:h-28 bg-[#09090b] pointer-events-none z-[1]" />
 
         {/* 2. Top-to-Bottom Smooth Gradient Fade into the lattice */}
-        <div className="absolute top-10 sm:top-14 md:top-16 left-0 right-0 h-32 sm:h-44 md:h-56 bg-gradient-to-b from-[#09090b] via-[#09090b]/90 to-transparent pointer-events-none z-[1]" />
+        <div className="absolute top-16 sm:top-24 md:top-28 left-0 right-0 h-40 sm:h-56 md:h-72 bg-gradient-to-b from-[#09090b] via-[#09090b]/90 to-transparent pointer-events-none z-[1]" />
 
         {/* 3. Left and Right Outer Edges Subtle Vignette */}
         <div className="absolute top-0 bottom-0 left-0 w-12 sm:w-20 md:w-28 bg-gradient-to-r from-[#09090b] via-[#09090b]/70 to-transparent pointer-events-none z-[1]" />
