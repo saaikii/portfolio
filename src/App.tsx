@@ -37,7 +37,7 @@ import {
   useMotionValue,
   useInView,
 } from "motion/react";
-import TerminalLoader from "./components/TerminalLoader";
+import Tiles from "./components/Tiles";
 import { startSequentialPreload } from "./utils/assetPreloader";
 import { isCrawlerOrAuditBot } from "./utils/isAuditBot";
 import HoverImageReveal from "./components/HoverImageReveal";
@@ -65,10 +65,7 @@ const Confetti = lazy(() =>
 const MusicPlayerProfile = lazy(() =>
   import("./components/MusicPlayerProfile").then((m) => ({ default: m.MusicPlayerProfile }))
 );
-const InteractiveAsciiArt = lazy(() =>
-  import("./components/InteractiveAsciiArt").then((m) => ({ default: m.InteractiveAsciiArt }))
-);
-const AsciiCursor = lazy(() => import("./components/AsciiCursor"));
+const LatticeFlight = lazy(() => import("./components/LatticeFlight"));
 const Marquee = lazy(() =>
   import("./components/Marquee").then((m) => ({ default: m.Marquee }))
 );
@@ -1139,7 +1136,6 @@ export default function App() {
     }
   });
   const [hoveredThemeId, setHoveredThemeId] = useState<string | null>(null);
-  const [animationTrigger, setAnimationTrigger] = useState(0);
 
   useEffect(() => {
     try {
@@ -1165,7 +1161,6 @@ export default function App() {
   const toggleTheme = () => {
     if (themeCurtainPhase !== "idle" || scrollCurtainPhase !== "idle" || contactCurtainPhase !== "idle") return;
 
-    setAnimationTrigger(v => v + 1);
     const targetTheme = isDarkMode ? "light" : "dark";
     setThemeCurtainColorMode(targetTheme);
     setThemeCurtainPhase("incoming");
@@ -1199,7 +1194,6 @@ export default function App() {
                 type="button"
                 onClick={() => {
                   setFooterThemeId(theme.id);
-                  setAnimationTrigger(v => v + 1);
                 }}
                 className="relative flex items-center justify-center w-6 h-6 focus:outline-none cursor-pointer group"
                 title={TRANSLATIONS[currentLang][theme.id]}
@@ -1231,22 +1225,6 @@ export default function App() {
           })}
         </div>
         
-        {!isMobile && hoveredThemeId && (
-          <div className="mt-4 p-2 border border-zinc-800 rounded-lg bg-zinc-950 overflow-hidden" style={{ width: "300px", height: "200px" }}>
-            <Suspense fallback={null}>
-              <InteractiveAsciiArt 
-                key={hoveredThemeId}
-                isDarkMode={isDarkMode} 
-                themeColorRgb={(FOOTER_THEMES.find(t => t.id === hoveredThemeId) as any).rgb} 
-                isLanded={true}
-                animationTrigger={0}
-                containerClassName="relative w-full h-full"
-                canvasOpacity="opacity-100"
-                isPreview={true}
-              />
-            </Suspense>
-          </div>
-        )}
       </div>
     );
   };
@@ -1683,7 +1661,6 @@ export default function App() {
 
   const lastRoutedPathRef = useRef("");
   const isScrollingToTopRef = useRef(false);
-  const asciiArtHitTestRef = useRef<((x: number, y: number) => boolean) | null>(null);
 
   useEffect(() => {
     if (progress < 100) return;
@@ -1744,7 +1721,7 @@ export default function App() {
 
 
 
-  // Loader progress is driven reactively by TerminalLoader now
+  // Loader progress is driven reactively by Tiles loader now
 
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
   const [isContactSubmitting, setIsContactSubmitting] = useState(false);
@@ -2573,28 +2550,6 @@ export default function App() {
 
   const heroDisplay = useTransform(aboutEntranceProgress, (val) => val >= 0.99 ? "none" : "block");
   const aboutDisplay = useTransform(aboutEntranceProgress, (val) => val > 0 ? "block" : "none");
-
-  // --- Dynamic Footer 3D Hooks ---
-  const isFooterInView = useInView(footerRef, { amount: 0.3 });
-  const footerMouseX = useMotionValue(0.5);
-  const footerMouseY = useMotionValue(0.5);
-
-  const handleFooterMouseMove = (e: React.MouseEvent) => {
-    if (!isFooterInView || !footerRef.current) return;
-
-    // Performance optimization: use requestAnimationFrame to throttle updates
-    requestAnimationFrame(() => {
-      if (!footerRef.current) return;
-      const rect = footerRef.current.getBoundingClientRect();
-      footerMouseX.set((e.clientX - rect.left) / rect.width);
-      footerMouseY.set((e.clientY - rect.top) / rect.height);
-    });
-  };
-
-  const handleFooterMouseLeave = () => {
-    footerMouseX.set(0.5);
-    footerMouseY.set(0.5);
-  };
 
   const isDragging = useRef(false);
   const dragStartPos = useRef({ x: 0, y: 0 });
@@ -3651,20 +3606,21 @@ export default function App() {
       <AnimatePresence>
         {isAppLoading && (
           <motion.div
-            key="app-terminal-loader"
+            key="app-tiles-loader"
             initial={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
             className="fixed inset-0 z-[100] font-sans overflow-hidden select-none pointer-events-auto"
           >
-            <TerminalLoader 
+            <Tiles 
+              minTime={2.2}
+              background={isDarkMode ? "#09090b" : "#EEEAE3"}
+              accent={isDarkMode ? "#ffffff" : "#151412"}
               onComplete={() => {
                 setProgress(100);
                 setIsAppLoading(false);
                 setStartMainAnimations(true);
               }} 
-              isDarkMode={isDarkMode}
-              themeColorHex={activeTheme.hex}
             />
           </motion.div>
         )}
@@ -4564,10 +4520,12 @@ export default function App() {
         <section
           id="experiences"
           ref={experiencesRef}
-          className="relative z-20 px-0 pt-4 md:pt-8 pb-0 pointer-events-auto w-full"
+          className={`relative z-20 px-0 pt-4 md:pt-8 pb-0 pointer-events-auto w-full transition-colors duration-500 ${
+            isDarkMode ? "bg-[#09090b]" : "bg-[#fafafa]"
+          }`}
         >
           <motion.div
-            className={`w-full flex flex-col rounded-t-[28px] sm:rounded-t-[36px] md:rounded-t-[44px] rounded-b-[28px] sm:rounded-b-[36px] md:rounded-b-[44px] pt-6 sm:pt-8 md:pt-12 pb-16 md:pb-24 lg:pb-32 border-t border-b ${
+            className={`w-full flex flex-col rounded-t-[28px] sm:rounded-t-[36px] md:rounded-t-[44px] rounded-b-none pt-6 sm:pt-8 md:pt-12 pb-16 md:pb-24 lg:pb-32 border-t border-b-0 ${
               isDarkMode 
                 ? "bg-[#09090b] border-zinc-800/40 text-zinc-100" 
                 : "bg-[#fafafa] border-zinc-200/80 text-zinc-900"
@@ -4728,36 +4686,68 @@ export default function App() {
         </div>
       </main>
 
+      {/* Solid Black Underlay behind the footer top overlap to guarantee 100% black in the corner edges */}
+      <div className="w-full h-24 -mt-24 bg-[#09090b] pointer-events-none relative z-20" />
+
       <motion.footer
         ref={footerRef}
-        onMouseMove={handleFooterMouseMove}
-        onMouseLeave={handleFooterMouseLeave}
         style={{
-          perspective: 1000,
+          WebkitMaskImage: "-webkit-radial-gradient(white, black)",
         }}
-        className={`relative z-30 overflow-hidden rounded-t-none border-t-0 ${
-          isDarkMode
-            ? "bg-[#09090b] text-zinc-100"
-            : "bg-[#fafafa] text-zinc-900"
-        } w-full min-h-screen md:h-screen flex flex-col justify-between px-6 md:px-12 lg:px-24 pt-8 sm:pt-10 md:pt-12 pb-10 md:pb-16 transition-colors duration-500`}
+        className="relative z-30 overflow-hidden rounded-t-[28px] sm:rounded-t-[36px] md:rounded-t-[44px] border-t border-zinc-800/40 shadow-[0_-12px_32px_rgba(0,0,0,0.5)] bg-[#09090b] text-zinc-100 w-full min-h-screen md:h-screen flex flex-col justify-between px-6 md:px-12 lg:px-24 pt-4 sm:pt-6 md:pt-8 pb-10 md:pb-16 transition-colors duration-500 -mt-6 sm:-mt-8 md:-mt-10"
       >
-        {/* 3D Parallax Container for ASCII Art & Character Cursor */}
-        <motion.div
+        {/* Lattice Flight 3D Background */}
+        <div 
+          className="absolute inset-0 pointer-events-auto overflow-hidden rounded-t-[28px] sm:rounded-t-[36px] md:rounded-t-[44px] z-0"
           style={{
-            transformStyle: "preserve-3d",
+            WebkitMaskImage: "-webkit-radial-gradient(white, black)",
           }}
-          className="absolute inset-0 pointer-events-auto overflow-hidden z-0"
         >
           <Suspense fallback={null}>
-            <InteractiveAsciiArt isDarkMode={isDarkMode} themeColorRgb={activeTheme.rgb} isLanded={isFooterLanded} animationTrigger={animationTrigger} hitTestRef={asciiArtHitTestRef} />
-            <AsciiCursor
-              boxColor={activeTheme.hex}
-              textColor={isDarkMode ? "#000000" : "#ffffff"}
-              label={false}
-              hitTestRef={asciiArtHitTestRef}
+            <LatticeFlight
+              background="#09090b"
+              baseColor={hoveredThemeId ? (FOOTER_THEMES.find(t => t.id === hoveredThemeId)?.hex || activeTheme.hex) : activeTheme.hex}
+              density={307}
+              speed={27}
+              thickness={4}
+              fog={100}
+              distance={3}
+              className="w-full h-full rounded-t-[28px] sm:rounded-t-[36px] md:rounded-t-[44px]"
             />
           </Suspense>
-        </motion.div>
+        </div>
+
+        {/* --- Specific Edge Blending System: Pure Black Corners and Top Rim for Seamless Continuity --- */}
+        {/* 1. Solid Pure Black Top Perimeter Band */}
+        <div className="absolute top-0 left-0 right-0 h-10 sm:h-14 md:h-16 bg-[#09090b] pointer-events-none z-[1] rounded-t-[28px] sm:rounded-t-[36px] md:rounded-t-[44px]" />
+
+        {/* 2. Top-to-Bottom Smooth Gradient Fade into the lattice */}
+        <div className="absolute top-10 sm:top-14 md:top-16 left-0 right-0 h-32 sm:h-44 md:h-56 bg-gradient-to-b from-[#09090b] via-[#09090b]/90 to-transparent pointer-events-none z-[1]" />
+
+        {/* 3. Specifically in the Top-Left Edge/Corner: Deep Radial Black Corner Mask */}
+        <div 
+          className="absolute top-0 left-0 w-36 sm:w-52 md:w-72 h-36 sm:h-52 md:h-72 pointer-events-none z-[2] rounded-tl-[28px] sm:rounded-tl-[36px] md:rounded-tl-[44px]"
+          style={{
+            background: "radial-gradient(circle at 0% 0%, #09090b 0%, #09090b 60%, rgba(9,9,11,0.85) 75%, transparent 100%)"
+          }}
+        />
+
+        {/* 4. Specifically in the Top-Right Edge/Corner: Deep Radial Black Corner Mask */}
+        <div 
+          className="absolute top-0 right-0 w-36 sm:w-52 md:w-72 h-36 sm:h-52 md:h-72 pointer-events-none z-[2] rounded-tr-[28px] sm:rounded-tr-[36px] md:rounded-tr-[44px]"
+          style={{
+            background: "radial-gradient(circle at 100% 0%, #09090b 0%, #09090b 60%, rgba(9,9,11,0.85) 75%, transparent 100%)"
+          }}
+        />
+
+        {/* 5. Left and Right Outer Edges Subtle Vignette */}
+        <div className="absolute top-0 bottom-0 left-0 w-12 sm:w-20 md:w-28 bg-gradient-to-r from-[#09090b] via-[#09090b]/70 to-transparent pointer-events-none z-[1] rounded-tl-[28px] sm:rounded-tl-[36px] md:rounded-tl-[44px]" />
+        <div className="absolute top-0 bottom-0 right-0 w-12 sm:w-20 md:w-28 bg-gradient-to-l from-[#09090b] via-[#09090b]/70 to-transparent pointer-events-none z-[1] rounded-tr-[28px] sm:rounded-tr-[36px] md:rounded-tr-[44px]" />
+
+        {/* Drawer Handle Indicator */}
+        <div className="flex justify-center -mt-1 sm:-mt-2 mb-3 sm:mb-5 pointer-events-none relative z-20">
+          <div className="w-12 h-1 sm:w-16 sm:h-1.5 rounded-full bg-zinc-700/60" />
+        </div>
 
         {/* Top Drawer Header & Grid Area */}
         <div className="relative z-10 w-full flex flex-col">
@@ -4780,11 +4770,11 @@ export default function App() {
                   onMouseLeave={() => setIsHoveringFooterEmail(false)}
                   title="Click to copy email"
                   className="tracking-tight font-sans text-base sm:text-base md:text-lg lg:text-xl lowercase cursor-pointer pointer-events-auto font-normal transition-colors duration-300"
-                  style={{ color: isHoveringFooterEmail ? "var(--theme-color-hex, " + activeTheme.hex + ")" : (isDarkMode ? "#ffffff" : "#18181b") }}
+                  style={{ color: isHoveringFooterEmail ? "var(--theme-color-hex, " + activeTheme.hex + ")" : "#ffffff" }}
                 >
                   abadrafael13@gmail.com
                 </a>
-                <span className="text-zinc-505 text-[10px] sm:text-xs md:text-sm tracking-widest uppercase font-normal">
+                <span className="text-zinc-400 text-[10px] sm:text-xs md:text-sm tracking-widest uppercase font-normal">
                   © 2026
                 </span>
               </div>
@@ -4800,7 +4790,7 @@ export default function App() {
                   href="https://www.linkedin.com/in/rafael-abad-1ba458417"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`text-zinc-400 ${isDarkMode ? "hover:text-white" : "hover:text-zinc-900"} transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110`}
+                  className="text-zinc-400 hover:text-white transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110"
                   title="LinkedIn"
                 >
                   <Linkedin size={20} className="sm:w-[24px] sm:h-[24px]" />
@@ -4809,7 +4799,7 @@ export default function App() {
                   href="https://github.com/saaikii"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`text-zinc-400 ${isDarkMode ? "hover:text-white" : "hover:text-zinc-900"} transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110`}
+                  className="text-zinc-400 hover:text-white transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110"
                   title="Github"
                 >
                   <Github size={20} className="sm:w-[24px] sm:h-[24px]" />
@@ -4827,7 +4817,7 @@ export default function App() {
                   href="https://x.com/saitokki13"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`text-zinc-400 ${isDarkMode ? "hover:text-white" : "hover:text-zinc-900"} transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110`}
+                  className="text-zinc-400 hover:text-white transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110"
                   title="Twitter / X"
                 >
                   <svg
@@ -4852,7 +4842,7 @@ export default function App() {
               <a
                 href="#home"
                 onClick={(e) => scrollToSection(e, "home")}
-                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right ${isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-500"}`}
+                className="group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right text-white hover:text-zinc-300"
               >
                 {TRANSLATIONS[currentLang].home?.toUpperCase() || "HOME"}
                 <ArrowUpRight
@@ -4863,7 +4853,7 @@ export default function App() {
               <a
                 href="#about"
                 onClick={(e) => scrollToSection(e, "about")}
-                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right ${isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-500"}`}
+                className="group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right text-white hover:text-zinc-300"
               >
                 {TRANSLATIONS[currentLang].about?.toUpperCase() || "ABOUT"}
                 <ArrowUpRight
@@ -4874,7 +4864,7 @@ export default function App() {
               <a
                 href="#works"
                 onClick={(e) => scrollToSection(e, "works")}
-                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right ${isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-500"}`}
+                className="group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right text-white hover:text-zinc-300"
               >
                 {TRANSLATIONS[currentLang].works?.toUpperCase() || "WORKS"}
                 <ArrowUpRight
@@ -4885,7 +4875,7 @@ export default function App() {
               <a
                 href="#experiences"
                 onClick={(e) => scrollToSection(e, "experiences")}
-                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right ${isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-500"}`}
+                className="group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right text-white hover:text-zinc-300"
               >
                 {TRANSLATIONS[currentLang].experiences?.toUpperCase() || "EXPERIENCES"}
                 <ArrowUpRight
@@ -4895,7 +4885,7 @@ export default function App() {
               </a>
               <button
                 onClick={handleContactAction}
-                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase cursor-pointer text-right ${isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-500"}`}
+                className="group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase cursor-pointer text-right text-white hover:text-zinc-300"
               >
                 {TRANSLATIONS[currentLang].letsTalk?.toUpperCase() || "CONTACT"}
                 <ArrowUpRight
@@ -4914,7 +4904,7 @@ export default function App() {
         <div
           className="relative z-10 w-full mt-auto select-none pointer-events-none"
         >
-          <h2 className={`text-[14vw] sm:text-[13vw] font-light tracking-tighter leading-none text-left select-none ${isDarkMode ? "text-white" : "text-zinc-950"} w-full font-display italic lowercase`}>
+          <h2 className="text-[14vw] sm:text-[13vw] font-light tracking-tighter leading-none text-left select-none text-white w-full font-display italic lowercase">
             <span>rafael abad</span>
             <span className="font-sans font-light" style={{ color: "var(--theme-color-hex, " + activeTheme.hex + ")" }}>.</span>
           </h2>
