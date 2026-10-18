@@ -4688,7 +4688,9 @@ export default function App() {
 
       <motion.footer
         ref={footerRef}
-        className="relative z-30 overflow-hidden border-t border-zinc-800/40 shadow-[0_-12px_32px_rgba(0,0,0,0.5)] bg-[#09090b] text-zinc-100 w-full min-h-screen md:h-screen flex flex-col justify-between px-6 md:px-12 lg:px-24 pt-4 sm:pt-6 md:pt-8 pb-10 md:pb-16"
+        className={`relative z-30 overflow-hidden border-t ${
+          isDarkMode ? "border-zinc-800/40" : "border-zinc-300/80"
+        } bg-[#09090b] text-zinc-100 w-full min-h-screen md:h-screen flex flex-col justify-between px-6 md:px-12 lg:px-24 pt-4 sm:pt-6 md:pt-8 pb-10 md:pb-16`}
       >
         {/* Lattice Flight 3D Background */}
         <div className="absolute inset-0 pointer-events-auto overflow-hidden z-0">
