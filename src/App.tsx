@@ -4686,63 +4686,37 @@ export default function App() {
         </div>
       </main>
 
-      {/* Solid Black Underlay behind the footer top overlap to guarantee 100% black in the corner edges */}
-      <div className="w-full h-24 -mt-24 bg-[#09090b] pointer-events-none relative z-20" />
-
       <motion.footer
         ref={footerRef}
-        style={{
-          WebkitMaskImage: "-webkit-radial-gradient(white, black)",
-        }}
-        className="relative z-30 overflow-hidden rounded-t-[28px] sm:rounded-t-[36px] md:rounded-t-[44px] border-t border-zinc-800/40 shadow-[0_-12px_32px_rgba(0,0,0,0.5)] bg-[#09090b] text-zinc-100 w-full min-h-screen md:h-screen flex flex-col justify-between px-6 md:px-12 lg:px-24 pt-4 sm:pt-6 md:pt-8 pb-10 md:pb-16 transition-colors duration-500 -mt-6 sm:-mt-8 md:-mt-10"
+        className="relative z-30 overflow-hidden border-t border-zinc-800/40 shadow-[0_-12px_32px_rgba(0,0,0,0.5)] bg-[#09090b] text-zinc-100 w-full min-h-screen md:h-screen flex flex-col justify-between px-6 md:px-12 lg:px-24 pt-4 sm:pt-6 md:pt-8 pb-10 md:pb-16"
       >
         {/* Lattice Flight 3D Background */}
-        <div 
-          className="absolute inset-0 pointer-events-auto overflow-hidden rounded-t-[28px] sm:rounded-t-[36px] md:rounded-t-[44px] z-0"
-          style={{
-            WebkitMaskImage: "-webkit-radial-gradient(white, black)",
-          }}
-        >
+        <div className="absolute inset-0 pointer-events-auto overflow-hidden z-0">
           <Suspense fallback={null}>
             <LatticeFlight
               background="#09090b"
+              isDark={true}
               baseColor={hoveredThemeId ? (FOOTER_THEMES.find(t => t.id === hoveredThemeId)?.hex || activeTheme.hex) : activeTheme.hex}
               density={307}
               speed={27}
               thickness={4}
               fog={100}
               distance={3}
-              className="w-full h-full rounded-t-[28px] sm:rounded-t-[36px] md:rounded-t-[44px]"
+              className="w-full h-full"
             />
           </Suspense>
         </div>
 
-        {/* --- Specific Edge Blending System: Pure Black Corners and Top Rim for Seamless Continuity --- */}
+        {/* --- Specific Edge Blending System: Pure Solid Black Top Rim & Seamless Fade --- */}
         {/* 1. Solid Pure Black Top Perimeter Band */}
-        <div className="absolute top-0 left-0 right-0 h-10 sm:h-14 md:h-16 bg-[#09090b] pointer-events-none z-[1] rounded-t-[28px] sm:rounded-t-[36px] md:rounded-t-[44px]" />
+        <div className="absolute top-0 left-0 right-0 h-10 sm:h-14 md:h-16 bg-[#09090b] pointer-events-none z-[1]" />
 
         {/* 2. Top-to-Bottom Smooth Gradient Fade into the lattice */}
         <div className="absolute top-10 sm:top-14 md:top-16 left-0 right-0 h-32 sm:h-44 md:h-56 bg-gradient-to-b from-[#09090b] via-[#09090b]/90 to-transparent pointer-events-none z-[1]" />
 
-        {/* 3. Specifically in the Top-Left Edge/Corner: Deep Radial Black Corner Mask */}
-        <div 
-          className="absolute top-0 left-0 w-36 sm:w-52 md:w-72 h-36 sm:h-52 md:h-72 pointer-events-none z-[2] rounded-tl-[28px] sm:rounded-tl-[36px] md:rounded-tl-[44px]"
-          style={{
-            background: "radial-gradient(circle at 0% 0%, #09090b 0%, #09090b 60%, rgba(9,9,11,0.85) 75%, transparent 100%)"
-          }}
-        />
-
-        {/* 4. Specifically in the Top-Right Edge/Corner: Deep Radial Black Corner Mask */}
-        <div 
-          className="absolute top-0 right-0 w-36 sm:w-52 md:w-72 h-36 sm:h-52 md:h-72 pointer-events-none z-[2] rounded-tr-[28px] sm:rounded-tr-[36px] md:rounded-tr-[44px]"
-          style={{
-            background: "radial-gradient(circle at 100% 0%, #09090b 0%, #09090b 60%, rgba(9,9,11,0.85) 75%, transparent 100%)"
-          }}
-        />
-
-        {/* 5. Left and Right Outer Edges Subtle Vignette */}
-        <div className="absolute top-0 bottom-0 left-0 w-12 sm:w-20 md:w-28 bg-gradient-to-r from-[#09090b] via-[#09090b]/70 to-transparent pointer-events-none z-[1] rounded-tl-[28px] sm:rounded-tl-[36px] md:rounded-tl-[44px]" />
-        <div className="absolute top-0 bottom-0 right-0 w-12 sm:w-20 md:w-28 bg-gradient-to-l from-[#09090b] via-[#09090b]/70 to-transparent pointer-events-none z-[1] rounded-tr-[28px] sm:rounded-tr-[36px] md:rounded-tr-[44px]" />
+        {/* 3. Left and Right Outer Edges Subtle Vignette */}
+        <div className="absolute top-0 bottom-0 left-0 w-12 sm:w-20 md:w-28 bg-gradient-to-r from-[#09090b] via-[#09090b]/70 to-transparent pointer-events-none z-[1]" />
+        <div className="absolute top-0 bottom-0 right-0 w-12 sm:w-20 md:w-28 bg-gradient-to-l from-[#09090b] via-[#09090b]/70 to-transparent pointer-events-none z-[1]" />
 
         {/* Drawer Handle Indicator */}
         <div className="flex justify-center -mt-1 sm:-mt-2 mb-3 sm:mb-5 pointer-events-none relative z-20">
@@ -4897,8 +4871,6 @@ export default function App() {
           </div>
         </div>
         </div>
-
-
 
         {/* Bottom Editorial branding signature */}
         <div

@@ -44,6 +44,8 @@ uniform float uThick;
 uniform float uDist;
 uniform float uFog;
 uniform vec3  uBase;
+uniform vec3  uBg;
+uniform float uIsDark;
 
 mat2 rot2D(float a) {
     return mat2(cos(a), -sin(a), sin(a), cos(a));
@@ -91,8 +93,16 @@ void main() {
         if (d < ${HIT_EPS.toFixed(4)} || t > ${FAR_CLIP.toFixed(1)}) break;
     }
 
-    float a = clamp(t * uFog, 0.0, 1.0);
-    gl_FragColor = vec4(uBase * a, a);
+    if (uIsDark > 0.5) {
+        float a = clamp(t * uFog, 0.0, 1.0);
+        gl_FragColor = vec4(uBase * a, a);
+    } else {
+        float a = clamp(t * uFog, 0.0, 1.0);
+        // In light mode: clean contrast on #fafafa with theme tint
+        vec3 lineTone = mix(uBase, vec3(0.12, 0.12, 0.15), 0.25);
+        vec3 col = mix(lineTone, uBg, clamp(a * 0.75, 0.0, 1.0));
+        gl_FragColor = vec4(col, 1.0);
+    }
 }
 `
 
@@ -143,6 +153,7 @@ const CAMERA_DEFAULTS: Required<CameraGroup> = { yaw: -43, pitch: 65 }
 
 interface Props {
     background?: string
+    isDark?: boolean
     baseColor?: string
     density?: number
     speed?: number
@@ -159,6 +170,7 @@ interface Props {
 export default function LatticeFlight(props: Props) {
     const {
         background = "#000000",
+        isDark = true,
         baseColor = "rgb(0, 255, 255)",
         density = 307,
         speed = 27,
@@ -178,6 +190,8 @@ export default function LatticeFlight(props: Props) {
     const dragAngles = useRef<{ x: number; y: number } | null>(null)
 
     const live = useRef({
+        background,
+        isDark,
         baseColor,
         density,
         speed,
@@ -188,6 +202,8 @@ export default function LatticeFlight(props: Props) {
         pitch: cam.pitch,
     })
     live.current = {
+        background,
+        isDark,
         baseColor,
         density,
         speed,
@@ -224,6 +240,8 @@ export default function LatticeFlight(props: Props) {
         const uDistLoc = gl.getUniformLocation(prog, "uDist")
         const uFogLoc = gl.getUniformLocation(prog, "uFog")
         const uBaseLoc = gl.getUniformLocation(prog, "uBase")
+        const uBgLoc = gl.getUniformLocation(prog, "uBg")
+        const uIsDarkLoc = gl.getUniformLocation(prog, "uIsDark")
 
         const buf = gl.createBuffer()
         gl.bindBuffer(gl.ARRAY_BUFFER, buf)
@@ -320,6 +338,10 @@ export default function LatticeFlight(props: Props) {
             const base = parseColor(live.current.baseColor)
             gl.uniform3f(uBaseLoc, base[0], base[1], base[2])
 
+            const bg = parseColor(live.current.background)
+            gl.uniform3f(uBgLoc, bg[0], bg[1], bg[2])
+            gl.uniform1f(uIsDarkLoc, live.current.isDark ? 1.0 : 0.0)
+
             gl.drawArrays(gl.TRIANGLES, 0, 6)
 
             animId = requestAnimationFrame(render)
@@ -372,6 +394,7 @@ export default function LatticeFlight(props: Props) {
                 borderRadius: "inherit",
                 WebkitMaskImage: "-webkit-radial-gradient(white, black)",
                 clipPath: "inset(0 round inherit)",
+                transition: "background-color 500ms ease",
                 ...style,
             }}
         >
