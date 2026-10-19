@@ -90,7 +90,6 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
     { id: "home", titleKey: "home", label: "HOME" },
     { id: "about", titleKey: "about", label: "ABOUT" },
     { id: "works", titleKey: "works", label: "WORKS" },
-    { id: "experiences", titleKey: "experiences", label: "EXPERIENCES" },
     { id: "contact", titleKey: "letsTalk", label: "CONTACT" },
   ];
 

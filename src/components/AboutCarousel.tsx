@@ -1,0 +1,711 @@
+import React, { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import { Briefcase, ChevronLeft } from "lucide-react";
+import TextEmerge from "./TextEmerge";
+import { InkRevealPortrait } from "./InkRevealPortrait";
+import { type Experience } from "./ExperienceAccordionItem";
+import { type Certification } from "./CertificationAccordionItem";
+
+interface AboutCarouselProps {
+  isDarkMode: boolean;
+  activeTheme: {
+    id: string;
+    name: string;
+    hex: string;
+    rgb: [number, number, number];
+  };
+  currentLang: string;
+  translations: Record<string, Record<string, string>>;
+  aboutIntroTranslations: Record<string, Record<string, string>>;
+  experiences: Experience[];
+  certificationsList: Record<string, Certification[]>;
+  onOpenResume: () => void;
+  aboutScrollProgress: any;
+  introHeadlineOpacity: any;
+  introHeadlineY: any;
+  introBioOpacity: any;
+  introBioY: any;
+  profileColumnOpacity: any;
+  profileColumnY: any;
+  profileImageScale: any;
+  profileImageTranslateX: any;
+  imgDark: any;
+  isMobileDevice: boolean;
+  isMobilePortraitOpen: boolean;
+  setIsMobilePortraitOpen: (open: boolean) => void;
+  isPortraitHovered: boolean;
+  setIsPortraitHovered: (hovered: boolean) => void;
+  WordComponent: React.ComponentType<{
+    progress: any;
+    range: [number, number];
+    isItalic?: boolean;
+    isDarkMode: boolean;
+    children: React.ReactNode;
+  }>;
+}
+
+export const AboutCarousel: React.FC<AboutCarouselProps> = ({
+  isDarkMode,
+  activeTheme,
+  currentLang,
+  translations,
+  aboutIntroTranslations,
+  experiences,
+  certificationsList,
+  onOpenResume,
+  aboutScrollProgress,
+  introHeadlineOpacity,
+  introHeadlineY,
+  introBioOpacity,
+  introBioY,
+  profileColumnOpacity,
+  profileColumnY,
+  profileImageScale,
+  profileImageTranslateX,
+  imgDark,
+  isMobileDevice,
+  isMobilePortraitOpen,
+  setIsMobilePortraitOpen,
+  isPortraitHovered,
+  setIsPortraitHovered,
+  WordComponent,
+}) => {
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [slideDirection, setSlideDirection] = useState(1);
+
+  const activeLang = aboutIntroTranslations[currentLang] || aboutIntroTranslations.en;
+  const t = translations[currentLang] || translations.en;
+  const certs = certificationsList[currentLang] || certificationsList.en || [];
+
+  const slides = [
+    {
+      id: "bio",
+      number: "01",
+      label: "BIOGRAPHY",
+    },
+    {
+      id: "academic",
+      number: "02",
+      label: "ACADEMIC",
+    },
+    {
+      id: "certifications",
+      number: "03",
+      label: "ACCREDITATIONS",
+    },
+  ];
+
+  const goToSlide = (newIndex: number) => {
+    if (newIndex === activeSlide) return;
+    setSlideDirection(newIndex > activeSlide ? 1 : -1);
+    setActiveSlide(newIndex);
+  };
+
+  const handlePrev = () => {
+    const nextIdx = (activeSlide - 1 + slides.length) % slides.length;
+    setSlideDirection(-1);
+    setActiveSlide(nextIdx);
+  };
+
+  const handleNext = () => {
+    const nextIdx = (activeSlide + 1) % slides.length;
+    setSlideDirection(1);
+    setActiveSlide(nextIdx);
+  };
+
+  // Keyboard navigation
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const activeEl = document.activeElement;
+      if (
+        activeEl &&
+        (activeEl.tagName === "INPUT" ||
+          activeEl.tagName === "TEXTAREA" ||
+          activeEl.getAttribute("contenteditable") === "true")
+      ) {
+        return;
+      }
+
+      if (e.key === "ArrowLeft") {
+        handlePrev();
+      } else if (e.key === "ArrowRight") {
+        handleNext();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [activeSlide]);
+
+  // Touch swipe support
+  const touchStartXRef = useRef<number | null>(null);
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartXRef.current = e.touches[0].clientX;
+  };
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartXRef.current === null) return;
+    const diff = touchStartXRef.current - e.changedTouches[0].clientX;
+    touchStartXRef.current = null;
+    if (Math.abs(diff) > 45) {
+      if (diff > 0) {
+        handleNext();
+      } else {
+        handlePrev();
+      }
+    }
+  };
+
+  // Scroll detection to trigger bounce & shaking animation on Academic and Accreditations tabs
+  const [isScrollingInAbout, setIsScrollingInAbout] = useState(false);
+  const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const lastScrollValRef = useRef(0);
+
+  useEffect(() => {
+    if (!aboutScrollProgress || typeof aboutScrollProgress.on !== "function") return;
+
+    const unsubscribe = aboutScrollProgress.on("change", (latest: number) => {
+      // In About section scroll range while text emerge and portrait animations unfold (~0.35 to 0.98)
+      if (latest >= 0.35 && latest <= 0.98) {
+        const delta = Math.abs(latest - lastScrollValRef.current);
+        if (delta > 0.0006) {
+          setIsScrollingInAbout(true);
+          if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
+          scrollTimeoutRef.current = setTimeout(() => {
+            setIsScrollingInAbout(false);
+          }, 950);
+        }
+      }
+      lastScrollValRef.current = latest;
+    });
+
+    // Extra assurance: listen to window scroll when within the About section progress
+    const handleWindowScroll = () => {
+      const currentProgress = typeof aboutScrollProgress?.get === "function" ? aboutScrollProgress.get() : 0;
+      if (currentProgress >= 0.35 && currentProgress <= 0.98) {
+        setIsScrollingInAbout(true);
+        if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
+        scrollTimeoutRef.current = setTimeout(() => {
+          setIsScrollingInAbout(false);
+        }, 950);
+      }
+    };
+
+    window.addEventListener("scroll", handleWindowScroll, { passive: true });
+
+    return () => {
+      unsubscribe();
+      window.removeEventListener("scroll", handleWindowScroll);
+      if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
+    };
+  }, [aboutScrollProgress]);
+
+  return (
+    <div
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      className="w-full h-full flex flex-col justify-between pt-16 sm:pt-20 md:pt-24 pb-4 sm:pb-6 select-none relative z-20 outline-none max-w-[1560px] mx-auto px-1 sm:px-4"
+    >
+      {/* --- Top Navigation Header (Swiss Minimalist Editorial Tabs) --- */}
+      <div className="w-full flex items-center justify-between gap-4 pb-4 sm:pb-5 transition-colors duration-300 shrink-0">
+        {/* Editorial Tab Items */}
+        <div className="flex items-center gap-4 sm:gap-8 font-mono text-xs tracking-widest uppercase">
+          {slides.map((s, idx) => {
+            const isActive = activeSlide === idx;
+            const isSecondaryTab = s.id === "academic" || s.id === "certifications";
+            const shouldShake = isSecondaryTab && isScrollingInAbout && activeSlide === 0;
+
+            return (
+              <motion.button
+                key={s.id}
+                onClick={() => goToSlide(idx)}
+                animate={
+                  shouldShake
+                    ? s.id === "academic"
+                      ? {
+                          y: [0, -8, 2, -6, 1, -3, 0],
+                          rotate: [0, -4, 4, -3, 3, -1.5, 0],
+                          scale: [1, 1.07, 0.97, 1.05, 1],
+                        }
+                      : {
+                          y: [0, -8, 2, -6, 1, -3, 0],
+                          rotate: [0, 4, -4, 3, -3, 1.5, 0],
+                          scale: [1, 1.07, 0.97, 1.05, 1],
+                        }
+                    : {
+                        y: 0,
+                        rotate: 0,
+                        scale: 1,
+                      }
+                }
+                transition={
+                  shouldShake
+                    ? {
+                        duration: 0.65,
+                        delay: s.id === "certifications" ? 0.12 : 0,
+                        repeat: Infinity,
+                        repeatDelay: 0.15,
+                        ease: "easeInOut",
+                      }
+                    : {
+                        type: "spring",
+                        stiffness: 400,
+                        damping: 25,
+                      }
+                }
+                whileHover={{ scale: 1.08, y: -2 }}
+                className={`relative py-2 transition-colors duration-300 flex items-center gap-2 group cursor-pointer ${
+                  isActive
+                    ? isDarkMode
+                      ? "text-white"
+                      : "text-black font-bold"
+                    : isDarkMode
+                    ? "text-zinc-400 hover:text-zinc-200"
+                    : "text-zinc-650 hover:text-black font-semibold"
+                }`}
+              >
+                <span
+                  className={`text-[11px] transition-colors ${shouldShake ? "font-bold opacity-100" : "opacity-60"}`}
+                  style={{ color: isActive || shouldShake ? "var(--theme-color-hex)" : undefined }}
+                >
+                  {s.number}
+                </span>
+                <span>{s.label}</span>
+                {isActive && (
+                  <motion.div
+                    layoutId="activeTabUnderline"
+                    className="absolute -bottom-[1px] left-0 right-0 h-[1.5px]"
+                    style={{ backgroundColor: "var(--theme-color-hex)" }}
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  />
+                )}
+              </motion.button>
+            );
+          })}
+        </div>
+
+        {/* Glowing Resume Action Button */}
+        <div className="relative group p-[2px] rounded-full overflow-hidden transition-transform duration-300 hover:scale-[1.02] shadow-md shrink-0">
+          <div
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400%] h-[400%] aspect-square animate-beam opacity-80"
+            style={{
+              backgroundImage: `conic-gradient(from 0deg, var(--theme-color-hex), rgba(var(--theme-color-rgb), 0.65), var(--theme-color-hex))`,
+            }}
+          />
+          <div
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400%] h-[400%] aspect-square animate-beam opacity-0 group-hover:opacity-100 blur-xl transition-opacity duration-500"
+            style={{
+              backgroundImage: `conic-gradient(from 0deg, var(--theme-color-hex), rgba(var(--theme-color-rgb), 0.65), var(--theme-color-hex))`,
+            }}
+          />
+          <button
+            onClick={onOpenResume}
+            type="button"
+            className={`relative z-10 flex items-center gap-2 px-4 sm:px-5 py-2 text-xs sm:text-sm rounded-full font-medium transition-all duration-300 cursor-pointer ${
+              isDarkMode
+                ? "bg-zinc-950 text-zinc-200 group-hover:text-white"
+                : "bg-white text-zinc-800 group-hover:text-black"
+            }`}
+          >
+            <Briefcase size={14} className="transition-transform group-hover:scale-110" />
+            <span>{t.viewFullCV || "View Resume"}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* --- Slide Viewport --- */}
+      <div className="relative flex-1 w-full overflow-hidden mt-4 sm:mt-6 min-h-0">
+        <AnimatePresence initial={false} custom={slideDirection} mode="wait">
+          {/* ============================================================
+              SLIDE 01: BIOGRAPHY & PHILOSOPHY
+              ============================================================ */}
+          {activeSlide === 0 && (
+            <motion.div
+              key="slide-bio"
+              custom={slideDirection}
+              initial={{ opacity: 0, x: slideDirection > 0 ? 25 : -25 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: slideDirection > 0 ? -25 : 25 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              className="w-full h-full flex flex-col md:flex-row items-center justify-center md:justify-between gap-6 md:gap-10 overflow-y-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden max-h-[calc(100vh-210px)]"
+            >
+              <div
+                id="mobile-drawer-backdrop"
+                className={`md:hidden fixed -top-[100vh] -bottom-[100vh] -left-[100vw] -right-[100vw] bg-black/75 z-[55] cursor-pointer transition-opacity duration-300 ease-out ${
+                  isMobilePortraitOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+                }`}
+                onClick={() => setIsMobilePortraitOpen(false)}
+              />
+
+              {/* Left Column: Bio and Title */}
+              <div className="flex flex-col items-center md:items-start text-center md:text-left gap-5 sm:gap-6 md:gap-8 w-full md:w-[52%] lg:w-[56%] relative z-50 pt-2 md:pt-0">
+                {(() => {
+                  const isCjk = currentLang === "ja" || currentLang === "zh";
+                  const segment1 = activeLang.aboutHeadline1 || "";
+                  const segment2 = activeLang.aboutHeadlineItalic1 || "";
+                  const segment3 = activeLang.aboutHeadline2 || "";
+                  const segment4 = activeLang.aboutHeadlineItalic2 || "";
+                  const segment5 = activeLang.aboutHeadline3 || "";
+
+                  const words1 = isCjk ? segment1.split("") : segment1.split(" ").filter((w: string) => w !== "");
+                  const words2 = isCjk ? segment2.split("") : segment2.split(" ").filter((w: string) => w !== "");
+                  const words3 = isCjk ? segment3.split("") : segment3.split(" ").filter((w: string) => w !== "");
+                  const words4 = isCjk ? segment4.split("") : segment4.split(" ").filter((w: string) => w !== "");
+                  const words5 = isCjk ? segment5.split("") : segment5.split(" ").filter((w: string) => w !== "");
+
+                  const bioTotalWords =
+                    words1.length + words2.length + words3.length + words4.length + words5.length;
+                  let bioGlobalIndex = 0;
+
+                  const renderBioWord = (
+                    word: string,
+                    isItalic: boolean,
+                    sectionKey: string,
+                    localIndex: number
+                  ) => {
+                    const idx = bioGlobalIndex;
+                    bioGlobalIndex++;
+                    const startOffset = 0.48;
+                    const endOffset = 0.82;
+                    const totalDuration = endOffset - startOffset;
+                    const segmentSize = totalDuration / Math.max(1, bioTotalWords);
+                    const wordDuration = segmentSize * 1.4;
+                    const wordStart = startOffset + idx * segmentSize;
+                    const wordEnd = wordStart + wordDuration;
+
+                    return (
+                      <WordComponent
+                        key={`${sectionKey}-${localIndex}`}
+                        progress={aboutScrollProgress}
+                        range={[wordStart, wordEnd]}
+                        isItalic={isItalic}
+                        isDarkMode={isDarkMode}
+                      >
+                        {word}
+                      </WordComponent>
+                    );
+                  };
+
+                  return (
+                    <>
+                      <motion.h3
+                        style={{
+                          opacity: introHeadlineOpacity,
+                          y: introHeadlineY,
+                          willChange: "transform, opacity",
+                        }}
+                        className={`text-2xl sm:text-3xl md:text-4xl lg:text-[3.25rem] xl:text-[3.65rem] font-extralight leading-[1.08] tracking-tight w-full select-none transition-colors duration-300 ${
+                          isDarkMode ? "text-white" : "text-zinc-900"
+                        }`}
+                      >
+                        {words1.map((word: string, i: number) => (
+                          <React.Fragment key={`b1-${i}`}>
+                            {renderBioWord(word, false, "b1", i)}
+                            {!isCjk && " "}
+                          </React.Fragment>
+                        ))}
+                        {words2.map((word: string, i: number) => (
+                          <React.Fragment key={`b2-${i}`}>
+                            {renderBioWord(word, true, "b2", i)}
+                            {!isCjk && " "}
+                          </React.Fragment>
+                        ))}
+                        {words3.map((word: string, i: number) => (
+                          <React.Fragment key={`b3-${i}`}>
+                            {renderBioWord(word, false, "b3", i)}
+                            {!isCjk && " "}
+                          </React.Fragment>
+                        ))}
+                        {words4.map((word: string, i: number) => (
+                          <React.Fragment key={`b4-${i}`}>
+                            {renderBioWord(word, true, "b4", i)}
+                            {!isCjk && " "}
+                          </React.Fragment>
+                        ))}
+                        {words5.map((word: string, i: number) => (
+                          <React.Fragment key={`b5-${i}`}>
+                            {renderBioWord(word, false, "b5", i)}
+                            {!isCjk && i < words5.length - 1 && " "}
+                          </React.Fragment>
+                        ))}
+                      </motion.h3>
+
+                      <div className="flex flex-col items-center md:items-start justify-center w-full max-w-2xl text-center md:text-left">
+                        <motion.div
+                          style={{
+                            opacity: introBioOpacity,
+                            y: introBioY,
+                            willChange: "transform, opacity",
+                          }}
+                          className="p-1 -m-1 rounded-2xl cursor-pointer transition-colors duration-200"
+                        >
+                          <TextEmerge
+                            text={activeLang.aboutBio}
+                            tag="p"
+                            className={`text-sm sm:text-base md:text-lg lg:text-[1.15rem] leading-relaxed tracking-tight transition-colors duration-300 text-center md:text-left ${
+                              isDarkMode ? "text-zinc-400 font-light" : "text-zinc-700 font-normal"
+                            }`}
+                            staggerFrom="center"
+                            replayOnHover={true}
+                            transition={{
+                              duration: 0.55,
+                              staggerChildren: 0.02,
+                              ease: "easeOut",
+                            }}
+                          />
+                        </motion.div>
+                      </div>
+                    </>
+                  );
+                })()}
+              </div>
+
+              {/* Right Column: Dynamic Portrait Frame */}
+              <motion.div
+                style={{
+                  opacity: profileColumnOpacity,
+                  y: profileColumnY,
+                  willChange: "transform, opacity",
+                }}
+                className={`flex absolute -right-6 md:right-0 top-0 w-[88%] sm:w-[65%] md:w-[44%] lg:w-[40%] h-full z-[60] md:z-10 items-center justify-end md:justify-center transition-transform duration-700 ease-[0.16,1,0.3,1] md:!translate-x-0 md:mr-0 ${
+                  isMobilePortraitOpen ? "translate-x-0" : "translate-x-[100%]"
+                }`}
+              >
+                <div
+                  className={
+                    isMobileDevice
+                      ? "relative w-full h-[82%] sm:h-[85%] mr-0 z-10 pointer-events-auto"
+                      : "relative w-full h-[88%] pointer-events-auto"
+                  }
+                >
+                  <motion.div
+                    className="flex md:hidden absolute top-1/2 -translate-y-1/2 items-center justify-center cursor-pointer pointer-events-auto transition-all duration-700 ease-[0.16,1,0.3,1] z-50 group hover:scale-105 opacity-90 hover:opacity-100 touch-manipulation select-none"
+                    style={{
+                      left: "-32px",
+                      width: "32px",
+                      height: "56px",
+                      borderTopLeftRadius: "16px",
+                      borderBottomLeftRadius: "16px",
+                      backgroundColor: isDarkMode ? "rgb(24, 24, 27)" : "rgb(255, 255, 255)",
+                      borderWidth: "1px 0px 1px 1px",
+                      borderStyle: "solid",
+                    }}
+                    animate={{
+                      borderColor: !isMobilePortraitOpen
+                        ? [
+                            `rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.25)`,
+                            `rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.75)`,
+                            `rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.25)`,
+                          ]
+                        : `rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.2)`,
+                    }}
+                    transition={{
+                      borderColor: {
+                        duration: 2.2,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                      },
+                    }}
+                    onClick={() => setIsMobilePortraitOpen(!isMobilePortraitOpen)}
+                  >
+                    <ChevronLeft
+                      strokeWidth={2.2}
+                      className={`w-4 h-4 transition-transform duration-700 ease-[0.16,1,0.3,1] ${
+                        isMobilePortraitOpen ? "rotate-180" : ""
+                      }`}
+                      style={{ color: isDarkMode ? "#ffffff" : "#09090b" }}
+                    />
+                  </motion.div>
+
+                  <motion.div
+                    style={{
+                      scale: isMobileDevice ? 1 : profileImageScale,
+                      x: isMobileDevice ? 0 : profileImageTranslateX,
+                    }}
+                    onMouseEnter={() => setIsPortraitHovered(true)}
+                    onMouseLeave={() => setIsPortraitHovered(false)}
+                    className={
+                      isMobileDevice
+                        ? "relative w-full h-full rounded-l-[1.75rem] rounded-r-none overflow-hidden z-10 will-change-transform shadow-2xl border border-r-0 border-zinc-800/20 dark:border-zinc-100/10 cursor-pointer pointer-events-auto touch-manipulation"
+                        : "relative w-full h-full overflow-hidden rounded-2xl z-10 will-change-transform cursor-pointer pointer-events-auto"
+                    }
+                  >
+                    <React.Suspense fallback={null}>
+                      <InkRevealPortrait
+                        imgDark={imgDark}
+                        isPortraitHovered={isPortraitHovered}
+                        setIsPortraitHovered={setIsPortraitHovered}
+                        profileImageScale={profileImageScale}
+                        profileImageTranslateX={profileImageTranslateX}
+                        isMobileDevice={isMobileDevice}
+                        isDarkMode={isDarkMode}
+                        themeColorRgb={activeTheme.rgb}
+                      />
+                    </React.Suspense>
+                  </motion.div>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+
+          {/* ============================================================
+              SLIDE 02: ACADEMIC JOURNEY (EDITORIAL TIMELINE)
+              ============================================================ */}
+          {activeSlide === 1 && (
+            <motion.div
+              key="slide-academic"
+              custom={slideDirection}
+              initial={{ opacity: 0, x: slideDirection > 0 ? 25 : -25 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: slideDirection > 0 ? -25 : 25 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              className="w-full h-full flex flex-col justify-start overflow-y-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden max-h-[calc(100vh-210px)] pt-2 pb-8"
+            >
+              {/* Minimalist Editorial Timeline List (No Dividing Lines) */}
+              <div className="w-full flex flex-col gap-2 sm:gap-3 pb-8">
+                {/* Entry 01: BS in Information Technology */}
+                <div className={`group py-5 sm:py-6 px-4 sm:px-6 -mx-2 sm:-mx-4 rounded-2xl transition-all duration-300 cursor-default ${
+                  isDarkMode ? "hover:bg-zinc-900/50" : "hover:bg-zinc-100/80"
+                }`}>
+                  <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-3 md:gap-12">
+                    {/* Left Meta Column */}
+                    <div className="w-full md:w-[26%] shrink-0 flex items-baseline justify-between md:justify-start">
+                      <span className={`font-mono text-sm sm:text-base font-bold tracking-wider transition-colors duration-300 group-hover:text-[var(--theme-color-hex)] ${
+                        isDarkMode ? "text-zinc-200" : "text-black"
+                      }`}>
+                        2022 — 2026
+                      </span>
+                    </div>
+
+                    {/* Right Content Column */}
+                    <div className="flex-1 flex flex-col">
+                      <div className="flex items-center justify-between gap-4">
+                        <h4 className={`text-xl sm:text-2xl md:text-[1.7rem] font-semibold tracking-tight transition-all duration-300 group-hover:translate-x-1.5 group-hover:text-[var(--theme-color-hex)] ${
+                          isDarkMode ? "text-white" : "text-black"
+                        }`}>
+                          B.S. in Information Technology
+                        </h4>
+                      </div>
+
+                      <p className={`font-display italic text-base sm:text-lg md:text-xl font-medium mt-1.5 ${
+                        isDarkMode ? "text-zinc-300" : "text-zinc-900"
+                      }`}>
+                        Holy Trinity College of General Santos City
+                      </p>
+
+                      <p className={`text-sm sm:text-base md:text-[1rem] leading-relaxed mt-3 max-w-3xl ${
+                        isDarkMode ? "text-zinc-300 font-light" : "text-zinc-850 font-normal"
+                      }`} style={{ color: isDarkMode ? undefined : "#18181b" }}>
+                        Graduated with specialization in enterprise software systems, data network design, advanced computer programming, and full-stack system architecture. Acquired core competencies in designing, developing, deploying, and maintaining secure database models and robust interactive terminal applications.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Entry 02: Municipal Development Internship */}
+                <div className={`group py-5 sm:py-6 px-4 sm:px-6 -mx-2 sm:-mx-4 rounded-2xl transition-all duration-300 cursor-default ${
+                  isDarkMode ? "hover:bg-zinc-900/50" : "hover:bg-zinc-100/80"
+                }`}>
+                  <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-3 md:gap-12">
+                    {/* Left Meta Column */}
+                    <div className="w-full md:w-[26%] shrink-0 flex items-baseline justify-between md:justify-start">
+                      <span className={`font-mono text-sm sm:text-base font-bold tracking-wider transition-colors duration-300 group-hover:text-[var(--theme-color-hex)] ${
+                        isDarkMode ? "text-zinc-200" : "text-black"
+                      }`}>
+                        486 HOURS
+                      </span>
+                    </div>
+
+                    {/* Right Content Column */}
+                    <div className="flex-1 flex flex-col">
+                      <div className="flex items-center justify-between gap-4">
+                        <h4 className={`text-xl sm:text-2xl md:text-[1.7rem] font-semibold tracking-tight transition-all duration-300 group-hover:translate-x-1.5 group-hover:text-[var(--theme-color-hex)] ${
+                          isDarkMode ? "text-white" : "text-black"
+                        }`}>
+                          IT / Systems Development Intern
+                        </h4>
+                      </div>
+
+                      <p className={`font-display italic text-base sm:text-lg md:text-xl font-medium mt-1.5 ${
+                        isDarkMode ? "text-zinc-300" : "text-zinc-900"
+                      }`}>
+                        LGU-Gensan · City Mayor's Office (ICTD)
+                      </p>
+
+                      <p className={`text-sm sm:text-base md:text-[1rem] leading-relaxed mt-3 max-w-3xl ${
+                        isDarkMode ? "text-zinc-300 font-light" : "text-zinc-850 font-normal"
+                      }`} style={{ color: isDarkMode ? undefined : "#18181b" }}>
+                        Completed a comprehensive 486-hour internship within the Information and Communications Technology Division. Contributed to localized systems development, network troubleshooting, and municipal database maintenance to streamline public service applications and municipal IT operations.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {/* ============================================================
+              SLIDE 03: PROFESSIONAL IT CERTIFICATIONS (EDITORIAL ACCREDITATIONS)
+              ============================================================ */}
+          {activeSlide === 2 && (
+            <motion.div
+              key="slide-certifications"
+              custom={slideDirection}
+              initial={{ opacity: 0, x: slideDirection > 0 ? 25 : -25 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: slideDirection > 0 ? -25 : 25 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              className="w-full h-full flex flex-col justify-start overflow-y-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden max-h-[calc(100vh-210px)] pt-2 pb-8"
+            >
+              {/* Minimalist Editorial Accreditations List (No Dividing Lines) */}
+              <div className="w-full flex flex-col gap-2 sm:gap-3 pb-8">
+                {certs.map((cert) => (
+                  <div
+                    key={cert.code}
+                    className={`group py-5 sm:py-6 px-4 sm:px-6 -mx-2 sm:-mx-4 rounded-2xl transition-all duration-300 cursor-default ${
+                      isDarkMode ? "hover:bg-zinc-900/50" : "hover:bg-zinc-100/80"
+                    }`}
+                  >
+                    <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-3 md:gap-12">
+                      {/* Left Metadata: Code + Issuer (No Hierarchy Numbers) */}
+                      <div className="w-full md:w-[26%] shrink-0 flex flex-row md:flex-col justify-between md:justify-start items-baseline gap-1">
+                        <span className={`font-mono text-sm sm:text-base font-bold tracking-wider transition-colors duration-300 group-hover:text-[var(--theme-color-hex)] ${
+                          isDarkMode ? "text-zinc-200" : "text-black"
+                        }`}>
+                          {cert.code}
+                        </span>
+                        <span className={`font-mono text-xs sm:text-[0.8rem] uppercase tracking-wider font-semibold ${
+                          isDarkMode ? "text-zinc-400" : "text-zinc-700"
+                        }`}>
+                          {cert.issuer}
+                        </span>
+                      </div>
+
+                      {/* Right Content Column */}
+                      <div className="flex-1 flex flex-col">
+                        <div className="flex items-center justify-between gap-4">
+                          <h4 className={`text-lg sm:text-xl md:text-2xl font-semibold tracking-tight transition-all duration-300 group-hover:translate-x-1.5 group-hover:text-[var(--theme-color-hex)] ${
+                            isDarkMode ? "text-white" : "text-black"
+                          }`}>
+                            {cert.title}
+                          </h4>
+                        </div>
+
+                        <p className={`text-sm sm:text-base md:text-[1rem] leading-relaxed mt-2.5 max-w-3xl ${
+                          isDarkMode ? "text-zinc-300 font-light" : "text-zinc-850 font-normal"
+                        }`} style={{ color: isDarkMode ? undefined : "#18181b" }}>
+                          {cert.desc}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+};
+
+export default AboutCarousel;

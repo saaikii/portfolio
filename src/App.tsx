@@ -42,16 +42,15 @@ import { startSequentialPreload } from "./utils/assetPreloader";
 import { isCrawlerOrAuditBot } from "./utils/isAuditBot";
 import HoverImageReveal from "./components/HoverImageReveal";
 import {
-  ExperienceAccordionItem,
   type Experience,
 } from "./components/ExperienceAccordionItem";
 import {
-  CertificationAccordionItem,
   type Certification,
 } from "./components/CertificationAccordionItem";
 import Lenis from "lenis";
 import { SafeImage } from "./components/SafeImage";
 import TextEmerge from "./components/TextEmerge";
+import { AboutCarousel } from "./components/AboutCarousel";
 
 const CurvedMenu = lazy(() =>
   import("./components/CurvedMenu").then((m) => ({ default: m.CurvedMenu }))
@@ -1242,8 +1241,8 @@ export default function App() {
   const SECTION_ID_MAP = useMemo<Record<string, string>>(() => ({
     "home": "home",
     "about": "about",
-    "experiences": "experiences",
-    "experience": "experiences",
+    "experiences": "about",
+    "experience": "about",
     "works": "works",
     "work": "works",
     "contact": "contact"
@@ -1366,7 +1365,7 @@ export default function App() {
   const [activeSection, setActiveSection] = useState("home");
   const isHomeAlive = useMemo(() => activeSection === "home" || activeSection === "about", [activeSection]);
   const isAboutAlive = useMemo(() => activeSection === "home" || activeSection === "about" || activeSection === "works", [activeSection]);
-  const isWorksAlive = useMemo(() => activeSection === "about" || activeSection === "works" || activeSection === "experiences", [activeSection]);
+  const isWorksAlive = useMemo(() => activeSection === "about" || activeSection === "works", [activeSection]);
   const [showCookieConsent, setShowCookieConsent] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [isProjectModalActive, setIsProjectModalActive] = useState(false);
@@ -1715,7 +1714,7 @@ export default function App() {
       } else if (section === "about") {
         performScroll("about", isFirst);
       } else if (section === "experiences") {
-        performScroll("experiences", isFirst);
+        performScroll("about", isFirst);
       } else if (section === "works") {
         performScroll("works", isFirst);
       } else if (section === "contact") {
@@ -2176,7 +2175,7 @@ export default function App() {
 
           // Track active section efficiently
           // Reverse order ensures deeper sections (like nested or overlapping ones) get priority
-          const sections = ["experiences", "works", "about", "home"];
+          const sections = ["works", "about", "home"];
           const thresholdY = window.innerHeight * 0.3; // 30% from the viewport top represents when we have truly entered and landed on a section
           const viewportCenterX = window.innerWidth / 2;
 
@@ -2223,7 +2222,7 @@ export default function App() {
             (document.documentElement.scrollHeight || document.body.offsetHeight) - 30;
 
           if (scrolledToBottom) {
-            setActiveSection((prev) => (prev !== "experiences" ? "experiences" : prev));
+            setActiveSection((prev) => (prev !== "works" ? "works" : prev));
           }
 
           // Check if footer is in view or landed
@@ -2235,16 +2234,16 @@ export default function App() {
             setIsFooterLanded((prev) => (prev !== false ? false : prev));
           }
 
-          // Check if experiences top enters the viewport to fade out works content (restoring old timing & optimized)
-          if (experiencesRef.current) {
-            const expRect = experiencesRef.current.getBoundingClientRect();
+          // Check if footer top enters the viewport to fade out works content (clean flow)
+          if (footerRef.current) {
+            const footerRect = footerRef.current.getBoundingClientRect();
             const windowHeight = window.innerHeight || 800;
-            // Fades out from when experiences is 95% down the screen, reaching 0 when experiences is 35% down
+            // Fades out from when footer is 95% down the screen, reaching 0 when footer is 35% down
             const startFade = windowHeight * 0.95;
             const endFade = windowHeight * 0.35;
             let opacity = 1;
-            if (expRect.top < startFade) {
-              const progress = (expRect.top - endFade) / (startFade - endFade);
+            if (footerRect.top < startFade) {
+              const progress = (footerRect.top - endFade) / (startFade - endFade);
               opacity = Math.max(0, Math.min(1, progress));
             }
             const roundedOpacity = Math.round(opacity * 100) / 100;
@@ -2260,34 +2259,6 @@ export default function App() {
               worksFadeEl.style.opacity = "1";
               worksFadeEl.style.transform = "translateY(0px)";
               worksFadeEl.style.pointerEvents = "auto";
-            }
-          }
-
-          // Check if footer top enters the viewport to fade out experiences content (matching flow & optimized)
-          if (footerRef.current) {
-            const footerRect = footerRef.current.getBoundingClientRect();
-            const windowHeight = window.innerHeight || 800;
-            // Fades out from when footer is 95% down the screen, reaching 0 when footer is 35% down
-            const startFade = windowHeight * 0.95;
-            const endFade = windowHeight * 0.35;
-            let opacity = 1;
-            if (footerRect.top < startFade) {
-              const progress = (footerRect.top - endFade) / (startFade - endFade);
-              opacity = Math.max(0, Math.min(1, progress));
-            }
-            const roundedOpacity = Math.round(opacity * 100) / 100;
-            const expFadeEl = document.getElementById("experiences-fade-container");
-            if (expFadeEl) {
-              expFadeEl.style.opacity = roundedOpacity.toString();
-              expFadeEl.style.transform = `translateY(${(1 - roundedOpacity) * -20}px)`;
-              expFadeEl.style.pointerEvents = roundedOpacity === 0 ? "none" : "auto";
-            }
-          } else {
-            const expFadeEl = document.getElementById("experiences-fade-container");
-            if (expFadeEl) {
-              expFadeEl.style.opacity = "1";
-              expFadeEl.style.transform = "translateY(0px)";
-              expFadeEl.style.pointerEvents = "auto";
             }
           }
 
@@ -2322,7 +2293,6 @@ export default function App() {
   const vinylAttachStartPosRef = useRef({ x: 0, y: 0 });
 
   const heroContainerRef = useRef<HTMLDivElement>(null);
-  const experiencesRef = useRef<HTMLDivElement>(null);
   const worksRef = useRef<HTMLElement>(null);
   const footerRef = useRef<HTMLElement>(null);
 
@@ -2331,23 +2301,10 @@ export default function App() {
     offset: ["start start", "end end"],
   }).scrollYProgress;
 
-  const { scrollYProgress: experienceProgress } = useScroll({
-    target: experiencesRef,
-    offset: ["start start", "end end"],
-  });
-
   const { scrollYProgress: worksScrollProgress } = useScroll({
     target: worksRef,
     offset: ["start start", "end end"],
   });
-
-  const [openExperienceIndex, setOpenExperienceIndex] = useState<number | null>(
-    null,
-  );
-
-  const [openCertificationIndex, setOpenCertificationIndex] = useState<number | null>(
-    null,
-  );
 
   // Timelines manual toggle state
   // (Auto-opening on scroll removed for clean manual control)
@@ -3677,7 +3634,7 @@ export default function App() {
             heroScroll={heroScroll}
             aboutScroll={aboutScrollProgress}
             worksScroll={worksScrollProgress}
-            experiencesScroll={experienceProgress}
+            experiencesScroll={worksScrollProgress}
           />
         </Suspense>
       )}
@@ -4074,252 +4031,40 @@ export default function App() {
                   })()}
                 </motion.div>
 
-                {/* Stage 2: Intro/Bio page with asymmetrical vertical custom leaf-like organic image and backlight */}
+                {/* Stage 2: Interactive Carousel Slider in About Section */}
                 <motion.div
                   style={{
                     pointerEvents: secondPartPointerEvents as any,
                     display: secondPartDisplay as any,
                   }}
-                  className="absolute inset-0 w-full h-full flex flex-col md:flex-row items-center justify-center md:justify-between text-left gap-8 md:gap-8 outline-none select-none z-20"
+                  className="absolute inset-0 w-full h-full flex items-center justify-center outline-none select-none z-20"
                 >
-                  {/* Beautiful dark backdrop overlay for mobile portrait drawers */}
-                  <div 
-                    id="mobile-drawer-backdrop"
-                    className={`md:hidden fixed -top-[100vh] -bottom-[100vh] -left-[100vw] -right-[100vw] bg-black/75 z-[55] cursor-pointer transition-opacity duration-300 ease-out ${
-                      isMobilePortraitOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-                    }`}
-                    onClick={() => setIsMobilePortraitOpen(false)}
+                  <AboutCarousel
+                    isDarkMode={isDarkMode}
+                    activeTheme={activeTheme}
+                    currentLang={currentLang}
+                    translations={TRANSLATIONS}
+                    aboutIntroTranslations={ABOUT_INTRO_TRANSLATIONS}
+                    experiences={EXPERIENCES}
+                    certificationsList={CERTIFICATIONS_LIST}
+                    onOpenResume={() => setIsResumeOpen(true)}
+                    aboutScrollProgress={aboutScrollProgress}
+                    introHeadlineOpacity={introHeadlineOpacity}
+                    introHeadlineY={introHeadlineY}
+                    introBioOpacity={introBioOpacity}
+                    introBioY={introBioY}
+                    profileColumnOpacity={profileColumnOpacity}
+                    profileColumnY={profileColumnY}
+                    profileImageScale={profileImageScale}
+                    profileImageTranslateX={profileImageTranslateX}
+                    imgDark={imgDark}
+                    isMobileDevice={isMobileDevice}
+                    isMobilePortraitOpen={isMobilePortraitOpen}
+                    setIsMobilePortraitOpen={setIsMobilePortraitOpen}
+                    isPortraitHovered={isPortraitHovered}
+                    setIsPortraitHovered={setIsPortraitHovered}
+                    WordComponent={Word}
                   />
-                  {/* Left Column: Bio and Title */}
-                  <div className="flex flex-col items-center text-center gap-8 md:gap-20 w-full md:w-[50%] lg:w-[55%] relative pr-4 md:pr-12 z-50 pt-8 md:pt-0">
-                    {(() => {
-                      const activeLang = ABOUT_INTRO_TRANSLATIONS[currentLang] || ABOUT_INTRO_TRANSLATIONS.en;
-                      const isCjk = currentLang === "ja" || currentLang === "zh";
-
-                      const segment1 = activeLang.aboutHeadline1 || "";
-                      const segment2 = activeLang.aboutHeadlineItalic1 || "";
-                      const segment3 = activeLang.aboutHeadline2 || "";
-                      const segment4 = activeLang.aboutHeadlineItalic2 || "";
-                      const segment5 = activeLang.aboutHeadline3 || "";
-
-                      const words1 = isCjk ? segment1.split("") : segment1.split(" ").filter(w => w !== "");
-                      const words2 = isCjk ? segment2.split("") : segment2.split(" ").filter(w => w !== "");
-                      const words3 = isCjk ? segment3.split("") : segment3.split(" ").filter(w => w !== "");
-                      const words4 = isCjk ? segment4.split("") : segment4.split(" ").filter(w => w !== "");
-                      const words5 = isCjk ? segment5.split("") : segment5.split(" ").filter(w => w !== "");
-
-                      const bioTotalWords = words1.length + words2.length + words3.length + words4.length + words5.length;
-                      let bioGlobalIndex = 0;
-
-                      const renderBioWord = (word: string, isItalic: boolean, sectionKey: string, localIndex: number) => {
-                        const idx = bioGlobalIndex;
-                        bioGlobalIndex++;
-
-                        // Calculate word-reveal ranges to happen completely inside the second scroll threshold [0.48, 0.82]
-                        const startOffset = 0.48;
-                        const endOffset = 0.82;
-                        const totalDuration = endOffset - startOffset;
-                        
-                        // Each word has its own dedicated step size so they reveal sequentially one after another
-                        const segmentSize = totalDuration / Math.max(1, bioTotalWords);
-                        const wordDuration = segmentSize * 1.4;
-
-                        const wordStart = startOffset + idx * segmentSize;
-                        const wordEnd = wordStart + wordDuration;
-
-                        return (
-                          <Word
-                            key={`${sectionKey}-${localIndex}`}
-                            progress={aboutScrollProgress}
-                            range={[wordStart, wordEnd]}
-                            isItalic={isItalic}
-                            isDarkMode={isDarkMode}
-                          >
-                            {word}
-                          </Word>
-                        );
-                      };
-
-                      return (
-                        <>
-                          <motion.h3 
-                            style={{
-                              opacity: introHeadlineOpacity,
-                              y: introHeadlineY,
-                              willChange: "transform, opacity",
-                            }}
-                            className={`text-3xl sm:text-4xl md:text-5xl lg:text-[4rem] xl:text-[4.5rem] font-extralight leading-[1.05] tracking-tight text-center w-full select-none transition-colors duration-300 ${isDarkMode ? "text-white" : "text-zinc-900"}`}
-                          >
-                            {words1.map((word, i) => (
-                              <React.Fragment key={`b1-${i}`}>
-                                {renderBioWord(word, false, "b1", i)}
-                                {!isCjk && " "}
-                              </React.Fragment>
-                            ))}
-                            {words2.map((word, i) => (
-                              <React.Fragment key={`b2-${i}`}>
-                                {renderBioWord(word, true, "b2", i)}
-                                {!isCjk && " "}
-                              </React.Fragment>
-                            ))}
-                            {words3.map((word, i) => (
-                              <React.Fragment key={`b3-${i}`}>
-                                {renderBioWord(word, false, "b3", i)}
-                                {!isCjk && " "}
-                              </React.Fragment>
-                            ))}
-                            {words4.map((word, i) => (
-                              <React.Fragment key={`b4-${i}`}>
-                                {renderBioWord(word, true, "b4", i)}
-                                {!isCjk && " "}
-                              </React.Fragment>
-                            ))}
-                            {words5.map((word, i) => (
-                              <React.Fragment key={`b5-${i}`}>
-                                {renderBioWord(word, false, "b5", i)}
-                                {(!isCjk && i < words5.length - 1) && " "}
-                              </React.Fragment>
-                            ))}
-                          </motion.h3>
-
-                          <div className="flex flex-col items-center justify-center w-full max-w-2xl mx-auto text-center">
-                            <motion.div 
-                              style={{
-                                opacity: introBioOpacity,
-                                y: introBioY,
-                                willChange: "transform, opacity",
-                              }}
-                              className="p-4 -m-4 rounded-2xl cursor-pointer transition-colors duration-200"
-                            >
-                              <TextEmerge
-                                text={activeLang.aboutBio}
-                                tag="p"
-                                className={`text-base sm:text-lg md:text-xl lg:text-[1.35rem] font-light leading-relaxed tracking-tight transition-colors duration-300 text-center ${isDarkMode ? "text-zinc-400" : "text-zinc-600"}`}
-                                staggerFrom="center"
-                                replayOnHover={true}
-                                transition={{
-                                  duration: 0.55,
-                                  staggerChildren: 0.02,
-                                  ease: "easeOut",
-                                }}
-                              />
-                            </motion.div>
-                          </div>
-                        </>
-                      );
-                    })()}
-                  </div>
-
-                  {/* Right Column: Dynamic Portrait Frame */}
-                  <motion.div 
-                    style={{
-                      opacity: profileColumnOpacity,
-                      y: profileColumnY,
-                      willChange: "transform, opacity",
-                    }}
-                    onTouchStart={(e) => {
-                      (e.target as any).touchStartX = e.changedTouches[0].screenX;
-                    }}
-                    onTouchEnd={(e) => {
-                      const touchEndX = e.changedTouches[0].screenX;
-                      const touchStartX = (e.target as any).touchStartX;
-                      if (!touchStartX) return;
-                      if (touchEndX - touchStartX > 50) {
-                        setIsMobilePortraitOpen(false); // Swipe Right to close
-                      } else if (touchStartX - touchEndX > 50) {
-                        setIsMobilePortraitOpen(true); // Swipe Left to open
-                      }
-                    }}
-                    className={`flex absolute -right-6 md:right-[calc(50%-50vw)] top-0 w-[88%] sm:w-[65%] md:w-[45%] lg:w-[41%] h-full z-[60] md:z-10 items-center justify-end md:justify-center transition-transform duration-700 ease-[0.16,1,0.3,1] md:!translate-x-0 md:mr-0 ${isMobilePortraitOpen ? 'translate-x-0' : 'translate-x-[100%]'}`}
-                  >
-                    <div 
-                      className={isMobileDevice 
-                        ? "relative w-full h-[82%] sm:h-[85%] mr-0 z-10 pointer-events-auto" 
-                        : "relative w-full h-full pointer-events-auto"
-                      }
-                    >
-                      {/* Mobile Drawer Pull Tab */}
-                      <motion.div 
-                        className="flex md:hidden absolute top-1/2 -translate-y-1/2 items-center justify-center cursor-pointer pointer-events-auto transition-all duration-700 ease-[0.16,1,0.3,1] z-50 group hover:scale-105 opacity-90 hover:opacity-100 touch-manipulation select-none"
-                        style={{
-                          left: '-32px',
-                          width: '32px',
-                          height: '56px',
-                          borderTopLeftRadius: '16px',
-                          borderBottomLeftRadius: '16px',
-                          backgroundColor: isDarkMode ? "rgb(24, 24, 27)" : "rgb(255, 255, 255)",
-                          borderWidth: "1px 0px 1px 1px",
-                          borderStyle: "solid",
-                        }}
-                        animate={{
-                          borderColor: !isMobilePortraitOpen 
-                            ? [
-                                `rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.25)`,
-                                `rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.75)`,
-                                `rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.25)`
-                              ]
-                            : `rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.2)`,
-                          boxShadow: !isMobilePortraitOpen 
-                            ? [
-                                `-4px 0 16px -2px rgba(0,0,0,0.25), 0px 0px 0px 0px rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0)`,
-                                `-4px 0 24px -2px rgba(0,0,0,0.35), -10px 0px 20px 4px rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.4)`,
-                                `-4px 0 16px -2px rgba(0,0,0,0.25), 0px 0px 0px 0px rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0)`
-                              ]
-                            : "-4px 0 16px -2px rgba(0,0,0,0.25)",
-                        }}
-                        transition={{
-                          borderColor: {
-                            duration: 2.2,
-                            repeat: Infinity,
-                            ease: "easeInOut"
-                          },
-                          boxShadow: {
-                            duration: 2.2,
-                            repeat: Infinity,
-                            ease: "easeInOut"
-                          }
-                        }}
-                        onClick={() => setIsMobilePortraitOpen(!isMobilePortraitOpen)}
-                        onTouchEnd={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          setIsMobilePortraitOpen(!isMobilePortraitOpen);
-                        }}
-                      >
-                        <ChevronLeft 
-                          strokeWidth={2.2}
-                          className={`w-4 h-4 transition-transform duration-700 ease-[0.16,1,0.3,1] ${isMobilePortraitOpen ? 'rotate-180' : ''}`} 
-                          style={{ color: isDarkMode ? "#ffffff" : "#09090b" }}
-                        />
-                      </motion.div>
-
-                      <motion.div
-                        style={{ 
-                          scale: isMobileDevice ? 1 : profileImageScale,
-                          x: isMobileDevice ? 0 : profileImageTranslateX,
-                        }}
-                        onMouseEnter={() => setIsPortraitHovered(true)}
-                        onMouseLeave={() => setIsPortraitHovered(false)}
-                        className={isMobileDevice
-                          ? "relative w-full h-full rounded-l-[1.75rem] rounded-r-none overflow-hidden z-10 will-change-transform shadow-2xl border border-r-0 border-zinc-800/20 dark:border-zinc-100/10 cursor-pointer pointer-events-auto touch-manipulation"
-                          : "relative w-full h-full overflow-hidden rounded-2xl z-10 will-change-transform cursor-pointer pointer-events-auto"
-                        }
-                      >
-                        <Suspense fallback={null}>
-                          <InkRevealPortrait
-                            imgDark={imgDark}
-                            isPortraitHovered={isPortraitHovered}
-                            setIsPortraitHovered={setIsPortraitHovered}
-                            profileImageScale={profileImageScale}
-                            profileImageTranslateX={profileImageTranslateX}
-                            isMobileDevice={isMobileDevice}
-                            isDarkMode={isDarkMode}
-                            themeColorRgb={activeTheme.rgb}
-                          />
-                        </Suspense>
-                      </motion.div>
-                    </div>
-                  </motion.div>
                 </motion.div>
               </motion.div>
             </div>
@@ -4555,173 +4300,6 @@ export default function App() {
           </div>
         </motion.div>
       </section>
-
-        <section
-          id="experiences"
-          ref={experiencesRef}
-          className={`relative z-20 px-0 pt-4 md:pt-8 pb-0 pointer-events-auto w-full transition-colors duration-500 ${
-            isDarkMode ? "bg-[#09090b]" : "bg-[#fafafa]"
-          }`}
-        >
-          <motion.div
-            className={`w-full flex flex-col rounded-t-[28px] sm:rounded-t-[36px] md:rounded-t-[44px] rounded-b-none pt-6 sm:pt-8 md:pt-12 pb-16 md:pb-24 lg:pb-32 border-t border-b-0 ${
-              isDarkMode 
-                ? "bg-[#09090b] border-zinc-800/40 text-zinc-100" 
-                : "bg-[#fafafa] border-zinc-200/80 text-zinc-900"
-            } transition-colors duration-500`}
-          >
-            <div
-              id="experiences-fade-container"
-              style={{
-                transition: "opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
-                willChange: "transform, opacity"
-              }}
-              className="w-full flex flex-col"
-            >
-              {/* Drawer Handle Indicator */}
-              <div className="flex justify-center -mt-2 sm:-mt-4 mb-4 sm:mb-6 pointer-events-none">
-                <div className={`w-12 h-1 sm:w-16 sm:h-1.5 rounded-full ${
-                  isDarkMode ? "bg-zinc-700/60" : "bg-zinc-300/80"
-                }`} />
-              </div>
-              <div className="w-full max-w-[1600px] mx-auto px-6 md:px-12 lg:px-24 flex flex-col space-y-16 md:space-y-24">
-              {/* Academic Timeline Block */}
-            <div className="flex flex-col justify-start pb-8 md:pb-12">
-              <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-6 sm:mb-8 md:mb-12 gap-4 md:gap-8">
-                <motion.h2
-                  initial={{
-                    opacity: 0,
-                    y: 30,
-                    color: isDarkMode ? "#52525b" : "#a1a1aa",
-                  }}
-                  whileInView={{
-                    opacity: 1,
-                    y: 0,
-                    color: isDarkMode ? "#f4f4f5" : "#18181b",
-                  }}
-                  viewport={{ once: true, margin: "-50px" }}
-                  transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-                  className="text-4xl md:text-5xl lg:text-[4.5rem] leading-[1.05] font-light tracking-tighter"
-                >
-                  {TRANSLATIONS[currentLang].professional || "Academic"} <br className="hidden md:block" />
-                  <em className="font-display italic" style={{ color: "var(--theme-color-hex)" }}>
-                    {TRANSLATIONS[currentLang].timeline || "Timeline"}
-                  </em>
-                </motion.h2>
-                <div className="flex flex-col items-start md:items-end gap-6">
-                  <div className="relative group p-[2px] rounded-full overflow-hidden transition-transform duration-300 hover:scale-[1.02] shadow-lg">
-                    {/* Interactive Border - Syncs with selected theme */}
-                    <div 
-                      className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400%] h-[400%] aspect-square animate-beam opacity-80"
-                      style={{
-                        backgroundImage: `conic-gradient(from 0deg, var(--theme-color-hex), rgba(var(--theme-color-rgb), 0.65), var(--theme-color-hex))`
-                      }}
-                    />
-
-                    {/* Glow Layer - Intense on Hover */}
-                    <div 
-                      className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400%] h-[400%] aspect-square animate-beam opacity-0 group-hover:opacity-100 blur-2xl transition-opacity duration-500"
-                      style={{
-                        backgroundImage: `conic-gradient(from 0deg, var(--theme-color-hex), rgba(var(--theme-color-rgb), 0.65), var(--theme-color-hex))`
-                      }}
-                    />
-
-                    <button
-                      onClick={() => setIsResumeOpen(true)}
-                      className={`relative z-10 flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${isDarkMode ? "bg-zinc-950 text-zinc-300 group-hover:text-white" : "bg-white text-zinc-650 group-hover:text-black"}`}
-                    >
-                      <Briefcase
-                        size={16}
-                        className="transition-transform group-hover:scale-110"
-                      />
-                      {TRANSLATIONS[currentLang].viewFullCV}
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-col">
-                {EXPERIENCES.map((exp, i) => {
-                  const translatedExp = {
-                    ...exp,
-                    year: TRANSLATIONS[currentLang][`exp${exp.id}_year`] || exp.year,
-                    role: TRANSLATIONS[currentLang][`exp${exp.id}_role`] || exp.role,
-                    company: TRANSLATIONS[currentLang][`exp${exp.id}_company`] || exp.company,
-                    description: TRANSLATIONS[currentLang][`exp${exp.id}_desc`] || exp.description,
-                  };
-                  return (
-                    <ExperienceAccordionItem
-                      key={exp.id}
-                      exp={translatedExp}
-                      i={i}
-                      isLast={i === EXPERIENCES.length - 1}
-                      isDarkMode={isDarkMode}
-                      isOpen={openExperienceIndex === i}
-                      onToggle={() =>
-                        setOpenExperienceIndex(
-                          openExperienceIndex === i ? null : i,
-                        )
-                      }
-                    />
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Professional IT Certifications Block */}
-            <div
-              className="flex flex-col justify-start pt-12 md:pt-16"
-            >
-              <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-6 sm:mb-8 md:mb-10 gap-4 md:gap-8">
-                <motion.h3
-                  initial={{
-                    opacity: 0,
-                    y: 30,
-                    color: isDarkMode ? "#52525b" : "#a1a1aa",
-                  }}
-                  whileInView={{
-                    opacity: 1,
-                    y: 0,
-                    color: isDarkMode ? "#f4f4f5" : "#18181b",
-                  }}
-                  viewport={{ once: true, margin: "-50px" }}
-                  transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-                  className="text-4xl md:text-5xl lg:text-[4.5rem] leading-[1.05] font-light tracking-tighter"
-                >
-                  {TRANSLATIONS[currentLang].professionalTitle || "Professional"}{" "}
-                  <br className="hidden md:block" />
-                  <em className="font-display italic" style={{ color: "var(--theme-color-hex)" }}>
-                    {TRANSLATIONS[currentLang].achievements || "Certifications"}
-                  </em>
-                </motion.h3>
-              </div>
-
-              <div className="flex flex-col">
-                {(() => {
-                  const list = CERTIFICATIONS_LIST;
-                  const certs = list[currentLang] || list.en;
-                  return certs.map((cert, idx) => (
-                    <CertificationAccordionItem
-                      key={cert.title}
-                      cert={cert}
-                      i={idx}
-                      isLast={idx === certs.length - 1}
-                      isDarkMode={isDarkMode}
-                      isOpen={openCertificationIndex === idx}
-                      onToggle={() =>
-                        setOpenCertificationIndex(
-                          openCertificationIndex === idx ? null : idx
-                        )
-                      }
-                    />
-                  ));
-                })()}
-              </div>
-            </div>
-          </div>
-          </div>
-        </motion.div>
-      </section>
         </div>
       </main>
 
@@ -4880,17 +4458,6 @@ export default function App() {
                 className="group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right text-white hover:text-zinc-300"
               >
                 {TRANSLATIONS[currentLang].works?.toUpperCase() || "WORKS"}
-                <ArrowUpRight
-                  size={14}
-                  className="ml-1 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-0.5 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                />
-              </a>
-              <a
-                href="#experiences"
-                onClick={(e) => scrollToSection(e, "experiences")}
-                className="group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right text-white hover:text-zinc-300"
-              >
-                {TRANSLATIONS[currentLang].experiences?.toUpperCase() || "EXPERIENCES"}
                 <ArrowUpRight
                   size={14}
                   className="ml-1 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-0.5 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
