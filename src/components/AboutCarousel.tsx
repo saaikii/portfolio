@@ -206,9 +206,9 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
       className="w-full h-full flex flex-col justify-between pt-16 sm:pt-20 md:pt-24 pb-4 sm:pb-6 select-none relative z-20 outline-none max-w-[1560px] mx-auto px-1 sm:px-4"
     >
       {/* --- Top Navigation Header (Swiss Minimalist Editorial Tabs) --- */}
-      <div className="w-full flex items-center justify-between gap-4 pb-4 sm:pb-5 transition-colors duration-300 shrink-0">
+      <div className="w-full flex flex-wrap md:flex-nowrap items-center justify-between gap-3 sm:gap-4 pb-3 sm:pb-5 transition-colors duration-300 shrink-0">
         {/* Editorial Tab Items */}
-        <div className="flex items-center gap-4 sm:gap-8 font-mono text-xs tracking-widest uppercase">
+        <div className="flex items-center gap-3 sm:gap-8 font-mono text-[11px] sm:text-xs tracking-widest uppercase overflow-x-auto no-scrollbar py-1">
           {slides.map((s, idx) => {
             const isActive = activeSlide === idx;
             const isSecondaryTab = s.id === "academic" || s.id === "certifications";
@@ -459,24 +459,16 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                 })()}
               </div>
 
-              {/* Right Column: Dynamic Portrait Frame */}
+              {/* Right Column: Dynamic Portrait Frame (Hidden on Mobile) */}
               <motion.div
                 style={{
                   opacity: profileColumnOpacity,
                   y: profileColumnY,
                   willChange: "transform, opacity",
                 }}
-                className={`flex absolute -right-6 md:right-0 top-0 w-[88%] sm:w-[65%] md:w-[44%] lg:w-[40%] h-full z-[60] md:z-10 items-center justify-end md:justify-center transition-transform duration-700 ease-[0.16,1,0.3,1] md:!translate-x-0 md:mr-0 ${
-                  isMobilePortraitOpen ? "translate-x-0" : "translate-x-[100%]"
-                }`}
+                className="hidden md:flex absolute right-0 top-0 w-[44%] lg:w-[40%] h-full z-10 items-center justify-center"
               >
-                <div
-                  className={
-                    isMobileDevice
-                      ? "relative w-full h-[82%] sm:h-[85%] mr-0 z-10 pointer-events-auto"
-                      : "relative w-full h-[88%] pointer-events-auto"
-                  }
-                >
+                <div className="relative w-full h-[88%] pointer-events-auto">
                   <motion.div
                     className="flex md:hidden absolute top-1/2 -translate-y-1/2 items-center justify-center cursor-pointer pointer-events-auto transition-all duration-700 ease-[0.16,1,0.3,1] z-50 group hover:scale-105 opacity-90 hover:opacity-100 touch-manipulation select-none"
                     style={{
