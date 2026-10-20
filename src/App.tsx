@@ -51,7 +51,7 @@ import Lenis from "lenis";
 import { SafeImage } from "./components/SafeImage";
 import TextEmerge from "./components/TextEmerge";
 import { AboutCarousel } from "./components/AboutCarousel";
-import SixChunkyCubes from "./components/SixChunkyCubes";
+import Aurora from "./components/Aurora";
 
 const CurvedMenu = lazy(() =>
   import("./components/CurvedMenu").then((m) => ({ default: m.CurvedMenu }))
@@ -3748,22 +3748,49 @@ export default function App() {
             >
           <div 
             style={{ display: isHomeAlive ? undefined : "none" }}
-            className="sticky top-0 h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-transparent pointer-events-none"
+            className="sticky top-0 h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-transparent pointer-events-none isolate"
           >
+            {/* Ambient Aurora Background for Hero Section */}
+            <motion.div
+              style={{
+                opacity: heroScrollOpacity,
+              }}
+              className="absolute inset-0 z-0 pointer-events-none overflow-hidden"
+            >
+              <Aurora
+                colorStops={
+                  isDarkMode
+                    ? [activeTheme.hex, "#5227FF", "#7cff67", activeTheme.hex]
+                    : [activeTheme.hex, "#38bdf8", "#34d399", activeTheme.hex]
+                }
+                blend={0.55}
+                amplitude={1.25}
+                speed={1.0}
+                height={0.5}
+                glow={0.85}
+                brightness={isDarkMode ? 1.25 : 1.05}
+                opacity={1}
+                intro={false}
+                lightMode={!isDarkMode}
+                mouseInteraction={true}
+                paused={!isHomeAlive}
+              />
+            </motion.div>
+
             <motion.div
               style={{
                 backgroundColor: isDarkMode ? "#09090b" : "#fafafa",
                 opacity: homeOverlayOpacity,
               }}
-              className="absolute inset-0 z-[-1] pointer-events-none transition-all duration-75"
+              className="absolute inset-0 z-10 pointer-events-none transition-all duration-75"
             ></motion.div>
             <div
               ref={sceneRef}
-              className="absolute inset-0 z-0 w-full h-screen pointer-events-auto"
+              className="absolute inset-0 z-30 w-full h-screen pointer-events-auto"
             >
               <motion.div
                 style={{ opacity: physicsOpacity, display: physicsDisplay }}
-                className="absolute inset-0 z-0 w-full h-screen pointer-events-auto"
+                className="absolute inset-0 z-30 w-full h-screen pointer-events-auto"
               >
                 <div
                   ref={photoRef}
@@ -3852,7 +3879,7 @@ export default function App() {
               </motion.div>
             </div>
 
-            <div className="relative flex flex-col items-center justify-center w-full select-none pointer-events-none -mt-[2vw] md:-mt-[2.5vw] overflow-visible">
+            <div className="relative z-20 flex flex-col items-center justify-center w-full select-none pointer-events-none -mt-[2vw] md:-mt-[2.5vw] overflow-visible">
               <motion.h1
                 ref={nameRef}
                 style={{
@@ -3861,7 +3888,7 @@ export default function App() {
                   display: heroDisplay,
                   transformOrigin: "220% center",
                 }}
-                className={`relative text-[26vw] sm:text-[22vw] md:text-[20vw] font-display font-light italic tracking-tighter leading-none whitespace-nowrap pointer-events-none z-[-1] flex items-center justify-center overflow-visible ${isDarkMode ? "text-zinc-200" : "text-zinc-950"}`}
+                className={`relative text-[26vw] sm:text-[22vw] md:text-[20vw] font-display font-light italic tracking-tighter leading-none whitespace-nowrap pointer-events-none z-20 flex items-center justify-center overflow-visible ${isDarkMode ? "text-zinc-200" : "text-zinc-950"}`}
                 initial="hidden"
                 animate={progress >= 100 ? "visible" : "hidden"}
                 variants={{
