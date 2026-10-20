@@ -3877,27 +3877,6 @@ export default function App() {
                 }}
               >
                 <span className="relative flex items-center justify-center overflow-visible">
-                  {/* 3D Six Chunky Cubes element on the left side of hero name without pushing or affecting text position */}
-                  <motion.div
-                    className="absolute right-full top-1/2 -translate-y-1/2 mr-[2vw] md:mr-[3.5vw] w-[11vw] h-[11vw] min-w-[80px] min-h-[80px] max-w-[170px] max-h-[170px] pointer-events-auto z-10 flex items-center justify-center select-none"
-                    initial={{ scale: 0, opacity: 0 }}
-                    animate={progress >= 100 ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0 }}
-                    transition={{
-                      duration: 1.1,
-                      ease: [0.16, 1, 0.3, 1],
-                      delay: 0.35,
-                    }}
-                  >
-                    <SixChunkyCubes
-                      scale={78}
-                      speed={40}
-                      hoverSpeed={160}
-                      transparent={true}
-                      background="transparent"
-                      className="w-full h-full"
-                    />
-                  </motion.div>
-
                   {"rafael".split("").map((char, index) => (
                     <motion.span
                       key={`first-${index}`}
