@@ -1072,6 +1072,35 @@ const FOOTER_THEMES = [
   { id: "silver", rgb: [148, 163, 184] as [number, number, number], hex: "#94a3b8" }
 ];
 
+const AURORA_THEME_PALETTES: Record<string, { dark: string[]; light: string[] }> = {
+  daisy: {
+    // Rich shades of yellow with deep velvety black parts (Luke Baffait depth)
+    // Black -> Deep Burnt Amber -> Warm Golden Yellow -> Radiant Lemon Highlight -> Black
+    dark: ["#050300", "#b45309", "#facc15", "#fef08a", "#050300"],
+    light: ["#fefce8", "#d97706", "#facc15", "#fef08a", "#fefce8"]
+  },
+  cyan: {
+    dark: ["#000000", "#0369a1", "#06b6d4", "#a5f3fc", "#000000"],
+    light: ["#f0f9ff", "#0284c7", "#06b6d4", "#a5f3fc", "#f0f9ff"]
+  },
+  emerald: {
+    dark: ["#000000", "#047857", "#10b981", "#6ee7b7", "#000000"],
+    light: ["#ecfdf5", "#059669", "#10b981", "#6ee7b7", "#ecfdf5"]
+  },
+  violet: {
+    dark: ["#000000", "#6b21a8", "#a855f7", "#e9d5ff", "#000000"],
+    light: ["#faf5ff", "#7e22ce", "#a855f7", "#e9d5ff", "#faf5ff"]
+  },
+  rose: {
+    dark: ["#000000", "#be185d", "#ec4899", "#fbcfe8", "#000000"],
+    light: ["#fff1f2", "#e11d48", "#ec4899", "#fbcfe8", "#fff1f2"]
+  },
+  silver: {
+    dark: ["#000000", "#475569", "#94a3b8", "#f1f5f9", "#000000"],
+    light: ["#f8fafc", "#64748b", "#94a3b8", "#f1f5f9", "#f8fafc"]
+  }
+};
+
 const getProjectLocalizedValue = (
   project: any,
   property: "title" | "category" | "description",
@@ -2353,6 +2382,14 @@ export default function App() {
     mass: 0.1,
     restDelta: 0.0001,
   });
+
+  const heroMouseX = useMotionValue(0);
+  const heroMouseY = useMotionValue(0);
+  const smoothHeroMouseX = useSpring(heroMouseX, { stiffness: 60, damping: 20 });
+  const smoothHeroMouseY = useSpring(heroMouseY, { stiffness: 60, damping: 20 });
+  const auroraParallaxX = useTransform(smoothHeroMouseX, [-0.5, 0.5], [-35, 35]);
+  const auroraParallaxY = useTransform(smoothHeroMouseY, [-0.5, 0.5], [-35, 35]);
+  const auroraScrollParallaxY = useTransform(smoothedHeroScroll, [0, 1], [0, 120]);
 
   const scale = useTransform(
     smoothedHeroScroll,
@@ -3759,16 +3796,20 @@ export default function App() {
             >
               <Aurora
                 colorStops={
-                  isDarkMode
-                    ? [activeTheme.hex, "#5227FF", "#7cff67", activeTheme.hex]
-                    : [activeTheme.hex, "#38bdf8", "#34d399", activeTheme.hex]
+                  AURORA_THEME_PALETTES[activeTheme.id]
+                    ? (isDarkMode 
+                        ? AURORA_THEME_PALETTES[activeTheme.id].dark 
+                        : AURORA_THEME_PALETTES[activeTheme.id].light)
+                    : (isDarkMode
+                        ? ["#000000", "#b45309", "#facc15", "#fef08a", "#000000"]
+                        : ["#fefce8", "#d97706", "#facc15", "#fef08a", "#fefce8"])
                 }
                 blend={0.55}
-                amplitude={1.25}
-                speed={1.0}
-                height={0.5}
-                glow={0.85}
-                brightness={isDarkMode ? 1.25 : 1.05}
+                amplitude={1.2}
+                speed={1.2}
+                height={0.46}
+                glow={0.7}
+                brightness={isDarkMode ? 1.15 : 1.0}
                 opacity={1}
                 intro={false}
                 lightMode={!isDarkMode}

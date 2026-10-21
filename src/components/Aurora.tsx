@@ -112,11 +112,15 @@ void main() {
   y = mix(y, 1.0 - y, uFlip);
   float u = frag.x / uResolution.x;
   float X = (frag.x - uResolution.x * 0.5) / uResolution.y;
-  float t = uTime;
-  
-  // Horizontal wave shift (mouse interactive left/right flow)
+  float t = uTime * 1.6;
+
+  // Smooth left-and-right swaying animation offset
   float shiftedX = X - uFlowX;
   float shiftedU = u - uFlowX * 0.35;
+
+  // Prominent living breathing pulsation & flowing rippling animation
+  float breath = sin(t * 0.9) * 0.18 + cos(t * 0.55) * 0.12;
+  float pulseFreq = 1.0 + sin(t * 0.65) * 0.3;
 
   vec3 glow = vec3(0.0);
   float cover = 0.0;
@@ -124,28 +128,35 @@ void main() {
     if (k >= uLayers) break;
     float layer = float(k);
     float seed = layer * 14.3;
-    float pace = t * (1.1 + layer * 0.3);
+    float pace = t * (1.2 + layer * 0.4);
     
-    // Smooth flowing waves with horizontal mouse flow (strictly left/right, no downward expansion)
-    float warp = snoise(vec2(shiftedX * 0.55 * uScale + pace * 0.16 + seed, pace * 0.22 + seed));
-    float wave = snoise(vec2(shiftedX * 0.85 * uScale + warp * 0.4 - pace * 0.26 + seed, pace * 0.32 - seed)) * 0.68
-      + snoise(vec2(shiftedX * 1.6 * uScale + warp * 0.5 + pace * 0.36 - seed, pace * 0.46 + seed * 0.5)) * 0.32;
+    // Highly visible rippling wave animation with left/right sway
+    vec2 warpCoord1 = vec2(shiftedX * 0.75 * uScale * pulseFreq + pace * 0.35 + seed, pace * 0.3 + seed);
+    float warp1 = snoise(warpCoord1);
     
-    // Stable upper horizon: strictly stays in the upper region without spreading below
-    float hem = uHeight + layer * 0.08 + wave * 0.18 * uAmplitude;
+    vec2 warpCoord2 = vec2(shiftedX * 1.25 * uScale - pace * 0.3 + seed + warp1 * 0.85, y * 0.95 + pace * 0.35);
+    float warp2 = snoise(warpCoord2);
+
+    float wave = snoise(vec2(shiftedX * 0.9 * uScale + (warp1 + warp2) * 0.65 - pace * 0.4 + seed, pace * 0.45 - seed)) * 0.65
+      + snoise(vec2(shiftedX * 1.9 * uScale + warp2 * 0.75 + pace * 0.55 - seed, pace * 0.6 + seed * 0.5)) * 0.35;
+    
+    // Dynamic rippling height and shape animation
+    float hem = uHeight + layer * 0.08 + breath * (0.8 + layer * 0.45) + wave * (0.38 + layer * 0.12) * uAmplitude;
     hem = mix(-0.25, hem, uReveal);
 
-    float soft = (0.04 + uBlend * 0.16) * (1.0 + layer * 0.9);
+    float soft = (0.06 + uBlend * 0.2) * (1.0 + layer * 0.8);
     float rise = hem - y;
     float low = -soft - uGlow * 0.14;
-    float high = 0.26 + soft * 0.6;
-    float body = pow(smootherstep(low, high, rise), 1.5 + uGlow * 0.6);
-    float lobes = 0.86 + 0.14 * snoise(vec2(shiftedX * 0.95 * uScale - pace * 0.24 + seed, y * 0.35 + pace * 0.28));
+    float high = 0.3 + soft * 0.6;
+    float body = pow(smootherstep(low, high, rise), 1.3 + uGlow * 0.4);
+    
+    // Highly dynamic morphing internal lobes
+    float lobes = 0.75 + 0.25 * snoise(vec2(shiftedX * 1.4 * uScale - pace * 0.35 + seed * 2.0, y * 0.75 + pace * 0.4 + warp1 * 0.6));
     float layerDiv = max(layer, 0.001);
-    float alpha = body * lobes * (layer < 0.5 ? 1.0 : 0.32 / layerDiv);
+    float alpha = body * lobes * (layer < 0.5 ? 1.0 : 0.4 / layerDiv);
     alpha = clamp(alpha, 0.0, 1.0);
 
-    vec3 tint = ramp(shiftedU + 0.07 * sin(pace * 0.35 + layer * 2.3) + layer * 0.1 + max(rise, 0.0) * 0.05);
+    vec3 tint = ramp(shiftedU + 0.12 * sin(pace * 0.5 + layer * 2.3 + warp2 * 0.6) + layer * 0.12 + max(rise, 0.0) * 0.08);
     glow = 1.0 - (1.0 - glow) * (1.0 - tint * alpha);
     cover = 1.0 - (1.0 - cover) * (1.0 - alpha);
   }
@@ -363,7 +374,6 @@ const Aurora: React.FC<AuroraProps> = ({
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const palette = new Float32Array(MAX_STOPS * 3);
 
-    // Precalculate palette colors only when stops change (avoids 60fps color conversion overhead)
     let cachedKey = '';
     const updatePalette = (curStops: string[]) => {
       const key = curStops.join('-');
@@ -372,17 +382,14 @@ const Aurora: React.FC<AuroraProps> = ({
       unwrapHues(curStops.map(value => toOklch(parseColor(value)))).forEach((stop, index) => palette.set(stop, index * 3));
     };
 
-    // Horizontal left-right mouse reactive flow state
     const pointer = {
       lastX: 0,
       lastTime: 0,
-      velocityX: 0, // current horizontal speed (negative = mouse moving right, waves slide left; positive = mouse moving left, waves slide right)
-      surge: 0      // speed multiplier surge
+      surge: 0
     };
 
     const state = {
-      clock: 0,
-      flowX: 0
+      clock: 0
     };
     
     let raf = 0;
@@ -395,8 +402,12 @@ const Aurora: React.FC<AuroraProps> = ({
       gl.useProgram(program.program);
       gl.bindVertexArray(vao);
       if (u.uResolution) gl.uniform2f(u.uResolution, canvas.width, canvas.height);
-      if (u.uTime) gl.uniform1f(u.uTime, s.time !== undefined ? s.time * s.speed * 0.1 : state.clock);
-      if (u.uFlowX) gl.uniform1f(u.uFlowX, state.flowX);
+      if (u.uTime) gl.uniform1f(u.uTime, s.time !== undefined ? s.time * s.speed * 0.25 : state.clock * 1.5);
+      
+      // Automatic smooth left-and-right swaying animation (sine wave over time)
+      const flowX = Math.sin(state.clock * 1.6) * 0.65;
+      if (u.uFlowX) gl.uniform1f(u.uFlowX, flowX);
+
       if (u.uStops) gl.uniform3fv(u.uStops, palette);
       if (u.uStopCount) gl.uniform1i(u.uStopCount, s.stops.length);
       if (u.uAmplitude) gl.uniform1f(u.uAmplitude, s.amplitude);
@@ -425,21 +436,11 @@ const Aurora: React.FC<AuroraProps> = ({
       const dt = last ? clamp((now - last) / 1000, 0.0005, 0.05) : 1 / 60;
       last = now;
 
-      // Mouse surge decay with natural fluid inertia
       pointer.surge = Math.max(0, pointer.surge - dt * 2.2);
 
-      // Baseline gentle drift across horizontal axis
       const motion = reduce ? 0 : 1;
-      const baselineDrift = 0.04 * s.speed;
-      
-      // Update horizontal position strictly left and right!
-      state.flowX += (pointer.velocityX + baselineDrift) * dt;
-      // Fluid friction slows down velocity smoothly
-      pointer.velocityX *= Math.exp(-dt * 3.2);
-
-      // Wave internal progression speed ramps up dynamically with cursor movement
-      const speedMultiplier = 1.0 + pointer.surge * 3.2;
-      state.clock += dt * s.speed * speedMultiplier * motion;
+      const speedMultiplier = 1.2 + pointer.surge * 3.0;
+      state.clock += dt * s.speed * speedMultiplier * motion * 1.8;
 
       render();
       raf = requestAnimationFrame(frame);
@@ -455,7 +456,6 @@ const Aurora: React.FC<AuroraProps> = ({
       const s = settingsRef.current;
       const width = Math.max(1, container.clientWidth);
       const height = Math.max(1, container.clientHeight);
-      // Cap DPR to 1.0 - 1.25 for ambient shaders to drastically reduce GPU fragment fill rate
       const ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 1.25);
       canvas.width = Math.max(1, Math.round(width * ratio));
       canvas.height = Math.max(1, Math.round(height * ratio));
@@ -470,19 +470,10 @@ const Aurora: React.FC<AuroraProps> = ({
       const now = performance.now();
       if (pointer.lastTime > 0) {
         const dtMove = Math.max(0.005, (now - pointer.lastTime) / 1000);
-        const deltaX = currentX - pointer.lastX;
-        const dist = Math.hypot(deltaX, currentY - (pointer as any).lastY || 0);
+        const dist = Math.hypot(currentX - pointer.lastX, currentY - (pointer as any).lastY || 0);
         
-        // Mouse velocity along horizontal axis:
-        // Moving mouse LEFT (deltaX < 0) pushes aurora to the RIGHT (positive flowX)
-        // Moving mouse RIGHT (deltaX > 0) pushes aurora to the LEFT (negative flowX)
-        const vx = deltaX / dtMove;
-        const targetFlowVel = -vx * 0.0009;
-        pointer.velocityX += (targetFlowVel - pointer.velocityX) * 0.55;
-
-        // Wave speed ramps up proportional to cursor movement velocity
         const speedPx = dist / dtMove;
-        const instantSurge = Math.min(speedPx / 280, 4.0);
+        const instantSurge = Math.min(speedPx / 250, 4.0);
         pointer.surge = Math.max(pointer.surge, instantSurge);
       }
       pointer.lastX = currentX;
