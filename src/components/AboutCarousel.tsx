@@ -387,6 +387,26 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
 
                   return (
                     <>
+                      {/* Mobile Portrait (Above the Quote on Mobile) */}
+                      <motion.div
+                        style={{
+                          opacity: profileColumnOpacity,
+                          y: profileColumnY,
+                          willChange: "transform, opacity",
+                        }}
+                        className="md:hidden flex flex-col items-center justify-center mb-3 sm:mb-4 shrink-0"
+                      >
+                        <div className="relative w-28 h-36 sm:w-32 sm:h-40 rounded-2xl overflow-hidden shadow-2xl border border-zinc-200/60 dark:border-zinc-800/80 bg-zinc-100 dark:bg-zinc-900/60 ring-1 ring-black/5 dark:ring-white/10 transition-transform duration-300 hover:scale-[1.02]">
+                          <img
+                            src={imgDark}
+                            alt="Rafael Abad"
+                            loading="eager"
+                            className="w-full h-full object-cover object-top select-none pointer-events-none"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
+                        </div>
+                      </motion.div>
+
                       <motion.h3
                         style={{
                           opacity: introHeadlineOpacity,

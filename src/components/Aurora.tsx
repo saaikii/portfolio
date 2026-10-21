@@ -15,7 +15,6 @@ precision highp float;
 precision highp int;
 uniform vec2 uResolution;
 uniform float uTime;
-uniform float uFlowX;
 uniform vec3 uStops[${MAX_STOPS}];
 uniform int uStopCount;
 uniform float uAmplitude;
@@ -96,7 +95,6 @@ vec3 ramp(float t) {
   float f = x - float(i);
   f = f * f * (3.0 - 2.0 * f);
   vec3 lch = mix(getStop(i), getStop(i + 1), f);
-  lch.x = mix(lch.x, min(lch.x, 0.7), uLightMode);
   return toSrgb(oklabToLinear(vec3(lch.x, lch.y * cos(lch.z), lch.y * sin(lch.z))));
 }
 
@@ -112,15 +110,17 @@ void main() {
   y = mix(y, 1.0 - y, uFlip);
   float u = frag.x / uResolution.x;
   float X = (frag.x - uResolution.x * 0.5) / uResolution.y;
-  float t = uTime * 1.6;
+  
+  // Clean, calibrated time variable: smooth, hypnotic pace
+  float t = uTime;
 
-  // Smooth left-and-right swaying animation offset
-  float shiftedX = X - uFlowX;
-  float shiftedU = u - uFlowX * 0.35;
+  // Gentle horizontal swaying
+  float sway = sin(t * 0.4) * 0.06;
+  float shiftedX = X - sway;
+  float shiftedU = u - sway * 0.12;
 
-  // Prominent living breathing pulsation & flowing rippling animation
-  float breath = sin(t * 0.9) * 0.18 + cos(t * 0.55) * 0.12;
-  float pulseFreq = 1.0 + sin(t * 0.65) * 0.3;
+  // Calming breathing pulsation
+  float breath = sin(t * 0.5) * 0.04 + cos(t * 0.3) * 0.03;
 
   vec3 glow = vec3(0.0);
   float cover = 0.0;
@@ -128,35 +128,40 @@ void main() {
     if (k >= uLayers) break;
     float layer = float(k);
     float seed = layer * 14.3;
-    float pace = t * (1.2 + layer * 0.4);
+    float pace = t * (0.35 + layer * 0.12);
     
-    // Highly visible rippling wave animation with left/right sway
-    vec2 warpCoord1 = vec2(shiftedX * 0.75 * uScale * pulseFreq + pace * 0.35 + seed, pace * 0.3 + seed);
+    // Broad, elegant wave coordinates spanning full width
+    vec2 warpCoord1 = vec2(shiftedX * 0.45 * uScale + pace * 0.18 + seed, pace * 0.15 + seed);
     float warp1 = snoise(warpCoord1);
     
-    vec2 warpCoord2 = vec2(shiftedX * 1.25 * uScale - pace * 0.3 + seed + warp1 * 0.85, y * 0.95 + pace * 0.35);
+    vec2 warpCoord2 = vec2(shiftedX * 0.85 * uScale - pace * 0.15 + seed + warp1 * 0.35, y * 0.7 + pace * 0.18);
     float warp2 = snoise(warpCoord2);
 
-    float wave = snoise(vec2(shiftedX * 0.9 * uScale + (warp1 + warp2) * 0.65 - pace * 0.4 + seed, pace * 0.45 - seed)) * 0.65
-      + snoise(vec2(shiftedX * 1.9 * uScale + warp2 * 0.75 + pace * 0.55 - seed, pace * 0.6 + seed * 0.5)) * 0.35;
+    float wave = snoise(vec2(shiftedX * 0.5 * uScale + (warp1 + warp2) * 0.3 - pace * 0.2 + seed, pace * 0.22 - seed)) * 0.65
+      + snoise(vec2(shiftedX * 1.0 * uScale + warp2 * 0.35 + pace * 0.25 - seed, pace * 0.3 + seed * 0.5)) * 0.35;
     
-    // Dynamic rippling height and shape animation
-    float hem = uHeight + layer * 0.08 + breath * (0.8 + layer * 0.45) + wave * (0.38 + layer * 0.12) * uAmplitude;
+    // Aurora curtain height spanning all the way across the full width
+    float hem = uHeight + layer * 0.08 + breath + wave * 0.16 * uAmplitude;
     hem = mix(-0.25, hem, uReveal);
 
-    float soft = (0.06 + uBlend * 0.2) * (1.0 + layer * 0.8);
+    // Refined falloff: slightly crisper edge definition and reduced softness
+    float soft = (0.025 + uBlend * 0.06) * (1.0 + layer * 0.45);
     float rise = hem - y;
-    float low = -soft - uGlow * 0.14;
-    float high = 0.3 + soft * 0.6;
-    float body = pow(smootherstep(low, high, rise), 1.3 + uGlow * 0.4);
+    float low = -soft - uGlow * 0.03;
+    float high = 0.065 + soft * 0.25; // Crisp, defined luminous curtain edge
+    float body = pow(smootherstep(low, high, rise), 1.1 + uGlow * 0.12);
     
-    // Highly dynamic morphing internal lobes
-    float lobes = 0.75 + 0.25 * snoise(vec2(shiftedX * 1.4 * uScale - pace * 0.35 + seed * 2.0, y * 0.75 + pace * 0.4 + warp1 * 0.6));
+    // Silk drape folds with slightly crisper dimensional sheen
+    float fold1 = snoise(vec2(shiftedX * 0.9 * uScale - pace * 0.15 + seed * 2.0, y * 0.48 + pace * 0.18 + warp1 * 0.35));
+    float fold2 = snoise(vec2(shiftedX * 1.6 * uScale + pace * 0.12 - seed, y * 0.6 - pace * 0.14));
+    float silkSheen = 0.68 + 0.32 * fold1 + 0.20 * (1.0 - abs(fold2));
+    float lobes = clamp(silkSheen, 0.0, 1.0);
+    
     float layerDiv = max(layer, 0.001);
-    float alpha = body * lobes * (layer < 0.5 ? 1.0 : 0.4 / layerDiv);
+    float alpha = body * lobes * (layer < 0.5 ? 1.0 : 0.38 / layerDiv);
     alpha = clamp(alpha, 0.0, 1.0);
 
-    vec3 tint = ramp(shiftedU + 0.12 * sin(pace * 0.5 + layer * 2.3 + warp2 * 0.6) + layer * 0.12 + max(rise, 0.0) * 0.08);
+    vec3 tint = ramp(shiftedU + 0.06 * sin(pace * 0.22 + layer * 2.3 + warp2 * 0.3) + layer * 0.08 + max(rise, 0.0) * 0.04);
     glow = 1.0 - (1.0 - glow) * (1.0 - tint * alpha);
     cover = 1.0 - (1.0 - cover) * (1.0 - alpha);
   }
@@ -169,10 +174,10 @@ void main() {
   float dither = (hash(frag) - 0.5) / 255.0;
 
   if (uLightMode > 0.5) {
-    vec3 tint = cover > 0.0001 ? glow / cover : vec3(0.0);
-    cover *= smootherstep(0.0, 0.25, cover);
-    float alpha = cover * 0.75;
-    outColor = vec4(tint * alpha + dither, clamp(alpha + dither, 0.0, 1.0));
+    // Clean, luminous light mode: zero muddy halos, blends seamlessly into light background
+    vec3 tint = cover > 0.001 ? glow / cover : ramp(shiftedU);
+    float alpha = clamp(cover * fade * 0.85, 0.0, 1.0);
+    outColor = vec4(tint + dither, alpha);
     return;
   }
   float finalAlpha = clamp(max(cover, max(glow.r, max(glow.g, glow.b))) * 0.95 + dither, 0.0, 1.0);
@@ -253,7 +258,6 @@ const link = (gl: WebGL2RenderingContext) => {
   const uniforms: Record<string, WebGLUniformLocation | null> = {
     uResolution: getLoc('uResolution'),
     uTime: getLoc('uTime'),
-    uFlowX: getLoc('uFlowX'),
     uStops: getLoc('uStops[0]') || getLoc('uStops'),
     uStopCount: getLoc('uStopCount'),
     uAmplitude: getLoc('uAmplitude'),
@@ -348,10 +352,10 @@ const Aurora: React.FC<AuroraProps> = ({
     const gl = canvas.getContext('webgl2', {
       alpha: true,
       premultipliedAlpha: false,
-      antialias: false,
+      antialias: true,
       depth: false,
       stencil: false,
-      powerPreference: 'low-power'
+      powerPreference: 'high-performance'
     }) as WebGL2RenderingContext | null;
     
     if (!gl) {
@@ -371,7 +375,6 @@ const Aurora: React.FC<AuroraProps> = ({
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const palette = new Float32Array(MAX_STOPS * 3);
 
     let cachedKey = '';
@@ -384,6 +387,7 @@ const Aurora: React.FC<AuroraProps> = ({
 
     const pointer = {
       lastX: 0,
+      lastY: 0,
       lastTime: 0,
       surge: 0
     };
@@ -402,11 +406,9 @@ const Aurora: React.FC<AuroraProps> = ({
       gl.useProgram(program.program);
       gl.bindVertexArray(vao);
       if (u.uResolution) gl.uniform2f(u.uResolution, canvas.width, canvas.height);
-      if (u.uTime) gl.uniform1f(u.uTime, s.time !== undefined ? s.time * s.speed * 0.25 : state.clock * 1.5);
       
-      // Automatic smooth left-and-right swaying animation (sine wave over time)
-      const flowX = Math.sin(state.clock * 1.6) * 0.65;
-      if (u.uFlowX) gl.uniform1f(u.uFlowX, flowX);
+      const currentTime = s.time !== undefined ? s.time * s.speed : state.clock;
+      if (u.uTime) gl.uniform1f(u.uTime, currentTime);
 
       if (u.uStops) gl.uniform3fv(u.uStops, palette);
       if (u.uStopCount) gl.uniform1i(u.uStopCount, s.stops.length);
@@ -428,26 +430,26 @@ const Aurora: React.FC<AuroraProps> = ({
       raf = 0;
       if (document.hidden) return;
       const s = settingsRef.current;
+      
+      const dt = last ? clamp((now - last) / 1000, 0.0005, 0.05) : 1 / 60;
+      last = now;
+
       if (s.paused) {
         last = 0;
         return;
       }
 
-      const dt = last ? clamp((now - last) / 1000, 0.0005, 0.05) : 1 / 60;
-      last = now;
-
-      pointer.surge = Math.max(0, pointer.surge - dt * 2.2);
-
-      const motion = reduce ? 0 : 1;
-      const speedMultiplier = 1.2 + pointer.surge * 3.0;
-      state.clock += dt * s.speed * speedMultiplier * motion * 1.8;
+      pointer.surge = Math.max(0, pointer.surge - dt * 2.0);
+      const speedMultiplier = 1.0 + pointer.surge * 0.25;
+      
+      state.clock += dt * s.speed * speedMultiplier;
 
       render();
       raf = requestAnimationFrame(frame);
     };
 
     const wake = () => {
-      if (!raf && !document.hidden && !settingsRef.current.paused) {
+      if (!raf && !document.hidden) {
         raf = requestAnimationFrame(frame);
       }
     };
@@ -456,7 +458,8 @@ const Aurora: React.FC<AuroraProps> = ({
       const s = settingsRef.current;
       const width = Math.max(1, container.clientWidth);
       const height = Math.max(1, container.clientHeight);
-      const ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 1.25);
+      // High-definition render resolution (up to 2.0x DPR)
+      const ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2.0);
       canvas.width = Math.max(1, Math.round(width * ratio));
       canvas.height = Math.max(1, Math.round(height * ratio));
       render();
@@ -464,21 +467,22 @@ const Aurora: React.FC<AuroraProps> = ({
     };
 
     const onPointerMove = (event: PointerEvent) => {
-      const currentX = event.clientX;
-      const currentY = event.clientY;
+      if (event.pointerType === 'mouse' && settingsRef.current.mouseInteraction) {
+        const currentX = event.clientX;
+        const currentY = event.clientY;
 
-      const now = performance.now();
-      if (pointer.lastTime > 0) {
-        const dtMove = Math.max(0.005, (now - pointer.lastTime) / 1000);
-        const dist = Math.hypot(currentX - pointer.lastX, currentY - (pointer as any).lastY || 0);
-        
-        const speedPx = dist / dtMove;
-        const instantSurge = Math.min(speedPx / 250, 4.0);
-        pointer.surge = Math.max(pointer.surge, instantSurge);
+        const now = performance.now();
+        if (pointer.lastTime > 0) {
+          const dtMove = Math.max(0.005, (now - pointer.lastTime) / 1000);
+          const dist = Math.hypot(currentX - pointer.lastX, currentY - pointer.lastY);
+          const speedPx = dist / dtMove;
+          const instantSurge = Math.min(speedPx / 600, 1.0);
+          pointer.surge = Math.max(pointer.surge, instantSurge);
+        }
+        pointer.lastX = currentX;
+        pointer.lastY = currentY;
+        pointer.lastTime = now;
       }
-      pointer.lastX = currentX;
-      (pointer as any).lastY = currentY;
-      pointer.lastTime = now;
 
       const s = settingsRef.current;
       if (!s.paused) wake();
@@ -525,7 +529,7 @@ const Aurora: React.FC<AuroraProps> = ({
 
   useEffect(() => {
     wakeRef.current?.();
-  });
+  }, [paused]);
 
   return (
     <div ref={containerRef} className={`aurora-container${className ? ` ${className}` : ''}`} style={style}>

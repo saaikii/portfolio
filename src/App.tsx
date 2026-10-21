@@ -1074,30 +1074,29 @@ const FOOTER_THEMES = [
 
 const AURORA_THEME_PALETTES: Record<string, { dark: string[]; light: string[] }> = {
   daisy: {
-    // Rich shades of yellow with deep velvety black parts (Luke Baffait depth)
-    // Black -> Deep Burnt Amber -> Warm Golden Yellow -> Radiant Lemon Highlight -> Black
-    dark: ["#050300", "#b45309", "#facc15", "#fef08a", "#050300"],
-    light: ["#fefce8", "#d97706", "#facc15", "#fef08a", "#fefce8"]
+    // Warm rich gold and amber spanning gracefully across full width
+    dark: ["#78350f", "#b45309", "#facc15", "#fef08a", "#eab308"],
+    light: ["#fef08a", "#fde047", "#facc15", "#fbbf24", "#fef9c3"]
   },
   cyan: {
-    dark: ["#000000", "#0369a1", "#06b6d4", "#a5f3fc", "#000000"],
-    light: ["#f0f9ff", "#0284c7", "#06b6d4", "#a5f3fc", "#f0f9ff"]
+    dark: ["#075985", "#0284c7", "#06b6d4", "#a5f3fc", "#38bdf8"],
+    light: ["#bae6fd", "#7dd3fc", "#38bdf8", "#06b6d4", "#e0f2fe"]
   },
   emerald: {
-    dark: ["#000000", "#047857", "#10b981", "#6ee7b7", "#000000"],
-    light: ["#ecfdf5", "#059669", "#10b981", "#6ee7b7", "#ecfdf5"]
+    dark: ["#065f46", "#059669", "#10b981", "#6ee7b7", "#34d399"],
+    light: ["#a7f3d0", "#6ee7b7", "#34d399", "#10b981", "#d1fae5"]
   },
   violet: {
-    dark: ["#000000", "#6b21a8", "#a855f7", "#e9d5ff", "#000000"],
-    light: ["#faf5ff", "#7e22ce", "#a855f7", "#e9d5ff", "#faf5ff"]
+    dark: ["#581c87", "#7e22ce", "#a855f7", "#e9d5ff", "#c084fc"],
+    light: ["#ddd6fe", "#c084fc", "#a855f7", "#7e22ce", "#ede9fe"]
   },
   rose: {
-    dark: ["#000000", "#be185d", "#ec4899", "#fbcfe8", "#000000"],
-    light: ["#fff1f2", "#e11d48", "#ec4899", "#fbcfe8", "#fff1f2"]
+    dark: ["#9d174d", "#db2777", "#ec4899", "#fbcfe8", "#f472b6"],
+    light: ["#fbcfe8", "#f472b6", "#ec4899", "#db2777", "#ffe4e6"]
   },
   silver: {
-    dark: ["#000000", "#475569", "#94a3b8", "#f1f5f9", "#000000"],
-    light: ["#f8fafc", "#64748b", "#94a3b8", "#f1f5f9", "#f8fafc"]
+    dark: ["#334155", "#475569", "#94a3b8", "#cbd5e1", "#64748b"],
+    light: ["#e2e8f0", "#cbd5e1", "#94a3b8", "#64748b", "#f1f5f9"]
   }
 };
 
@@ -3801,14 +3800,14 @@ export default function App() {
                         ? AURORA_THEME_PALETTES[activeTheme.id].dark 
                         : AURORA_THEME_PALETTES[activeTheme.id].light)
                     : (isDarkMode
-                        ? ["#000000", "#b45309", "#facc15", "#fef08a", "#000000"]
-                        : ["#fefce8", "#d97706", "#facc15", "#fef08a", "#fefce8"])
+                        ? ["#78350f", "#b45309", "#facc15", "#fef08a", "#eab308"]
+                        : ["#fef08a", "#fde047", "#facc15", "#fbbf24", "#fef9c3"])
                 }
-                blend={0.55}
-                amplitude={1.2}
-                speed={1.2}
-                height={0.46}
-                glow={0.7}
+                blend={0.24}
+                amplitude={1.1}
+                speed={0.75}
+                height={0.52}
+                glow={0.85}
                 brightness={isDarkMode ? 1.15 : 1.0}
                 opacity={1}
                 intro={false}
