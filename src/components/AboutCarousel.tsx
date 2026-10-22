@@ -283,20 +283,8 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
           })}
         </div>
 
-        {/* Glowing Resume Action Button */}
-        <div className="relative group p-[2px] rounded-full overflow-hidden transition-transform duration-300 hover:scale-[1.02] shadow-md shrink-0">
-          <div
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400%] h-[400%] aspect-square animate-beam opacity-80"
-            style={{
-              backgroundImage: `conic-gradient(from 0deg, var(--theme-color-hex), rgba(var(--theme-color-rgb), 0.65), var(--theme-color-hex))`,
-            }}
-          />
-          <div
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400%] h-[400%] aspect-square animate-beam opacity-0 group-hover:opacity-100 blur-xl transition-opacity duration-500"
-            style={{
-              backgroundImage: `conic-gradient(from 0deg, var(--theme-color-hex), rgba(var(--theme-color-rgb), 0.65), var(--theme-color-hex))`,
-            }}
-          />
+        {/* Resume Action Button (Desktop Only) */}
+        <div className="hidden md:flex relative group p-[1px] rounded-full overflow-hidden transition-transform duration-300 hover:scale-[1.02] shadow-md shrink-0 border" style={{ borderColor: 'var(--theme-color-hex)' }}>
           <button
             onClick={onOpenResume}
             type="button"
@@ -387,23 +375,32 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
 
                   return (
                     <>
-                      {/* Mobile Portrait (Above the Quote on Mobile) */}
+                      {/* Mobile Portrait (Above the Quote on Mobile - Clickable to Open Resume) */}
                       <motion.div
                         style={{
                           opacity: profileColumnOpacity,
                           y: profileColumnY,
                           willChange: "transform, opacity",
                         }}
-                        className="md:hidden flex flex-col items-center justify-center mt-0 mb-1 sm:mb-2 shrink-0"
+                        className="md:hidden relative flex flex-col items-center justify-center mt-0 mb-1 sm:mb-2 shrink-0 cursor-pointer group"
+                        onClick={onOpenResume}
+                        title={t.viewFullCV || "View Resume"}
                       >
-                        <div className="relative w-24 h-32 sm:w-28 sm:h-36 rounded-2xl overflow-hidden shadow-2xl border border-zinc-200/60 dark:border-zinc-800/80 bg-zinc-100 dark:bg-zinc-900/60 ring-1 ring-black/5 dark:ring-white/10 transition-transform duration-300 hover:scale-[1.02]">
+                        {/* Under-glowing ambient light effect behind the portrait */}
+                        <div 
+                          className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-20 h-8 rounded-full blur-xl opacity-80 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+                          style={{
+                            backgroundColor: 'var(--theme-color-hex)'
+                          }}
+                        />
+
+                        <div className="relative w-24 h-32 sm:w-28 sm:h-36 rounded-2xl overflow-hidden shadow-2xl bg-zinc-100 dark:bg-zinc-900/60 border border-zinc-200/40 dark:border-zinc-800/60 transition-transform duration-300 group-hover:scale-105">
                           <img
                             src={imgDark}
                             alt="Rafael Abad"
                             loading="eager"
                             className="w-full h-full object-cover object-top select-none pointer-events-none"
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
                         </div>
                       </motion.div>
 
