@@ -313,7 +313,7 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
       </div>
 
       {/* --- Slide Viewport --- */}
-      <div className="relative flex-1 w-full overflow-hidden mt-4 sm:mt-6 min-h-0">
+      <div className="relative flex-1 w-full overflow-hidden mt-2 sm:mt-6 min-h-0">
         <AnimatePresence initial={false} custom={slideDirection} mode="wait">
           {/* ============================================================
               SLIDE 01: BIOGRAPHY & PHILOSOPHY
@@ -326,7 +326,7 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: slideDirection > 0 ? -25 : 25 }}
               transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full h-full flex flex-col md:flex-row items-center justify-center md:justify-between gap-6 md:gap-10 overflow-y-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden max-h-[calc(100vh-210px)]"
+              className="w-full h-full flex flex-col md:flex-row items-center justify-start md:justify-between gap-4 sm:gap-6 md:gap-10 overflow-y-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden max-h-[calc(100vh-210px)] pt-1 md:pt-0 pb-24 md:pb-0"
             >
               <div
                 id="mobile-drawer-backdrop"
@@ -337,7 +337,7 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
               />
 
               {/* Left Column: Bio and Title */}
-              <div className="flex flex-col items-center md:items-start text-center md:text-left gap-5 sm:gap-6 md:gap-8 w-full md:w-[52%] lg:w-[56%] relative z-50 pt-2 md:pt-0">
+              <div className="flex flex-col items-center md:items-start text-center md:text-left gap-3 sm:gap-4 md:gap-8 w-full md:w-[52%] lg:w-[56%] relative z-50 pt-0 md:pt-0">
                 {(() => {
                   const isCjk = currentLang === "ja" || currentLang === "zh";
                   const segment1 = activeLang.aboutHeadline1 || "";
@@ -394,9 +394,9 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                           y: profileColumnY,
                           willChange: "transform, opacity",
                         }}
-                        className="md:hidden flex flex-col items-center justify-center mb-3 sm:mb-4 shrink-0"
+                        className="md:hidden flex flex-col items-center justify-center mt-0 mb-1 sm:mb-2 shrink-0"
                       >
-                        <div className="relative w-28 h-36 sm:w-32 sm:h-40 rounded-2xl overflow-hidden shadow-2xl border border-zinc-200/60 dark:border-zinc-800/80 bg-zinc-100 dark:bg-zinc-900/60 ring-1 ring-black/5 dark:ring-white/10 transition-transform duration-300 hover:scale-[1.02]">
+                        <div className="relative w-24 h-32 sm:w-28 sm:h-36 rounded-2xl overflow-hidden shadow-2xl border border-zinc-200/60 dark:border-zinc-800/80 bg-zinc-100 dark:bg-zinc-900/60 ring-1 ring-black/5 dark:ring-white/10 transition-transform duration-300 hover:scale-[1.02]">
                           <img
                             src={imgDark}
                             alt="Rafael Abad"

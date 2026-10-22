@@ -51,7 +51,6 @@ import Lenis from "lenis";
 import { SafeImage } from "./components/SafeImage";
 import TextEmerge from "./components/TextEmerge";
 import { AboutCarousel } from "./components/AboutCarousel";
-import Aurora from "./components/Aurora";
 
 const CurvedMenu = lazy(() =>
   import("./components/CurvedMenu").then((m) => ({ default: m.CurvedMenu }))
@@ -1071,34 +1070,6 @@ const FOOTER_THEMES = [
   { id: "rose", rgb: [236, 72, 153] as [number, number, number], hex: "#ec4899" },
   { id: "silver", rgb: [148, 163, 184] as [number, number, number], hex: "#94a3b8" }
 ];
-
-const AURORA_THEME_PALETTES: Record<string, { dark: string[]; light: string[] }> = {
-  daisy: {
-    // Warm rich gold and amber spanning gracefully across full width
-    dark: ["#78350f", "#b45309", "#facc15", "#fef08a", "#eab308"],
-    light: ["#fef08a", "#fde047", "#facc15", "#fbbf24", "#fef9c3"]
-  },
-  cyan: {
-    dark: ["#075985", "#0284c7", "#06b6d4", "#a5f3fc", "#38bdf8"],
-    light: ["#bae6fd", "#7dd3fc", "#38bdf8", "#06b6d4", "#e0f2fe"]
-  },
-  emerald: {
-    dark: ["#065f46", "#059669", "#10b981", "#6ee7b7", "#34d399"],
-    light: ["#a7f3d0", "#6ee7b7", "#34d399", "#10b981", "#d1fae5"]
-  },
-  violet: {
-    dark: ["#581c87", "#7e22ce", "#a855f7", "#e9d5ff", "#c084fc"],
-    light: ["#ddd6fe", "#c084fc", "#a855f7", "#7e22ce", "#ede9fe"]
-  },
-  rose: {
-    dark: ["#9d174d", "#db2777", "#ec4899", "#fbcfe8", "#f472b6"],
-    light: ["#fbcfe8", "#f472b6", "#ec4899", "#db2777", "#ffe4e6"]
-  },
-  silver: {
-    dark: ["#334155", "#475569", "#94a3b8", "#cbd5e1", "#64748b"],
-    light: ["#e2e8f0", "#cbd5e1", "#94a3b8", "#64748b", "#f1f5f9"]
-  }
-};
 
 const getProjectLocalizedValue = (
   project: any,
@@ -2381,14 +2352,6 @@ export default function App() {
     mass: 0.1,
     restDelta: 0.0001,
   });
-
-  const heroMouseX = useMotionValue(0);
-  const heroMouseY = useMotionValue(0);
-  const smoothHeroMouseX = useSpring(heroMouseX, { stiffness: 60, damping: 20 });
-  const smoothHeroMouseY = useSpring(heroMouseY, { stiffness: 60, damping: 20 });
-  const auroraParallaxX = useTransform(smoothHeroMouseX, [-0.5, 0.5], [-35, 35]);
-  const auroraParallaxY = useTransform(smoothHeroMouseY, [-0.5, 0.5], [-35, 35]);
-  const auroraScrollParallaxY = useTransform(smoothedHeroScroll, [0, 1], [0, 120]);
 
   const scale = useTransform(
     smoothedHeroScroll,
@@ -3786,37 +3749,6 @@ export default function App() {
             style={{ display: isHomeAlive ? undefined : "none" }}
             className="sticky top-0 h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-transparent pointer-events-none isolate"
           >
-            {/* Ambient Aurora Background for Hero Section */}
-            <motion.div
-              style={{
-                opacity: heroScrollOpacity,
-              }}
-              className="absolute inset-0 z-0 pointer-events-none overflow-hidden"
-            >
-              <Aurora
-                colorStops={
-                  AURORA_THEME_PALETTES[activeTheme.id]
-                    ? (isDarkMode 
-                        ? AURORA_THEME_PALETTES[activeTheme.id].dark 
-                        : AURORA_THEME_PALETTES[activeTheme.id].light)
-                    : (isDarkMode
-                        ? ["#78350f", "#b45309", "#facc15", "#fef08a", "#eab308"]
-                        : ["#fef08a", "#fde047", "#facc15", "#fbbf24", "#fef9c3"])
-                }
-                blend={0.24}
-                amplitude={1.1}
-                speed={0.75}
-                height={0.52}
-                glow={0.85}
-                brightness={isDarkMode ? 1.15 : 1.0}
-                opacity={1}
-                intro={false}
-                lightMode={!isDarkMode}
-                mouseInteraction={true}
-                paused={!isHomeAlive}
-              />
-            </motion.div>
-
             <motion.div
               style={{
                 backgroundColor: isDarkMode ? "#09090b" : "#fafafa",
