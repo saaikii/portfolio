@@ -79,8 +79,8 @@ const ROTATIONS = [245, 220, 255, 230, 250, 215, 240, 260, 225, 250, 235, 245];
 const generateStickerTexture = (logoSrc: string, bgColor: string): Promise<string> => {
   return new Promise((resolve) => {
     const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 512;
+    canvas.width = 256;
+    canvas.height = 256;
     const ctx = canvas.getContext('2d');
     if (!ctx) {
       resolve(logoSrc);
@@ -89,14 +89,14 @@ const generateStickerTexture = (logoSrc: string, bgColor: string): Promise<strin
 
     // Fill background with solid color
     ctx.fillStyle = bgColor;
-    ctx.fillRect(0, 0, 512, 512);
+    ctx.fillRect(0, 0, 256, 256);
 
     // Load the logo image
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
-      const padding = 130; // safe padding for logo
-      const maxDim = 512 - padding * 2;
+      const padding = 65; // safe padding for logo
+      const maxDim = 256 - padding * 2;
       let w = img.width;
       let h = img.height;
       
@@ -104,8 +104,8 @@ const generateStickerTexture = (logoSrc: string, bgColor: string): Promise<strin
       w = w * ratio;
       h = h * ratio;
       
-      const x = (512 - w) / 2;
-      const y = (512 - h) / 2;
+      const x = (256 - w) / 2;
+      const y = (256 - h) / 2;
       
       ctx.drawImage(img, x, y, w, h);
       resolve(canvas.toDataURL('image/png'));
@@ -400,18 +400,27 @@ export function StickerPeeling(__props: {
             rendererRef.current = null;
         }
 
+        let gl: WebGLRenderingContext | null = null;
+        try {
+            gl = (canvasRef.current.getContext("webgl2", { alpha: true, antialias: false, powerPreference: "low-power" }) ||
+                  canvasRef.current.getContext("webgl", { alpha: true, antialias: false, powerPreference: "low-power" })) as WebGLRenderingContext | null;
+        } catch {
+            gl = null;
+        }
+
+        if (!gl || gl.isContextLost()) {
+            return null;
+        }
+
         let renderer: any;
         try {
             renderer = new WebGLRenderer({
                 canvas: canvasRef.current,
+                context: gl,
                 alpha: true,
-                antialias: true,
+                antialias: false,
+                powerPreference: "low-power",
             });
-            const gl = renderer.getContext();
-            if (!gl || gl.isContextLost()) {
-                renderer.dispose();
-                return null;
-            }
             renderer.setSize(Math.round(canvasWidth * dpr), Math.round(canvasHeight * dpr), false);
             renderer.setPixelRatio(1);
             renderer.shadowMap.enabled = true;
@@ -849,11 +858,18 @@ export function StickerPeeling(__props: {
                     position: "absolute",
                     top: `-${offsetPercent}%`,
                     left: `-${offsetPercent}%`,
-                    display: "block",
+                    display: sceneReady ? "block" : "none",
                     pointerEvents: "none",
-                    opacity: sceneReady ? 1 : 0,
                 }}
             />
+            {!sceneReady && (
+                <img
+                    src={image}
+                    alt="Sticker"
+                    className="w-full h-full object-contain pointer-events-none select-none rounded-2xl"
+                    loading="lazy"
+                />
+            )}
         </div>
     );
 }
@@ -871,6 +887,7 @@ interface StickerItemProps {
   colorCfg: { bg: string; back: string };
   key?: string | number;
   index: number;
+  isMobile?: boolean;
 }
 
 const StickerItem = ({
@@ -880,7 +897,8 @@ const StickerItem = ({
   rotation,
   size,
   colorCfg,
-  index
+  index,
+  isMobile = false,
 }: StickerItemProps) => {
   const [isHovered, setIsHovered] = useState(false);
   const [align, setAlign] = useState<'center' | 'left' | 'right'>('center');
@@ -965,7 +983,7 @@ const StickerItem = ({
         style={{ width: size, height: size }}
         className="relative flex items-center justify-center select-none"
       >
-        {texture ? (
+        {texture && !isMobile ? (
           <StickerPeeling
             image={texture}
             imageWidth={size}
@@ -986,7 +1004,7 @@ const StickerItem = ({
               backgroundColor: colorCfg.bg,
               transform: `rotate(${rotation - 240}deg)`,
             }}
-            className="flex items-center justify-center shadow-lg border border-transparent transition-transform duration-300 hover:scale-105 cursor-pointer relative"
+            className="flex items-center justify-center shadow-lg border border-transparent transition-transform duration-300 hover:scale-105 active:scale-95 cursor-pointer relative rounded-2xl"
           >
             <img
               src={tool.logo}
@@ -1018,20 +1036,46 @@ export const Marquee = ({ isDarkMode }: { isDarkMode: boolean }) => {
 
   // Pre-generate solid background textures for all tools on mount
   useEffect(() => {
-    const loadAllTextures = async () => {
-      const loaded: Record<string, string> = {};
-      for (const tool of TOOLS) {
-        try {
-          const colorCfg = TOOL_COLORS[tool.name] || { bg: '#222222' };
-          const dataUrl = await generateStickerTexture(tool.logo, colorCfg.bg);
-          loaded[tool.name] = dataUrl;
-        } catch (e) {
-          loaded[tool.name] = tool.logo;
+    // Mobile devices do not use 3D peel stickers, so skip texture generation entirely
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      return;
+    }
+
+    let isCancelled = false;
+
+    // Yield to the main thread during initial page load so hero and layout paint instantly
+    const timer = setTimeout(() => {
+      const loadChunked = async () => {
+        const loaded: Record<string, string> = {};
+        for (const tool of TOOLS) {
+          if (isCancelled) return;
+          try {
+            const colorCfg = TOOL_COLORS[tool.name] || { bg: '#222222' };
+            const dataUrl = await generateStickerTexture(tool.logo, colorCfg.bg);
+            if (isCancelled) return;
+            loaded[tool.name] = dataUrl;
+            // Progressive yield between stickers
+            await new Promise((r) => setTimeout(r, 20));
+          } catch (e) {
+            loaded[tool.name] = tool.logo;
+          }
         }
+        if (!isCancelled) {
+          setTextures(loaded);
+        }
+      };
+
+      if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+        (window as any).requestIdleCallback(() => loadChunked(), { timeout: 3000 });
+      } else {
+        loadChunked();
       }
-      setTextures(loaded);
+    }, 1500);
+
+    return () => {
+      isCancelled = true;
+      clearTimeout(timer);
     };
-    loadAllTextures();
   }, []);
 
   // Dynamic scale calculation to ensure stickers are perfectly sized and never wrap on desktops/tablets
@@ -1052,6 +1096,7 @@ export const Marquee = ({ isDarkMode }: { isDarkMode: boolean }) => {
   // Split into Row 1 & Row 2 for a beautifully staggered developer deck
   const row1 = TOOLS.slice(0, 6);
   const row2 = TOOLS.slice(6, 12);
+  const isMobile = windowWidth < 768;
 
   return (
     <div className="w-full py-6 sm:py-10 md:py-14 flex flex-col items-center justify-center relative overflow-visible select-none">
@@ -1080,6 +1125,7 @@ export const Marquee = ({ isDarkMode }: { isDarkMode: boolean }) => {
               size={size}
               colorCfg={TOOL_COLORS[tool.name]}
               index={index}
+              isMobile={isMobile}
             />
           ))}
         </div>
@@ -1096,6 +1142,7 @@ export const Marquee = ({ isDarkMode }: { isDarkMode: boolean }) => {
               size={size}
               colorCfg={TOOL_COLORS[tool.name]}
               index={index + 6}
+              isMobile={isMobile}
             />
           ))}
         </div>

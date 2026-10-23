@@ -64,7 +64,7 @@ const Confetti = lazy(() =>
 const MusicPlayerProfile = lazy(() =>
   import("./components/MusicPlayerProfile").then((m) => ({ default: m.MusicPlayerProfile }))
 );
-const LatticeFlight = lazy(() => import("./components/LatticeFlight"));
+const PredictiveArc = lazy(() => import("./components/PredictiveArc"));
 const Marquee = lazy(() =>
   import("./components/Marquee").then((m) => ({ default: m.Marquee }))
 );
@@ -1634,10 +1634,11 @@ export default function App() {
   const isAnyModalOpenRef = useRef(false);
 
   useEffect(() => {
-    // Sequentially preload and decode assets one-by-one with micro-delays
+    // Only preload assets after the initial loader completes, keeping the opening experience silky smooth
+    if (isAppLoading) return;
     const cancelPreload = startSequentialPreload();
     return () => cancelPreload();
-  }, []);
+  }, [isAppLoading]);
 
   useEffect(() => {
     // Check local storage for consent
@@ -4305,39 +4306,42 @@ export default function App() {
 
       <motion.footer
         ref={footerRef}
-        className="relative z-30 overflow-hidden border-t border-[#09090b] bg-[#09090b] text-zinc-100 w-full min-h-screen md:h-screen flex flex-col justify-between px-6 md:px-12 lg:px-24 pt-4 sm:pt-6 md:pt-8 pb-10 md:pb-16"
+        className={`relative z-30 overflow-hidden border-t ${
+          isDarkMode
+            ? "border-[#09090b] bg-[#09090b] text-zinc-100"
+            : "border-[#fafafa] bg-[#fafafa] text-zinc-900"
+        } w-full min-h-screen md:h-screen flex flex-col justify-between px-6 md:px-12 lg:px-24 pt-4 sm:pt-6 md:pt-8 pb-10 md:pb-16 transition-colors duration-500`}
       >
-        {/* Lattice Flight 3D Background */}
+        {/* Predictive Arc Background */}
         <div className="absolute inset-0 pointer-events-auto overflow-hidden z-0">
           <Suspense fallback={null}>
-            <LatticeFlight
-              background="#09090b"
-              isDark={true}
+            <PredictiveArc
+              background={isDarkMode ? "#09090b" : "#fafafa"}
               baseColor={hoveredThemeId ? (FOOTER_THEMES.find(t => t.id === hoveredThemeId)?.hex || activeTheme.hex) : activeTheme.hex}
-              density={307}
-              speed={27}
-              thickness={4}
-              fog={100}
-              distance={3}
+              accentColor={hoveredThemeId ? (FOOTER_THEMES.find(t => t.id === hoveredThemeId)?.hex || activeTheme.hex) : activeTheme.hex}
+              highlight={isDarkMode ? "#ffffff" : (hoveredThemeId ? (FOOTER_THEMES.find(t => t.id === hoveredThemeId)?.hex || activeTheme.hex) : activeTheme.hex)}
+              density={82}
+              dotSize={104}
+              speed={50}
               className="w-full h-full"
             />
           </Suspense>
         </div>
 
-        {/* --- Specific Edge Blending System: Pure Solid Black Top Rim & Seamless Fade --- */}
-        {/* 1. Solid Pure Black Top Perimeter Band */}
-        <div className="absolute top-0 left-0 right-0 h-16 sm:h-24 md:h-28 bg-[#09090b] pointer-events-none z-[1]" />
+        {/* --- Specific Edge Blending System: Pure Solid Top Rim & Seamless Fade --- */}
+        {/* 1. Solid Top Perimeter Band */}
+        <div className={`absolute top-0 left-0 right-0 h-16 sm:h-24 md:h-28 ${isDarkMode ? "bg-[#09090b]" : "bg-[#fafafa]"} pointer-events-none z-[1] transition-colors duration-500`} />
 
-        {/* 2. Top-to-Bottom Smooth Gradient Fade into the lattice */}
-        <div className="absolute top-16 sm:top-24 md:top-28 left-0 right-0 h-40 sm:h-56 md:h-72 bg-gradient-to-b from-[#09090b] via-[#09090b]/90 to-transparent pointer-events-none z-[1]" />
+        {/* 2. Top-to-Bottom Smooth Gradient Fade into the background */}
+        <div className={`absolute top-16 sm:top-24 md:top-28 left-0 right-0 h-40 sm:h-56 md:h-72 bg-gradient-to-b ${isDarkMode ? "from-[#09090b] via-[#09090b]/90 to-transparent" : "from-[#fafafa] via-[#fafafa]/90 to-[#fafafa]/0"} pointer-events-none z-[1] transition-colors duration-500`} />
 
         {/* 3. Left and Right Outer Edges Subtle Vignette */}
-        <div className="absolute top-0 bottom-0 left-0 w-12 sm:w-20 md:w-28 bg-gradient-to-r from-[#09090b] via-[#09090b]/70 to-transparent pointer-events-none z-[1]" />
-        <div className="absolute top-0 bottom-0 right-0 w-12 sm:w-20 md:w-28 bg-gradient-to-l from-[#09090b] via-[#09090b]/70 to-transparent pointer-events-none z-[1]" />
+        <div className={`absolute top-0 bottom-0 left-0 w-12 sm:w-20 md:w-28 bg-gradient-to-r ${isDarkMode ? "from-[#09090b] via-[#09090b]/70 to-transparent" : "from-[#fafafa] via-[#fafafa]/70 to-[#fafafa]/0"} pointer-events-none z-[1] transition-colors duration-500`} />
+        <div className={`absolute top-0 bottom-0 right-0 w-12 sm:w-20 md:w-28 bg-gradient-to-l ${isDarkMode ? "from-[#09090b] via-[#09090b]/70 to-transparent" : "from-[#fafafa] via-[#fafafa]/70 to-[#fafafa]/0"} pointer-events-none z-[1] transition-colors duration-500`} />
 
         {/* Drawer Handle Indicator */}
         <div className="flex justify-center -mt-1 sm:-mt-2 mb-3 sm:mb-5 pointer-events-none relative z-20">
-          <div className="w-12 h-1 sm:w-16 sm:h-1.5 rounded-full bg-zinc-700/60" />
+          <div className={`w-12 h-1 sm:w-16 sm:h-1.5 rounded-full ${isDarkMode ? "bg-zinc-700/60" : "bg-zinc-300"}`} />
         </div>
 
         {/* Top Drawer Header & Grid Area */}
@@ -4360,12 +4364,14 @@ export default function App() {
                   onMouseEnter={() => setIsHoveringFooterEmail(true)}
                   onMouseLeave={() => setIsHoveringFooterEmail(false)}
                   title="Click to copy email"
-                  className="tracking-tight font-sans text-base sm:text-base md:text-lg lg:text-xl lowercase cursor-pointer pointer-events-auto font-normal transition-colors duration-300"
-                  style={{ color: isHoveringFooterEmail ? "var(--theme-color-hex, " + activeTheme.hex + ")" : "#ffffff" }}
+                  className={`tracking-tight font-sans text-base sm:text-base md:text-lg lg:text-xl lowercase cursor-pointer pointer-events-auto font-normal transition-colors duration-300 ${
+                    isDarkMode ? "text-white" : "text-zinc-900"
+                  }`}
+                  style={{ color: isHoveringFooterEmail ? "var(--theme-color-hex, " + activeTheme.hex + ")" : (isDarkMode ? "#ffffff" : "#18181b") }}
                 >
                   abadrafael13@gmail.com
                 </a>
-                <span className="text-zinc-400 text-[10px] sm:text-xs md:text-sm tracking-widest uppercase font-normal">
+                <span className={`${isDarkMode ? "text-zinc-400" : "text-zinc-500"} text-[10px] sm:text-xs md:text-sm tracking-widest uppercase font-normal`}>
                   © 2026
                 </span>
               </div>
@@ -4381,7 +4387,7 @@ export default function App() {
                   href="https://www.linkedin.com/in/rafael-abad-1ba458417"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-zinc-400 hover:text-white transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110"
+                  className={`${isDarkMode ? "text-zinc-400 hover:text-white" : "text-zinc-500 hover:text-black"} transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110`}
                   title="LinkedIn"
                 >
                   <Linkedin size={20} className="sm:w-[24px] sm:h-[24px]" />
@@ -4390,7 +4396,7 @@ export default function App() {
                   href="https://github.com/saaikii"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-zinc-400 hover:text-white transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110"
+                  className={`${isDarkMode ? "text-zinc-400 hover:text-white" : "text-zinc-500 hover:text-black"} transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110`}
                   title="Github"
                 >
                   <Github size={20} className="sm:w-[24px] sm:h-[24px]" />
@@ -4399,7 +4405,7 @@ export default function App() {
                   href="https://www.facebook.com/saikiiiiii/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-zinc-400 hover:text-[#1877F2] transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110"
+                  className={`${isDarkMode ? "text-zinc-400 hover:text-[#1877F2]" : "text-zinc-500 hover:text-[#1877F2]"} transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110`}
                   title="Facebook"
                 >
                   <Facebook size={20} className="sm:w-[24px] sm:h-[24px]" />
@@ -4408,7 +4414,7 @@ export default function App() {
                   href="https://x.com/saitokki13"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-zinc-400 hover:text-white transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110"
+                  className={`${isDarkMode ? "text-zinc-400 hover:text-white" : "text-zinc-500 hover:text-black"} transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110`}
                   title="Twitter / X"
                 >
                   <svg
@@ -4433,7 +4439,9 @@ export default function App() {
               <a
                 href="#home"
                 onClick={(e) => scrollToSection(e, "home")}
-                className="group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right text-white hover:text-zinc-300"
+                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right ${
+                  isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-600"
+                }`}
               >
                 {TRANSLATIONS[currentLang].home?.toUpperCase() || "HOME"}
                 <ArrowUpRight
@@ -4444,7 +4452,9 @@ export default function App() {
               <a
                 href="#about"
                 onClick={(e) => scrollToSection(e, "about")}
-                className="group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right text-white hover:text-zinc-300"
+                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right ${
+                  isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-600"
+                }`}
               >
                 {TRANSLATIONS[currentLang].about?.toUpperCase() || "ABOUT"}
                 <ArrowUpRight
@@ -4455,7 +4465,9 @@ export default function App() {
               <a
                 href="#works"
                 onClick={(e) => scrollToSection(e, "works")}
-                className="group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right text-white hover:text-zinc-300"
+                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right ${
+                  isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-600"
+                }`}
               >
                 {TRANSLATIONS[currentLang].works?.toUpperCase() || "WORKS"}
                 <ArrowUpRight
@@ -4465,7 +4477,9 @@ export default function App() {
               </a>
               <button
                 onClick={handleContactAction}
-                className="group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase cursor-pointer text-right text-white hover:text-zinc-300"
+                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase cursor-pointer text-right ${
+                  isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-600"
+                }`}
               >
                 {TRANSLATIONS[currentLang].letsTalk?.toUpperCase() || "CONTACT"}
                 <ArrowUpRight
@@ -4482,7 +4496,9 @@ export default function App() {
         <div
           className="relative z-10 w-full mt-auto select-none pointer-events-none"
         >
-          <h2 className="text-[14vw] sm:text-[13vw] font-light tracking-tighter leading-none text-left select-none text-white w-full font-display italic lowercase">
+          <h2 className={`text-[14vw] sm:text-[13vw] font-light tracking-tighter leading-none text-left select-none w-full font-display italic lowercase ${
+            isDarkMode ? "text-white" : "text-zinc-900"
+          }`}>
             <span>rafael abad</span>
             <span className="font-sans font-light" style={{ color: "var(--theme-color-hex, " + activeTheme.hex + ")" }}>.</span>
           </h2>

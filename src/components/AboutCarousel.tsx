@@ -386,15 +386,23 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                         onClick={onOpenResume}
                         title={t.viewFullCV || "View Resume"}
                       >
-                        {/* Under-glowing ambient light effect behind the portrait */}
+                        {/* Soft Ambient Under-Glow Light Pool (Radial Gradient + Native Blur) */}
                         <div 
-                          className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-20 h-8 rounded-full blur-xl opacity-80 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+                          className="absolute -bottom-3 left-1/2 -translate-x-1/2 w-32 h-14 rounded-full pointer-events-none -z-10"
                           style={{
-                            backgroundColor: 'var(--theme-color-hex)'
+                            background: `radial-gradient(ellipse at center, rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.85) 0%, rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.4) 45%, transparent 75%)`,
+                            filter: "blur(14px)",
+                            WebkitFilter: "blur(14px)",
                           }}
                         />
 
-                        <div className="relative w-24 h-32 sm:w-28 sm:h-36 rounded-2xl overflow-hidden shadow-2xl bg-zinc-100 dark:bg-zinc-900/60 border border-zinc-200/40 dark:border-zinc-800/60 transition-transform duration-300 group-hover:scale-105">
+                        {/* Portrait Card with Native Downward Under-Glow Box-Shadow */}
+                        <div 
+                          className="relative w-24 h-32 sm:w-28 sm:h-36 rounded-2xl overflow-hidden bg-zinc-100 dark:bg-zinc-900/60 border border-zinc-200/40 dark:border-zinc-800/60 transition-transform duration-300 group-hover:scale-105"
+                          style={{
+                            boxShadow: `0 14px 28px -6px rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.6), 0 6px 14px -3px rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.4)`
+                          }}
+                        >
                           <img
                             src={imgDark}
                             alt="Rafael Abad"
