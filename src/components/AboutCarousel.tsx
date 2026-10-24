@@ -310,10 +310,10 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
             <motion.div
               key="slide-bio"
               custom={slideDirection}
-              initial={{ opacity: 0, x: slideDirection > 0 ? 25 : -25 }}
+              initial={{ opacity: 0, x: slideDirection > 0 ? 15 : -15 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: slideDirection > 0 ? -25 : 25 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15, ease: "easeOut" }}
               className="w-full h-full flex flex-col md:flex-row items-center justify-start md:justify-between gap-4 sm:gap-6 md:gap-10 overflow-y-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden max-h-[calc(100vh-210px)] pt-1 md:pt-0 pb-24 md:pb-0"
             >
               <div
@@ -570,12 +570,11 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
           {activeSlide === 1 && (
             <motion.div
               key="slide-academic"
-              custom={slideDirection}
-              initial={{ opacity: 0, x: slideDirection > 0 ? 25 : -25 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: slideDirection > 0 ? -25 : 25 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full h-full flex flex-col justify-start overflow-y-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden max-h-[calc(100vh-210px)] pt-2 pb-8"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18, ease: "easeOut" }}
+              className="w-full h-full flex flex-col justify-start overflow-y-auto overflow-x-hidden no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden max-h-[calc(100vh-210px)] pt-2 pb-8"
             >
               {/* Minimalist Editorial Timeline List (No Dividing Lines) */}
               <div className="w-full flex flex-col gap-2 sm:gap-3 pb-8">
@@ -584,17 +583,29 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                   isDarkMode ? "hover:bg-zinc-900/50" : "hover:bg-zinc-100/80"
                 }`}>
                   <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-3 md:gap-12">
-                    {/* Left Meta Column */}
-                    <div className="w-full md:w-[26%] shrink-0 flex items-baseline justify-between md:justify-start">
+                    {/* Left Meta Column: Slides in from the LEFT */}
+                    <motion.div
+                      initial={{ opacity: 0, x: -60 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -30 }}
+                      transition={{ duration: 0.38, delay: 0.03, ease: [0.16, 1, 0.3, 1] }}
+                      className="w-full md:w-[26%] shrink-0 flex items-baseline justify-between md:justify-start"
+                    >
                       <span className={`font-mono text-sm sm:text-base font-bold tracking-wider transition-colors duration-300 group-hover:text-[var(--theme-color-hex)] ${
                         isDarkMode ? "text-zinc-200" : "text-black"
                       }`}>
                         2022 — 2026
                       </span>
-                    </div>
+                    </motion.div>
 
-                    {/* Right Content Column */}
-                    <div className="flex-1 flex flex-col">
+                    {/* Right Content Column: Slides in from the RIGHT */}
+                    <motion.div
+                      initial={{ opacity: 0, x: 60 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: 30 }}
+                      transition={{ duration: 0.38, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+                      className="flex-1 flex flex-col"
+                    >
                       <div className="flex items-center justify-between gap-4">
                         <h4 className={`text-xl sm:text-2xl md:text-[1.7rem] font-semibold tracking-tight transition-all duration-300 group-hover:translate-x-1.5 group-hover:text-[var(--theme-color-hex)] ${
                           isDarkMode ? "text-white" : "text-black"
@@ -614,7 +625,7 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                       }`} style={{ color: isDarkMode ? undefined : "#18181b" }}>
                         Graduated with specialization in enterprise software systems, data network design, advanced computer programming, and full-stack system architecture. Acquired core competencies in designing, developing, deploying, and maintaining secure database models and robust interactive terminal applications.
                       </p>
-                    </div>
+                    </motion.div>
                   </div>
                 </div>
 
@@ -623,17 +634,29 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                   isDarkMode ? "hover:bg-zinc-900/50" : "hover:bg-zinc-100/80"
                 }`}>
                   <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-3 md:gap-12">
-                    {/* Left Meta Column */}
-                    <div className="w-full md:w-[26%] shrink-0 flex items-baseline justify-between md:justify-start">
+                    {/* Left Meta Column: Slides in from the LEFT */}
+                    <motion.div
+                      initial={{ opacity: 0, x: -60 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -30 }}
+                      transition={{ duration: 0.38, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+                      className="w-full md:w-[26%] shrink-0 flex items-baseline justify-between md:justify-start"
+                    >
                       <span className={`font-mono text-sm sm:text-base font-bold tracking-wider transition-colors duration-300 group-hover:text-[var(--theme-color-hex)] ${
                         isDarkMode ? "text-zinc-200" : "text-black"
                       }`}>
                         486 HOURS
                       </span>
-                    </div>
+                    </motion.div>
 
-                    {/* Right Content Column */}
-                    <div className="flex-1 flex flex-col">
+                    {/* Right Content Column: Slides in from the RIGHT */}
+                    <motion.div
+                      initial={{ opacity: 0, x: 60 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: 30 }}
+                      transition={{ duration: 0.38, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+                      className="flex-1 flex flex-col"
+                    >
                       <div className="flex items-center justify-between gap-4">
                         <h4 className={`text-xl sm:text-2xl md:text-[1.7rem] font-semibold tracking-tight transition-all duration-300 group-hover:translate-x-1.5 group-hover:text-[var(--theme-color-hex)] ${
                           isDarkMode ? "text-white" : "text-black"
@@ -653,7 +676,7 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                       }`} style={{ color: isDarkMode ? undefined : "#18181b" }}>
                         Completed a comprehensive 486-hour internship within the Information and Communications Technology Division. Contributed to localized systems development, network troubleshooting, and municipal database maintenance to streamline public service applications and municipal IT operations.
                       </p>
-                    </div>
+                    </motion.div>
                   </div>
                 </div>
               </div>
@@ -666,16 +689,15 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
           {activeSlide === 2 && (
             <motion.div
               key="slide-certifications"
-              custom={slideDirection}
-              initial={{ opacity: 0, x: slideDirection > 0 ? 25 : -25 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: slideDirection > 0 ? -25 : 25 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full h-full flex flex-col justify-start overflow-y-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden max-h-[calc(100vh-210px)] pt-2 pb-8"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18, ease: "easeOut" }}
+              className="w-full h-full flex flex-col justify-start overflow-y-auto overflow-x-hidden no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden max-h-[calc(100vh-210px)] pt-2 pb-8"
             >
               {/* Minimalist Editorial Accreditations List (No Dividing Lines) */}
               <div className="w-full flex flex-col gap-2 sm:gap-3 pb-8">
-                {certs.map((cert) => (
+                {certs.map((cert, index) => (
                   <div
                     key={cert.code}
                     className={`group py-5 sm:py-6 px-4 sm:px-6 -mx-2 sm:-mx-4 rounded-2xl transition-all duration-300 cursor-default ${
@@ -683,8 +705,14 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                     }`}
                   >
                     <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-3 md:gap-12">
-                      {/* Left Metadata: Code + Issuer (No Hierarchy Numbers) */}
-                      <div className="w-full md:w-[26%] shrink-0 flex flex-row md:flex-col justify-between md:justify-start items-baseline gap-1">
+                      {/* Left Metadata: Code + Issuer (Slides in from the LEFT) */}
+                      <motion.div
+                        initial={{ opacity: 0, x: -60 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -30 }}
+                        transition={{ duration: 0.38, delay: index * 0.07 + 0.03, ease: [0.16, 1, 0.3, 1] }}
+                        className="w-full md:w-[26%] shrink-0 flex flex-row md:flex-col justify-between md:justify-start items-baseline gap-1"
+                      >
                         <span className={`font-mono text-sm sm:text-base font-bold tracking-wider transition-colors duration-300 group-hover:text-[var(--theme-color-hex)] ${
                           isDarkMode ? "text-zinc-200" : "text-black"
                         }`}>
@@ -695,10 +723,16 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                         }`}>
                           {cert.issuer}
                         </span>
-                      </div>
+                      </motion.div>
 
-                      {/* Right Content Column */}
-                      <div className="flex-1 flex flex-col">
+                      {/* Right Content Column: Slides in from the RIGHT */}
+                      <motion.div
+                        initial={{ opacity: 0, x: 60 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: 30 }}
+                        transition={{ duration: 0.38, delay: index * 0.07 + 0.06, ease: [0.16, 1, 0.3, 1] }}
+                        className="flex-1 flex flex-col"
+                      >
                         <div className="flex items-center justify-between gap-4">
                           <h4 className={`text-lg sm:text-xl md:text-2xl font-semibold tracking-tight transition-all duration-300 group-hover:translate-x-1.5 group-hover:text-[var(--theme-color-hex)] ${
                             isDarkMode ? "text-white" : "text-black"
@@ -712,7 +746,7 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                         }`} style={{ color: isDarkMode ? undefined : "#18181b" }}>
                           {cert.desc}
                         </p>
-                      </div>
+                      </motion.div>
                     </div>
                   </div>
                 ))}
