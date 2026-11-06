@@ -52,7 +52,7 @@ const ContainerDragCursor: React.FC<{
         scale: boxScale,
         outline: `1.5px solid ${memberColor}`,
       }}
-      className={`absolute ${className} rounded-xl pointer-events-none select-none z-50`}
+      className={`absolute ${className} rounded-xl pointer-events-none select-none z-50 hidden md:block`}
     >
       {/* Corner Handles */}
       <div
@@ -78,7 +78,7 @@ const ContainerDragCursor: React.FC<{
           x: cursorFlyX,
           y: cursorFlyY,
         }}
-        className="absolute -top-4 -right-3 flex items-center pointer-events-none drop-shadow-md z-20"
+        className="absolute -top-3 -right-2.5 flex items-center pointer-events-none drop-shadow-md z-20"
       >
         <svg
           width="14"

@@ -275,14 +275,14 @@ const Word = ({
             : "text-zinc-900 font-light"
       }`}
     >
-      {/* Figma Selection Outline Box around active Word being dragged */}
+      {/* Figma Selection Outline Box around active Word being dragged (Hidden on mobile screens) */}
       <motion.span
         style={{
           opacity: cursorOpacity,
           scale: boxScale,
           outline: `1.5px solid ${member.color}`,
         }}
-        className="absolute -inset-1 rounded-xs pointer-events-none select-none z-30"
+        className="absolute -inset-1 rounded-xs pointer-events-none select-none z-30 hidden md:block"
       >
         <span className="absolute -top-0.5 -left-0.5 w-1 h-1 bg-white border border-black/40 z-10" />
         <span className="absolute -top-0.5 -right-0.5 w-1 h-1 bg-white border border-black/40 z-10" />
@@ -291,14 +291,14 @@ const Word = ({
       </motion.span>
 
       {children}
-      {/* Collaborative Member Cursor flying in & dragging this word */}
+      {/* Collaborative Member Cursor flying in & dragging this word (Hidden on mobile screens) */}
       <motion.span
         style={{
           opacity: cursorOpacity,
           x: cursorFlyX,
           y: cursorFlyY,
         }}
-        className="absolute -top-3.5 -right-2 flex items-center pointer-events-none select-none z-40 drop-shadow-md"
+        className="absolute -top-3 -right-2.5 hidden md:flex items-center pointer-events-none select-none z-40 drop-shadow-md"
       >
         <svg
           width="13"
