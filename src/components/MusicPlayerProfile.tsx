@@ -13,7 +13,7 @@ const MusicPlayerCursorBadge: React.FC<{
   show: boolean;
   delay?: number;
   initialOffset?: { x: number; y: number };
-}> = ({ memberName, memberColor, show, delay = 0, initialOffset = { x: 35, y: -25 } }) => {
+}> = ({ memberName, memberColor, show, delay = 0, initialOffset = { x: 45, y: -30 } }) => {
   return (
     <AnimatePresence>
       {show && (
@@ -31,7 +31,7 @@ const MusicPlayerCursorBadge: React.FC<{
             delay: delay / 1000,
             ease: [0.16, 1, 0.3, 1],
           }}
-          className="absolute -top-3 -right-2.5 flex items-center pointer-events-none select-none z-40 drop-shadow-md"
+          className="absolute -top-3 -right-2.5 flex items-center pointer-events-none select-none z-[70] drop-shadow-md"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" className="shrink-0 transform -rotate-12">
             <path
@@ -64,7 +64,7 @@ const MusicPlayerSelectionBox: React.FC<{
     <AnimatePresence>
       {show && (
         <motion.div
-          initial={{ opacity: 0, scale: 1.12 }}
+          initial={{ opacity: 0, scale: 1.15 }}
           animate={{ opacity: 0.95, scale: 1.0 }}
           exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.4 } }}
           transition={{
@@ -73,7 +73,7 @@ const MusicPlayerSelectionBox: React.FC<{
             ease: [0.16, 1, 0.3, 1],
           }}
           style={{ outline: `1.5px solid ${memberColor}` }}
-          className={`absolute ${className} pointer-events-none select-none z-30`}
+          className={`absolute ${className} pointer-events-none select-none z-[60] bg-transparent`}
         >
           <span className="absolute -top-1 -left-1 w-2 h-2 bg-white border shadow-xs z-10" style={{ borderColor: memberColor }} />
           <span className="absolute -top-1 -right-1 w-2 h-2 bg-white border shadow-xs z-10" style={{ borderColor: memberColor }} />
@@ -133,19 +133,24 @@ export const MusicPlayerProfile = forwardRef(
     const [isPlaying, setIsPlaying] = useState(getInitialPlaying);
     const [progress, setProgress] = useState(45);
     const [showInternalCursors, setShowInternalCursors] = useState(false);
+    const [triggerDrag, setTriggerDrag] = useState(false);
+    const [dragKey, setDragKey] = useState(0);
 
     useEffect(() => {
       if (!isHeroAnimating) {
         const timer = setTimeout(() => {
           setShowInternalCursors(true);
+          setTriggerDrag(true);
+          setDragKey((k) => k + 1);
           const hideTimer = setTimeout(() => {
             setShowInternalCursors(false);
-          }, 2800);
+          }, 3000);
           return () => clearTimeout(hideTimer);
-        }, 300);
+        }, 150);
         return () => clearTimeout(timer);
       } else {
         setShowInternalCursors(false);
+        setTriggerDrag(false);
       }
     }, [isHeroAnimating]);
 
@@ -189,125 +194,135 @@ export const MusicPlayerProfile = forwardRef(
       <div
         className={`p-4 rounded-[28px] shadow-xl border flex flex-col justify-between ${isDarkMode ? "bg-zinc-900 border-zinc-800 text-white" : "bg-white border-zinc-200 text-zinc-900"} w-full h-full relative`}
       >
-        {/* Top Section: Artwork, Info, Heart */}
-        <div className="flex items-center gap-4">
-          {/* 1. Artwork Section with Minji Cursor & Drag Animation */}
-          <div className="relative shrink-0">
-            <MusicPlayerSelectionBox memberColor="#0084FF" show={showInternalCursors} delay={0} />
-            <MusicPlayerCursorBadge memberName="Minji" memberColor="#0084FF" show={showInternalCursors} delay={0} />
-            <motion.div
-              initial={{ x: -28, y: -18, opacity: 0 }}
-              animate={{ x: 0, y: 0, opacity: 1 }}
-              transition={{ duration: 1.0, delay: 0.0, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <img
-                src={image}
-                alt="Profile"
-                loading="lazy"
-                className={`w-14 h-14 md:w-16 md:h-16 rounded-xl object-cover shadow-lg shrink-0 ${isDocked ? "anim-photo-bounce" : ""}`}
-              />
-            </motion.div>
-          </div>
-
-          <div className="flex-1 min-w-0 flex justify-between items-start gap-2">
-            {/* 2. Text Content Section with Hanni Cursor & Drag Animation */}
-            <div className="relative min-w-0 flex-1 py-0.5">
-              <MusicPlayerSelectionBox memberColor="#FF4088" show={showInternalCursors} delay={150} className="-inset-1.5 rounded-lg" />
-              <MusicPlayerCursorBadge memberName="Hanni" memberColor="#FF4088" show={showInternalCursors} delay={150} />
+        <motion.div
+          animate={{ opacity: isHeroAnimating ? 0 : 1 }}
+          transition={{ duration: 0.25 }}
+          className="w-full h-full flex flex-col justify-between relative"
+        >
+          {/* Top Section: Artwork, Info, Heart */}
+          <div className="flex items-center gap-4">
+            {/* 1. Artwork Section with Minji Cursor & Drag Animation */}
+            <div className="relative shrink-0">
+              <MusicPlayerSelectionBox memberColor="#0084FF" show={showInternalCursors} delay={0} className="-inset-2 rounded-xl" />
+              <MusicPlayerCursorBadge memberName="Minji" memberColor="#0084FF" show={showInternalCursors} delay={0} initialOffset={{ x: 50, y: -35 }} />
               <motion.div
-                initial={{ x: -35, y: 0, opacity: 0 }}
+                key={`art-${dragKey}`}
+                initial={triggerDrag ? { x: -35, y: -22, opacity: 0 } : { x: 0, y: 0, opacity: 1 }}
                 animate={{ x: 0, y: 0, opacity: 1 }}
-                transition={{ duration: 1.1, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 1.1, delay: 0.0, ease: [0.16, 1, 0.3, 1] }}
               >
-                <h3 className="font-bold text-base md:text-lg truncate leading-tight">
-                  hello.
-                </h3>
-                <p
-                  className={`text-xs md:text-sm truncate ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}
-                >
-                  {translations?.newJeansSong || "NewJeans is 5"}
-                </p>
+                <img
+                  src={image}
+                  alt="Profile"
+                  loading="lazy"
+                  className={`w-14 h-14 md:w-16 md:h-16 rounded-xl object-cover shadow-lg shrink-0 ${isDocked ? "anim-photo-bounce" : ""}`}
+                />
               </motion.div>
             </div>
 
-            {/* 3. Five Hearts Section with Danielle Cursor & Drag Animation */}
-            <div className="relative shrink-0 p-1">
-              <MusicPlayerSelectionBox memberColor="#FFD600" show={showInternalCursors} delay={300} className="-inset-1.5 rounded-md" />
-              <MusicPlayerCursorBadge memberName="Danielle" memberColor="#FFD600" show={showInternalCursors} delay={300} />
+            <div className="flex-1 min-w-0 flex justify-between items-start gap-2">
+              {/* 2. Text Content Section with Hanni Cursor & Drag Animation */}
+              <div className="relative min-w-0 flex-1 py-0.5">
+                <MusicPlayerSelectionBox memberColor="#FF4088" show={showInternalCursors} delay={200} className="-inset-2 rounded-lg" />
+                <MusicPlayerCursorBadge memberName="Hanni" memberColor="#FF4088" show={showInternalCursors} delay={200} initialOffset={{ x: -40, y: -30 }} />
+                <motion.div
+                  key={`text-${dragKey}`}
+                  initial={triggerDrag ? { x: -45, y: 0, opacity: 0 } : { x: 0, y: 0, opacity: 1 }}
+                  animate={{ x: 0, y: 0, opacity: 1 }}
+                  transition={{ duration: 1.2, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <h3 className="font-bold text-base md:text-lg truncate leading-tight">
+                    hello.
+                  </h3>
+                  <p
+                    className={`text-xs md:text-sm truncate ${isDarkMode ? "text-zinc-400" : "text-zinc-500"}`}
+                  >
+                    {translations?.newJeansSong || "NewJeans is 5"}
+                  </p>
+                </motion.div>
+              </div>
+
+              {/* 3. Five Hearts Section with Danielle Cursor & Drag Animation */}
+              <div className="relative shrink-0 p-1">
+                <MusicPlayerSelectionBox memberColor="#FFD600" show={showInternalCursors} delay={380} className="-inset-2 rounded-md" />
+                <MusicPlayerCursorBadge memberName="Danielle" memberColor="#FFD600" show={showInternalCursors} delay={380} initialOffset={{ x: 45, y: -28 }} />
+                <motion.div
+                  key={`hearts-${dragKey}`}
+                  initial={triggerDrag ? { x: 40, y: -28, opacity: 0 } : { x: 0, y: 0, opacity: 1 }}
+                  animate={{ x: 0, y: 0, opacity: 1 }}
+                  transition={{ duration: 1.2, delay: 0.38, ease: [0.16, 1, 0.3, 1] }}
+                  className="flex gap-1"
+                >
+                  <Heart size={14} className={`text-blue-500 fill-blue-500 transition-all duration-300 ${isDocked ? 'anim-glow-blue' : ''}`} />
+                  <Heart size={14} className={`text-pink-500 fill-pink-500 transition-all duration-300 ${isDocked ? 'anim-glow-pink' : ''}`} style={{ animationDelay: '200ms' }} />
+                  <Heart size={14} className={`text-yellow-500 fill-yellow-500 transition-all duration-300 ${isDocked ? 'anim-glow-yellow' : ''}`} style={{ animationDelay: '400ms' }} />
+                  <Heart size={14} className={`text-green-500 fill-green-500 transition-all duration-300 ${isDocked ? 'anim-glow-green' : ''}`} style={{ animationDelay: '600ms' }} />
+                  <Heart size={14} className={`text-purple-500 fill-purple-500 transition-all duration-300 ${isDocked ? 'anim-glow-purple' : ''}`} style={{ animationDelay: '800ms' }} />
+                </motion.div>
+              </div>
+            </div>
+          </div>
+
+          {/* Progress & Controls Container */}
+          <div ref={controlsRef} className="relative flex flex-col w-full pt-1">
+            {/* 4. Controls & Progress Bar Section with Haerin Cursor & Drag Animation */}
+            <div className="relative flex flex-col w-full">
+              <MusicPlayerSelectionBox memberColor="#00E676" show={showInternalCursors} delay={550} className="-inset-3 rounded-xl" />
+              <MusicPlayerCursorBadge memberName="Haerin" memberColor="#00E676" show={showInternalCursors} delay={550} initialOffset={{ x: 0, y: 45 }} />
+
               <motion.div
-                initial={{ x: 30, y: -22, opacity: 0 }}
+                key={`controls-${dragKey}`}
+                initial={triggerDrag ? { x: 0, y: 40, opacity: 0 } : { x: 0, y: 0, opacity: 1 }}
                 animate={{ x: 0, y: 0, opacity: 1 }}
-                transition={{ duration: 1.1, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                className="flex gap-1"
+                transition={{ duration: 1.3, delay: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                className="flex flex-col w-full"
               >
-                <Heart size={14} className={`text-blue-500 fill-blue-500 transition-all duration-300 ${isDocked ? 'anim-glow-blue' : ''}`} />
-                <Heart size={14} className={`text-pink-500 fill-pink-500 transition-all duration-300 ${isDocked ? 'anim-glow-pink' : ''}`} style={{ animationDelay: '200ms' }} />
-                <Heart size={14} className={`text-yellow-500 fill-yellow-500 transition-all duration-300 ${isDocked ? 'anim-glow-yellow' : ''}`} style={{ animationDelay: '400ms' }} />
-                <Heart size={14} className={`text-green-500 fill-green-500 transition-all duration-300 ${isDocked ? 'anim-glow-green' : ''}`} style={{ animationDelay: '600ms' }} />
-                <Heart size={14} className={`text-purple-500 fill-purple-500 transition-all duration-300 ${isDocked ? 'anim-glow-purple' : ''}`} style={{ animationDelay: '800ms' }} />
+                {/* Progress Bar */}
+                <div className="relative h-1 w-full bg-zinc-700/20 rounded-full mt-2 mb-2">
+                  <div
+                    className={`h-full rounded-full ${isDarkMode ? "bg-zinc-400" : "bg-zinc-600"}`}
+                    style={{ width: `${progress}%` }}
+                  ></div>
+                  {/* The circular thumb */}
+                  <div
+                    className={`absolute top-0 -mt-[3px] w-[10px] h-[10px] rounded-full shadow ${isDarkMode ? "bg-white" : "bg-black"}`}
+                    style={{ left: `calc(${progress}% - 5px)` }}
+                  ></div>
+                </div>
+
+                {/* Controls */}
+                <div className="flex items-center justify-center gap-6">
+                  <button aria-label="Previous track" className="opacity-70 hover:opacity-100 transition">
+                    <SkipBack size={20} />
+                  </button>
+                  <button
+                    aria-label={isPlaying ? "Pause" : "Play"}
+                    onClick={() => {
+                      if (isVinylAttached) {
+                        setIsPlaying(!isPlaying);
+                      }
+                    }}
+                    className={`p-2.5 rounded-full transition-all duration-300 ${isDarkMode ? "bg-white text-black" : "bg-black text-white"} ${
+                      !isVinylAttached
+                        ? "opacity-30 cursor-not-allowed"
+                        : "hover:scale-105 active:scale-95"
+                    }`}
+                    title={!isVinylAttached ? (translations?.attachVinyl || "Attach vinyl disc to play") : ""}
+                  >
+                    {isPlaying ? (
+                      <Pause size={20} fill="currentColor" />
+                    ) : (
+                      <Play size={20} fill="currentColor" />
+                    )}
+                  </button>
+                  <button aria-label="Next track" className="opacity-70 hover:opacity-100 transition">
+                    <SkipForward size={20} />
+                  </button>
+                </div>
               </motion.div>
             </div>
           </div>
-        </div>
-
-        {/* Progress & Controls Container */}
-        <div ref={controlsRef} className="relative flex flex-col w-full pt-1">
-          {/* 4. Controls & Progress Bar Section with Haerin Cursor & Drag Animation */}
-          <div className="relative flex flex-col w-full">
-            <MusicPlayerSelectionBox memberColor="#00E676" show={showInternalCursors} delay={450} className="-inset-2 rounded-xl" />
-            <MusicPlayerCursorBadge memberName="Haerin" memberColor="#00E676" show={showInternalCursors} delay={450} />
-
-            <motion.div
-              initial={{ x: 0, y: 32, opacity: 0 }}
-              animate={{ x: 0, y: 0, opacity: 1 }}
-              transition={{ duration: 1.2, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className="flex flex-col w-full"
-            >
-              {/* Progress Bar */}
-              <div className="relative h-1 w-full bg-zinc-700/20 rounded-full mt-2 mb-2">
-                <div
-                  className={`h-full rounded-full ${isDarkMode ? "bg-zinc-400" : "bg-zinc-600"}`}
-                  style={{ width: `${progress}%` }}
-                ></div>
-                {/* The circular thumb */}
-                <div
-                  className={`absolute top-0 -mt-[3px] w-[10px] h-[10px] rounded-full shadow ${isDarkMode ? "bg-white" : "bg-black"}`}
-                  style={{ left: `calc(${progress}% - 5px)` }}
-                ></div>
-              </div>
-
-              {/* Controls */}
-              <div className="flex items-center justify-center gap-6">
-                <button aria-label="Previous track" className="opacity-70 hover:opacity-100 transition">
-                  <SkipBack size={20} />
-                </button>
-                <button
-                  aria-label={isPlaying ? "Pause" : "Play"}
-                  onClick={() => {
-                    if (isVinylAttached) {
-                      setIsPlaying(!isPlaying);
-                    }
-                  }}
-                  className={`p-2.5 rounded-full transition-all duration-300 ${isDarkMode ? "bg-white text-black" : "bg-black text-white"} ${
-                    !isVinylAttached
-                      ? "opacity-30 cursor-not-allowed"
-                      : "hover:scale-105 active:scale-95"
-                  }`}
-                  title={!isVinylAttached ? (translations?.attachVinyl || "Attach vinyl disc to play") : ""}
-                >
-                  {isPlaying ? (
-                    <Pause size={20} fill="currentColor" />
-                  ) : (
-                    <Play size={20} fill="currentColor" />
-                  )}
-                </button>
-                <button aria-label="Next track" className="opacity-70 hover:opacity-100 transition">
-                  <SkipForward size={20} />
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        </div>
+        </motion.div>
       </div>
     );
   },
