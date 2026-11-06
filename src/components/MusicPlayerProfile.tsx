@@ -59,7 +59,8 @@ const MusicPlayerSelectionBox: React.FC<{
   show: boolean;
   className?: string;
   delay?: number;
-}> = ({ memberColor, show, className = "-inset-1.5 rounded-xl", delay = 0 }) => {
+  label?: string;
+}> = ({ memberColor, show, className = "-inset-1.5 rounded-xl", delay = 0, label }) => {
   return (
     <AnimatePresence>
       {show && (
@@ -75,6 +76,14 @@ const MusicPlayerSelectionBox: React.FC<{
           style={{ outline: `1.5px solid ${memberColor}` }}
           className={`absolute ${className} pointer-events-none select-none z-[60] bg-transparent`}
         >
+          {label && (
+            <div
+              className="absolute -top-[20px] left-0 px-2 py-0.5 rounded-t-sm text-[10px] font-mono font-bold text-white shadow-md flex items-center whitespace-nowrap z-20"
+              style={{ backgroundColor: memberColor }}
+            >
+              <span>{label}</span>
+            </div>
+          )}
           <span className="absolute -top-1 -left-1 w-2 h-2 bg-white border shadow-xs z-10" style={{ borderColor: memberColor }} />
           <span className="absolute -top-1 -right-1 w-2 h-2 bg-white border shadow-xs z-10" style={{ borderColor: memberColor }} />
           <span className="absolute -bottom-1 -left-1 w-2 h-2 bg-white border shadow-xs z-10" style={{ borderColor: memberColor }} />
@@ -203,7 +212,7 @@ export const MusicPlayerProfile = forwardRef(
           <div className="flex items-center gap-4">
             {/* 1. Artwork Section with Minji Cursor & Drag Animation */}
             <div className="relative shrink-0">
-              <MusicPlayerSelectionBox memberColor="#0084FF" show={showInternalCursors} delay={0} className="-inset-2 rounded-xl" />
+              <MusicPlayerSelectionBox memberColor="#0084FF" show={showInternalCursors} delay={0} className="-inset-2 rounded-xl" label="Artwork · Minji" />
               <MusicPlayerCursorBadge memberName="Minji" memberColor="#0084FF" show={showInternalCursors} delay={0} initialOffset={{ x: 50, y: -35 }} />
               <motion.div
                 key={`art-${dragKey}`}
@@ -223,7 +232,7 @@ export const MusicPlayerProfile = forwardRef(
             <div className="flex-1 min-w-0 flex justify-between items-start gap-2">
               {/* 2. Text Content Section with Hanni Cursor & Drag Animation */}
               <div className="relative min-w-0 flex-1 py-0.5">
-                <MusicPlayerSelectionBox memberColor="#FF4088" show={showInternalCursors} delay={200} className="-inset-2 rounded-lg" />
+                <MusicPlayerSelectionBox memberColor="#FF4088" show={showInternalCursors} delay={200} className="-inset-2 rounded-lg" label="Text · Hanni" />
                 <MusicPlayerCursorBadge memberName="Hanni" memberColor="#FF4088" show={showInternalCursors} delay={200} initialOffset={{ x: -40, y: -30 }} />
                 <motion.div
                   key={`text-${dragKey}`}
@@ -244,7 +253,7 @@ export const MusicPlayerProfile = forwardRef(
 
               {/* 3. Five Hearts Section with Danielle Cursor & Drag Animation */}
               <div className="relative shrink-0 p-1">
-                <MusicPlayerSelectionBox memberColor="#FFD600" show={showInternalCursors} delay={380} className="-inset-2 rounded-md" />
+                <MusicPlayerSelectionBox memberColor="#FFD600" show={showInternalCursors} delay={380} className="-inset-2 rounded-md" label="Hearts · Danielle" />
                 <MusicPlayerCursorBadge memberName="Danielle" memberColor="#FFD600" show={showInternalCursors} delay={380} initialOffset={{ x: 45, y: -28 }} />
                 <motion.div
                   key={`hearts-${dragKey}`}
@@ -267,7 +276,7 @@ export const MusicPlayerProfile = forwardRef(
           <div ref={controlsRef} className="relative flex flex-col w-full pt-1">
             {/* 4. Controls & Progress Bar Section with Haerin Cursor & Drag Animation */}
             <div className="relative flex flex-col w-full">
-              <MusicPlayerSelectionBox memberColor="#00E676" show={showInternalCursors} delay={550} className="-inset-3 rounded-xl" />
+              <MusicPlayerSelectionBox memberColor="#00E676" show={showInternalCursors} delay={550} className="-inset-3 rounded-xl" label="Controls · Haerin" />
               <MusicPlayerCursorBadge memberName="Haerin" memberColor="#00E676" show={showInternalCursors} delay={550} initialOffset={{ x: 0, y: 45 }} />
 
               <motion.div
