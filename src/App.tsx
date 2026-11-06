@@ -2476,6 +2476,7 @@ export default function App() {
   useEffect(() => {
     let cachedTop = 0;
     let cachedHeight = 0;
+    let hasMeasured = false;
 
     const measure = () => {
       const element = aboutScrollRef.current;
@@ -2484,6 +2485,7 @@ export default function App() {
       const scrollTop = window.scrollY || window.pageYOffset;
       cachedTop = rect.top + scrollTop;
       cachedHeight = rect.height;
+      hasMeasured = true;
     };
 
     let isTicking = false;
@@ -2491,7 +2493,7 @@ export default function App() {
     const handleScroll = () => {
       if (!isTicking) {
         window.requestAnimationFrame(() => {
-          if (!cachedTop && !cachedHeight) measure();
+          if (!hasMeasured || cachedHeight === 0) measure();
           const scrollTop = window.scrollY || window.pageYOffset;
           const viewportHeight = window.innerHeight;
 
@@ -2525,6 +2527,7 @@ export default function App() {
     };
 
     const handleResize = () => {
+      hasMeasured = false;
       measure();
       handleScroll();
     };
