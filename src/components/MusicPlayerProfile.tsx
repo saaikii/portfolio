@@ -25,27 +25,26 @@ export const MusicPlayerProfile = forwardRef(
     const getInitialDocked = () => {
       try {
         const consent = localStorage.getItem("cookieConsent");
-        if (consent === "true") {
-          return localStorage.getItem("musicPlayerDocked") === "true";
-        }
-        return sessionStorage.getItem("musicPlayerDocked") === "true";
+        const storage = consent === "true" ? localStorage : sessionStorage;
+        const val = storage.getItem("musicPlayerDocked");
+        if (val !== null) return val === "true";
+        return true;
       } catch (e) {
-        return false;
+        return true;
       }
     };
 
     const getInitialPlaying = () => {
       try {
         const consent = localStorage.getItem("cookieConsent");
-        const isDockedLocal = consent === "true"
-          ? localStorage.getItem("musicPlayerDocked") === "true"
-          : sessionStorage.getItem("musicPlayerDocked") === "true";
-        const isVinylAttachedLocal = consent === "true"
-          ? localStorage.getItem("vinylAttached") === "true"
-          : sessionStorage.getItem("vinylAttached") === "true";
-        return isDockedLocal && isVinylAttachedLocal;
+        const storage = consent === "true" ? localStorage : sessionStorage;
+        const isDockedLocal = storage.getItem("musicPlayerDocked");
+        const isVinylAttachedLocal = storage.getItem("vinylAttached");
+        const docked = isDockedLocal !== null ? isDockedLocal === "true" : true;
+        const vinyl = isVinylAttachedLocal !== null ? isVinylAttachedLocal === "true" : true;
+        return docked && vinyl;
       } catch (e) {
-        return false;
+        return true;
       }
     };
 

@@ -1,10 +1,110 @@
 import React, { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useTransform } from "motion/react";
 import { Briefcase, ChevronLeft } from "lucide-react";
 import TextEmerge from "./TextEmerge";
 import { InkRevealPortrait } from "./InkRevealPortrait";
 import { type Experience } from "./ExperienceAccordionItem";
 import { type Certification } from "./CertificationAccordionItem";
+
+const ContainerDragCursor: React.FC<{
+  progress: any;
+  range: [number, number];
+  memberName: string;
+  memberColor: string;
+  className?: string;
+}> = ({ progress, range, memberName, memberColor, className = "-inset-2" }) => {
+  const cursorOpacity = useTransform(progress, (latest: number) => {
+    if (latest <= range[0] || latest >= range[1]) return 0;
+    return 1;
+  });
+
+  const cursorFlyX = useTransform(progress, (latest: number) => {
+    if (latest <= range[0]) return 45;
+    if (latest >= range[1]) return 20;
+    const pct = (latest - range[0]) / (range[1] - range[0]);
+    if (pct < 0.25) return 45 * (1 - pct / 0.25);
+    if (pct > 0.82) return 20 * ((pct - 0.82) / 0.18);
+    return 0;
+  });
+
+  const cursorFlyY = useTransform(progress, (latest: number) => {
+    if (latest <= range[0]) return -30;
+    if (latest >= range[1]) return -12;
+    const pct = (latest - range[0]) / (range[1] - range[0]);
+    if (pct < 0.25) return -30 * (1 - pct / 0.25);
+    if (pct > 0.82) return -12 * ((pct - 0.82) / 0.18);
+    return 0;
+  });
+
+  const boxScale = useTransform(progress, (latest: number) => {
+    if (latest <= range[0]) return 1.12;
+    if (latest >= range[1]) return 0.95;
+    const pct = (latest - range[0]) / (range[1] - range[0]);
+    if (pct < 0.22) return 1.12 - 0.12 * (pct / 0.22);
+    if (pct > 0.82) return 1.0 - 0.05 * ((pct - 0.82) / 0.18);
+    return 1.0;
+  });
+
+  return (
+    <motion.div
+      style={{
+        opacity: cursorOpacity,
+        scale: boxScale,
+        outline: `1.5px solid ${memberColor}`,
+      }}
+      className={`absolute ${className} rounded-xl pointer-events-none select-none z-50`}
+    >
+      {/* Corner Handles */}
+      <div
+        className="absolute -top-1 -left-1 w-2 h-2 bg-white border shadow-xs z-10"
+        style={{ borderColor: memberColor }}
+      />
+      <div
+        className="absolute -top-1 -right-1 w-2 h-2 bg-white border shadow-xs z-10"
+        style={{ borderColor: memberColor }}
+      />
+      <div
+        className="absolute -bottom-1 -left-1 w-2 h-2 bg-white border shadow-xs z-10"
+        style={{ borderColor: memberColor }}
+      />
+      <div
+        className="absolute -bottom-1 -right-1 w-2 h-2 bg-white border shadow-xs z-10"
+        style={{ borderColor: memberColor }}
+      />
+
+      {/* Member Cursor Badge flying in & dragging container */}
+      <motion.div
+        style={{
+          x: cursorFlyX,
+          y: cursorFlyY,
+        }}
+        className="absolute -top-4 -right-3 flex items-center pointer-events-none drop-shadow-md z-20"
+      >
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          className="shrink-0 transform -rotate-12"
+        >
+          <path
+            d="M5.5 3.2L18.8 11.2C19.7 11.7 19.4 13.1 18.3 13.3L12.5 14.1L8.9 19.6C8.2 20.6 6.8 20.1 6.7 18.9L5.5 3.2Z"
+            fill={memberColor}
+            stroke="white"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <span
+          className="ml-0.5 px-1.5 py-0.2 rounded-full text-[9px] font-bold text-white whitespace-nowrap shadow-md tracking-wider"
+          style={{ backgroundColor: memberColor }}
+        >
+          {memberName}
+        </span>
+      </motion.div>
+    </motion.div>
+  );
+};
 
 interface AboutCarouselProps {
   isDarkMode: boolean;
@@ -40,6 +140,7 @@ interface AboutCarouselProps {
     range: [number, number];
     isItalic?: boolean;
     isDarkMode: boolean;
+    cursorIndex?: number;
     children: React.ReactNode;
   }>;
 }
@@ -208,7 +309,14 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
       {/* --- Top Navigation Header (Swiss Minimalist Editorial Tabs) --- */}
       <div className="w-full flex flex-wrap md:flex-nowrap items-center justify-between gap-3 sm:gap-4 pb-3 sm:pb-5 transition-colors duration-300 shrink-0">
         {/* Editorial Tab Items */}
-        <div className="flex items-center gap-3 sm:gap-8 font-mono text-[11px] sm:text-xs tracking-widest uppercase overflow-x-auto no-scrollbar py-1">
+        <div className="relative flex items-center gap-3 sm:gap-8 font-mono text-[11px] sm:text-xs tracking-widest uppercase overflow-x-auto no-scrollbar py-1">
+          <ContainerDragCursor
+            progress={aboutScrollProgress}
+            range={[0.46, 0.54]}
+            memberName="Hyein"
+            memberColor="#9C27B0"
+            className="-inset-1"
+          />
           {slides.map((s, idx) => {
             const isActive = activeSlide === idx;
             const isSecondaryTab = s.id === "academic" || s.id === "certifications";
@@ -284,7 +392,14 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
         </div>
 
         {/* Resume Action Button (Desktop Only) */}
-        <div className="hidden md:flex relative group p-[1px] rounded-full overflow-hidden transition-transform duration-300 hover:scale-[1.02] shadow-md shrink-0 border" style={{ borderColor: 'var(--theme-color-hex)' }}>
+        <div className="hidden md:flex relative group p-[1px] rounded-full transition-transform duration-300 hover:scale-[1.02] shadow-md shrink-0 border" style={{ borderColor: 'var(--theme-color-hex)' }}>
+          <ContainerDragCursor
+            progress={aboutScrollProgress}
+            range={[0.47, 0.55]}
+            memberName="Minji"
+            memberColor="#0084FF"
+            className="-inset-1 rounded-full"
+          />
           <button
             onClick={onOpenResume}
             type="button"
@@ -367,6 +482,7 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                         range={[wordStart, wordEnd]}
                         isItalic={isItalic}
                         isDarkMode={isDarkMode}
+                        cursorIndex={idx + 3}
                       >
                         {word}
                       </WordComponent>
@@ -454,15 +570,21 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                         ))}
                       </motion.h3>
 
-                      <div className="flex flex-col items-center md:items-start justify-center w-full max-w-2xl text-center md:text-left">
+                      <div className="flex flex-col items-center md:items-start justify-center w-full max-w-2xl text-center md:text-left relative">
                         <motion.div
                           style={{
                             opacity: introBioOpacity,
                             y: introBioY,
                             willChange: "transform, opacity",
                           }}
-                          className="p-1 -m-1 rounded-2xl cursor-pointer transition-colors duration-200"
+                          className="relative p-1 -m-1 rounded-2xl cursor-pointer transition-colors duration-200"
                         >
+                          <ContainerDragCursor
+                            progress={aboutScrollProgress}
+                            range={[0.51, 0.59]}
+                            memberName="Danielle"
+                            memberColor="#FFD600"
+                          />
                           <TextEmerge
                             text={activeLang.aboutBio}
                             tag="p"
@@ -491,9 +613,16 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                   y: profileColumnY,
                   willChange: "transform, opacity",
                 }}
-                className="hidden md:flex absolute right-0 top-0 w-[44%] lg:w-[40%] h-full z-10 items-center justify-center"
+                className="hidden md:flex absolute right-0 top-0 w-[44%] lg:w-[40%] h-full z-10 items-center justify-center relative"
               >
                 <div className="relative w-full h-[88%] pointer-events-auto">
+                  <ContainerDragCursor
+                    progress={aboutScrollProgress}
+                    range={[0.48, 0.58]}
+                    memberName="Haerin"
+                    memberColor="#00E676"
+                    className="-inset-2"
+                  />
                   <motion.div
                     className="flex md:hidden absolute top-1/2 -translate-y-1/2 items-center justify-center cursor-pointer pointer-events-auto transition-all duration-700 ease-[0.16,1,0.3,1] z-50 group hover:scale-105 opacity-90 hover:opacity-100 touch-manipulation select-none"
                     style={{

@@ -37,7 +37,7 @@ import {
   useMotionValue,
   useInView,
 } from "motion/react";
-import Tiles from "./components/Tiles";
+import CollaborativeHeroCursors from "./components/CollaborativeHeroCursors";
 import { startSequentialPreload } from "./utils/assetPreloader";
 import { isCrawlerOrAuditBot } from "./utils/isAuditBot";
 import HoverImageReveal from "./components/HoverImageReveal";
@@ -177,18 +177,28 @@ const AnimatedPercentage = ({ value, duration = 1200 }: { value: number; duratio
   return <>{formattedValue}%</>;
 };
 
+const ABOUT_MEMBER_CURSORS = [
+  { name: "Minji", color: "#0084FF" },
+  { name: "Hanni", color: "#FF4088" },
+  { name: "Danielle", color: "#FFD600" },
+  { name: "Haerin", color: "#00E676" },
+  { name: "Hyein", color: "#9C27B0" },
+];
+
 const Word = ({
   children,
   progress,
   range,
   isItalic,
   isDarkMode,
+  cursorIndex,
 }: {
-  children: string;
+  children: React.ReactNode;
   progress: any;
   range: [number, number];
   isItalic?: boolean;
   isDarkMode: boolean;
+  cursorIndex?: number;
   key?: string;
 }) => {
   const opacity = useTransform(progress, (latest: number) => {
@@ -198,11 +208,56 @@ const Word = ({
   });
 
   const x = useTransform(progress, (latest: number) => {
-    if (latest <= range[0]) return -30;
+    if (latest <= range[0]) return -35;
     if (latest >= range[1]) return 0;
     const pct = (latest - range[0]) / (range[1] - range[0]);
-    return -30 * (1 - pct);
+    return -35 * (1 - pct);
   });
+
+  const cursorOpacity = useTransform(progress, (latest: number) => {
+    if (latest <= range[0] || latest >= range[1]) return 0;
+    return 1;
+  });
+
+  const cursorFlyX = useTransform(progress, (latest: number) => {
+    if (latest <= range[0]) return 35;
+    if (latest >= range[1]) return 15;
+    const pct = (latest - range[0]) / (range[1] - range[0]);
+    if (pct < 0.25) return 35 * (1 - pct / 0.25);
+    if (pct > 0.85) return 15 * ((pct - 0.85) / 0.15);
+    return 0;
+  });
+
+  const cursorFlyY = useTransform(progress, (latest: number) => {
+    if (latest <= range[0]) return -22;
+    if (latest >= range[1]) return -10;
+    const pct = (latest - range[0]) / (range[1] - range[0]);
+    if (pct < 0.25) return -22 * (1 - pct / 0.25);
+    if (pct > 0.85) return -10 * ((pct - 0.85) / 0.15);
+    return 0;
+  });
+
+  const boxScale = useTransform(progress, (latest: number) => {
+    if (latest <= range[0]) return 1.15;
+    if (latest >= range[1]) return 0.95;
+    const pct = (latest - range[0]) / (range[1] - range[0]);
+    if (pct < 0.22) return 1.15 - 0.15 * (pct / 0.22);
+    if (pct > 0.85) return 1.0 - 0.05 * ((pct - 0.85) / 0.15);
+    return 1.0;
+  });
+
+  const memberIndex = useMemo(() => {
+    if (typeof cursorIndex === "number") return Math.abs(cursorIndex) % ABOUT_MEMBER_CURSORS.length;
+    let hash = 0;
+    const str = String(children || "");
+    for (let i = 0; i < str.length; i++) {
+      hash = (hash << 5) - hash + str.charCodeAt(i);
+      hash |= 0;
+    }
+    return Math.abs(hash) % ABOUT_MEMBER_CURSORS.length;
+  }, [children, cursorIndex]);
+
+  const member = ABOUT_MEMBER_CURSORS[memberIndex];
 
   return (
     <motion.span
@@ -212,7 +267,7 @@ const Word = ({
         willChange: "transform, opacity",
         color: isItalic ? "var(--theme-color-hex)" : undefined
       }}
-      className={`inline-block transition-colors duration-300 ${
+      className={`relative inline-block transition-colors duration-300 my-0.5 mx-[1px] ${
         isItalic
           ? "font-display italic font-normal pr-1"
           : isDarkMode
@@ -220,7 +275,53 @@ const Word = ({
             : "text-zinc-900 font-light"
       }`}
     >
+      {/* Figma Selection Outline Box around active Word being dragged */}
+      <motion.span
+        style={{
+          opacity: cursorOpacity,
+          scale: boxScale,
+          outline: `1.5px solid ${member.color}`,
+        }}
+        className="absolute -inset-1 rounded-xs pointer-events-none select-none z-30"
+      >
+        <span className="absolute -top-0.5 -left-0.5 w-1 h-1 bg-white border border-black/40 z-10" />
+        <span className="absolute -top-0.5 -right-0.5 w-1 h-1 bg-white border border-black/40 z-10" />
+        <span className="absolute -bottom-0.5 -left-0.5 w-1 h-1 bg-white border border-black/40 z-10" />
+        <span className="absolute -bottom-0.5 -right-0.5 w-1 h-1 bg-white border border-black/40 z-10" />
+      </motion.span>
+
       {children}
+      {/* Collaborative Member Cursor flying in & dragging this word */}
+      <motion.span
+        style={{
+          opacity: cursorOpacity,
+          x: cursorFlyX,
+          y: cursorFlyY,
+        }}
+        className="absolute -top-3.5 -right-2 flex items-center pointer-events-none select-none z-40 drop-shadow-md"
+      >
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          className="shrink-0 transform -rotate-12"
+        >
+          <path
+            d="M5.5 3.2L18.8 11.2C19.7 11.7 19.4 13.1 18.3 13.3L12.5 14.1L8.9 19.6C8.2 20.6 6.8 20.1 6.7 18.9L5.5 3.2Z"
+            fill={member.color}
+            stroke="white"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <span
+          className="ml-0.5 px-1.2 py-0.2 rounded-full text-[8.5px] font-bold text-white whitespace-nowrap shadow-xs tracking-wider"
+          style={{ backgroundColor: member.color }}
+        >
+          {member.name}
+        </span>
+      </motion.span>
     </motion.span>
   );
 };
@@ -1267,24 +1368,24 @@ export default function App() {
   const [isMusicPlayerDocked, setIsMusicPlayerDocked] = useState<boolean>(() => {
     try {
       const consent = localStorage.getItem("cookieConsent");
-      if (consent === "true") {
-        return localStorage.getItem("musicPlayerDocked") === "true";
-      }
-      return sessionStorage.getItem("musicPlayerDocked") === "true";
+      const storage = consent === "true" ? localStorage : sessionStorage;
+      const val = storage.getItem("musicPlayerDocked");
+      if (val !== null) return val === "true";
+      return true;
     } catch {
-      return false;
+      return true;
     }
   });
 
   const [isVinylAttached, setIsVinylAttached] = useState<boolean>(() => {
     try {
       const consent = localStorage.getItem("cookieConsent");
-      if (consent === "true") {
-        return localStorage.getItem("vinylAttached") === "true";
-      }
-      return sessionStorage.getItem("vinylAttached") === "true";
+      const storage = consent === "true" ? localStorage : sessionStorage;
+      const val = storage.getItem("vinylAttached");
+      if (val !== null) return val === "true";
+      return true;
     } catch {
-      return false;
+      return true;
     }
   });
 
@@ -1623,13 +1724,18 @@ export default function App() {
     }
   };
   const isAudit = isCrawlerOrAuditBot();
-  const [isAppLoading, setIsAppLoading] = useState(!isAudit);
+  const [isAppLoading, setIsAppLoading] = useState(false);
   const [scrollCurtainPhase, setScrollCurtainPhase] = useState<"idle" | "incoming" | "revealing">("idle");
-  const [progress, setProgress] = useState(isAudit ? 100 : 0);
+  const [progress, setProgress] = useState(100);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
 
-  const [startMainAnimations, setStartMainAnimations] = useState(isAudit);
+  const [startMainAnimations, setStartMainAnimations] = useState(true);
   const [isMobileDevice, setIsMobileDevice] = useState(false);
+  const [isHeroAnimating, setIsHeroAnimating] = useState(true);
+
+  const handleHeroAnimComplete = useCallback(() => {
+    setIsHeroAnimating(false);
+  }, []);
 
   const isAnyModalOpenRef = useRef(false);
 
@@ -2347,32 +2453,25 @@ export default function App() {
   const aboutScrollProgress = useMotionValue(0);
   const aboutEntranceProgress = useMotionValue(0);
 
-  const smoothedHeroScroll = useSpring(heroScroll, {
-    stiffness: 150,
-    damping: 25,
-    mass: 0.1,
-    restDelta: 0.0001,
-  });
-
   const scale = useTransform(
-    smoothedHeroScroll,
+    heroScroll,
     [0, 0.25, 0.5, 0.75, 1],
     isMobileDevice ? [1, 1.8, 3.2, 12, 12] : [1, 2.2, 6, 30, 30]
   );
 
   const heroScrollOpacity = useTransform(
-    smoothedHeroScroll,
+    heroScroll,
     [0, 0.25, 0.5, 0.75, 1],
     [1, 1, 0.5, 0, 0]
   );
 
   const homeOverlayOpacity = useTransform(
-    smoothedHeroScroll,
+    heroScroll,
     [0, 0.25, 0.5, 0.75, 1],
     [0, 0, 0.7, 0.7, 0]
   );
-  const physicsOpacity = useTransform(smoothedHeroScroll, [0, 0.1], [1, 0]);
-  const physicsDisplay = useTransform(smoothedHeroScroll, (val) => val >= 0.1 ? "none" : "block");
+  const physicsOpacity = useTransform(heroScroll, [0, 0.1], [1, 0]);
+  const physicsDisplay = useTransform(heroScroll, (val) => val >= 0.1 ? "none" : "block");
 
   useEffect(() => {
     let cachedTop = 0;
@@ -2589,24 +2688,24 @@ export default function App() {
   const isMusicPlayerDockedPersisted = (): boolean => {
     try {
       const consent = localStorage.getItem("cookieConsent");
-      if (consent === "true") {
-        return localStorage.getItem("musicPlayerDocked") === "true";
-      }
-      return sessionStorage.getItem("musicPlayerDocked") === "true";
+      const storage = consent === "true" ? localStorage : sessionStorage;
+      const val = storage.getItem("musicPlayerDocked");
+      if (val !== null) return val === "true";
+      return true;
     } catch (e) {
-      return false;
+      return true;
     }
   };
 
   const isVinylAttachedPersisted = (): boolean => {
     try {
       const consent = localStorage.getItem("cookieConsent");
-      if (consent === "true") {
-        return localStorage.getItem("vinylAttached") === "true";
-      }
-      return sessionStorage.getItem("vinylAttached") === "true";
+      const storage = consent === "true" ? localStorage : sessionStorage;
+      const val = storage.getItem("vinylAttached");
+      if (val !== null) return val === "true";
+      return true;
     } catch {
-      return false;
+      return true;
     }
   };
 
@@ -2657,6 +2756,22 @@ export default function App() {
 
     isMusicPlayerDockedRef.current = initiallyDocked;
     isVinylAttachedRef.current = initiallyVinylAttached;
+    lastAttachedRef.current = initiallyVinylAttached;
+    vinylAttachProgressRef.current = 1.0;
+
+    let cachedDockPos = { dockX: 0, dockY: 0 };
+    const updateCachedDockPos = () => {
+      const dockStation = document.getElementById("dock-station");
+      if (dockStation && sceneRef.current) {
+        const dockRect = dockStation.getBoundingClientRect();
+        const sRect = sceneRef.current.getBoundingClientRect();
+        cachedDockPos = {
+          dockX: dockRect.left - sRect.left + dockRect.width / 2,
+          dockY: dockRect.top - sRect.top + dockRect.height / 2,
+        };
+      }
+    };
+    updateCachedDockPos();
 
     const bodies = {
       photo: Bodies.rectangle(
@@ -2714,22 +2829,44 @@ export default function App() {
             musicPlayerRef.current.setIsPlaying(initiallyVinylAttached);
             musicPlayerRef.current.setIsDocked(true);
           }
-        } else {
-          const startX = key === "photo" ? 0.35 : 0.65;
+        } else if (key === "vinyl" && isCurrentlyDocked && initiallyVinylAttached) {
+          const dockRect = dockStation.getBoundingClientRect();
+          const dockX = dockRect.left - initialSceneRect.left + dockRect.width / 2;
+          const dockY = dockRect.top - initialSceneRect.top + dockRect.height / 2;
+          const offsetPlayer = isMobile ? 110 : 140;
           Matter.Body.setPosition(body, {
-            x:
-              initialSceneRect.width *
-              (startX + (Math.random() * 0.08 - 0.04)),
-            y: key === "photo" ? (-150 - Math.random() * 200) : (-250 - Math.random() * 200),
+            x: dockX - offsetPlayer,
+            y: dockY,
           });
+          Matter.Body.setVelocity(body, { x: 0, y: 0 });
+          Matter.Body.setAngle(body, 0);
+          Matter.Body.setAngularVelocity(body, 0);
+        } else {
+          const properX = key === "photo"
+            ? (isMobile ? initialSceneRect.width * 0.5 : initialSceneRect.width * 0.22)
+            : (isMobile ? initialSceneRect.width * 0.5 : initialSceneRect.width * 0.78);
+          const properY = key === "photo"
+            ? (isMobile ? 130 : initialSceneRect.height * 0.26)
+            : (isMobile ? 270 : initialSceneRect.height * 0.76);
+          Matter.Body.setPosition(body, {
+            x: properX,
+            y: properY,
+          });
+          Matter.Body.setVelocity(body, { x: 0, y: 0 });
+          Matter.Body.setAngle(body, 0);
+          Matter.Body.setAngularVelocity(body, 0);
         }
       });
 
+      if (photoRef.current) {
+        photoRef.current.style.opacity = "1";
+      }
+      if (vinylRef.current) {
+        vinylRef.current.style.opacity = "1";
+      }
+
       // Make elements visible only if simulation is active
       if (!isSimulationActiveRef.current) return;
-
-      if (photoRef.current) photoRef.current.style.opacity = "1";
-      if (vinylRef.current) vinylRef.current.style.opacity = "1";
     }, 100);
 
     const leftWall = Bodies.rectangle(
@@ -3054,15 +3191,12 @@ export default function App() {
 
       // Check if we are actively dragging the photo body
       if (!isMobileNow && mouseConstraint.body === body) {
-        if (dockStation && sceneRef.current) {
-          const dockRect = dockStation.getBoundingClientRect();
-          const sceneRect = sceneRef.current.getBoundingClientRect();
-          const dockX = dockRect.left - sceneRect.left + dockRect.width / 2;
-          const dockY = dockRect.top - sceneRect.top + dockRect.height / 2;
+        if (dockStation) {
+          const { dockX, dockY } = cachedDockPos;
           const bodyX = body.position.x;
           const bodyY = body.position.y;
 
-          if (Math.abs(bodyX - dockX) < 150 && Math.abs(bodyY - dockY) < 150) {
+          if (dockX > 0 && dockY > 0 && Math.abs(bodyX - dockX) < 150 && Math.abs(bodyY - dockY) < 150) {
             if (!dockStation.classList.contains("dock-station-hovered")) {
               dockStation.classList.add("dock-station-hovered");
             }
@@ -3078,6 +3212,7 @@ export default function App() {
     // Resize handler
     const handleResize = () => {
       if (!sceneRef.current) return;
+      updateCachedDockPos();
       const rect = sceneRef.current.getBoundingClientRect();
       Matter.Body.setPosition(leftWall, { x: -25, y: rect.height / 2 });
       Matter.Body.setPosition(rightWall, {
@@ -3089,13 +3224,13 @@ export default function App() {
       const isMobileNow = window.innerWidth < 768;
       const dockStation = document.getElementById("dock-station");
       if (isMusicPlayerDockedPersisted() && !isMobileNow && dockStation) {
-        const dockRect = dockStation.getBoundingClientRect();
-        const dockX = dockRect.left - rect.left + dockRect.width / 2;
-        const dockY = dockRect.top - rect.top + dockRect.height / 2;
-        Matter.Body.setPosition(bodies.photo, { x: dockX, y: dockY });
-        Matter.Body.setVelocity(bodies.photo, { x: 0, y: 0 });
-        Matter.Body.setAngle(bodies.photo, 0);
-        Matter.Body.setAngularVelocity(bodies.photo, 0);
+        const { dockX, dockY } = cachedDockPos;
+        if (dockX > 0 && dockY > 0) {
+          Matter.Body.setPosition(bodies.photo, { x: dockX, y: dockY });
+          Matter.Body.setVelocity(bodies.photo, { x: 0, y: 0 });
+          Matter.Body.setAngle(bodies.photo, 0);
+          Matter.Body.setAngularVelocity(bodies.photo, 0);
+        }
       }
     };
 
@@ -3133,9 +3268,13 @@ export default function App() {
     };
     window.addEventListener("resize", handleResizeFloor);
 
-    Runner.run(Runner.create(), engine);
+    const runner = Runner.create();
+    const runnerTimer = setTimeout(() => {
+      Runner.run(runner, engine);
+    }, 2400);
 
     return () => {
+      clearTimeout(runnerTimer);
       Matter.Engine.clear(engine);
       engineRef.current = null;
       physicsObjectsRef.current = null;
@@ -3155,10 +3294,10 @@ export default function App() {
     };
 
     const isAnyModalOpen = !!selectedProject || isResumeOpen || isContactModalOpen;
-    const shouldLockScroll = isAnyModalOpen || isAppLoading;
+    const shouldLockScroll = isAnyModalOpen || isAppLoading || isHeroAnimating;
 
     if (shouldLockScroll) {
-      if (document.body.style.position !== "fixed" && !isAppLoading) {
+      if (document.body.style.position !== "fixed" && !isAppLoading && !isHeroAnimating) {
         const currentScrollY = window.scrollY;
         scrollPositionRef.current = currentScrollY;
         document.body.style.overflow = "hidden";
@@ -3166,7 +3305,7 @@ export default function App() {
         document.body.style.top = `-${currentScrollY}px`;
         document.body.style.width = "100%";
         document.documentElement.style.overflow = "hidden";
-      } else if (isAppLoading) {
+      } else if (isAppLoading || isHeroAnimating) {
         document.body.style.overflow = "hidden";
       }
       lenisRef.current?.stop();
@@ -3196,7 +3335,7 @@ export default function App() {
       window.addEventListener("keydown", handleKeyDown);
     }
 
-    // Completely block all touch, wheel, and keyboard scrolling while the app is preloading
+    // Completely block all touch, wheel, and keyboard scrolling while the app is preloading or hero assembly is animating
     const preventDefault = (e: Event) => {
       e.preventDefault();
     };
@@ -3208,10 +3347,12 @@ export default function App() {
       }
     };
 
-    if (isAppLoading) {
-      // Force page back to top immediately during preloading
-      window.scrollTo(0, 0);
-      lenisRef.current?.scrollTo(0, { immediate: true });
+    if (isAppLoading || isHeroAnimating) {
+      // Force page back to top immediately during preloading or hero assembly
+      if (window.scrollY > 0) {
+        window.scrollTo(0, 0);
+        lenisRef.current?.scrollTo(0, { immediate: true });
+      }
 
       window.addEventListener("wheel", preventDefault, { passive: false });
       window.addEventListener("touchmove", preventDefault, { passive: false });
@@ -3242,7 +3383,7 @@ export default function App() {
       window.removeEventListener("touchmove", preventDefault);
       window.removeEventListener("keydown", preventScrollKeys);
     };
-  }, [selectedProject, isResumeOpen, isContactModalOpen, isAppLoading]);
+  }, [selectedProject, isResumeOpen, isContactModalOpen, isAppLoading, isHeroAnimating]);
 
   useEffect(() => {
     if (selectedProject) {
@@ -3319,21 +3460,19 @@ export default function App() {
 
             if (!isCurrentlyDocked) {
               if (photoBody) {
-                Matter.Body.setPosition(photoBody, {
-                  x: rect.width * (0.35 + (Math.random() * 0.08 - 0.04)),
-                  y: -150 - Math.random() * 200,
-                });
+                const properX = isMobile ? rect.width * 0.5 : rect.width * 0.22;
+                const properY = isMobile ? 130 : rect.height * 0.26;
+                Matter.Body.setPosition(photoBody, { x: properX, y: properY });
                 Matter.Body.setVelocity(photoBody, { x: 0, y: 0 });
-                Matter.Body.setAngle(photoBody, (Math.random() - 0.5) * 0.5);
+                Matter.Body.setAngle(photoBody, 0);
                 Matter.Body.setAngularVelocity(photoBody, 0);
               }
               if (vinylBody) {
-                Matter.Body.setPosition(vinylBody, {
-                  x: rect.width * (0.65 + (Math.random() * 0.08 - 0.04)),
-                  y: -250 - Math.random() * 200,
-                });
+                const properX = isMobile ? rect.width * 0.5 : rect.width * 0.78;
+                const properY = isMobile ? 270 : rect.height * 0.76;
+                Matter.Body.setPosition(vinylBody, { x: properX, y: properY });
                 Matter.Body.setVelocity(vinylBody, { x: 0, y: 0 });
-                Matter.Body.setAngle(vinylBody, (Math.random() - 0.5) * 1.5);
+                Matter.Body.setAngle(vinylBody, 0);
                 Matter.Body.setAngularVelocity(vinylBody, 0);
               }
             }
@@ -3366,21 +3505,19 @@ export default function App() {
 
           if (!isCurrentlyDocked) {
             if (photoBody) {
-              Matter.Body.setPosition(photoBody, {
-                x: rect.width * (0.35 + (Math.random() * 0.08 - 0.04)),
-                y: -150 - Math.random() * 200,
-              });
+              const properX = isMobile ? rect.width * 0.5 : rect.width * 0.22;
+              const properY = isMobile ? 130 : rect.height * 0.26;
+              Matter.Body.setPosition(photoBody, { x: properX, y: properY });
               Matter.Body.setVelocity(photoBody, { x: 0, y: 0 });
-              Matter.Body.setAngle(photoBody, (Math.random() - 0.5) * 0.5);
+              Matter.Body.setAngle(photoBody, 0);
               Matter.Body.setAngularVelocity(photoBody, 0);
             }
             if (vinylBody) {
-              Matter.Body.setPosition(vinylBody, {
-                x: rect.width * (0.65 + (Math.random() * 0.08 - 0.04)),
-                y: -250 - Math.random() * 200,
-              });
+              const properX = isMobile ? rect.width * 0.5 : rect.width * 0.78;
+              const properY = isMobile ? 270 : rect.height * 0.76;
+              Matter.Body.setPosition(vinylBody, { x: properX, y: properY });
               Matter.Body.setVelocity(vinylBody, { x: 0, y: 0 });
-              Matter.Body.setAngle(vinylBody, (Math.random() - 0.5) * 1.5);
+              Matter.Body.setAngle(vinylBody, 0);
               Matter.Body.setAngularVelocity(vinylBody, 0);
             }
           }
@@ -3600,28 +3737,6 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      <AnimatePresence>
-        {isAppLoading && (
-          <motion.div
-            key="app-tiles-loader"
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 z-[100] font-sans overflow-hidden select-none pointer-events-auto"
-          >
-            <Tiles 
-              minTime={2.2}
-              background={isDarkMode ? "#09090b" : "#fafafa"}
-              accent={isDarkMode ? "#ffffff" : "#09090b"}
-              onComplete={() => {
-                setProgress(100);
-                setIsAppLoading(false);
-                setStartMainAnimations(true);
-              }} 
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* Desktop Vertical Scroll Progress Bar (aligned to left, similar to photo) */}
       {!isAppLoading && !isCurvedMenuOpen && (
@@ -3647,6 +3762,7 @@ export default function App() {
 
                     {/* --- REDESIGNED MINIMALIST NAVIGATION HEADER & MENU (21st.dev Curved Menu Inspired) --- */}
       <div
+        id="hero-nav-button"
         className={`fixed top-6 right-6 md:top-8 md:right-8 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           menuButtonHasHighZ ? "z-[120]" : "z-50"
         } ${isFooterLanded ? "opacity-0 pointer-events-none invisible" : "opacity-100 pointer-events-auto visible"}`}
@@ -3750,6 +3866,9 @@ export default function App() {
             style={{ display: isHomeAlive ? undefined : "none" }}
             className="sticky top-0 h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-transparent pointer-events-none isolate"
           >
+            {/* Real-time Collaborative Multi-Cursor Multiplier Effect on Hero Elements */}
+            <CollaborativeHeroCursors onComplete={handleHeroAnimComplete} />
+
             <motion.div
               style={{
                 backgroundColor: isDarkMode ? "#09090b" : "#fafafa",
@@ -3767,7 +3886,8 @@ export default function App() {
               >
                 <div
                   ref={photoRef}
-                  className={`absolute top-0 left-0 w-[300px] md:w-[384px] h-[140px] md:h-[180px] cursor-grab active:cursor-grabbing z-40 select-none opacity-0 pointer-events-auto`}
+                  id="hero-music-player"
+                  className={`hidden md:block absolute top-0 left-0 w-[300px] md:w-[384px] h-[140px] md:h-[180px] cursor-grab active:cursor-grabbing z-40 select-none pointer-events-auto will-change-transform`}
                   style={{
                     transition:
                       "opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s",
@@ -3840,7 +3960,8 @@ export default function App() {
                 </div>
                 <div
                   ref={vinylRef}
-                  className={`absolute top-0 left-0 w-32 md:w-40 h-32 md:h-40 cursor-grab active:cursor-grabbing select-none opacity-0 pointer-events-auto ${isVinylAttached ? "z-30" : "z-45"}`}
+                  id="hero-vinyl-disc"
+                  className={`hidden md:block absolute top-0 left-0 w-32 md:w-40 h-32 md:h-40 cursor-grab active:cursor-grabbing select-none pointer-events-auto will-change-transform ${isVinylAttached ? "z-30" : "z-45"}`}
                   style={{
                     transition: "opacity 1s",
                   }}
@@ -3861,45 +3982,27 @@ export default function App() {
                   display: heroDisplay,
                   transformOrigin: "220% center",
                 }}
-                className={`relative text-[26vw] sm:text-[22vw] md:text-[20vw] font-display font-light italic tracking-tighter leading-none whitespace-nowrap pointer-events-none z-20 flex items-center justify-center overflow-visible ${isDarkMode ? "text-zinc-200" : "text-zinc-950"}`}
-                initial="hidden"
-                animate={progress >= 100 ? "visible" : "hidden"}
-                variants={{
-                  visible: {
-                    opacity: 1,
-                    scale: 1,
-                    transition: { duration: 0.5, ease: "easeOut" },
-                  },
-                  hidden: {
-                    opacity: 0,
-                    scale: 1,
-                  },
-                }}
+                className={`relative text-[26vw] sm:text-[22vw] md:text-[20vw] font-display font-light italic tracking-tighter leading-none whitespace-nowrap pointer-events-none z-20 flex items-center justify-center overflow-visible transform-gpu ${isDarkMode ? "text-zinc-200" : "text-zinc-950"}`}
               >
                 <span className="relative flex items-center justify-center overflow-visible">
-                  {"rafael".split("").map((char, index) => (
-                    <motion.span
-                      key={`first-${index}`}
-                      className={`relative inline-block cursor-pointer pointer-events-none not-italic ${index === 5 ? "overflow-visible" : ""}`}
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{
-                        rotateY: 360,
-                        transition: { type: "spring", stiffness: 200, damping: 10 },
-                      }}
-                      initial={{ y: 90, opacity: 0 }}
-                      animate={progress >= 100 ? { y: 0, opacity: 1 } : { y: 90, opacity: 0 }}
-                      transition={{
-                        duration: 1.1,
-                        ease: [0.16, 1, 0.3, 1],
-                        delay: 0.42 + index * 0.05,
-                      }}
-                    >
-                      <span className="italic">{char}</span>
-                    </motion.span>
-                  ))}
+                  <span id="hero-part-rafael" className="relative inline-flex items-center justify-center overflow-visible will-change-transform">
+                    {"rafael".split("").map((char, index) => (
+                      <motion.span
+                        key={`first-${index}`}
+                        className={`relative inline-block cursor-pointer pointer-events-none not-italic ${index === 5 ? "overflow-visible" : ""}`}
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{
+                          rotateY: 360,
+                          transition: { type: "spring", stiffness: 200, damping: 10 },
+                        }}
+                      >
+                        <span className="italic">{char}</span>
+                      </motion.span>
+                    ))}
+                  </span>
 
                   {/* abad is positioned absolutely to the right side of rafael so it overflows off-screen without pushing rafael out of center */}
-                  <span className={`absolute left-full top-0 ml-[4vw] font-display italic font-light whitespace-nowrap ${isDarkMode ? "text-zinc-200" : "text-zinc-950"}`}>
+                  <span id="hero-part-abad" className={`absolute left-full top-0 ml-[4vw] font-display italic font-light whitespace-nowrap will-change-transform ${isDarkMode ? "text-zinc-200" : "text-zinc-950"}`}>
                     {"abad".split("").map((char, index) => (
                       <motion.span
                         key={`last-${index}`}
@@ -3908,13 +4011,6 @@ export default function App() {
                         whileTap={{
                           rotateY: 360,
                           transition: { type: "spring", stiffness: 200, damping: 10 },
-                        }}
-                        initial={{ y: 90, opacity: 0 }}
-                        animate={progress >= 100 ? { y: 0, opacity: 1 } : { y: 90, opacity: 0 }}
-                        transition={{
-                          duration: 1.1,
-                          ease: [0.16, 1, 0.3, 1],
-                          delay: 0.42 + (index + 6) * 0.05,
                         }}
                       >
                         {char}
@@ -4001,6 +4097,7 @@ export default function App() {
                           range={[wordStart, wordEnd]}
                           isItalic={isItalic}
                           isDarkMode={isDarkMode}
+                          cursorIndex={idx}
                         >
                           {word}
                         </Word>
