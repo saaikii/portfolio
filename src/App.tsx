@@ -3904,6 +3904,7 @@ export default function App() {
                       isVinylAttached={isVinylAttached}
                       currentLang={currentLang}
                       translations={TRANSLATIONS[currentLang]}
+                      isHeroAnimating={isHeroAnimating}
                     />
                     {isMusicPlayerDocked && (
                       <SleepingCat
