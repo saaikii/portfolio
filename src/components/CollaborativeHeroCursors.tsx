@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 
 interface CursorDef {
   id: string;
@@ -89,17 +89,17 @@ const DESKTOP_TARGETS: ElementTarget[] = [
     flightDur: 500,
     dragDur: 780,
   },
-  // Haerin: Drags Vinyl Record from outside and slides it smoothly into the docked Music Player
+  // Haerin: Drags Vinyl Record and places it on the ground outside the Music Player
   {
     id: "vinyl-disc",
     cursorId: "haerin",
     label: "Vinyl · 160 x 160",
     domSelector: "#hero-vinyl-disc",
-    offset: { x: -280, y: 20 },
-    curveOffset: -25,
-    startDelay: 320,
-    flightDur: 560,
-    dragDur: 880,
+    offset: { x: -260, y: -160 },
+    curveOffset: -30,
+    startDelay: 280,
+    flightDur: 540,
+    dragDur: 840,
   },
   // Hyein: Drags the Navigation trigger button
   {
@@ -211,12 +211,36 @@ interface BaseTargetBox {
 
 interface CollaborativeHeroCursorsProps {
   onComplete?: () => void;
+  isVinylAttached?: boolean;
 }
 
-export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> = ({ onComplete }) => {
+const getIsVinylAlreadyAttached = () => {
+  try {
+    const consent = localStorage.getItem("cookieConsent");
+    const storage = consent === "true" ? localStorage : sessionStorage;
+    return storage.getItem("vinylAttached") === "true";
+  } catch {
+    return false;
+  }
+};
+
+export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> = ({
+  onComplete,
+  isVinylAttached,
+}) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isFinished, setIsFinished] = useState(false);
   const onCompleteRef = useRef(onComplete);
+
+  const isVinylDocked = isVinylAttached ?? getIsVinylAlreadyAttached();
+
+  // If vinyl record is already placed in the music player, hide the cursor assigned to it (Haerin)
+  const activeCursors = useMemo(() => {
+    if (isVinylDocked) {
+      return HERO_CURSORS.filter((c) => c.id !== "haerin");
+    }
+    return HERO_CURSORS;
+  }, [isVinylDocked]);
 
   useEffect(() => {
     onCompleteRef.current = onComplete;
@@ -245,7 +269,12 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
       dimensionsRef.current = { w, h };
 
       const isMobile = w < 768;
-      const targets = isMobile ? MOBILE_TARGETS : DESKTOP_TARGETS;
+      let targets = isMobile ? MOBILE_TARGETS : DESKTOP_TARGETS;
+
+      // When the user has already placed the vinyl disc, do not animate/drag it from outside
+      if (isVinylDocked) {
+        targets = targets.filter((t) => t.id !== "vinyl-disc");
+      }
       activeTargetsRef.current = targets;
 
       const dockStation = document.getElementById("dock-station");
@@ -278,9 +307,9 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
 
       const vinylW = isMobile ? 128 : 160;
       const vinylH = isMobile ? 128 : 160;
-      const vinylOffsetPlayer = isMobile ? 110 : 140;
-      const vinylFinalX = isMobile ? w * 0.5 - vinylW / 2 : dockDest.x - vinylOffsetPlayer - vinylW / 2;
-      const vinylFinalY = isMobile ? 270 - vinylH / 2 : dockDest.y - vinylH / 2;
+      const floorTop = h - 30;
+      const vinylFinalX = isMobile ? w * 0.5 - vinylW / 2 : playerFinalX - vinylW - 40;
+      const vinylFinalY = floorTop - vinylH;
 
       // Cache target DOM elements and their base positions
       targetElsRef.current = targets.map((t) => document.querySelector(t.domSelector) as HTMLElement | null);
@@ -323,19 +352,34 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
 
         return { target, baseRect };
       });
+
+      // Pre-set static width & height on selEls and static label text so RAF loop never touches DOM layouts or querySelector
+      activeCursors.forEach((cursor, idx) => {
+        const item = cachedBoxesRef.current.find((b) => b.target.cursorId === cursor.id);
+        const selEl = selElsRef.current[idx];
+        if (item && selEl) {
+          selEl.style.width = `${item.baseRect.w + 6}px`;
+          selEl.style.height = `${item.baseRect.h + 6}px`;
+          const span = selEl.querySelector("span");
+          if (span && span.textContent !== item.target.label) {
+            span.textContent = item.target.label;
+          }
+        }
+      });
     };
 
     // Initial measure
     measure();
     window.addEventListener("resize", measure);
 
-    // High-performance RAF animation loop: pure direct DOM manipulation, ZERO React state re-renders!
+    // High-performance RAF animation loop: pure direct GPU manipulation, ZERO React state re-renders!
     const tick = (now: number) => {
       if (!active) return;
       if (startTime === null) startTime = now;
       const frameTime = now - startTime;
 
       const currentTargets = activeTargetsRef.current;
+      const isMobile = dimensionsRef.current.w < 768;
 
       // Sequence terminates at 2350ms
       if (frameTime >= 2350) {
@@ -355,6 +399,18 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
             }
           }
         });
+
+        if (isVinylDocked) {
+          const vinylEl = document.getElementById("hero-vinyl-disc");
+          const playerBox = cachedBoxesRef.current.find((b) => b.target.id === "music-player");
+          if (vinylEl && playerBox) {
+            const vOffset = isMobile ? 24 : 28;
+            const vOffsetY = isMobile ? 6 : 10;
+            vinylEl.style.transform = `translate3d(${playerBox.baseRect.x - vOffset}px, ${playerBox.baseRect.y + vOffsetY}px, 0px)`;
+            vinylEl.style.opacity = "1";
+          }
+        }
+
         const dockStation = document.getElementById("dock-station");
         if (dockStation) {
           dockStation.classList.remove("border-dashed", "border-zinc-500", "opacity-50");
@@ -366,8 +422,8 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
 
       const { w, h } = dimensionsRef.current;
 
-      // Update all 5 cursors and their target elements
-      HERO_CURSORS.forEach((cursor, idx) => {
+      // Update all active cursors and their target elements
+      activeCursors.forEach((cursor, idx) => {
         const item = cachedBoxesRef.current.find((b) => b.target.cursorId === cursor.id);
         const cursorEl = cursorElsRef.current[idx];
         const selEl = selElsRef.current[idx];
@@ -506,36 +562,25 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
           selectionOpacity = 0;
         }
 
-        // Apply style to cursor element (direct GPU transform)
+        // Apply style to cursor element (direct GPU transform without layout thrash)
         if (cursorOpacity > 0) {
-          cursorEl.style.display = "flex";
           cursorEl.style.opacity = `${cursorOpacity}`;
           cursorEl.style.transform = `translate3d(${posX}px, ${posY}px, 0px) scale(${isPulse ? 0.84 : 1})`;
-        } else {
-          cursorEl.style.display = "none";
+        } else if (cursorEl.style.opacity !== "0") {
+          cursorEl.style.opacity = "0";
         }
 
-        // Apply style to Figma selection badge & label text
+        // Apply style to Figma selection badge via GPU transform & scale (zero CPU layout calculation)
         if (selEl) {
           if (isSelected && selectionOpacity > 0) {
             const boxX = baseRect.x + currentDragOffsetX;
             const boxY = baseRect.y + currentDragOffsetY;
-            const boxW = baseRect.w * currentScale;
-            const boxH = baseRect.h * currentScale;
 
-            selEl.style.display = "block";
             selEl.style.opacity = `${selectionOpacity}`;
-            selEl.style.transform = `translate3d(${boxX - 3}px, ${boxY - 3}px, 0px)`;
-            selEl.style.width = `${boxW + 6}px`;
-            selEl.style.height = `${boxH + 6}px`;
-
-            // Update badge text dynamically
-            const labelSpan = selEl.querySelector("span");
-            if (labelSpan && labelSpan.textContent !== target.label) {
-              labelSpan.textContent = target.label;
-            }
-          } else {
-            selEl.style.display = "none";
+            selEl.style.transform = `translate3d(${boxX - 3}px, ${boxY - 3}px, 0px) scale(${currentScale})`;
+            selEl.style.transformOrigin = "top left";
+          } else if (selEl.style.opacity !== "0") {
+            selEl.style.opacity = "0";
           }
         }
 
@@ -550,6 +595,22 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
             } else {
               targetEl.style.transform = `translate3d(${baseRect.x}px, ${baseRect.y}px, 0px)`;
               targetEl.style.opacity = "1";
+            }
+
+            // If vinyl is already attached in the music player, make the vinyl disc track cleanly with the music player
+            if (isVinylDocked && target.id === "music-player") {
+              const vinylEl = document.getElementById("hero-vinyl-disc");
+              if (vinylEl) {
+                const vOffset = isMobile ? 24 : 28;
+                const vOffsetY = isMobile ? 6 : 10;
+                if (frameTime < tDropEnd) {
+                  vinylEl.style.transform = `translate3d(${curX - vOffset}px, ${curY + vOffsetY}px, 0px) scale(${currentScale})`;
+                  vinylEl.style.opacity = `${currentOpacity}`;
+                } else {
+                  vinylEl.style.transform = `translate3d(${baseRect.x - vOffset}px, ${baseRect.y + vOffsetY}px, 0px)`;
+                  vinylEl.style.opacity = "1";
+                }
+              }
             }
           } else {
             if (frameTime < tDropEnd) {
@@ -572,6 +633,7 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
       active = false;
       cancelAnimationFrame(animId);
       window.removeEventListener("resize", measure);
+      const isMobile = dimensionsRef.current.w < 768;
       activeTargetsRef.current.forEach((target, idx) => {
         const el = targetElsRef.current[idx];
         if (el) {
@@ -587,8 +649,19 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
           }
         }
       });
+
+      if (isVinylDocked) {
+        const vinylEl = document.getElementById("hero-vinyl-disc");
+        const playerBox = cachedBoxesRef.current.find((b) => b.target.id === "music-player");
+        if (vinylEl && playerBox) {
+          const vOffset = isMobile ? 24 : 28;
+          const vOffsetY = isMobile ? 6 : 10;
+          vinylEl.style.transform = `translate3d(${playerBox.baseRect.x - vOffset}px, ${playerBox.baseRect.y + vOffsetY}px, 0px)`;
+          vinylEl.style.opacity = "1";
+        }
+      }
     };
-  }, []);
+  }, [isVinylDocked, activeCursors]);
 
   if (isFinished) {
     return null;
@@ -601,15 +674,15 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
       aria-hidden="true"
     >
       {/* 1. Figma Selection Boxes actively moving with the components */}
-      {HERO_CURSORS.map((cursor, idx) => (
+      {activeCursors.map((cursor, idx) => (
         <div
           key={`sel-${cursor.id}`}
           ref={(el) => {
             selElsRef.current[idx] = el;
           }}
-          className="absolute pointer-events-none will-change-transform"
+          className="absolute pointer-events-none will-change-transform transform-gpu"
           style={{
-            display: "none",
+            opacity: 0,
             left: 0,
             top: 0,
             outline: `1.5px solid ${cursor.color}`,
@@ -620,7 +693,7 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
             className="absolute -top-[20px] left-0 px-2 py-0.5 rounded-t-sm text-[10px] font-mono font-bold text-white shadow-md flex items-center whitespace-nowrap"
             style={{ backgroundColor: cursor.color }}
           >
-            <span>Heading</span>
+            <span>{cursor.name}</span>
           </div>
 
           {/* 4 White Corner Handles */}
@@ -643,16 +716,16 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
         </div>
       ))}
 
-      {/* 2. Five Collaborative Named Cursors (NO hearts) */}
-      {HERO_CURSORS.map((cursor, idx) => (
+      {/* 2. Collaborative Named Cursors (NO hearts) */}
+      {activeCursors.map((cursor, idx) => (
         <div
           key={cursor.id}
           ref={(el) => {
             cursorElsRef.current[idx] = el;
           }}
-          className="absolute pointer-events-none will-change-transform z-50 flex items-start"
+          className="absolute pointer-events-none will-change-transform transform-gpu z-50 flex items-start"
           style={{
-            display: "none",
+            opacity: 0,
             left: 0,
             top: 0,
           }}

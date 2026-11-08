@@ -268,34 +268,19 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
       // In About section scroll range while text emerge and portrait animations unfold (~0.35 to 0.98)
       if (latest >= 0.35 && latest <= 0.98) {
         const delta = Math.abs(latest - lastScrollValRef.current);
-        if (delta > 0.0006) {
-          setIsScrollingInAbout(true);
+        if (delta > 0.005) {
+          setIsScrollingInAbout((prev) => (!prev ? true : prev));
           if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
           scrollTimeoutRef.current = setTimeout(() => {
             setIsScrollingInAbout(false);
-          }, 950);
+          }, 600);
         }
       }
       lastScrollValRef.current = latest;
     });
 
-    // Extra assurance: listen to window scroll when within the About section progress
-    const handleWindowScroll = () => {
-      const currentProgress = typeof aboutScrollProgress?.get === "function" ? aboutScrollProgress.get() : 0;
-      if (currentProgress >= 0.35 && currentProgress <= 0.98) {
-        setIsScrollingInAbout(true);
-        if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
-        scrollTimeoutRef.current = setTimeout(() => {
-          setIsScrollingInAbout(false);
-        }, 950);
-      }
-    };
-
-    window.addEventListener("scroll", handleWindowScroll, { passive: true });
-
     return () => {
       unsubscribe();
-      window.removeEventListener("scroll", handleWindowScroll);
       if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
     };
   }, [aboutScrollProgress]);

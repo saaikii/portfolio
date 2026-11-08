@@ -402,8 +402,8 @@ export function StickerPeeling(__props: {
 
         let gl: WebGLRenderingContext | null = null;
         try {
-            gl = (canvasRef.current.getContext("webgl2", { alpha: true, antialias: false, powerPreference: "low-power" }) ||
-                  canvasRef.current.getContext("webgl", { alpha: true, antialias: false, powerPreference: "low-power" })) as WebGLRenderingContext | null;
+            gl = (canvasRef.current.getContext("webgl2", { alpha: true, antialias: false, powerPreference: "high-performance" }) ||
+                  canvasRef.current.getContext("webgl", { alpha: true, antialias: false, powerPreference: "high-performance" })) as WebGLRenderingContext | null;
         } catch {
             gl = null;
         }
@@ -419,7 +419,7 @@ export function StickerPeeling(__props: {
                 context: gl,
                 alpha: true,
                 antialias: false,
-                powerPreference: "low-power",
+                powerPreference: "high-performance",
             });
             renderer.setSize(Math.round(canvasWidth * dpr), Math.round(canvasHeight * dpr), false);
             renderer.setPixelRatio(1);

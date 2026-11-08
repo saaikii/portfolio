@@ -94,9 +94,10 @@ const MusicPlayerSelectionBox: React.FC<{
   );
 };
 
-export const MusicPlayerProfile = forwardRef(
-  (
-    {
+export const MusicPlayerProfile = React.memo(
+  forwardRef(
+    (
+      {
       image,
       isDarkMode,
       isVinylAttached,
@@ -131,10 +132,10 @@ export const MusicPlayerProfile = forwardRef(
         const isDockedLocal = storage.getItem("musicPlayerDocked");
         const isVinylAttachedLocal = storage.getItem("vinylAttached");
         const docked = isDockedLocal !== null ? isDockedLocal === "true" : true;
-        const vinyl = isVinylAttachedLocal !== null ? isVinylAttachedLocal === "true" : true;
+        const vinyl = isVinylAttachedLocal !== null ? isVinylAttachedLocal === "true" : false;
         return docked && vinyl;
       } catch (e) {
-        return true;
+        return false;
       }
     };
 
@@ -334,7 +335,7 @@ export const MusicPlayerProfile = forwardRef(
         </motion.div>
       </div>
     );
-  },
+  }),
 );
 
 export default MusicPlayerProfile;

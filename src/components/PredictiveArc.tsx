@@ -199,7 +199,13 @@ function __OriginkitBase_PredictiveArc(props: Props) {
     useEffect(() => {
         const canvas = canvasRef.current
         if (!canvas) return
-        const gl = canvas.getContext("webgl", { alpha: false, antialias: false, depth: false })
+        const gl = canvas.getContext("webgl", {
+            alpha: false,
+            antialias: false,
+            depth: false,
+            powerPreference: "high-performance",
+            desynchronized: true,
+        })
         if (!gl) {
             console.error("PredictiveArc: WebGL unavailable")
             return

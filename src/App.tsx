@@ -1383,9 +1383,9 @@ export default function App() {
       const storage = consent === "true" ? localStorage : sessionStorage;
       const val = storage.getItem("vinylAttached");
       if (val !== null) return val === "true";
-      return true;
+      return false;
     } catch {
-      return true;
+      return false;
     }
   });
 
@@ -2270,15 +2270,8 @@ export default function App() {
       if (isAnyModalOpenRef.current) return;
       if (!isTicking) {
         window.requestAnimationFrame(() => {
-          const aboutEl = document.getElementById("about-wrapper");
-          if (aboutEl) {
-            const rect = aboutEl.getBoundingClientRect();
-            const nextScrolled = rect.top <= 100;
-            setIsScrolled((prev) => (prev !== nextScrolled ? nextScrolled : prev));
-          } else {
-            const nextScrolled = window.scrollY > 50;
-            setIsScrolled((prev) => (prev !== nextScrolled ? nextScrolled : prev));
-          }
+          const nextScrolled = window.scrollY > 150;
+          setIsScrolled((prev) => (prev !== nextScrolled ? nextScrolled : prev));
 
           // Track active section efficiently
           // Reverse order ensures deeper sections (like nested or overlapping ones) get priority
@@ -2332,18 +2325,13 @@ export default function App() {
             setActiveSection((prev) => (prev !== "works" ? "works" : prev));
           }
 
-          // Check if footer is in view or landed
-          if (footerRef.current) {
-            const footerRect = footerRef.current.getBoundingClientRect();
+          // Check if footer is in view or landed (reuse footerRect to eliminate redundant layout reflow)
+          const footerEl = footerRef.current;
+          if (footerEl) {
+            const footerRect = footerEl.getBoundingClientRect();
             const landed = footerRect.top <= window.innerHeight * 0.90 || scrolledToBottom;
             setIsFooterLanded((prev) => (prev !== landed ? landed : prev));
-          } else {
-            setIsFooterLanded((prev) => (prev !== false ? false : prev));
-          }
 
-          // Check if footer top enters the viewport to fade out works content (clean flow)
-          if (footerRef.current) {
-            const footerRect = footerRef.current.getBoundingClientRect();
             const windowHeight = window.innerHeight || 800;
             // Fades out from when footer is 95% down the screen, reaching 0 when footer is 35% down
             const startFade = windowHeight * 0.95;
@@ -2361,6 +2349,7 @@ export default function App() {
               worksFadeEl.style.pointerEvents = roundedOpacity === 0 ? "none" : "auto";
             }
           } else {
+            setIsFooterLanded((prev) => (prev !== false ? false : prev));
             const worksFadeEl = document.getElementById("works-fade-container");
             if (worksFadeEl) {
               worksFadeEl.style.opacity = "1";
@@ -2419,6 +2408,7 @@ export default function App() {
   // Performance optimization: disable WebGL and physics simulation when not needed
   const isSimulationActiveRef = useRef(true);
   const engineRef = useRef<Matter.Engine | null>(null);
+  const runnerRef = useRef<Matter.Runner | null>(null);
 
   useEffect(() => {
     const checkSimulationState = () => {
@@ -2431,6 +2421,14 @@ export default function App() {
 
         if (engineRef.current && engineRef.current.timing) {
           engineRef.current.timing.timeScale = isActive ? 1 : 0;
+        }
+
+        if (runnerRef.current && engineRef.current) {
+          if (isActive) {
+            Matter.Runner.run(runnerRef.current, engineRef.current);
+          } else {
+            Matter.Runner.stop(runnerRef.current);
+          }
         }
 
         if (isActive) {
@@ -2706,9 +2704,9 @@ export default function App() {
       const storage = consent === "true" ? localStorage : sessionStorage;
       const val = storage.getItem("vinylAttached");
       if (val !== null) return val === "true";
-      return true;
+      return false;
     } catch {
-      return true;
+      return false;
     }
   };
 
@@ -2832,18 +2830,43 @@ export default function App() {
             musicPlayerRef.current.setIsPlaying(initiallyVinylAttached);
             musicPlayerRef.current.setIsDocked(true);
           }
-        } else if (key === "vinyl" && isCurrentlyDocked && initiallyVinylAttached) {
-          const dockRect = dockStation.getBoundingClientRect();
-          const dockX = dockRect.left - initialSceneRect.left + dockRect.width / 2;
-          const dockY = dockRect.top - initialSceneRect.top + dockRect.height / 2;
-          const offsetPlayer = isMobile ? 110 : 140;
-          Matter.Body.setPosition(body, {
-            x: dockX - offsetPlayer,
-            y: dockY,
-          });
-          Matter.Body.setVelocity(body, { x: 0, y: 0 });
-          Matter.Body.setAngle(body, 0);
-          Matter.Body.setAngularVelocity(body, 0);
+        } else if (key === "vinyl") {
+          if (isCurrentlyDocked && initiallyVinylAttached) {
+            const dockRect = dockStation.getBoundingClientRect();
+            const dockX = dockRect.left - initialSceneRect.left + dockRect.width / 2;
+            const dockY = dockRect.top - initialSceneRect.top + dockRect.height / 2;
+            const offsetPlayer = isMobile ? 110 : 140;
+            Matter.Body.setPosition(body, {
+              x: dockX - offsetPlayer,
+              y: dockY,
+            });
+            Matter.Body.setVelocity(body, { x: 0, y: 0 });
+            Matter.Body.setAngle(body, 0);
+            Matter.Body.setAngularVelocity(body, 0);
+          } else {
+            // Position vinyl on the ground outside to the left of the music player to match Haerin's placement exactly
+            const currentSceneHeight = sceneRef.current ? sceneRef.current.getBoundingClientRect().height : initialSceneRect.height;
+            const floorTop = currentSceneHeight - 30;
+            const dockRect = dockStation ? dockStation.getBoundingClientRect() : null;
+            const dockX = dockRect ? dockRect.left - initialSceneRect.left + dockRect.width / 2 : initialSceneRect.width - 265;
+            const playerW = isMobile ? 300 : 384;
+            const playerLeft = isMobile ? initialSceneRect.width * 0.5 - playerW / 2 : dockX - playerW / 2;
+            const vinylW = isMobile ? 128 : 160;
+            const vinylRadius = isMobile ? 64 : 80;
+
+            const vinylX = isMobile
+              ? initialSceneRect.width * 0.5
+              : playerLeft - vinylW - 40 + vinylRadius;
+            const vinylY = floorTop - vinylRadius;
+
+            Matter.Body.setPosition(body, {
+              x: vinylX,
+              y: vinylY,
+            });
+            Matter.Body.setVelocity(body, { x: 0, y: 0 });
+            Matter.Body.setAngle(body, 0);
+            Matter.Body.setAngularVelocity(body, 0);
+          }
         } else {
           const properX = key === "photo"
             ? (isMobile ? initialSceneRect.width * 0.5 : initialSceneRect.width * 0.22)
@@ -2865,6 +2888,10 @@ export default function App() {
         photoRef.current.style.opacity = "1";
       }
       if (vinylRef.current) {
+        if (isCurrentlyDocked && initiallyVinylAttached) {
+          const offset = isMobile ? 64 : 80;
+          vinylRef.current.style.transform = `translate3d(${bodies.vinyl.position.x - offset}px, ${bodies.vinyl.position.y - offset}px, 0px)`;
+        }
         vinylRef.current.style.opacity = "1";
       }
 
@@ -3062,18 +3089,15 @@ export default function App() {
       // Pin to dock if docked and not dragging
       const isMobileNow = window.innerWidth < 768;
       const isCurrentlyDocked = isMusicPlayerDockedRef.current && !isMobileNow;
-      const dockStation = document.getElementById("dock-station");
 
-      if (isCurrentlyDocked && mouseConstraint.body !== body && dockStation && sceneRef.current) {
-        const dockRect = dockStation.getBoundingClientRect();
-        const sceneRect = sceneRef.current.getBoundingClientRect();
-        const dockX = dockRect.left - sceneRect.left + dockRect.width / 2;
-        const dockY = dockRect.top - sceneRect.top + dockRect.height / 2;
-
-        Matter.Body.setPosition(body, { x: dockX, y: dockY });
-        Matter.Body.setVelocity(body, { x: 0, y: 0 });
-        Matter.Body.setAngle(body, 0);
-        Matter.Body.setAngularVelocity(body, 0);
+      if (isCurrentlyDocked && mouseConstraint.body !== body) {
+        const { dockX, dockY } = cachedDockPos;
+        if (dockX > 0 && dockY > 0) {
+          Matter.Body.setPosition(body, { x: dockX, y: dockY });
+          Matter.Body.setVelocity(body, { x: 0, y: 0 });
+          Matter.Body.setAngle(body, 0);
+          Matter.Body.setAngularVelocity(body, 0);
+        }
       }
 
       // Cancel any automated transitions if the user is actively holding/dragging the vinyl disc
@@ -3194,6 +3218,7 @@ export default function App() {
 
       // Check if we are actively dragging the photo body
       if (!isMobileNow && mouseConstraint.body === body) {
+        const dockStation = document.getElementById("dock-station");
         if (dockStation) {
           const { dockX, dockY } = cachedDockPos;
           const bodyX = body.position.x;
@@ -3272,12 +3297,17 @@ export default function App() {
     window.addEventListener("resize", handleResizeFloor);
 
     const runner = Runner.create();
+    runnerRef.current = runner;
     const runnerTimer = setTimeout(() => {
-      Runner.run(runner, engine);
+      if (isSimulationActiveRef.current) {
+        Runner.run(runner, engine);
+      }
     }, 2400);
 
     return () => {
       clearTimeout(runnerTimer);
+      Runner.stop(runner);
+      runnerRef.current = null;
       Matter.Engine.clear(engine);
       engineRef.current = null;
       physicsObjectsRef.current = null;
@@ -3870,7 +3900,7 @@ export default function App() {
             className="sticky top-0 h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-transparent pointer-events-none isolate"
           >
             {/* Real-time Collaborative Multi-Cursor Multiplier Effect on Hero Elements */}
-            <CollaborativeHeroCursors onComplete={handleHeroAnimComplete} />
+            <CollaborativeHeroCursors onComplete={handleHeroAnimComplete} isVinylAttached={isVinylAttached} />
 
             <motion.div
               style={{

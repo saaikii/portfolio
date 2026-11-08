@@ -357,6 +357,7 @@ export default function OneGlossyLiquid(props: OneGlossyLiquidProps) {
             alpha: true,
             premultipliedAlpha: false,
             preserveDrawingBuffer: true,
+            powerPreference: "high-performance",
         })
         if (!gl) return
 

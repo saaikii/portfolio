@@ -423,7 +423,7 @@ export default function SixChunkyCubes(props: SixChunkyCubesProps) {
         const canvas = canvasRef.current
         const root = rootRef.current
         if (!canvas || !root) return
-        const gl = canvas.getContext("webgl2", { antialias: false, alpha: true, preserveDrawingBuffer: true })
+        const gl = canvas.getContext("webgl2", { antialias: false, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance" })
         if (!gl) return
 
         let vs: WebGLShader | null = null

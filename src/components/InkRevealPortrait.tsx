@@ -313,11 +313,37 @@ function __OriginkitBase_AsciiImage(props: AsciiImageProps) {
       ctx.drawImage(photo, 0, 0);
     }
 
+    let isVisible = false;
+    let isLooping = false;
+
+    function startLoop() {
+      if (isLooping || !alive || !isVisible) return;
+      isLooping = true;
+      raf = requestAnimationFrame(loop);
+    }
+
+    function stopLoop() {
+      isLooping = false;
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    }
+
     function loop() {
-      if (!alive) return;
+      if (!alive || !isVisible) {
+        isLooping = false;
+        return;
+      }
       updateBlobs();
       paint();
-      raf = requestAnimationFrame(loop);
+
+      if (pointer.current.inside && reveal) {
+        raf = requestAnimationFrame(loop);
+      } else {
+        paint();
+        isLooping = false;
+      }
     }
 
     function onMove(event: PointerEvent) {
@@ -328,11 +354,27 @@ function __OriginkitBase_AsciiImage(props: AsciiImageProps) {
       pointer.current.y = y;
       pointer.current.inside =
         x >= 0 && y >= 0 && x <= rect.width && y <= rect.height;
+      if (pointer.current.inside && reveal && isVisible) {
+        startLoop();
+      }
     }
     function onLeave() {
       pointer.current.inside = false;
       seededRef.current = false;
     }
+
+    const io = new IntersectionObserver(([entry]) => {
+      isVisible = entry.isIntersecting;
+      if (isVisible) {
+        paint();
+        if (pointer.current.inside && reveal) {
+          startLoop();
+        }
+      } else {
+        stopLoop();
+      }
+    }, { threshold: 0.05 });
+    io.observe(canvas);
 
     const img = new Image();
     img.crossOrigin = "anonymous";
@@ -341,7 +383,9 @@ function __OriginkitBase_AsciiImage(props: AsciiImageProps) {
       imgRef.current = img;
       buildAscii();
       paint();
-      if (reveal) raf = requestAnimationFrame(loop);
+      if (reveal && pointer.current.inside && isVisible) {
+        startLoop();
+      }
     };
     if (src) img.src = src;
 
@@ -358,7 +402,8 @@ function __OriginkitBase_AsciiImage(props: AsciiImageProps) {
 
     return () => {
       alive = false;
-      cancelAnimationFrame(raf);
+      stopLoop();
+      io.disconnect();
       ro?.disconnect();
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerleave", onLeave);

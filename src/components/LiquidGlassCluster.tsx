@@ -642,7 +642,7 @@ function __OriginkitBase_LiquidGlassCluster({
         const canvas: HTMLCanvasElement = canvasEl
         const host: HTMLDivElement = hostEl
 
-        const opts = { antialias: false, alpha: true, premultipliedAlpha: true }
+        const opts = { antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: "high-performance" as const }
         const ctx = (canvas.getContext("webgl2", opts) ||
             canvas.getContext("webgl", opts)) as WebGLRenderingContext | null
         if (!ctx) return
