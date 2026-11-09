@@ -2273,10 +2273,27 @@ export default function App() {
           const nextScrolled = window.scrollY > 150;
           setIsScrolled((prev) => (prev !== nextScrolled ? nextScrolled : prev));
 
+          const scrollY = window.scrollY || window.pageYOffset;
+          const vh = window.innerHeight || 800;
+
+          // Performance fast path: when scrolling within hero section, skip layout thrashing getBoundingClientRect calls
+          if (scrollY < vh * 0.85) {
+            setActiveSection((prev) => (prev !== "home" ? "home" : prev));
+            setIsFooterLanded((prev) => (prev !== false ? false : prev));
+            const worksFadeEl = document.getElementById("works-fade-container");
+            if (worksFadeEl && worksFadeEl.style.opacity !== "1") {
+              worksFadeEl.style.opacity = "1";
+              worksFadeEl.style.transform = "translateY(0px)";
+              worksFadeEl.style.pointerEvents = "auto";
+            }
+            isTicking = false;
+            return;
+          }
+
           // Track active section efficiently
           // Reverse order ensures deeper sections (like nested or overlapping ones) get priority
           const sections = ["works", "about", "home"];
-          const thresholdY = window.innerHeight * 0.3; // 30% from the viewport top represents when we have truly entered and landed on a section
+          const thresholdY = vh * 0.3; // 30% from the viewport top represents when we have truly entered and landed on a section
           const viewportCenterX = window.innerWidth / 2;
 
           for (const sectionId of sections) {
@@ -2746,7 +2763,9 @@ export default function App() {
       MouseConstraint = Matter.MouseConstraint,
       Events = Matter.Events;
 
-    const engine = Engine.create();
+    const engine = Engine.create({
+      enableSleeping: true,
+    });
     engineRef.current = engine;
 
     const initialSceneRect = sceneRef.current.getBoundingClientRect();
@@ -3203,16 +3222,21 @@ export default function App() {
         vinylAttachProgressRef.current = 1.0;
       }
 
+      // Only update DOM transforms if positions or angles actually changed (prevents DOM dirtying on sleeping bodies)
+      const px = Math.round((body.position.x - (isMobileNow ? 150 : 192)) * 10) / 10;
+      const py = Math.round((body.position.y - (isMobileNow ? 70 : 90)) * 10) / 10;
+      const pa = Math.round(body.angle * 1000) / 1000;
       if (photoRef.current) {
-        const offsetX = isMobileNow ? 150 : 192;
-        const offsetY = isMobileNow ? 70 : 90;
-        photoRef.current.style.transform = `translate3d(${body.position.x - offsetX}px, ${body.position.y - offsetY}px, 0px) rotate(${body.angle}rad)`;
+        photoRef.current.style.transform = `translate3d(${px}px, ${py}px, 0px) rotate(${pa}rad)`;
       }
 
+      const offset = isMobileNow ? 64 : 80;
+      const vx = Math.round((bodies.vinyl.position.x - offset) * 10) / 10;
+      const vy = Math.round((bodies.vinyl.position.y - offset) * 10) / 10;
+      const va = Math.round(bodies.vinyl.angle * 1000) / 1000;
+      const isBeneath = isVinylCurrentlyAttached || isVinylEjectingRef.current;
       if (vinylRef.current) {
-        const offset = isMobileNow ? 64 : 80;
-        vinylRef.current.style.transform = `translate3d(${bodies.vinyl.position.x - offset}px, ${bodies.vinyl.position.y - offset}px, 0px) rotate(${bodies.vinyl.angle}rad)`;
-        const isBeneath = isVinylCurrentlyAttached || isVinylEjectingRef.current;
+        vinylRef.current.style.transform = `translate3d(${vx}px, ${vy}px, 0px) rotate(${va}rad)`;
         vinylRef.current.style.zIndex = isBeneath ? "30" : "45";
       }
 
@@ -3907,7 +3931,7 @@ export default function App() {
                 backgroundColor: isDarkMode ? "#09090b" : "#fafafa",
                 opacity: homeOverlayOpacity,
               }}
-              className="absolute inset-0 z-10 pointer-events-none transition-all duration-75"
+              className="absolute inset-0 z-10 pointer-events-none transition-colors duration-500"
             ></motion.div>
             <div
               ref={sceneRef}
@@ -3923,7 +3947,7 @@ export default function App() {
                   className={`hidden md:block absolute top-0 left-0 w-[300px] md:w-[384px] h-[140px] md:h-[180px] cursor-grab active:cursor-grabbing z-40 select-none pointer-events-auto will-change-transform`}
                   style={{
                     transition:
-                      "opacity 1s, background-color 0.5s, border-color 0.5s, color 0.5s",
+                      "background-color 0.5s, border-color 0.5s, color 0.5s",
                   }}
                 >
                   <Suspense fallback={null}>
@@ -3996,9 +4020,6 @@ export default function App() {
                   ref={vinylRef}
                   id="hero-vinyl-disc"
                   className={`hidden md:block absolute top-0 left-0 w-32 md:w-40 h-32 md:h-40 cursor-grab active:cursor-grabbing select-none pointer-events-auto will-change-transform ${isVinylAttached ? "z-30" : "z-45"}`}
-                  style={{
-                    transition: "opacity 1s",
-                  }}
                 >
                   <Suspense fallback={null}>
                     <VinylRecord isDarkMode={isDarkMode} isAttached={isVinylAttached && !isCurvedMenuOpen} />
@@ -4021,34 +4042,24 @@ export default function App() {
                 <span className="relative flex items-center justify-center overflow-visible">
                   <span id="hero-part-rafael" className="relative inline-flex items-center justify-center overflow-visible will-change-transform">
                     {"rafael".split("").map((char, index) => (
-                      <motion.span
+                      <span
                         key={`first-${index}`}
-                        className={`relative inline-block cursor-pointer pointer-events-none not-italic ${index === 5 ? "overflow-visible" : ""}`}
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{
-                          rotateY: 360,
-                          transition: { type: "spring", stiffness: 200, damping: 10 },
-                        }}
+                        className={`relative inline-block pointer-events-none not-italic ${index === 5 ? "overflow-visible" : ""}`}
                       >
                         <span className="italic">{char}</span>
-                      </motion.span>
+                      </span>
                     ))}
                   </span>
 
                   {/* abad is positioned absolutely to the right side of rafael so it overflows off-screen without pushing rafael out of center */}
                   <span id="hero-part-abad" className={`absolute left-full top-0 ml-[4vw] font-display italic font-light whitespace-nowrap will-change-transform ${isDarkMode ? "text-zinc-200" : "text-zinc-950"}`}>
                     {"abad".split("").map((char, index) => (
-                      <motion.span
+                      <span
                         key={`last-${index}`}
-                        className="inline-block cursor-pointer pointer-events-none"
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{
-                          rotateY: 360,
-                          transition: { type: "spring", stiffness: 200, damping: 10 },
-                        }}
+                        className="inline-block pointer-events-none"
                       >
                         {char}
-                      </motion.span>
+                      </span>
                     ))}
                   </span>
                 </span>

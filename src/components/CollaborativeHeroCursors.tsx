@@ -254,6 +254,8 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
   const activeTargetsRef = useRef<ElementTarget[]>(DESKTOP_TARGETS);
   const cachedBoxesRef = useRef<BaseTargetBox[]>([]);
   const targetElsRef = useRef<(HTMLElement | null)[]>([]);
+  const vinylElRef = useRef<HTMLElement | null>(null);
+  const dockStationRef = useRef<HTMLElement | null>(null);
   const dimensionsRef = useRef({ w: 1200, h: 800 });
 
   useEffect(() => {
@@ -278,6 +280,8 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
       activeTargetsRef.current = targets;
 
       const dockStation = document.getElementById("dock-station");
+      dockStationRef.current = dockStation;
+      vinylElRef.current = document.getElementById("hero-vinyl-disc");
 
       // Calculate dock station position
       let dockDest = {
@@ -401,7 +405,7 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
         });
 
         if (isVinylDocked) {
-          const vinylEl = document.getElementById("hero-vinyl-disc");
+          const vinylEl = vinylElRef.current;
           const playerBox = cachedBoxesRef.current.find((b) => b.target.id === "music-player");
           if (vinylEl && playerBox) {
             const vOffset = isMobile ? 24 : 28;
@@ -411,7 +415,7 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
           }
         }
 
-        const dockStation = document.getElementById("dock-station");
+        const dockStation = dockStationRef.current;
         if (dockStation) {
           dockStation.classList.remove("border-dashed", "border-zinc-500", "opacity-50");
         }
@@ -599,7 +603,7 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
 
             // If vinyl is already attached in the music player, make the vinyl disc track cleanly with the music player
             if (isVinylDocked && target.id === "music-player") {
-              const vinylEl = document.getElementById("hero-vinyl-disc");
+              const vinylEl = vinylElRef.current;
               if (vinylEl) {
                 const vOffset = isMobile ? 24 : 28;
                 const vOffsetY = isMobile ? 6 : 10;
@@ -651,7 +655,7 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
       });
 
       if (isVinylDocked) {
-        const vinylEl = document.getElementById("hero-vinyl-disc");
+        const vinylEl = vinylElRef.current;
         const playerBox = cachedBoxesRef.current.find((b) => b.target.id === "music-player");
         if (vinylEl && playerBox) {
           const vOffset = isMobile ? 24 : 28;

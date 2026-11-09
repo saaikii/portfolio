@@ -13,7 +13,7 @@ const MusicPlayerCursorBadge: React.FC<{
   show: boolean;
   delay?: number;
   initialOffset?: { x: number; y: number };
-}> = ({ memberName, memberColor, show, delay = 0, initialOffset = { x: 45, y: -30 } }) => {
+}> = React.memo(({ memberName, memberColor, show, delay = 0, initialOffset = { x: 45, y: -30 } }) => {
   return (
     <AnimatePresence>
       {show && (
@@ -52,7 +52,7 @@ const MusicPlayerCursorBadge: React.FC<{
       )}
     </AnimatePresence>
   );
-};
+});
 
 const MusicPlayerSelectionBox: React.FC<{
   memberColor: string;
@@ -60,7 +60,7 @@ const MusicPlayerSelectionBox: React.FC<{
   className?: string;
   delay?: number;
   label?: string;
-}> = ({ memberColor, show, className = "-inset-1.5 rounded-xl", delay = 0, label }) => {
+}> = React.memo(({ memberColor, show, className = "-inset-1.5 rounded-xl", delay = 0, label }) => {
   return (
     <AnimatePresence>
       {show && (
@@ -92,7 +92,34 @@ const MusicPlayerSelectionBox: React.FC<{
       )}
     </AnimatePresence>
   );
-};
+});
+
+const PlayerProgressBar = React.memo(({ isPlaying, isDarkMode }: { isPlaying: boolean; isDarkMode?: boolean }) => {
+  const [progress, setProgress] = useState(45);
+
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (isPlaying) {
+      interval = setInterval(() => {
+        setProgress((p) => (p >= 100 ? 0 : p + 0.5));
+      }, 150);
+    }
+    return () => clearInterval(interval);
+  }, [isPlaying]);
+
+  return (
+    <div className="relative h-1 w-full bg-zinc-700/20 rounded-full mt-2 mb-2">
+      <div
+        className={`h-full rounded-full ${isDarkMode ? "bg-zinc-400" : "bg-zinc-600"}`}
+        style={{ width: `${progress}%` }}
+      />
+      <div
+        className={`absolute top-0 -mt-[3px] w-[10px] h-[10px] rounded-full shadow ${isDarkMode ? "bg-white" : "bg-black"}`}
+        style={{ left: `calc(${progress}% - 5px)` }}
+      />
+    </div>
+  );
+});
 
 export const MusicPlayerProfile = React.memo(
   forwardRef(
@@ -141,7 +168,6 @@ export const MusicPlayerProfile = React.memo(
 
     const [isDocked, setIsDocked] = useState(getInitialDocked);
     const [isPlaying, setIsPlaying] = useState(getInitialPlaying);
-    const [progress, setProgress] = useState(45);
     const [showInternalCursors, setShowInternalCursors] = useState(false);
     const [triggerDrag, setTriggerDrag] = useState(false);
     const [dragKey, setDragKey] = useState(0);
@@ -189,16 +215,6 @@ export const MusicPlayerProfile = React.memo(
         controls.removeEventListener("touchstart", stopPropagation);
       };
     }, []);
-
-    useEffect(() => {
-      let interval: NodeJS.Timeout;
-      if (isPlaying) {
-        interval = setInterval(() => {
-          setProgress((p) => (p >= 100 ? 0 : p + 0.5));
-        }, 100);
-      }
-      return () => clearInterval(interval);
-    }, [isPlaying]);
 
     return (
       <div
@@ -288,17 +304,7 @@ export const MusicPlayerProfile = React.memo(
                 className="flex flex-col w-full"
               >
                 {/* Progress Bar */}
-                <div className="relative h-1 w-full bg-zinc-700/20 rounded-full mt-2 mb-2">
-                  <div
-                    className={`h-full rounded-full ${isDarkMode ? "bg-zinc-400" : "bg-zinc-600"}`}
-                    style={{ width: `${progress}%` }}
-                  ></div>
-                  {/* The circular thumb */}
-                  <div
-                    className={`absolute top-0 -mt-[3px] w-[10px] h-[10px] rounded-full shadow ${isDarkMode ? "bg-white" : "bg-black"}`}
-                    style={{ left: `calc(${progress}% - 5px)` }}
-                  ></div>
-                </div>
+                <PlayerProgressBar isPlaying={isPlaying} isDarkMode={isDarkMode} />
 
                 {/* Controls */}
                 <div className="flex items-center justify-center gap-6">

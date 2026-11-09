@@ -6,7 +6,7 @@ interface VinylRecordProps {
   isAttached?: boolean;
 }
 
-export const VinylRecord: React.FC<VinylRecordProps> = ({ isAttached = false }) => {
+export const VinylRecord: React.FC<VinylRecordProps> = React.memo(({ isAttached = false }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [imgError, setImgError] = useState(false);
 
@@ -40,7 +40,7 @@ export const VinylRecord: React.FC<VinylRecordProps> = ({ isAttached = false }) 
               : { type: "spring", stiffness: 100, damping: 15 },
             scale: { duration: 0.2 }
           }}
-          className="relative w-32 h-32 md:w-40 md:h-40 rounded-full shadow-[0_0_35px_rgba(0,0,0,0.85)] border border-neutral-900/40 bg-radial from-zinc-900 via-zinc-950 to-black flex items-center justify-center overflow-hidden cursor-grab"
+          className="relative w-32 h-32 md:w-40 md:h-40 rounded-full shadow-[0_0_35px_rgba(0,0,0,0.85)] border border-neutral-900/40 bg-radial from-zinc-900 via-zinc-950 to-black flex items-center justify-center overflow-hidden cursor-grab transform-gpu will-change-transform"
         >
           {/* Detailed vinyl record grooves & sheen simulation */}
           {/* Deep center depression shadow to give realistic 3D depth */}
@@ -140,5 +140,5 @@ export const VinylRecord: React.FC<VinylRecordProps> = ({ isAttached = false }) 
       </div>
     </motion.div>
   );
-};
+});
 
