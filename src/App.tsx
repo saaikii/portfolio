@@ -64,7 +64,7 @@ const Confetti = lazy(() =>
 const MusicPlayerProfile = lazy(() =>
   import("./components/MusicPlayerProfile").then((m) => ({ default: m.MusicPlayerProfile }))
 );
-const PredictiveArc = lazy(() => import("./components/PredictiveArc"));
+const MoodSpire = lazy(() => import("./components/MoodSpire"));
 const Marquee = lazy(() =>
   import("./components/Marquee").then((m) => ({ default: m.Marquee }))
 );
@@ -4454,32 +4454,7 @@ export default function App() {
             : "border-[#fafafa] bg-[#fafafa] text-zinc-900"
         } w-full min-h-screen md:h-screen flex flex-col justify-between px-6 md:px-12 lg:px-24 pt-4 sm:pt-6 md:pt-8 pb-10 md:pb-16 transition-colors duration-500`}
       >
-        {/* Predictive Arc Background */}
-        <div className="absolute inset-0 pointer-events-auto overflow-hidden z-0">
-          <Suspense fallback={null}>
-            <PredictiveArc
-              background={isDarkMode ? "#09090b" : "#fafafa"}
-              baseColor={hoveredThemeId ? (FOOTER_THEMES.find(t => t.id === hoveredThemeId)?.hex || activeTheme.hex) : activeTheme.hex}
-              accentColor={hoveredThemeId ? (FOOTER_THEMES.find(t => t.id === hoveredThemeId)?.hex || activeTheme.hex) : activeTheme.hex}
-              highlight={isDarkMode ? "#ffffff" : (hoveredThemeId ? (FOOTER_THEMES.find(t => t.id === hoveredThemeId)?.hex || activeTheme.hex) : activeTheme.hex)}
-              density={82}
-              dotSize={104}
-              speed={50}
-              className="w-full h-full"
-            />
-          </Suspense>
-        </div>
 
-        {/* --- Specific Edge Blending System: Pure Solid Top Rim & Seamless Fade --- */}
-        {/* 1. Solid Top Perimeter Band */}
-        <div className={`absolute top-0 left-0 right-0 h-16 sm:h-24 md:h-28 ${isDarkMode ? "bg-[#09090b]" : "bg-[#fafafa]"} pointer-events-none z-[1] transition-colors duration-500`} />
-
-        {/* 2. Top-to-Bottom Smooth Gradient Fade into the background */}
-        <div className={`absolute top-16 sm:top-24 md:top-28 left-0 right-0 h-40 sm:h-56 md:h-72 bg-gradient-to-b ${isDarkMode ? "from-[#09090b] via-[#09090b]/90 to-transparent" : "from-[#fafafa] via-[#fafafa]/90 to-[#fafafa]/0"} pointer-events-none z-[1] transition-colors duration-500`} />
-
-        {/* 3. Left and Right Outer Edges Subtle Vignette */}
-        <div className={`absolute top-0 bottom-0 left-0 w-12 sm:w-20 md:w-28 bg-gradient-to-r ${isDarkMode ? "from-[#09090b] via-[#09090b]/70 to-transparent" : "from-[#fafafa] via-[#fafafa]/70 to-[#fafafa]/0"} pointer-events-none z-[1] transition-colors duration-500`} />
-        <div className={`absolute top-0 bottom-0 right-0 w-12 sm:w-20 md:w-28 bg-gradient-to-l ${isDarkMode ? "from-[#09090b] via-[#09090b]/70 to-transparent" : "from-[#fafafa] via-[#fafafa]/70 to-[#fafafa]/0"} pointer-events-none z-[1] transition-colors duration-500`} />
 
         {/* Drawer Handle Indicator */}
         <div className="flex justify-center -mt-1 sm:-mt-2 mb-3 sm:mb-5 pointer-events-none relative z-20">
@@ -4517,7 +4492,6 @@ export default function App() {
                   © 2026
                 </span>
               </div>
-              {renderThemeSwatches(false)}
             </div>
 
             {/* Column 2: Social Connectivity */}
@@ -4568,8 +4542,6 @@ export default function App() {
                   </svg>
                 </a>
               </div>
-
-              {renderThemeSwatches(true)}
             </div>
           </div>
 
@@ -4634,16 +4606,17 @@ export default function App() {
         </div>
         </div>
 
-        {/* Bottom Editorial branding signature */}
-        <div
-          className="relative z-10 w-full mt-auto select-none pointer-events-none"
-        >
-          <h2 className={`text-[14vw] sm:text-[13vw] font-light tracking-tighter leading-none text-left select-none w-full font-display italic lowercase ${
-            isDarkMode ? "text-white" : "text-zinc-900"
-          }`}>
-            <span>rafael abad</span>
-            <span className="font-sans font-light" style={{ color: "var(--theme-color-hex, " + activeTheme.hex + ")" }}>.</span>
-          </h2>
+        {/* Bottom MoodSpire 3D interactive keycaps positioned at bottom-left corner */}
+        <div className="relative z-10 w-full max-w-[440px] sm:max-w-[560px] md:max-w-[680px] lg:max-w-[760px] mt-auto h-[150px] sm:h-[180px] md:h-[220px] lg:h-[250px] select-none pointer-events-auto self-start -ml-2 sm:-ml-4 md:-ml-6 flex items-center justify-start overflow-hidden">
+          <Suspense fallback={null}>
+            <MoodSpire
+              background={isDarkMode ? "#09090b" : "#fafafa"}
+              layout="row"
+              spacing={3}
+              scale={85}
+              view={{ offsetX: -6 }}
+            />
+          </Suspense>
         </div>
       </motion.footer>
 

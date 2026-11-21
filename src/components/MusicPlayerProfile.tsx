@@ -25,9 +25,9 @@ const MusicPlayerCursorBadge: React.FC<{
             y: [initialOffset.y, 0, 0, -2, 0],
             scale: 1,
           }}
-          exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.4 } }}
+          exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.18, ease: "easeOut" } }}
           transition={{
-            duration: 1.6,
+            duration: 1.05,
             delay: delay / 1000,
             ease: [0.16, 1, 0.3, 1],
           }}
@@ -67,9 +67,9 @@ const MusicPlayerSelectionBox: React.FC<{
         <motion.div
           initial={{ opacity: 0, scale: 1.15 }}
           animate={{ opacity: 0.95, scale: 1.0 }}
-          exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.4 } }}
+          exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.18, ease: "easeOut" } }}
           transition={{
-            duration: 0.5,
+            duration: 0.45,
             delay: delay / 1000,
             ease: [0.16, 1, 0.3, 1],
           }}
@@ -174,16 +174,19 @@ export const MusicPlayerProfile = React.memo(
 
     useEffect(() => {
       if (!isHeroAnimating) {
+        let hideTimer: ReturnType<typeof setTimeout>;
         const timer = setTimeout(() => {
           setShowInternalCursors(true);
           setTriggerDrag(true);
           setDragKey((k) => k + 1);
-          const hideTimer = setTimeout(() => {
+          hideTimer = setTimeout(() => {
             setShowInternalCursors(false);
-          }, 3000);
-          return () => clearTimeout(hideTimer);
-        }, 150);
-        return () => clearTimeout(timer);
+          }, 1600);
+        }, 120);
+        return () => {
+          clearTimeout(timer);
+          clearTimeout(hideTimer);
+        };
       } else {
         setShowInternalCursors(false);
         setTriggerDrag(false);
@@ -235,7 +238,7 @@ export const MusicPlayerProfile = React.memo(
                 key={`art-${dragKey}`}
                 initial={triggerDrag ? { x: -35, y: -22, opacity: 0 } : { x: 0, y: 0, opacity: 1 }}
                 animate={{ x: 0, y: 0, opacity: 1 }}
-                transition={{ duration: 1.1, delay: 0.0, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 1.0, delay: 0.0, ease: [0.16, 1, 0.3, 1] }}
               >
                 <img
                   src={image}
@@ -249,13 +252,13 @@ export const MusicPlayerProfile = React.memo(
             <div className="flex-1 min-w-0 flex justify-between items-start gap-2">
               {/* 2. Text Content Section with Hanni Cursor & Drag Animation */}
               <div className="relative min-w-0 flex-1 py-0.5">
-                <MusicPlayerSelectionBox memberColor="#FF4088" show={showInternalCursors} delay={200} className="-inset-2 rounded-lg" label="Text · Hanni" />
-                <MusicPlayerCursorBadge memberName="Hanni" memberColor="#FF4088" show={showInternalCursors} delay={200} initialOffset={{ x: -40, y: -30 }} />
+                <MusicPlayerSelectionBox memberColor="#FF4088" show={showInternalCursors} delay={180} className="-inset-2 rounded-lg" label="Text · Hanni" />
+                <MusicPlayerCursorBadge memberName="Hanni" memberColor="#FF4088" show={showInternalCursors} delay={180} initialOffset={{ x: -40, y: -30 }} />
                 <motion.div
                   key={`text-${dragKey}`}
                   initial={triggerDrag ? { x: -45, y: 0, opacity: 0 } : { x: 0, y: 0, opacity: 1 }}
                   animate={{ x: 0, y: 0, opacity: 1 }}
-                  transition={{ duration: 1.2, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 1.05, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
                 >
                   <h3 className="font-bold text-base md:text-lg truncate leading-tight">
                     hello.
@@ -270,13 +273,13 @@ export const MusicPlayerProfile = React.memo(
 
               {/* 3. Five Hearts Section with Danielle Cursor & Drag Animation */}
               <div className="relative shrink-0 p-1">
-                <MusicPlayerSelectionBox memberColor="#FFD600" show={showInternalCursors} delay={380} className="-inset-2 rounded-md" label="Hearts · Danielle" />
-                <MusicPlayerCursorBadge memberName="Danielle" memberColor="#FFD600" show={showInternalCursors} delay={380} initialOffset={{ x: 45, y: -28 }} />
+                <MusicPlayerSelectionBox memberColor="#FFD600" show={showInternalCursors} delay={340} className="-inset-2 rounded-md" label="Hearts · Danielle" />
+                <MusicPlayerCursorBadge memberName="Danielle" memberColor="#FFD600" show={showInternalCursors} delay={340} initialOffset={{ x: 45, y: -28 }} />
                 <motion.div
                   key={`hearts-${dragKey}`}
                   initial={triggerDrag ? { x: 40, y: -28, opacity: 0 } : { x: 0, y: 0, opacity: 1 }}
                   animate={{ x: 0, y: 0, opacity: 1 }}
-                  transition={{ duration: 1.2, delay: 0.38, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 1.05, delay: 0.34, ease: [0.16, 1, 0.3, 1] }}
                   className="flex gap-1"
                 >
                   <Heart size={14} className={`text-blue-500 fill-blue-500 transition-all duration-300 ${isDocked ? 'anim-glow-blue' : ''}`} />
@@ -293,14 +296,14 @@ export const MusicPlayerProfile = React.memo(
           <div ref={controlsRef} className="relative flex flex-col w-full pt-1">
             {/* 4. Controls & Progress Bar Section with Haerin Cursor & Drag Animation */}
             <div className="relative flex flex-col w-full">
-              <MusicPlayerSelectionBox memberColor="#00E676" show={showInternalCursors} delay={550} className="-inset-3 rounded-xl" label="Controls · Haerin" />
-              <MusicPlayerCursorBadge memberName="Haerin" memberColor="#00E676" show={showInternalCursors} delay={550} initialOffset={{ x: 0, y: 45 }} />
+              <MusicPlayerSelectionBox memberColor="#00E676" show={showInternalCursors} delay={480} className="-inset-3 rounded-xl" label="Controls · Haerin" />
+              <MusicPlayerCursorBadge memberName="Haerin" memberColor="#00E676" show={showInternalCursors} delay={480} initialOffset={{ x: 0, y: 45 }} />
 
               <motion.div
                 key={`controls-${dragKey}`}
                 initial={triggerDrag ? { x: 0, y: 40, opacity: 0 } : { x: 0, y: 0, opacity: 1 }}
                 animate={{ x: 0, y: 0, opacity: 1 }}
-                transition={{ duration: 1.3, delay: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 1.1, delay: 0.48, ease: [0.16, 1, 0.3, 1] }}
                 className="flex flex-col w-full"
               >
                 {/* Progress Bar */}
