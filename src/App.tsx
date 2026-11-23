@@ -51,6 +51,7 @@ import Lenis from "lenis";
 import { SafeImage } from "./components/SafeImage";
 import TextEmerge from "./components/TextEmerge";
 import { AboutCarousel } from "./components/AboutCarousel";
+import { PixelTransitionOverlay } from "./components/PixelTransitionOverlay";
 
 const CurvedMenu = lazy(() =>
   import("./components/CurvedMenu").then((m) => ({ default: m.CurvedMenu }))
@@ -3654,163 +3655,39 @@ export default function App() {
 
   return (
     <div
-      className={`relative min-h-screen font-sans transition-colors duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-x-clip ${isDarkMode ? "bg-zinc-950 text-zinc-100" : "bg-zinc-50 text-zinc-900"}`}
+      className={`relative min-h-screen font-sans transition-colors duration-200 overflow-x-clip ${isDarkMode ? "bg-zinc-950 text-zinc-100" : "bg-zinc-50 text-zinc-900"}`}
     >
       <Analytics />
-      {/* Scroll to Top Curtain Overlay */}
-      <AnimatePresence>
-        {scrollCurtainPhase !== "idle" && (
-          <div className="fixed inset-0 z-[130] font-sans overflow-hidden select-none pointer-events-none">
-            <div className="absolute inset-0 flex pointer-events-none">
-              {[...Array(5)].map((_, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ y: "-100%" }}
-                  animate={{
-                    y: scrollCurtainPhase === "incoming" ? "0%" : "-100%",
-                  }}
-                  transition={{
-                    duration: scrollCurtainPhase === "incoming" ? 0.6 : 0.85,
-                    ease: [0.76, 0, 0.24, 1],
-                    delay: scrollCurtainPhase === "incoming" ? (4 - i) * 0.05 : i * 0.08,
-                  }}
-                  style={{
-                    left: `${i * 20}%`,
-                    width: "20.2vw",
-                    position: "absolute",
-                    top: 0,
-                    height: "100%",
-                    borderLeft: isDarkMode 
-                      ? "1px solid rgba(255,255,255,0.18)" 
-                      : "1px solid rgba(0,0,0,0.15)",
-                    borderRight: isDarkMode 
-                      ? "1px solid rgba(255,255,255,0.18)" 
-                      : "1px solid rgba(0,0,0,0.15)",
-                    borderBottom: isDarkMode 
-                      ? "1px solid rgba(255,255,255,0.18)" 
-                      : "1px solid rgba(0,0,0,0.15)"
-                  }}
-                  className={`h-full ${isDarkMode ? "bg-zinc-950" : "bg-zinc-100"}`}
-                />
-              ))}
-            </div>
-          </div>
-        )}
-      </AnimatePresence>
+      {/* Pixelated Scroll-to-Home Curtain Overlay */}
+      <PixelTransitionOverlay
+        phase={scrollCurtainPhase}
+        variant="curtain"
+        mode={isDarkMode ? "dark" : "light"}
+        accentHex={activeTheme.hex}
+        incomingDurationMs={720}
+        revealingDurationMs={1100}
+      />
 
-      {/* Contact Curtain Overlay */}
-      <AnimatePresence>
-        {contactCurtainPhase !== "idle" && (
-          <div className="fixed inset-0 z-[130] font-sans overflow-hidden select-none pointer-events-none">
-            <div className="absolute inset-0 flex pointer-events-none">
-              {[...Array(5)].map((_, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ y: "-100%" }}
-                  animate={{
-                    y: contactCurtainPhase === "incoming" ? "0%" : "-100%",
-                  }}
-                  transition={{
-                    duration: contactCurtainPhase === "incoming" ? 0.6 : 0.85,
-                    ease: [0.76, 0, 0.24, 1],
-                    delay: contactCurtainPhase === "incoming" ? (4 - i) * 0.05 : i * 0.08,
-                  }}
-                  style={{
-                    left: `${i * 20}%`,
-                    width: "20.2vw",
-                    position: "absolute",
-                    top: 0,
-                    height: "100%",
-                    borderLeft: contactCurtainColorMode === "dark" 
-                      ? "1px solid rgba(255,255,255,0.18)" 
-                      : "1px solid rgba(0,0,0,0.15)",
-                    borderRight: contactCurtainColorMode === "dark" 
-                      ? "1px solid rgba(255,255,255,0.18)" 
-                      : "1px solid rgba(0,0,0,0.15)",
-                    borderBottom: contactCurtainColorMode === "dark" 
-                      ? "1px solid rgba(255,255,255,0.18)" 
-                      : "1px solid rgba(0,0,0,0.15)"
-                  }}
-                  className={`h-full ${contactCurtainColorMode === "dark" ? "bg-zinc-950" : "bg-zinc-100"}`}
-                />
-              ))}
-            </div>
-          </div>
-        )}
-      </AnimatePresence>
+      {/* Pixelated Contact Curtain Overlay */}
+      <PixelTransitionOverlay
+        phase={contactCurtainPhase}
+        variant="curtain"
+        mode={contactCurtainColorMode}
+        accentHex={activeTheme.hex}
+        incomingDurationMs={600}
+        revealingDurationMs={1100}
+      />
 
-      {/* Theme Toggle Fluid Water Ripple Overlay */}
-      <AnimatePresence>
-        {themeCurtainPhase !== "idle" && (
-          <div className="fixed inset-0 z-[130] font-sans overflow-hidden select-none pointer-events-none">
-            {/* Main expanding water wave layer */}
-            <motion.div
-              initial={{
-                clipPath: `circle(0px at ${themeRippleOrigin.x}px ${themeRippleOrigin.y}px)`,
-              }}
-              animate={{
-                clipPath: themeCurtainPhase === "incoming"
-                  ? `circle(175% at ${themeRippleOrigin.x}px ${themeRippleOrigin.y}px)`
-                  : `circle(0px at ${themeRippleOrigin.x}px ${themeRippleOrigin.y}px)`,
-              }}
-              exit={{
-                clipPath: `circle(0px at ${themeRippleOrigin.x}px ${themeRippleOrigin.y}px)`,
-              }}
-              transition={{
-                type: "spring",
-                stiffness: 85,
-                damping: 18,
-                mass: 0.8
-              }}
-              className={`absolute inset-0 ${
-                themeCurtainColorMode === "dark" ? "bg-zinc-950 text-white" : "bg-zinc-50 text-zinc-900"
-              }`}
-            />
-
-            {/* Secondary secondary harmonic concentric water ripple ring */}
-            <motion.div
-              initial={{
-                clipPath: `circle(0px at ${themeRippleOrigin.x}px ${themeRippleOrigin.y}px)`,
-                opacity: 0.6,
-              }}
-              animate={{
-                clipPath: themeCurtainPhase === "incoming"
-                  ? `circle(160% at ${themeRippleOrigin.x}px ${themeRippleOrigin.y}px)`
-                  : `circle(0px at ${themeRippleOrigin.x}px ${themeRippleOrigin.y}px)`,
-                opacity: themeCurtainPhase === "incoming" ? [0.6, 0.2, 0] : 0,
-              }}
-              transition={{
-                duration: 0.85,
-                ease: [0.25, 1, 0.5, 1],
-                delay: 0.08
-              }}
-              className={`absolute inset-0 border-2 ${
-                themeCurtainColorMode === "dark" ? "border-white/40 bg-white/10" : "border-black/30 bg-black/5"
-              }`}
-            />
-
-            {/* Third micro-ripple caustic ring */}
-            <motion.div
-              initial={{
-                clipPath: `circle(0px at ${themeRippleOrigin.x}px ${themeRippleOrigin.y}px)`,
-                opacity: 0.4,
-              }}
-              animate={{
-                clipPath: themeCurtainPhase === "incoming"
-                  ? `circle(140% at ${themeRippleOrigin.x}px ${themeRippleOrigin.y}px)`
-                  : `circle(0px at ${themeRippleOrigin.x}px ${themeRippleOrigin.y}px)`,
-                opacity: themeCurtainPhase === "incoming" ? [0.4, 0.1, 0] : 0,
-              }}
-              transition={{
-                duration: 0.7,
-                ease: "easeOut",
-                delay: 0.16
-              }}
-              className="absolute inset-0 border border-current opacity-20"
-            />
-          </div>
-        )}
-      </AnimatePresence>
+      {/* Pixelated Dark / Light Mode Radial Dither Transition Overlay */}
+      <PixelTransitionOverlay
+        phase={themeCurtainPhase}
+        variant="ripple"
+        mode={themeCurtainColorMode}
+        accentHex={activeTheme.hex}
+        origin={themeRippleOrigin}
+        incomingDurationMs={410}
+        revealingDurationMs={800}
+      />
 
 
       {/* Desktop Vertical Scroll Progress Bar (aligned to left, similar to photo) */}
