@@ -8,6 +8,7 @@ import {
   type Transition as MotionTransition,
 } from "motion/react";
 import { Github } from "lucide-react";
+import { PixelCornerBrackets } from "./PixelCornerBrackets";
 
 interface Item {
   text?: string;
@@ -136,6 +137,7 @@ export default function HoverImageReveal({
   font = DEFAULT_FONT,
   textColor = "#FFFFFF",
   dimColor = "#51565A",
+  activeThemeHex,
   align = "center",
   rowGap = 30,
   imageWidth = 300,
@@ -256,6 +258,15 @@ export default function HoverImageReveal({
         animate={{ opacity: anyActive ? 1 : 0 }}
         transition={transition}
       >
+        <PixelCornerBrackets
+          isDarkMode={true}
+          accentHex={activeThemeHex}
+          size="md"
+          interactive={false}
+          active={anyActive}
+          insetClass="inset-2"
+          zIndexClass="z-30"
+        />
         {list.map((item, i) => {
           const src = item.image?.src;
           const yPos =

@@ -53,7 +53,14 @@ import TextEmerge from "./components/TextEmerge";
 import { AboutCarousel } from "./components/AboutCarousel";
 import { PixelTransitionOverlay } from "./components/PixelTransitionOverlay";
 import { PixelCursor } from "./components/PixelCursor";
-import { HeroPixelCat } from "./components/HeroPixelCat";
+import {
+  HeroPixelCat,
+  type CatLiveState,
+  type CatEncounterSignal,
+} from "./components/HeroPixelCat";
+import { HeroNewJeansSprites } from "./components/HeroNewJeansSprites";
+import { PixelCornerBrackets } from "./components/PixelCornerBrackets";
+import { GameOverModal, type GameOverReason } from "./components/GameOverModal";
 
 const CurvedMenu = lazy(() =>
   import("./components/CurvedMenu").then((m) => ({ default: m.CurvedMenu }))
@@ -810,6 +817,14 @@ const ProjectCardInner = ({
                 isDarkMode ? "bg-zinc-900 border-zinc-800" : "bg-zinc-100 border-zinc-800/80"
               }`}
             >
+              <PixelCornerBrackets
+                isDarkMode={isDarkMode}
+                size="md"
+                interactive={true}
+                active={isHovered}
+                insetClass="inset-2"
+                zIndexClass="z-30"
+              />
               {isVisible ? (
                 (!project.image && (!project.images || project.images.length === 0)) ? (
                   /* GitHub Icon Placeholder */
@@ -1525,6 +1540,35 @@ export default function App() {
   const [githubError, setGithubError] = useState<string | null>(null);
   const [isGitHubPlaceholder, setIsGitHubPlaceholder] = useState(false);
 
+  // Arcade Game Over Modal state (90s inactivity or 3 consecutive failed actions)
+  const INACTIVITY_GAME_OVER_MS = 90_000;
+  const MAX_FAILED_STREAK = 3;
+  const [isGameOverOpen, setIsGameOverOpen] = useState(false);
+  const [gameOverReason, setGameOverReason] = useState<GameOverReason>("inactivity");
+  const [gameOverDetail, setGameOverDetail] = useState("");
+  const [failedActionStreak, setFailedActionStreak] = useState(0);
+  const failedStreakRef = useRef(0);
+
+  const resetFailedStreak = useCallback(() => {
+    failedStreakRef.current = 0;
+    setFailedActionStreak(0);
+  }, []);
+
+  const recordFailedAction = useCallback(
+    (detailMsg: string) => {
+      if (isGameOverOpen) return;
+      const nextStreak = failedStreakRef.current + 1;
+      failedStreakRef.current = nextStreak;
+      setFailedActionStreak(nextStreak);
+      if (nextStreak >= MAX_FAILED_STREAK) {
+        setGameOverReason("failures");
+        setGameOverDetail(detailMsg);
+        setIsGameOverOpen(true);
+      }
+    },
+    [isGameOverOpen]
+  );
+
   // Eradicate any old legacy local storage cached usernames (typos or falbacks) on mount
   useEffect(() => {
     try {
@@ -1532,7 +1576,10 @@ export default function App() {
     } catch (e) {}
   }, []);
 
-  const fetchGitHubProjects = async (usernameToFetch: string) => {
+  const fetchGitHubProjects = async (
+    usernameToFetch: string,
+    options: { userInitiated?: boolean } = {}
+  ) => {
     const target = usernameToFetch.trim();
     const timestamp = Date.now();
     const queryUrl = target 
@@ -1612,11 +1659,17 @@ export default function App() {
       if (resolvedUser) {
         setGithubUsername(resolvedUser);
       }
+      if (options.userInitiated) {
+        resetFailedStreak();
+      }
     } catch (err: any) {
       console.error("Error fetching repos:", err);
       setGithubError(err.message || "Failed to load GitHub repositories.");
       setGithubUsername("saaikii");
       setIsGitHubPlaceholder(false);
+      if (options.userInitiated) {
+        recordFailedAction("GitHub showcase sync failed three times in a row.");
+      }
     } finally {
       setIsFetchingGitHub(false);
     }
@@ -1755,6 +1808,15 @@ export default function App() {
     setIsHeroAnimating(false);
   }, []);
 
+  const catLiveRef = useRef<CatLiveState | null>(null);
+  const catEncounterSignalRef = useRef<CatEncounterSignal | null>(null);
+  const handleCatEncounter = useCallback((fromX: number) => {
+    catEncounterSignalRef.current = {
+      id: (catEncounterSignalRef.current?.id ?? 0) + 1,
+      fromX,
+    };
+  }, []);
+
   const isAnyModalOpenRef = useRef(false);
 
   useEffect(() => {
@@ -1861,7 +1923,78 @@ export default function App() {
   const [successCountdown, setSuccessCountdown] = useState(4);
   const [contactFormShake, setContactFormShake] = useState(false);
 
-  isAnyModalOpenRef.current = isProjectModalActive || isResumeOpen || isContactModalOpen || isAppLoading;
+  isAnyModalOpenRef.current =
+    isProjectModalActive || isResumeOpen || isContactModalOpen || isGameOverOpen || isAppLoading;
+
+  // Extended inactivity monitor (90s with zero pointer, touch, scroll, or key activity)
+  useEffect(() => {
+    if (isAppLoading || isHeroAnimating || isGameOverOpen || isAudit) return;
+
+    let idleTimer: number | null = null;
+
+    const armTimer = () => {
+      if (idleTimer !== null) window.clearTimeout(idleTimer);
+      if (typeof document !== "undefined" && document.hidden) return;
+      idleTimer = window.setTimeout(() => {
+        setGameOverReason("inactivity");
+        setGameOverDetail("No player activity was detected for 90 seconds.");
+        setIsGameOverOpen(true);
+      }, INACTIVITY_GAME_OVER_MS);
+    };
+
+    const handleActivity = () => {
+      armTimer();
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        if (idleTimer !== null) {
+          window.clearTimeout(idleTimer);
+          idleTimer = null;
+        }
+      } else {
+        armTimer();
+      }
+    };
+
+    armTimer();
+    const events: (keyof WindowEventMap)[] = [
+      "mousemove",
+      "mousedown",
+      "pointerdown",
+      "keydown",
+      "wheel",
+      "touchstart",
+      "scroll",
+    ];
+    events.forEach((ev) => window.addEventListener(ev, handleActivity, { passive: true }));
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      if (idleTimer !== null) window.clearTimeout(idleTimer);
+      events.forEach((ev) => window.removeEventListener(ev, handleActivity));
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [isAppLoading, isHeroAnimating, isGameOverOpen, isAudit]);
+
+  const handleGameOverContinue = useCallback(() => {
+    setIsGameOverOpen(false);
+    resetFailedStreak();
+  }, [resetFailedStreak]);
+
+  const handleGameOverRestart = useCallback(() => {
+    setIsGameOverOpen(false);
+    resetFailedStreak();
+    setSelectedProject(null);
+    setIsResumeOpen(false);
+    setIsContactModalOpen(false);
+    setContactSubmitError("");
+    setContactFormErrors({});
+    window.setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      lenisRef.current?.scrollTo(0);
+    }, 60);
+  }, [resetFailedStreak]);
 
   useEffect(() => {
     if (!contactSubmitSuccess) return;
@@ -2055,6 +2188,7 @@ export default function App() {
 
     setContactSubmitSuccess(false);
     setContactSubmitError("");
+    resetFailedStreak();
 
     const targetMode = isDarkMode ? "dark" : "light";
     setContactCurtainColorMode(targetMode);
@@ -2148,6 +2282,7 @@ export default function App() {
     if (!isNameValid || !isEmailValid || !isMessageValid) {
       setContactFormShake(true);
       setTimeout(() => setContactFormShake(false), 500);
+      recordFailedAction("Three consecutive invalid contact form submissions.");
       return;
     }
 
@@ -2174,15 +2309,18 @@ export default function App() {
       const result = await response.json();
 
       if (response.ok && result.success) {
+        resetFailedStreak();
         setContactSubmitSuccess(true);
         setContactFormData({ name: "", email: "", message: "", websiteUrl: "" });
         setContactFormTouched({});
       } else {
         setContactSubmitError(result.error || "Failed to send message. Please try again later.");
+        recordFailedAction("Three consecutive message transmission errors.");
       }
     } catch (error) {
       console.error("Failed to submit contact form:", error);
       setContactSubmitError("An error occurred. Please try again later.");
+      recordFailedAction("Three consecutive message transmission errors.");
     } finally {
       setIsContactSubmitting(false);
     }
@@ -3365,7 +3503,7 @@ export default function App() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !isGameOverOpen) {
         setSelectedProject(null);
         setIsResumeOpen(false);
 
@@ -3373,7 +3511,8 @@ export default function App() {
       }
     };
 
-    const isAnyModalOpen = !!selectedProject || isResumeOpen || isContactModalOpen;
+    const isAnyModalOpen =
+      !!selectedProject || isResumeOpen || isContactModalOpen || isGameOverOpen;
     const shouldLockScroll = isAnyModalOpen || isAppLoading || isHeroAnimating;
 
     if (shouldLockScroll) {
@@ -3463,7 +3602,7 @@ export default function App() {
       window.removeEventListener("touchmove", preventDefault);
       window.removeEventListener("keydown", preventScrollKeys);
     };
-  }, [selectedProject, isResumeOpen, isContactModalOpen, isAppLoading, isHeroAnimating]);
+  }, [selectedProject, isResumeOpen, isContactModalOpen, isGameOverOpen, isAppLoading, isHeroAnimating]);
 
   useEffect(() => {
     if (selectedProject) {
@@ -3950,6 +4089,20 @@ export default function App() {
               </motion.div>
             </div>
 
+            {/* Interactive 16-bit NewJeans Member Companions — walk onto Hero floor after cursor intro and dance to the vinyl */}
+            <motion.div
+              style={{ opacity: physicsOpacity, display: physicsDisplay }}
+              className="absolute inset-0 z-[33] w-full h-screen pointer-events-none"
+            >
+              <HeroNewJeansSprites
+                visible={!isHeroAnimating && !isAppLoading}
+                isDarkMode={isDarkMode}
+                isDancing={isVinylAttached && isMusicPlaying}
+                catLiveRef={catLiveRef}
+                onCatEncounter={handleCatEncounter}
+              />
+            </motion.div>
+
             {/* Wandering Pixel Cat Companion — appears along the Hero floor after collaborative cursor intro completes */}
             <motion.div
               style={{ opacity: physicsOpacity, display: physicsDisplay }}
@@ -3960,6 +4113,8 @@ export default function App() {
                 isDarkMode={isDarkMode}
                 accentHex={activeTheme.hex}
                 isVibing={isVinylAttached && isMusicPlaying}
+                liveStateRef={catLiveRef}
+                encounterSignalRef={catEncounterSignalRef}
               />
             </motion.div>
 
@@ -4257,7 +4412,7 @@ export default function App() {
                             type="button"
                             onClick={() => {
                               if (githubUsername) {
-                                fetchGitHubProjects(githubUsername);
+                                fetchGitHubProjects(githubUsername, { userInitiated: true });
                               }
                             }}
                             disabled={isFetchingGitHub}
@@ -4647,6 +4802,15 @@ export default function App() {
                 style={{ willChange: "transform" }}
                 className={`w-full h-[50vh] md:h-full sticky top-0 md:relative md:top-auto z-40 md:z-10 group ${isDarkMode ? "bg-[#09090b]" : "bg-[#f8f9fa]"} overflow-hidden flex flex-col justify-end md:justify-center p-6 sm:p-12 border-b border-neutral-200/50 dark:border-zinc-800/80 shadow-md md:shadow-none`}
               >
+              <PixelCornerBrackets
+                isDarkMode={isDarkMode}
+                accentHex={activeTheme.hex}
+                size="lg"
+                interactive={false}
+                active={true}
+                insetClass="inset-2.5 sm:inset-4"
+                zIndexClass="z-30"
+              />
 
               <AnimatePresence mode="wait">
                 <motion.div
@@ -4961,12 +5125,20 @@ export default function App() {
                   {/* Previous Project Button */}
                   <button
                     onClick={handlePrevProject}
-                    className={`group w-full sm:w-1/2 flex items-center justify-start gap-4 p-4 rounded-none border-2 text-left transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer ${
+                    className={`group relative w-full sm:w-1/2 flex items-center justify-start gap-4 p-4 rounded-none border-2 text-left transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer ${
                       isDarkMode
                         ? "bg-[#141418] border-zinc-700 hover:bg-zinc-900 text-zinc-300 shadow-[3px_3px_0_0_#000]"
                         : "bg-[#f6f6f8] border-zinc-800 hover:bg-zinc-100 text-zinc-700 shadow-[3px_3px_0_0_#18181b]"
                     }`}
                   >
+                    <PixelCornerBrackets
+                      isDarkMode={isDarkMode}
+                      accentHex={activeTheme.hex}
+                      size="sm"
+                      interactive={true}
+                      insetClass="inset-1.5"
+                      zIndexClass="z-20"
+                    />
                     <div
                       className={`flex items-center justify-center w-8 h-8 rounded-none border-2 transition-transform duration-300 group-hover:-translate-x-1 shrink-0 ${
                         isDarkMode
@@ -5003,12 +5175,20 @@ export default function App() {
                   {/* Next Project Button */}
                   <button
                     onClick={handleNextProject}
-                    className={`group w-full sm:w-1/2 flex items-center justify-end gap-4 p-4 rounded-none border-2 text-right transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer ${
+                    className={`group relative w-full sm:w-1/2 flex items-center justify-end gap-4 p-4 rounded-none border-2 text-right transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer ${
                       isDarkMode
                         ? "bg-[#141418] border-zinc-700 hover:bg-zinc-900 text-zinc-300 shadow-[3px_3px_0_0_#000]"
                         : "bg-[#f6f6f8] border-zinc-800 hover:bg-zinc-100 text-zinc-700 shadow-[3px_3px_0_0_#18181b]"
                     }`}
                   >
+                    <PixelCornerBrackets
+                      isDarkMode={isDarkMode}
+                      accentHex={activeTheme.hex}
+                      size="sm"
+                      interactive={true}
+                      insetClass="inset-1.5"
+                      zIndexClass="z-20"
+                    />
                     <div className="min-w-0 flex-1 order-1 sm:order-none text-left sm:text-right">
                       <div
                         className={`text-[9px] font-mono uppercase tracking-[0.15em] font-medium ${
@@ -5069,6 +5249,7 @@ export default function App() {
           isOpen={isResumeOpen}
           onClose={() => setIsResumeOpen(false)}
           isDarkMode={isDarkMode}
+          accentHex={activeTheme.hex}
           experiences={EXPERIENCES.map((exp) => ({
             ...exp,
             year: TRANSLATIONS[currentLang][`exp${exp.id}_year`] || exp.year,
@@ -5234,6 +5415,15 @@ export default function App() {
                         : "bg-[#f6f6f8] border-zinc-800 hover:bg-zinc-100 shadow-[3px_3px_0_0_#18181b]"
                     }`}
                   >
+                    <PixelCornerBrackets
+                      isDarkMode={isDarkMode}
+                      accentHex={activeTheme.hex}
+                      size="sm"
+                      interactive={true}
+                      active={isEmailCopied}
+                      insetClass="inset-1.5"
+                      zIndexClass="z-20"
+                    />
                     <div className="relative z-10 flex flex-col gap-1 w-full pr-8">
                       <div className="flex items-center gap-2">
                         <span className="font-mono text-[9px] uppercase tracking-[0.2em] opacity-50">
@@ -5326,6 +5516,15 @@ export default function App() {
                         : "bg-[#f6f6f8] border-zinc-800 shadow-[6px_6px_0_0_#18181b]"
                     }`}
                   >
+                    <PixelCornerBrackets
+                      isDarkMode={isDarkMode}
+                      accentHex={activeTheme.hex}
+                      size="lg"
+                      interactive={true}
+                      active={!!focusedField || contactSubmitSuccess}
+                      insetClass="inset-2"
+                      zIndexClass="z-20"
+                    />
                     {contactSubmitSuccess && (
                       <Suspense fallback={null}>
                         <Confetti />
@@ -5372,6 +5571,22 @@ export default function App() {
                         animate={contactFormShake ? { x: [-8, 8, -6, 6, -4, 4, -2, 2, 0] } : {}}
                         transition={{ duration: 0.4 }}
                       >
+                        {failedActionStreak > 0 && failedActionStreak < MAX_FAILED_STREAK && (
+                          <div
+                            className={`flex items-center justify-between gap-3 text-xs font-mono tracking-wider ${
+                              isDarkMode ? "text-rose-400" : "text-rose-600"
+                            }`}
+                          >
+                            <span>
+                              Validation attempts remaining: {MAX_FAILED_STREAK - failedActionStreak} / {MAX_FAILED_STREAK}
+                            </span>
+                            <span aria-hidden="true" className="tabular-nums">
+                              {"♥ ".repeat(MAX_FAILED_STREAK - failedActionStreak)}
+                              {"♡ ".repeat(failedActionStreak)}
+                            </span>
+                          </div>
+                        )}
+
                         {contactSubmitError && (
                           <div className={`p-4 rounded-none border-2 text-xs sm:text-sm font-light ${
                             isDarkMode 
@@ -5602,6 +5817,15 @@ export default function App() {
                   : "bg-[#f6f6f8] border-zinc-800 text-zinc-900 shadow-[6px_6px_0_0_#18181b]"
               }`}
             >
+              <PixelCornerBrackets
+                isDarkMode={isDarkMode}
+                accentHex={activeTheme.hex}
+                size="md"
+                interactive={false}
+                active={true}
+                insetClass="inset-1.5"
+                zIndexClass="z-20"
+              />
               <div className="flex flex-col gap-4">
                 <div className="flex justify-between items-start">
                   <h3 className="font-mono text-xs tracking-widest uppercase font-semibold flex items-center gap-2">
@@ -5686,6 +5910,18 @@ export default function App() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <GameOverModal
+        isOpen={isGameOverOpen}
+        reason={gameOverReason}
+        detail={gameOverDetail}
+        failedAttempts={Math.max(1, failedActionStreak)}
+        idleSeconds={Math.round(INACTIVITY_GAME_OVER_MS / 1000)}
+        activeSection={activeSection}
+        accentHex={activeTheme.hex}
+        onContinue={handleGameOverContinue}
+        onRestartFromTop={handleGameOverRestart}
+      />
     </div>
   );
 }

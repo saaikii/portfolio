@@ -3,6 +3,7 @@ import { motion, AnimatePresence, useTransform } from "motion/react";
 import { Briefcase, ChevronLeft } from "lucide-react";
 import TextEmerge from "./TextEmerge";
 import { InkRevealPortrait } from "./InkRevealPortrait";
+import { PixelCornerBrackets } from "./PixelCornerBrackets";
 import { type Experience } from "./ExperienceAccordionItem";
 import { type Certification } from "./CertificationAccordionItem";
 
@@ -513,6 +514,14 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                             boxShadow: `4px 4px 0 0 rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.85)`
                           }}
                         >
+                          <PixelCornerBrackets
+                            isDarkMode={isDarkMode}
+                            accentHex={activeTheme.hex}
+                            size="sm"
+                            interactive={true}
+                            insetClass="inset-1.5"
+                            zIndexClass="z-20"
+                          />
                           <img
                             src={imgDark}
                             alt="Rafael Abad"
@@ -687,6 +696,15 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                         themeColorRgb={activeTheme.rgb}
                       />
                     </React.Suspense>
+                    <PixelCornerBrackets
+                      isDarkMode={isDarkMode}
+                      accentHex={activeTheme.hex}
+                      size="lg"
+                      interactive={true}
+                      active={isPortraitHovered}
+                      insetClass="inset-2.5"
+                      zIndexClass="z-30"
+                    />
                   </motion.div>
                 </div>
               </motion.div>
@@ -708,9 +726,17 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
               {/* Minimalist Editorial Timeline List (No Dividing Lines) */}
               <div className="w-full flex flex-col gap-2 sm:gap-3 pb-8">
                 {/* Entry 01: BS in Information Technology */}
-                <div className={`group py-5 sm:py-6 px-4 sm:px-6 -mx-2 sm:-mx-4 rounded-none border border-transparent transition-all duration-200 cursor-default ${
+                <div className={`group relative py-5 sm:py-6 px-4 sm:px-6 -mx-2 sm:-mx-4 rounded-none border border-transparent transition-all duration-200 cursor-default ${
                   isDarkMode ? "hover:bg-zinc-900/50 hover:border-zinc-800" : "hover:bg-zinc-100/80 hover:border-zinc-300"
                 }`}>
+                  <PixelCornerBrackets
+                    isDarkMode={isDarkMode}
+                    accentHex={activeTheme.hex}
+                    size="md"
+                    interactive={true}
+                    insetClass="inset-2"
+                    zIndexClass="z-20"
+                  />
                   <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-3 md:gap-12">
                     {/* Left Meta Column: Slides in from the LEFT */}
                     <motion.div
@@ -759,9 +785,17 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                 </div>
 
                 {/* Entry 02: Municipal Development Internship */}
-                <div className={`group py-5 sm:py-6 px-4 sm:px-6 -mx-2 sm:-mx-4 rounded-none border border-transparent transition-all duration-200 cursor-default ${
+                <div className={`group relative py-5 sm:py-6 px-4 sm:px-6 -mx-2 sm:-mx-4 rounded-none border border-transparent transition-all duration-200 cursor-default ${
                   isDarkMode ? "hover:bg-zinc-900/50 hover:border-zinc-800" : "hover:bg-zinc-100/80 hover:border-zinc-300"
                 }`}>
+                  <PixelCornerBrackets
+                    isDarkMode={isDarkMode}
+                    accentHex={activeTheme.hex}
+                    size="md"
+                    interactive={true}
+                    insetClass="inset-2"
+                    zIndexClass="z-20"
+                  />
                   <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-3 md:gap-12">
                     {/* Left Meta Column: Slides in from the LEFT */}
                     <motion.div
@@ -829,10 +863,18 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                 {certs.map((cert, index) => (
                   <div
                     key={cert.code}
-                    className={`group py-5 sm:py-6 px-4 sm:px-6 -mx-2 sm:-mx-4 rounded-none border border-transparent transition-all duration-200 cursor-default ${
+                    className={`group relative py-5 sm:py-6 px-4 sm:px-6 -mx-2 sm:-mx-4 rounded-none border border-transparent transition-all duration-200 cursor-default ${
                       isDarkMode ? "hover:bg-zinc-900/50 hover:border-zinc-800" : "hover:bg-zinc-100/80 hover:border-zinc-300"
                     }`}
                   >
+                    <PixelCornerBrackets
+                      isDarkMode={isDarkMode}
+                      accentHex={activeTheme.hex}
+                      size="md"
+                      interactive={true}
+                      insetClass="inset-2"
+                      zIndexClass="z-20"
+                    />
                     <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-3 md:gap-12">
                       {/* Left Metadata: Code + Issuer (Slides in from the LEFT) */}
                       <motion.div

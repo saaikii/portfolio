@@ -1,12 +1,27 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 
+export interface CatLiveState {
+  x: number;
+  phase: "entering" | "walk" | "sit" | "vibe" | "sleep";
+  dir: 1 | -1;
+}
+
+export interface CatEncounterSignal {
+  id: number;
+  fromX: number;
+}
+
 interface HeroPixelCatProps {
   visible: boolean;
   isDarkMode: boolean;
   accentHex?: string;
   isVibing?: boolean;
+  liveStateRef?: React.MutableRefObject<CatLiveState | null>;
+  encounterSignalRef?: React.MutableRefObject<CatEncounterSignal | null>;
 }
+
+const MOUSE_IDLE_SLEEP_MS = 30_000;
 
 type CatFrame =
   | "walk1"
@@ -16,7 +31,9 @@ type CatFrame =
   | "blink"
   | "happy"
   | "vibe1"
-  | "vibe2";
+  | "vibe2"
+  | "sleep1"
+  | "sleep2";
 
 // 18x14 pixel grid facing RIGHT
 // O = outline, W = coat, S = shadow/belly, P = inner ear / blush, E = eyes, A = theme accent collar/nose
@@ -154,6 +171,40 @@ const CAT_FRAMES: Record<CatFrame, string[]> = {
     "....OO.OOOOOOOO...",
     "....OO......OOO...",
   ],
+  // Curled up sleeping breath relaxed
+  sleep1: [
+    "..................",
+    "..................",
+    "..................",
+    "..................",
+    "..................",
+    ".........OO...OO..",
+    "...OOOOOOOPO.OPO..",
+    "..OWWWWWWWWWWWWWO.",
+    ".OWWWWWWWWWOWWOWO.",
+    ".OWWSWWWWWPWWAWPO.",
+    ".OWSOOOOOOWAAAAWO.",
+    ".OWOWWWWWWWWWWWWO.",
+    "..OWWWWWWWSSWWWWO.",
+    "...OOOOOOOOOOOOOO.",
+  ],
+  // Curled up sleeping slow inhale (back rises 1px)
+  sleep2: [
+    "..................",
+    "..................",
+    "..................",
+    "..................",
+    "....OOOOO.........",
+    "...OWWWWWOO...OO..",
+    "..OWWWWWWWPO.OPO..",
+    "..OWWWWWWWWWWWWWO.",
+    ".OWWWWWWWWWOWWOWO.",
+    ".OWWSWWWWWPWWAWPO.",
+    ".OWSOOOOOOWAAAAWO.",
+    ".OWOWWWWWWWWWWWWO.",
+    "..OWWWWWWWSSWWWWO.",
+    "...OOOOOOOOOOOOOO.",
+  ],
 };
 
 const WALK_CYCLE: CatFrame[] = ["walk1", "walk2", "walk3", "walk2"];
@@ -183,6 +234,14 @@ const NOTE_DOUBLE_GRID = [
   "AAA.AAA",
   "AAA.AAA",
   ".A...A.",
+];
+
+const ZZZ_GRID = [
+  "ZZZZZ",
+  "...Z.",
+  "..Z..",
+  ".Z...",
+  "ZZZZZ",
 ];
 
 const renderRects = (
@@ -225,19 +284,32 @@ interface FloatingNote {
   offsetX: number;
 }
 
+interface FloatingZzz {
+  id: number;
+  small: boolean;
+  offsetX: number;
+}
+
 export const HeroPixelCat: React.FC<HeroPixelCatProps> = ({
   visible,
   isDarkMode,
   accentHex = "#ec4899",
   isVibing = false,
+  liveStateRef,
+  encounterSignalRef,
 }) => {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const catWrapRef = useRef<HTMLDivElement | null>(null);
   const isVibingRef = useRef(isVibing);
+  const lastMouseActivityRef = useRef<number>(
+    typeof performance !== "undefined" ? performance.now() : 0
+  );
   const [frame, setFrame] = useState<CatFrame>("walk1");
   const [showHeart, setShowHeart] = useState(false);
   const [notes, setNotes] = useState<FloatingNote[]>([]);
+  const [zzzList, setZzzList] = useState<FloatingZzz[]>([]);
   const noteIdRef = useRef(1);
+  const zzzIdRef = useRef(1);
 
   useEffect(() => {
     isVibingRef.current = isVibing;
@@ -250,13 +322,16 @@ export const HeroPixelCat: React.FC<HeroPixelCatProps> = ({
     x: -70,
     targetX: 160,
     dir: 1 as 1 | -1,
-    phase: "entering" as "entering" | "walk" | "sit" | "vibe",
+    phase: "entering" as "entering" | "walk" | "sit" | "vibe" | "sleep",
     pauseTimer: 0,
     stepAccum: 0,
     walkIdx: 0,
     vibeAccum: 0,
     vibeBeat: false,
     noteAccum: 0,
+    sleepAccum: 0,
+    sleepBreath: false,
+    zzzAccum: 0,
     blinkTimer: 1.5,
     isBlinking: false,
     hopY: 0,
@@ -292,6 +367,13 @@ export const HeroPixelCat: React.FC<HeroPixelCatProps> = ({
     [accentHex]
   );
 
+  const zzzPalette = useMemo(
+    () => ({
+      Z: isDarkMode ? "#a1a1aa" : "#52525b",
+    }),
+    [isDarkMode]
+  );
+
   const frameRects = useMemo(
     () => renderRects(CAT_FRAMES[frame], palette),
     [frame, palette]
@@ -312,13 +394,20 @@ export const HeroPixelCat: React.FC<HeroPixelCatProps> = ({
     [notePalette]
   );
 
+  const zzzRects = useMemo(
+    () => renderRects(ZZZ_GRID, zzzPalette),
+    [zzzPalette]
+  );
+
   useEffect(() => {
     if (!visible) return;
 
     let animId = 0;
     let lastTime = performance.now();
+    lastMouseActivityRef.current = lastTime;
     let currentRenderedFrame: CatFrame = "walk1";
-    const activeNoteTimers: number[] = [];
+    let lastHandledEncounterId = encounterSignalRef?.current?.id ?? 0;
+    const activeTimers: number[] = [];
 
     const getBounds = () => {
       const trackWidth = trackRef.current?.clientWidth || window.innerWidth || 800;
@@ -356,7 +445,18 @@ export const HeroPixelCat: React.FC<HeroPixelCatProps> = ({
       const timer = window.setTimeout(() => {
         setNotes((prev) => prev.filter((n) => n.id !== id));
       }, 1150);
-      activeNoteTimers.push(timer);
+      activeTimers.push(timer);
+    };
+
+    const spawnZzz = () => {
+      const id = zzzIdRef.current++;
+      const small = id % 2 === 1;
+      const offsetX = (Math.random() - 0.5) * 8 + 10;
+      setZzzList((prev) => [...prev.slice(-2), { id, small, offsetX }]);
+      const timer = window.setTimeout(() => {
+        setZzzList((prev) => prev.filter((z) => z.id !== id));
+      }, 1450);
+      activeTimers.push(timer);
     };
 
     // Always spawn off the left edge of the screen and walk onto the stage
@@ -373,6 +473,9 @@ export const HeroPixelCat: React.FC<HeroPixelCatProps> = ({
     s.vibeAccum = 0;
     s.vibeBeat = false;
     s.noteAccum = 0.2;
+    s.sleepAccum = 0;
+    s.sleepBreath = false;
+    s.zzzAccum = 0;
     s.pauseTimer = 0;
     s.blinkTimer = 1.4;
     s.isBlinking = false;
@@ -411,12 +514,27 @@ export const HeroPixelCat: React.FC<HeroPixelCatProps> = ({
     syncFrame("walk1");
     applyTransform();
 
+    const handleMouseWake = () => {
+      lastMouseActivityRef.current = performance.now();
+      if (s.phase === "sleep") {
+        s.phase = "sit";
+        s.pauseTimer = isVibingRef.current ? 0.55 : 0.9;
+        s.blinkTimer = 0.25;
+        s.isBlinking = false;
+        s.wasVibing = false;
+        setZzzList([]);
+        syncFrame("sit");
+      }
+    };
+
     const tick = (now: number) => {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
       const { minX: bMin, maxX: bMax, trackWidth: tW } = getBounds();
       const vibingNow = isVibingRef.current;
+      const isMouseIdle =
+        now - lastMouseActivityRef.current >= MOUSE_IDLE_SLEEP_MS;
 
       // Hop physics when petted
       if (s.hopY < 0 || s.hopVel !== 0) {
@@ -428,15 +546,49 @@ export const HeroPixelCat: React.FC<HeroPixelCatProps> = ({
         }
       }
 
+      // React gently when a NewJeans sprite greets the cat
+      const enc = encounterSignalRef?.current;
+      if (enc && enc.id !== lastHandledEncounterId) {
+        lastHandledEncounterId = enc.id;
+        if (s.phase !== "sleep" && s.phase !== "entering") {
+          s.dir = enc.fromX >= s.x ? 1 : -1;
+          s.phase = "sit";
+          s.pauseTimer = 1.9;
+          s.happyUntil = now + 950;
+          s.hopVel = -130;
+          s.hopY = -1;
+          setShowHeart(true);
+          const ht = window.setTimeout(() => setShowHeart(false), 850);
+          activeTimers.push(ht);
+        }
+      }
+
       if (now < s.happyUntil) {
         syncFrame("happy");
+        applyTransform();
+        if (liveStateRef) {
+          liveStateRef.current = { x: s.x, phase: s.phase, dir: s.dir };
+        }
+        animId = requestAnimationFrame(tick);
+        return;
+      }
+
+      // Transition into curled-up sleep if mouse has been idle > 30s (once on stage)
+      if (s.phase !== "entering" && s.phase !== "sleep" && isMouseIdle) {
+        s.phase = "sleep";
+        s.sleepAccum = 0;
+        s.sleepBreath = false;
+        s.zzzAccum = 0.3;
+        setNotes([]);
+        spawnZzz();
+        syncFrame("sleep1");
         applyTransform();
         animId = requestAnimationFrame(tick);
         return;
       }
 
-      // Detect transitions into/out of Music Vibe mode once on stage
-      if (s.phase !== "entering") {
+      // Detect transitions into/out of Music Vibe mode while awake on stage
+      if (s.phase !== "entering" && s.phase !== "sleep") {
         if (vibingNow && !s.wasVibing) {
           s.wasVibing = true;
           const spot = getVibeSpot(bMin, bMax, tW);
@@ -460,7 +612,20 @@ export const HeroPixelCat: React.FC<HeroPixelCatProps> = ({
 
       const speed = vibingNow ? (tW < 768 ? 66 : 92) : (tW < 768 ? 58 : 78);
 
-      if (s.phase === "entering") {
+      if (s.phase === "sleep") {
+        // Curled up sleeping with calm breathing and floating pixel zZz
+        s.sleepAccum += dt;
+        if (s.sleepAccum >= 0.85) {
+          s.sleepAccum = 0;
+          s.sleepBreath = !s.sleepBreath;
+        }
+        s.zzzAccum += dt;
+        if (s.zzzAccum >= 1.15) {
+          s.zzzAccum = 0;
+          spawnZzz();
+        }
+        syncFrame(s.sleepBreath ? "sleep2" : "sleep1");
+      } else if (s.phase === "entering") {
         // Walk onto screen from off-screen left edge
         const dx = s.targetX - s.x;
         if (dx <= speed * dt + 1.5) {
@@ -551,6 +716,9 @@ export const HeroPixelCat: React.FC<HeroPixelCatProps> = ({
         }
       }
 
+      if (liveStateRef) {
+        liveStateRef.current = { x: s.x, phase: s.phase, dir: s.dir };
+      }
       applyTransform();
       animId = requestAnimationFrame(tick);
     };
@@ -566,17 +734,31 @@ export const HeroPixelCat: React.FC<HeroPixelCatProps> = ({
       applyTransform();
     };
 
+    window.addEventListener("mousemove", handleMouseWake, { passive: true });
+    window.addEventListener("pointermove", handleMouseWake, { passive: true });
     window.addEventListener("resize", handleResize, { passive: true });
     return () => {
       cancelAnimationFrame(animId);
+      if (liveStateRef) {
+        liveStateRef.current = null;
+      }
+      window.removeEventListener("mousemove", handleMouseWake);
+      window.removeEventListener("pointermove", handleMouseWake);
       window.removeEventListener("resize", handleResize);
-      activeNoteTimers.forEach((t) => clearTimeout(t));
+      activeTimers.forEach((t) => clearTimeout(t));
     };
   }, [visible]);
 
   const handlePetCat = (e: React.MouseEvent) => {
     e.stopPropagation();
     const s = stateRef.current;
+    lastMouseActivityRef.current = performance.now();
+    if (s.phase === "sleep") {
+      s.phase = "sit";
+      s.pauseTimer = 1.0;
+      s.wasVibing = false;
+      setZzzList([]);
+    }
     s.happyUntil = performance.now() + 950;
     s.hopVel = -165;
     s.hopY = -1;
@@ -606,6 +788,29 @@ export const HeroPixelCat: React.FC<HeroPixelCatProps> = ({
           transformOrigin: "center bottom",
         }}
       >
+        {/* Floating pixel Zzz when curled up asleep */}
+        <AnimatePresence>
+          {zzzList.map((z) => (
+            <motion.div
+              key={z.id}
+              initial={{ opacity: 0.9, y: 8, x: z.offsetX, scale: z.small ? 0.75 : 1 }}
+              animate={{ opacity: 0, y: -14, x: z.offsetX + 5, scale: z.small ? 0.95 : 1.15 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 1.4, ease: "linear" }}
+              className="absolute -top-2 left-1/2 -translate-x-1/2 pointer-events-none"
+            >
+              <svg
+                width={z.small ? "8" : "10"}
+                height={z.small ? "8" : "10"}
+                viewBox="0 0 5 5"
+                shapeRendering="crispEdges"
+              >
+                {zzzRects}
+              </svg>
+            </motion.div>
+          ))}
+        </AnimatePresence>
+
         {/* Floating pixel music notes when vibing to the vinyl */}
         <AnimatePresence>
           {notes.map((note) => (

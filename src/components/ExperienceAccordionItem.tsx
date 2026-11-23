@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Plus } from 'lucide-react';
+import { PixelCornerBrackets } from './PixelCornerBrackets';
 
 export interface Experience {
   id: number;
@@ -68,6 +69,14 @@ export const ExperienceAccordionItem: React.FC<ExperienceAccordionItemProps> = (
       } ${isOpen && isDarkMode ? 'bg-white/5' : ''}`}
       onClick={handleToggle}
     >
+      <PixelCornerBrackets
+        isDarkMode={isDarkMode}
+        size="md"
+        interactive={true}
+        active={isOpen}
+        insetClass="inset-2 sm:inset-2.5"
+        zIndexClass="z-20"
+      />
       {/* Active state left accent indicator */}
       <div className={`absolute left-0 top-0 bottom-0 w-[4px] transition-transform duration-500 origin-left ${isOpen ? 'scale-x-100' : 'scale-x-0'} ${isDarkMode ? 'bg-white' : 'bg-zinc-900'}`} />
 

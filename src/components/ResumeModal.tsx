@@ -4,12 +4,14 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X, User } from 'lucide-react';
 import { type Experience } from './ExperienceAccordionItem';
 import { type Certification } from './CertificationAccordionItem';
+import { PixelCornerBrackets } from './PixelCornerBrackets';
 import imgProfile from '../assets/profile.jpg';
 
 interface ResumeModalProps {
   isOpen: boolean;
   onClose: () => void;
   isDarkMode: boolean;
+  accentHex?: string;
   experiences?: Experience[];
   certifications?: Certification[];
   profileImageUrl?: string;
@@ -19,7 +21,8 @@ interface ResumeModalProps {
 export const ResumeModal: React.FC<ResumeModalProps> = ({ 
   isOpen, 
   onClose, 
-  isDarkMode, 
+  isDarkMode,
+  accentHex,
   profileImageUrl
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -165,6 +168,16 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
                   boxShadow: isLightModal ? '6px 6px 0 0 #09090b' : '6px 6px 0 0 #000000',
                 }}
               >
+                <PixelCornerBrackets
+                  isDarkMode={!isLightModal}
+                  accentHex={accentHex}
+                  size="lg"
+                  interactive={false}
+                  active={true}
+                  insetClass="inset-1.5 sm:inset-2.5"
+                  zIndexClass="z-20"
+                  className="print:hidden"
+                />
                 {/* Sticky Top-Right Close Button (Mobile Only) */}
                 <div className="sticky top-2 sm:top-3 z-30 md:hidden flex justify-end -mt-1 -mr-1 sm:-mt-4 sm:-mr-4 mb-2 sm:mb-0 pointer-events-none">
                   <button
@@ -217,6 +230,16 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
                   {/* Profile Photo - Top Right */}
                   <div className="shrink-0 self-start">
                     <div className={`w-14 h-18 sm:w-20 sm:h-24 md:w-16 md:h-20 lg:w-20 lg:h-24 rounded-none border-2 ${theme.photoBorder} overflow-hidden shadow-[2px_2px_0_0_rgba(0,0,0,0.45)] flex items-center justify-center relative`}>
+                      <PixelCornerBrackets
+                        isDarkMode={!isLightModal}
+                        accentHex={accentHex}
+                        size="sm"
+                        interactive={false}
+                        active={true}
+                        insetClass="inset-1"
+                        zIndexClass="z-20"
+                        className="print:hidden"
+                      />
                       <img
                         src={avatarSrc}
                         alt="Rafael C. Abad"

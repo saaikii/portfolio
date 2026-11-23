@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Plus } from 'lucide-react';
+import { PixelCornerBrackets } from './PixelCornerBrackets';
 
 export interface Certification {
   id: string;
@@ -181,6 +182,14 @@ export const CertificationAccordionItem: React.FC<CertificationAccordionItemProp
       } ${isOpen && isDarkMode ? 'bg-white/5' : ''}`}
       onClick={onToggle}
     >
+      <PixelCornerBrackets
+        isDarkMode={isDarkMode}
+        size="md"
+        interactive={true}
+        active={isOpen}
+        insetClass="inset-2 sm:inset-2.5"
+        zIndexClass="z-20"
+      />
       {/* Active state left accent indicator */}
       <div 
         className={`absolute left-0 top-0 bottom-0 w-[4px] transition-transform duration-500 origin-left ${

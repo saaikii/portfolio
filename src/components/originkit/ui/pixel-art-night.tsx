@@ -183,25 +183,77 @@ function cloudBias(vs: number): number {
     )
 }
 
+type TwinkleStar = {
+    x: number
+    y: number
+    kind: "dot" | "sparkle"
+    phase: number
+    speed: number
+}
+
+type ShootingStar = {
+    x: number
+    y: number
+    vx: number
+    vy: number
+    age: number
+    duration: number
+    tailLen: number
+    burst: boolean
+}
+
+type PixelBird = {
+    x: number
+    y: number
+    dir: 1 | -1
+    speed: number
+    flapSpeed: number
+    phase: number
+    depth: 0 | 1
+    bobPhase: number
+    boost: number
+    ephemeral?: boolean
+}
+
+type SkyLifeState = {
+    isDay: boolean
+    artW: number
+    hzTop: number
+    meteors: ShootingStar[]
+    nextMeteorIn: number
+    birds: PixelBird[]
+}
+
 type Scene = {
     sig: string
+    isDay: boolean
     artW: number
     artH: number
     hzTop: number
     waterTop: number
     rows: number
     tileW: number
+    cLight: number
+    cMid: number
+    cRing: number
+    cRingIn: number
     cCloud1: number
     cCloud2: number
     cCloud3: number
     cOrbFill: number
     cOrbWisp: number
+    cBirdDark: number
+    cBirdMid: number
+    cBirdLight: number
     skyBase: Uint32Array
     skyMask: Uint8Array
     cloudTile: Uint8Array
+    stars: TwinkleStar[]
     skyImg: ImageData | null
     skyOut: Uint32Array | null
     lastCloudShift: number
+    lastStarTick: number
+    lastMotionTick: number
     src: Uint32Array
     img: ImageData | null
     out: Uint32Array | null
@@ -244,6 +296,9 @@ function bakeScene(
     const cOrbFill = isDay ? pack("#FEF08A") : cVoid
     const cOrbWisp = isDay ? pack("#FFFFFF") : cMid
     const cHill = isDay ? pack("#0C4A6E") : cVoid
+    const cBirdDark = isDay ? pack("#0F172A") : cRing
+    const cBirdMid = isDay ? pack("#334155") : cLight
+    const cBirdLight = isDay ? pack("#FFFFFF") : cRingIn
     const cWaterRefl = isDay ? pack("#7DD3FC") : cVoid
     const cGlitter = isDay ? pack("#FFFFFF") : cRing
     const cGlitterIn = isDay ? pack("#FEF08A") : cRingIn
@@ -340,33 +395,52 @@ function bakeScene(
         }
     }
 
-    // stars (night only)
+    // animated blinking pixel stars (dark/night mode only)
+    const stars: TwinkleStar[] = []
     if (!isDay) {
-        const putStar = (sx: number, sy: number, c: number) => {
+        const canPlaceStar = (sx: number, sy: number) => {
             const xi = Math.round(sx)
             const yi = Math.round(sy)
-            if (xi < 0 || yi < 0 || xi >= artW || yi >= hzTop) return
+            if (xi < 2 || yi < 2 || xi >= artW - 2 || yi >= hzTop - 2) return false
+            if (yi >= hzTop - hillH(xi) - 2) return false
             const dx = xi + 0.5 - mx
             const dy = yi + 0.5 - my
-            if (dx * dx + dy * dy <= (R + 1) * (R + 1)) return
-            const p = yi * artW + xi
-            skyBase[p] = c
-            skyMask[p] = 0
-            px[p] = c
+            return dx * dx + dy * dy > (R + 3) * (R + 3)
         }
-        putStar(mx + 0.215 * artH, 0.032 * artH, cRing)
-        const cx = mx - 0.186 * artH
-        const cy = 0.077 * artH
-        putStar(cx, cy, cLight)
-        putStar(cx - 1, cy, cLight)
-        putStar(cx + 1, cy, cLight)
-        putStar(cx, cy - 1, cLight)
-        putStar(cx, cy + 1, cLight)
-        for (let i = 0; i < Math.round(adv.starCount); i++) {
-            putStar(
-                hash(i, 1, seed) * artW,
-                hash(i, 2, seed) * 0.12 * artH,
-                i % 3 === 0 ? cLight : cMid
+        const addStar = (sx: number, sy: number, kind: "dot" | "sparkle", idx: number) => {
+            if (!canPlaceStar(sx, sy)) return
+            stars.push({
+                x: Math.round(sx),
+                y: Math.round(sy),
+                kind,
+                phase: hash(idx, 31, seed) * Math.PI * 2,
+                speed: 0.7 + hash(idx, 47, seed) * 1.15,
+            })
+        }
+
+        // Hero signature cross stars
+        addStar(mx + 0.215 * artH, 0.032 * artH, "sparkle", 101)
+        addStar(mx - 0.186 * artH, 0.077 * artH, "sparkle", 102)
+
+        // Secondary 4-point blinking pixel sparkle stars across upper night sky
+        const sparkleCount = 8
+        for (let i = 0; i < sparkleCount; i++) {
+            addStar(
+                (0.05 + hash(i, 13, seed + 5) * 0.9) * artW,
+                (0.04 + hash(i, 17, seed + 5) * 0.34) * artH,
+                "sparkle",
+                200 + i
+            )
+        }
+
+        // Scatter twinkling 1-pixel stars across the night sky
+        const dotCount = Math.max(24, Math.round(adv.starCount) * 4)
+        for (let i = 0; i < dotCount; i++) {
+            addStar(
+                (0.02 + hash(i, 1, seed + 19) * 0.96) * artW,
+                (0.02 + hash(i, 2, seed + 19) * 0.44) * artH,
+                "dot",
+                300 + i
             )
         }
     }
@@ -424,50 +498,98 @@ function bakeScene(
     const wimg = rows > 0 ? actx.createImageData(artW, rows) : null
     return {
         sig,
+        isDay,
         artW,
         artH,
         hzTop,
         waterTop,
         rows,
         tileW,
+        cLight,
+        cMid,
+        cRing,
+        cRingIn,
         cCloud1,
         cCloud2,
         cCloud3,
         cOrbFill,
         cOrbWisp,
+        cBirdDark,
+        cBirdMid,
+        cBirdLight,
         skyBase,
         skyMask,
         cloudTile,
+        stars,
         skyImg,
         skyOut: skyImg ? new Uint32Array(skyImg.data.buffer) : null,
         lastCloudShift: -1,
+        lastStarTick: -1,
+        lastMotionTick: -1,
         src,
         img: wimg,
         out: wimg ? new Uint32Array(wimg.data.buffer) : null,
     }
 }
 
-function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number) {
+function seedDayBirds(artW: number, hzTop: number): PixelBird[] {
+    const safeH = Math.max(24, hzTop)
+    const birds: PixelBird[] = [
+        // Upper distant flock gliding left
+        { x: artW * 0.22, y: safeH * 0.22, dir: -1, speed: 7.5, flapSpeed: 3.1, phase: 0.2, depth: 0, bobPhase: 0.5, boost: 0 },
+        { x: artW * 0.26, y: safeH * 0.25, dir: -1, speed: 7.8, flapSpeed: 3.3, phase: 1.4, depth: 0, bobPhase: 1.9, boost: 0 },
+        { x: artW * 0.30, y: safeH * 0.20, dir: -1, speed: 7.2, flapSpeed: 2.9, phase: 2.5, depth: 0, bobPhase: 3.1, boost: 0 },
+        // Mid-sky coastal flock gliding right
+        { x: artW * 0.62, y: safeH * 0.34, dir: 1, speed: 12.5, flapSpeed: 3.6, phase: 0.8, depth: 1, bobPhase: 1.1, boost: 0 },
+        { x: artW * 0.57, y: safeH * 0.31, dir: 1, speed: 12.1, flapSpeed: 3.8, phase: 2.1, depth: 0, bobPhase: 2.4, boost: 0 },
+        { x: artW * 0.54, y: safeH * 0.38, dir: 1, speed: 11.8, flapSpeed: 3.4, phase: 3.3, depth: 0, bobPhase: 0.7, boost: 0 },
+        // Lower foreground coastal gulls over the horizon
+        { x: artW * 0.14, y: safeH * 0.56, dir: 1, speed: 14.5, flapSpeed: 3.2, phase: 1.1, depth: 1, bobPhase: 2.0, boost: 0 },
+        { x: artW * 0.80, y: safeH * 0.48, dir: -1, speed: 13.5, flapSpeed: 3.5, phase: 2.7, depth: 1, bobPhase: 4.2, boost: 0 },
+    ]
+    return birds
+}
+
+function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: SkyLifeState) {
     const {
+        isDay,
         artW,
         hzTop,
         tileW,
+        cLight,
+        cMid,
+        cRing,
+        cRingIn,
         cCloud1,
         cCloud2,
         cCloud3,
         cOrbFill,
         cOrbWisp,
+        cBirdDark,
+        cBirdMid,
+        cBirdLight,
         skyBase,
         skyMask,
         cloudTile,
+        stars,
         skyImg,
         skyOut,
     } = scene
     if (!skyImg || !skyOut || hzTop <= 0 || tileW <= 0) return
 
     const shift = ((Math.floor(t * 4.5) % tileW) + tileW) % tileW
-    if (shift === scene.lastCloudShift) return
+    const starTick = isDay ? 0 : Math.floor(t * 4)
+    const motionTick = isDay || life.meteors.length > 0 ? Math.floor(t * 18) : starTick
+    if (
+        shift === scene.lastCloudShift &&
+        starTick === scene.lastStarTick &&
+        motionTick === scene.lastMotionTick
+    ) {
+        return
+    }
     scene.lastCloudShift = shift
+    scene.lastStarTick = starTick
+    scene.lastMotionTick = motionTick
 
     for (let y = 0; y < hzTop; y++) {
         const rowSky = y * artW
@@ -488,6 +610,162 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number) {
             }
         }
     }
+
+    const plotClear = (pxX: number, pxY: number, col: number) => {
+        if (pxX < 0 || pxY < 0 || pxX >= artW || pxY >= hzTop) return
+        const p = pxY * artW + pxX
+        if (skyMask[p] !== 1) return
+        const sx = pxX >= shift ? pxX - shift : pxX - shift + tileW
+        if (cloudTile[pxY * tileW + sx] !== 0) return
+        skyOut[p] = col
+    }
+
+    // Blinking pixel stars + periodic shooting stars in Dark Mode only
+    if (!isDay) {
+        if (stars.length > 0) {
+            for (let i = 0; i < stars.length; i++) {
+                const s = stars[i]
+                const raw = 0.5 + 0.5 * Math.sin(starTick * 0.24 * s.speed + s.phase)
+                const w = raw * raw
+
+                if (s.kind === "dot") {
+                    if (w < 0.16) continue
+                    const col = w < 0.38 ? cMid : w < 0.65 ? cLight : w < 0.86 ? cRingIn : cRing
+                    plotClear(s.x, s.y, col)
+                } else {
+                    if (w < 0.18) {
+                        plotClear(s.x, s.y, cMid)
+                    } else if (w < 0.45) {
+                        plotClear(s.x, s.y, cLight)
+                    } else if (w < 0.72) {
+                        plotClear(s.x, s.y, cRingIn)
+                        plotClear(s.x - 1, s.y, cLight)
+                        plotClear(s.x + 1, s.y, cLight)
+                        plotClear(s.x, s.y - 1, cLight)
+                        plotClear(s.x, s.y + 1, cLight)
+                    } else {
+                        plotClear(s.x, s.y, cRing)
+                        plotClear(s.x - 1, s.y, cRingIn)
+                        plotClear(s.x + 1, s.y, cRingIn)
+                        plotClear(s.x, s.y - 1, cRingIn)
+                        plotClear(s.x, s.y + 1, cRingIn)
+                        if (w >= 0.88) {
+                            plotClear(s.x - 2, s.y, cLight)
+                            plotClear(s.x + 2, s.y, cLight)
+                            plotClear(s.x, s.y - 2, cLight)
+                            plotClear(s.x, s.y + 2, cLight)
+                        }
+                    }
+                }
+            }
+        }
+
+        // Animated pixel shooting stars with stepped pixel tail & cloud occlusion
+        for (let i = 0; i < life.meteors.length; i++) {
+            const m = life.meteors[i]
+            const u = Math.max(0, Math.min(1, m.age / m.duration))
+            const env = u < 0.14 ? u / 0.14 : u > 0.72 ? (1 - u) / 0.28 : 1
+            if (env <= 0.05) continue
+
+            const speedMag = Math.hypot(m.vx, m.vy) || 1
+            const dx = m.vx / speedMag
+            const dy = m.vy / speedMag
+            const hx = Math.round(m.x)
+            const hy = Math.round(m.y)
+            const currTail = Math.max(3, Math.round(m.tailLen * env))
+
+            for (let step = currTail; step >= 0; step--) {
+                const tx = Math.round(hx - dx * step)
+                const ty = Math.round(hy - dy * step)
+                const col =
+                    step <= 1
+                        ? cRing
+                        : step <= 4
+                          ? cRingIn
+                          : step <= 8
+                            ? cLight
+                            : cMid
+                plotClear(tx, ty, col)
+            }
+
+            // Head twinkle cross-glint
+            if (env > 0.45 && (m.burst || (motionTick & 1) === 0)) {
+                plotClear(hx - 1, hy, cRingIn)
+                plotClear(hx + 1, hy, cRingIn)
+                plotClear(hx, hy - 1, cRingIn)
+                plotClear(hx, hy + 1, cRingIn)
+            }
+        }
+    } else if (life.birds.length > 0) {
+        // Light Mode: Flapping pixel bird flocks across varied sky depths
+        const plotBird = (pxX: number, pxY: number, col: number, frontOfClouds: boolean) => {
+            if (pxX < 0 || pxY < 0 || pxX >= artW || pxY >= hzTop) return
+            const p = pxY * artW + pxX
+            if (skyMask[p] === 0) return // Occluded behind hills & sun rim
+            if (!frontOfClouds) {
+                const sx = pxX >= shift ? pxX - shift : pxX - shift + tileW
+                if (cloudTile[pxY * tileW + sx] !== 0) return
+            }
+            skyOut[p] = col
+        }
+
+        for (let i = 0; i < life.birds.length; i++) {
+            const b = life.birds[i]
+            const stepIdx = Math.floor(t * b.flapSpeed * (1 + b.boost * 1.4) + b.phase) & 3
+            const pose = stepIdx === 3 ? 1 : stepIdx // 0: up, 1: mid, 2: down, 3: mid
+            const flapBob = pose === 0 ? 1 : pose === 2 ? -1 : 0
+            const bx = Math.round(b.x)
+            const by = Math.round(b.y + Math.sin(t * 1.3 + b.bobPhase) * 1.2) + flapBob
+            const d = b.dir
+
+            if (b.depth === 0) {
+                // Distant 5x3 silhouette bird (occluded behind clouds)
+                plotBird(bx, by, cBirdMid, false)
+                plotBird(bx - 1, by, cBirdMid, false)
+                plotBird(bx + 1, by, cBirdMid, false)
+                if (pose === 0) {
+                    plotBird(bx - 2, by - 1, cBirdMid, false)
+                    plotBird(bx + 2, by - 1, cBirdMid, false)
+                } else if (pose === 1) {
+                    plotBird(bx - 2, by, cBirdMid, false)
+                    plotBird(bx + 2, by, cBirdMid, false)
+                } else {
+                    plotBird(bx - 2, by + 1, cBirdMid, false)
+                    plotBird(bx + 2, by + 1, cBirdMid, false)
+                }
+            } else {
+                // Closer coastal gull with crisp silhouette & white plumage highlight
+                plotBird(bx - 2 * d, by, cBirdDark, true)
+                plotBird(bx - d, by, cBirdDark, true)
+                plotBird(bx, by, cBirdDark, true)
+                plotBird(bx + d, by, cBirdDark, true)
+                plotBird(bx + 2 * d, by, cBirdDark, true)
+
+                if (pose === 0) {
+                    // Wings raised in V
+                    plotBird(bx - d, by - 1, cBirdDark, true)
+                    plotBird(bx - 2 * d, by - 2, cBirdDark, true)
+                    plotBird(bx, by - 1, cBirdLight, true)
+                    plotBird(bx + d, by - 2, cBirdDark, true)
+                    plotBird(bx - d, by + 1, cBirdLight, true)
+                } else if (pose === 1) {
+                    // Mid-glide sweep
+                    plotBird(bx - d, by - 1, cBirdDark, true)
+                    plotBird(bx - 3 * d, by - 1, cBirdDark, true)
+                    plotBird(bx, by - 1, cBirdLight, true)
+                    plotBird(bx + d, by - 1, cBirdLight, true)
+                } else {
+                    // Downstroke beat
+                    plotBird(bx - d, by + 1, cBirdDark, true)
+                    plotBird(bx - 2 * d, by + 2, cBirdDark, true)
+                    plotBird(bx, by + 1, cBirdDark, true)
+                    plotBird(bx + d, by + 2, cBirdDark, true)
+                    plotBird(bx, by - 1, cBirdLight, true)
+                }
+            }
+        }
+    }
+
     actx.putImageData(skyImg, 0, 0)
 }
 
@@ -614,6 +892,38 @@ export default function PixelArtNight(props: any) {
         }
         const grainPattern = ctx.createPattern(grainCanvas, "repeat")
 
+        const skyLife: SkyLifeState = {
+            isDay: liveRef.current.mode === "day",
+            artW: 0,
+            hzTop: 0,
+            meteors: [],
+            nextMeteorIn: 1.4,
+            birds: [],
+        }
+
+        const spawnMeteor = (originX?: number, originY?: number, burst = false) => {
+            if (!scene || scene.isDay || skyLife.meteors.length >= 6) return
+            const dir = Math.random() < 0.5 ? 1 : -1
+            const sx =
+                originX !== undefined
+                    ? originX
+                    : (0.08 + Math.random() * 0.84) * scene.artW
+            const sy =
+                originY !== undefined
+                    ? Math.max(3, Math.min(scene.hzTop * 0.55, originY))
+                    : Math.max(3, (0.04 + Math.random() * 0.34) * scene.hzTop)
+            skyLife.meteors.push({
+                x: sx,
+                y: sy,
+                vx: dir * (58 + Math.random() * 44),
+                vy: 20 + Math.random() * 18,
+                age: 0,
+                duration: burst ? 0.82 : 0.55 + Math.random() * 0.35,
+                tailLen: burst ? 14 : 9 + Math.floor(Math.random() * 6),
+                burst,
+            })
+        }
+
         const ptr = { x: 0.5, over: 0, overT: 0, down: 0, downT: 0 }
         const onMove = (e: PointerEvent) => {
             const w = root.offsetWidth || 1
@@ -630,6 +940,35 @@ export default function PixelArtNight(props: any) {
         const onDown = (e: PointerEvent) => {
             onMove(e)
             ptr.downT = 1
+            if (!scene) return
+            const rect = root.getBoundingClientRect()
+            const rx = Math.max(0.05, Math.min(0.95, (e.clientX - rect.left) / Math.max(1, rect.width)))
+            const ry = Math.max(0.05, Math.min(0.95, (e.clientY - rect.top) / Math.max(1, rect.height)))
+            const cx = rx * scene.artW
+            const cy = ry * scene.artH
+            if (!scene.isDay) {
+                spawnMeteor(cx, Math.min(scene.hzTop * 0.45, cy), true)
+            } else {
+                // Startle existing birds with a brief speed/flap burst & add a bonus coastal gull if room
+                for (let i = 0; i < skyLife.birds.length; i++) {
+                    skyLife.birds[i].boost = 1.0
+                }
+                if (skyLife.birds.length < 12) {
+                    const dir: 1 | -1 = rx < 0.5 ? 1 : -1
+                    skyLife.birds.push({
+                        x: cx,
+                        y: Math.max(6, Math.min(scene.hzTop - 8, cy)),
+                        dir,
+                        speed: 18,
+                        flapSpeed: 4.5,
+                        phase: Math.random() * Math.PI * 2,
+                        depth: 1,
+                        bobPhase: Math.random() * Math.PI * 2,
+                        boost: 1.0,
+                        ephemeral: true,
+                    })
+                }
+            }
         }
         const onUp = () => (ptr.downT = 0)
         root.addEventListener("pointermove", onMove)
@@ -673,7 +1012,9 @@ export default function PixelArtNight(props: any) {
             const live = liveRef.current
             const adv: Adv = { ...ADVANCED_DEFAULTS, ...(live.advanced ?? {}) }
 
-            t += (dt * Math.max(0, live.speed)) / 50
+            const speedScale = Math.max(0, live.speed)
+            const realDt = dt * (speedScale / 100)
+            t += (dt * speedScale) / 50
             const ease = Math.min(1, dt * 5)
             ptr.over += (ptr.overT - ptr.over) * ease
             ptr.down += (ptr.downT - ptr.down) * ease
@@ -692,7 +1033,60 @@ export default function PixelArtNight(props: any) {
             if (!scene || scene.sig !== sig) {
                 scene = bakeScene(art, actx, artW, artH, cell, live, adv, sig)
             }
-            drawSky(scene, actx, t)
+
+            // Update sky life state (shooting stars in night mode, flapping birds in day mode)
+            if (skyLife.isDay !== scene.isDay) {
+                skyLife.isDay = scene.isDay
+                skyLife.meteors = []
+                skyLife.birds = scene.isDay ? seedDayBirds(scene.artW, scene.hzTop) : []
+                skyLife.nextMeteorIn = 1.2
+            }
+            if (scene.isDay && (skyLife.birds.length === 0 || skyLife.artW !== scene.artW || skyLife.hzTop !== scene.hzTop)) {
+                if (skyLife.birds.length === 0) {
+                    skyLife.birds = seedDayBirds(scene.artW, scene.hzTop)
+                } else {
+                    const sx = scene.artW / Math.max(1, skyLife.artW)
+                    const sy = scene.hzTop / Math.max(1, skyLife.hzTop)
+                    for (let i = 0; i < skyLife.birds.length; i++) {
+                        skyLife.birds[i].x *= sx
+                        skyLife.birds[i].y = Math.max(5, Math.min(scene.hzTop - 6, skyLife.birds[i].y * sy))
+                    }
+                }
+            }
+            skyLife.artW = scene.artW
+            skyLife.hzTop = scene.hzTop
+
+            if (!scene.isDay) {
+                skyLife.nextMeteorIn -= realDt
+                if (skyLife.nextMeteorIn <= 0) {
+                    spawnMeteor()
+                    skyLife.nextMeteorIn = 2.8 + Math.random() * 4.2
+                }
+                for (let i = skyLife.meteors.length - 1; i >= 0; i--) {
+                    const m = skyLife.meteors[i]
+                    m.age += realDt
+                    m.x += m.vx * realDt
+                    m.y += m.vy * realDt
+                    if (m.age >= m.duration || m.y > scene.hzTop + 12) {
+                        skyLife.meteors.splice(i, 1)
+                    }
+                }
+            } else {
+                for (let i = skyLife.birds.length - 1; i >= 0; i--) {
+                    const b = skyLife.birds[i]
+                    b.boost = Math.max(0, b.boost - realDt * 0.85)
+                    const effSpeed = b.speed * (1 + b.boost * 1.15)
+                    b.x += b.dir * effSpeed * realDt
+                    if (b.ephemeral && (b.x < -14 || b.x > scene.artW + 14)) {
+                        skyLife.birds.splice(i, 1)
+                        continue
+                    }
+                    if (b.dir === 1 && b.x > scene.artW + 10) b.x = -10
+                    else if (b.dir === -1 && b.x < -10) b.x = scene.artW + 10
+                }
+            }
+
+            drawSky(scene, actx, t, skyLife)
             drawWater(scene, actx, t, adv, live.ripple, ptr)
 
             const cw = canvas.width
