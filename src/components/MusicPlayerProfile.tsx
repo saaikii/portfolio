@@ -284,6 +284,7 @@ export const MusicPlayerProfile = React.memo(
       isVinylAttached,
       translations,
       isHeroAnimating = true,
+      onPlayingChange,
     }: {
       image: string;
       isDarkMode: boolean;
@@ -291,6 +292,7 @@ export const MusicPlayerProfile = React.memo(
       currentLang?: string;
       translations?: any;
       isHeroAnimating?: boolean;
+      onPlayingChange?: (playing: boolean) => void;
     },
     ref,
   ) => {
@@ -322,6 +324,10 @@ export const MusicPlayerProfile = React.memo(
 
     const [isDocked, setIsDocked] = useState(getInitialDocked);
     const [isPlaying, setIsPlaying] = useState(getInitialPlaying);
+
+    useEffect(() => {
+      onPlayingChange?.(isPlaying);
+    }, [isPlaying, onPlayingChange]);
     const [showInternalCursors, setShowInternalCursors] = useState(false);
     const [triggerDrag, setTriggerDrag] = useState(false);
     const [dragKey, setDragKey] = useState(0);

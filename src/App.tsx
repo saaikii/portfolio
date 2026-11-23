@@ -1405,6 +1405,8 @@ export default function App() {
     }
   });
 
+  const [isMusicPlaying, setIsMusicPlaying] = useState<boolean>(isVinylAttached);
+
   const setVinylAttachedPersisted = (attached: boolean) => {
     isVinylAttachedRef.current = attached;
     setIsVinylAttached(attached);
@@ -3870,6 +3872,7 @@ export default function App() {
                       currentLang={currentLang}
                       translations={TRANSLATIONS[currentLang]}
                       isHeroAnimating={isHeroAnimating}
+                      onPlayingChange={setIsMusicPlaying}
                     />
                   </Suspense>
                   <AnimatePresence>
@@ -3956,6 +3959,7 @@ export default function App() {
                 visible={!isHeroAnimating && !isAppLoading}
                 isDarkMode={isDarkMode}
                 accentHex={activeTheme.hex}
+                isVibing={isVinylAttached && isMusicPlaying}
               />
             </motion.div>
 
