@@ -105,11 +105,11 @@ const DEFAULT_ITEMS: ItemsValue = {
 };
 
 const DEFAULT_FONT: FontValue = {
-  fontFamily: "Inter",
+  fontFamily: '"Pixelify Sans", "Silkscreen", sans-serif',
   fontWeight: 400,
   fontSize: 61,
-  lineHeight: "0.9em",
-  letterSpacing: "-0.05em",
+  lineHeight: "0.95em",
+  letterSpacing: "-0.02em",
   textAlign: "left",
 };
 
@@ -241,7 +241,9 @@ export default function HoverImageReveal({
           y,
           width: imageWidth,
           height: imageHeight,
-          borderRadius: rounded,
+          borderRadius: 0,
+          border: "2px solid rgba(255, 255, 255, 0.25)",
+          boxShadow: "6px 6px 0 0 rgba(0, 0, 0, 0.65)",
           overflow: "hidden",
           pointerEvents: "none",
           zIndex: 50,
@@ -250,7 +252,6 @@ export default function HoverImageReveal({
           transformStyle: "preserve-3d",
           WebkitBackfaceVisibility: "hidden",
           backfaceVisibility: "hidden",
-          WebkitMaskImage: "-webkit-radial-gradient(white, black)",
         }}
         animate={{ opacity: anyActive ? 1 : 0 }}
         transition={transition}
@@ -309,7 +310,7 @@ export default function HoverImageReveal({
                     justifyContent: "center",
                     gap: "12px",
                     border: "1px solid rgba(255, 255, 255, 0.08)",
-                    borderRadius: "inherit",
+                    borderRadius: 0,
                     WebkitBackfaceVisibility: "hidden",
                     backfaceVisibility: "hidden",
                   }}
@@ -317,13 +318,14 @@ export default function HoverImageReveal({
                   <div
                     style={{
                       padding: "16px",
-                      borderRadius: "50%",
+                      borderRadius: 0,
                       background: "rgba(255, 255, 255, 0.03)",
-                      border: "1px solid rgba(255, 255, 255, 0.1)",
+                      border: "2px solid rgba(255, 255, 255, 0.16)",
+                      boxShadow: "3px 3px 0 0 #09090b",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      color: "rgba(255, 255, 255, 0.6)",
+                      color: "rgba(255, 255, 255, 0.7)",
                     }}
                   >
                     <Github size={40} strokeWidth={1.5} />

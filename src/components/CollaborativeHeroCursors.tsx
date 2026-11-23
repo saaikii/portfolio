@@ -692,35 +692,35 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
             outline: `1.5px solid ${cursor.color}`,
           }}
         >
-          {/* Clean Figma-style Label Badge (NO hearts) */}
+          {/* Crisp Pixel Selection Label Badge */}
           <div
-            className="absolute -top-[20px] left-0 px-2 py-0.5 rounded-t-sm text-[10px] font-mono font-bold text-white shadow-md flex items-center whitespace-nowrap"
+            className="absolute -top-[20px] left-0 px-2 py-0.5 rounded-none border border-black/40 text-[10px] font-mono font-bold text-white shadow-[2px_2px_0_0_rgba(0,0,0,0.45)] flex items-center whitespace-nowrap"
             style={{ backgroundColor: cursor.color }}
           >
             <span>{cursor.name}</span>
           </div>
 
-          {/* 4 White Corner Handles */}
+          {/* 4 White Corner Pixel Handles */}
           <div
-            className="absolute -top-1 -left-1 w-2 h-2 bg-white border shadow-sm"
+            className="absolute -top-1 -left-1 w-2 h-2 bg-white border"
             style={{ borderColor: cursor.color }}
           />
           <div
-            className="absolute -top-1 -right-1 w-2 h-2 bg-white border shadow-sm"
+            className="absolute -top-1 -right-1 w-2 h-2 bg-white border"
             style={{ borderColor: cursor.color }}
           />
           <div
-            className="absolute -bottom-1 -left-1 w-2 h-2 bg-white border shadow-sm"
+            className="absolute -bottom-1 -left-1 w-2 h-2 bg-white border"
             style={{ borderColor: cursor.color }}
           />
           <div
-            className="absolute -bottom-1 -right-1 w-2 h-2 bg-white border shadow-sm"
+            className="absolute -bottom-1 -right-1 w-2 h-2 bg-white border"
             style={{ borderColor: cursor.color }}
           />
         </div>
       ))}
 
-      {/* 2. Collaborative Named Cursors (NO hearts) */}
+      {/* 2. Collaborative Named Pixel Cursors */}
       {activeCursors.map((cursor, idx) => (
         <div
           key={cursor.id}
@@ -734,29 +734,34 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
             top: 0,
           }}
         >
-          {/* Crisp Figma Arrow Pointer with White Stroke */}
+          {/* Crisp Pixel-Art Arrow Pointer */}
           <svg
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            viewBox="0 0 11 12"
             fill="none"
-            className="shrink-0 drop-shadow-lg"
+            shapeRendering="crispEdges"
+            className="shrink-0"
+            style={{ filter: "drop-shadow(1px 2px 0 rgba(0,0,0,0.45))" }}
           >
+            {/* White outer pixel edge */}
             <path
-              d="M5.5 3.2L18.8 11.2C19.7 11.7 19.4 13.1 18.3 13.3L12.5 14.1L8.9 19.6C8.2 20.6 6.8 20.1 6.7 18.9L5.5 3.2Z"
+              d="M0,0h2v10H0z M2,1h1v1H2z M3,2h1v1H3z M4,3h1v1H4z M5,4h1v1H5z M6,5h1v1H6z M7,6h2v2H7z M4,8h2v2H4z M5,10h2v2H5z M1,9h2v1H1z M2,8h2v1H2z"
+              fill="#ffffff"
+            />
+            {/* Member colored pixel interior */}
+            <path
+              d="M1,1h1v8H1z M2,2h1v6H2z M3,3h1v4H3z M4,4h1v4H4z M5,5h1v2H5z M6,6h2v1H6z M4,8h1v2H4z M5,9h1v2H5z"
               fill={cursor.color}
-              stroke="white"
-              strokeWidth="1.8"
-              strokeLinejoin="round"
             />
           </svg>
 
-          {/* Clean Member Name Tag (NO hearts) */}
+          {/* Crisp Pixel Member Name Tag */}
           <div
-            className="ml-1 -mt-0.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white shadow-xl select-none whitespace-nowrap tracking-wide flex items-center backdrop-blur-sm"
+            className="ml-1 -mt-0.5 px-2 py-0.5 rounded-none border-2 border-white text-[10px] font-mono font-bold text-white select-none whitespace-nowrap tracking-wide flex items-center"
             style={{
               backgroundColor: cursor.color,
-              boxShadow: `0 3px 10px ${cursor.color}60`,
+              boxShadow: "2px 2px 0 0 rgba(0,0,0,0.5)",
             }}
           >
             <span>{cursor.name}</span>

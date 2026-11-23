@@ -74,9 +74,6 @@ const VinylRecord = lazy(() =>
 const VerticalScrollProgress = lazy(() =>
   import("./components/VerticalScrollProgress").then((m) => ({ default: m.VerticalScrollProgress }))
 );
-const SleepingCat = lazy(() =>
-  import("./components/SleepingCat").then((m) => ({ default: m.SleepingCat }))
-);
 const InkRevealPortrait = lazy(() =>
   import("./components/InkRevealPortrait").then((m) => ({ default: m.InkRevealPortrait }))
 );
@@ -219,12 +216,20 @@ const Word = ({
     return 1;
   });
 
+  const wordZIndex = useTransform(progress, (latest: number) => {
+    if (latest > range[0] && latest < range[1]) {
+      const pct = (latest - range[0]) / (range[1] - range[0]);
+      return 20 + Math.round(pct * 40);
+    }
+    return 1;
+  });
+
   const cursorFlyX = useTransform(progress, (latest: number) => {
-    if (latest <= range[0]) return 35;
-    if (latest >= range[1]) return 15;
+    if (latest <= range[0]) return 28;
+    if (latest >= range[1]) return 12;
     const pct = (latest - range[0]) / (range[1] - range[0]);
-    if (pct < 0.25) return 35 * (1 - pct / 0.25);
-    if (pct > 0.85) return 15 * ((pct - 0.85) / 0.15);
+    if (pct < 0.25) return 28 * (1 - pct / 0.25);
+    if (pct > 0.85) return 12 * ((pct - 0.85) / 0.15);
     return 0;
   });
 
@@ -262,9 +267,9 @@ const Word = ({
   return (
     <motion.span
       style={{ 
-        opacity, 
         x, 
-        willChange: "transform, opacity",
+        zIndex: wordZIndex,
+        willChange: "transform",
         color: isItalic ? "var(--theme-color-hex)" : undefined
       }}
       className={`relative inline-block transition-colors duration-300 my-0.5 mx-[1px] ${
@@ -275,14 +280,14 @@ const Word = ({
             : "text-zinc-900 font-light"
       }`}
     >
-      {/* Figma Selection Outline Box around active Word being dragged (Hidden on mobile screens) */}
+      {/* Pixel Selection Outline Box around active Word being dragged (Hidden on mobile screens) */}
       <motion.span
         style={{
           opacity: cursorOpacity,
           scale: boxScale,
           outline: `1.5px solid ${member.color}`,
         }}
-        className="absolute -inset-1 rounded-xs pointer-events-none select-none z-30 hidden md:block"
+        className="absolute -inset-1 rounded-none pointer-events-none select-none z-30 hidden md:block"
       >
         <span className="absolute -top-0.5 -left-0.5 w-1 h-1 bg-white border border-black/40 z-10" />
         <span className="absolute -top-0.5 -right-0.5 w-1 h-1 bg-white border border-black/40 z-10" />
@@ -290,33 +295,38 @@ const Word = ({
         <span className="absolute -bottom-0.5 -right-0.5 w-1 h-1 bg-white border border-black/40 z-10" />
       </motion.span>
 
-      {children}
-      {/* Collaborative Member Cursor flying in & dragging this word (Hidden on mobile screens) */}
+      <motion.span style={{ opacity }} className="inline-block">
+        {children}
+      </motion.span>
+      {/* Collaborative Member Pixel Cursor flying in & dragging this word (Hidden on mobile screens) */}
       <motion.span
         style={{
           opacity: cursorOpacity,
           x: cursorFlyX,
           y: cursorFlyY,
         }}
-        className="absolute -top-3 -right-2.5 hidden md:flex items-center pointer-events-none select-none z-40 drop-shadow-md"
+        className="absolute -top-3 -right-2.5 hidden md:flex items-center pointer-events-none select-none z-40"
       >
         <svg
           width="13"
           height="13"
-          viewBox="0 0 24 24"
+          viewBox="0 0 11 12"
           fill="none"
-          className="shrink-0 transform -rotate-12"
+          shapeRendering="crispEdges"
+          className="shrink-0"
+          style={{ filter: "drop-shadow(1px 1px 0 rgba(0,0,0,0.4))" }}
         >
           <path
-            d="M5.5 3.2L18.8 11.2C19.7 11.7 19.4 13.1 18.3 13.3L12.5 14.1L8.9 19.6C8.2 20.6 6.8 20.1 6.7 18.9L5.5 3.2Z"
+            d="M0,0h2v10H0z M2,1h1v1H2z M3,2h1v1H3z M4,3h1v1H4z M5,4h1v1H5z M6,5h1v1H6z M7,6h2v2H7z M4,8h2v2H4z M5,10h2v2H5z M1,9h2v1H1z M2,8h2v1H2z"
+            fill="#ffffff"
+          />
+          <path
+            d="M1,1h1v8H1z M2,2h1v6H2z M3,3h1v4H3z M4,4h1v4H4z M5,5h1v2H5z M6,6h2v1H6z M4,8h1v2H4z M5,9h1v2H5z"
             fill={member.color}
-            stroke="white"
-            strokeWidth="2"
-            strokeLinejoin="round"
           />
         </svg>
         <span
-          className="ml-0.5 px-1.2 py-0.2 rounded-full text-[8.5px] font-bold text-white whitespace-nowrap shadow-xs tracking-wider"
+          className="ml-0.5 px-1.5 py-0.2 rounded-none border border-white/90 text-[8.5px] font-mono font-bold text-white whitespace-nowrap shadow-[2px_2px_0_0_rgba(0,0,0,0.45)] tracking-wider"
           style={{ backgroundColor: member.color }}
         >
           {member.name}
@@ -772,11 +782,11 @@ const ProjectCardInner = ({
           <motion.div
             layoutId={`project-bg-${project.id}`}
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className={`absolute inset-0 -inset-x-2 md:-inset-x-4 rounded-xl -z-10 pointer-events-none ${isDarkMode ? "bg-[#09090b]/0" : "bg-[#f8f9fa]/0"}`}
+            className={`absolute inset-0 -inset-x-2 md:-inset-x-4 rounded-none -z-10 pointer-events-none ${isDarkMode ? "bg-[#09090b]/0" : "bg-[#f8f9fa]/0"}`}
           />
 
-          {/* Elegant active marker line along the left edge - completely CSS driven with no scroll overhead */}
-          <div className="hidden md:block absolute left-0 top-2 bottom-2 w-[1.5px] rounded-full overflow-hidden bg-zinc-200/30 dark:bg-zinc-800/20">
+          {/* Pixel active marker line along the left edge */}
+          <div className="hidden md:block absolute left-0 top-2 bottom-2 w-[2px] rounded-none overflow-hidden bg-zinc-200/30 dark:bg-zinc-800/20">
             <div
               className={`w-full h-full bg-zinc-400 dark:bg-zinc-500 transition-transform duration-500 ease-out origin-top ${
                 isHovered ? "scale-y-100 bg-zinc-950 dark:bg-zinc-100" : "scale-y-[0.35]"
@@ -789,9 +799,12 @@ const ProjectCardInner = ({
             <motion.div
               layoutId={`project-image-${project.id}`}
               transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              style={{ willChange: "transform" }}
-              className={`aspect-[4/3] rounded-sm overflow-hidden relative flex items-center justify-center ${
-                isDarkMode ? "bg-zinc-900 border-zinc-800" : "bg-zinc-100 border-zinc-200"
+              style={{
+                willChange: "transform",
+                boxShadow: isDarkMode ? "4px 4px 0 0 #000000" : "4px 4px 0 0 #18181b",
+              }}
+              className={`aspect-[4/3] rounded-none border-2 overflow-hidden relative flex items-center justify-center ${
+                isDarkMode ? "bg-zinc-900 border-zinc-800" : "bg-zinc-100 border-zinc-800/80"
               }`}
             >
               {isVisible ? (
@@ -800,7 +813,7 @@ const ProjectCardInner = ({
                   <div className="flex flex-col items-center justify-center gap-3 w-full h-full bg-zinc-950/40 dark:bg-zinc-950/60 p-4 transition-all duration-500 group-hover:bg-zinc-950/25">
                     <motion.div
                       whileHover={{ rotate: 12, scale: 1.1 }}
-                      className="p-4 rounded-full bg-zinc-800/10 dark:bg-zinc-800/30 border border-zinc-700/20 text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-200 group-hover:border-zinc-500/30 transition-all duration-300"
+                      className="p-4 rounded-none bg-zinc-800/20 dark:bg-zinc-800/40 border-2 border-zinc-700/40 text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-200 group-hover:border-zinc-500/60 transition-all duration-300 shadow-[2px_2px_0_0_#09090b]"
                     >
                       <Github size={36} className="stroke-[1.5]" />
                     </motion.div>
@@ -837,10 +850,10 @@ const ProjectCardInner = ({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 8, scale: 0.95 }}
                     transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                    className={`absolute bottom-4 right-4 z-20 flex items-center gap-2 px-3.5 py-1.5 rounded-full border shadow-lg pointer-events-none font-mono text-[9px] md:text-[10px] uppercase tracking-widest font-semibold ${
+                    className={`absolute bottom-4 right-4 z-20 flex items-center gap-2 px-3 py-1.5 rounded-none border-2 pointer-events-none font-mono text-[9px] md:text-[10px] uppercase tracking-widest font-bold ${
                       isDarkMode
-                        ? "bg-zinc-900 border-white/10 text-zinc-350"
-                        : "bg-zinc-100 border-black/10 text-zinc-700"
+                        ? "bg-[#141418] border-zinc-700 text-zinc-200 shadow-[2px_2px_0_0_#09090b]"
+                        : "bg-[#f6f6f8] border-zinc-800 text-zinc-900 shadow-[2px_2px_0_0_#18181b]"
                     }`}
                   >
                     {(TRANSLATIONS[currentLang] || TRANSLATIONS.en).clickForDetails || "Click for full details"}
@@ -873,7 +886,7 @@ const ProjectCardInner = ({
                 </h3>
                 {project.updatedAt && (
                   <div className="hidden md:flex items-center gap-1.5 mt-2 md:mt-3 font-mono text-[10px] uppercase tracking-wider">
-                    <span className={`w-1 h-1 rounded-full ${isDarkMode ? "bg-zinc-600" : "bg-zinc-400"}`} />
+                    <span className={`w-1.5 h-1.5 rounded-none ${isDarkMode ? "bg-zinc-600" : "bg-zinc-400"}`} />
                     <span className={isDarkMode ? "text-zinc-500" : "text-zinc-400"}>
                       {(TRANSLATIONS[currentLang] || TRANSLATIONS.en).lastUpdated || "Last Updated"}: {formatLastUpdated(project.updatedAt, currentLang)}
                     </span>
@@ -923,13 +936,13 @@ const PlaceholderProjectCard = ({
   return (
     <div className={`w-full relative pl-0 md:pl-8 ${index % 2 === 1 ? "md:mt-32" : ""}`}>
       {/* Scroll progress marker line placeholder */}
-      <div className="hidden md:block absolute left-0 top-2 bottom-2 w-[1.5px] rounded-full bg-zinc-250 dark:bg-zinc-850/40" />
+      <div className="hidden md:block absolute left-0 top-2 bottom-2 w-[2px] rounded-none bg-zinc-250 dark:bg-zinc-850/40" />
       
       <div className="flex flex-col gap-4 md:gap-8">
         {/* Image Container Placeholder */}
         <div
-          className={`aspect-[4/3] rounded-sm overflow-hidden relative ${
-            isDarkMode ? "bg-zinc-900/30 border border-zinc-800/50" : "bg-zinc-100/30 border border-zinc-200/50"
+          className={`aspect-[4/3] rounded-none overflow-hidden relative ${
+            isDarkMode ? "bg-zinc-900/30 border-2 border-zinc-800/50" : "bg-zinc-100/30 border-2 border-zinc-300/60"
           }`}
         >
           <div className="w-full h-full" />
@@ -949,7 +962,7 @@ const PlaceholderProjectCard = ({
             </h3>
             {project.updatedAt && (
               <div className="hidden md:flex items-center gap-1.5 mt-2 md:mt-3 font-mono text-[10px] opacity-0 select-none">
-                <span className="w-1 h-1 rounded-full" />
+                <span className="w-1.5 h-1.5 rounded-none" />
                 <span>LAST UPDATED placeholder</span>
               </div>
             )}
@@ -1305,22 +1318,22 @@ export default function App() {
                 className="relative flex items-center justify-center w-6 h-6 focus:outline-none cursor-pointer group"
                 title={TRANSLATIONS[currentLang][theme.id]}
               >
-                {/* Active Outer Accent Ring with bounce & glow effect */}
+                {/* Active Outer Accent Pixel Square Frame */}
                 {isSelected && (
                   <motion.span
                     layoutId={isMobile ? "activeThemeRingMobile" : "activeThemeRingDesktop"}
-                    className="absolute inset-0 rounded-full border"
+                    className="absolute inset-0 rounded-none border-2"
                     style={{ 
                       borderColor: targetColor,
-                      boxShadow: `0 0 10px ${targetColor}60`
+                      boxShadow: `0 0 8px ${targetColor}55`
                     }}
                     transition={{ type: "spring", stiffness: 350, damping: 25 }}
                   />
                 )}
                 
-                {/* Color Swatch Circle with micro-interactions */}
+                {/* Color Swatch Pixel Square with micro-interactions */}
                 <motion.span 
-                  className={`w-3 h-3 rounded-full transition-shadow duration-300 ${isDarkMode ? "group-hover:shadow-[0_0_8px_rgba(255,255,255,0.45)]" : "group-hover:shadow-[0_0_8px_rgba(0,0,0,0.2)]"}`}
+                  className={`w-3 h-3 rounded-none border border-black/40 transition-shadow duration-300 ${isDarkMode ? "group-hover:shadow-[0_0_8px_rgba(255,255,255,0.45)]" : "group-hover:shadow-[0_0_8px_rgba(0,0,0,0.2)]"}`}
                   style={{ 
                     backgroundColor: theme.hex,
                   }}
@@ -2523,7 +2536,9 @@ export default function App() {
           } else {
             entranceVal = scrollTop >= endEntrance ? 1 : 0;
           }
-          aboutEntranceProgress.set(entranceVal);
+          if (aboutEntranceProgress.get() !== entranceVal) {
+            aboutEntranceProgress.set(entranceVal);
+          }
 
           // 2. Calculate aboutScrollProgress (offset: ["start start", "end end"])
           const startScroll = cachedTop;
@@ -2535,7 +2550,9 @@ export default function App() {
           } else {
             scrollVal = scrollTop >= endScroll ? 1 : 0;
           }
-          aboutScrollProgress.set(scrollVal);
+          if (aboutScrollProgress.get() !== scrollVal) {
+            aboutScrollProgress.set(scrollVal);
+          }
           isTicking = false;
         });
         isTicking = true;
@@ -3825,7 +3842,7 @@ export default function App() {
           menuButtonHasHighZ ? "z-[120]" : "z-50"
         } ${isFooterLanded ? "opacity-0 pointer-events-none invisible" : "opacity-100 pointer-events-auto visible"}`}
       >
-        {/* High-contrast elite minimalist custom-shaped navigation trigger */}
+        {/* Pixel-stepped retro UI navigation trigger */}
         <div className={isFooterLanded ? "pointer-events-none" : "pointer-events-auto"}>
           {(() => {
             const isButtonLight = isCurvedMenuOpen ? !isDarkMode : isDarkMode;
@@ -3833,26 +3850,39 @@ export default function App() {
             return (
               <motion.button
                 onClick={() => setIsCurvedMenuOpen(!isCurvedMenuOpen)}
-                whileHover={{ scale: 1.15 }}
-                whileTap={{ scale: 0.9 }}
+                whileHover={{ y: -1 }}
+                whileTap={{ x: 1, y: 1 }}
                 initial={{ scale: 1 }}
-                className="w-[48px] h-[48px] md:w-[52px] md:h-[52px] flex justify-center items-center relative bg-transparent border-0 outline-none cursor-pointer group"
+                className={`w-[48px] h-[48px] md:w-[52px] md:h-[52px] flex justify-center items-center relative rounded-none border-2 cursor-pointer group transition-colors duration-200 ${
+                  isButtonLight
+                    ? "bg-[#141418] border-zinc-700 text-white"
+                    : "bg-[#f6f6f8] border-zinc-800 text-zinc-900"
+                }`}
+                style={{
+                  boxShadow: isButtonLight
+                    ? "inset 2px 2px 0 0 #27272a, inset -2px -2px 0 0 #09090b, 3px 3px 0 0 #09090b"
+                    : "inset 2px 2px 0 0 #ffffff, inset -2px -2px 0 0 #d4d4d8, 3px 3px 0 0 #18181b",
+                }}
                 aria-label={isCurvedMenuOpen ? "Close navigation menu" : "Open navigation menu"}
               >
-                {/* Floating Text Hover Tooltip */}
+                {/* Floating Pixel Hover Tooltip */}
                 {!isCurvedMenuOpen && (
                   <div className="absolute right-full mr-3 top-1/2 -translate-y-1/2 pointer-events-none opacity-0 group-hover:opacity-100 group-hover:translate-x-0 translate-x-1.5 transition-all duration-200 ease-out whitespace-nowrap z-20">
-                    <span className={`text-[11px] font-mono font-semibold tracking-wider uppercase drop-shadow-md ${
-                      isButtonLight ? "text-white" : "text-zinc-900"
-                    }`}>
+                    <span
+                      className={`inline-block px-2 py-1 rounded-none border-2 text-[10px] font-mono font-bold tracking-wider uppercase ${
+                        isButtonLight
+                          ? "bg-[#141418] border-zinc-700 text-white shadow-[2px_2px_0_0_#09090b]"
+                          : "bg-[#f6f6f8] border-zinc-800 text-zinc-900 shadow-[2px_2px_0_0_#18181b]"
+                      }`}
+                    >
                       {TRANSLATIONS[currentLang]?.navMenu || "Navigation Menu"}
                     </span>
                   </div>
                 )}
 
-                {/* Symmetrical hamburger-to-X line engine */}
-                <div className="relative w-[24px] md:w-[28px] h-[18px] md:h-[22px] z-10">
-                  {/* Top Line */}
+                {/* Crisp Pixel Hamburger-to-X Bars */}
+                <div className="relative w-[22px] md:w-[24px] h-[18px] md:h-[20px] z-10">
+                  {/* Top Pixel Bar */}
                   <motion.div
                     variants={{
                       closed: { y: -7, rotate: 0, width: "100%" },
@@ -3860,10 +3890,10 @@ export default function App() {
                     }}
                     animate={isCurvedMenuOpen ? "open" : "closed"}
                     transition={{ type: "spring", stiffness: 380, damping: 26 }}
-                    className={`absolute top-1/2 left-0 h-[3px] w-full -mt-[1.5px] rounded-full transition-colors duration-300 ${lineColorClass}`}
+                    className={`absolute top-1/2 left-0 h-[3px] w-full -mt-[1.5px] rounded-none transition-colors duration-300 ${lineColorClass}`}
                     style={{ originX: 0.5, originY: 0.5 }}
                   />
-                  {/* Middle Line */}
+                  {/* Middle Pixel Bar */}
                   <motion.div
                     variants={{
                       closed: { opacity: 1, scaleX: 1, width: "70%" },
@@ -3871,10 +3901,10 @@ export default function App() {
                     }}
                     animate={isCurvedMenuOpen ? "open" : "closed"}
                     transition={{ type: "spring", stiffness: 380, damping: 26 }}
-                    className={`absolute top-1/2 right-0 h-[3px] -mt-[1.5px] rounded-full transition-colors duration-300 ${lineColorClass}`}
+                    className={`absolute top-1/2 right-0 h-[3px] -mt-[1.5px] rounded-none transition-colors duration-300 ${lineColorClass}`}
                     style={{ originX: 1, originY: 0.5 }}
                   />
-                  {/* Bottom Line */}
+                  {/* Bottom Pixel Bar */}
                   <motion.div
                     variants={{
                       closed: { y: 7, rotate: 0, width: "100%" },
@@ -3882,7 +3912,7 @@ export default function App() {
                     }}
                     animate={isCurvedMenuOpen ? "open" : "closed"}
                     transition={{ type: "spring", stiffness: 380, damping: 26 }}
-                    className={`absolute top-1/2 left-0 h-[3px] w-full -mt-[1.5px] rounded-full transition-colors duration-300 ${lineColorClass}`}
+                    className={`absolute top-1/2 left-0 h-[3px] w-full -mt-[1.5px] rounded-none transition-colors duration-300 ${lineColorClass}`}
                     style={{ originX: 0.5, originY: 0.5 }}
                   />
                 </div>
@@ -3961,28 +3991,35 @@ export default function App() {
                       translations={TRANSLATIONS[currentLang]}
                       isHeroAnimating={isHeroAnimating}
                     />
-                    {isMusicPlayerDocked && (
-                      <SleepingCat
-                        isDarkMode={isDarkMode}
-                      />
-                    )}
                   </Suspense>
                   <AnimatePresence>
                     {isMusicPlayerDocked && isVinylDragging && (
                       <motion.div
-                        initial={{ opacity: 0, scale: 0.8 }}
+                        initial={{ opacity: 0, scale: 0.85 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.8 }}
-                        className="absolute top-[6px] md:top-[10px] left-[-64px] md:left-[-80px] w-32 md:w-40 h-32 md:h-40 rounded-full pointer-events-none z-[-1] flex items-center justify-center"
+                        exit={{ opacity: 0, scale: 0.85 }}
+                        className="absolute top-[6px] md:top-[10px] left-[-64px] md:left-[-80px] w-32 md:w-40 h-32 md:h-40 rounded-none pointer-events-none z-[-1] flex items-center justify-center"
                       >
-                        {/* Glowing multi-color overlay background mapping to the 5 hearts */}
-                        <div className="absolute inset-x-[-15px] inset-y-[-15px] rounded-full bg-gradient-to-r from-blue-500 via-pink-500 via-yellow-500 via-green-500 to-purple-500 opacity-20 blur-xl animate-pulse" />
-                        
-                        {/* Five color heart-themed orbit indicator rings */}
-                        <div className="absolute inset-0 rounded-full border-2 border-dashed border-zinc-500/35 animate-[spin_10s_linear_infinite]" />
-                        
-                        {/* Animated gradient ring representing the dock alignment */}
-                        <svg className="absolute w-full h-full animate-[spin_4s_linear_infinite]" viewBox="0 0 100 100">
+                        {/* Pixelated multi-color dither aura mapping to the 5 hearts */}
+                        <div
+                          className="absolute inset-x-[-10px] inset-y-[-10px] rounded-none opacity-25 animate-pulse"
+                          style={{
+                            backgroundImage:
+                              "linear-gradient(135deg, #3b82f6 0%, #ec4899 25%, #eab308 50%, #22c55e 75%, #a855f7 100%)",
+                            maskImage:
+                              "radial-gradient(circle, rgba(0,0,0,0.9) 25%, transparent 72%)",
+                          }}
+                        />
+
+                        {/* Stepped outer pixel square frame */}
+                        <div className="absolute inset-1 rounded-none border-2 border-dashed border-zinc-500/45 animate-[spin_10s_linear_infinite]" />
+
+                        {/* Stepped pixel SVG orbit frame (crispEdges) */}
+                        <svg
+                          className="absolute w-full h-full animate-[spin_4s_linear_infinite]"
+                          viewBox="0 0 32 32"
+                          shapeRendering="crispEdges"
+                        >
                           <defs>
                             <linearGradient id="heartGradient" x1="0%" y1="0%" x2="100%" y2="100%">
                               <stop offset="0%" stopColor="#3b82f6" />
@@ -3992,21 +4029,22 @@ export default function App() {
                               <stop offset="100%" stopColor="#a855f7" />
                             </linearGradient>
                           </defs>
-                          <circle
-                            cx="50"
-                            cy="50"
-                            r="46"
+                          <rect
+                            x="2"
+                            y="2"
+                            width="28"
+                            height="28"
                             fill="none"
                             stroke="url(#heartGradient)"
-                            strokeWidth="3.5"
-                            strokeDasharray="8 6"
+                            strokeWidth="1.5"
+                            strokeDasharray="3 2"
                             className="opacity-90"
                           />
                         </svg>
-                        
-                        {/* Center target indicator alignment dot */}
-                        <div className="w-5 h-5 rounded-full bg-zinc-950/90 border border-zinc-700/60 shadow flex items-center justify-center">
-                          <div className="w-1.5 h-1.5 rounded-full bg-pink-500 animate-ping" />
+
+                        {/* Center target indicator alignment pixel */}
+                        <div className="w-5 h-5 rounded-none bg-zinc-950/90 border-2 border-zinc-700/80 shadow-[2px_2px_0_0_#09090b] flex items-center justify-center">
+                          <div className="w-2 h-2 rounded-none bg-pink-500 animate-ping" />
                         </div>
                       </motion.div>
                     )}
@@ -4014,7 +4052,7 @@ export default function App() {
                 </div>
                 <div
                   id="dock-station"
-                  className={`hidden md:flex absolute bottom-20 right-20 w-[370px] h-[170px] border-2 border-dashed border-zinc-500 rounded-[24px] items-center justify-center opacity-50`}
+                  className={`hidden md:flex absolute bottom-20 right-20 w-[370px] h-[170px] border-2 border-dashed border-zinc-500 rounded-none items-center justify-center opacity-50`}
                 >
                 </div>
                 <div
@@ -4038,7 +4076,7 @@ export default function App() {
                   display: heroDisplay,
                   transformOrigin: "220% center",
                 }}
-                className={`relative text-[26vw] sm:text-[22vw] md:text-[20vw] font-display font-light italic tracking-tighter leading-none whitespace-nowrap pointer-events-none z-20 flex items-center justify-center overflow-visible transform-gpu ${isDarkMode ? "text-zinc-200" : "text-zinc-950"}`}
+                className={`relative text-[26vw] sm:text-[22vw] md:text-[20vw] font-display font-normal italic tracking-tight leading-none whitespace-nowrap pointer-events-none z-20 flex items-center justify-center overflow-visible transform-gpu ${isDarkMode ? "text-zinc-200" : "text-zinc-950"}`}
               >
                 <span className="relative flex items-center justify-center overflow-visible">
                   <span id="hero-part-rafael" className="relative inline-flex items-center justify-center overflow-visible will-change-transform">
@@ -4079,7 +4117,7 @@ export default function App() {
           >
           <div 
             style={{ display: isAboutAlive ? undefined : "none" }}
-            className="sticky top-0 h-screen w-full flex items-center overflow-hidden"
+            className="sticky top-0 h-screen w-full flex items-center overflow-x-clip overflow-y-visible"
           >
             {/* slide 1: About */}
             <div
@@ -4216,7 +4254,7 @@ export default function App() {
         </motion.section>
 
         {/* Sticky Stickers Section */}
-        <div 
+        <div
           style={{ visibility: (isAboutAlive || isWorksAlive) ? "visible" : "hidden" }}
           className="relative z-10 w-full h-[220vh] -mb-[120vh]"
         >
@@ -4234,10 +4272,10 @@ export default function App() {
           className="relative z-20 px-0 pt-4 md:pt-8 pb-0 pointer-events-auto w-full"
         >
           <motion.div
-            className={`w-full flex flex-col rounded-t-[28px] sm:rounded-t-[36px] md:rounded-t-[44px] pt-6 sm:pt-8 md:pt-12 pb-8 sm:pb-12 border-t ${
+            className={`w-full flex flex-col rounded-none pt-6 sm:pt-8 md:pt-12 pb-8 sm:pb-12 border-t-2 ${
               isDarkMode 
-                ? "bg-[#09090b] border-zinc-800/40 text-zinc-100" 
-                : "bg-[#fafafa] border-zinc-200/80 text-zinc-900"
+                ? "bg-[#09090b] border-zinc-800 text-zinc-100" 
+                : "bg-[#fafafa] border-zinc-300 text-zinc-900"
             } transition-colors duration-500`}
           >
             <div
@@ -4248,10 +4286,10 @@ export default function App() {
               }}
               className="w-full flex flex-col"
             >
-              {/* Drawer Handle Indicator */}
+              {/* Pixel Drawer Handle Indicator */}
               <div className="flex justify-center -mt-2 sm:-mt-4 mb-4 sm:mb-6 pointer-events-none">
-                <div className={`w-12 h-1 sm:w-16 sm:h-1.5 rounded-full ${
-                  isDarkMode ? "bg-zinc-700/60" : "bg-zinc-300/80"
+                <div className={`w-12 h-1.5 sm:w-16 sm:h-1.5 rounded-none ${
+                  isDarkMode ? "bg-zinc-700" : "bg-zinc-400"
                 }`} />
               </div>
               <div className="w-full max-w-[1600px] mx-auto px-6 md:px-12 lg:px-24 flex flex-col">
@@ -4269,7 +4307,7 @@ export default function App() {
                 }}
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-                className={`text-4xl md:text-5xl lg:text-[4.5rem] leading-[1.05] font-light tracking-tighter`}
+                className={`text-4xl md:text-5xl lg:text-[4.5rem] leading-[1.05] font-normal tracking-tight`}
               >
                 {TRANSLATIONS[currentLang].selected || "Selected"}{" "}
                 <br className="hidden md:block" />
@@ -4277,22 +4315,22 @@ export default function App() {
               </motion.h2>
 
               <div className="flex flex-col items-start xl:items-end gap-3 w-full xl:w-auto">
-                <div className={`flex gap-1.5 p-[3px] rounded-full border w-fit transition-all duration-300 ${
+                <div className={`flex gap-1 p-1 rounded-none border-2 w-fit transition-all duration-300 ${
                   isDarkMode 
-                    ? "bg-zinc-900/30 border-zinc-800/80 shadow-black/20" 
-                    : "bg-zinc-100/80 border-zinc-200/80 shadow-xs"
+                    ? "bg-[#141418] border-zinc-700 shadow-[3px_3px_0_0_#09090b]" 
+                    : "bg-[#f6f6f8] border-zinc-800 shadow-[3px_3px_0_0_#18181b]"
                 }`}>
                   <button
                     type="button"
                     onClick={() => setShowcaseMode("featured")}
-                    className={`flex items-center justify-center gap-2 py-1.5 px-4 rounded-full text-xs font-mono uppercase tracking-wider transition-all duration-300 whitespace-nowrap ${
+                    className={`flex items-center justify-center gap-2 py-1.5 px-4 rounded-none text-xs font-mono uppercase tracking-wider transition-all duration-200 whitespace-nowrap cursor-pointer ${
                       showcaseMode === "featured"
                         ? isDarkMode
-                          ? "bg-zinc-100 text-zinc-950 font-bold shadow-md"
-                          : "bg-white text-zinc-950 font-bold shadow-sm border border-zinc-200/85"
+                          ? "bg-zinc-100 text-zinc-950 font-bold"
+                          : "bg-zinc-900 text-white font-bold"
                         : isDarkMode
-                          ? "text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800/10"
-                          : "text-zinc-500 hover:text-zinc-900 hover:bg-white/40"
+                          ? "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/40"
+                          : "text-zinc-600 hover:text-zinc-950 hover:bg-zinc-200/60"
                     }`}
                   >
                     <AppWindow size={12} />
@@ -4301,14 +4339,14 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setShowcaseMode("github")}
-                    className={`flex items-center justify-center gap-2 py-1.5 px-4 rounded-full text-xs font-mono uppercase tracking-wider transition-all duration-300 whitespace-nowrap ${
+                    className={`flex items-center justify-center gap-2 py-1.5 px-4 rounded-none text-xs font-mono uppercase tracking-wider transition-all duration-200 whitespace-nowrap cursor-pointer ${
                       showcaseMode === "github"
                         ? isDarkMode
-                          ? "bg-zinc-100 text-zinc-950 font-bold shadow-md"
-                          : "bg-white text-zinc-950 font-bold shadow-sm border border-zinc-205"
+                          ? "bg-zinc-100 text-zinc-950 font-bold"
+                          : "bg-zinc-900 text-white font-bold"
                         : isDarkMode
-                          ? "text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800/10"
-                          : "text-zinc-500 hover:text-zinc-906 hover:bg-white/40"
+                          ? "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/40"
+                          : "text-zinc-600 hover:text-zinc-950 hover:bg-zinc-200/60"
                     }`}
                   >
                     <Github size={12} />
@@ -4335,10 +4373,10 @@ export default function App() {
                               }
                             }}
                             disabled={isFetchingGitHub}
-                            className={`flex items-center gap-2 py-1.5 px-4 rounded-full font-mono text-[10px] uppercase tracking-widest font-bold transition-all duration-300 disabled:opacity-50 border ${
+                            className={`flex items-center gap-2 py-1.5 px-4 rounded-none font-mono text-[10px] uppercase tracking-widest font-bold transition-all duration-200 disabled:opacity-50 border-2 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer ${
                               isDarkMode
-                                ? "bg-zinc-900 border-zinc-800 text-zinc-100 hover:bg-zinc-800 hover:border-zinc-700"
-                                : "bg-white border-zinc-200 text-zinc-900 hover:bg-zinc-50 shadow-xs"
+                                ? "bg-[#141418] border-zinc-700 text-zinc-100 hover:bg-zinc-800 shadow-[2px_2px_0_0_#09090b]"
+                                : "bg-[#f6f6f8] border-zinc-800 text-zinc-900 hover:bg-zinc-100 shadow-[2px_2px_0_0_#18181b]"
                             }`}
                           >
                             <RefreshCw size={10} className={isFetchingGitHub ? "animate-spin" : ""} />
@@ -4351,7 +4389,7 @@ export default function App() {
 
                           {githubError && (
                             <div className="text-[10px] font-mono text-red-500 flex items-center gap-1.5 leading-none">
-                              <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
+                              <span className="w-1.5 h-1.5 rounded-none bg-red-500" />
                               <span>{githubError}</span>
                             </div>
                           )}
@@ -4361,14 +4399,14 @@ export default function App() {
                           <div className="flex items-center gap-2 text-[10px] font-mono lowercase xl:justify-end">
                             {isGitHubPlaceholder ? (
                               <div className="flex items-center gap-2">
-                                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                                <span className="w-1.5 h-1.5 rounded-none bg-amber-500 animate-pulse" />
                                 <span className="text-amber-500 font-semibold uppercase tracking-wider text-[9px]">
                                   {TRANSLATIONS[currentLang].curatedShowcasesActive || "Curated Showcases Active"}
                                 </span>
                               </div>
                             ) : (
                               <>
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                <span className="w-1.5 h-1.5 rounded-none bg-emerald-500 animate-pulse" />
                                 <span className={isDarkMode ? "text-zinc-500" : "text-zinc-500"}>
                                   {(TRANSLATIONS[currentLang].synchronizedWithGithub || "synchronized with github")} @{githubUsername} ({projects.length} {TRANSLATIONS[currentLang].repos || "repos"})
                                 </span>
@@ -4420,15 +4458,15 @@ export default function App() {
                   backgroundColor="transparent"
                   imageWidth={400}
                   imageHeight={300}
-                  rounded={8}
+                  rounded={0}
                   offsetX={200}
                   rowGap={28}
                   font={{
                     fontFamily: "var(--font-sans)",
-                    fontWeight: "300",
+                    fontWeight: "400",
                     fontSize: "clamp(1.75rem, 7.5vw, 8rem)",
                     lineHeight: "1.1em",
-                    letterSpacing: "-0.03em"
+                    letterSpacing: "-0.02em"
                   }}
                   onItemClick={(idx) => {
                     const project = projects[idx];
@@ -4451,16 +4489,20 @@ export default function App() {
         ref={footerRef}
         className={`relative z-30 overflow-hidden border-t ${
           isDarkMode
-            ? "border-[#09090b]"
-            : "border-zinc-200/80"
-        } bg-black text-zinc-100 w-full min-h-screen md:h-screen flex flex-col justify-start px-6 md:px-12 lg:px-24 pt-4 sm:pt-6 md:pt-8 pb-10 md:pb-16 transition-colors duration-500`}
+            ? "border-[#09090b] bg-black text-zinc-100"
+            : "border-sky-200/80 bg-[#38BDF8] text-zinc-900"
+        } w-full min-h-screen md:h-screen flex flex-col justify-start px-6 md:px-12 lg:px-24 pt-4 sm:pt-6 md:pt-8 pb-10 md:pb-16 transition-colors duration-500`}
       >
-        {/* Full-bleed Originkit Pixel Art Night Background */}
-        <div className="absolute inset-0 z-0 pointer-events-auto overflow-hidden bg-black">
+        {/* Full-bleed Originkit Pixel Art Night / Day Background */}
+        <div
+          className={`absolute inset-0 z-0 pointer-events-auto overflow-hidden transition-colors duration-500 ${
+            isDarkMode ? "bg-black" : "bg-[#38BDF8]"
+          }`}
+        >
           {isFooterNearView && (
             <Suspense fallback={null}>
               <PixelArtNight
-                background="#000000"
+                mode={isDarkMode ? "night" : "day"}
                 size={isMobileDevice ? 84 : 116}
                 style={{ minWidth: 0, minHeight: 0, width: "100%", height: "100%" }}
               />
@@ -4468,12 +4510,22 @@ export default function App() {
           )}
         </div>
 
-        {/* Subtle top gradient scrim so footer navigation remains razor-sharp over night sky */}
-        <div className="absolute top-0 left-0 right-0 h-44 bg-gradient-to-b from-black/60 via-black/25 to-transparent pointer-events-none z-[1]" />
+        {/* Subtle top gradient scrim so footer navigation remains razor-sharp over sky */}
+        <div
+          className={`absolute top-0 left-0 right-0 h-44 bg-gradient-to-b pointer-events-none z-[1] transition-colors duration-500 ${
+            isDarkMode
+              ? "from-black/60 via-black/25 to-transparent"
+              : "from-[#BAE6FD]/65 via-[#BAE6FD]/20 to-transparent"
+          }`}
+        />
 
-        {/* Drawer Handle Indicator */}
+        {/* Pixel Drawer Handle Indicator */}
         <div className="flex justify-center -mt-1 sm:-mt-2 mb-3 sm:mb-5 pointer-events-none relative z-20">
-          <div className="w-12 h-1 sm:w-16 sm:h-1.5 rounded-full bg-white/25" />
+          <div
+            className={`w-12 h-1.5 sm:w-16 sm:h-1.5 rounded-none transition-colors duration-300 ${
+              isDarkMode ? "bg-white/25" : "bg-zinc-900/25"
+            }`}
+          />
         </div>
 
         {/* Top Drawer Header & Grid Area */}
@@ -4496,12 +4548,24 @@ export default function App() {
                   onMouseEnter={() => setIsHoveringFooterEmail(true)}
                   onMouseLeave={() => setIsHoveringFooterEmail(false)}
                   title="Click to copy email"
-                  className="tracking-tight font-sans text-base sm:text-base md:text-lg lg:text-xl lowercase cursor-pointer pointer-events-auto font-normal transition-colors duration-300 text-white"
-                  style={{ color: isHoveringFooterEmail ? "var(--theme-color-hex, " + activeTheme.hex + ")" : "#ffffff" }}
+                  className={`tracking-tight font-sans text-base sm:text-base md:text-lg lg:text-xl lowercase cursor-pointer pointer-events-auto font-normal transition-colors duration-300 ${
+                    isDarkMode ? "text-white" : "text-zinc-950"
+                  }`}
+                  style={{
+                    color: isHoveringFooterEmail
+                      ? "var(--theme-color-hex, " + activeTheme.hex + ")"
+                      : isDarkMode
+                        ? "#ffffff"
+                        : "#09090b",
+                  }}
                 >
                   abadrafael13@gmail.com
                 </a>
-                <span className="text-zinc-300/80 text-[10px] sm:text-xs md:text-sm tracking-widest uppercase font-normal">
+                <span
+                  className={`text-[10px] sm:text-xs md:text-sm tracking-widest uppercase font-normal transition-colors duration-300 ${
+                    isDarkMode ? "text-zinc-300/80" : "text-zinc-900/75"
+                  }`}
+                >
                   © 2026
                 </span>
               </div>
@@ -4516,7 +4580,11 @@ export default function App() {
                   href="https://www.linkedin.com/in/rafael-abad-1ba458417"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-zinc-300 hover:text-white transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110"
+                  className={`transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110 ${
+                    isDarkMode
+                      ? "text-zinc-300 hover:text-white"
+                      : "text-zinc-900/85 hover:text-black"
+                  }`}
                   title="LinkedIn"
                 >
                   <Linkedin size={20} className="sm:w-[24px] sm:h-[24px]" />
@@ -4525,7 +4593,11 @@ export default function App() {
                   href="https://github.com/saaikii"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-zinc-300 hover:text-white transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110"
+                  className={`transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110 ${
+                    isDarkMode
+                      ? "text-zinc-300 hover:text-white"
+                      : "text-zinc-900/85 hover:text-black"
+                  }`}
                   title="Github"
                 >
                   <Github size={20} className="sm:w-[24px] sm:h-[24px]" />
@@ -4534,7 +4606,11 @@ export default function App() {
                   href="https://www.facebook.com/saikiiiiii/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-zinc-300 hover:text-[#1877F2] transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110"
+                  className={`transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110 ${
+                    isDarkMode
+                      ? "text-zinc-300 hover:text-[#1877F2]"
+                      : "text-zinc-900/85 hover:text-[#1877F2]"
+                  }`}
                   title="Facebook"
                 >
                   <Facebook size={20} className="sm:w-[24px] sm:h-[24px]" />
@@ -4543,7 +4619,11 @@ export default function App() {
                   href="https://x.com/saitokki13"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-zinc-300 hover:text-white transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110"
+                  className={`transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110 ${
+                    isDarkMode
+                      ? "text-zinc-300 hover:text-white"
+                      : "text-zinc-900/85 hover:text-black"
+                  }`}
                   title="Twitter / X"
                 >
                   <svg
@@ -4566,7 +4646,11 @@ export default function App() {
               <a
                 href="#home"
                 onClick={(e) => scrollToSection(e, "home")}
-                className="group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right text-white hover:text-zinc-300"
+                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right ${
+                  isDarkMode
+                    ? "text-white hover:text-zinc-300"
+                    : "text-zinc-950 hover:text-zinc-700"
+                }`}
               >
                 {TRANSLATIONS[currentLang].home?.toUpperCase() || "HOME"}
                 <ArrowUpRight
@@ -4577,7 +4661,11 @@ export default function App() {
               <a
                 href="#about"
                 onClick={(e) => scrollToSection(e, "about")}
-                className="group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right text-white hover:text-zinc-300"
+                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right ${
+                  isDarkMode
+                    ? "text-white hover:text-zinc-300"
+                    : "text-zinc-950 hover:text-zinc-700"
+                }`}
               >
                 {TRANSLATIONS[currentLang].about?.toUpperCase() || "ABOUT"}
                 <ArrowUpRight
@@ -4588,7 +4676,11 @@ export default function App() {
               <a
                 href="#works"
                 onClick={(e) => scrollToSection(e, "works")}
-                className="group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right text-white hover:text-zinc-300"
+                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right ${
+                  isDarkMode
+                    ? "text-white hover:text-zinc-300"
+                    : "text-zinc-950 hover:text-zinc-700"
+                }`}
               >
                 {TRANSLATIONS[currentLang].works?.toUpperCase() || "WORKS"}
                 <ArrowUpRight
@@ -4598,7 +4690,11 @@ export default function App() {
               </a>
               <button
                 onClick={handleContactAction}
-                className="group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase cursor-pointer text-right text-white hover:text-zinc-300"
+                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase cursor-pointer text-right ${
+                  isDarkMode
+                    ? "text-white hover:text-zinc-300"
+                    : "text-zinc-950 hover:text-zinc-700"
+                }`}
               >
                 {TRANSLATIONS[currentLang].letsTalk?.toUpperCase() || "CONTACT"}
                 <ArrowUpRight
@@ -4630,13 +4726,13 @@ export default function App() {
                 type="button"
                 aria-label="Close project details"
                 onClick={() => setSelectedProject(null)}
-                className={`flex items-center gap-2 sm:gap-3 p-3 sm:px-5 sm:py-3 rounded-full transition-all duration-300 hover:scale-105 group border ${isDarkMode ? "bg-zinc-900 border-white/10 hover:bg-zinc-800 text-white" : "bg-white border-black/10 hover:bg-zinc-50 text-black shadow-sm"}`}
+                className={`flex items-center gap-2 sm:gap-3 p-3 sm:px-5 sm:py-3 rounded-none transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] group border-2 cursor-pointer ${isDarkMode ? "bg-[#141418] border-zinc-700 hover:bg-zinc-800 text-white shadow-[3px_3px_0_0_#000]" : "bg-[#f6f6f8] border-zinc-800 hover:bg-zinc-100 text-black shadow-[3px_3px_0_0_#18181b]"}`}
               >
                 <ArrowLeft
                   size={16}
                   className="group-hover:-translate-x-1 transition-transform"
                 />
-                <span className="hidden sm:inline-block font-mono text-[9px] sm:text-[10px] uppercase tracking-widest font-semibold pt-[1px]">
+                <span className="hidden sm:inline-block font-mono text-[9px] sm:text-[10px] uppercase tracking-widest font-bold pt-[1px]">
                   {TRANSLATIONS[currentLang].backToWorks || "Back to Works"}
                 </span>
               </button>
@@ -4687,7 +4783,7 @@ export default function App() {
                         initial={{ scale: 0.8, opacity: 0 }}
                         animate={{ scale: 1, opacity: 1 }}
                         transition={{ delay: 0.15, duration: 0.5, ease: "easeOut" }}
-                        className="p-6 rounded-full bg-zinc-850/20 border border-zinc-700/20 text-zinc-400 dark:text-zinc-500"
+                        className="p-6 rounded-none bg-zinc-850/20 border-2 border-zinc-700/40 text-zinc-400 dark:text-zinc-500 shadow-[4px_4px_0_0_#09090b]"
                       >
                         <Github size={50} className="stroke-[1.2]" />
                       </motion.div>
@@ -4734,7 +4830,7 @@ export default function App() {
                         prev === 0 ? mediaItems.length - 1 : prev - 1
                       );
                     }}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 z-50 flex items-center justify-center w-11 h-11 rounded-full border shadow-lg transition-all duration-300 bg-black/60 hover:bg-black/80 hover:scale-105 active:scale-95 text-white border-white/10 pointer-events-auto"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 z-50 flex items-center justify-center w-11 h-11 rounded-none border-2 shadow-[3px_3px_0_0_#09090b] transition-all duration-200 bg-black/80 hover:bg-black hover:-translate-y-[calc(50%+1px)] active:translate-y-[calc(50%-1px)] text-white border-zinc-600 pointer-events-auto cursor-pointer"
                     title="Previous Slide"
                   >
                     <ChevronLeft size={24} />
@@ -4749,7 +4845,7 @@ export default function App() {
                         prev === mediaItems.length - 1 ? 0 : prev + 1
                       );
                     }}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 z-50 flex items-center justify-center w-11 h-11 rounded-full border shadow-lg transition-all duration-300 bg-black/60 hover:bg-black/80 hover:scale-105 active:scale-95 text-white border-white/10 pointer-events-auto"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 z-50 flex items-center justify-center w-11 h-11 rounded-none border-2 shadow-[3px_3px_0_0_#09090b] transition-all duration-200 bg-black/80 hover:bg-black hover:-translate-y-[calc(50%+1px)] active:translate-y-[calc(50%-1px)] text-white border-zinc-600 pointer-events-auto cursor-pointer"
                     title="Next Slide"
                   >
                     <ChevronRight size={24} />
@@ -4761,7 +4857,7 @@ export default function App() {
                 <div className="absolute bottom-2 sm:bottom-4 md:bottom-8 left-0 right-0 z-40 flex justify-center px-2 sm:px-4 md:px-12 w-full pointer-events-none">
                   <div
                     ref={thumbnailContainerRef}
-                    className="flex gap-1.5 sm:gap-2 p-1.5 sm:p-2 rounded-xl bg-zinc-950/95 border border-white/10 w-fit max-w-[90vw] sm:max-w-[80vw] md:max-w-2xl overflow-x-auto snap-x pointer-events-auto shadow-xl scroll-smooth"
+                    className="flex gap-1.5 sm:gap-2 p-1.5 sm:p-2 rounded-none bg-zinc-950/95 border-2 border-zinc-700 w-fit max-w-[90vw] sm:max-w-[80vw] md:max-w-2xl overflow-x-auto snap-x pointer-events-auto shadow-[4px_4px_0_0_#000000] scroll-smooth"
                     style={{ scrollbarWidth: "none" }}
                   >
                     {mediaItems.map((media, idx) => (
@@ -4772,7 +4868,7 @@ export default function App() {
                           e.stopPropagation();
                           setCurrentImageIndex(idx);
                         }}
-                        className={`relative shrink-0 w-12 h-9 sm:w-16 sm:h-12 md:w-20 md:h-14 lg:w-24 lg:h-16 rounded overflow-hidden transition-all duration-300 snap-center ${idx === currentImageIndex ? "ring-2 ring-white opacity-100 scale-95" : "opacity-40 hover:opacity-100 scale-100 hover:scale-95"}`}
+                        className={`relative shrink-0 w-12 h-9 sm:w-16 sm:h-12 md:w-20 md:h-14 lg:w-24 lg:h-16 rounded-none overflow-hidden transition-all duration-300 snap-center cursor-pointer ${idx === currentImageIndex ? "ring-2 ring-white opacity-100 scale-95" : "opacity-40 hover:opacity-100 scale-100 hover:scale-95"}`}
                       >
                         <SafeImage
                           src={media.url}
@@ -4838,7 +4934,7 @@ export default function App() {
                   }}
                   className="hidden md:flex items-center gap-1.5 -mt-3 md:-mt-4 mb-8 md:mb-10 font-mono text-[10px] md:text-xs uppercase tracking-wider"
                 >
-                  <span className={`w-1.5 h-1.5 rounded-full ${isDarkMode ? "bg-zinc-650" : "bg-zinc-450"}`} />
+                  <span className={`w-1.5 h-1.5 rounded-none ${isDarkMode ? "bg-zinc-650" : "bg-zinc-450"}`} />
                   <span className={isDarkMode ? "text-zinc-500" : "text-zinc-450"}>
                     {(TRANSLATIONS[currentLang] || TRANSLATIONS.en).lastUpdated || "Last Updated"}: {formatLastUpdated(selectedProject.updatedAt, currentLang)}
                   </span>
@@ -4919,8 +5015,8 @@ export default function App() {
                         Languages
                       </h4>
                       
-                      {/* Horizontal Bar */}
-                      <div className={`flex h-2.5 w-full overflow-hidden rounded-full mb-4 ${isDarkMode ? "bg-zinc-800/50" : "bg-zinc-200/50"}`}>
+                      {/* Segmented Pixel Horizontal Bar */}
+                      <div className={`flex h-3 w-full overflow-hidden rounded-none border-2 mb-4 ${isDarkMode ? "bg-zinc-900 border-zinc-800" : "bg-zinc-200 border-zinc-400"}`}>
                         {getLanguagesForProject(selectedProject).map((lang, idx) => (
                           <motion.div
                             key={`${selectedProject.id}-${lang.name}`}
@@ -4930,7 +5026,7 @@ export default function App() {
                             style={{
                               backgroundColor: lang.color,
                             }}
-                            className={`h-full first:rounded-l-full last:rounded-r-full border-r last:border-r-0 ${isDarkMode ? "border-zinc-950" : "border-white"}`}
+                            className={`h-full rounded-none border-r last:border-r-0 ${isDarkMode ? "border-zinc-950" : "border-white"}`}
                             title={`${lang.name}: ${lang.percentage}%`}
                           />
                         ))}
@@ -4941,7 +5037,7 @@ export default function App() {
                         {getLanguagesForProject(selectedProject).map((lang) => (
                           <div key={`${selectedProject.id}-${lang.name}`} className="flex items-center gap-2">
                             <span
-                              className="w-2.5 h-2.5 rounded-full inline-block shrink-0"
+                              className="w-2.5 h-2.5 rounded-none border border-black/30 inline-block shrink-0"
                               style={{ backgroundColor: lang.color }}
                             />
                             <span className="text-xs font-semibold flex items-center gap-2 leading-none">
@@ -4977,17 +5073,17 @@ export default function App() {
                   {/* Previous Project Button */}
                   <button
                     onClick={handlePrevProject}
-                    className={`group w-full sm:w-1/2 flex items-center justify-start gap-4 p-4 rounded-xl border text-left transition-all duration-[350ms] cursor-pointer ${
+                    className={`group w-full sm:w-1/2 flex items-center justify-start gap-4 p-4 rounded-none border-2 text-left transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer ${
                       isDarkMode
-                        ? "bg-zinc-900/30 border-zinc-800/80 hover:bg-zinc-900/60 hover:border-zinc-700/80 text-zinc-300"
-                        : "bg-zinc-50/50 border-zinc-200/80 hover:bg-zinc-100/60 hover:border-[#09090b]/20 text-zinc-700 shadow-xs"
+                        ? "bg-[#141418] border-zinc-700 hover:bg-zinc-900 text-zinc-300 shadow-[3px_3px_0_0_#000]"
+                        : "bg-[#f6f6f8] border-zinc-800 hover:bg-zinc-100 text-zinc-700 shadow-[3px_3px_0_0_#18181b]"
                     }`}
                   >
                     <div
-                      className={`flex items-center justify-center w-8 h-8 rounded-full border transition-transform duration-300 group-hover:-translate-x-1 shrink-0 ${
+                      className={`flex items-center justify-center w-8 h-8 rounded-none border-2 transition-transform duration-300 group-hover:-translate-x-1 shrink-0 ${
                         isDarkMode
-                          ? "border-zinc-800 bg-zinc-950 text-zinc-400 group-hover:text-zinc-100"
-                          : "border-zinc-200 bg-white text-zinc-500 group-hover:text-zinc-900"
+                          ? "border-zinc-700 bg-zinc-950 text-zinc-400 group-hover:text-zinc-100"
+                          : "border-zinc-800 bg-white text-zinc-600 group-hover:text-zinc-950"
                       }`}
                     >
                       <ArrowLeft size={14} />
@@ -5019,10 +5115,10 @@ export default function App() {
                   {/* Next Project Button */}
                   <button
                     onClick={handleNextProject}
-                    className={`group w-full sm:w-1/2 flex items-center justify-end gap-4 p-4 rounded-xl border text-right transition-all duration-[350ms] cursor-pointer ${
+                    className={`group w-full sm:w-1/2 flex items-center justify-end gap-4 p-4 rounded-none border-2 text-right transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer ${
                       isDarkMode
-                        ? "bg-zinc-900/30 border-zinc-800/80 hover:bg-zinc-900/60 hover:border-zinc-700/80 text-zinc-300"
-                        : "bg-zinc-50/50 border-zinc-200/80 hover:bg-zinc-100/60 hover:border-[#09090b]/20 text-zinc-700 shadow-xs"
+                        ? "bg-[#141418] border-zinc-700 hover:bg-zinc-900 text-zinc-300 shadow-[3px_3px_0_0_#000]"
+                        : "bg-[#f6f6f8] border-zinc-800 hover:bg-zinc-100 text-zinc-700 shadow-[3px_3px_0_0_#18181b]"
                     }`}
                   >
                     <div className="min-w-0 flex-1 order-1 sm:order-none text-left sm:text-right">
@@ -5048,10 +5144,10 @@ export default function App() {
                       </div>
                     </div>
                     <div
-                      className={`flex items-center justify-center w-8 h-8 rounded-full border transition-transform duration-300 group-hover:translate-x-1 shrink-0 ${
+                      className={`flex items-center justify-center w-8 h-8 rounded-none border-2 transition-transform duration-300 group-hover:translate-x-1 shrink-0 ${
                         isDarkMode
-                          ? "border-zinc-800 bg-zinc-950 text-zinc-400 group-hover:text-zinc-100"
-                          : "border-zinc-200 bg-white text-zinc-500 group-hover:text-zinc-900"
+                          ? "border-zinc-700 bg-zinc-950 text-zinc-400 group-hover:text-zinc-100"
+                          : "border-zinc-800 bg-white text-zinc-600 group-hover:text-zinc-950"
                       }`}
                     >
                       <ArrowRight size={14} />
@@ -5072,10 +5168,10 @@ export default function App() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.8, y: 20 }}
             onClick={scrollToTop}
-            className={`fixed bottom-8 left-8 z-50 p-3 rounded-full shadow-lg transition-colors duration-300 ${isDarkMode ? "bg-zinc-800 hover:bg-zinc-700 text-white" : "bg-white hover:bg-zinc-100 text-black border border-zinc-200"}`}
+            className={`fixed bottom-8 left-8 z-50 p-3 rounded-none border-2 transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer ${isDarkMode ? "bg-[#141418] hover:bg-zinc-800 border-zinc-700 text-white shadow-[3px_3px_0_0_#000]" : "bg-[#f6f6f8] hover:bg-zinc-100 border-zinc-800 text-black shadow-[3px_3px_0_0_#18181b]"}`}
             aria-label="Scroll to top"
           >
-            <ArrowUp size={24} />
+            <ArrowUp size={22} />
           </motion.button>
         )}
       </AnimatePresence>
@@ -5120,10 +5216,10 @@ export default function App() {
               <button
                 aria-label="Close contact form"
                 onClick={handleContactClose}
-                className={`flex items-center gap-2 group text-xs font-medium tracking-widest uppercase px-3 sm:px-4 py-2 border rounded-full transition-all duration-300 ${
+                className={`flex items-center gap-2 group text-xs font-mono font-bold tracking-widest uppercase px-3 sm:px-4 py-2 border-2 rounded-none transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer ${
                   isDarkMode 
-                    ? "border-zinc-800 hover:border-zinc-700 bg-zinc-900 text-zinc-300 hover:text-white" 
-                    : "border-zinc-200 hover:border-zinc-400 bg-white text-zinc-600 hover:text-black"
+                    ? "border-zinc-700 hover:border-zinc-500 bg-[#141418] text-zinc-200 hover:text-white shadow-[2px_2px_0_0_#000]" 
+                    : "border-zinc-800 hover:border-black bg-[#f6f6f8] text-zinc-700 hover:text-black shadow-[2px_2px_0_0_#18181b]"
                 }`}
               >
                 <span className="hidden xs:inline">{TRANSLATIONS[currentLang].close}</span>{" "}
@@ -5151,10 +5247,10 @@ export default function App() {
                       href="https://x.com/saitokki13"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`w-10 h-10 flex items-center justify-center rounded-full border transition-all duration-300 hover:scale-110 ${
+                      className={`w-10 h-10 flex items-center justify-center rounded-none border-2 transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] ${
                         isDarkMode 
-                          ? "border-zinc-900 text-zinc-400 hover:text-white hover:border-zinc-700 bg-zinc-900/40" 
-                          : "border-zinc-200 text-zinc-500 hover:text-black hover:border-zinc-300 bg-white shadow-sm"
+                          ? "border-zinc-700 text-zinc-400 hover:text-white bg-[#141418] shadow-[2px_2px_0_0_#000]" 
+                          : "border-zinc-800 text-zinc-600 hover:text-black bg-[#f6f6f8] shadow-[2px_2px_0_0_#18181b]"
                       }`}
                     >
                       <svg
@@ -5168,10 +5264,10 @@ export default function App() {
                       href="https://www.facebook.com/saikiiiiii/"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`w-10 h-10 flex items-center justify-center rounded-full border transition-all duration-300 hover:scale-110 ${
+                      className={`w-10 h-10 flex items-center justify-center rounded-none border-2 transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] ${
                         isDarkMode 
-                          ? "border-zinc-900 text-zinc-400 hover:text-[#1877F2] hover:border-zinc-700 bg-zinc-900/40" 
-                          : "border-zinc-200 text-zinc-500 hover:text-[#1877F2] hover:border-zinc-300 bg-white shadow-sm"
+                          ? "border-zinc-700 text-zinc-400 hover:text-[#1877F2] bg-[#141418] shadow-[2px_2px_0_0_#000]" 
+                          : "border-zinc-800 text-zinc-600 hover:text-[#1877F2] bg-[#f6f6f8] shadow-[2px_2px_0_0_#18181b]"
                       }`}
                     >
                       <Facebook
@@ -5184,10 +5280,10 @@ export default function App() {
                       href="https://www.linkedin.com/in/rafael-abad-1ba458417"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`w-10 h-10 flex items-center justify-center rounded-full border transition-all duration-300 hover:scale-110 ${
+                      className={`w-10 h-10 flex items-center justify-center rounded-none border-2 transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] ${
                         isDarkMode 
-                          ? "border-zinc-900 text-zinc-400 hover:text-[#0A66C2] hover:border-zinc-700 bg-zinc-900/40" 
-                          : "border-zinc-200 text-zinc-500 hover:text-[#0A66C2] hover:border-zinc-300 bg-white shadow-sm"
+                          ? "border-zinc-700 text-zinc-400 hover:text-[#0A66C2] bg-[#141418] shadow-[2px_2px_0_0_#000]" 
+                          : "border-zinc-800 text-zinc-600 hover:text-[#0A66C2] bg-[#f6f6f8] shadow-[2px_2px_0_0_#18181b]"
                       }`}
                       title="LinkedIn"
                     >
@@ -5197,10 +5293,10 @@ export default function App() {
                       href="https://github.com/saaikii"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`w-10 h-10 flex items-center justify-center rounded-full border transition-all duration-300 hover:scale-110 ${
+                      className={`w-10 h-10 flex items-center justify-center rounded-none border-2 transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] ${
                         isDarkMode 
-                          ? "border-zinc-900 text-zinc-400 hover:text-white hover:border-zinc-700 bg-zinc-900/40" 
-                          : "border-zinc-200 text-zinc-500 hover:text-black hover:border-zinc-300 bg-white shadow-sm"
+                          ? "border-zinc-700 text-zinc-400 hover:text-white bg-[#141418] shadow-[2px_2px_0_0_#000]" 
+                          : "border-zinc-800 text-zinc-600 hover:text-black bg-[#f6f6f8] shadow-[2px_2px_0_0_#18181b]"
                       }`}
                     >
                       <Github size={16} />
@@ -5215,7 +5311,7 @@ export default function App() {
                       duration: 0.8,
                       ease: [0.16, 1, 0.3, 1],
                     }}
-                    className="text-3xl xs:text-4xl sm:text-5xl lg:text-[4.2rem] font-light tracking-tighter leading-[1.0] lg:leading-[0.95]"
+                    className="text-3xl xs:text-4xl sm:text-5xl lg:text-[4.2rem] font-normal tracking-tight leading-[1.0] lg:leading-[0.95]"
                   >
                     {TRANSLATIONS[currentLang].letsBuild} <br />{" "}
                     <em 
@@ -5244,19 +5340,12 @@ export default function App() {
                     initial={{ opacity: 1, y: 0 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.55, duration: 0.8 }}
-                    className={`group relative overflow-hidden flex items-center justify-between w-full max-w-sm px-4 sm:px-5 py-4 sm:py-5 mt-1 rounded-xl sm:rounded-2xl border text-left transition-all duration-500 cursor-pointer ${
+                    className={`group relative overflow-hidden flex items-center justify-between w-full max-w-sm px-4 sm:px-5 py-4 sm:py-5 mt-1 rounded-none border-2 text-left transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer ${
                       isDarkMode
-                        ? "bg-zinc-900/40 border-zinc-900/80 hover:border-zinc-800 hover:bg-zinc-900"
-                        : "bg-zinc-100/50 border-zinc-200/80 hover:border-zinc-300 hover:bg-zinc-100"
+                        ? "bg-[#141418] border-zinc-700 hover:bg-zinc-900 shadow-[3px_3px_0_0_#000]"
+                        : "bg-[#f6f6f8] border-zinc-800 hover:bg-zinc-100 shadow-[3px_3px_0_0_#18181b]"
                     }`}
                   >
-                    {/* Background interactive slide-in overlay (neutral, high end) */}
-                    <div
-                      className={`absolute inset-0 -translate-x-[101%] group-hover:translate-x-0 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                        isDarkMode ? "bg-white/[0.02]" : "bg-black/[0.01]"
-                      }`}
-                    />
-
                     <div className="relative z-10 flex flex-col gap-1 w-full pr-8">
                       <div className="flex items-center gap-2">
                         <span className="font-mono text-[9px] uppercase tracking-[0.2em] opacity-50">
@@ -5266,7 +5355,7 @@ export default function App() {
                           <motion.span
                             initial={{ opacity: 0, scale: 0.8 }}
                             animate={{ opacity: 1, scale: 1 }}
-                            className={`font-mono text-[8px] uppercase tracking-widest px-1.5 py-0.5 rounded ${
+                            className={`font-mono text-[8px] uppercase tracking-widest px-1.5 py-0.5 rounded-none ${
                               isDarkMode ? "bg-white text-black" : "bg-black text-white"
                             }`}
                           >
@@ -5295,7 +5384,7 @@ export default function App() {
                               <motion.span 
                                 animate={{ opacity: [0.4, 1, 0.4] }} 
                                 transition={{ repeat: Infinity, duration: 1.2 }}
-                                className="inline-block w-1.5 h-1.5 rounded-full bg-current" 
+                                className="inline-block w-1.5 h-1.5 rounded-none bg-current" 
                               />
                             </motion.span>
                           )}
@@ -5303,9 +5392,9 @@ export default function App() {
                       </div>
                     </div>
 
-                    {/* Absolute positioned elegant button on right */}
-                    <div className="relative z-10 flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105">
-                      <div className={`absolute inset-0 rounded-full transition-all duration-500 ${isDarkMode ? "bg-white/5 border border-white/10 group-hover:bg-white/10" : "bg-black/5 border border-black/5 group-hover:bg-black/10"}`} />
+                    {/* Square Pixel Copy Icon Button */}
+                    <div className="relative z-10 flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-none transition-all duration-300 group-hover:scale-105">
+                      <div className={`absolute inset-0 rounded-none border-2 transition-all duration-300 ${isDarkMode ? "bg-zinc-900 border-zinc-700 group-hover:bg-zinc-800" : "bg-white border-zinc-800 group-hover:bg-zinc-100"}`} />
                       <div className="relative overflow-hidden w-4 h-4">
                         <AnimatePresence mode="wait">
                           {!isEmailCopied ? (
@@ -5343,10 +5432,10 @@ export default function App() {
                     initial={{ opacity: 0, y: 30 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.5, duration: 0.8 }}
-                    className={`relative p-5 xs:p-6 sm:p-10 rounded-2xl sm:rounded-[28px] border ${
+                    className={`relative p-5 xs:p-6 sm:p-10 rounded-none border-2 ${
                       isDarkMode 
-                        ? "bg-zinc-900/40 border-zinc-900/80 shadow-2xl shadow-black/20" 
-                        : "bg-zinc-100/50 border-zinc-200/80 shadow-2xl shadow-zinc-200/40"
+                        ? "bg-[#141418] border-zinc-700 shadow-[6px_6px_0_0_#000000]" 
+                        : "bg-[#f6f6f8] border-zinc-800 shadow-[6px_6px_0_0_#18181b]"
                     }`}
                   >
                     {contactSubmitSuccess && (
@@ -5360,10 +5449,10 @@ export default function App() {
                         animate={{ opacity: 1, scale: 1 }}
                         className="flex flex-col items-center text-center py-6 sm:py-8 gap-4"
                       >
-                        <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center border-2 ${
+                        <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-none flex items-center justify-center border-2 shadow-[3px_3px_0_0_#09090b] ${
                           isDarkMode 
-                            ? "border-emerald-500/30 text-emerald-400 bg-emerald-950/20" 
-                            : "border-emerald-500/20 text-emerald-600 bg-emerald-50"
+                            ? "border-emerald-500/60 text-emerald-400 bg-emerald-950/30" 
+                            : "border-emerald-600 text-emerald-600 bg-emerald-50"
                         }`}>
                           <Check size={28} />
                         </div>
@@ -5379,10 +5468,10 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => setContactSubmitSuccess(false)}
-                          className={`mt-3 sm:mt-4 text-xs font-mono tracking-widest uppercase font-semibold px-5 py-2 sm:px-6 sm:py-2.5 border rounded-full transition-all duration-300 hover:scale-105 ${
+                          className={`mt-3 sm:mt-4 text-xs font-mono tracking-widest uppercase font-bold px-5 py-2 sm:px-6 sm:py-2.5 border-2 rounded-none transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer ${
                             isDarkMode 
-                              ? "border-zinc-800 hover:border-zinc-650 hover:bg-zinc-900 text-zinc-300" 
-                              : "border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50 text-zinc-600"
+                              ? "border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 shadow-[2px_2px_0_0_#000]" 
+                              : "border-zinc-800 bg-white hover:bg-zinc-100 text-zinc-800 shadow-[2px_2px_0_0_#18181b]"
                           }`}
                         >
                           Send another message now
@@ -5396,10 +5485,10 @@ export default function App() {
                         transition={{ duration: 0.4 }}
                       >
                         {contactSubmitError && (
-                          <div className={`p-4 rounded-xl border text-xs sm:text-sm font-light ${
+                          <div className={`p-4 rounded-none border-2 text-xs sm:text-sm font-light ${
                             isDarkMode 
-                              ? "bg-rose-950/20 border-rose-900/30 text-rose-400" 
-                              : "bg-rose-50 border-rose-200 text-rose-600"
+                              ? "bg-rose-950/30 border-rose-500/50 text-rose-400" 
+                              : "bg-rose-50 border-rose-500 text-rose-600"
                           }`}>
                             {contactSubmitError}
                           </div>
@@ -5421,16 +5510,16 @@ export default function App() {
                             }}
                             disabled={isContactSubmitting}
                             placeholder={focusedField === "name" ? (TRANSLATIONS[currentLang].placeholderName || "John Doe") : ""}
-                            className={`w-full pl-4 pr-11 sm:pl-4.5 sm:pr-12 pt-6 pb-2 rounded-xl sm:rounded-2xl border text-[16px] md:text-sm font-light focus:outline-none transition-all duration-300 ${
+                            className={`w-full pl-4 pr-11 sm:pl-4.5 sm:pr-12 pt-6 pb-2 rounded-none border-2 text-[16px] md:text-sm font-light focus:outline-none transition-all duration-200 ${
                               contactFormErrors.name
-                                ? "border-rose-500/50 bg-rose-500/5"
+                                ? "border-rose-500 bg-rose-500/5"
                                 : isDarkMode
-                                  ? "bg-zinc-900/30 border-zinc-800/80"
-                                  : "bg-zinc-50/50 border-zinc-200"
+                                  ? "bg-zinc-950/70 border-zinc-700"
+                                  : "bg-white border-zinc-400"
                             }`}
                             style={focusedField === "name" && !contactFormErrors.name ? { 
                               borderColor: "var(--theme-color-hex, " + activeTheme.hex + ")", 
-                              boxShadow: `0 0 0 1px var(--theme-color-hex, ${activeTheme.hex})` 
+                              boxShadow: `2px 2px 0 0 var(--theme-color-hex, ${activeTheme.hex})` 
                             } : {}}
                           />
                           <label 
@@ -5467,16 +5556,16 @@ export default function App() {
                             }}
                             disabled={isContactSubmitting}
                             placeholder={focusedField === "email" ? (TRANSLATIONS[currentLang].placeholderEmail || "hello@example.com") : ""}
-                            className={`w-full pl-4 pr-11 sm:pl-4.5 sm:pr-12 pt-6 pb-2 rounded-xl sm:rounded-2xl border text-[16px] md:text-sm font-light focus:outline-none transition-all duration-300 ${
+                            className={`w-full pl-4 pr-11 sm:pl-4.5 sm:pr-12 pt-6 pb-2 rounded-none border-2 text-[16px] md:text-sm font-light focus:outline-none transition-all duration-200 ${
                               contactFormErrors.email
-                                ? "border-rose-500/50 bg-rose-500/5"
+                                ? "border-rose-500 bg-rose-500/5"
                                 : isDarkMode
-                                  ? "bg-zinc-900/30 border-zinc-800/80"
-                                  : "bg-zinc-50/50 border-zinc-200"
+                                  ? "bg-zinc-950/70 border-zinc-700"
+                                  : "bg-white border-zinc-400"
                             }`}
                             style={focusedField === "email" && !contactFormErrors.email ? { 
                               borderColor: "var(--theme-color-hex, " + activeTheme.hex + ")", 
-                              boxShadow: `0 0 0 1px var(--theme-color-hex, ${activeTheme.hex})` 
+                              boxShadow: `2px 2px 0 0 var(--theme-color-hex, ${activeTheme.hex})` 
                             } : {}}
                           />
                           <label 
@@ -5513,16 +5602,16 @@ export default function App() {
                             }}
                             disabled={isContactSubmitting}
                             placeholder={focusedField === "message" ? (TRANSLATIONS[currentLang].placeholderProject || "Tell me about your project, idea, or role...") : ""}
-                            className={`w-full pl-4 pr-11 sm:pl-4.5 sm:pr-12 pt-6 pb-2 rounded-xl sm:rounded-2xl border text-[16px] md:text-sm font-light focus:outline-none resize-none transition-all duration-300 ${
+                            className={`w-full pl-4 pr-11 sm:pl-4.5 sm:pr-12 pt-6 pb-2 rounded-none border-2 text-[16px] md:text-sm font-light focus:outline-none resize-none transition-all duration-200 ${
                               contactFormErrors.message
-                                ? "border-rose-500/50 bg-rose-500/5"
+                                ? "border-rose-500 bg-rose-500/5"
                                 : isDarkMode
-                                  ? "bg-zinc-900/30 border-zinc-800/80"
-                                  : "bg-zinc-50/50 border-zinc-200"
+                                  ? "bg-zinc-950/70 border-zinc-700"
+                                  : "bg-white border-zinc-400"
                             }`}
                             style={focusedField === "message" && !contactFormErrors.message ? { 
                               borderColor: "var(--theme-color-hex, " + activeTheme.hex + ")", 
-                              boxShadow: `0 0 0 1px var(--theme-color-hex, ${activeTheme.hex})` 
+                              boxShadow: `2px 2px 0 0 var(--theme-color-hex, ${activeTheme.hex})` 
                             } : {}}
                           />
                           <label 
@@ -5565,10 +5654,10 @@ export default function App() {
                               type="button"
                               onClick={handleClearDraft}
                               title="Clear draft"
-                              className={`flex items-center justify-center gap-2 px-4 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl text-xs font-mono tracking-widest uppercase font-semibold transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] cursor-pointer shrink-0 ${
+                              className={`flex items-center justify-center gap-2 px-4 py-3.5 sm:py-4 rounded-none border-2 text-xs font-mono tracking-widest uppercase font-bold transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer shrink-0 ${
                                 isDarkMode
-                                  ? "bg-zinc-900/50 hover:bg-zinc-800 border border-zinc-850 text-zinc-400 hover:text-zinc-200"
-                                  : "bg-zinc-100 hover:bg-zinc-200 border border-zinc-200/60 text-zinc-500 hover:text-zinc-800"
+                                  ? "bg-zinc-900 hover:bg-zinc-800 border-zinc-700 text-zinc-300 hover:text-white shadow-[2px_2px_0_0_#000]"
+                                  : "bg-zinc-100 hover:bg-zinc-200 border-zinc-800 text-zinc-700 hover:text-black shadow-[2px_2px_0_0_#18181b]"
                               }`}
                             >
                               <Trash2 size={13} />
@@ -5580,15 +5669,15 @@ export default function App() {
                           <button
                             type="submit"
                             disabled={isContactSubmitting}
-                            className={`group flex-1 relative overflow-hidden flex items-center justify-center gap-2 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl text-xs font-mono tracking-widest uppercase font-semibold transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none cursor-pointer ${
+                            className={`group flex-1 relative overflow-hidden flex items-center justify-center gap-2 py-3.5 sm:py-4 rounded-none border-2 text-xs font-mono tracking-widest uppercase font-bold transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] disabled:opacity-50 disabled:pointer-events-none cursor-pointer ${
                               isDarkMode
-                                ? "bg-white text-black hover:bg-zinc-100"
-                                : "bg-black text-white hover:bg-zinc-900"
+                                ? "bg-white border-zinc-950 text-black hover:bg-zinc-100 shadow-[3px_3px_0_0_#000]"
+                                : "bg-black border-zinc-950 text-white hover:bg-zinc-900 shadow-[3px_3px_0_0_#71717a]"
                             }`}
                           >
                             {isContactSubmitting ? (
                               <>
-                                <span className="animate-spin inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full" />
+                                <span className="animate-spin inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-none" />
                                 {TRANSLATIONS[currentLang].sending || "Sending..."}
                               </>
                             ) : (
@@ -5619,10 +5708,10 @@ export default function App() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 20, scale: 0.95 }}
               transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-              className={`relative pointer-events-auto w-full max-w-[400px] p-6 sm:p-8 rounded-[24px] shadow-2xl border ${
+              className={`relative pointer-events-auto w-full max-w-[400px] p-6 sm:p-8 rounded-none border-2 ${
                 isDarkMode
-                  ? "bg-zinc-900 border-zinc-800 text-zinc-100 shadow-black/50"
-                  : "bg-white border-zinc-200 text-zinc-900 shadow-zinc-200/50"
+                  ? "bg-[#141418] border-zinc-700 text-zinc-100 shadow-[6px_6px_0_0_#000000]"
+                  : "bg-[#f6f6f8] border-zinc-800 text-zinc-900 shadow-[6px_6px_0_0_#18181b]"
               }`}
             >
               <div className="flex flex-col gap-4">
@@ -5652,10 +5741,10 @@ export default function App() {
                       }
                       setShowCookieConsent(false);
                     }}
-                    className={`flex-1 py-3 px-4 rounded-full text-xs font-mono tracking-widest uppercase font-semibold transition-transform hover:scale-[1.02] active:scale-[0.98] ${
+                    className={`flex-1 py-3 px-4 rounded-none border-2 text-xs font-mono tracking-widest uppercase font-bold transition-all hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer ${
                       isDarkMode
-                        ? "bg-white text-black hover:bg-zinc-200"
-                        : "bg-black text-white hover:bg-zinc-800"
+                        ? "bg-white border-zinc-950 text-black hover:bg-zinc-200 shadow-[2px_2px_0_0_#000]"
+                        : "bg-black border-zinc-950 text-white hover:bg-zinc-800 shadow-[2px_2px_0_0_#71717a]"
                     }`}
                   >
                     Accept
@@ -5667,10 +5756,10 @@ export default function App() {
                       localStorage.removeItem("musicPlayerDocked");
                       setShowCookieConsent(false);
                     }}
-                    className={`flex-1 py-3 px-4 rounded-full text-xs font-mono tracking-widest uppercase transition-colors border ${
+                    className={`flex-1 py-3 px-4 rounded-none border-2 text-xs font-mono tracking-widest uppercase font-bold transition-all hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer ${
                       isDarkMode
-                        ? "border-zinc-800 hover:border-zinc-600 text-zinc-400 hover:text-white bg-transparent"
-                        : "border-zinc-200 hover:border-zinc-400 text-zinc-500 hover:text-black bg-transparent"
+                        ? "border-zinc-700 hover:border-zinc-500 text-zinc-300 hover:text-white bg-zinc-900 shadow-[2px_2px_0_0_#000]"
+                        : "border-zinc-800 hover:border-black text-zinc-700 hover:text-black bg-white shadow-[2px_2px_0_0_#18181b]"
                     }`}
                   >
                     Refuse
@@ -5691,14 +5780,14 @@ export default function App() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className={`fixed bottom-6 m-auto left-0 right-0 w-max max-w-xs z-[60] flex items-center gap-3 px-5 py-3 rounded-full shadow-2xl border ${
+            className={`fixed bottom-6 m-auto left-0 right-0 w-max max-w-xs z-[60] flex items-center gap-3 px-5 py-3 rounded-none border-2 shadow-[4px_4px_0_0_#09090b] font-mono ${
               isDarkMode 
-                ? "bg-zinc-950 text-white" 
-                : "bg-white text-black"
+                ? "bg-[#141418] text-white" 
+                : "bg-[#f6f6f8] text-black"
             }`}
-            style={{ borderColor: `rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.37)` }}
+            style={{ borderColor: `rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.85)` }}
           >
-            <span className={`flex flex-shrink-0 items-center justify-center w-6 h-6 rounded-md text-white`}
+            <span className={`flex flex-shrink-0 items-center justify-center w-6 h-6 rounded-none border border-black/30 text-white`}
               style={{ backgroundColor: "var(--theme-color-hex, " + activeTheme.hex + ")" }}
             >
               <Check size={12} className="stroke-[3]" />

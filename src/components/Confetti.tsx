@@ -56,7 +56,7 @@ export const Confetti: React.FC = () => {
           if (p.shape === "circle") {
             return (
               <div
-                className="w-2.5 h-2.5 rounded-full"
+                className="w-2.5 h-2.5 rounded-none"
                 style={{ backgroundColor: p.color }}
               />
             );

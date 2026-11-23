@@ -80,11 +80,11 @@ export const ExperienceAccordionItem: React.FC<ExperienceAccordionItemProps> = (
       />
 
       <div className="flex flex-row justify-between items-center w-full relative z-10 px-3 sm:px-4 md:px-6 gap-2 sm:gap-4 md:gap-8">
-        <div className={`w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all duration-700 ease-[0.16,1,0.3,1] shrink-0 ${
+        <div className={`w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-none border-2 flex items-center justify-center transition-all duration-500 ease-[0.16,1,0.3,1] shrink-0 ${
           isOpen 
-            ? (isDarkMode ? 'bg-white text-black rotate-[225deg]' : 'bg-black text-white rotate-[225deg]') 
+            ? (isDarkMode ? 'bg-white border-zinc-950 text-black rotate-[225deg] shadow-[2px_2px_0_0_#27272a]' : 'bg-black border-zinc-950 text-white rotate-[225deg] shadow-[2px_2px_0_0_#71717a]') 
             : `opacity-100 translate-x-0 md:opacity-0 md:-translate-x-4 md:group-hover:opacity-100 md:group-hover:translate-x-0 group-hover:scale-110 ${
-                isDarkMode ? 'bg-zinc-800 text-white' : 'bg-zinc-100 text-black'
+                isDarkMode ? 'bg-[#141418] border-zinc-700 text-white shadow-[2px_2px_0_0_#09090b]' : 'bg-[#f6f6f8] border-zinc-800 text-black shadow-[2px_2px_0_0_#18181b]'
               }`
         }`}>
           <Plus size={18} className="sm:w-5 sm:h-5" />

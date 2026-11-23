@@ -1,9 +1,9 @@
 @import "tailwindcss";
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap');
 @custom-variant dark (&:where(.dark, .dark *));
 
 html, body {
   /* scroll-behavior: smooth; */
+  font-family: var(--font-sans);
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* IE and Edge */
   overflow-x: hidden;
@@ -51,7 +51,9 @@ body::-webkit-scrollbar,
 /* Use default/native browser cursor across all sections */
 
 @theme {
-  --font-display: "Playfair Display", serif;
+  --font-display: "Jersey 15", "Pixelify Sans", monospace;
+  --font-sans: "Pixelify Sans", "Silkscreen", sans-serif;
+  --font-mono: "Silkscreen", "Pixelify Sans", monospace;
   --color-black: #0c0c0e;
   --color-white: #fafafc;
 }
@@ -141,25 +143,15 @@ body::-webkit-scrollbar,
   100% { box-shadow: 0 0 20px rgba(236, 72, 153, 0.2); }
 }
 
-@keyframes glow-blue {
-  0%, 100% { filter: drop-shadow(0 0 4px #3b82f6); }
-  50% { filter: drop-shadow(0 0 12px #3b82f6) brightness(1.2); }
-}
-@keyframes glow-pink {
-  0%, 100% { filter: drop-shadow(0 0 4px #ec4899); }
-  50% { filter: drop-shadow(0 0 12px #ec4899) brightness(1.2); }
-}
-@keyframes glow-yellow {
-  0%, 100% { filter: drop-shadow(0 0 4px #eab308); }
-  50% { filter: drop-shadow(0 0 12px #eab308) brightness(1.2); }
-}
-@keyframes glow-green {
-  0%, 100% { filter: drop-shadow(0 0 4px #22c55e); }
-  50% { filter: drop-shadow(0 0 12px #22c55e) brightness(1.2); }
-}
-@keyframes glow-purple {
-  0%, 100% { filter: drop-shadow(0 0 4px #a855f7); }
-  50% { filter: drop-shadow(0 0 12px #a855f7) brightness(1.2); }
+@keyframes heart-glow-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 1;
+  }
 }
 
 .anim-photo-bounce {
@@ -170,11 +162,11 @@ body::-webkit-scrollbar,
   animation: soft-pulse-shadow 2s ease-in-out infinite;
 }
 
-.anim-glow-blue { animation: glow-blue 2s ease-in-out infinite; }
-.anim-glow-pink { animation: glow-pink 2s ease-in-out infinite; }
-.anim-glow-yellow { animation: glow-yellow 2s ease-in-out infinite; }
-.anim-glow-green { animation: glow-green 2s ease-in-out infinite; }
-.anim-glow-purple { animation: glow-purple 2s ease-in-out infinite; }
+.anim-glow-blue { animation: heart-glow-pulse 2s ease-in-out infinite; will-change: transform, opacity; }
+.anim-glow-pink { animation: heart-glow-pulse 2s ease-in-out infinite; will-change: transform, opacity; }
+.anim-glow-yellow { animation: heart-glow-pulse 2s ease-in-out infinite; will-change: transform, opacity; }
+.anim-glow-green { animation: heart-glow-pulse 2s ease-in-out infinite; will-change: transform, opacity; }
+.anim-glow-purple { animation: heart-glow-pulse 2s ease-in-out infinite; will-change: transform, opacity; }
 
 .animate-beam {
   animation: beam 4s linear infinite;

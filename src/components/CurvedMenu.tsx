@@ -224,62 +224,62 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
           {/* Controls & Socials Row */}
           <div className="flex items-center justify-between flex-wrap gap-4">
             {/* Social icons group */}
-            <div className={`flex items-center gap-4 transition-colors duration-350 ${
-              isMenuDark ? "text-zinc-500" : "text-zinc-400"
+            <div className={`flex items-center gap-3 transition-colors duration-350 ${
+              isMenuDark ? "text-zinc-400" : "text-zinc-500"
             }`}>
               <a
                 href="https://www.facebook.com/saikiiiiii/"
                 target="_blank"
                 rel="noreferrer"
-                className={`hover:scale-110 transition-all p-3 rounded-full border ${
+                className={`hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] transition-all p-2.5 rounded-none border-2 ${
                   isMenuDark
-                    ? "border-zinc-900 hover:bg-zinc-900 hover:text-white"
-                    : "border-zinc-100 hover:bg-zinc-50 hover:text-zinc-900"
+                    ? "border-zinc-800 bg-zinc-900/60 hover:bg-zinc-900 hover:text-white shadow-[2px_2px_0_0_#000]"
+                    : "border-zinc-300 bg-zinc-50 hover:bg-zinc-100 hover:text-zinc-900 shadow-[2px_2px_0_0_#18181b]"
                 }`}
                 aria-label="Facebook"
               >
-                <Facebook size={24} />
+                <Facebook size={22} />
               </a>
               <a
                 href="https://www.linkedin.com/in/rafael-abad-1ba458417"
                 target="_blank"
                 rel="noreferrer"
-                className={`hover:scale-110 transition-all p-3 rounded-full border ${
+                className={`hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] transition-all p-2.5 rounded-none border-2 ${
                   isMenuDark
-                    ? "border-zinc-900 hover:bg-zinc-900 hover:text-white"
-                    : "border-zinc-100 hover:bg-zinc-50 hover:text-zinc-900"
+                    ? "border-zinc-800 bg-zinc-900/60 hover:bg-zinc-900 hover:text-white shadow-[2px_2px_0_0_#000]"
+                    : "border-zinc-300 bg-zinc-50 hover:bg-zinc-100 hover:text-zinc-900 shadow-[2px_2px_0_0_#18181b]"
                 }`}
                 aria-label="LinkedIn"
               >
-                <Linkedin size={24} />
+                <Linkedin size={22} />
               </a>
               <a
                 href="https://github.com/saaikii"
                 target="_blank"
                 rel="noreferrer"
-                className={`hover:scale-110 transition-all p-3 rounded-full border ${
+                className={`hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] transition-all p-2.5 rounded-none border-2 ${
                   isMenuDark
-                    ? "border-zinc-900 hover:bg-zinc-900 hover:text-white"
-                    : "border-zinc-100 hover:bg-zinc-50 hover:text-zinc-900"
+                    ? "border-zinc-800 bg-zinc-900/60 hover:bg-zinc-900 hover:text-white shadow-[2px_2px_0_0_#000]"
+                    : "border-zinc-300 bg-zinc-50 hover:bg-zinc-100 hover:text-zinc-900 shadow-[2px_2px_0_0_#18181b]"
                 }`}
                 aria-label="GitHub"
               >
-                <Github size={24} />
+                <Github size={22} />
               </a>
               <a
                 href="https://x.com/saitokki13"
                 target="_blank"
                 rel="noreferrer"
-                className={`hover:scale-110 transition-all p-3 rounded-full border ${
+                className={`hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] transition-all p-2.5 rounded-none border-2 ${
                   isMenuDark
-                    ? "border-zinc-900 hover:bg-zinc-900 hover:text-white"
-                    : "border-zinc-100 hover:bg-zinc-50 hover:text-zinc-900"
+                    ? "border-zinc-800 bg-zinc-900/60 hover:bg-zinc-900 hover:text-white shadow-[2px_2px_0_0_#000]"
+                    : "border-zinc-300 bg-zinc-50 hover:bg-zinc-100 hover:text-zinc-900 shadow-[2px_2px_0_0_#18181b]"
                 }`}
                 aria-label="Twitter / X"
               >
                 <svg
                   viewBox="0 0 24 24"
-                  className="w-[24px] h-[24px] fill-current"
+                  className="w-[22px] h-[22px] fill-current"
                   aria-hidden="true"
                 >
                   <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
@@ -292,10 +292,10 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
               {/* Theme Toggle code in Sidebar */}
               <button
                 onClick={(e) => toggleTheme(e)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border transition-all font-mono text-[9px] uppercase tracking-wider ${
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-none border-2 transition-all font-mono text-[9px] font-bold uppercase tracking-wider hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] ${
                   isMenuDark
-                    ? "border-zinc-800 hover:bg-zinc-900 text-zinc-400 hover:text-white"
-                    : "border-zinc-200 hover:bg-zinc-50 text-zinc-500 hover:text-zinc-900"
+                    ? "border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 hover:text-white shadow-[2px_2px_0_0_#000]"
+                    : "border-zinc-800 bg-zinc-50 hover:bg-zinc-100 text-zinc-800 hover:text-black shadow-[2px_2px_0_0_#18181b]"
                 }`}
                 title="Toggle visual style"
               >

@@ -160,7 +160,10 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
               <div
                 id="resume-document"
                 onClick={(e) => e.stopPropagation()}
-                className={`relative w-full p-4 sm:p-8 md:p-6 lg:p-8 xl:p-10 rounded-lg sm:rounded-xl border transition-colors duration-200 font-sans cursor-default select-text ${theme.paperBg}`}
+                className={`relative w-full p-4 sm:p-8 md:p-6 lg:p-8 xl:p-10 rounded-none border-2 transition-colors duration-200 font-sans cursor-default select-text ${theme.paperBg}`}
+                style={{
+                  boxShadow: isLightModal ? '6px 6px 0 0 #09090b' : '6px 6px 0 0 #000000',
+                }}
               >
                 {/* Sticky Top-Right Close Button (Mobile Only) */}
                 <div className="sticky top-2 sm:top-3 z-30 md:hidden flex justify-end -mt-1 -mr-1 sm:-mt-4 sm:-mr-4 mb-2 sm:mb-0 pointer-events-none">
@@ -169,10 +172,10 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
                     type="button"
                     onClick={onClose}
                     aria-label="Close resume"
-                    className={`pointer-events-auto p-1.5 rounded-full border shadow-md backdrop-blur-md transition-all cursor-pointer group flex items-center justify-center ${
+                    className={`pointer-events-auto p-1.5 rounded-none border-2 transition-all cursor-pointer group flex items-center justify-center ${
                       isLightModal
-                        ? 'bg-zinc-100/90 hover:bg-zinc-200 text-zinc-700 hover:text-zinc-900 border-zinc-300 shadow-zinc-300/40'
-                        : 'bg-zinc-800/90 hover:bg-zinc-700 text-zinc-300 hover:text-zinc-100 border-zinc-700 shadow-black/40'
+                        ? 'bg-zinc-100 hover:bg-zinc-200 text-zinc-800 hover:text-zinc-950 border-zinc-800 shadow-[2px_2px_0_0_#18181b]'
+                        : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-200 hover:text-white border-zinc-600 shadow-[2px_2px_0_0_#000000]'
                     }`}
                   >
                     <X size={14} className="group-hover:rotate-90 transition-transform duration-200" />
@@ -213,11 +216,12 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
 
                   {/* Profile Photo - Top Right */}
                   <div className="shrink-0 self-start">
-                    <div className={`w-14 h-18 sm:w-20 sm:h-24 md:w-16 md:h-20 lg:w-20 lg:h-24 rounded-md sm:rounded-lg border ${theme.photoBorder} overflow-hidden shadow-sm flex items-center justify-center relative`}>
+                    <div className={`w-14 h-18 sm:w-20 sm:h-24 md:w-16 md:h-20 lg:w-20 lg:h-24 rounded-none border-2 ${theme.photoBorder} overflow-hidden shadow-[2px_2px_0_0_rgba(0,0,0,0.45)] flex items-center justify-center relative`}>
                       <img
                         src={avatarSrc}
                         alt="Rafael C. Abad"
                         className="w-full h-full object-cover z-10 relative"
+                        style={{ imageRendering: 'pixelated' }}
                         onError={(e) => {
                           (e.currentTarget as HTMLElement).style.display = 'none';
                         }}

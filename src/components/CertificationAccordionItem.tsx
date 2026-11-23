@@ -92,18 +92,19 @@ export const CertificationAccordionItem: React.FC<CertificationAccordionItemProp
             <PreloadImage 
               src="/tesda-logo.png" 
               alt="TESDA CSS" 
-              className="w-full h-full object-contain scale-[0.88] shrink-0 rounded-lg select-none"
+              className="w-full h-full object-contain scale-[0.88] shrink-0 rounded-none select-none"
+              style={{ imageRendering: "pixelated" }}
               isDarkMode={isDarkMode}
               onError={() => setImageErrors(prev => ({ ...prev, [code]: true }))}
             />
           );
         }
         return (
-          <svg viewBox="0 0 40 40" className="w-10 h-10 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="40" height="40" rx="8" fill={isDarkMode ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.03)"} />
-            <rect x="8" y="10" width="24" height="16" rx="2" stroke="currentColor" className="text-zinc-500" strokeWidth="1.5" fill="none" />
-            <path d="M14 26H26M20 26V30M16 30H24" stroke="currentColor" className="text-zinc-500" strokeWidth="1.5" strokeLinecap="round" />
-            <circle cx="28" cy="12" r="4" fill={isDarkMode ? "#27272a" : "#f4f4f5"} stroke="#3b82f6" strokeWidth="1.5" />
+          <svg viewBox="0 0 40 40" className="w-10 h-10 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg" shapeRendering="crispEdges">
+            <rect width="40" height="40" fill={isDarkMode ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.03)"} />
+            <rect x="8" y="10" width="24" height="16" stroke="currentColor" className="text-zinc-500" strokeWidth="2" fill="none" />
+            <path d="M14 26H26M20 26V30M16 30H24" stroke="currentColor" className="text-zinc-500" strokeWidth="2" />
+            <rect x="24" y="8" width="8" height="8" fill={isDarkMode ? "#27272a" : "#f4f4f5"} stroke="#3b82f6" strokeWidth="2" />
           </svg>
         );
       case "CISCO-CTM":
@@ -115,24 +116,25 @@ export const CertificationAccordionItem: React.FC<CertificationAccordionItemProp
             <PreloadImage 
               src="/cisco-logo.png" 
               alt="Cisco Networking Academy" 
-              className="w-full h-full object-cover scale-[1.15] shrink-0 rounded-lg select-none"
+              className="w-full h-full object-cover scale-[1.15] shrink-0 rounded-none select-none"
+              style={{ imageRendering: "pixelated" }}
               isDarkMode={isDarkMode}
               onError={() => setImageErrors(prev => ({ ...prev, [code]: true }))}
             />
           );
         }
         return (
-          <svg viewBox="0 0 40 40" className="w-10 h-10 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="40" height="40" rx="8" fill={isDarkMode ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.03)"} />
+          <svg viewBox="0 0 40 40" className="w-10 h-10 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg" shapeRendering="crispEdges">
+            <rect width="40" height="40" fill={isDarkMode ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.03)"} />
             <g transform="translate(0, 0)">
-              <rect x="6" y="16" width="2" height="8" rx="1" fill="#049FD9" />
-              <rect x="10" y="12" width="2" height="16" rx="1" fill="#049FD9" />
-              <rect x="14" y="9" width="2" height="22" rx="1" fill="#049FD9" />
-              <rect x="18" y="14" width="2" height="12" rx="1" fill="#049FD9" />
-              <rect x="22" y="14" width="2" height="12" rx="1" fill="#049FD9" />
-              <rect x="26" y="9" width="2" height="22" rx="1" fill="#049FD9" />
-              <rect x="30" y="12" width="2" height="16" rx="1" fill="#049FD9" />
-              <rect x="34" y="16" width="2" height="8" rx="1" fill="#049FD9" />
+              <rect x="6" y="16" width="2" height="8" fill="#049FD9" />
+              <rect x="10" y="12" width="2" height="16" fill="#049FD9" />
+              <rect x="14" y="9" width="2" height="22" fill="#049FD9" />
+              <rect x="18" y="14" width="2" height="12" fill="#049FD9" />
+              <rect x="22" y="14" width="2" height="12" fill="#049FD9" />
+              <rect x="26" y="9" width="2" height="22" fill="#049FD9" />
+              <rect x="30" y="12" width="2" height="16" fill="#049FD9" />
+              <rect x="34" y="16" width="2" height="8" fill="#049FD9" />
             </g>
             <path d="M4 31.5H36" stroke="currentColor" className="text-sky-500/30" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
@@ -198,11 +200,11 @@ export const CertificationAccordionItem: React.FC<CertificationAccordionItemProp
 
       {/* Accordion header layout */}
       <div className="flex flex-row justify-between items-center w-full relative z-10 px-3 sm:px-4 md:px-6 gap-2 sm:gap-4 md:gap-8">
-        <div className={`w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all duration-700 ease-[0.16,1,0.3,1] shrink-0 ${
+        <div className={`w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-none border-2 flex items-center justify-center transition-all duration-500 ease-[0.16,1,0.3,1] shrink-0 ${
           isOpen 
-            ? (isDarkMode ? 'bg-white text-black rotate-[225deg]' : 'bg-black text-white rotate-[225deg]') 
+            ? (isDarkMode ? 'bg-white border-zinc-950 text-black rotate-[225deg] shadow-[2px_2px_0_0_#27272a]' : 'bg-black border-zinc-950 text-white rotate-[225deg] shadow-[2px_2px_0_0_#71717a]') 
             : `opacity-100 translate-x-0 md:opacity-0 md:-translate-x-4 md:group-hover:opacity-100 md:group-hover:translate-x-0 group-hover:scale-110 ${
-                isDarkMode ? 'bg-zinc-800 text-white' : 'bg-zinc-100 text-black'
+                isDarkMode ? 'bg-[#141418] border-zinc-700 text-white shadow-[2px_2px_0_0_#09090b]' : 'bg-[#f6f6f8] border-zinc-800 text-black shadow-[2px_2px_0_0_#18181b]'
               }`
         }`}>
           <Plus size={18} className="sm:w-5 sm:h-5" />
@@ -231,7 +233,7 @@ export const CertificationAccordionItem: React.FC<CertificationAccordionItemProp
               {/* Technical Description & Validated Modules list */}
               <div className="flex-1 max-w-3xl flex flex-col gap-2 md:gap-4 ml-auto text-right">
                 <div className="flex items-center justify-end gap-3">
-                  <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg flex items-center justify-center border overflow-hidden bg-white border-black border-2 shrink-0">
+                  <div className="w-8 h-8 md:w-10 md:h-10 rounded-none flex items-center justify-center overflow-hidden bg-white border-black border-2 shadow-[2px_2px_0_0_#09090b] shrink-0">
                     {getCertLogo(cert.code)}
                   </div>
                   <p className={`font-display italic text-lg md:text-2xl text-right ${isDarkMode ? 'text-zinc-300' : 'text-zinc-700'}`}>

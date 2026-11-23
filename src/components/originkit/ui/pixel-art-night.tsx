@@ -90,6 +90,30 @@ function fbm(x: number, y: number, s: number): number {
     )
 }
 
+function vnoiseP(x: number, y: number, s: number, px: number): number {
+    const xi = Math.floor(x)
+    const yi = Math.floor(y)
+    const xf = x - xi
+    const yf = y - yi
+    const u = xf * xf * (3 - 2 * xf)
+    const v = yf * yf * (3 - 2 * yf)
+    const x0 = ((xi % px) + px) % px
+    const x1 = (x0 + 1) % px
+    const a = hash(x0, yi, s)
+    const b = hash(x1, yi, s)
+    const c = hash(x0, yi + 1, s)
+    const d = hash(x1, yi + 1, s)
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v
+}
+
+function fbmP(x: number, y: number, s: number, px: number): number {
+    return (
+        0.5 * vnoiseP(x, y, s, px) +
+        0.3 * vnoiseP(x * 2, y * 2, s + 1, px * 2) +
+        0.2 * vnoiseP(x * 4, y * 4, s + 2, px * 4)
+    )
+}
+
 function parseColor(input: any): [number, number, number] {
     const str = typeof input === "string" ? input : ""
     const hex = str.match(/#([0-9a-fA-F]{3,8})\b/)
@@ -163,8 +187,21 @@ type Scene = {
     sig: string
     artW: number
     artH: number
+    hzTop: number
     waterTop: number
     rows: number
+    tileW: number
+    cCloud1: number
+    cCloud2: number
+    cCloud3: number
+    cOrbFill: number
+    cOrbWisp: number
+    skyBase: Uint32Array
+    skyMask: Uint8Array
+    cloudTile: Uint8Array
+    skyImg: ImageData | null
+    skyOut: Uint32Array | null
+    lastCloudShift: number
     src: Uint32Array
     img: ImageData | null
     out: Uint32Array | null
@@ -185,13 +222,31 @@ function bakeScene(
     const img = actx.createImageData(artW, artH)
     const px = new Uint32Array(img.data.buffer)
 
+    const isDay = live.mode === "day"
+
     const cVoid = pack(live.background)
     const cDeep = pack(adv.deepColor)
     const cMid = pack(live.baseColor)
     const cLight = pack(adv.lightColor)
-    const cRing = pack(live.ringColor)
-    const cRingIn = pack(adv.ringInnerColor)
-    const pal = [cVoid, cDeep, cMid, cLight]
+    const cRing = pack(isDay ? "#FFFFFF" : live.ringColor)
+    const cRingIn = pack(isDay ? "#FDE047" : adv.ringInnerColor)
+
+    const skyPal = isDay
+        ? [pack("#38BDF8"), pack("#5AC8FA"), pack("#7DD3FC"), pack("#BAE6FD")]
+        : [cVoid, cDeep, cMid, cLight]
+    const waterPal = isDay
+        ? [pack("#0369A1"), pack("#0284C7"), pack("#0EA5E9"), pack("#38BDF8")]
+        : skyPal
+
+    const cCloud1 = isDay ? pack("#FFFFFF") : cMid
+    const cCloud2 = isDay ? pack("#F8FAFC") : cDeep
+    const cCloud3 = isDay ? pack("#CBD5E1") : cVoid
+    const cOrbFill = isDay ? pack("#FEF08A") : cVoid
+    const cOrbWisp = isDay ? pack("#FFFFFF") : cMid
+    const cHill = isDay ? pack("#0C4A6E") : cVoid
+    const cWaterRefl = isDay ? pack("#7DD3FC") : cVoid
+    const cGlitter = isDay ? pack("#FFFFFF") : cRing
+    const cGlitterIn = isDay ? pack("#FEF08A") : cRingIn
 
     const seed = Math.round(adv.seed)
     const k = 200 / artH // noise in reference-height cells, so features keep their size
@@ -212,8 +267,27 @@ function bakeScene(
     const sheen = (adv.sheen / 50) * 0.6
     const ringExtra = Math.max(0, adv.ringTop - 0.5)
 
+    // Seamless horizontally tileable cloud field
+    const periodX = 18
+    const tileW = Math.max(artW, Math.round(periodX / (k * 0.03)))
+    const uScale = periodX / tileW
     const cloudAt = (x: number, y: number) =>
-        fbm(x * k * 0.03, y * k * 0.16, seed + 3) + cloudBias((y / artH) * skyScale) - cloudTh
+        fbmP(x * uScale, y * k * 0.16, seed + 3, periodX) + cloudBias((y / artH) * skyScale) - cloudTh
+
+    const cloudTile = new Uint8Array(Math.max(1, hzTop * tileW))
+    for (let y = 0; y < hzTop; y++) {
+        const ro = y * tileW
+        for (let x = 0; x < tileW; x++) {
+            const cn = cloudAt(x, y)
+            const cloud = cn > 0
+            const cloudAbove = y > 0 ? cloudAt(x, y - 1) > 0 : false
+            if (cloud) {
+                cloudTile[ro + x] = !cloudAbove ? 1 : cn > 0.07 ? 3 : 2
+            } else {
+                cloudTile[ro + x] = cloudAbove ? 4 : 0
+            }
+        }
+    }
 
     const hillH = (x: number) => {
         const left = Math.max(0, 14 - x * k)
@@ -222,25 +296,24 @@ function bakeScene(
         return m > 0 ? (m * 0.3 + hash(Math.floor(x * k / 2), 3, seed) * 1.2) / k : 0
     }
 
-    // sky + horizon
+    // sky + horizon base & mask
+    const skyBase = new Uint32Array(Math.max(1, waterTop * artW))
+    const skyMask = new Uint8Array(Math.max(1, waterTop * artW))
+
     for (let y = 0; y < waterTop; y++) {
         const vs = (y / artH) * skyScale
         const base = profile(SKY_KEYS, vs)
         for (let x = 0; x < artW; x++) {
+            const p = y * artW + x
             let col: number
+            let mask = 0
             if (y >= hzTop || y >= hzTop - hillH(x)) {
-                col = cVoid
+                col = cHill
+                mask = 0
             } else {
                 const l = base + (fbm(x * k * 0.02, y * k * 0.2, seed) - 0.5) * skyVar
-                let idx = quant(l, x, y)
-                const cn = cloudAt(x, y)
-                const cloud = cn > 0
-                const cloudAbove = cloudAt(x, y - 1) > 0
-                if (cloud) {
-                    idx = cn > 0.07 ? 0 : 1
-                    if (!cloudAbove) idx = 2
-                }
-                col = pal[idx]
+                col = skyPal[quant(l, x, y)]
+                mask = 1
                 const dx = x + 0.5 - mx
                 const dy = y + 0.5 - my
                 const d = Math.sqrt(dx * dx + dy * dy)
@@ -254,40 +327,48 @@ function bakeScene(
                         if (thick > 1.6 && d < R - thick + 1) col = cRingIn
                         else if (s > 0.5 && hash(x, y, seed + 21) < 0.4) col = cRingIn
                         else col = cRing
+                        mask = 0
                     } else {
-                        col = cVoid
-                        if (cloud !== cloudAbove && (x & 1) === 0) col = cMid
+                        col = cOrbFill
+                        mask = 2
                     }
                 }
             }
-            px[y * artW + x] = col
+            skyBase[p] = col
+            skyMask[p] = mask
+            px[p] = col
         }
     }
 
-    // stars
-    const putStar = (sx: number, sy: number, c: number) => {
-        const xi = Math.round(sx)
-        const yi = Math.round(sy)
-        if (xi < 0 || yi < 0 || xi >= artW || yi >= hzTop) return
-        const dx = xi + 0.5 - mx
-        const dy = yi + 0.5 - my
-        if (dx * dx + dy * dy <= (R + 1) * (R + 1)) return
-        px[yi * artW + xi] = c
-    }
-    putStar(mx + 0.215 * artH, 0.032 * artH, cRing)
-    const cx = mx - 0.186 * artH
-    const cy = 0.077 * artH
-    putStar(cx, cy, cLight)
-    putStar(cx - 1, cy, cLight)
-    putStar(cx + 1, cy, cLight)
-    putStar(cx, cy - 1, cLight)
-    putStar(cx, cy + 1, cLight)
-    for (let i = 0; i < Math.round(adv.starCount); i++) {
-        putStar(
-            hash(i, 1, seed) * artW,
-            hash(i, 2, seed) * 0.12 * artH,
-            i % 3 === 0 ? cLight : cMid
-        )
+    // stars (night only)
+    if (!isDay) {
+        const putStar = (sx: number, sy: number, c: number) => {
+            const xi = Math.round(sx)
+            const yi = Math.round(sy)
+            if (xi < 0 || yi < 0 || xi >= artW || yi >= hzTop) return
+            const dx = xi + 0.5 - mx
+            const dy = yi + 0.5 - my
+            if (dx * dx + dy * dy <= (R + 1) * (R + 1)) return
+            const p = yi * artW + xi
+            skyBase[p] = c
+            skyMask[p] = 0
+            px[p] = c
+        }
+        putStar(mx + 0.215 * artH, 0.032 * artH, cRing)
+        const cx = mx - 0.186 * artH
+        const cy = 0.077 * artH
+        putStar(cx, cy, cLight)
+        putStar(cx - 1, cy, cLight)
+        putStar(cx + 1, cy, cLight)
+        putStar(cx, cy - 1, cLight)
+        putStar(cx, cy + 1, cLight)
+        for (let i = 0; i < Math.round(adv.starCount); i++) {
+            putStar(
+                hash(i, 1, seed) * artW,
+                hash(i, 2, seed) * 0.12 * artH,
+                i % 3 === 0 ? cLight : cMid
+            )
+        }
     }
 
     // water source (unshifted), rippled per frame
@@ -313,12 +394,12 @@ function bakeScene(
             const ey = (y + 0.5 - ry0) / ryE
             const e = Math.sqrt(ex * ex + ey * ey)
             if (e > 1 && e < 1.6) l += sheen * (1 - (e - 1) / 0.6) * (ey > -0.3 ? 1 : 0.4)
-            let col = pal[quant(l, x, y)]
+            let col = waterPal[quant(l, x, y)]
             const rx = (x - rockX) / (0.03 * artH)
             const ry = (y - rockY) / (0.035 * artH)
-            if (rx * rx + ry * ry < 1) col = cVoid
+            if (rx * rx + ry * ry < 1) col = cHill
             if (e < 1.02) {
-                col = cVoid
+                col = cWaterRefl
                 const s = ey / Math.max(0.001, e)
                 const c = ex / Math.max(0.001, e)
                 let p = s >= 0 ? pSide + (pBottom - pSide) * s : pSide + (pTop - pSide) * -s
@@ -330,7 +411,7 @@ function bakeScene(
                     const dlHere = Math.max(1, Math.round(dl * (s >= 0 ? 1 : 1 + 0.75 * s)))
                     const seg = Math.floor((x + rowOff) / dlHere)
                     if (hash(seg, y, seed + 9) < p)
-                        col = hash(seg, y, seed + 11) < 0.25 ? cRingIn : cRing
+                        col = hash(seg, y, seed + 11) < 0.25 ? cGlitterIn : cGlitter
                 }
             }
             src[r * artW + x] = col
@@ -339,17 +420,75 @@ function bakeScene(
     }
 
     actx.putImageData(img, 0, 0)
+    const skyImg = hzTop > 0 ? actx.createImageData(artW, hzTop) : null
     const wimg = rows > 0 ? actx.createImageData(artW, rows) : null
     return {
         sig,
         artW,
         artH,
+        hzTop,
         waterTop,
         rows,
+        tileW,
+        cCloud1,
+        cCloud2,
+        cCloud3,
+        cOrbFill,
+        cOrbWisp,
+        skyBase,
+        skyMask,
+        cloudTile,
+        skyImg,
+        skyOut: skyImg ? new Uint32Array(skyImg.data.buffer) : null,
+        lastCloudShift: -1,
         src,
         img: wimg,
         out: wimg ? new Uint32Array(wimg.data.buffer) : null,
     }
+}
+
+function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number) {
+    const {
+        artW,
+        hzTop,
+        tileW,
+        cCloud1,
+        cCloud2,
+        cCloud3,
+        cOrbFill,
+        cOrbWisp,
+        skyBase,
+        skyMask,
+        cloudTile,
+        skyImg,
+        skyOut,
+    } = scene
+    if (!skyImg || !skyOut || hzTop <= 0 || tileW <= 0) return
+
+    const shift = ((Math.floor(t * 4.5) % tileW) + tileW) % tileW
+    if (shift === scene.lastCloudShift) return
+    scene.lastCloudShift = shift
+
+    for (let y = 0; y < hzTop; y++) {
+        const rowSky = y * artW
+        const rowTile = y * tileW
+        for (let x = 0; x < artW; x++) {
+            const p = rowSky + x
+            const m = skyMask[p]
+            if (m === 0) {
+                skyOut[p] = skyBase[p]
+            } else {
+                const sx = x >= shift ? x - shift : x - shift + tileW
+                const ct = cloudTile[rowTile + sx]
+                if (m === 1) {
+                    skyOut[p] = ct === 1 ? cCloud1 : ct === 2 ? cCloud2 : ct === 3 ? cCloud3 : skyBase[p]
+                } else {
+                    skyOut[p] = (ct === 1 || ct === 4) && (x & 1) === 0 ? cOrbWisp : cOrbFill
+                }
+            }
+        }
+    }
+    actx.putImageData(skyImg, 0, 0)
 }
 
 function drawWater(
@@ -408,20 +547,23 @@ function drawWater(
 export default function PixelArtNight(props: any) {
     props = withMovedControls(props)
     const {
+        mode = "night",
         speed = 100,
         size = 116,
         pixelSize = 4,
         ripple = 100,
-        background = "#000000",
+        background: backgroundProp,
         baseColor = "#3F0CCC",
         ringColor = "#E1E5EE",
         style,
     } = props
+    const background = backgroundProp ?? (mode === "day" ? "#38BDF8" : "#000000")
 
     const rootRef = useRef<HTMLDivElement>(null)
     const canvasRef = useRef<HTMLCanvasElement>(null)
     const liveRef = useRef<any>(null)
     liveRef.current = {
+        mode,
         speed,
         size,
         pixelSize,
@@ -501,8 +643,29 @@ export default function PixelArtNight(props: any) {
         let t = 0
         let last = -1
         let raf = 0
+        let isInViewport = true
+        let isPageVisible = typeof document !== "undefined" ? !document.hidden : true
+
+        const stopLoop = () => {
+            if (raf) {
+                cancelAnimationFrame(raf)
+                raf = 0
+            }
+            last = -1
+        }
+
+        const startLoop = () => {
+            if (!raf && isInViewport && isPageVisible) {
+                raf = requestAnimationFrame(frame)
+            }
+        }
 
         const frame = (now: number) => {
+            if (!isInViewport || !isPageVisible) {
+                raf = 0
+                last = -1
+                return
+            }
             raf = requestAnimationFrame(frame)
             const dt = last < 0 ? 0 : Math.min(0.05, (now - last) / 1000)
             last = now
@@ -519,7 +682,7 @@ export default function PixelArtNight(props: any) {
             const artW = Math.ceil(W / cell)
             const artH = Math.ceil(H / cell)
             const sig = JSON.stringify([
-                artW, artH, cell, live.size, live.background, live.baseColor, live.ringColor,
+                live.mode, artW, artH, cell, live.size, live.background, live.baseColor, live.ringColor,
                 adv.horizonY, adv.moonY, adv.moonX, adv.reflectionY, adv.reflectionStretch,
                 adv.ringTop, adv.ringInnerColor, adv.deepColor, adv.lightColor,
                 adv.glitterDensity, adv.glitterTop, adv.glitterBand, adv.dashLength,
@@ -529,6 +692,7 @@ export default function PixelArtNight(props: any) {
             if (!scene || scene.sig !== sig) {
                 scene = bakeScene(art, actx, artW, artH, cell, live, adv, sig)
             }
+            drawSky(scene, actx, t)
             drawWater(scene, actx, t, adv, live.ripple, ptr)
 
             const cw = canvas.width
@@ -558,10 +722,30 @@ export default function PixelArtNight(props: any) {
                 ctx.fillRect(0, 0, cw, ch)
             }
         }
-        raf = requestAnimationFrame(frame)
+
+        const io = new IntersectionObserver(
+            (entries) => {
+                isInViewport = entries[0]?.isIntersecting ?? true
+                if (isInViewport) startLoop()
+                else stopLoop()
+            },
+            { threshold: 0 }
+        )
+        io.observe(root)
+
+        const onVisibility = () => {
+            isPageVisible = !document.hidden
+            if (isPageVisible) startLoop()
+            else stopLoop()
+        }
+        document.addEventListener("visibilitychange", onVisibility)
+
+        startLoop()
 
         return () => {
-            cancelAnimationFrame(raf)
+            stopLoop()
+            io.disconnect()
+            document.removeEventListener("visibilitychange", onVisibility)
             ro.disconnect()
             root.removeEventListener("pointermove", onMove)
             root.removeEventListener("pointerenter", onEnter)
