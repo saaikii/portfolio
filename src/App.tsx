@@ -52,6 +52,7 @@ import { SafeImage } from "./components/SafeImage";
 import TextEmerge from "./components/TextEmerge";
 import { AboutCarousel } from "./components/AboutCarousel";
 import { PixelTransitionOverlay } from "./components/PixelTransitionOverlay";
+import { PixelCursor } from "./components/PixelCursor";
 
 const CurvedMenu = lazy(() =>
   import("./components/CurvedMenu").then((m) => ({ default: m.CurvedMenu }))
@@ -3658,6 +3659,7 @@ export default function App() {
       className={`relative min-h-screen font-sans transition-colors duration-200 overflow-x-clip ${isDarkMode ? "bg-zinc-950 text-zinc-100" : "bg-zinc-50 text-zinc-900"}`}
     >
       <Analytics />
+      <PixelCursor accentHex={activeTheme.hex} />
       {/* Pixelated Scroll-to-Home Curtain Overlay */}
       <PixelTransitionOverlay
         phase={scrollCurtainPhase}
@@ -3944,7 +3946,7 @@ export default function App() {
               </motion.div>
             </div>
 
-            <div className="relative z-20 flex flex-col items-center justify-center w-full select-none pointer-events-none -mt-[2vw] md:-mt-[2.5vw] overflow-visible">
+            <div className="relative z-[35] md:z-20 flex flex-col items-center justify-center w-full select-none pointer-events-none -mt-[2vw] md:-mt-[2.5vw] overflow-visible">
               <motion.h1
                 ref={nameRef}
                 style={{
@@ -3953,26 +3955,26 @@ export default function App() {
                   display: heroDisplay,
                   transformOrigin: "220% center",
                 }}
-                className={`relative text-[26vw] sm:text-[22vw] md:text-[20vw] font-display font-normal italic tracking-tight leading-none whitespace-nowrap pointer-events-none z-20 flex items-center justify-center overflow-visible transform-gpu ${isDarkMode ? "text-zinc-200" : "text-zinc-950"}`}
+                className={`relative text-[32vw] sm:text-[26vw] md:text-[24vw] font-display font-normal italic tracking-tight leading-[1.12] whitespace-nowrap pointer-events-none flex items-center justify-center overflow-visible ${isDarkMode ? "text-zinc-200" : "text-zinc-950"}`}
               >
                 <span className="relative flex items-center justify-center overflow-visible">
-                  <span id="hero-part-rafael" className="relative inline-flex items-center justify-center overflow-visible will-change-transform">
+                  <span id="hero-part-rafael" className="relative inline-flex items-center justify-center overflow-visible pl-[0.04em] pr-[0.02em] py-[0.04em] will-change-transform">
                     {"rafael".split("").map((char, index) => (
                       <span
                         key={`first-${index}`}
-                        className={`relative inline-block pointer-events-none not-italic ${index === 5 ? "overflow-visible" : ""}`}
+                        className="relative inline-block pointer-events-none not-italic overflow-visible"
                       >
-                        <span className="italic">{char}</span>
+                        <span className="italic inline-block">{char}</span>
                       </span>
                     ))}
                   </span>
 
-                  {/* abad is positioned absolutely to the right side of rafael so it overflows off-screen without pushing rafael out of center */}
-                  <span id="hero-part-abad" className={`absolute left-full top-0 ml-[4vw] font-display italic font-light whitespace-nowrap will-change-transform ${isDarkMode ? "text-zinc-200" : "text-zinc-950"}`}>
+                  {/* abad is positioned cleanly adjacent to rafael with natural pixel word spacing */}
+                  <span id="hero-part-abad" className={`absolute left-full top-0 ml-[5vw] sm:ml-[4.5vw] md:ml-[4vw] font-display italic font-normal whitespace-nowrap overflow-visible pl-[0.02em] pr-[0.04em] py-[0.04em] will-change-transform ${isDarkMode ? "text-zinc-200" : "text-zinc-950"}`}>
                     {"abad".split("").map((char, index) => (
                       <span
                         key={`last-${index}`}
-                        className="inline-block pointer-events-none"
+                        className="inline-block pointer-events-none overflow-visible"
                       >
                         {char}
                       </span>

@@ -122,19 +122,19 @@ const MOBILE_TARGETS: ElementTarget[] = [
     cursorId: "danielle",
     label: "Heading · rafael",
     domSelector: "#hero-part-rafael",
-    offset: { x: -90, y: 110 },
-    curveOffset: 35,
+    offset: { x: -70, y: 90 },
+    curveOffset: 30,
     startDelay: 40,
     flightDur: 500,
     dragDur: 800,
   },
-  // Minji: Assists on "rafael" text on mobile
+  // Minji: Flies in near top-left without overwriting Danielle's element transform
   {
-    id: "rafael-text-minji",
+    id: "rafael-assist-minji",
     cursorId: "minji",
-    label: "Text · rafael",
-    domSelector: "#hero-part-rafael",
-    offset: { x: 80, y: -80 },
+    label: "Pixel · Hero",
+    domSelector: "",
+    offset: { x: -90, y: -110 },
     curveOffset: -30,
     startDelay: 100,
     flightDur: 520,
@@ -146,19 +146,19 @@ const MOBILE_TARGETS: ElementTarget[] = [
     cursorId: "hanni",
     label: "Heading · abad",
     domSelector: "#hero-part-abad",
-    offset: { x: 100, y: -70 },
+    offset: { x: 80, y: -60 },
     curveOffset: -35,
     startDelay: 160,
     flightDur: 540,
     dragDur: 820,
   },
-  // Haerin: Assists on "abad" text on mobile
+  // Haerin: Flies in near bottom-right without overwriting Hanni's element transform
   {
-    id: "abad-text-haerin",
+    id: "abad-assist-haerin",
     cursorId: "haerin",
-    label: "Text · abad",
-    domSelector: "#hero-part-abad",
-    offset: { x: -90, y: 80 },
+    label: "Pixel · Night",
+    domSelector: "",
+    offset: { x: 85, y: 95 },
     curveOffset: 25,
     startDelay: 240,
     flightDur: 550,
@@ -170,7 +170,7 @@ const MOBILE_TARGETS: ElementTarget[] = [
     cursorId: "hyein",
     label: "Navigation · 48 x 48",
     domSelector: "#hero-nav-button",
-    offset: { x: 50, y: -50 },
+    offset: { x: 40, y: -40 },
     curveOffset: 25,
     startDelay: 180,
     flightDur: 540,
@@ -316,7 +316,9 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
       const vinylFinalY = floorTop - vinylH;
 
       // Cache target DOM elements and their base positions
-      targetElsRef.current = targets.map((t) => document.querySelector(t.domSelector) as HTMLElement | null);
+      targetElsRef.current = targets.map((t) =>
+        t.domSelector ? (document.querySelector(t.domSelector) as HTMLElement | null) : null
+      );
 
       cachedBoxesRef.current = targets.map((target, idx) => {
         let baseRect = { x: w * 0.5 - 100, y: h * 0.5 - 40, w: 200, h: 80 };
@@ -334,6 +336,15 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
             y: vinylFinalY,
             w: vinylW,
             h: vinylH,
+          };
+        } else if (!target.domSelector) {
+          // Ambient mobile helper cursor target box near center-top / bottom-right
+          const isMinji = target.cursorId === "minji";
+          baseRect = {
+            x: isMinji ? Math.max(24, w * 0.14) : Math.min(w - 144, w * 0.62),
+            y: isMinji ? h * 0.24 : h * 0.68,
+            w: 110,
+            h: 44,
           };
         } else {
           const el = targetElsRef.current[idx];
@@ -372,8 +383,13 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
       });
     };
 
-    // Initial measure
+    // Initial measure + re-measure once web fonts finish loading
     measure();
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (active) measure();
+      });
+    }
     window.addEventListener("resize", measure);
 
     // High-performance RAF animation loop: pure direct GPU manipulation, ZERO React state re-renders!

@@ -48,7 +48,7 @@ body::-webkit-scrollbar,
   scrollbar-width: none !important;  /* Firefox */
 }
 
-/* Use default/native browser cursor across all sections */
+/* Hardware pixel cursor rules are dynamically injected by PixelCursor for 0ms latency */
 
 @theme {
   --font-display: "Jersey 15", "Pixelify Sans", monospace;
