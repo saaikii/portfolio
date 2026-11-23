@@ -53,6 +53,7 @@ import TextEmerge from "./components/TextEmerge";
 import { AboutCarousel } from "./components/AboutCarousel";
 import { PixelTransitionOverlay } from "./components/PixelTransitionOverlay";
 import { PixelCursor } from "./components/PixelCursor";
+import { HeroPixelCat } from "./components/HeroPixelCat";
 
 const CurvedMenu = lazy(() =>
   import("./components/CurvedMenu").then((m) => ({ default: m.CurvedMenu }))
@@ -3946,6 +3947,18 @@ export default function App() {
               </motion.div>
             </div>
 
+            {/* Wandering Pixel Cat Companion — appears along the Hero floor after collaborative cursor intro completes */}
+            <motion.div
+              style={{ opacity: physicsOpacity, display: physicsDisplay }}
+              className="absolute inset-0 z-[32] w-full h-screen pointer-events-none"
+            >
+              <HeroPixelCat
+                visible={!isHeroAnimating && !isAppLoading}
+                isDarkMode={isDarkMode}
+                accentHex={activeTheme.hex}
+              />
+            </motion.div>
+
             <div className="relative z-[35] md:z-20 flex flex-col items-center justify-center w-full select-none pointer-events-none -mt-[2vw] md:-mt-[2.5vw] overflow-visible">
               <motion.h1
                 ref={nameRef}
@@ -3955,30 +3968,22 @@ export default function App() {
                   display: heroDisplay,
                   transformOrigin: "220% center",
                 }}
-                className={`relative text-[32vw] sm:text-[26vw] md:text-[24vw] font-display font-normal italic tracking-tight leading-[1.12] whitespace-nowrap pointer-events-none flex items-center justify-center overflow-visible ${isDarkMode ? "text-zinc-200" : "text-zinc-950"}`}
+                className={`relative text-[32vw] sm:text-[26vw] md:text-[24vw] font-display font-normal italic tracking-tight leading-[1.18] whitespace-nowrap pointer-events-none flex items-center justify-center overflow-visible px-[0.25em] py-[0.1em] ${isDarkMode ? "text-zinc-200" : "text-zinc-950"}`}
               >
-                <span className="relative flex items-center justify-center overflow-visible">
-                  <span id="hero-part-rafael" className="relative inline-flex items-center justify-center overflow-visible pl-[0.04em] pr-[0.02em] py-[0.04em] will-change-transform">
-                    {"rafael".split("").map((char, index) => (
-                      <span
-                        key={`first-${index}`}
-                        className="relative inline-block pointer-events-none not-italic overflow-visible"
-                      >
-                        <span className="italic inline-block">{char}</span>
-                      </span>
-                    ))}
+                <span className="relative inline-flex items-center justify-center overflow-visible">
+                  <span
+                    id="hero-part-rafael"
+                    className="relative inline-block italic font-display font-normal overflow-visible pl-[0.08em] -ml-[0.08em] pr-[0.22em] -mr-[0.22em] py-[0.08em]"
+                  >
+                    rafael
                   </span>
 
-                  {/* abad is positioned cleanly adjacent to rafael with natural pixel word spacing */}
-                  <span id="hero-part-abad" className={`absolute left-full top-0 ml-[5vw] sm:ml-[4.5vw] md:ml-[4vw] font-display italic font-normal whitespace-nowrap overflow-visible pl-[0.02em] pr-[0.04em] py-[0.04em] will-change-transform ${isDarkMode ? "text-zinc-200" : "text-zinc-950"}`}>
-                    {"abad".split("").map((char, index) => (
-                      <span
-                        key={`last-${index}`}
-                        className="inline-block pointer-events-none overflow-visible"
-                      >
-                        {char}
-                      </span>
-                    ))}
+                  {/* abad is positioned cleanly adjacent to rafael with generous italic overhang clearance */}
+                  <span
+                    id="hero-part-abad"
+                    className={`absolute left-full top-0 ml-[calc(5vw-0.08em)] sm:ml-[calc(4.5vw-0.08em)] md:ml-[calc(4vw-0.08em)] font-display italic font-normal whitespace-nowrap overflow-visible pl-[0.08em] pr-[0.22em] py-[0.08em] ${isDarkMode ? "text-zinc-200" : "text-zinc-950"}`}
+                  >
+                    abad
                   </span>
                 </span>
               </motion.h1>
