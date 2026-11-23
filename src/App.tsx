@@ -64,7 +64,7 @@ const Confetti = lazy(() =>
 const MusicPlayerProfile = lazy(() =>
   import("./components/MusicPlayerProfile").then((m) => ({ default: m.MusicPlayerProfile }))
 );
-const MoodSpire = lazy(() => import("./components/MoodSpire"));
+const PixelArtNight = lazy(() => import("./components/originkit/ui/pixel-art-night"));
 const Marquee = lazy(() =>
   import("./components/Marquee").then((m) => ({ default: m.Marquee }))
 );
@@ -2408,6 +2408,7 @@ export default function App() {
   const heroContainerRef = useRef<HTMLDivElement>(null);
   const worksRef = useRef<HTMLElement>(null);
   const footerRef = useRef<HTMLElement>(null);
+  const isFooterNearView = useInView(footerRef, { margin: "500px 0px" });
 
   const heroScroll = useScroll({
     target: heroContainerRef,
@@ -4450,19 +4451,33 @@ export default function App() {
         ref={footerRef}
         className={`relative z-30 overflow-hidden border-t ${
           isDarkMode
-            ? "border-[#09090b] bg-[#09090b] text-zinc-100"
-            : "border-[#fafafa] bg-[#fafafa] text-zinc-900"
-        } w-full min-h-screen md:h-screen flex flex-col justify-between px-6 md:px-12 lg:px-24 pt-4 sm:pt-6 md:pt-8 pb-10 md:pb-16 transition-colors duration-500`}
+            ? "border-[#09090b]"
+            : "border-zinc-200/80"
+        } bg-black text-zinc-100 w-full min-h-screen md:h-screen flex flex-col justify-start px-6 md:px-12 lg:px-24 pt-4 sm:pt-6 md:pt-8 pb-10 md:pb-16 transition-colors duration-500`}
       >
+        {/* Full-bleed Originkit Pixel Art Night Background */}
+        <div className="absolute inset-0 z-0 pointer-events-auto overflow-hidden bg-black">
+          {isFooterNearView && (
+            <Suspense fallback={null}>
+              <PixelArtNight
+                background="#000000"
+                size={isMobileDevice ? 84 : 116}
+                style={{ minWidth: 0, minHeight: 0, width: "100%", height: "100%" }}
+              />
+            </Suspense>
+          )}
+        </div>
 
+        {/* Subtle top gradient scrim so footer navigation remains razor-sharp over night sky */}
+        <div className="absolute top-0 left-0 right-0 h-44 bg-gradient-to-b from-black/60 via-black/25 to-transparent pointer-events-none z-[1]" />
 
         {/* Drawer Handle Indicator */}
         <div className="flex justify-center -mt-1 sm:-mt-2 mb-3 sm:mb-5 pointer-events-none relative z-20">
-          <div className={`w-12 h-1 sm:w-16 sm:h-1.5 rounded-full ${isDarkMode ? "bg-zinc-700/60" : "bg-zinc-300"}`} />
+          <div className="w-12 h-1 sm:w-16 sm:h-1.5 rounded-full bg-white/25" />
         </div>
 
         {/* Top Drawer Header & Grid Area */}
-        <div className="relative z-10 w-full flex flex-col">
+        <div className="relative z-10 w-full flex flex-col pointer-events-none">
           {/* Top Grid Area with Multi-Column Links */}
           <div className="w-full flex flex-row justify-between flex-wrap gap-y-10 md:grid md:grid-cols-3 md:gap-y-0 md:gap-x-12 text-sm md:text-base font-mono pointer-events-none">
           {/* Column 1 & 2 Wrapper */}
@@ -4481,14 +4496,12 @@ export default function App() {
                   onMouseEnter={() => setIsHoveringFooterEmail(true)}
                   onMouseLeave={() => setIsHoveringFooterEmail(false)}
                   title="Click to copy email"
-                  className={`tracking-tight font-sans text-base sm:text-base md:text-lg lg:text-xl lowercase cursor-pointer pointer-events-auto font-normal transition-colors duration-300 ${
-                    isDarkMode ? "text-white" : "text-zinc-900"
-                  }`}
-                  style={{ color: isHoveringFooterEmail ? "var(--theme-color-hex, " + activeTheme.hex + ")" : (isDarkMode ? "#ffffff" : "#18181b") }}
+                  className="tracking-tight font-sans text-base sm:text-base md:text-lg lg:text-xl lowercase cursor-pointer pointer-events-auto font-normal transition-colors duration-300 text-white"
+                  style={{ color: isHoveringFooterEmail ? "var(--theme-color-hex, " + activeTheme.hex + ")" : "#ffffff" }}
                 >
                   abadrafael13@gmail.com
                 </a>
-                <span className={`${isDarkMode ? "text-zinc-400" : "text-zinc-500"} text-[10px] sm:text-xs md:text-sm tracking-widest uppercase font-normal`}>
+                <span className="text-zinc-300/80 text-[10px] sm:text-xs md:text-sm tracking-widest uppercase font-normal">
                   © 2026
                 </span>
               </div>
@@ -4496,14 +4509,14 @@ export default function App() {
 
             {/* Column 2: Social Connectivity */}
             <div 
-              className="md:col-span-1 flex flex-col gap-2 items-start md:items-center justify-start relative z-20 pointer-events-auto"
+              className="md:col-span-1 flex flex-col gap-2 items-start md:items-center justify-start relative z-20"
             >
               <div className="flex flex-row gap-3 sm:gap-4 items-center justify-start md:justify-center pointer-events-auto pt-0.5 md:pt-1">
                 <a
                   href="https://www.linkedin.com/in/rafael-abad-1ba458417"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`${isDarkMode ? "text-zinc-400 hover:text-white" : "text-zinc-500 hover:text-black"} transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110`}
+                  className="text-zinc-300 hover:text-white transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110"
                   title="LinkedIn"
                 >
                   <Linkedin size={20} className="sm:w-[24px] sm:h-[24px]" />
@@ -4512,7 +4525,7 @@ export default function App() {
                   href="https://github.com/saaikii"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`${isDarkMode ? "text-zinc-400 hover:text-white" : "text-zinc-500 hover:text-black"} transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110`}
+                  className="text-zinc-300 hover:text-white transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110"
                   title="Github"
                 >
                   <Github size={20} className="sm:w-[24px] sm:h-[24px]" />
@@ -4521,7 +4534,7 @@ export default function App() {
                   href="https://www.facebook.com/saikiiiiii/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`${isDarkMode ? "text-zinc-400 hover:text-[#1877F2]" : "text-zinc-500 hover:text-[#1877F2]"} transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110`}
+                  className="text-zinc-300 hover:text-[#1877F2] transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110"
                   title="Facebook"
                 >
                   <Facebook size={20} className="sm:w-[24px] sm:h-[24px]" />
@@ -4530,7 +4543,7 @@ export default function App() {
                   href="https://x.com/saitokki13"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`${isDarkMode ? "text-zinc-400 hover:text-white" : "text-zinc-500 hover:text-black"} transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110`}
+                  className="text-zinc-300 hover:text-white transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110"
                   title="Twitter / X"
                 >
                   <svg
@@ -4547,15 +4560,13 @@ export default function App() {
 
           {/* Column 3: Site Navigation */}
           <div 
-            className="md:col-span-1 flex flex-col items-end justify-start relative z-20 pointer-events-auto"
+            className="md:col-span-1 flex flex-col items-end justify-start relative z-20"
           >
-            <div className="flex flex-col gap-1 md:gap-1.5 items-end text-right">
+            <div className="flex flex-col gap-1 md:gap-1.5 items-end text-right pointer-events-auto">
               <a
                 href="#home"
                 onClick={(e) => scrollToSection(e, "home")}
-                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right ${
-                  isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-600"
-                }`}
+                className="group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right text-white hover:text-zinc-300"
               >
                 {TRANSLATIONS[currentLang].home?.toUpperCase() || "HOME"}
                 <ArrowUpRight
@@ -4566,9 +4577,7 @@ export default function App() {
               <a
                 href="#about"
                 onClick={(e) => scrollToSection(e, "about")}
-                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right ${
-                  isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-600"
-                }`}
+                className="group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right text-white hover:text-zinc-300"
               >
                 {TRANSLATIONS[currentLang].about?.toUpperCase() || "ABOUT"}
                 <ArrowUpRight
@@ -4579,9 +4588,7 @@ export default function App() {
               <a
                 href="#works"
                 onClick={(e) => scrollToSection(e, "works")}
-                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right ${
-                  isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-600"
-                }`}
+                className="group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right text-white hover:text-zinc-300"
               >
                 {TRANSLATIONS[currentLang].works?.toUpperCase() || "WORKS"}
                 <ArrowUpRight
@@ -4591,9 +4598,7 @@ export default function App() {
               </a>
               <button
                 onClick={handleContactAction}
-                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase cursor-pointer text-right ${
-                  isDarkMode ? "text-white hover:text-zinc-300" : "text-zinc-900 hover:text-zinc-600"
-                }`}
+                className="group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase cursor-pointer text-right text-white hover:text-zinc-300"
               >
                 {TRANSLATIONS[currentLang].letsTalk?.toUpperCase() || "CONTACT"}
                 <ArrowUpRight
@@ -4604,19 +4609,6 @@ export default function App() {
             </div>
           </div>
         </div>
-        </div>
-
-        {/* Bottom MoodSpire 3D interactive keycaps positioned at bottom-left corner */}
-        <div className="relative z-10 w-full max-w-[440px] sm:max-w-[560px] md:max-w-[680px] lg:max-w-[760px] mt-auto h-[150px] sm:h-[180px] md:h-[220px] lg:h-[250px] select-none pointer-events-auto self-start -ml-2 sm:-ml-4 md:-ml-6 flex items-center justify-start overflow-hidden">
-          <Suspense fallback={null}>
-            <MoodSpire
-              background={isDarkMode ? "#09090b" : "#fafafa"}
-              layout="row"
-              spacing={3}
-              scale={85}
-              view={{ offsetX: -6 }}
-            />
-          </Suspense>
         </div>
       </motion.footer>
 
