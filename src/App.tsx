@@ -4303,12 +4303,6 @@ export default function App() {
               }}
               className="w-full flex flex-col"
             >
-              {/* Pixel Drawer Handle Indicator */}
-              <div className="flex justify-center -mt-2 sm:-mt-4 mb-4 sm:mb-6 pointer-events-none">
-                <div className={`w-12 h-1.5 sm:w-16 sm:h-1.5 rounded-none ${
-                  isDarkMode ? "bg-zinc-700" : "bg-zinc-400"
-                }`} />
-              </div>
               <div className="w-full max-w-[1600px] mx-auto px-6 md:px-12 lg:px-24 flex flex-col">
             <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-8 sm:mb-10 md:mb-14 lg:mb-20 gap-4 md:gap-8">
               <motion.h2
@@ -4535,15 +4529,6 @@ export default function App() {
               : "from-[#BAE6FD]/65 via-[#BAE6FD]/20 to-transparent"
           }`}
         />
-
-        {/* Pixel Drawer Handle Indicator */}
-        <div className="flex justify-center -mt-1 sm:-mt-2 mb-3 sm:mb-5 pointer-events-none relative z-20">
-          <div
-            className={`w-12 h-1.5 sm:w-16 sm:h-1.5 rounded-none transition-colors duration-300 ${
-              isDarkMode ? "bg-white/25" : "bg-zinc-900/25"
-            }`}
-          />
-        </div>
 
         {/* Top Drawer Header & Grid Area */}
         <div className="relative z-10 w-full flex flex-col pointer-events-none">
