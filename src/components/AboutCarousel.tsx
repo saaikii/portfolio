@@ -7,6 +7,180 @@ import { PixelCornerBrackets } from "./PixelCornerBrackets";
 import { type Experience } from "./ExperienceAccordionItem";
 import { type Certification } from "./CertificationAccordionItem";
 
+// Session-in-memory flags so tab cursor entrance plays once per page load (resets only on reload)
+let hasPlayedAcademicCursorEntrance = false;
+let hasPlayedCertificationsCursorEntrance = false;
+
+const isDesktopViewport = (): boolean => {
+  if (typeof window === "undefined") return true;
+  if (window.innerWidth < 768) return false;
+  if (
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(pointer: coarse) and (hover: none)").matches
+  ) {
+    return false;
+  }
+  return true;
+};
+
+const TAB_COLLAB_MEMBERS = [
+  { name: "Minji", color: "#0084FF" },
+  { name: "Hanni", color: "#FF4088" },
+  { name: "Danielle", color: "#FFB800" },
+  { name: "Haerin", color: "#00D084" },
+  { name: "Hyein", color: "#9B51E0" },
+] as const;
+
+const CollaborativeDragEntrance: React.FC<{
+  enabled: boolean;
+  memberName: string;
+  memberColor: string;
+  fromOffset: { x: number; y: number };
+  cursorFlyFrom?: { x: number; y: number };
+  delay?: number;
+  zIndex?: number;
+  badgePosition?: "top-left" | "top-right";
+  className?: string;
+  children: React.ReactNode;
+}> = ({
+  enabled,
+  memberName,
+  memberColor,
+  fromOffset,
+  cursorFlyFrom = { x: 24, y: -16 },
+  delay = 0,
+  zIndex = 80,
+  badgePosition = "top-right",
+  className = "",
+  children,
+}) => {
+  const [settled, setSettled] = useState(!enabled || !isDesktopViewport());
+
+  useEffect(() => {
+    setSettled(!enabled || !isDesktopViewport());
+  }, [enabled]);
+
+  if (!enabled || settled || !isDesktopViewport()) {
+    return <div className={className}>{children}</div>;
+  }
+
+  const totalDuration = 1.05;
+  const badgePosClass =
+    badgePosition === "top-left"
+      ? "-top-3.5 left-0 sm:-left-1"
+      : "-top-3.5 right-0 sm:-right-1";
+
+  return (
+    <motion.div
+      initial={{
+        opacity: 0,
+        x: fromOffset.x,
+        y: fromOffset.y,
+        scale: 0.96,
+      }}
+      animate={{
+        opacity: [0, 1, 1, 1],
+        x: [fromOffset.x, fromOffset.x, 0, 0],
+        y: [fromOffset.y, fromOffset.y, 0, 0],
+        scale: [0.96, 1.02, 1, 1],
+      }}
+      transition={{
+        duration: totalDuration,
+        delay,
+        times: [0, 0.2, 0.72, 1],
+        ease: [0.22, 1, 0.36, 1],
+      }}
+      onAnimationComplete={() => setSettled(true)}
+      style={{ zIndex }}
+      className={`relative will-change-transform ${className}`}
+    >
+      {/* Collaborator selection box with corner pixel handles */}
+      <motion.div
+        initial={{ opacity: 0, scale: 1.04 }}
+        animate={{
+          opacity: [0, 1, 1, 0],
+          scale: [1.04, 1, 1, 0.99],
+        }}
+        transition={{
+          duration: totalDuration,
+          delay,
+          times: [0, 0.18, 0.78, 1],
+          ease: "easeOut",
+        }}
+        style={{ outline: `1.5px solid ${memberColor}` }}
+        className="absolute -inset-1 rounded-none pointer-events-none select-none z-[90]"
+      >
+        <div
+          className="absolute -top-1 -left-1 w-2 h-2 bg-white border z-10"
+          style={{ borderColor: memberColor }}
+        />
+        <div
+          className="absolute -top-1 -right-1 w-2 h-2 bg-white border z-10"
+          style={{ borderColor: memberColor }}
+        />
+        <div
+          className="absolute -bottom-1 -left-1 w-2 h-2 bg-white border z-10"
+          style={{ borderColor: memberColor }}
+        />
+        <div
+          className="absolute -bottom-1 -right-1 w-2 h-2 bg-white border z-10"
+          style={{ borderColor: memberColor }}
+        />
+
+        {/* Member Pixel Cursor Badge flying in, grabbing, dragging, and releasing */}
+        <motion.div
+          initial={{
+            opacity: 0,
+            x: cursorFlyFrom.x,
+            y: cursorFlyFrom.y,
+            scale: 1,
+          }}
+          animate={{
+            opacity: [0, 1, 1, 1, 0],
+            x: [cursorFlyFrom.x, 0, 0, 10, 22],
+            y: [cursorFlyFrom.y, 0, 0, -8, -18],
+            scale: [1, 1, 0.88, 1, 1],
+          }}
+          transition={{
+            duration: totalDuration,
+            delay,
+            times: [0, 0.18, 0.26, 0.78, 1],
+            ease: [0.22, 1, 0.36, 1],
+          }}
+          className={`absolute ${badgePosClass} flex items-center pointer-events-none z-20`}
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 11 12"
+            fill="none"
+            shapeRendering="crispEdges"
+            className="shrink-0"
+            style={{ filter: "drop-shadow(1px 1px 0 rgba(0,0,0,0.4))" }}
+          >
+            <path
+              d="M0,0h2v10H0z M2,1h1v1H2z M3,2h1v1H3z M4,3h1v1H4z M5,4h1v1H5z M6,5h1v1H6z M7,6h2v2H7z M4,8h2v2H4z M5,10h2v2H5z M1,9h2v1H1z M2,8h2v1H2z"
+              fill="#ffffff"
+            />
+            <path
+              d="M1,1h1v8H1z M2,2h1v6H2z M3,3h1v4H3z M4,4h1v4H4z M5,5h1v2H5z M6,6h2v1H6z M4,8h1v2H4z M5,9h1v2H5z"
+              fill={memberColor}
+            />
+          </svg>
+          <span
+            className="ml-0.5 px-1.5 py-0.2 rounded-none border border-white/90 text-[9px] font-mono font-bold text-white whitespace-nowrap shadow-[2px_2px_0_0_rgba(0,0,0,0.45)] tracking-wider"
+            style={{ backgroundColor: memberColor }}
+          >
+            {memberName}
+          </span>
+        </motion.div>
+      </motion.div>
+
+      {children}
+    </motion.div>
+  );
+};
+
 const ContainerDragCursor: React.FC<{
   progress: any;
   range: [number, number];
@@ -177,6 +351,8 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
 }) => {
   const [activeSlide, setActiveSlide] = useState(0);
   const [slideDirection, setSlideDirection] = useState(1);
+  const [playAcademicEntrance, setPlayAcademicEntrance] = useState(false);
+  const [playCertsEntrance, setPlayCertsEntrance] = useState(false);
 
   const activeLang = aboutIntroTranslations[currentLang] || aboutIntroTranslations.en;
   const t = translations[currentLang] || translations.en;
@@ -200,22 +376,40 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
     },
   ];
 
+  const activateSlide = (newIndex: number, direction: number) => {
+    const desktop = isDesktopViewport();
+    if (newIndex === 1) {
+      if (desktop && !hasPlayedAcademicCursorEntrance) {
+        hasPlayedAcademicCursorEntrance = true;
+        setPlayAcademicEntrance(true);
+      } else {
+        setPlayAcademicEntrance(false);
+      }
+    } else if (newIndex === 2) {
+      if (desktop && !hasPlayedCertificationsCursorEntrance) {
+        hasPlayedCertificationsCursorEntrance = true;
+        setPlayCertsEntrance(true);
+      } else {
+        setPlayCertsEntrance(false);
+      }
+    }
+    setSlideDirection(direction);
+    setActiveSlide(newIndex);
+  };
+
   const goToSlide = (newIndex: number) => {
     if (newIndex === activeSlide) return;
-    setSlideDirection(newIndex > activeSlide ? 1 : -1);
-    setActiveSlide(newIndex);
+    activateSlide(newIndex, newIndex > activeSlide ? 1 : -1);
   };
 
   const handlePrev = () => {
     const nextIdx = (activeSlide - 1 + slides.length) % slides.length;
-    setSlideDirection(-1);
-    setActiveSlide(nextIdx);
+    activateSlide(nextIdx, -1);
   };
 
   const handleNext = () => {
     const nextIdx = (activeSlide + 1) % slides.length;
-    setSlideDirection(1);
-    setActiveSlide(nextIdx);
+    activateSlide(nextIdx, 1);
   };
 
   // Keyboard navigation
@@ -296,7 +490,7 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
       className="w-full h-full flex flex-col justify-between pt-16 sm:pt-20 md:pt-24 pb-4 sm:pb-6 select-none relative z-20 outline-none max-w-[1560px] mx-auto px-1 sm:px-4"
     >
       {/* --- Top Navigation Header (Swiss Minimalist Editorial Tabs) --- */}
-      <div className="relative z-50 w-full flex flex-wrap md:flex-nowrap items-center justify-between gap-3 sm:gap-4 pb-3 sm:pb-5 transition-colors duration-300 shrink-0">
+      <div className="relative z-30 w-full flex flex-wrap md:flex-nowrap items-center justify-between gap-3 sm:gap-4 pb-3 sm:pb-5 transition-colors duration-300 shrink-0">
         {/* Editorial Tab Items */}
         <div className="relative flex items-center gap-3 sm:gap-8 font-mono text-[11px] sm:text-xs tracking-widest uppercase overflow-x-auto md:overflow-visible no-scrollbar px-2.5 py-2.5 -mx-2.5 -my-1.5 md:px-2 md:py-1.5 md:-mx-2 md:-my-0.5">
           <ContainerDragCursor
@@ -410,7 +604,7 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
       </div>
 
       {/* --- Slide Viewport --- */}
-      <div className={`relative z-30 flex-1 w-full mt-2 sm:mt-6 min-h-0 ${activeSlide === 0 ? "overflow-visible" : "overflow-hidden"}`}>
+      <div className="relative z-40 flex-1 w-full mt-2 sm:mt-6 min-h-0 overflow-visible">
         <AnimatePresence initial={false} custom={slideDirection} mode="wait">
           {/* ============================================================
               SLIDE 01: BIOGRAPHY & PHILOSOPHY
@@ -719,13 +913,13 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.18, ease: "easeOut" }}
-              className="w-full h-full flex flex-col justify-start overflow-y-auto overflow-x-hidden no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden max-h-[calc(100vh-210px)] pt-2 pb-8"
+              transition={{ duration: 0.16, ease: "easeOut" }}
+              className="w-full h-full flex flex-col justify-start overflow-y-auto overflow-x-hidden no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden max-h-[calc(100vh-200px)] pt-8 pb-10 px-3 sm:px-5"
             >
               {/* Minimalist Editorial Timeline List (No Dividing Lines) */}
               <div className="w-full flex flex-col gap-2 sm:gap-3 pb-8">
                 {/* Entry 01: BS in Information Technology */}
-                <div className={`group relative py-5 sm:py-6 px-4 sm:px-6 -mx-2 sm:-mx-4 rounded-none border border-transparent transition-all duration-200 cursor-default ${
+                <div className={`group relative py-5 sm:py-6 px-4 sm:px-6 -mx-1 sm:-mx-2 rounded-none border border-transparent transition-all duration-200 cursor-default ${
                   isDarkMode ? "hover:bg-zinc-900/50 hover:border-zinc-800" : "hover:bg-zinc-100/80 hover:border-zinc-300"
                 }`}>
                   <PixelCornerBrackets
@@ -734,15 +928,19 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                     size="md"
                     interactive={true}
                     insetClass="inset-2"
-                    zIndexClass="z-20"
+                    zIndexClass="z-10"
                   />
                   <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-3 md:gap-12">
-                    {/* Left Meta Column: Slides in from the LEFT */}
-                    <motion.div
-                      initial={{ opacity: 0, x: -60 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -30 }}
-                      transition={{ duration: 0.38, delay: 0.03, ease: [0.16, 1, 0.3, 1] }}
+                    {/* Left Meta Column: Collaborative cursor drag entrance (once per page load) */}
+                    <CollaborativeDragEntrance
+                      enabled={playAcademicEntrance}
+                      memberName="Minji"
+                      memberColor="#0084FF"
+                      fromOffset={{ x: -42, y: -12 }}
+                      cursorFlyFrom={{ x: -20, y: -16 }}
+                      delay={0.04}
+                      zIndex={96}
+                      badgePosition="top-left"
                       className="w-full md:w-[26%] shrink-0 flex items-baseline justify-between md:justify-start"
                     >
                       <span className={`font-mono text-sm sm:text-base font-bold tracking-wider transition-colors duration-300 ${
@@ -750,14 +948,18 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                       }`}>
                         2022 — 2026
                       </span>
-                    </motion.div>
+                    </CollaborativeDragEntrance>
 
-                    {/* Right Content Column: Slides in from the RIGHT */}
-                    <motion.div
-                      initial={{ opacity: 0, x: 60 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: 30 }}
-                      transition={{ duration: 0.38, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+                    {/* Right Content Column: Collaborative cursor drag entrance (once per page load) */}
+                    <CollaborativeDragEntrance
+                      enabled={playAcademicEntrance}
+                      memberName="Hanni"
+                      memberColor="#FF4088"
+                      fromOffset={{ x: 46, y: -10 }}
+                      cursorFlyFrom={{ x: 20, y: -16 }}
+                      delay={0.14}
+                      zIndex={94}
+                      badgePosition="top-right"
                       className="flex-1 flex flex-col"
                     >
                       <div className="flex items-center justify-between gap-4">
@@ -779,12 +981,12 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                       }`} style={{ color: isDarkMode ? undefined : "#18181b" }}>
                         Graduated with specialization in enterprise software systems, data network design, advanced computer programming, and full-stack system architecture. Acquired core competencies in designing, developing, deploying, and maintaining secure database models and robust interactive terminal applications.
                       </p>
-                    </motion.div>
+                    </CollaborativeDragEntrance>
                   </div>
                 </div>
 
                 {/* Entry 02: Municipal Development Internship */}
-                <div className={`group relative py-5 sm:py-6 px-4 sm:px-6 -mx-2 sm:-mx-4 rounded-none border border-transparent transition-all duration-200 cursor-default ${
+                <div className={`group relative py-5 sm:py-6 px-4 sm:px-6 -mx-1 sm:-mx-2 rounded-none border border-transparent transition-all duration-200 cursor-default ${
                   isDarkMode ? "hover:bg-zinc-900/50 hover:border-zinc-800" : "hover:bg-zinc-100/80 hover:border-zinc-300"
                 }`}>
                   <PixelCornerBrackets
@@ -793,15 +995,19 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                     size="md"
                     interactive={true}
                     insetClass="inset-2"
-                    zIndexClass="z-20"
+                    zIndexClass="z-10"
                   />
                   <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-3 md:gap-12">
-                    {/* Left Meta Column: Slides in from the LEFT */}
-                    <motion.div
-                      initial={{ opacity: 0, x: -60 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -30 }}
-                      transition={{ duration: 0.38, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+                    {/* Left Meta Column: Collaborative cursor drag entrance (once per page load) */}
+                    <CollaborativeDragEntrance
+                      enabled={playAcademicEntrance}
+                      memberName="Danielle"
+                      memberColor="#FFB800"
+                      fromOffset={{ x: -42, y: 12 }}
+                      cursorFlyFrom={{ x: -20, y: -14 }}
+                      delay={0.22}
+                      zIndex={92}
+                      badgePosition="top-left"
                       className="w-full md:w-[26%] shrink-0 flex items-baseline justify-between md:justify-start"
                     >
                       <span className={`font-mono text-sm sm:text-base font-bold tracking-wider transition-colors duration-300 ${
@@ -809,14 +1015,18 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                       }`}>
                         486 HOURS
                       </span>
-                    </motion.div>
+                    </CollaborativeDragEntrance>
 
-                    {/* Right Content Column: Slides in from the RIGHT */}
-                    <motion.div
-                      initial={{ opacity: 0, x: 60 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: 30 }}
-                      transition={{ duration: 0.38, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+                    {/* Right Content Column: Collaborative cursor drag entrance (once per page load) */}
+                    <CollaborativeDragEntrance
+                      enabled={playAcademicEntrance}
+                      memberName="Haerin"
+                      memberColor="#00D084"
+                      fromOffset={{ x: 46, y: 12 }}
+                      cursorFlyFrom={{ x: 20, y: -14 }}
+                      delay={0.3}
+                      zIndex={90}
+                      badgePosition="top-right"
                       className="flex-1 flex flex-col"
                     >
                       <div className="flex items-center justify-between gap-4">
@@ -838,7 +1048,7 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                       }`} style={{ color: isDarkMode ? undefined : "#18181b" }}>
                         Completed a comprehensive 486-hour internship within the Information and Communications Technology Division. Contributed to localized systems development, network troubleshooting, and municipal database maintenance to streamline public service applications and municipal IT operations.
                       </p>
-                    </motion.div>
+                    </CollaborativeDragEntrance>
                   </div>
                 </div>
               </div>
@@ -854,72 +1064,75 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.18, ease: "easeOut" }}
-              className="w-full h-full flex flex-col justify-start overflow-y-auto overflow-x-hidden no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden max-h-[calc(100vh-210px)] pt-2 pb-8"
+              transition={{ duration: 0.16, ease: "easeOut" }}
+              className="w-full h-full flex flex-col justify-start overflow-y-auto overflow-x-hidden no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden max-h-[calc(100vh-200px)] pt-8 pb-10 px-3 sm:px-5"
             >
               {/* Minimalist Editorial Accreditations List (No Dividing Lines) */}
               <div className="w-full flex flex-col gap-2 sm:gap-3 pb-8">
-                {certs.map((cert, index) => (
-                  <div
-                    key={cert.code}
-                    className={`group relative py-5 sm:py-6 px-4 sm:px-6 -mx-2 sm:-mx-4 rounded-none border border-transparent transition-all duration-200 cursor-default ${
-                      isDarkMode ? "hover:bg-zinc-900/50 hover:border-zinc-800" : "hover:bg-zinc-100/80 hover:border-zinc-300"
-                    }`}
-                  >
-                    <PixelCornerBrackets
-                      isDarkMode={isDarkMode}
-                      accentHex={activeTheme.hex}
-                      size="md"
-                      interactive={true}
-                      insetClass="inset-2"
-                      zIndexClass="z-20"
-                    />
-                    <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-3 md:gap-12">
-                      {/* Left Metadata: Code + Issuer (Slides in from the LEFT) */}
-                      <motion.div
-                        initial={{ opacity: 0, x: -60 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -30 }}
-                        transition={{ duration: 0.38, delay: index * 0.07 + 0.03, ease: [0.16, 1, 0.3, 1] }}
-                        className="w-full md:w-[26%] shrink-0 flex flex-row md:flex-col justify-between md:justify-start items-baseline gap-1"
+                {certs.map((cert, index) => {
+                  const member = TAB_COLLAB_MEMBERS[(index + 4) % TAB_COLLAB_MEMBERS.length];
+                  const isEven = index % 2 === 0;
+                  return (
+                    <CollaborativeDragEntrance
+                      key={cert.code}
+                      enabled={playCertsEntrance}
+                      memberName={member.name}
+                      memberColor={member.color}
+                      fromOffset={isEven ? { x: -44, y: -12 } : { x: 44, y: 12 }}
+                      cursorFlyFrom={isEven ? { x: -20, y: -16 } : { x: 20, y: -16 }}
+                      delay={0.05 + index * 0.13}
+                      zIndex={96 - index}
+                      badgePosition={isEven ? "top-left" : "top-right"}
+                    >
+                      <div
+                        className={`group relative py-5 sm:py-6 px-4 sm:px-6 -mx-1 sm:-mx-2 rounded-none border border-transparent transition-all duration-200 cursor-default ${
+                          isDarkMode ? "hover:bg-zinc-900/50 hover:border-zinc-800" : "hover:bg-zinc-100/80 hover:border-zinc-300"
+                        }`}
                       >
-                        <span className={`font-mono text-sm sm:text-base font-bold tracking-wider transition-colors duration-300 ${
-                          isDarkMode ? "text-zinc-200" : "text-black"
-                        }`}>
-                          {cert.code}
-                        </span>
-                        <span className={`font-mono text-xs sm:text-[0.8rem] uppercase tracking-wider font-semibold ${
-                          isDarkMode ? "text-zinc-400" : "text-zinc-700"
-                        }`}>
-                          {cert.issuer}
-                        </span>
-                      </motion.div>
+                        <PixelCornerBrackets
+                          isDarkMode={isDarkMode}
+                          accentHex={activeTheme.hex}
+                          size="md"
+                          interactive={true}
+                          insetClass="inset-2"
+                          zIndexClass="z-10"
+                        />
+                        <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-3 md:gap-12">
+                          {/* Left Metadata: Code + Issuer */}
+                          <div className="w-full md:w-[26%] shrink-0 flex flex-row md:flex-col justify-between md:justify-start items-baseline gap-1">
+                            <span className={`font-mono text-sm sm:text-base font-bold tracking-wider transition-colors duration-300 ${
+                              isDarkMode ? "text-zinc-200" : "text-black"
+                            }`}>
+                              {cert.code}
+                            </span>
+                            <span className={`font-mono text-xs sm:text-[0.8rem] uppercase tracking-wider font-semibold ${
+                              isDarkMode ? "text-zinc-400" : "text-zinc-700"
+                            }`}>
+                              {cert.issuer}
+                            </span>
+                          </div>
 
-                      {/* Right Content Column: Slides in from the RIGHT */}
-                      <motion.div
-                        initial={{ opacity: 0, x: 60 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: 30 }}
-                        transition={{ duration: 0.38, delay: index * 0.07 + 0.06, ease: [0.16, 1, 0.3, 1] }}
-                        className="flex-1 flex flex-col"
-                      >
-                        <div className="flex items-center justify-between gap-4">
-                          <h4 className={`text-lg sm:text-xl md:text-2xl font-semibold tracking-tight transition-transform duration-300 group-hover:translate-x-1.5 ${
-                            isDarkMode ? "text-white" : "text-black"
-                          }`}>
-                            {cert.title}
-                          </h4>
+                          {/* Right Content Column */}
+                          <div className="flex-1 flex flex-col">
+                            <div className="flex items-center justify-between gap-4">
+                              <h4 className={`text-lg sm:text-xl md:text-2xl font-semibold tracking-tight transition-transform duration-300 group-hover:translate-x-1.5 ${
+                                isDarkMode ? "text-white" : "text-black"
+                              }`}>
+                                {cert.title}
+                              </h4>
+                            </div>
+
+                            <p className={`text-sm sm:text-base md:text-[1rem] leading-relaxed mt-2.5 max-w-3xl ${
+                              isDarkMode ? "text-zinc-300 font-light" : "text-zinc-850 font-normal"
+                            }`} style={{ color: isDarkMode ? undefined : "#18181b" }}>
+                              {cert.desc}
+                            </p>
+                          </div>
                         </div>
-
-                        <p className={`text-sm sm:text-base md:text-[1rem] leading-relaxed mt-2.5 max-w-3xl ${
-                          isDarkMode ? "text-zinc-300 font-light" : "text-zinc-850 font-normal"
-                        }`} style={{ color: isDarkMode ? undefined : "#18181b" }}>
-                          {cert.desc}
-                        </p>
-                      </motion.div>
-                    </div>
-                  </div>
-                ))}
+                      </div>
+                    </CollaborativeDragEntrance>
+                  );
+                })}
               </div>
             </motion.div>
           )}

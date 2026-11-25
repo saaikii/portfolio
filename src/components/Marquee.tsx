@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { ViewportCollabDrag } from './ViewportCollabDrag';
 
 // Asset imports
 import figmaLogo from '../assets/figma.png';
@@ -145,23 +146,28 @@ const SkillCard = React.memo(({
     alignClasses = 'right-0 left-auto translate-x-0 text-right';
   }
 
+  const colPos = index % 6;
+
   return (
-    <motion.div
-      ref={itemRef}
-      initial={{ opacity: 0, scale: 0.4, y: 40, rotate: index % 2 === 0 ? -10 : 10 }}
-      whileInView={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
-      viewport={{ once: true, margin: '-80px' }}
-      transition={{
-        type: 'spring',
-        stiffness: 95,
-        damping: 14,
-        delay: index * 0.035,
-      }}
+    <ViewportCollabDrag
+      revealId={`skill-card-${tool.name}`}
+      memberIndex={index}
+      fromOffset={{ x: index % 2 === 0 ? -24 : 24, y: 22 }}
+      cursorFlyFrom={{ x: colPos >= 4 ? -18 : 18, y: -18 }}
+      delay={colPos * 0.045}
+      duration={0.72}
+      rootMargin="0px 0px -10% 0px"
+      badgePosition={colPos >= 4 ? 'top-left' : 'top-right'}
+      outlineInsetClass="inset-0"
       className="relative flex items-center justify-center p-2"
-      onMouseEnter={handlePointerEnter}
-      onMouseLeave={() => setIsHovered(false)}
-      onTouchStart={handlePointerEnter}
     >
+      <div
+        ref={itemRef}
+        className="relative flex items-center justify-center"
+        onMouseEnter={handlePointerEnter}
+        onMouseLeave={() => setIsHovered(false)}
+        onTouchStart={handlePointerEnter}
+      >
       <AnimatePresence>
         {isHovered && (
           <motion.div
@@ -217,7 +223,8 @@ const SkillCard = React.memo(({
       >
         <PixelTechLogo src={tool.logo} alt={tool.name} />
       </div>
-    </motion.div>
+      </div>
+    </ViewportCollabDrag>
   );
 });
 
@@ -257,16 +264,26 @@ export const Marquee = React.memo(({ isDarkMode }: { isDarkMode: boolean }) => {
     <div className="w-full py-6 sm:py-10 md:py-14 flex flex-col items-center justify-center relative overflow-visible select-none">
       {/* Centered Section Title */}
       <div className="flex flex-col items-center justify-center text-center relative -translate-y-14 sm:-translate-y-16 md:-translate-y-18 lg:-translate-y-20 mb-0 px-4 z-20 pointer-events-none">
-        <h2
-          className={`text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-normal tracking-tight ${
-            isDarkMode ? 'text-white' : 'text-zinc-900'
-          }`}
+        <ViewportCollabDrag
+          revealId="skills-section-title"
+          memberIndex={4}
+          fromOffset={{ x: -32, y: -14 }}
+          cursorFlyFrom={{ x: 20, y: -18 }}
+          duration={0.76}
+          rootMargin="0px 0px -14% 0px"
+          outlineInsetClass="-inset-x-3 -inset-y-1.5"
         >
-          Skills &amp;{' '}
-          <em className="font-display italic">
-            Technologies
-          </em>
-        </h2>
+          <h2
+            className={`text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-normal tracking-tight ${
+              isDarkMode ? 'text-white' : 'text-zinc-900'
+            }`}
+          >
+            Skills &amp;{' '}
+            <em className="font-display italic">
+              Technologies
+            </em>
+          </h2>
+        </ViewportCollabDrag>
       </div>
 
       {/* Lightweight Pixel Tech Stack Deck */}

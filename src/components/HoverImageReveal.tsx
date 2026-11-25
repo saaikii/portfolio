@@ -9,6 +9,7 @@ import {
 } from "motion/react";
 import { Github } from "lucide-react";
 import { PixelCornerBrackets } from "./PixelCornerBrackets";
+import { ViewportCollabDrag } from "./ViewportCollabDrag";
 
 interface Item {
   text?: string;
@@ -248,7 +249,7 @@ export default function HoverImageReveal({
           boxShadow: "6px 6px 0 0 rgba(0, 0, 0, 0.65)",
           overflow: "hidden",
           pointerEvents: "none",
-          zIndex: 50,
+          zIndex: 95,
           willChange: "transform, opacity",
           isolation: "isolate",
           transformStyle: "preserve-3d",
@@ -408,36 +409,49 @@ export default function HoverImageReveal({
             </motion.div>
           );
           return (
-            <div
-              key={i}
-              onMouseEnter={() => setHovered(i)}
-              onClick={() => onItemClick?.(i)}
-              style={{
-                overflow: "hidden",
-                cursor: (item.link || onItemClick) ? "pointer" : "default",
-                width: "100%",
-              }}
+            <ViewportCollabDrag
+              key={`${i}-${item.text ?? i}`}
+              revealId={`works-row-${i}-${item.text ?? i}`}
+              memberIndex={i}
+              fromOffset={{ x: i % 2 === 0 ? -42 : 42, y: 14 }}
+              cursorFlyFrom={{ x: i % 2 === 0 ? -18 : 18, y: -18 }}
+              delay={0.03}
+              duration={0.76}
+              rootMargin="0px 0px -8% 0px"
+              badgePosition="top-left"
+              outlineInsetClass="inset-y-0 -inset-x-2"
+              className="w-full"
             >
-              {item.link ? (
-                <a
-                  href={item.link}
-                  style={{
-                    textDecoration: "none",
-                    color: "inherit",
-                  }}
-                  onClick={(e) => {
-                    // If both link and onItemClick exist, or if we want to run onItemClick
-                    if (onItemClick) {
-                      e.preventDefault();
-                    }
-                  }}
-                >
-                  {inner}
-                </a>
-              ) : (
-                inner
-              )}
-            </div>
+              <div
+                onMouseEnter={() => setHovered(i)}
+                onClick={() => onItemClick?.(i)}
+                style={{
+                  overflow: "hidden",
+                  cursor: (item.link || onItemClick) ? "pointer" : "default",
+                  width: "100%",
+                }}
+              >
+                {item.link ? (
+                  <a
+                    href={item.link}
+                    style={{
+                      textDecoration: "none",
+                      color: "inherit",
+                    }}
+                    onClick={(e) => {
+                      // If both link and onItemClick exist, or if we want to run onItemClick
+                      if (onItemClick) {
+                        e.preventDefault();
+                      }
+                    }}
+                  >
+                    {inner}
+                  </a>
+                ) : (
+                  inner
+                )}
+              </div>
+            </ViewportCollabDrag>
           );
         })}
       </div>

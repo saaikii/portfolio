@@ -67,6 +67,7 @@ import {
   PixelFacebookIcon,
   PixelXIcon,
 } from "./components/PixelSocialIcons";
+import { ViewportCollabDrag } from "./components/ViewportCollabDrag";
 import { GameOverModal, type GameOverReason } from "./components/GameOverModal";
 
 const CurvedMenu = lazy(() =>
@@ -4305,27 +4306,40 @@ export default function App() {
             >
               <div className="w-full max-w-[1600px] mx-auto px-6 md:px-12 lg:px-24 flex flex-col">
             <div className="flex flex-col xl:flex-row xl:items-end justify-between mb-8 sm:mb-10 md:mb-14 lg:mb-20 gap-4 md:gap-8">
-              <motion.h2
-                initial={{
-                  opacity: 0,
-                  y: 30,
-                  color: isDarkMode ? "#52525b" : "#a1a1aa",
-                }}
-                whileInView={{
-                  opacity: 1,
-                  y: 0,
-                  color: isDarkMode ? "#f4f4f5" : "#18181b",
-                }}
-                viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-                className={`text-4xl md:text-5xl lg:text-[4.5rem] leading-[1.05] font-normal tracking-tight`}
+              <ViewportCollabDrag
+                revealId="works-section-title"
+                memberIndex={0}
+                fromOffset={{ x: -38, y: -12 }}
+                cursorFlyFrom={{ x: 20, y: -18 }}
+                duration={0.78}
+                rootMargin="0px 0px -10% 0px"
+                badgePosition="top-right"
+                outlineInsetClass="-inset-x-3 -inset-y-1.5"
+                className="w-fit max-w-full"
               >
-                {TRANSLATIONS[currentLang].selected || "Selected"}{" "}
-                <br className="hidden md:block" />
-                <em className="font-display italic">{TRANSLATIONS[currentLang].worksTitle || "Works"}</em>
-              </motion.h2>
+                <h2
+                  className={`text-4xl md:text-5xl lg:text-[4.5rem] leading-[1.05] font-normal tracking-tight ${
+                    isDarkMode ? "text-zinc-100" : "text-zinc-900"
+                  }`}
+                >
+                  {TRANSLATIONS[currentLang].selected || "Selected"}{" "}
+                  <br className="hidden md:block" />
+                  <em className="font-display italic">{TRANSLATIONS[currentLang].worksTitle || "Works"}</em>
+                </h2>
+              </ViewportCollabDrag>
 
-              <div className="flex flex-col items-start xl:items-end gap-3 w-full xl:w-auto">
+              <ViewportCollabDrag
+                revealId="works-mode-controls"
+                memberIndex={1}
+                fromOffset={{ x: 34, y: -10 }}
+                cursorFlyFrom={{ x: -18, y: -18 }}
+                delay={0.06}
+                duration={0.76}
+                rootMargin="0px 0px -10% 0px"
+                badgePosition="top-left"
+                outlineInsetClass="-inset-1.5"
+                className="flex flex-col items-start xl:items-end gap-3 w-full xl:w-auto"
+              >
                 <div className={`flex gap-1 p-1 rounded-none border-2 w-fit transition-all duration-300 ${
                   isDarkMode 
                     ? "bg-[#141418] border-zinc-700 shadow-[3px_3px_0_0_#09090b]" 
@@ -4429,7 +4443,7 @@ export default function App() {
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </div>
+              </ViewportCollabDrag>
             </div>
 
             <div className="w-full">
@@ -4502,7 +4516,7 @@ export default function App() {
           isDarkMode
             ? "border-[#09090b] bg-black text-zinc-100"
             : "border-sky-200/80 bg-[#38BDF8] text-zinc-900"
-        } w-full min-h-screen md:h-screen flex flex-col justify-start px-6 md:px-12 lg:px-24 pt-4 sm:pt-6 md:pt-8 pb-10 md:pb-16 transition-colors duration-500`}
+        } w-full min-h-screen md:h-screen flex flex-col justify-start px-6 md:px-12 lg:px-24 pt-8 sm:pt-10 md:pt-12 pb-10 md:pb-16 transition-colors duration-500`}
       >
         {/* Full-bleed Originkit Pixel Art Night / Day Background */}
         <div
@@ -4537,8 +4551,17 @@ export default function App() {
           {/* Column 1 & 2 Wrapper */}
           <div className="flex flex-col gap-8 md:contents">
             {/* Column 1: Personal Coordinates */}
-            <div 
-              className="md:col-span-1 flex flex-col gap-3 relative z-20"
+            <ViewportCollabDrag
+              revealId="footer-coords"
+              memberIndex={2}
+              fromOffset={{ x: -32, y: 14 }}
+              cursorFlyFrom={{ x: 18, y: -16 }}
+              delay={0.04}
+              duration={0.76}
+              rootMargin="0px 0px -6% 0px"
+              badgePosition="top-right"
+              outlineInsetClass="-inset-2"
+              className="md:col-span-1 flex flex-col gap-3 relative z-20 w-fit max-w-full"
             >
               <div className="flex flex-col gap-1 md:gap-1.5 items-start text-left">
                 <a 
@@ -4571,11 +4594,20 @@ export default function App() {
                   © 2026
                 </span>
               </div>
-            </div>
+            </ViewportCollabDrag>
 
             {/* Column 2: Social Connectivity */}
-            <div 
-              className="md:col-span-1 flex flex-col gap-2 items-start md:items-center justify-start relative z-20"
+            <ViewportCollabDrag
+              revealId="footer-socials"
+              memberIndex={3}
+              fromOffset={{ x: 0, y: 18 }}
+              cursorFlyFrom={{ x: 16, y: -16 }}
+              delay={0.09}
+              duration={0.76}
+              rootMargin="0px 0px -6% 0px"
+              badgePosition="top-right"
+              outlineInsetClass="-inset-2"
+              className="md:col-span-1 flex flex-col gap-2 items-start md:items-center justify-start relative z-20 md:justify-self-center w-fit"
             >
               <div className="flex flex-row gap-3 sm:gap-4 items-center justify-start md:justify-center pointer-events-auto pt-0.5 md:pt-1">
                 <a
@@ -4635,12 +4667,21 @@ export default function App() {
                   <PixelXIcon className="w-[20px] h-[20px] sm:w-[24px] sm:h-[24px]" />
                 </a>
               </div>
-            </div>
+            </ViewportCollabDrag>
           </div>
 
           {/* Column 3: Site Navigation */}
-          <div 
-            className="md:col-span-1 flex flex-col items-end justify-start relative z-20"
+          <ViewportCollabDrag
+            revealId="footer-nav"
+            memberIndex={4}
+            fromOffset={{ x: 32, y: 14 }}
+            cursorFlyFrom={{ x: -18, y: -16 }}
+            delay={0.14}
+            duration={0.76}
+            rootMargin="0px 0px -6% 0px"
+            badgePosition="top-left"
+            outlineInsetClass="-inset-2"
+            className="md:col-span-1 flex flex-col items-end justify-start relative z-20 justify-self-end w-fit"
           >
             <div className="flex flex-col gap-1 md:gap-1.5 items-end text-right pointer-events-auto">
               <a
@@ -4703,7 +4744,7 @@ export default function App() {
                 />
               </button>
             </div>
-          </div>
+          </ViewportCollabDrag>
         </div>
         </div>
       </motion.footer>
