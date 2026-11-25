@@ -12,15 +12,25 @@ interface RevealOptions {
 const DEFAULTS = {
   fit: "cover" as Fit,
   focusY: 19,
-  columns: 200,
-  ramp: " .:-=+*#%@",
+  columns: 92,
   invert: false,
-  contrast: 100,
+  contrast: 105,
   colorMode: "mono" as ColorMode,
   inkColor: "#FFFFFF",
   reveal: true,
   revealOptions: { size: 80, softness: 16 } as RevealOptions,
 };
+
+// 4x4 Bayer ordered dithering matrix normalized to [0, 1)
+const BAYER_4X4: readonly number[][] = [
+  [0 / 16, 8 / 16, 2 / 16, 10 / 16],
+  [12 / 16, 4 / 16, 14 / 16, 6 / 16],
+  [3 / 16, 11 / 16, 1 / 16, 9 / 16],
+  [15 / 16, 7 / 16, 13 / 16, 5 / 16],
+];
+
+// Quantized 16-bit pixel alpha ramp (0 = background shows through)
+const PIXEL_ALPHA_LEVELS = [0, 0.24, 0.44, 0.66, 0.86, 1] as const;
 
 const contrastAt = (value: number) => 0.5 + (value / 100) * 2;
 
@@ -45,7 +55,7 @@ function placeRect(
   return { dx: (boxW - dw) / 2, dy: (boxH - dh) * f, dw, dh };
 }
 
-interface AsciiImageProps {
+interface PixelImageProps {
   image?: { src: string; srcSet?: string; alt?: string } | string;
   fit?: Fit;
   focusY?: number;
@@ -66,13 +76,12 @@ function resolveImageSrc(image: unknown): string | undefined {
   return (image as { src?: string }).src || undefined;
 }
 
-function __OriginkitBase_AsciiImage(props: AsciiImageProps) {
+function PixelDitherPortraitCanvas(props: PixelImageProps) {
   const {
     image,
     fit = DEFAULTS.fit,
     focusY = DEFAULTS.focusY,
     columns = DEFAULTS.columns,
-    ramp = DEFAULTS.ramp,
     invert = DEFAULTS.invert,
     contrast = DEFAULTS.contrast,
     colorMode = DEFAULTS.colorMode,
@@ -105,7 +114,6 @@ function __OriginkitBase_AsciiImage(props: AsciiImageProps) {
     const canvas: HTMLCanvasElement = canvasEl;
     const ctx: CanvasRenderingContext2D = context;
 
-    const chars = ramp && ramp.length > 0 ? ramp : DEFAULTS.ramp;
     const punch = contrastAt(contrast);
 
     let raf = 0;
@@ -126,18 +134,16 @@ function __OriginkitBase_AsciiImage(props: AsciiImageProps) {
       return { w, h, dpr };
     }
 
-    function buildAscii() {
+    function buildPixels() {
       const img = imgRef.current;
       if (!img) return;
       const { w, h, dpr } = getSize();
       canvas.width = Math.max(1, Math.round(w * dpr));
       canvas.height = Math.max(1, Math.round(h * dpr));
 
-      const cols = Math.max(8, Math.round(columns));
-      const cellW = (w * dpr) / cols;
-      const fontPx = cellW * 1.7;
-      const cellH = fontPx;
-      const rows = Math.max(1, Math.floor((h * dpr) / cellH));
+      const cols = Math.max(16, Math.round(columns));
+      const cellSize = (w * dpr) / cols;
+      const rows = Math.max(1, Math.ceil((h * dpr) / cellSize));
 
       let sampler = samplerRef.current;
       if (!sampler) {
@@ -160,10 +166,10 @@ function __OriginkitBase_AsciiImage(props: AsciiImageProps) {
       sctx.clearRect(0, 0, cols, rows);
       sctx.drawImage(
         img,
-        place.dx / cellW,
-        place.dy / cellH,
-        place.dw / cellW,
-        place.dh / cellH
+        place.dx / cellSize,
+        place.dy / cellSize,
+        place.dw / cellSize,
+        place.dh / cellSize
       );
 
       let data: Uint8ClampedArray;
@@ -184,16 +190,19 @@ function __OriginkitBase_AsciiImage(props: AsciiImageProps) {
       const octx = off.getContext("2d");
       if (!octx) return;
       octx.clearRect(0, 0, off.width, off.height);
-      octx.font = fontPx.toFixed(2) + "px ui-monospace, monospace";
-      octx.textBaseline = "top";
+      octx.imageSmoothingEnabled = false;
 
-      const last = chars.length - 1;
+      const maxLevel = PIXEL_ALPHA_LEVELS.length - 1;
       const fadeMarginX = 0.12;
       const fadeMarginY = 0.12;
 
       for (let r = 0; r < rows; r++) {
         const normY = rows > 1 ? r / (rows - 1) : 0.5;
         const edgeY = Math.min(normY / fadeMarginY, (1 - normY) / fadeMarginY, 1);
+        const y0 = Math.round(r * cellSize);
+        const y1 = Math.round((r + 1) * cellSize);
+        const ph = y1 - y0;
+        if (ph <= 0) continue;
 
         for (let c = 0; c < cols; c++) {
           const normX = cols > 1 ? c / (cols - 1) : 0.5;
@@ -211,21 +220,41 @@ function __OriginkitBase_AsciiImage(props: AsciiImageProps) {
           if (invert) lum = 1 - lum;
 
           lum = lum * smoothFade;
-
           lum = lum < 0 ? 0 : lum > 1 ? 1 : lum;
-          const ch = chars[Math.round(lum * last)];
-          if (ch === " ") continue;
-          octx.fillStyle =
-            colorMode === "image"
-              ? `rgb(${Math.min(255, rr + 30)}, ${Math.min(
-                  255,
-                  gg + 30
-                )}, ${Math.min(255, bb + 30)})`
-              : inkColor;
-          octx.fillText(ch, c * cellW, r * cellH);
+
+          // Apply 4x4 Bayer ordered dithering to quantize into crisp pixel tone steps
+          const scaled = lum * maxLevel;
+          const baseLevel = Math.floor(scaled);
+          const frac = scaled - baseLevel;
+          const bayer = BAYER_4X4[r & 3][c & 3];
+          const level =
+            frac > bayer ? Math.min(maxLevel, baseLevel + 1) : baseLevel;
+
+          if (level <= 0) continue;
+
+          const x0 = Math.round(c * cellSize);
+          const x1 = Math.round((c + 1) * cellSize);
+          const pw = x1 - x0;
+          if (pw <= 0) continue;
+
+          octx.globalAlpha = PIXEL_ALPHA_LEVELS[level];
+          if (colorMode === "image") {
+            // 16-bit color quantization (32-step per channel)
+            const qr = Math.round(rr / 32) * 32;
+            const qg = Math.round(gg / 32) * 32;
+            const qb = Math.round(bb / 32) * 32;
+            octx.fillStyle = `rgb(${Math.min(255, qr)}, ${Math.min(
+              255,
+              qg
+            )}, ${Math.min(255, qb)})`;
+          } else {
+            octx.fillStyle = inkColor;
+          }
+          octx.fillRect(x0, y0, pw, ph);
         }
       }
 
+      octx.globalAlpha = 1;
       coverRect = place;
     }
 
@@ -271,6 +300,7 @@ function __OriginkitBase_AsciiImage(props: AsciiImageProps) {
       const off = offRef.current;
       if (!off) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.imageSmoothingEnabled = false;
       ctx.drawImage(off, 0, 0);
 
       const img = imgRef.current;
@@ -310,6 +340,7 @@ function __OriginkitBase_AsciiImage(props: AsciiImageProps) {
       pctx.globalCompositeOperation = "destination-in";
       pctx.drawImage(mask, 0, 0);
       pctx.globalCompositeOperation = "source-over";
+      ctx.imageSmoothingEnabled = true;
       ctx.drawImage(photo, 0, 0);
     }
 
@@ -361,19 +392,23 @@ function __OriginkitBase_AsciiImage(props: AsciiImageProps) {
     function onLeave() {
       pointer.current.inside = false;
       seededRef.current = false;
+      paint();
     }
 
-    const io = new IntersectionObserver(([entry]) => {
-      isVisible = entry.isIntersecting;
-      if (isVisible) {
-        paint();
-        if (pointer.current.inside && reveal) {
-          startLoop();
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible) {
+          paint();
+          if (pointer.current.inside && reveal) {
+            startLoop();
+          }
+        } else {
+          stopLoop();
         }
-      } else {
-        stopLoop();
-      }
-    }, { threshold: 0.05 });
+      },
+      { threshold: 0.05 }
+    );
     io.observe(canvas);
 
     const img = new Image();
@@ -381,7 +416,7 @@ function __OriginkitBase_AsciiImage(props: AsciiImageProps) {
     img.onload = () => {
       if (!alive) return;
       imgRef.current = img;
-      buildAscii();
+      buildPixels();
       paint();
       if (reveal && pointer.current.inside && isVisible) {
         startLoop();
@@ -392,7 +427,7 @@ function __OriginkitBase_AsciiImage(props: AsciiImageProps) {
     let ro: ResizeObserver | null = null;
     if (typeof ResizeObserver !== "undefined") {
       ro = new ResizeObserver(() => {
-        buildAscii();
+        buildPixels();
         paint();
       });
       ro.observe(canvas);
@@ -413,7 +448,6 @@ function __OriginkitBase_AsciiImage(props: AsciiImageProps) {
     fit,
     focusY,
     columns,
-    ramp,
     invert,
     contrast,
     colorMode,
@@ -428,22 +462,34 @@ function __OriginkitBase_AsciiImage(props: AsciiImageProps) {
       ref={canvasRef}
       aria-label={
         typeof image === "object"
-          ? (image?.alt ?? "ASCII art")
-          : "ASCII art"
+          ? (image?.alt ?? "Pixel art portrait")
+          : "Pixel art portrait"
       }
       style={{
         ...style,
         display: "block",
         width: "100%",
         height: "100%",
+        imageRendering: "pixelated",
         cursor: reveal ? "crosshair" : "default",
       }}
     />
   );
 }
 
-export function AsciiImage(props: AsciiImageProps) {
-  return <__OriginkitBase_AsciiImage fit="cover" focusY={30} columns={150} {...props} />;
+export function PixelImage(props: PixelImageProps) {
+  return (
+    <PixelDitherPortraitCanvas
+      fit="cover"
+      focusY={30}
+      columns={92}
+      {...props}
+    />
+  );
+}
+
+export function AsciiImage(props: PixelImageProps) {
+  return <PixelImage {...props} />;
 }
 
 interface InkRevealPortraitProps {
@@ -477,6 +523,7 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
           alt="Rafael Portrait"
           loading="lazy"
           className="w-full h-full object-cover select-none pointer-events-none"
+          style={{ imageRendering: "pixelated" }}
         />
       </div>
     );
@@ -505,11 +552,11 @@ export const InkRevealPortrait: React.FC<InkRevealPortraitProps> = ({
       }}
       onMouseMove={onMouseMove}
     >
-      <AsciiImage
+      <PixelImage
         image={imgDark}
         fit="cover"
         focusY={30}
-        columns={150}
+        columns={92}
         inkColor={inkColor}
         reveal={true}
         revealOptions={{ size: 85, softness: 18 }}

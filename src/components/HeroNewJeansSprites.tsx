@@ -673,10 +673,9 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
       const width = trackRef.current?.clientWidth || window.innerWidth || 1024;
       const isDesktop = width >= 768;
       const spriteWidth = isDesktop ? 44 : 34;
-      const minX = isDesktop ? 24 : 16;
-      const maxX = isDesktop
-        ? Math.max(minX + 260, Math.min(width - spriteWidth - 20, width * 0.56))
-        : Math.max(minX + 180, width - spriteWidth - 16);
+      const pad = Math.max(20, Math.min(56, width * 0.05));
+      const minX = pad;
+      const maxX = Math.max(minX + 60, width - spriteWidth - pad);
       return { width, isDesktop, spriteWidth, minX, maxX };
     };
 
@@ -698,10 +697,10 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
       let bestCandidate = Math.round(minX + Math.random() * span);
       let bestScore = -Infinity;
 
-      for (let attempt = 0; attempt < 12; attempt++) {
+      for (let attempt = 0; attempt < 14; attempt++) {
         const candidate = Math.round(minX + Math.random() * span);
         const travelDist = Math.abs(candidate - curX);
-        if (travelDist < Math.min(60, span * 0.22)) continue;
+        if (travelDist < Math.min(90, span * 0.18)) continue;
 
         let nearestPeerDist = Infinity;
         runtimeRef.current.forEach((other, oIdx) => {
@@ -711,7 +710,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
           if (d < nearestPeerDist) nearestPeerDist = d;
         });
 
-        const score = Math.min(nearestPeerDist, 85) + Math.min(travelDist, 140) * 0.2;
+        const score = Math.min(nearestPeerDist, 110) + Math.min(travelDist, 220) * 0.25;
         if (score > bestScore) {
           bestScore = score;
           bestCandidate = candidate;

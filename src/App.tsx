@@ -60,6 +60,13 @@ import {
 } from "./components/HeroPixelCat";
 import { HeroNewJeansSprites } from "./components/HeroNewJeansSprites";
 import { PixelCornerBrackets } from "./components/PixelCornerBrackets";
+import { PixelMenuTriggerIcon } from "./components/PixelMenuTriggerIcon";
+import {
+  PixelLinkedInIcon,
+  PixelGitHubIcon,
+  PixelFacebookIcon,
+  PixelXIcon,
+} from "./components/PixelSocialIcons";
 import { GameOverModal, type GameOverReason } from "./components/GameOverModal";
 
 const CurvedMenu = lazy(() =>
@@ -279,12 +286,13 @@ const Word = ({
       style={{ 
         x, 
         zIndex: wordZIndex,
-        willChange: "transform",
-        color: isItalic ? "var(--theme-color-hex)" : undefined
+        willChange: "transform"
       }}
       className={`relative inline-block transition-colors duration-300 my-0.5 mx-[1px] ${
         isItalic
-          ? "font-display italic font-normal pr-1"
+          ? isDarkMode
+            ? "font-display italic font-normal pr-1 text-zinc-100"
+            : "font-display italic font-normal pr-1 text-zinc-950"
           : isDarkMode
             ? "text-zinc-100 font-light"
             : "text-zinc-900 font-light"
@@ -3867,14 +3875,14 @@ export default function App() {
         <div className={isFooterLanded ? "pointer-events-none" : "pointer-events-auto"}>
           {(() => {
             const isButtonLight = isCurvedMenuOpen ? !isDarkMode : isDarkMode;
-            const lineColorClass = isButtonLight ? "bg-white" : "bg-zinc-950";
             return (
               <motion.button
                 onClick={() => setIsCurvedMenuOpen(!isCurvedMenuOpen)}
-                whileHover={{ y: -1 }}
+                whileHover={{ y: -2 }}
                 whileTap={{ x: 1, y: 1 }}
+                transition={{ duration: 0.12, ease: (t) => Math.min(1, Math.floor(t * 3) / 3) }}
                 initial={{ scale: 1 }}
-                className={`w-[48px] h-[48px] md:w-[52px] md:h-[52px] flex justify-center items-center relative rounded-none border-2 cursor-pointer group transition-colors duration-200 ${
+                className={`w-[48px] h-[48px] md:w-[52px] md:h-[52px] flex justify-center items-center relative rounded-none border-2 cursor-pointer group transition-colors duration-150 ${
                   isButtonLight
                     ? "bg-[#141418] border-zinc-700 text-white"
                     : "bg-[#f6f6f8] border-zinc-800 text-zinc-900"
@@ -3888,7 +3896,7 @@ export default function App() {
               >
                 {/* Floating Pixel Hover Tooltip */}
                 {!isCurvedMenuOpen && (
-                  <div className="absolute right-full mr-3 top-1/2 -translate-y-1/2 pointer-events-none opacity-0 group-hover:opacity-100 group-hover:translate-x-0 translate-x-1.5 transition-all duration-200 ease-out whitespace-nowrap z-20">
+                  <div className="absolute right-full mr-3 top-1/2 -translate-y-1/2 pointer-events-none opacity-0 group-hover:opacity-100 group-hover:translate-x-0 translate-x-1.5 transition-all duration-150 ease-linear whitespace-nowrap z-20">
                     <span
                       className={`inline-block px-2 py-1 rounded-none border-2 text-[10px] font-mono font-bold tracking-wider uppercase ${
                         isButtonLight
@@ -3901,42 +3909,8 @@ export default function App() {
                   </div>
                 )}
 
-                {/* Crisp Pixel Hamburger-to-X Bars */}
-                <div className="relative w-[22px] md:w-[24px] h-[18px] md:h-[20px] z-10">
-                  {/* Top Pixel Bar */}
-                  <motion.div
-                    variants={{
-                      closed: { y: -7, rotate: 0, width: "100%" },
-                      open: { y: 0, rotate: 45, width: "100%" }
-                    }}
-                    animate={isCurvedMenuOpen ? "open" : "closed"}
-                    transition={{ type: "spring", stiffness: 380, damping: 26 }}
-                    className={`absolute top-1/2 left-0 h-[3px] w-full -mt-[1.5px] rounded-none transition-colors duration-300 ${lineColorClass}`}
-                    style={{ originX: 0.5, originY: 0.5 }}
-                  />
-                  {/* Middle Pixel Bar */}
-                  <motion.div
-                    variants={{
-                      closed: { opacity: 1, scaleX: 1, width: "70%" },
-                      open: { opacity: 0, scaleX: 0, width: "70%" }
-                    }}
-                    animate={isCurvedMenuOpen ? "open" : "closed"}
-                    transition={{ type: "spring", stiffness: 380, damping: 26 }}
-                    className={`absolute top-1/2 right-0 h-[3px] -mt-[1.5px] rounded-none transition-colors duration-300 ${lineColorClass}`}
-                    style={{ originX: 1, originY: 0.5 }}
-                  />
-                  {/* Bottom Pixel Bar */}
-                  <motion.div
-                    variants={{
-                      closed: { y: 7, rotate: 0, width: "100%" },
-                      open: { y: 0, rotate: -45, width: "100%" }
-                    }}
-                    animate={isCurvedMenuOpen ? "open" : "closed"}
-                    transition={{ type: "spring", stiffness: 380, damping: 26 }}
-                    className={`absolute top-1/2 left-0 h-[3px] w-full -mt-[1.5px] rounded-none transition-colors duration-300 ${lineColorClass}`}
-                    style={{ originX: 0.5, originY: 0.5 }}
-                  />
-                </div>
+                {/* Crisp 16-bit Animated Pixel Art Trigger Icon */}
+                <PixelMenuTriggerIcon isOpen={isCurvedMenuOpen} />
               </motion.button>
             );
           })()}
@@ -4354,7 +4328,7 @@ export default function App() {
               >
                 {TRANSLATIONS[currentLang].selected || "Selected"}{" "}
                 <br className="hidden md:block" />
-                <em className="font-display italic" style={{ color: "var(--theme-color-hex)" }}>{TRANSLATIONS[currentLang].worksTitle || "Works"}</em>
+                <em className="font-display italic">{TRANSLATIONS[currentLang].worksTitle || "Works"}</em>
               </motion.h2>
 
               <div className="flex flex-col items-start xl:items-end gap-3 w-full xl:w-auto">
@@ -4623,59 +4597,57 @@ export default function App() {
                   href="https://www.linkedin.com/in/rafael-abad-1ba458417"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110 ${
+                  className={`transition-transform duration-100 pointer-events-auto flex items-center justify-center p-1 rounded-none hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] ${
                     isDarkMode
                       ? "text-zinc-300 hover:text-white"
                       : "text-zinc-900/85 hover:text-black"
                   }`}
                   title="LinkedIn"
+                  aria-label="LinkedIn"
                 >
-                  <Linkedin size={20} className="sm:w-[24px] sm:h-[24px]" />
+                  <PixelLinkedInIcon className="w-[20px] h-[20px] sm:w-[24px] sm:h-[24px]" />
                 </a>
                 <a
                   href="https://github.com/saaikii"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110 ${
+                  className={`transition-transform duration-100 pointer-events-auto flex items-center justify-center p-1 rounded-none hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] ${
                     isDarkMode
                       ? "text-zinc-300 hover:text-white"
                       : "text-zinc-900/85 hover:text-black"
                   }`}
                   title="Github"
+                  aria-label="GitHub"
                 >
-                  <Github size={20} className="sm:w-[24px] sm:h-[24px]" />
+                  <PixelGitHubIcon className="w-[20px] h-[20px] sm:w-[24px] sm:h-[24px]" />
                 </a>
                 <a
                   href="https://www.facebook.com/saikiiiiii/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110 ${
+                  className={`transition-transform duration-100 pointer-events-auto flex items-center justify-center p-1 rounded-none hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] ${
                     isDarkMode
-                      ? "text-zinc-300 hover:text-[#1877F2]"
-                      : "text-zinc-900/85 hover:text-[#1877F2]"
+                      ? "text-zinc-300 hover:text-white"
+                      : "text-zinc-900/85 hover:text-black"
                   }`}
                   title="Facebook"
+                  aria-label="Facebook"
                 >
-                  <Facebook size={20} className="sm:w-[24px] sm:h-[24px]" />
+                  <PixelFacebookIcon className="w-[20px] h-[20px] sm:w-[24px] sm:h-[24px]" />
                 </a>
                 <a
                   href="https://x.com/saitokki13"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`transition-colors duration-300 pointer-events-auto flex items-center justify-center p-1 hover:scale-110 ${
+                  className={`transition-transform duration-100 pointer-events-auto flex items-center justify-center p-1 rounded-none hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] ${
                     isDarkMode
                       ? "text-zinc-300 hover:text-white"
                       : "text-zinc-900/85 hover:text-black"
                   }`}
                   title="Twitter / X"
+                  aria-label="Twitter / X"
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="w-[20px] h-[20px] sm:w-[24px] sm:h-[24px] fill-current"
-                    aria-hidden="true"
-                  >
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
+                  <PixelXIcon className="w-[20px] h-[20px] sm:w-[24px] sm:h-[24px]" />
                 </a>
               </div>
             </div>
@@ -5383,10 +5355,7 @@ export default function App() {
                     className="text-3xl xs:text-4xl sm:text-5xl lg:text-[4.2rem] font-normal tracking-tight leading-[1.0] lg:leading-[0.95]"
                   >
                     {TRANSLATIONS[currentLang].letsBuild} <br />{" "}
-                    <em 
-                      className="font-display italic transition-colors duration-300"
-                      style={{ color: "var(--theme-color-hex, " + activeTheme.hex + ")" }}
-                    >
+                    <em className="font-display italic transition-colors duration-300">
                       {TRANSLATIONS[currentLang].together}
                     </em>
                   </motion.h2>

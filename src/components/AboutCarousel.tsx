@@ -361,8 +361,7 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                 }`}
               >
                 <span
-                  className={`text-[11px] transition-colors ${shouldShake ? "font-bold opacity-100" : "opacity-60"}`}
-                  style={{ color: isActive || shouldShake ? "var(--theme-color-hex)" : undefined }}
+                  className={`text-[11px] transition-colors ${shouldShake || isActive ? "font-bold opacity-100" : "opacity-60"}`}
                 >
                   {s.number}
                 </span>
@@ -746,7 +745,7 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                       transition={{ duration: 0.38, delay: 0.03, ease: [0.16, 1, 0.3, 1] }}
                       className="w-full md:w-[26%] shrink-0 flex items-baseline justify-between md:justify-start"
                     >
-                      <span className={`font-mono text-sm sm:text-base font-bold tracking-wider transition-colors duration-300 group-hover:text-[var(--theme-color-hex)] ${
+                      <span className={`font-mono text-sm sm:text-base font-bold tracking-wider transition-colors duration-300 ${
                         isDarkMode ? "text-zinc-200" : "text-black"
                       }`}>
                         2022 — 2026
@@ -762,7 +761,7 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                       className="flex-1 flex flex-col"
                     >
                       <div className="flex items-center justify-between gap-4">
-                        <h4 className={`text-xl sm:text-2xl md:text-[1.7rem] font-semibold tracking-tight transition-all duration-300 group-hover:translate-x-1.5 group-hover:text-[var(--theme-color-hex)] ${
+                        <h4 className={`text-xl sm:text-2xl md:text-[1.7rem] font-semibold tracking-tight transition-transform duration-300 group-hover:translate-x-1.5 ${
                           isDarkMode ? "text-white" : "text-black"
                         }`}>
                           B.S. in Information Technology
@@ -805,7 +804,7 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                       transition={{ duration: 0.38, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
                       className="w-full md:w-[26%] shrink-0 flex items-baseline justify-between md:justify-start"
                     >
-                      <span className={`font-mono text-sm sm:text-base font-bold tracking-wider transition-colors duration-300 group-hover:text-[var(--theme-color-hex)] ${
+                      <span className={`font-mono text-sm sm:text-base font-bold tracking-wider transition-colors duration-300 ${
                         isDarkMode ? "text-zinc-200" : "text-black"
                       }`}>
                         486 HOURS
@@ -821,7 +820,7 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                       className="flex-1 flex flex-col"
                     >
                       <div className="flex items-center justify-between gap-4">
-                        <h4 className={`text-xl sm:text-2xl md:text-[1.7rem] font-semibold tracking-tight transition-all duration-300 group-hover:translate-x-1.5 group-hover:text-[var(--theme-color-hex)] ${
+                        <h4 className={`text-xl sm:text-2xl md:text-[1.7rem] font-semibold tracking-tight transition-transform duration-300 group-hover:translate-x-1.5 ${
                           isDarkMode ? "text-white" : "text-black"
                         }`}>
                           IT / Systems Development Intern
@@ -884,7 +883,7 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                         transition={{ duration: 0.38, delay: index * 0.07 + 0.03, ease: [0.16, 1, 0.3, 1] }}
                         className="w-full md:w-[26%] shrink-0 flex flex-row md:flex-col justify-between md:justify-start items-baseline gap-1"
                       >
-                        <span className={`font-mono text-sm sm:text-base font-bold tracking-wider transition-colors duration-300 group-hover:text-[var(--theme-color-hex)] ${
+                        <span className={`font-mono text-sm sm:text-base font-bold tracking-wider transition-colors duration-300 ${
                           isDarkMode ? "text-zinc-200" : "text-black"
                         }`}>
                           {cert.code}
@@ -905,7 +904,7 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                         className="flex-1 flex flex-col"
                       >
                         <div className="flex items-center justify-between gap-4">
-                          <h4 className={`text-lg sm:text-xl md:text-2xl font-semibold tracking-tight transition-all duration-300 group-hover:translate-x-1.5 group-hover:text-[var(--theme-color-hex)] ${
+                          <h4 className={`text-lg sm:text-xl md:text-2xl font-semibold tracking-tight transition-transform duration-300 group-hover:translate-x-1.5 ${
                             isDarkMode ? "text-white" : "text-black"
                           }`}>
                             {cert.title}

@@ -1,13 +1,12 @@
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "motion/react";
+import { PixelCornerBrackets } from "./PixelCornerBrackets";
 import {
-  Facebook,
-  Github,
-  Linkedin,
-  ArrowUpRight,
-  Sun,
-  Moon,
-} from "lucide-react";
+  PixelFacebookIcon,
+  PixelLinkedInIcon,
+  PixelGitHubIcon,
+  PixelXIcon,
+} from "./PixelSocialIcons";
 
 interface CurvedMenuProps {
   isOpen: boolean;
@@ -16,12 +15,87 @@ interface CurvedMenuProps {
   scrollToSection: (e: React.MouseEvent | undefined, id: string) => void;
   currentLang: string;
   isDarkMode: boolean;
-  toggleTheme: () => void;
+  toggleTheme: (e?: React.MouseEvent) => void;
   LANGUAGES?: Array<{ code: string; name: string; initial: string; enName: string }>;
-  handleLangChange?: (lang: any) => void;
+  handleLangChange?: (lang: unknown) => void;
   TRANSLATIONS: Record<string, Record<string, string>>;
   handleContactAction: () => void;
 }
+
+// Quantized stepped easing for crisp retro 8-bit animation cadence
+const pixelSteps = (count: number) => (t: number) =>
+  Math.min(1, Math.floor(t * count) / count);
+
+const CURVE_ROW_COUNT = 24;
+const CURVE_STAIRCASE = Array.from({ length: CURVE_ROW_COUNT }, (_, idx) => {
+  const norm = (idx - (CURVE_ROW_COUNT - 1) / 2) / ((CURVE_ROW_COUNT - 1) / 2);
+  const xStart = Math.round(9 * (1 - norm * norm));
+  const width = 16 - xStart;
+  const distFromCenter = Math.abs(idx - (CURVE_ROW_COUNT - 1) / 2);
+  const hasDitherPip = idx % 2 === 0 && xStart > 0;
+  return { idx, xStart, width, distFromCenter, hasDitherPip };
+});
+
+const PixelArrowUpRight: React.FC<{ className?: string }> = ({ className = "" }) => (
+  <svg
+    viewBox="0 0 8 8"
+    fill="currentColor"
+    shapeRendering="crispEdges"
+    className={`w-4 h-4 shrink-0 ${className}`}
+    aria-hidden="true"
+  >
+    <rect x="2" y="1" width="5" height="1" />
+    <rect x="6" y="2" width="1" height="4" />
+    <rect x="5" y="2" width="1" height="1" />
+    <rect x="4" y="3" width="1" height="1" />
+    <rect x="3" y="4" width="1" height="1" />
+    <rect x="2" y="5" width="1" height="1" />
+    <rect x="1" y="6" width="1" height="1" />
+  </svg>
+);
+
+const PixelMenuCaret: React.FC<{ className?: string }> = ({ className = "" }) => (
+  <svg
+    viewBox="0 0 5 7"
+    fill="currentColor"
+    shapeRendering="crispEdges"
+    className={`w-3 h-4 shrink-0 ${className}`}
+    aria-hidden="true"
+  >
+    <rect x="0" y="0" width="1" height="7" />
+    <rect x="1" y="1" width="1" height="5" />
+    <rect x="2" y="2" width="1" height="3" />
+    <rect x="3" y="3" width="1" height="1" />
+  </svg>
+);
+
+const PixelSunIcon: React.FC = () => (
+  <svg viewBox="0 0 11 11" fill="currentColor" shapeRendering="crispEdges" className="w-3.5 h-3.5 shrink-0" aria-hidden="true">
+    <rect x="5" y="0" width="1" height="2" />
+    <rect x="5" y="9" width="1" height="2" />
+    <rect x="0" y="5" width="2" height="1" />
+    <rect x="9" y="5" width="2" height="1" />
+    <rect x="1" y="1" width="1" height="1" />
+    <rect x="9" y="1" width="1" height="1" />
+    <rect x="1" y="9" width="1" height="1" />
+    <rect x="9" y="9" width="1" height="1" />
+    <rect x="4" y="3" width="3" height="5" />
+    <rect x="3" y="4" width="5" height="3" />
+  </svg>
+);
+
+const PixelMoonIcon: React.FC = () => (
+  <svg viewBox="0 0 11 11" fill="currentColor" shapeRendering="crispEdges" className="w-3.5 h-3.5 shrink-0" aria-hidden="true">
+    <rect x="4" y="1" width="3" height="1" />
+    <rect x="2" y="2" width="3" height="1" />
+    <rect x="1" y="3" width="3" height="1" />
+    <rect x="1" y="4" width="2" height="3" />
+    <rect x="1" y="7" width="3" height="1" />
+    <rect x="2" y="8" width="5" height="1" />
+    <rect x="4" y="9" width="4" height="1" />
+    <rect x="7" y="7" width="2" height="2" />
+  </svg>
+);
 
 export const CurvedMenu: React.FC<CurvedMenuProps> = ({
   isOpen,
@@ -35,53 +109,39 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
   handleContactAction,
 }) => {
   const isMenuDark = !isDarkMode;
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
 
-  // Animation variants for the SVG quadratic bezier curve left edge
-  const curveVariants = {
-    initial: {
-      d: "M100 0 L100 600 L100 600 Q100 300 100 0 Z",
-    },
-    open: {
-      d: "M100 0 L100 600 L0 600 Q100 300 0 0 Z",
-      transition: { duration: 0.48, ease: [0.16, 1, 0.3, 1] },
-    },
-    closed: {
-      d: "M100 0 L100 600 L100 600 Q100 300 100 0 Z",
-      transition: { duration: 0.38, ease: [0.16, 1, 0.3, 1] },
-    },
-  };
-
-  // Sidebar container slide variants
+  // Retro stepped sidebar slide variants
   const menuVariants = {
     initial: { x: "100%" },
     open: {
       x: "0%",
-      transition: { duration: 0.48, ease: [0.16, 1, 0.3, 1] },
+      transition: { duration: 0.42, ease: pixelSteps(10) },
     },
     closed: {
       x: "100%",
-      transition: { duration: 0.38, ease: [0.16, 1, 0.3, 1] },
+      transition: { duration: 0.34, ease: pixelSteps(8) },
     },
   };
 
-  // Nav link slide up animations
+  // Stepped nav link pop-in animation
   const slideUpVariants = {
-    initial: { y: 24, opacity: 0 },
+    initial: { y: 20, opacity: 0 },
     open: (i: number) => ({
       y: 0,
       opacity: 1,
       transition: {
-        duration: 0.45,
-        ease: [0.16, 1, 0.3, 1],
-        delay: 0.05 + i * 0.025,
+        duration: 0.32,
+        ease: pixelSteps(5),
+        delay: 0.08 + i * 0.045,
       },
     }),
     closed: {
-      y: 12,
+      y: 10,
       opacity: 0,
       transition: {
-        duration: 0.25,
-        ease: [0.16, 1, 0.3, 1],
+        duration: 0.2,
+        ease: pixelSteps(4),
       },
     },
   };
@@ -93,6 +153,9 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
     { id: "contact", titleKey: "letsTalk", label: "CONTACT" },
   ];
 
+  const pixelFill = isMenuDark ? "#09090b" : "#ffffff";
+  const pixelEdgeTrim = isMenuDark ? "#27272a" : "#d4d4d8";
+
   return (
     <motion.div
       id="curved-menu-root"
@@ -101,65 +164,156 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
       exit="closed"
       className="fixed inset-0 z-[110] pointer-events-none"
     >
-      {/* Dimmed Overlay */}
+      {/* Dithered Pixel Overlay Backdrop */}
       <motion.div
         variants={{
           initial: { opacity: 0 },
-          open: { opacity: 0.65 },
+          open: { opacity: 0.72 },
           closed: { opacity: 0 },
         }}
-        transition={{ duration: 0.32, ease: "linear" }}
-        className="absolute inset-0 bg-black/65 cursor-pointer pointer-events-auto"
+        transition={{ duration: 0.28, ease: pixelSteps(5) }}
+        className="absolute inset-0 bg-black/70 cursor-pointer pointer-events-auto"
+        style={{
+          backgroundImage:
+            "radial-gradient(rgba(0, 0, 0, 0.35) 1px, transparent 0)",
+          backgroundSize: "4px 4px",
+        }}
         onClick={onClose}
       />
 
-      {/* Main Curved Sidebar Container */}
+      {/* Main Pixelated Curved Sidebar Container */}
       <motion.nav
         variants={menuVariants}
-        style={{ willChange: "transform" }}
-        className={`absolute top-0 right-0 h-full w-full sm:w-[500px] md:w-[540px] shadow-2xl flex flex-col justify-between pt-6 pr-6 pb-12 pl-8 sm:pl-12 md:pt-8 md:pr-8 md:pb-16 md:pl-20 border-l pointer-events-auto transition-colors duration-500 ${
-          isMenuDark 
-            ? "bg-zinc-950 text-zinc-100 border-zinc-900" 
-            : "bg-white text-zinc-900 border-zinc-100"
+        style={{
+          willChange: "transform",
+          boxShadow: isMenuDark
+            ? "-6px 0 0 0 rgba(0, 0, 0, 0.55)"
+            : "-6px 0 0 0 rgba(24, 24, 27, 0.22)",
+        }}
+        className={`absolute top-0 right-0 h-full w-full sm:w-[500px] md:w-[540px] rounded-none flex flex-col justify-between pt-6 pr-6 pb-12 pl-8 sm:pl-12 md:pt-8 md:pr-8 md:pb-16 md:pl-20 pointer-events-auto transition-colors duration-300 ${
+          isMenuDark
+            ? "bg-zinc-950 text-zinc-100"
+            : "bg-white text-zinc-900"
         }`}
       >
-        {/* Dynamic Curved SVG Border */}
+        {/* Pixelated Stepped Staircase Curve Left Edge */}
         <svg
-          className={`absolute top-0 -left-[99px] w-[100px] h-full stroke-none pointer-events-none transition-colors duration-500 ${
-            isMenuDark ? "fill-zinc-950" : "fill-white"
-          }`}
-          viewBox="0 0 100 600"
+          className="hidden sm:block absolute top-0 -left-[78px] w-[80px] h-full pointer-events-none overflow-visible"
+          viewBox={`0 0 16 ${CURVE_ROW_COUNT}`}
           preserveAspectRatio="none"
+          shapeRendering="crispEdges"
+          aria-hidden="true"
         >
-          <motion.path
-            variants={curveVariants}
-          />
+          {CURVE_STAIRCASE.map((row) => (
+            <motion.g
+              key={row.idx}
+              style={{ transformOrigin: "16px 0px" }}
+              variants={{
+                initial: { scaleX: 0 },
+                open: {
+                  scaleX: 1,
+                  transition: {
+                    duration: 0.36,
+                    ease: pixelSteps(6),
+                    delay: row.distFromCenter * 0.008,
+                  },
+                },
+                closed: {
+                  scaleX: 0,
+                  transition: {
+                    duration: 0.28,
+                    ease: pixelSteps(5),
+                    delay: (11.5 - row.distFromCenter) * 0.006,
+                  },
+                },
+              }}
+            >
+              {/* Main staircase row block */}
+              <rect
+                x={row.xStart}
+                y={row.idx}
+                width={row.width}
+                height={1.05}
+                fill={pixelFill}
+              />
+              {/* 1px crisp pixel outline stair lip */}
+              <rect
+                x={row.xStart}
+                y={row.idx}
+                width={0.65}
+                height={1.05}
+                fill={pixelEdgeTrim}
+              />
+              {/* Checkerboard dither pixel accent along alternating stair steps */}
+              {row.hasDitherPip && (
+                <rect
+                  x={Math.max(0, row.xStart - 1)}
+                  y={row.idx + 0.25}
+                  width={0.55}
+                  height={0.55}
+                  fill={pixelFill}
+                  opacity={0.7}
+                />
+              )}
+            </motion.g>
+          ))}
         </svg>
 
+        {/* Retro Stepped Pixel Corner Brackets */}
+        <PixelCornerBrackets
+          isDarkMode={isMenuDark}
+          size="md"
+          insetClass="inset-3 sm:inset-4"
+          interactive={false}
+        />
+
+        {/* Subtle 8-bit CRT Scanline Texture */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.04]"
+          style={{
+            backgroundImage:
+              "repeating-linear-gradient(0deg, currentColor 0px, currentColor 1px, transparent 1px, transparent 4px)",
+          }}
+        />
+
         {/* --- HEADER --- */}
-        <div className="flex items-center justify-between pointer-events-auto">
-          <span className={`text-[10px] sm:text-[11px] font-mono tracking-[0.25em] font-extrabold uppercase select-none pb-1 border-b transition-colors duration-350 ${
-            isMenuDark ? "text-zinc-500 border-zinc-800" : "text-zinc-400 border-zinc-200"
-          }`}>
-            {TRANSLATIONS[currentLang]?.navigation || "NAVIGATION"}
-          </span>
+        <div className="relative z-10 flex items-center justify-between pointer-events-auto">
+          <div className="flex items-center gap-2">
+            <span
+              className="w-2 h-2 rounded-none shrink-0"
+              style={{ backgroundColor: "var(--theme-color-hex, #3b82f6)" }}
+              aria-hidden="true"
+            />
+            <span
+              className={`text-[10px] sm:text-[11px] font-mono tracking-[0.22em] font-bold uppercase select-none pb-1 border-b-2 transition-colors duration-300 ${
+                isMenuDark
+                  ? "text-zinc-400 border-zinc-800"
+                  : "text-zinc-500 border-zinc-200"
+              }`}
+            >
+              {TRANSLATIONS[currentLang]?.navigation || "NAVIGATION"}
+            </span>
+          </div>
           {/* Spacer of exact dimensions to lay under the overlay button */}
           <div className="w-[46px] h-[46px] md:w-[50px] md:h-[50px] invisible" />
         </div>
 
         {/* --- LINKS --- */}
-        <div className="flex flex-col gap-1 my-auto pr-2">
+        <div className="relative z-10 flex flex-col gap-1 my-auto pr-2">
           {navItems.map((item, index) => {
             const isContact = item.id === "contact";
             const isActive = activeSection === item.id;
+            const isHighlighted = hoveredId === item.id || isActive;
             const localizedName =
-              (TRANSLATIONS[currentLang] || TRANSLATIONS.en)[item.titleKey] || item.label;
+              (TRANSLATIONS[currentLang] || TRANSLATIONS.en)[item.titleKey] ||
+              item.label;
 
             return (
               <div
                 key={item.id}
-                className={`overflow-hidden border-b py-3 sm:py-5 transition-colors duration-300 ${
-                  isMenuDark ? "border-zinc-900" : "border-zinc-100"
+                className={`overflow-hidden border-b-2 border-dashed py-3 sm:py-4 transition-colors duration-200 ${
+                  isMenuDark ? "border-zinc-800/80" : "border-zinc-200"
                 }`}
               >
                 <motion.div
@@ -169,6 +323,10 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
                   initial="initial"
                 >
                   <button
+                    onMouseEnter={() => setHoveredId(item.id)}
+                    onMouseLeave={() => setHoveredId(null)}
+                    onFocus={() => setHoveredId(item.id)}
+                    onBlur={() => setHoveredId(null)}
                     onClick={(e) => {
                       if (isContact) {
                         handleContactAction();
@@ -177,38 +335,57 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
                       }
                       onClose();
                     }}
-                    className="group flex items-baseline w-full text-left font-sans text-4xl sm:text-4xl md:text-5xl font-light tracking-tight transition-all duration-350 py-1"
+                    className="group flex items-center w-full text-left font-display text-4xl sm:text-5xl md:text-6xl tracking-tight py-1 focus:outline-none"
                   >
-                     {/* Number label in fine grey font */}
-                    <span className={`font-mono text-xs sm:text-sm mr-3 sm:mr-4 md:mr-6 transition-colors duration-300 ${
-                      isMenuDark
-                        ? "text-zinc-600 group-hover:text-zinc-400"
-                        : "text-zinc-400 group-hover:text-zinc-600"
-                    }`}>
+                    {/* Retro Pixel Selector Cursor */}
+                    <span
+                      className={`mr-2 sm:mr-3 transition-opacity duration-150 ${
+                        isHighlighted ? "opacity-100" : "opacity-0"
+                      }`}
+                      style={{ color: "var(--theme-color-hex, #3b82f6)" }}
+                    >
+                      <PixelMenuCaret />
+                    </span>
+
+                    {/* Number label */}
+                    <span
+                      className={`font-mono text-xs sm:text-sm mr-3 sm:mr-4 md:mr-5 transition-colors duration-150 tabular-nums ${
+                        isHighlighted
+                          ? isMenuDark
+                            ? "text-zinc-300"
+                            : "text-zinc-700"
+                          : isMenuDark
+                            ? "text-zinc-600"
+                            : "text-zinc-400"
+                      }`}
+                    >
                       {String(index + 1).padStart(2, "0")}
                     </span>
 
-                    {/* Navigation Link Text */}
+                    {/* Pixel Display Navigation Link Text with Stepped Hover Snap */}
                     <motion.span
-                      whileHover={{ x: 10 }}
-                      transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                      className={`uppercase transition-colors duration-300 ${
+                      animate={{ x: hoveredId === item.id ? 8 : 0 }}
+                      transition={{ duration: 0.14, ease: pixelSteps(3) }}
+                      className={`uppercase transition-colors duration-150 ${
                         isActive
                           ? isMenuDark
-                            ? "text-white font-semibold"
-                            : "text-zinc-950 font-semibold"
+                            ? "text-white"
+                            : "text-zinc-950"
                           : isMenuDark
-                            ? "text-zinc-500 hover:text-white"
-                            : "text-zinc-400 hover:text-zinc-950"
+                            ? "text-zinc-500 group-hover:text-white"
+                            : "text-zinc-400 group-hover:text-zinc-950"
                       }`}
                     >
                       {localizedName}
                     </motion.span>
 
-                    {/* Micro hover icon indicator */}
-                    <ArrowUpRight
-                      size={16}
-                      className="ml-3 opacity-0 group-hover:opacity-40 transition-all duration-300 transform translate-y-1 group-hover:-translate-y-1 group-hover:translate-x-1"
+                    {/* Stepped Pixel Hover Arrow */}
+                    <PixelArrowUpRight
+                      className={`ml-auto mr-1 transition-all duration-150 ${
+                        hoveredId === item.id
+                          ? "opacity-80 translate-x-0 -translate-y-0.5"
+                          : "opacity-0 -translate-x-2 translate-y-1"
+                      }`}
                     />
                   </button>
                 </motion.div>
@@ -218,95 +395,92 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
         </div>
 
         {/* --- FOOTER: EXTRA SETTINGS & SOCIAL ACTIONS --- */}
-        <div className={`flex flex-col gap-4 pt-6 border-t transition-colors duration-300 ${
-          isMenuDark ? "border-zinc-900" : "border-zinc-100"
-        }`}>
+        <div
+          className={`relative z-10 flex flex-col gap-4 pt-6 border-t-2 border-dashed transition-colors duration-300 ${
+            isMenuDark ? "border-zinc-800/80" : "border-zinc-200"
+          }`}
+        >
           {/* Controls & Socials Row */}
           <div className="flex items-center justify-between flex-wrap gap-4">
-            {/* Social icons group */}
-            <div className={`flex items-center gap-3 transition-colors duration-350 ${
-              isMenuDark ? "text-zinc-400" : "text-zinc-500"
-            }`}>
+            {/* Pixel Social icons group */}
+            <div
+              className={`flex items-center gap-3 ${
+                isMenuDark ? "text-zinc-300" : "text-zinc-700"
+              }`}
+            >
               <a
                 href="https://www.facebook.com/saikiiiiii/"
                 target="_blank"
                 rel="noreferrer"
-                className={`hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] transition-all p-2.5 rounded-none border-2 ${
+                className={`hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] transition-transform duration-100 p-2.5 rounded-none border-2 ${
                   isMenuDark
-                    ? "border-zinc-800 bg-zinc-900/60 hover:bg-zinc-900 hover:text-white shadow-[2px_2px_0_0_#000]"
-                    : "border-zinc-300 bg-zinc-50 hover:bg-zinc-100 hover:text-zinc-900 shadow-[2px_2px_0_0_#18181b]"
+                    ? "border-zinc-700 bg-zinc-900 hover:bg-zinc-800 hover:text-white shadow-[3px_3px_0_0_#000]"
+                    : "border-zinc-800 bg-zinc-50 hover:bg-zinc-100 hover:text-black shadow-[3px_3px_0_0_#18181b]"
                 }`}
                 aria-label="Facebook"
               >
-                <Facebook size={22} />
+                <PixelFacebookIcon className="w-5 h-5" />
               </a>
               <a
                 href="https://www.linkedin.com/in/rafael-abad-1ba458417"
                 target="_blank"
                 rel="noreferrer"
-                className={`hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] transition-all p-2.5 rounded-none border-2 ${
+                className={`hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] transition-transform duration-100 p-2.5 rounded-none border-2 ${
                   isMenuDark
-                    ? "border-zinc-800 bg-zinc-900/60 hover:bg-zinc-900 hover:text-white shadow-[2px_2px_0_0_#000]"
-                    : "border-zinc-300 bg-zinc-50 hover:bg-zinc-100 hover:text-zinc-900 shadow-[2px_2px_0_0_#18181b]"
+                    ? "border-zinc-700 bg-zinc-900 hover:bg-zinc-800 hover:text-white shadow-[3px_3px_0_0_#000]"
+                    : "border-zinc-800 bg-zinc-50 hover:bg-zinc-100 hover:text-black shadow-[3px_3px_0_0_#18181b]"
                 }`}
                 aria-label="LinkedIn"
               >
-                <Linkedin size={22} />
+                <PixelLinkedInIcon className="w-5 h-5" />
               </a>
               <a
                 href="https://github.com/saaikii"
                 target="_blank"
                 rel="noreferrer"
-                className={`hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] transition-all p-2.5 rounded-none border-2 ${
+                className={`hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] transition-transform duration-100 p-2.5 rounded-none border-2 ${
                   isMenuDark
-                    ? "border-zinc-800 bg-zinc-900/60 hover:bg-zinc-900 hover:text-white shadow-[2px_2px_0_0_#000]"
-                    : "border-zinc-300 bg-zinc-50 hover:bg-zinc-100 hover:text-zinc-900 shadow-[2px_2px_0_0_#18181b]"
+                    ? "border-zinc-700 bg-zinc-900 hover:bg-zinc-800 hover:text-white shadow-[3px_3px_0_0_#000]"
+                    : "border-zinc-800 bg-zinc-50 hover:bg-zinc-100 hover:text-black shadow-[3px_3px_0_0_#18181b]"
                 }`}
                 aria-label="GitHub"
               >
-                <Github size={22} />
+                <PixelGitHubIcon className="w-5 h-5" />
               </a>
               <a
                 href="https://x.com/saitokki13"
                 target="_blank"
                 rel="noreferrer"
-                className={`hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] transition-all p-2.5 rounded-none border-2 ${
+                className={`hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] transition-transform duration-100 p-2.5 rounded-none border-2 ${
                   isMenuDark
-                    ? "border-zinc-800 bg-zinc-900/60 hover:bg-zinc-900 hover:text-white shadow-[2px_2px_0_0_#000]"
-                    : "border-zinc-300 bg-zinc-50 hover:bg-zinc-100 hover:text-zinc-900 shadow-[2px_2px_0_0_#18181b]"
+                    ? "border-zinc-700 bg-zinc-900 hover:bg-zinc-800 hover:text-white shadow-[3px_3px_0_0_#000]"
+                    : "border-zinc-800 bg-zinc-50 hover:bg-zinc-100 hover:text-black shadow-[3px_3px_0_0_#18181b]"
                 }`}
                 aria-label="Twitter / X"
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="w-[22px] h-[22px] fill-current"
-                  aria-hidden="true"
-                >
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                </svg>
+                <PixelXIcon className="w-5 h-5" />
               </a>
             </div>
 
-            {/* Quick controls group */}
+            {/* Theme Toggle button with pixel icons */}
             <div className="flex items-center gap-2">
-              {/* Theme Toggle code in Sidebar */}
               <button
                 onClick={(e) => toggleTheme(e)}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-none border-2 transition-all font-mono text-[9px] font-bold uppercase tracking-wider hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] ${
+                className={`flex items-center gap-2 px-3 py-2 rounded-none border-2 transition-transform duration-100 font-mono text-[10px] font-bold uppercase tracking-wider hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] whitespace-nowrap shrink-0 cursor-pointer ${
                   isMenuDark
-                    ? "border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 hover:text-white shadow-[2px_2px_0_0_#000]"
-                    : "border-zinc-800 bg-zinc-50 hover:bg-zinc-100 text-zinc-800 hover:text-black shadow-[2px_2px_0_0_#18181b]"
+                    ? "border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 hover:text-white shadow-[3px_3px_0_0_#000]"
+                    : "border-zinc-800 bg-zinc-50 hover:bg-zinc-100 text-zinc-800 hover:text-black shadow-[3px_3px_0_0_#18181b]"
                 }`}
                 title="Toggle visual style"
               >
                 {isDarkMode ? (
                   <>
-                    <Sun size={12} />
+                    <PixelSunIcon />
                     <span>LIGHT MODE</span>
                   </>
                 ) : (
                   <>
-                    <Moon size={12} />
+                    <PixelMoonIcon />
                     <span>DARK MODE</span>
                   </>
                 )}
@@ -316,9 +490,11 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
 
           {/* Minor branding citation */}
           <div className="flex justify-end w-full">
-            <span className={`font-mono text-[9px] tracking-wider transition-colors duration-300 ${
-              isMenuDark ? "text-zinc-600" : "text-zinc-400"
-            }`}>
+            <span
+              className={`font-mono text-[9px] tracking-wider ${
+                isMenuDark ? "text-zinc-500" : "text-zinc-500"
+              }`}
+            >
               SAAIKII © 2026
             </span>
           </div>

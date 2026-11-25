@@ -263,7 +263,7 @@ export const Marquee = React.memo(({ isDarkMode }: { isDarkMode: boolean }) => {
           }`}
         >
           Skills &amp;{' '}
-          <em className="font-display italic" style={{ color: 'var(--theme-color-hex)' }}>
+          <em className="font-display italic">
             Technologies
           </em>
         </h2>

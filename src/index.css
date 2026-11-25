@@ -19,7 +19,7 @@ html:not(.dark), html:not(.dark) body {
 }
 
 /* Pause all CSS animations and transitions on background elements when the menu is open, to save CPU usage and keep the menu super smooth! */
-body.pause-bg-animations *:not(#curved-menu-root, #curved-menu-root *) {
+body.pause-bg-animations *:not(#curved-menu-root, #curved-menu-root *, #hero-nav-button, #hero-nav-button *) {
   animation-play-state: paused !important;
   transition: none !important;
 }
