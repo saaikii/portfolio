@@ -222,6 +222,8 @@ type SkyLifeState = {
     meteors: ShootingStar[]
     nextMeteorIn: number
     birds: PixelBird[]
+    nextCatchIn: number
+    catchAge: number
 }
 
 type Scene = {
@@ -790,13 +792,282 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
     actx.putImageData(skyImg, 0, 0)
 }
 
+const DAY_FISHER_PALETTE = {
+    hullDark: pack("#451A03"),
+    hullMid: pack("#78350F"),
+    hullLight: pack("#B45309"),
+    hullTrim: pack("#D97706"),
+    hatRim: pack("#FDE047"),
+    hatBand: pack("#CA8A04"),
+    skin: pack("#FDBA74"),
+    hair: pack("#292524"),
+    vest: pack("#0F766E"),
+    vestLight: pack("#14B8A6"),
+    rodBase: pack("#92400E"),
+    rodMid: pack("#D97706"),
+    rodTip: pack("#FEF08A"),
+    line: pack("#E2E8F0"),
+    bobRed: pack("#EF4444"),
+    bobWhite: pack("#FFFFFF"),
+    foam: pack("#BAE6FD"),
+    foamLight: pack("#F0F9FF"),
+    reflDark: pack("#075985"),
+    reflMid: pack("#0284C7"),
+    bucket: pack("#CBD5E1"),
+    bucketRim: pack("#64748B"),
+    fishBody: pack("#F97316"),
+    fishLight: pack("#FDBA74"),
+    fishEye: pack("#0F172A"),
+}
+
+function drawDayFisherman(
+    scene: Scene,
+    t: number,
+    adv: Adv,
+    life: SkyLifeState
+) {
+    const { artW, artH, waterTop, out } = scene
+    if (!out || artW < 40 || artH - waterTop < 20) return
+
+    const plot = (pxX: number, pxY: number, col: number) => {
+        if (pxX < 0 || pxX >= artW || pxY < waterTop || pxY >= artH) return
+        out[(pxY - waterTop) * artW + pxX] = col
+    }
+
+    const P = DAY_FISHER_PALETTE
+    const periodSec = Math.max(0.1, adv.periodMs / 1000)
+    const omega = (2 * Math.PI) / periodSec
+
+    // Position boat on the right-side open water facing left toward the sunlit reflection
+    const baseX = Math.round(
+        Math.min(artW - 14, Math.max(24, artW * 0.5 + Math.min(artW * 0.25, 0.27 * artH)))
+    )
+    const baseWaterY = Math.min(artH - 7, waterTop + Math.max(14, Math.round(0.11 * artH)))
+
+    const driftX = Math.round(Math.sin(t * 0.42) * 2.4)
+    const bobY = Math.round(Math.sin(omega * t * 0.52) * 0.8)
+    const bx = baseX + driftX
+    const by = baseWaterY + bobY
+
+    const ca = life.catchAge
+    const isCatching = ca >= 0
+    const isBiting = isCatching && ca < 0.42
+    const isTugging = isCatching && ca >= 0.42 && ca < 1.15
+
+    // 1. Rippled water reflection beneath the boat & angler
+    for (let dy = 1; dy <= 5; dy++) {
+        const waveShift = Math.round(Math.sin(t * 2.6 + dy * 1.25) * 1.15)
+        const halfW = Math.max(2, 6 - dy)
+        for (let dx = -halfW; dx <= halfW; dx++) {
+            if (((dx + dy + Math.floor(t * 2)) & 3) === 0 && dy >= 3) continue
+            const col = dy <= 2 ? P.reflDark : P.reflMid
+            plot(bx + dx + waveShift, by + dy, col)
+        }
+        // Subtle hat reflection shimmer at dy = 3..4
+        if (dy >= 3 && dy <= 4) {
+            plot(bx + waveShift, by + dy, P.reflMid)
+        }
+    }
+
+    // 2. Boat back rim, prow & stern bucket
+    plot(bx - 8, by - 4, P.hullDark)
+    plot(bx - 7, by - 4, P.hullTrim)
+    plot(bx + 6, by - 4, P.hullMid)
+    plot(bx + 7, by - 4, P.hullDark)
+    // Tackle bucket in the stern
+    plot(bx + 4, by - 4, P.bucketRim)
+    plot(bx + 5, by - 4, P.bucket)
+    plot(bx + 4, by - 3, P.bucket)
+    plot(bx + 5, by - 3, P.bucket)
+
+    // 3. Seated Fisherman (angled left toward rod & bobber)
+    const lean = isTugging ? 1 : 0
+    // Torso / angler vest
+    plot(bx + lean, by - 4, P.vest)
+    plot(bx + 1 + lean, by - 4, P.vest)
+    plot(bx + 2 + lean, by - 4, P.vest)
+    plot(bx + lean, by - 5, P.vestLight)
+    plot(bx + 1 + lean, by - 5, P.vest)
+    plot(bx + 2 + lean, by - 5, P.vest)
+    plot(bx + lean, by - 6, P.vestLight)
+    plot(bx + 1 + lean, by - 6, P.vest)
+
+    // Extended forearm & grip hand holding rod handle
+    const handX = bx - 2 + lean
+    const handY = by - 5 - (isTugging ? 1 : 0)
+    plot(bx - 1 + lean, by - 5, P.vestLight)
+    plot(handX, handY, P.skin)
+
+    // Face & hair under hat brim
+    plot(bx + lean, by - 7, P.skin)
+    plot(bx + 1 + lean, by - 7, P.hair)
+    plot(bx + 2 + lean, by - 7, P.hair)
+
+    // Straw Sun Hat (wide brim, band, sun-lit crown)
+    for (let dx = -2; dx <= 3; dx++) {
+        plot(bx + dx + lean, by - 8, dx === -2 ? P.hatBand : P.hatRim)
+    }
+    plot(bx + lean, by - 9, P.hatBand)
+    plot(bx + 1 + lean, by - 9, P.hatBand)
+    plot(bx + 2 + lean, by - 9, P.hatBand)
+    plot(bx + lean, by - 10, P.hatRim)
+    plot(bx + 1 + lean, by - 10, P.hatRim)
+
+    // 4. Wooden Rowboat Front Hull (overlaps fisherman's lower lap for depth)
+    // Gunwale rim (dy = -3)
+    plot(bx - 8, by - 3, P.hullDark)
+    plot(bx - 7, by - 3, P.hullTrim)
+    for (let dx = -6; dx <= 6; dx++) {
+        plot(bx + dx, by - 3, dx <= -4 || dx >= 4 ? P.hullTrim : P.hullLight)
+    }
+    plot(bx + 7, by - 3, P.hullDark)
+
+    // Upper plank (dy = -2)
+    plot(bx - 7, by - 2, P.hullDark)
+    for (let dx = -6; dx <= 5; dx++) {
+        plot(bx + dx, by - 2, dx <= -3 ? P.hullLight : P.hullMid)
+    }
+    plot(bx + 6, by - 2, P.hullDark)
+
+    // Lower plank (dy = -1)
+    plot(bx - 6, by - 1, P.hullDark)
+    for (let dx = -5; dx <= 5; dx++) {
+        plot(bx + dx, by - 1, P.hullMid)
+    }
+    plot(bx + 6, by - 1, P.hullDark)
+
+    // Keel / waterline base (dy = 0)
+    for (let dx = -5; dx <= 5; dx++) {
+        plot(bx + dx, by, P.hullDark)
+    }
+
+    // Waterline foam sparkles at bow & stern
+    const foamTick = Math.floor(t * 2.2) & 1
+    plot(bx - 6 - foamTick, by, P.foam)
+    plot(bx + 6 + (foamTick ^ 1), by, P.foam)
+    if (bobY !== 0) {
+        plot(bx - 7, by + 1, P.foamLight)
+        plot(bx + 7, by + 1, P.foam)
+    }
+
+    // 5. Bamboo Fishing Rod & Line
+    let tipX = bx - 12
+    let tipY = by - 10
+    if (isBiting) {
+        // Rod bends downward under bite tension
+        const rodPts = [
+            [-1, -1], [-2, -2], [-3, -3], [-4, -3], [-5, -3],
+            [-6, -3], [-7, -2], [-8, -2], [-9, -1], [-10, 0],
+        ]
+        for (let i = 0; i < rodPts.length; i++) {
+            const col = i < 3 ? P.rodBase : i < 7 ? P.rodMid : P.rodTip
+            plot(handX + rodPts[i][0], handY + rodPts[i][1], col)
+        }
+        tipX = handX - 10
+        tipY = handY
+    } else if (isTugging) {
+        // Angler yanks rod high to pull the fish out of the water
+        const rodPts = [
+            [-1, -1], [-2, -2], [-3, -3], [-4, -4], [-5, -5],
+            [-6, -5], [-7, -6], [-8, -6],
+        ]
+        for (let i = 0; i < rodPts.length; i++) {
+            const col = i < 3 ? P.rodBase : i < 6 ? P.rodMid : P.rodTip
+            plot(handX + rodPts[i][0], handY + rodPts[i][1], col)
+        }
+        tipX = handX - 8
+        tipY = handY - 6
+    } else {
+        // Relaxed curved rod arch
+        const rodPts = [
+            [-1, -1], [-2, -2], [-3, -3], [-4, -3], [-5, -4],
+            [-6, -4], [-7, -5], [-8, -5], [-9, -5], [-10, -5],
+        ]
+        for (let i = 0; i < rodPts.length; i++) {
+            const col = i < 3 ? P.rodBase : i < 7 ? P.rodMid : P.rodTip
+            plot(handX + rodPts[i][0], handY + rodPts[i][1], col)
+        }
+        tipX = handX - 10
+        tipY = handY - 5
+    }
+
+    const bobberX = bx - 13
+    const bobWave = Math.round(Math.sin(omega * t * 0.65 - 1.1) * 0.6)
+    const bobberY = baseWaterY + bobWave + (isBiting ? 1 : 0)
+
+    // Fishing line connecting rod tip to bobber (or leaping fish during tug)
+    if (!isCatching || ca < 0.42 || ca >= 1.18) {
+        const steps = Math.max(1, bobberY - tipY)
+        for (let s = 1; s < steps; s++) {
+            const lx = Math.round(tipX + ((bobberX - tipX) * s) / steps)
+            const ly = tipY + s
+            plot(lx, ly, P.line)
+        }
+        // Bobber (red float + white tip) & ripple ring
+        plot(bobberX, bobberY - 1, P.bobRed)
+        plot(bobberX, bobberY, P.bobWhite)
+
+        const ripplePhase = Math.floor(t * 2.8) % 3
+        const rOff = 1 + ripplePhase
+        plot(bobberX - rOff, baseWaterY + bobWave, P.foam)
+        plot(bobberX + rOff, baseWaterY + bobWave, P.foam)
+    }
+
+    // 6. Bite Splash & Leaping Pixel Fish Catch Sequence
+    if (isCatching) {
+        // Splash droplets on water when fish strikes & jumps
+        if (ca < 0.55) {
+            const burst = Math.sin((ca / 0.55) * Math.PI)
+            const h = Math.max(1, Math.round(burst * 3))
+            plot(bobberX - 2, baseWaterY - 1, P.foamLight)
+            plot(bobberX + 2, baseWaterY - 1, P.foamLight)
+            plot(bobberX - 1, baseWaterY - h, P.foam)
+            plot(bobberX + 1, baseWaterY - h, P.foam)
+            if (h >= 2) plot(bobberX, baseWaterY - h - 1, P.foamLight)
+        }
+
+        // Parabolic fish arc from bobber right into the boat
+        if (ca >= 0.34 && ca <= 1.12) {
+            const u = (ca - 0.34) / (1.12 - 0.34)
+            const fx = Math.round(bobberX + (bx - 2 - bobberX) * u)
+            const fy = Math.round(baseWaterY - Math.sin(u * Math.PI) * 9 - u * 2)
+            // Tight line tracking the hooked fish
+            const lineSteps = Math.max(1, Math.max(Math.abs(fx - tipX), Math.abs(fy - tipY)))
+            for (let s = 1; s < lineSteps; s++) {
+                const lx = Math.round(tipX + ((fx - tipX) * s) / lineSteps)
+                const ly = Math.round(tipY + ((fy - tipY) * s) / lineSteps)
+                plot(lx, ly, P.line)
+            }
+            // Pixel fish sprite (coral orange body, pale belly, eye, tail fin)
+            plot(fx, fy, P.fishBody)
+            plot(fx + 1, fy, P.fishEye)
+            plot(fx - 1, fy, P.fishBody)
+            plot(fx, fy + 1, P.fishLight)
+            plot(fx - 2, fy - 1, P.fishBody)
+            plot(fx - 2, fy + 1, P.fishBody)
+        }
+
+        // Catch sparkle above the boat once landed
+        if (ca > 1.12 && ca < 1.52) {
+            const gx = bx - 2
+            const gy = by - 7
+            plot(gx, gy, P.foamLight)
+            plot(gx - 1, gy, P.hatRim)
+            plot(gx + 1, gy, P.hatRim)
+            plot(gx, gy - 1, P.hatRim)
+            plot(gx, gy + 1, P.hatRim)
+        }
+    }
+}
+
 function drawWater(
     scene: Scene,
     actx: CanvasRenderingContext2D,
     t: number,
     adv: Adv,
     ripple: number,
-    ptr: { x: number; over: number; down: number }
+    ptr: { x: number; over: number; down: number },
+    life: SkyLifeState
 ) {
     const { artW, waterTop, rows, src, img, out } = scene
     if (!img || !out) return
@@ -830,6 +1101,9 @@ function drawWater(
             else if (sx >= artW) sx = artW - 1
             out[ro + x] = src[ro + sx]
         }
+    }
+    if (scene.isDay) {
+        drawDayFisherman(scene, t, adv, life)
     }
     actx.putImageData(img, 0, waterTop)
 }
@@ -922,6 +1196,8 @@ export default function PixelArtNight(props: any) {
             meteors: [],
             nextMeteorIn: 1.4,
             birds: [],
+            nextCatchIn: 5.0,
+            catchAge: -1,
         }
 
         const spawnMeteor = (originX?: number, originY?: number, burst = false) => {
@@ -972,6 +1248,9 @@ export default function PixelArtNight(props: any) {
             if (!scene.isDay) {
                 spawnMeteor(cx, Math.min(scene.hzTop * 0.45, cy), true)
             } else {
+                if (cy >= scene.waterTop && skyLife.catchAge < 0) {
+                    skyLife.catchAge = 0
+                }
                 // Startle existing birds with a brief speed/flap burst & add a bonus coastal gull if room
                 for (let i = 0; i < skyLife.birds.length; i++) {
                     skyLife.birds[i].boost = 1.0
@@ -1057,12 +1336,14 @@ export default function PixelArtNight(props: any) {
                 scene = bakeScene(art, actx, artW, artH, cell, live, adv, sig)
             }
 
-            // Update sky life state (shooting stars in night mode, flapping birds in day mode)
+            // Update sky life state (shooting stars in night mode, birds + fisherman in day mode)
             if (skyLife.isDay !== scene.isDay) {
                 skyLife.isDay = scene.isDay
                 skyLife.meteors = []
                 skyLife.birds = scene.isDay ? seedDayBirds(scene.artW, scene.hzTop) : []
                 skyLife.nextMeteorIn = 1.2
+                skyLife.nextCatchIn = 5.0
+                skyLife.catchAge = -1
             }
             if (scene.isDay && (skyLife.birds.length === 0 || skyLife.artW !== scene.artW || skyLife.hzTop !== scene.hzTop)) {
                 if (skyLife.birds.length === 0) {
@@ -1107,10 +1388,22 @@ export default function PixelArtNight(props: any) {
                     if (b.dir === 1 && b.x > scene.artW + 10) b.x = -10
                     else if (b.dir === -1 && b.x < -10) b.x = scene.artW + 10
                 }
+                if (skyLife.catchAge >= 0) {
+                    skyLife.catchAge += realDt
+                    if (skyLife.catchAge >= 1.56) {
+                        skyLife.catchAge = -1
+                        skyLife.nextCatchIn = 8 + Math.random() * 6
+                    }
+                } else {
+                    skyLife.nextCatchIn -= realDt
+                    if (skyLife.nextCatchIn <= 0) {
+                        skyLife.catchAge = 0
+                    }
+                }
             }
 
             drawSky(scene, actx, t, skyLife)
-            drawWater(scene, actx, t, adv, live.ripple, ptr)
+            drawWater(scene, actx, t, adv, live.ripple, ptr, skyLife)
 
             const cw = canvas.width
             const ch = canvas.height
