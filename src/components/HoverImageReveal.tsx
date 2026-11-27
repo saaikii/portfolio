@@ -37,6 +37,7 @@ interface HoverImageRevealProps {
   textColor?: string;
   dimColor?: string;
   activeThemeHex?: string;
+  isBloodMoonActive?: boolean;
   align?: "left" | "center" | "right";
   rowGap?: number;
   imageWidth?: number;
@@ -139,6 +140,7 @@ export default function HoverImageReveal({
   textColor = "#FFFFFF",
   dimColor = "#51565A",
   activeThemeHex,
+  isBloodMoonActive = false,
   align = "center",
   rowGap = 30,
   imageWidth = 300,
@@ -236,6 +238,7 @@ export default function HoverImageReveal({
       }}
     >
       <motion.div
+        className={isBloodMoonActive ? "blood-moon-pulse-card border-2 border-red-600" : ""}
         style={{
           position: "absolute",
           top: 0,
@@ -245,8 +248,12 @@ export default function HoverImageReveal({
           width: imageWidth,
           height: imageHeight,
           borderRadius: 0,
-          border: "2px solid rgba(255, 255, 255, 0.25)",
-          boxShadow: "6px 6px 0 0 rgba(0, 0, 0, 0.65)",
+          ...(isBloodMoonActive
+            ? {}
+            : {
+                border: "2px solid rgba(255, 255, 255, 0.25)",
+                boxShadow: "6px 6px 0 0 rgba(0, 0, 0, 0.65)",
+              }),
           overflow: "hidden",
           pointerEvents: "none",
           zIndex: 95,
@@ -425,6 +432,7 @@ export default function HoverImageReveal({
               <div
                 onMouseEnter={() => setHovered(i)}
                 onClick={() => onItemClick?.(i)}
+                className={isBloodMoonActive ? "blood-moon-pulse-row pb-3 transition-colors duration-300" : ""}
                 style={{
                   overflow: "hidden",
                   cursor: (item.link || onItemClick) ? "pointer" : "default",

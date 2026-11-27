@@ -16,6 +16,9 @@ interface CurvedMenuProps {
   currentLang: string;
   isDarkMode: boolean;
   toggleTheme: (e?: React.MouseEvent) => void;
+  alwaysBloodMoon: boolean;
+  onToggleAlwaysBloodMoon: () => void;
+  isBloodMoonActive?: boolean;
   LANGUAGES?: Array<{ code: string; name: string; initial: string; enName: string }>;
   handleLangChange?: (lang: unknown) => void;
   TRANSLATIONS: Record<string, Record<string, string>>;
@@ -97,6 +100,32 @@ const PixelMoonIcon: React.FC = () => (
   </svg>
 );
 
+const PixelBloodMoonIcon: React.FC<{ active?: boolean }> = ({ active = false }) => (
+  <svg
+    viewBox="0 0 11 11"
+    fill="none"
+    shapeRendering="crispEdges"
+    className="w-3.5 h-3.5 shrink-0"
+    aria-hidden="true"
+  >
+    {/* Full pixel moon orb silhouette */}
+    <path
+      d="M3,1h5v1h1v1h1v5H9v1H8v1H3V9H2V8H1V3h1V2h1z"
+      fill={active ? "#DC2626" : "currentColor"}
+    />
+    {/* Bright lunar crescent highlight on top-left rim */}
+    <path
+      d="M3,1h4v1H3z M2,2h2v1H2z M1,3h1v4H1z"
+      fill={active ? "#FCA5A5" : "currentColor"}
+      opacity={active ? 1 : 0.85}
+    />
+    {/* Pixel lunar craters / maria */}
+    <rect x="4" y="4" width="2" height="2" fill={active ? "#7F1D1D" : "#000000"} opacity={active ? 1 : 0.35} />
+    <rect x="7" y="6" width="2" height="2" fill={active ? "#7F1D1D" : "#000000"} opacity={active ? 1 : 0.35} />
+    <rect x="3" y="7" width="1" height="1" fill={active ? "#7F1D1D" : "#000000"} opacity={active ? 1 : 0.35} />
+  </svg>
+);
+
 export const CurvedMenu: React.FC<CurvedMenuProps> = ({
   isOpen,
   onClose,
@@ -105,6 +134,9 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
   currentLang,
   isDarkMode,
   toggleTheme,
+  alwaysBloodMoon,
+  onToggleAlwaysBloodMoon,
+  isBloodMoonActive = false,
   TRANSLATIONS,
   handleContactAction,
 }) => {
@@ -154,7 +186,7 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
   ];
 
   const pixelFill = isMenuDark ? "#09090b" : "#ffffff";
-  const pixelEdgeTrim = isMenuDark ? "#27272a" : "#d4d4d8";
+  const pixelEdgeTrim = isBloodMoonActive ? "#dc2626" : isMenuDark ? "#27272a" : "#d4d4d8";
 
   return (
     <motion.div
@@ -186,11 +218,15 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
         variants={menuVariants}
         style={{
           willChange: "transform",
-          boxShadow: isMenuDark
-            ? "-6px 0 0 0 rgba(0, 0, 0, 0.55)"
-            : "-6px 0 0 0 rgba(24, 24, 27, 0.22)",
+          boxShadow: isBloodMoonActive
+            ? undefined
+            : isMenuDark
+              ? "-6px 0 0 0 rgba(0, 0, 0, 0.55)"
+              : "-6px 0 0 0 rgba(24, 24, 27, 0.22)",
         }}
         className={`absolute top-0 right-0 h-full w-full sm:w-[500px] md:w-[540px] rounded-none flex flex-col justify-between pt-6 pr-6 pb-12 pl-8 sm:pl-12 md:pt-8 md:pr-8 md:pb-16 md:pl-20 pointer-events-auto transition-colors duration-300 ${
+          isBloodMoonActive ? "blood-moon-pulse-menu" : ""
+        } ${
           isMenuDark
             ? "bg-zinc-950 text-zinc-100"
             : "bg-white text-zinc-900"
@@ -198,7 +234,9 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
       >
         {/* Pixelated Stepped Staircase Curve Left Edge */}
         <svg
-          className="hidden sm:block absolute top-0 -left-[78px] w-[80px] h-full pointer-events-none overflow-visible"
+          className={`hidden sm:block absolute top-0 -left-[78px] w-[80px] h-full pointer-events-none overflow-visible ${
+            isBloodMoonActive ? "blood-moon-pulse-stair" : ""
+          }`}
           viewBox={`0 0 16 ${CURVE_ROW_COUNT}`}
           preserveAspectRatio="none"
           shapeRendering="crispEdges"
@@ -405,7 +443,11 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
             {/* Pixel Social icons group */}
             <div
               className={`flex items-center gap-3 ${
-                isMenuDark ? "text-zinc-300" : "text-zinc-700"
+                isBloodMoonActive
+                  ? "text-red-700"
+                  : isMenuDark
+                    ? "text-zinc-300"
+                    : "text-zinc-700"
               }`}
             >
               <a
@@ -413,9 +455,11 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
                 target="_blank"
                 rel="noreferrer"
                 className={`hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] transition-transform duration-100 p-2.5 rounded-none border-2 ${
-                  isMenuDark
-                    ? "border-zinc-700 bg-zinc-900 hover:bg-zinc-800 hover:text-white shadow-[3px_3px_0_0_#000]"
-                    : "border-zinc-800 bg-zinc-50 hover:bg-zinc-100 hover:text-black shadow-[3px_3px_0_0_#18181b]"
+                  isBloodMoonActive
+                    ? "border-red-700 bg-red-50/70 hover:bg-red-600 hover:text-white shadow-[3px_3px_0_0_#7f1d1d]"
+                    : isMenuDark
+                      ? "border-zinc-700 bg-zinc-900 hover:bg-zinc-800 hover:text-white shadow-[3px_3px_0_0_#000]"
+                      : "border-zinc-800 bg-zinc-50 hover:bg-zinc-100 hover:text-black shadow-[3px_3px_0_0_#18181b]"
                 }`}
                 aria-label="Facebook"
               >
@@ -426,9 +470,11 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
                 target="_blank"
                 rel="noreferrer"
                 className={`hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] transition-transform duration-100 p-2.5 rounded-none border-2 ${
-                  isMenuDark
-                    ? "border-zinc-700 bg-zinc-900 hover:bg-zinc-800 hover:text-white shadow-[3px_3px_0_0_#000]"
-                    : "border-zinc-800 bg-zinc-50 hover:bg-zinc-100 hover:text-black shadow-[3px_3px_0_0_#18181b]"
+                  isBloodMoonActive
+                    ? "border-red-700 bg-red-50/70 hover:bg-red-600 hover:text-white shadow-[3px_3px_0_0_#7f1d1d]"
+                    : isMenuDark
+                      ? "border-zinc-700 bg-zinc-900 hover:bg-zinc-800 hover:text-white shadow-[3px_3px_0_0_#000]"
+                      : "border-zinc-800 bg-zinc-50 hover:bg-zinc-100 hover:text-black shadow-[3px_3px_0_0_#18181b]"
                 }`}
                 aria-label="LinkedIn"
               >
@@ -439,9 +485,11 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
                 target="_blank"
                 rel="noreferrer"
                 className={`hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] transition-transform duration-100 p-2.5 rounded-none border-2 ${
-                  isMenuDark
-                    ? "border-zinc-700 bg-zinc-900 hover:bg-zinc-800 hover:text-white shadow-[3px_3px_0_0_#000]"
-                    : "border-zinc-800 bg-zinc-50 hover:bg-zinc-100 hover:text-black shadow-[3px_3px_0_0_#18181b]"
+                  isBloodMoonActive
+                    ? "border-red-700 bg-red-50/70 hover:bg-red-600 hover:text-white shadow-[3px_3px_0_0_#7f1d1d]"
+                    : isMenuDark
+                      ? "border-zinc-700 bg-zinc-900 hover:bg-zinc-800 hover:text-white shadow-[3px_3px_0_0_#000]"
+                      : "border-zinc-800 bg-zinc-50 hover:bg-zinc-100 hover:text-black shadow-[3px_3px_0_0_#18181b]"
                 }`}
                 aria-label="GitHub"
               >
@@ -452,9 +500,11 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
                 target="_blank"
                 rel="noreferrer"
                 className={`hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] transition-transform duration-100 p-2.5 rounded-none border-2 ${
-                  isMenuDark
-                    ? "border-zinc-700 bg-zinc-900 hover:bg-zinc-800 hover:text-white shadow-[3px_3px_0_0_#000]"
-                    : "border-zinc-800 bg-zinc-50 hover:bg-zinc-100 hover:text-black shadow-[3px_3px_0_0_#18181b]"
+                  isBloodMoonActive
+                    ? "border-red-700 bg-red-50/70 hover:bg-red-600 hover:text-white shadow-[3px_3px_0_0_#7f1d1d]"
+                    : isMenuDark
+                      ? "border-zinc-700 bg-zinc-900 hover:bg-zinc-800 hover:text-white shadow-[3px_3px_0_0_#000]"
+                      : "border-zinc-800 bg-zinc-50 hover:bg-zinc-100 hover:text-black shadow-[3px_3px_0_0_#18181b]"
                 }`}
                 aria-label="Twitter / X"
               >
@@ -462,14 +512,46 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
               </a>
             </div>
 
-            {/* Theme Toggle button with pixel icons */}
-            <div className="flex items-center gap-2">
+            {/* Blood Moon & Theme Toggles with pixel icons */}
+            <div className="flex flex-wrap items-center justify-end gap-2">
               <button
+                type="button"
+                onClick={onToggleAlwaysBloodMoon}
+                aria-pressed={alwaysBloodMoon}
+                className={`flex items-center gap-2 px-3 py-2 rounded-none border-2 transition-transform duration-100 font-mono text-[10px] font-bold uppercase tracking-wider hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] whitespace-nowrap shrink-0 cursor-pointer ${
+                  alwaysBloodMoon
+                    ? isMenuDark
+                      ? "border-red-500/90 bg-[#2A040A] hover:bg-[#3F0810] text-red-200 hover:text-white shadow-[3px_3px_0_0_#000]"
+                      : "border-red-700 bg-[#2A040A] hover:bg-[#3F0810] text-red-100 hover:text-white shadow-[3px_3px_0_0_#18181b]"
+                    : isMenuDark
+                      ? "border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100 shadow-[3px_3px_0_0_#000]"
+                      : "border-zinc-800 bg-zinc-50 hover:bg-zinc-100 text-zinc-600 hover:text-black shadow-[3px_3px_0_0_#18181b]"
+                }`}
+                title="Always use Blood Moon in Dark Mode"
+              >
+                <PixelBloodMoonIcon active={alwaysBloodMoon} />
+                <span>BLOOD MOON</span>
+                <span
+                  className={`w-1.5 h-1.5 rounded-none shrink-0 ${
+                    alwaysBloodMoon
+                      ? "bg-red-500"
+                      : isMenuDark
+                        ? "bg-zinc-600"
+                        : "bg-zinc-400"
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              <button
+                type="button"
                 onClick={(e) => toggleTheme(e)}
                 className={`flex items-center gap-2 px-3 py-2 rounded-none border-2 transition-transform duration-100 font-mono text-[10px] font-bold uppercase tracking-wider hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] whitespace-nowrap shrink-0 cursor-pointer ${
-                  isMenuDark
-                    ? "border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 hover:text-white shadow-[3px_3px_0_0_#000]"
-                    : "border-zinc-800 bg-zinc-50 hover:bg-zinc-100 text-zinc-800 hover:text-black shadow-[3px_3px_0_0_#18181b]"
+                  isBloodMoonActive
+                    ? "border-red-700 bg-red-600 hover:bg-red-700 text-white shadow-[3px_3px_0_0_#7f1d1d]"
+                    : isMenuDark
+                      ? "border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 hover:text-white shadow-[3px_3px_0_0_#000]"
+                      : "border-zinc-800 bg-zinc-50 hover:bg-zinc-100 text-zinc-800 hover:text-black shadow-[3px_3px_0_0_#18181b]"
                 }`}
                 title="Toggle visual style"
               >

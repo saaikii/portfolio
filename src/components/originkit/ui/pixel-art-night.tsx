@@ -275,13 +275,14 @@ function bakeScene(
     const px = new Uint32Array(img.data.buffer)
 
     const isDay = live.mode === "day"
+    const isBlood = !isDay && live.variant === "blood"
 
     const cVoid = pack(live.background)
-    const cDeep = pack(adv.deepColor)
-    const cMid = pack(live.baseColor)
-    const cLight = pack(adv.lightColor)
-    const cRing = pack(isDay ? "#FFFFFF" : live.ringColor)
-    const cRingIn = pack(isDay ? "#FDE047" : adv.ringInnerColor)
+    const cDeep = isBlood ? pack("#260409") : pack(adv.deepColor)
+    const cMid = isBlood ? pack("#640C17") : pack(live.baseColor)
+    const cLight = isBlood ? pack("#A31D2B") : pack(adv.lightColor)
+    const cRing = pack(isDay ? "#FFFFFF" : isBlood ? "#FF5252" : live.ringColor)
+    const cRingIn = pack(isDay ? "#FDE047" : isBlood ? "#DC2626" : adv.ringInnerColor)
 
     const skyPal = isDay
         ? [pack("#38BDF8"), pack("#5AC8FA"), pack("#7DD3FC"), pack("#BAE6FD")]
@@ -289,17 +290,18 @@ function bakeScene(
     const waterPal = isDay
         ? [pack("#0369A1"), pack("#0284C7"), pack("#0EA5E9"), pack("#38BDF8")]
         : skyPal
+    const bloodLunarPal = [pack("#2D0307"), pack("#540810"), pack("#8A121E"), pack("#C8232E")]
 
     const cCloud1 = isDay ? pack("#FFFFFF") : cMid
     const cCloud2 = isDay ? pack("#F8FAFC") : cDeep
     const cCloud3 = isDay ? pack("#CBD5E1") : cVoid
-    const cOrbFill = isDay ? pack("#FEF08A") : cVoid
-    const cOrbWisp = isDay ? pack("#FFFFFF") : cMid
+    const cOrbFill = isDay ? pack("#FEF08A") : isBlood ? pack("#540810") : cVoid
+    const cOrbWisp = isDay ? pack("#FFFFFF") : isBlood ? pack("#3E050B") : cMid
     const cHill = isDay ? pack("#0C4A6E") : cVoid
     const cBirdDark = isDay ? pack("#0F172A") : cRing
     const cBirdMid = isDay ? pack("#334155") : cLight
     const cBirdLight = isDay ? pack("#FFFFFF") : cRingIn
-    const cWaterRefl = isDay ? pack("#7DD3FC") : cVoid
+    const cWaterRefl = isDay ? pack("#7DD3FC") : isBlood ? pack("#240308") : cVoid
     const cGlitter = isDay ? pack("#FFFFFF") : cRing
     const cGlitterIn = isDay ? pack("#FEF08A") : cRingIn
 
@@ -374,18 +376,37 @@ function bakeScene(
                 const d = Math.sqrt(dx * dx + dy * dy)
                 if (d <= R) {
                     const phi = Math.atan2(dy, dx)
-                    const deg = (phi * 180) / Math.PI
-                    const thick = 1 + ringExtra * Math.max(0, Math.cos(phi + 1.745))
-                    const inGap = (deg > 4 && deg < 50) || (deg > 140 && deg < 158)
-                    if (d > R - thick && !inGap) {
-                        const s = dy / Math.max(0.001, d)
-                        if (thick > 1.6 && d < R - thick + 1) col = cRingIn
-                        else if (s > 0.5 && hash(x, y, seed + 21) < 0.4) col = cRingIn
-                        else col = cRing
-                        mask = 0
+                    if (isBlood) {
+                        const rimGlow = Math.max(0, Math.cos(phi + 1.85))
+                        if (d > R - (1.05 + 0.55 * rimGlow)) {
+                            col = rimGlow > 0.35 || hash(x, y, seed + 21) < 0.55 ? cRing : cRingIn
+                            mask = 0
+                        } else {
+                            const radial = d / Math.max(1, R)
+                            const mariaNoise = fbm((x - mx) * 0.16, (y - my) * 0.16, seed + 44)
+                            const craterNoise = vnoise((x - mx) * 0.32, (y - my) * 0.32, seed + 77)
+                            const shade =
+                                1.65 +
+                                (mariaNoise - 0.48) * 3.1 +
+                                (craterNoise - 0.5) * 1.15 -
+                                radial * 0.65
+                            col = bloodLunarPal[quant(shade, x, y)]
+                            mask = 2
+                        }
                     } else {
-                        col = cOrbFill
-                        mask = 2
+                        const deg = (phi * 180) / Math.PI
+                        const thick = 1 + ringExtra * Math.max(0, Math.cos(phi + 1.745))
+                        const inGap = (deg > 4 && deg < 50) || (deg > 140 && deg < 158)
+                        if (d > R - thick && !inGap) {
+                            const s = dy / Math.max(0.001, d)
+                            if (thick > 1.6 && d < R - thick + 1) col = cRingIn
+                            else if (s > 0.5 && hash(x, y, seed + 21) < 0.4) col = cRingIn
+                            else col = cRing
+                            mask = 0
+                        } else {
+                            col = cOrbFill
+                            mask = 2
+                        }
                     }
                 }
             }
@@ -605,7 +626,7 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
                 if (m === 1) {
                     skyOut[p] = ct === 1 ? cCloud1 : ct === 2 ? cCloud2 : ct === 3 ? cCloud3 : skyBase[p]
                 } else {
-                    skyOut[p] = (ct === 1 || ct === 4) && (x & 1) === 0 ? cOrbWisp : cOrbFill
+                    skyOut[p] = (ct === 1 || ct === 4) && (x & 1) === 0 ? cOrbWisp : skyBase[p]
                 }
             }
         }
@@ -826,6 +847,7 @@ export default function PixelArtNight(props: any) {
     props = withMovedControls(props)
     const {
         mode = "night",
+        variant = "normal",
         speed = 100,
         size = 116,
         pixelSize = 4,
@@ -842,6 +864,7 @@ export default function PixelArtNight(props: any) {
     const liveRef = useRef<any>(null)
     liveRef.current = {
         mode,
+        variant,
         speed,
         size,
         pixelSize,
@@ -1023,7 +1046,7 @@ export default function PixelArtNight(props: any) {
             const artW = Math.ceil(W / cell)
             const artH = Math.ceil(H / cell)
             const sig = JSON.stringify([
-                live.mode, artW, artH, cell, live.size, live.background, live.baseColor, live.ringColor,
+                live.mode, live.variant, artW, artH, cell, live.size, live.background, live.baseColor, live.ringColor,
                 adv.horizonY, adv.moonY, adv.moonX, adv.reflectionY, adv.reflectionStretch,
                 adv.ringTop, adv.ringInnerColor, adv.deepColor, adv.lightColor,
                 adv.glitterDensity, adv.glitterTop, adv.glitterBand, adv.dashLength,

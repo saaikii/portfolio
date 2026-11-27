@@ -165,7 +165,7 @@ const MusicPlayerCursorBadge: React.FC<{
             delay: delay / 1000,
             ease: [0.16, 1, 0.3, 1],
           }}
-          className="absolute -top-3 -right-2.5 flex items-center pointer-events-none select-none z-[70]"
+          className="absolute -top-3 -right-2.5 flex items-center pointer-events-none select-none z-[89]"
         >
           <svg
             width="14"
@@ -216,7 +216,7 @@ const MusicPlayerSelectionBox: React.FC<{
             ease: [0.16, 1, 0.3, 1],
           }}
           style={{ outline: `1.5px solid ${memberColor}` }}
-          className={`absolute ${className} rounded-none pointer-events-none select-none z-[60] bg-transparent`}
+          className={`absolute ${className} rounded-none pointer-events-none select-none z-[88] bg-transparent`}
         >
           {label && (
             <div
@@ -236,7 +236,15 @@ const MusicPlayerSelectionBox: React.FC<{
   );
 });
 
-const PlayerProgressBar = React.memo(({ isPlaying, isDarkMode }: { isPlaying: boolean; isDarkMode?: boolean }) => {
+const PlayerProgressBar = React.memo(({
+  isPlaying,
+  isDarkMode,
+  isBloodMoonActive = false,
+}: {
+  isPlaying: boolean;
+  isDarkMode?: boolean;
+  isBloodMoonActive?: boolean;
+}) => {
   const [progress, setProgress] = useState(45);
 
   useEffect(() => {
@@ -252,22 +260,32 @@ const PlayerProgressBar = React.memo(({ isPlaying, isDarkMode }: { isPlaying: bo
   return (
     <div
       className={`relative h-[10px] w-full border-2 mt-2 mb-2.5 ${
-        isDarkMode
-          ? "bg-zinc-950 border-zinc-800"
-          : "bg-zinc-200 border-zinc-400"
+        isBloodMoonActive
+          ? "bg-[#1b0509] border-red-900"
+          : isDarkMode
+            ? "bg-zinc-950 border-zinc-800"
+            : "bg-zinc-200 border-zinc-400"
       }`}
     >
       {/* Stepped pixel progress fill */}
       <div
-        className={`h-full ${isDarkMode ? "bg-zinc-300" : "bg-zinc-800"}`}
+        className={`h-full ${
+          isBloodMoonActive
+            ? "bg-red-600"
+            : isDarkMode
+              ? "bg-zinc-300"
+              : "bg-zinc-800"
+        }`}
         style={{ width: `${progress}%` }}
       />
       {/* Square pixel scrubber thumb */}
       <div
         className={`absolute -top-[4px] w-[10px] h-[14px] border-2 ${
-          isDarkMode
-            ? "bg-white border-zinc-950 shadow-[1px_1px_0_0_#09090b]"
-            : "bg-zinc-900 border-white shadow-[1px_1px_0_0_#18181b]"
+          isBloodMoonActive
+            ? "bg-red-100 border-red-700 shadow-[1px_1px_0_0_#450a0a]"
+            : isDarkMode
+              ? "bg-white border-zinc-950 shadow-[1px_1px_0_0_#09090b]"
+              : "bg-zinc-900 border-white shadow-[1px_1px_0_0_#18181b]"
         }`}
         style={{ left: `calc(${progress}% - 5px)` }}
       />
@@ -285,6 +303,7 @@ export const MusicPlayerProfile = React.memo(
       translations,
       isHeroAnimating = true,
       onPlayingChange,
+      isBloodMoonActive = false,
     }: {
       image: string;
       isDarkMode: boolean;
@@ -293,6 +312,7 @@ export const MusicPlayerProfile = React.memo(
       translations?: any;
       isHeroAnimating?: boolean;
       onPlayingChange?: (playing: boolean) => void;
+      isBloodMoonActive?: boolean;
     },
     ref,
   ) => {
@@ -530,16 +550,18 @@ export const MusicPlayerProfile = React.memo(
                 className="flex flex-col w-full"
               >
                 {/* Pixel Progress Bar */}
-                <PlayerProgressBar isPlaying={isPlaying} isDarkMode={isDarkMode} />
+                <PlayerProgressBar isPlaying={isPlaying} isDarkMode={isDarkMode} isBloodMoonActive={isBloodMoonActive} />
 
                 {/* Pixel Controls */}
                 <div className="flex items-center justify-center gap-5">
                   <button
                     aria-label="Previous track"
                     className={`p-1.5 border border-transparent transition-colors ${
-                      isDarkMode
-                        ? "text-zinc-300 hover:text-white hover:bg-zinc-800/80"
-                        : "text-zinc-700 hover:text-black hover:bg-zinc-200/80"
+                      isBloodMoonActive
+                        ? "text-red-200/80 hover:text-white hover:bg-red-950/70"
+                        : isDarkMode
+                          ? "text-zinc-300 hover:text-white hover:bg-zinc-800/80"
+                          : "text-zinc-700 hover:text-black hover:bg-zinc-200/80"
                     }`}
                   >
                     <PixelSkipBackIcon />
@@ -552,9 +574,11 @@ export const MusicPlayerProfile = React.memo(
                       }
                     }}
                     className={`w-10 h-9 flex items-center justify-center rounded-none border-2 transition-transform duration-150 ${
-                      isDarkMode
-                        ? "bg-zinc-100 border-zinc-950 text-zinc-950 shadow-[2px_2px_0_0_#09090b]"
-                        : "bg-zinc-900 border-zinc-950 text-white shadow-[2px_2px_0_0_#71717a]"
+                      isBloodMoonActive
+                        ? "bg-red-600 border-red-950 text-white shadow-[2px_2px_0_0_#450a0a]"
+                        : isDarkMode
+                          ? "bg-zinc-100 border-zinc-950 text-zinc-950 shadow-[2px_2px_0_0_#09090b]"
+                          : "bg-zinc-900 border-zinc-950 text-white shadow-[2px_2px_0_0_#71717a]"
                     } ${
                       !isVinylAttached
                         ? "opacity-35 cursor-not-allowed"
@@ -567,9 +591,11 @@ export const MusicPlayerProfile = React.memo(
                   <button
                     aria-label="Next track"
                     className={`p-1.5 border border-transparent transition-colors ${
-                      isDarkMode
-                        ? "text-zinc-300 hover:text-white hover:bg-zinc-800/80"
-                        : "text-zinc-700 hover:text-black hover:bg-zinc-200/80"
+                      isBloodMoonActive
+                        ? "text-red-200/80 hover:text-white hover:bg-red-950/70"
+                        : isDarkMode
+                          ? "text-zinc-300 hover:text-white hover:bg-zinc-800/80"
+                          : "text-zinc-700 hover:text-black hover:bg-zinc-200/80"
                     }`}
                   >
                     <PixelSkipForwardIcon />

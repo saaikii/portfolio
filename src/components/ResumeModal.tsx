@@ -11,6 +11,7 @@ interface ResumeModalProps {
   isOpen: boolean;
   onClose: () => void;
   isDarkMode: boolean;
+  isBloodMoonActive?: boolean;
   accentHex?: string;
   experiences?: Experience[];
   certifications?: Certification[];
@@ -22,6 +23,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
   isOpen, 
   onClose, 
   isDarkMode,
+  isBloodMoonActive = false,
   accentHex,
   profileImageUrl
 }) => {
@@ -51,20 +53,35 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
 
   // Explicit color palettes without dark: prefix to prevent parent CSS dark overrides
   const theme = isLightModal
-    ? {
-        paperBg: 'bg-white text-zinc-900 border-zinc-200 shadow-2xl',
-        headingBlue: 'text-[#1e56a0]',
-        headerBorder: 'border-[#1e56a0]',
-        titleText: 'text-zinc-900',
-        subTitle: 'text-zinc-900 font-bold',
-        metaText: 'text-zinc-700',
-        bodyText: 'text-zinc-800',
-        bulletDot: 'marker:text-zinc-600',
-        divider: 'border-zinc-300',
-        photoBorder: 'border-zinc-300 bg-zinc-100',
-        photoPlaceholder: 'text-zinc-400',
-        linkColor: 'text-zinc-800 hover:text-blue-600',
-      }
+    ? isBloodMoonActive
+      ? {
+          paperBg: 'bg-[#fffafa] text-zinc-900 border-red-300 shadow-2xl',
+          headingBlue: 'text-[#b91c1c]',
+          headerBorder: 'border-[#b91c1c]',
+          titleText: 'text-zinc-900',
+          subTitle: 'text-zinc-900 font-bold',
+          metaText: 'text-zinc-700',
+          bodyText: 'text-zinc-800',
+          bulletDot: 'marker:text-red-700',
+          divider: 'border-red-200',
+          photoBorder: 'border-red-600 bg-red-50',
+          photoPlaceholder: 'text-red-400',
+          linkColor: 'text-zinc-800 hover:text-red-700',
+        }
+      : {
+          paperBg: 'bg-white text-zinc-900 border-zinc-200 shadow-2xl',
+          headingBlue: 'text-[#1e56a0]',
+          headerBorder: 'border-[#1e56a0]',
+          titleText: 'text-zinc-900',
+          subTitle: 'text-zinc-900 font-bold',
+          metaText: 'text-zinc-700',
+          bodyText: 'text-zinc-800',
+          bulletDot: 'marker:text-zinc-600',
+          divider: 'border-zinc-300',
+          photoBorder: 'border-zinc-300 bg-zinc-100',
+          photoPlaceholder: 'text-zinc-400',
+          linkColor: 'text-zinc-800 hover:text-blue-600',
+        }
     : {
         paperBg: 'bg-zinc-950 text-zinc-100 border-zinc-800 shadow-2xl',
         headingBlue: 'text-blue-400',
@@ -188,7 +205,9 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
                     className={`pointer-events-auto p-1.5 rounded-none border-2 transition-all cursor-pointer group flex items-center justify-center ${
                       isLightModal
                         ? 'bg-zinc-100 hover:bg-zinc-200 text-zinc-800 hover:text-zinc-950 border-zinc-800 shadow-[2px_2px_0_0_#18181b]'
-                        : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-200 hover:text-white border-zinc-600 shadow-[2px_2px_0_0_#000000]'
+                        : isBloodMoonActive
+                          ? 'bg-[#1b0509] hover:bg-red-950 text-red-100 hover:text-white border-red-600 shadow-[2px_2px_0_0_#7f1d1d]'
+                          : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-200 hover:text-white border-zinc-600 shadow-[2px_2px_0_0_#000000]'
                     }`}
                   >
                     <X size={14} className="group-hover:rotate-90 transition-transform duration-200" />

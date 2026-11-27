@@ -690,7 +690,7 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
   return (
     <div
       ref={containerRef}
-      className="absolute inset-0 pointer-events-none z-40 overflow-hidden select-none"
+      className="absolute inset-0 pointer-events-none z-[89] overflow-hidden select-none"
       aria-hidden="true"
     >
       {/* 1. Figma Selection Boxes actively moving with the components */}

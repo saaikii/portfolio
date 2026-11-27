@@ -6,6 +6,7 @@ import { InkRevealPortrait } from "./InkRevealPortrait";
 import { PixelCornerBrackets } from "./PixelCornerBrackets";
 import { type Experience } from "./ExperienceAccordionItem";
 import { type Certification } from "./CertificationAccordionItem";
+import { CollabCursorPortal } from "./CollabCursorPortal";
 
 // Session-in-memory flags so tab cursor entrance plays once per page load (resets only on reload)
 let hasPlayedAcademicCursorEntrance = false;
@@ -38,7 +39,6 @@ const CollaborativeDragEntrance: React.FC<{
   fromOffset: { x: number; y: number };
   cursorFlyFrom?: { x: number; y: number };
   delay?: number;
-  zIndex?: number;
   badgePosition?: "top-left" | "top-right";
   className?: string;
   children: React.ReactNode;
@@ -49,12 +49,12 @@ const CollaborativeDragEntrance: React.FC<{
   fromOffset,
   cursorFlyFrom = { x: 24, y: -16 },
   delay = 0,
-  zIndex = 80,
   badgePosition = "top-right",
   className = "",
   children,
 }) => {
   const [settled, setSettled] = useState(!enabled || !isDesktopViewport());
+  const targetRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setSettled(!enabled || !isDesktopViewport());
@@ -71,113 +71,117 @@ const CollaborativeDragEntrance: React.FC<{
       : "-top-3.5 right-0 sm:-right-1";
 
   return (
-    <motion.div
-      initial={{
-        opacity: 0,
-        x: fromOffset.x,
-        y: fromOffset.y,
-        scale: 0.96,
-      }}
-      animate={{
-        opacity: [0, 1, 1, 1],
-        x: [fromOffset.x, fromOffset.x, 0, 0],
-        y: [fromOffset.y, fromOffset.y, 0, 0],
-        scale: [0.96, 1.02, 1, 1],
-      }}
-      transition={{
-        duration: totalDuration,
-        delay,
-        times: [0, 0.2, 0.72, 1],
-        ease: [0.22, 1, 0.36, 1],
-      }}
-      onAnimationComplete={() => setSettled(true)}
-      style={{ zIndex }}
-      className={`relative will-change-transform ${className}`}
-    >
-      {/* Collaborator selection box with corner pixel handles */}
+    <>
       <motion.div
-        initial={{ opacity: 0, scale: 1.04 }}
+        ref={targetRef}
+        initial={{
+          opacity: 0,
+          x: fromOffset.x,
+          y: fromOffset.y,
+          scale: 0.96,
+        }}
         animate={{
-          opacity: [0, 1, 1, 0],
-          scale: [1.04, 1, 1, 0.99],
+          opacity: [0, 1, 1, 1],
+          x: [fromOffset.x, fromOffset.x, 0, 0],
+          y: [fromOffset.y, fromOffset.y, 0, 0],
+          scale: [0.96, 1.02, 1, 1],
         }}
         transition={{
           duration: totalDuration,
           delay,
-          times: [0, 0.18, 0.78, 1],
-          ease: "easeOut",
+          times: [0, 0.2, 0.72, 1],
+          ease: [0.22, 1, 0.36, 1],
         }}
-        style={{ outline: `1.5px solid ${memberColor}` }}
-        className="absolute -inset-1 rounded-none pointer-events-none select-none z-[90]"
+        onAnimationComplete={() => setSettled(true)}
+        className={`relative will-change-transform ${className}`}
       >
-        <div
-          className="absolute -top-1 -left-1 w-2 h-2 bg-white border z-10"
-          style={{ borderColor: memberColor }}
-        />
-        <div
-          className="absolute -top-1 -right-1 w-2 h-2 bg-white border z-10"
-          style={{ borderColor: memberColor }}
-        />
-        <div
-          className="absolute -bottom-1 -left-1 w-2 h-2 bg-white border z-10"
-          style={{ borderColor: memberColor }}
-        />
-        <div
-          className="absolute -bottom-1 -right-1 w-2 h-2 bg-white border z-10"
-          style={{ borderColor: memberColor }}
-        />
+        {children}
+      </motion.div>
 
-        {/* Member Pixel Cursor Badge flying in, grabbing, dragging, and releasing */}
+      <CollabCursorPortal active={true} targetRef={targetRef} zIndexClass="z-[89]">
+        {/* Collaborator selection box with corner pixel handles */}
         <motion.div
-          initial={{
-            opacity: 0,
-            x: cursorFlyFrom.x,
-            y: cursorFlyFrom.y,
-            scale: 1,
-          }}
+          initial={{ opacity: 0, scale: 1.04 }}
           animate={{
-            opacity: [0, 1, 1, 1, 0],
-            x: [cursorFlyFrom.x, 0, 0, 10, 22],
-            y: [cursorFlyFrom.y, 0, 0, -8, -18],
-            scale: [1, 1, 0.88, 1, 1],
+            opacity: [0, 1, 1, 0],
+            scale: [1.04, 1, 1, 0.99],
           }}
           transition={{
             duration: totalDuration,
             delay,
-            times: [0, 0.18, 0.26, 0.78, 1],
-            ease: [0.22, 1, 0.36, 1],
+            times: [0, 0.18, 0.78, 1],
+            ease: "easeOut",
           }}
-          className={`absolute ${badgePosClass} flex items-center pointer-events-none z-20`}
+          style={{ outline: `1.5px solid ${memberColor}` }}
+          className="absolute -inset-1 rounded-none pointer-events-none select-none"
         >
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 11 12"
-            fill="none"
-            shapeRendering="crispEdges"
-            className="shrink-0"
-            style={{ filter: "drop-shadow(1px 1px 0 rgba(0,0,0,0.4))" }}
-          >
-            <path
-              d="M0,0h2v10H0z M2,1h1v1H2z M3,2h1v1H3z M4,3h1v1H4z M5,4h1v1H5z M6,5h1v1H6z M7,6h2v2H7z M4,8h2v2H4z M5,10h2v2H5z M1,9h2v1H1z M2,8h2v1H2z"
-              fill="#ffffff"
-            />
-            <path
-              d="M1,1h1v8H1z M2,2h1v6H2z M3,3h1v4H3z M4,4h1v4H4z M5,5h1v2H5z M6,6h2v1H6z M4,8h1v2H4z M5,9h1v2H5z"
-              fill={memberColor}
-            />
-          </svg>
-          <span
-            className="ml-0.5 px-1.5 py-0.2 rounded-none border border-white/90 text-[9px] font-mono font-bold text-white whitespace-nowrap shadow-[2px_2px_0_0_rgba(0,0,0,0.45)] tracking-wider"
-            style={{ backgroundColor: memberColor }}
-          >
-            {memberName}
-          </span>
-        </motion.div>
-      </motion.div>
+          <div
+            className="absolute -top-1 -left-1 w-2 h-2 bg-white border z-10"
+            style={{ borderColor: memberColor }}
+          />
+          <div
+            className="absolute -top-1 -right-1 w-2 h-2 bg-white border z-10"
+            style={{ borderColor: memberColor }}
+          />
+          <div
+            className="absolute -bottom-1 -left-1 w-2 h-2 bg-white border z-10"
+            style={{ borderColor: memberColor }}
+          />
+          <div
+            className="absolute -bottom-1 -right-1 w-2 h-2 bg-white border z-10"
+            style={{ borderColor: memberColor }}
+          />
 
-      {children}
-    </motion.div>
+          {/* Member Pixel Cursor Badge flying in, grabbing, dragging, and releasing */}
+          <motion.div
+            initial={{
+              opacity: 0,
+              x: cursorFlyFrom.x,
+              y: cursorFlyFrom.y,
+              scale: 1,
+            }}
+            animate={{
+              opacity: [0, 1, 1, 1, 0],
+              x: [cursorFlyFrom.x, 0, 0, 10, 22],
+              y: [cursorFlyFrom.y, 0, 0, -8, -18],
+              scale: [1, 1, 0.88, 1, 1],
+            }}
+            transition={{
+              duration: totalDuration,
+              delay,
+              times: [0, 0.18, 0.26, 0.78, 1],
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className={`absolute ${badgePosClass} flex items-center pointer-events-none z-20`}
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 11 12"
+              fill="none"
+              shapeRendering="crispEdges"
+              className="shrink-0"
+              style={{ filter: "drop-shadow(1px 1px 0 rgba(0,0,0,0.4))" }}
+            >
+              <path
+                d="M0,0h2v10H0z M2,1h1v1H2z M3,2h1v1H3z M4,3h1v1H4z M5,4h1v1H5z M6,5h1v1H6z M7,6h2v2H7z M4,8h2v2H4z M5,10h2v2H5z M1,9h2v1H1z M2,8h2v1H2z"
+                fill="#ffffff"
+              />
+              <path
+                d="M1,1h1v8H1z M2,2h1v6H2z M3,3h1v4H3z M4,4h1v4H4z M5,5h1v2H5z M6,6h2v1H6z M4,8h1v2H4z M5,9h1v2H5z"
+                fill={memberColor}
+              />
+            </svg>
+            <span
+              className="ml-0.5 px-1.5 py-0.2 rounded-none border border-white/90 text-[9px] font-mono font-bold text-white whitespace-nowrap shadow-[2px_2px_0_0_rgba(0,0,0,0.45)] tracking-wider"
+              style={{ backgroundColor: memberColor }}
+            >
+              {memberName}
+            </span>
+          </motion.div>
+        </motion.div>
+      </CollabCursorPortal>
+    </>
   );
 };
 
@@ -188,6 +192,34 @@ const ContainerDragCursor: React.FC<{
   memberColor: string;
   className?: string;
 }> = ({ progress, range, memberName, memberColor, className = "-inset-2" }) => {
+  const anchorRef = useRef<HTMLSpanElement>(null);
+  const [isDesktop, setIsDesktop] = useState<boolean>(() => isDesktopViewport());
+  const [isActive, setIsActive] = useState<boolean>(() => {
+    const latest = typeof progress?.get === "function" ? progress.get() : 0;
+    return latest > range[0] && latest < range[1];
+  });
+
+  useEffect(() => {
+    const handleResize = () => {
+      const next = isDesktopViewport();
+      setIsDesktop((prev) => (prev !== next ? next : prev));
+    };
+    window.addEventListener("resize", handleResize, { passive: true });
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  useEffect(() => {
+    if (!progress || typeof progress.on !== "function") return;
+    const syncActive = (latest: number) => {
+      const next = latest > range[0] && latest < range[1];
+      setIsActive((prev) => (prev !== next ? next : prev));
+    };
+    if (typeof progress.get === "function") {
+      syncActive(progress.get());
+    }
+    return progress.on("change", syncActive);
+  }, [progress, range[0], range[1]]);
+
   const cursorOpacity = useTransform(progress, (latest: number) => {
     if (latest <= range[0] || latest >= range[1]) return 0;
     return 1;
@@ -221,66 +253,76 @@ const ContainerDragCursor: React.FC<{
   });
 
   return (
-    <motion.div
-      style={{
-        opacity: cursorOpacity,
-        scale: boxScale,
-        outline: `1.5px solid ${memberColor}`,
-      }}
-      className={`absolute ${className} rounded-none pointer-events-none select-none z-[60] hidden md:block`}
-    >
-      {/* Corner Pixel Handles */}
-      <div
-        className="absolute -top-1 -left-1 w-2 h-2 bg-white border z-10"
-        style={{ borderColor: memberColor }}
-      />
-      <div
-        className="absolute -top-1 -right-1 w-2 h-2 bg-white border z-10"
-        style={{ borderColor: memberColor }}
-      />
-      <div
-        className="absolute -bottom-1 -left-1 w-2 h-2 bg-white border z-10"
-        style={{ borderColor: memberColor }}
-      />
-      <div
-        className="absolute -bottom-1 -right-1 w-2 h-2 bg-white border z-10"
-        style={{ borderColor: memberColor }}
-      />
-
-      {/* Member Pixel Cursor Badge flying in & dragging container */}
-      <motion.div
-        style={{
-          x: cursorFlyX,
-          y: cursorFlyY,
-        }}
-        className="absolute -top-3 -right-2.5 flex items-center pointer-events-none z-20"
+    <>
+      <span ref={anchorRef} className="hidden" aria-hidden="true" />
+      <CollabCursorPortal
+        active={isDesktop && isActive}
+        getTarget={() => anchorRef.current?.parentElement ?? null}
+        zIndexClass="z-[89]"
+        wrapperClassName="hidden md:block"
       >
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 11 12"
-          fill="none"
-          shapeRendering="crispEdges"
-          className="shrink-0"
-          style={{ filter: "drop-shadow(1px 1px 0 rgba(0,0,0,0.4))" }}
+        <motion.div
+          style={{
+            opacity: cursorOpacity,
+            scale: boxScale,
+            outline: `1.5px solid ${memberColor}`,
+          }}
+          className={`absolute ${className} rounded-none pointer-events-none select-none`}
         >
-          <path
-            d="M0,0h2v10H0z M2,1h1v1H2z M3,2h1v1H3z M4,3h1v1H4z M5,4h1v1H5z M6,5h1v1H6z M7,6h2v2H7z M4,8h2v2H4z M5,10h2v2H5z M1,9h2v1H1z M2,8h2v1H2z"
-            fill="#ffffff"
+          {/* Corner Pixel Handles */}
+          <div
+            className="absolute -top-1 -left-1 w-2 h-2 bg-white border z-10"
+            style={{ borderColor: memberColor }}
           />
-          <path
-            d="M1,1h1v8H1z M2,2h1v6H2z M3,3h1v4H3z M4,4h1v4H4z M5,5h1v2H5z M6,6h2v1H6z M4,8h1v2H4z M5,9h1v2H5z"
-            fill={memberColor}
+          <div
+            className="absolute -top-1 -right-1 w-2 h-2 bg-white border z-10"
+            style={{ borderColor: memberColor }}
           />
-        </svg>
-        <span
-          className="ml-0.5 px-1.5 py-0.2 rounded-none border border-white/90 text-[9px] font-mono font-bold text-white whitespace-nowrap shadow-[2px_2px_0_0_rgba(0,0,0,0.45)] tracking-wider"
-          style={{ backgroundColor: memberColor }}
-        >
-          {memberName}
-        </span>
-      </motion.div>
-    </motion.div>
+          <div
+            className="absolute -bottom-1 -left-1 w-2 h-2 bg-white border z-10"
+            style={{ borderColor: memberColor }}
+          />
+          <div
+            className="absolute -bottom-1 -right-1 w-2 h-2 bg-white border z-10"
+            style={{ borderColor: memberColor }}
+          />
+
+          {/* Member Pixel Cursor Badge flying in & dragging container */}
+          <motion.div
+            style={{
+              x: cursorFlyX,
+              y: cursorFlyY,
+            }}
+            className="absolute -top-3 -right-2.5 flex items-center pointer-events-none z-20"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 11 12"
+              fill="none"
+              shapeRendering="crispEdges"
+              className="shrink-0"
+              style={{ filter: "drop-shadow(1px 1px 0 rgba(0,0,0,0.4))" }}
+            >
+              <path
+                d="M0,0h2v10H0z M2,1h1v1H2z M3,2h1v1H3z M4,3h1v1H4z M5,4h1v1H5z M6,5h1v1H6z M7,6h2v2H7z M4,8h2v2H4z M5,10h2v2H5z M1,9h2v1H1z M2,8h2v1H2z"
+                fill="#ffffff"
+              />
+              <path
+                d="M1,1h1v8H1z M2,2h1v6H2z M3,3h1v4H3z M4,4h1v4H4z M5,5h1v2H5z M6,6h2v1H6z M4,8h1v2H4z M5,9h1v2H5z"
+                fill={memberColor}
+              />
+            </svg>
+            <span
+              className="ml-0.5 px-1.5 py-0.2 rounded-none border border-white/90 text-[9px] font-mono font-bold text-white whitespace-nowrap shadow-[2px_2px_0_0_rgba(0,0,0,0.45)] tracking-wider"
+              style={{ backgroundColor: memberColor }}
+            >
+              {memberName}
+            </span>
+          </motion.div>
+        </motion.div>
+      </CollabCursorPortal>
+    </>
   );
 };
 
@@ -309,6 +351,7 @@ interface AboutCarouselProps {
   profileImageTranslateX: any;
   imgDark: any;
   isMobileDevice: boolean;
+  isBloodMoonActive?: boolean;
   isMobilePortraitOpen: boolean;
   setIsMobilePortraitOpen: (open: boolean) => void;
   isPortraitHovered: boolean;
@@ -343,6 +386,7 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
   profileImageTranslateX,
   imgDark,
   isMobileDevice,
+  isBloodMoonActive = false,
   isMobilePortraitOpen,
   setIsMobilePortraitOpen,
   isPortraitHovered,
@@ -578,7 +622,11 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
           className="hidden md:flex relative group rounded-none transition-transform duration-150 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] shrink-0 border-2"
           style={{
             borderColor: 'var(--theme-color-hex)',
-            boxShadow: isDarkMode ? '3px 3px 0 0 #09090b' : '3px 3px 0 0 #18181b',
+            boxShadow: isBloodMoonActive
+              ? '3px 3px 0 0 #7f1d1d'
+              : isDarkMode
+                ? '3px 3px 0 0 #09090b'
+                : '3px 3px 0 0 #18181b',
           }}
         >
           <ContainerDragCursor
@@ -592,12 +640,14 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
             onClick={onOpenResume}
             type="button"
             className={`relative z-10 flex items-center gap-2 px-4 sm:px-5 py-2 text-xs sm:text-sm rounded-none font-mono font-bold transition-colors duration-200 cursor-pointer ${
-              isDarkMode
-                ? "bg-[#141418] text-zinc-200 group-hover:text-white"
-                : "bg-[#f6f6f8] text-zinc-800 group-hover:text-black"
+              isBloodMoonActive
+                ? "bg-[#1b0509] text-red-100 group-hover:bg-red-950/80 group-hover:text-white"
+                : isDarkMode
+                  ? "bg-[#141418] text-zinc-200 group-hover:text-white"
+                  : "bg-[#f6f6f8] text-zinc-800 group-hover:text-black"
             }`}
           >
-            <Briefcase size={14} className="transition-transform group-hover:scale-110" />
+            <Briefcase size={14} className={`transition-transform group-hover:scale-110 ${isBloodMoonActive ? "text-red-400" : ""}`} />
             <span>{t.viewFullCV || "View Resume"}</span>
           </button>
         </div>
@@ -702,7 +752,9 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
 
                         {/* Portrait Card with Pixel Frame */}
                         <div 
-                          className="relative w-24 h-32 sm:w-28 sm:h-36 rounded-none overflow-hidden bg-zinc-100 dark:bg-zinc-900/60 border-2 border-zinc-800 dark:border-zinc-700 transition-transform duration-300 group-hover:scale-105"
+                          className={`relative w-24 h-32 sm:w-28 sm:h-36 rounded-none overflow-hidden bg-zinc-100 dark:bg-zinc-900/60 border-2 transition-transform duration-300 group-hover:scale-105 ${
+                            isBloodMoonActive ? "border-red-600/90" : "border-zinc-800 dark:border-zinc-700"
+                          }`}
                           style={{
                             boxShadow: `4px 4px 0 0 rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.85)`
                           }}
@@ -722,6 +774,12 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                             className="w-full h-full object-cover object-top select-none pointer-events-none"
                             style={{ imageRendering: "pixelated" }}
                           />
+                          {isBloodMoonActive && (
+                            <div
+                              aria-hidden="true"
+                              className="absolute inset-0 bg-red-600/35 mix-blend-color pointer-events-none z-10"
+                            />
+                          )}
                         </div>
                       </motion.div>
 
@@ -914,7 +972,7 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.16, ease: "easeOut" }}
-              className="w-full h-full flex flex-col justify-start overflow-y-auto overflow-x-hidden no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden max-h-[calc(100vh-200px)] pt-8 pb-10 px-3 sm:px-5"
+              className="w-full h-full flex flex-col justify-start overflow-y-auto overflow-x-hidden no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden max-h-[calc(100vh-200px)] pt-8 pb-10 px-4 sm:px-6"
             >
               {/* Minimalist Editorial Timeline List (No Dividing Lines) */}
               <div className="w-full flex flex-col gap-2 sm:gap-3 pb-8">
@@ -939,7 +997,6 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                       fromOffset={{ x: -42, y: -12 }}
                       cursorFlyFrom={{ x: -20, y: -16 }}
                       delay={0.04}
-                      zIndex={96}
                       badgePosition="top-left"
                       className="w-full md:w-[26%] shrink-0 flex items-baseline justify-between md:justify-start"
                     >
@@ -958,7 +1015,6 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                       fromOffset={{ x: 46, y: -10 }}
                       cursorFlyFrom={{ x: 20, y: -16 }}
                       delay={0.14}
-                      zIndex={94}
                       badgePosition="top-right"
                       className="flex-1 flex flex-col"
                     >
@@ -1006,7 +1062,6 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                       fromOffset={{ x: -42, y: 12 }}
                       cursorFlyFrom={{ x: -20, y: -14 }}
                       delay={0.22}
-                      zIndex={92}
                       badgePosition="top-left"
                       className="w-full md:w-[26%] shrink-0 flex items-baseline justify-between md:justify-start"
                     >
@@ -1025,7 +1080,6 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                       fromOffset={{ x: 46, y: 12 }}
                       cursorFlyFrom={{ x: 20, y: -14 }}
                       delay={0.3}
-                      zIndex={90}
                       badgePosition="top-right"
                       className="flex-1 flex flex-col"
                     >
@@ -1065,7 +1119,7 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.16, ease: "easeOut" }}
-              className="w-full h-full flex flex-col justify-start overflow-y-auto overflow-x-hidden no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden max-h-[calc(100vh-200px)] pt-8 pb-10 px-3 sm:px-5"
+              className="w-full h-full flex flex-col justify-start overflow-y-auto overflow-x-hidden no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden max-h-[calc(100vh-200px)] pt-8 pb-10 px-4 sm:px-6"
             >
               {/* Minimalist Editorial Accreditations List (No Dividing Lines) */}
               <div className="w-full flex flex-col gap-2 sm:gap-3 pb-8">
@@ -1081,7 +1135,6 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                       fromOffset={isEven ? { x: -44, y: -12 } : { x: 44, y: 12 }}
                       cursorFlyFrom={isEven ? { x: -20, y: -16 } : { x: 20, y: -16 }}
                       delay={0.05 + index * 0.13}
-                      zIndex={96 - index}
                       badgePosition={isEven ? "top-left" : "top-right"}
                     >
                       <div

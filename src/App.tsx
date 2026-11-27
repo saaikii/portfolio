@@ -68,6 +68,7 @@ import {
   PixelXIcon,
 } from "./components/PixelSocialIcons";
 import { ViewportCollabDrag } from "./components/ViewportCollabDrag";
+import { CollabCursorPortal } from "./components/CollabCursorPortal";
 import { GameOverModal, type GameOverReason } from "./components/GameOverModal";
 
 const CurvedMenu = lazy(() =>
@@ -200,6 +201,18 @@ const ABOUT_MEMBER_CURSORS = [
   { name: "Hyein", color: "#9C27B0" },
 ];
 
+const isDesktopWordViewport = (): boolean => {
+  if (typeof window === "undefined") return true;
+  if (window.innerWidth < 768) return false;
+  if (
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(pointer: coarse) and (hover: none)").matches
+  ) {
+    return false;
+  }
+  return true;
+};
+
 const Word = ({
   children,
   progress,
@@ -216,6 +229,34 @@ const Word = ({
   cursorIndex?: number;
   key?: string;
 }) => {
+  const wordRef = useRef<HTMLSpanElement>(null);
+  const [isDesktop, setIsDesktop] = useState<boolean>(() => isDesktopWordViewport());
+  const [isCursorActive, setIsCursorActive] = useState<boolean>(() => {
+    const latest = typeof progress?.get === "function" ? progress.get() : 0;
+    return latest > range[0] && latest < range[1];
+  });
+
+  useEffect(() => {
+    const handleResize = () => {
+      const next = isDesktopWordViewport();
+      setIsDesktop((prev) => (prev !== next ? next : prev));
+    };
+    window.addEventListener("resize", handleResize, { passive: true });
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  useEffect(() => {
+    if (!progress || typeof progress.on !== "function") return;
+    const syncActive = (latest: number) => {
+      const next = latest > range[0] && latest < range[1];
+      setIsCursorActive((prev) => (prev !== next ? next : prev));
+    };
+    if (typeof progress.get === "function") {
+      syncActive(progress.get());
+    }
+    return progress.on("change", syncActive);
+  }, [progress, range[0], range[1]]);
+
   const opacity = useTransform(progress, (latest: number) => {
     if (latest <= range[0]) return 0;
     if (latest >= range[1]) return 1;
@@ -283,75 +324,85 @@ const Word = ({
   const member = ABOUT_MEMBER_CURSORS[memberIndex];
 
   return (
-    <motion.span
-      style={{ 
-        x, 
-        zIndex: wordZIndex,
-        willChange: "transform"
-      }}
-      className={`relative inline-block transition-colors duration-300 my-0.5 mx-[1px] ${
-        isItalic
-          ? isDarkMode
-            ? "font-display italic font-normal pr-1 text-zinc-100"
-            : "font-display italic font-normal pr-1 text-zinc-950"
-          : isDarkMode
-            ? "text-zinc-100 font-light"
-            : "text-zinc-900 font-light"
-      }`}
-    >
-      {/* Pixel Selection Outline Box around active Word being dragged (Hidden on mobile screens) */}
+    <>
       <motion.span
+        ref={wordRef}
         style={{
-          opacity: cursorOpacity,
-          scale: boxScale,
-          outline: `1.5px solid ${member.color}`,
+          x,
+          zIndex: wordZIndex,
+          willChange: "transform",
         }}
-        className="absolute -inset-1 rounded-none pointer-events-none select-none z-30 hidden md:block"
+        className={`relative inline-block transition-colors duration-300 my-0.5 mx-[1px] ${
+          isItalic
+            ? isDarkMode
+              ? "font-display italic font-normal pr-1 text-zinc-100"
+              : "font-display italic font-normal pr-1 text-zinc-950"
+            : isDarkMode
+              ? "text-zinc-100 font-light"
+              : "text-zinc-900 font-light"
+        }`}
       >
-        <span className="absolute -top-0.5 -left-0.5 w-1 h-1 bg-white border border-black/40 z-10" />
-        <span className="absolute -top-0.5 -right-0.5 w-1 h-1 bg-white border border-black/40 z-10" />
-        <span className="absolute -bottom-0.5 -left-0.5 w-1 h-1 bg-white border border-black/40 z-10" />
-        <span className="absolute -bottom-0.5 -right-0.5 w-1 h-1 bg-white border border-black/40 z-10" />
+        <motion.span style={{ opacity }} className="inline-block">
+          {children}
+        </motion.span>
       </motion.span>
 
-      <motion.span style={{ opacity }} className="inline-block">
-        {children}
-      </motion.span>
-      {/* Collaborative Member Pixel Cursor flying in & dragging this word (Hidden on mobile screens) */}
-      <motion.span
-        style={{
-          opacity: cursorOpacity,
-          x: cursorFlyX,
-          y: cursorFlyY,
-        }}
-        className="absolute -top-3 -right-2.5 hidden md:flex items-center pointer-events-none select-none z-40"
+      <CollabCursorPortal
+        active={isDesktop && isCursorActive}
+        targetRef={wordRef}
+        zIndexClass="z-[89]"
+        wrapperClassName="hidden md:block"
       >
-        <svg
-          width="13"
-          height="13"
-          viewBox="0 0 11 12"
-          fill="none"
-          shapeRendering="crispEdges"
-          className="shrink-0"
-          style={{ filter: "drop-shadow(1px 1px 0 rgba(0,0,0,0.4))" }}
+        {/* Pixel Selection Outline Box around active Word being dragged */}
+        <motion.span
+          style={{
+            opacity: cursorOpacity,
+            scale: boxScale,
+            outline: `1.5px solid ${member.color}`,
+          }}
+          className="absolute -inset-1 rounded-none pointer-events-none select-none block"
         >
-          <path
-            d="M0,0h2v10H0z M2,1h1v1H2z M3,2h1v1H3z M4,3h1v1H4z M5,4h1v1H5z M6,5h1v1H6z M7,6h2v2H7z M4,8h2v2H4z M5,10h2v2H5z M1,9h2v1H1z M2,8h2v1H2z"
-            fill="#ffffff"
-          />
-          <path
-            d="M1,1h1v8H1z M2,2h1v6H2z M3,3h1v4H3z M4,4h1v4H4z M5,5h1v2H5z M6,6h2v1H6z M4,8h1v2H4z M5,9h1v2H5z"
-            fill={member.color}
-          />
-        </svg>
-        <span
-          className="ml-0.5 px-1.5 py-0.2 rounded-none border border-white/90 text-[8.5px] font-mono font-bold text-white whitespace-nowrap shadow-[2px_2px_0_0_rgba(0,0,0,0.45)] tracking-wider"
-          style={{ backgroundColor: member.color }}
-        >
-          {member.name}
-        </span>
-      </motion.span>
-    </motion.span>
+          <span className="absolute -top-0.5 -left-0.5 w-1 h-1 bg-white border border-black/40 z-10" />
+          <span className="absolute -top-0.5 -right-0.5 w-1 h-1 bg-white border border-black/40 z-10" />
+          <span className="absolute -bottom-0.5 -left-0.5 w-1 h-1 bg-white border border-black/40 z-10" />
+          <span className="absolute -bottom-0.5 -right-0.5 w-1 h-1 bg-white border border-black/40 z-10" />
+
+          {/* Collaborative Member Pixel Cursor flying in & dragging this word */}
+          <motion.span
+            style={{
+              x: cursorFlyX,
+              y: cursorFlyY,
+            }}
+            className="absolute -top-3 -right-2.5 flex items-center pointer-events-none select-none z-20"
+          >
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 11 12"
+              fill="none"
+              shapeRendering="crispEdges"
+              className="shrink-0"
+              style={{ filter: "drop-shadow(1px 1px 0 rgba(0,0,0,0.4))" }}
+            >
+              <path
+                d="M0,0h2v10H0z M2,1h1v1H2z M3,2h1v1H3z M4,3h1v1H4z M5,4h1v1H5z M6,5h1v1H6z M7,6h2v2H7z M4,8h2v2H4z M5,10h2v2H5z M1,9h2v1H1z M2,8h2v1H2z"
+                fill="#ffffff"
+              />
+              <path
+                d="M1,1h1v8H1z M2,2h1v6H2z M3,3h1v4H3z M4,4h1v4H4z M5,5h1v2H5z M6,6h2v1H6z M4,8h1v2H4z M5,9h1v2H5z"
+                fill={member.color}
+              />
+            </svg>
+            <span
+              className="ml-0.5 px-1.5 py-0.2 rounded-none border border-white/90 text-[8.5px] font-mono font-bold text-white whitespace-nowrap shadow-[2px_2px_0_0_rgba(0,0,0,0.45)] tracking-wider"
+              style={{ backgroundColor: member.color }}
+            >
+              {member.name}
+            </span>
+          </motion.span>
+        </motion.span>
+      </CollabCursorPortal>
+    </>
   );
 };
 
@@ -1212,6 +1263,12 @@ const FOOTER_THEMES = [
   { id: "silver", rgb: [148, 163, 184] as [number, number, number], hex: "#94a3b8" }
 ];
 
+const BLOOD_MOON_THEME = {
+  id: "blood-moon",
+  rgb: [220, 38, 38] as [number, number, number],
+  hex: "#dc2626",
+};
+
 const getProjectLocalizedValue = (
   project: any,
   property: "title" | "category" | "description",
@@ -1258,10 +1315,37 @@ export default function App() {
     }
   }, []);
 
+  const BLOOD_MOON_RARE_CHANCE = 0.08;
+
   const [isDarkMode, setIsDarkMode] = useState(() => {
     const saved = localStorage.getItem("isDarkMode");
     return saved !== null ? JSON.parse(saved) : true;
   });
+
+  const [alwaysBloodMoon, setAlwaysBloodMoon] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem("alwaysBloodMoon");
+      return saved !== null ? Boolean(JSON.parse(saved)) : false;
+    } catch {
+      return false;
+    }
+  });
+
+  const [isRareBloodMoon, setIsRareBloodMoon] = useState<boolean>(
+    () => Math.random() < BLOOD_MOON_RARE_CHANCE
+  );
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("alwaysBloodMoon", JSON.stringify(alwaysBloodMoon));
+    } catch {
+      // Ignored
+    }
+  }, [alwaysBloodMoon]);
+
+  const toggleAlwaysBloodMoon = useCallback(() => {
+    setAlwaysBloodMoon((prev) => !prev);
+  }, []);
 
   useEffect(() => {
     localStorage.setItem("isDarkMode", JSON.stringify(isDarkMode));
@@ -1285,14 +1369,17 @@ export default function App() {
     }
   }, [footerThemeId]);
 
+  const isBloodMoonActive = isDarkMode && (alwaysBloodMoon || isRareBloodMoon);
+  const baseTheme = FOOTER_THEMES.find(t => t.id === footerThemeId) || FOOTER_THEMES[0];
+  const activeTheme = isBloodMoonActive ? BLOOD_MOON_THEME : baseTheme;
+
   // Theme styling effect that writes directly to document root CSS properties
   useEffect(() => {
-    const active = FOOTER_THEMES.find(t => t.id === footerThemeId) || FOOTER_THEMES[0];
-    document.documentElement.style.setProperty("--theme-color-rgb", `${active.rgb[0]},${active.rgb[1]},${active.rgb[2]}`);
-    document.documentElement.style.setProperty("--theme-color-hex", active.hex);
-  }, [footerThemeId]);
+    document.documentElement.style.setProperty("--theme-color-rgb", `${activeTheme.rgb[0]},${activeTheme.rgb[1]},${activeTheme.rgb[2]}`);
+    document.documentElement.style.setProperty("--theme-color-hex", activeTheme.hex);
+    document.documentElement.setAttribute("data-blood-moon", isBloodMoonActive ? "true" : "false");
+  }, [activeTheme, isBloodMoonActive]);
 
-  const activeTheme = FOOTER_THEMES.find(t => t.id === footerThemeId) || FOOTER_THEMES[0];
   const [isHoveringFooterEmail, setIsHoveringFooterEmail] = useState(false);
 
   const [themeCurtainPhase, setThemeCurtainPhase] = useState<"idle" | "incoming" | "revealing">("idle");
@@ -1313,7 +1400,9 @@ export default function App() {
     setThemeCurtainPhase("incoming");
 
     setTimeout(() => {
-      setIsDarkMode(!isDarkMode);
+      const nextIsDark = !isDarkMode;
+      setIsDarkMode(nextIsDark);
+      setIsRareBloodMoon(nextIsDark ? Math.random() < BLOOD_MOON_RARE_CHANCE : false);
       setThemeCurtainPhase("revealing");
 
       setTimeout(() => {
@@ -3884,14 +3973,22 @@ export default function App() {
                 transition={{ duration: 0.12, ease: (t) => Math.min(1, Math.floor(t * 3) / 3) }}
                 initial={{ scale: 1 }}
                 className={`w-[48px] h-[48px] md:w-[52px] md:h-[52px] flex justify-center items-center relative rounded-none border-2 cursor-pointer group transition-colors duration-150 ${
-                  isButtonLight
-                    ? "bg-[#141418] border-zinc-700 text-white"
-                    : "bg-[#f6f6f8] border-zinc-800 text-zinc-900"
+                  isBloodMoonActive
+                    ? isButtonLight
+                      ? "bg-[#1b0509] border-red-600/90 text-red-50"
+                      : "bg-[#fff5f5] border-red-700 text-red-950"
+                    : isButtonLight
+                      ? "bg-[#141418] border-zinc-700 text-white"
+                      : "bg-[#f6f6f8] border-zinc-800 text-zinc-900"
                 }`}
                 style={{
-                  boxShadow: isButtonLight
-                    ? "inset 2px 2px 0 0 #27272a, inset -2px -2px 0 0 #09090b, 3px 3px 0 0 #09090b"
-                    : "inset 2px 2px 0 0 #ffffff, inset -2px -2px 0 0 #d4d4d8, 3px 3px 0 0 #18181b",
+                  boxShadow: isBloodMoonActive
+                    ? isButtonLight
+                      ? "inset 2px 2px 0 0 #450a0a, inset -2px -2px 0 0 #09090b, 3px 3px 0 0 #7f1d1d"
+                      : "inset 2px 2px 0 0 #ffffff, inset -2px -2px 0 0 #fecaca, 3px 3px 0 0 #7f1d1d"
+                    : isButtonLight
+                      ? "inset 2px 2px 0 0 #27272a, inset -2px -2px 0 0 #09090b, 3px 3px 0 0 #09090b"
+                      : "inset 2px 2px 0 0 #ffffff, inset -2px -2px 0 0 #d4d4d8, 3px 3px 0 0 #18181b",
                 }}
                 aria-label={isCurvedMenuOpen ? "Close navigation menu" : "Open navigation menu"}
               >
@@ -3900,9 +3997,13 @@ export default function App() {
                   <div className="absolute right-full mr-3 top-1/2 -translate-y-1/2 pointer-events-none opacity-0 group-hover:opacity-100 group-hover:translate-x-0 translate-x-1.5 transition-all duration-150 ease-linear whitespace-nowrap z-20">
                     <span
                       className={`inline-block px-2 py-1 rounded-none border-2 text-[10px] font-mono font-bold tracking-wider uppercase ${
-                        isButtonLight
-                          ? "bg-[#141418] border-zinc-700 text-white shadow-[2px_2px_0_0_#09090b]"
-                          : "bg-[#f6f6f8] border-zinc-800 text-zinc-900 shadow-[2px_2px_0_0_#18181b]"
+                        isBloodMoonActive
+                          ? isButtonLight
+                            ? "bg-[#1b0509] border-red-600 text-red-100 shadow-[2px_2px_0_0_#7f1d1d]"
+                            : "bg-[#fff5f5] border-red-700 text-red-950 shadow-[2px_2px_0_0_#7f1d1d]"
+                          : isButtonLight
+                            ? "bg-[#141418] border-zinc-700 text-white shadow-[2px_2px_0_0_#09090b]"
+                            : "bg-[#f6f6f8] border-zinc-800 text-zinc-900 shadow-[2px_2px_0_0_#18181b]"
                       }`}
                     >
                       {TRANSLATIONS[currentLang]?.navMenu || "Navigation Menu"}
@@ -3931,6 +4032,9 @@ export default function App() {
               currentLang={currentLang}
               isDarkMode={isDarkMode}
               toggleTheme={toggleTheme}
+              alwaysBloodMoon={alwaysBloodMoon}
+              onToggleAlwaysBloodMoon={toggleAlwaysBloodMoon}
+              isBloodMoonActive={isBloodMoonActive}
               LANGUAGES={LANGUAGES}
               handleLangChange={handleLangChange}
               TRANSLATIONS={TRANSLATIONS}
@@ -3982,6 +4086,7 @@ export default function App() {
                       ref={musicPlayerRef}
                       image={njIcon}
                       isDarkMode={isDarkMode}
+                      isBloodMoonActive={isBloodMoonActive}
                       isVinylAttached={isVinylAttached}
                       currentLang={currentLang}
                       translations={TRANSLATIONS[currentLang]}
@@ -4241,6 +4346,7 @@ export default function App() {
                 >
                   <AboutCarousel
                     isDarkMode={isDarkMode}
+                    isBloodMoonActive={isBloodMoonActive}
                     activeTheme={activeTheme}
                     currentLang={currentLang}
                     translations={TRANSLATIONS}
@@ -4341,21 +4447,27 @@ export default function App() {
                 className="flex flex-col items-start xl:items-end gap-3 w-full xl:w-auto"
               >
                 <div className={`flex gap-1 p-1 rounded-none border-2 w-fit transition-all duration-300 ${
-                  isDarkMode 
-                    ? "bg-[#141418] border-zinc-700 shadow-[3px_3px_0_0_#09090b]" 
-                    : "bg-[#f6f6f8] border-zinc-800 shadow-[3px_3px_0_0_#18181b]"
+                  isBloodMoonActive
+                    ? "bg-[#180508] border-red-700/85 shadow-[3px_3px_0_0_#450a0a]"
+                    : isDarkMode 
+                      ? "bg-[#141418] border-zinc-700 shadow-[3px_3px_0_0_#09090b]" 
+                      : "bg-[#f6f6f8] border-zinc-800 shadow-[3px_3px_0_0_#18181b]"
                 }`}>
                   <button
                     type="button"
                     onClick={() => setShowcaseMode("featured")}
                     className={`flex items-center justify-center gap-2 py-1.5 px-4 rounded-none text-xs font-mono uppercase tracking-wider transition-all duration-200 whitespace-nowrap cursor-pointer ${
                       showcaseMode === "featured"
-                        ? isDarkMode
-                          ? "bg-zinc-100 text-zinc-950 font-bold"
-                          : "bg-zinc-900 text-white font-bold"
-                        : isDarkMode
-                          ? "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/40"
-                          : "text-zinc-600 hover:text-zinc-950 hover:bg-zinc-200/60"
+                        ? isBloodMoonActive
+                          ? "bg-red-600 text-white font-bold"
+                          : isDarkMode
+                            ? "bg-zinc-100 text-zinc-950 font-bold"
+                            : "bg-zinc-900 text-white font-bold"
+                        : isBloodMoonActive
+                          ? "text-red-200/75 hover:text-white hover:bg-red-950/60"
+                          : isDarkMode
+                            ? "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/40"
+                            : "text-zinc-600 hover:text-zinc-950 hover:bg-zinc-200/60"
                     }`}
                   >
                     <AppWindow size={12} />
@@ -4366,12 +4478,16 @@ export default function App() {
                     onClick={() => setShowcaseMode("github")}
                     className={`flex items-center justify-center gap-2 py-1.5 px-4 rounded-none text-xs font-mono uppercase tracking-wider transition-all duration-200 whitespace-nowrap cursor-pointer ${
                       showcaseMode === "github"
-                        ? isDarkMode
-                          ? "bg-zinc-100 text-zinc-950 font-bold"
-                          : "bg-zinc-900 text-white font-bold"
-                        : isDarkMode
-                          ? "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/40"
-                          : "text-zinc-600 hover:text-zinc-950 hover:bg-zinc-200/60"
+                        ? isBloodMoonActive
+                          ? "bg-red-600 text-white font-bold"
+                          : isDarkMode
+                            ? "bg-zinc-100 text-zinc-950 font-bold"
+                            : "bg-zinc-900 text-white font-bold"
+                        : isBloodMoonActive
+                          ? "text-red-200/75 hover:text-white hover:bg-red-950/60"
+                          : isDarkMode
+                            ? "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/40"
+                            : "text-zinc-600 hover:text-zinc-950 hover:bg-zinc-200/60"
                     }`}
                   >
                     <Github size={12} />
@@ -4399,9 +4515,11 @@ export default function App() {
                             }}
                             disabled={isFetchingGitHub}
                             className={`flex items-center gap-2 py-1.5 px-4 rounded-none font-mono text-[10px] uppercase tracking-widest font-bold transition-all duration-200 disabled:opacity-50 border-2 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer ${
-                              isDarkMode
-                                ? "bg-[#141418] border-zinc-700 text-zinc-100 hover:bg-zinc-800 shadow-[2px_2px_0_0_#09090b]"
-                                : "bg-[#f6f6f8] border-zinc-800 text-zinc-900 hover:bg-zinc-100 shadow-[2px_2px_0_0_#18181b]"
+                              isBloodMoonActive
+                                ? "bg-[#1b0509] border-red-600 text-red-100 hover:bg-red-950 shadow-[2px_2px_0_0_#7f1d1d]"
+                                : isDarkMode
+                                  ? "bg-[#141418] border-zinc-700 text-zinc-100 hover:bg-zinc-800 shadow-[2px_2px_0_0_#09090b]"
+                                  : "bg-[#f6f6f8] border-zinc-800 text-zinc-900 hover:bg-zinc-100 shadow-[2px_2px_0_0_#18181b]"
                             }`}
                           >
                             <RefreshCw size={10} className={isFetchingGitHub ? "animate-spin" : ""} />
@@ -4528,6 +4646,7 @@ export default function App() {
             <Suspense fallback={null}>
               <PixelArtNight
                 mode={isDarkMode ? "night" : "day"}
+                variant={isBloodMoonActive ? "blood" : "normal"}
                 size={isMobileDevice ? 84 : 116}
                 style={{ minWidth: 0, minHeight: 0, width: "100%", height: "100%" }}
               />
@@ -4615,9 +4734,11 @@ export default function App() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className={`transition-transform duration-100 pointer-events-auto flex items-center justify-center p-1 rounded-none hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] ${
-                    isDarkMode
-                      ? "text-zinc-300 hover:text-white"
-                      : "text-zinc-900/85 hover:text-black"
+                    isBloodMoonActive
+                      ? "text-red-200/85 hover:text-red-400"
+                      : isDarkMode
+                        ? "text-zinc-300 hover:text-white"
+                        : "text-zinc-900/85 hover:text-black"
                   }`}
                   title="LinkedIn"
                   aria-label="LinkedIn"
@@ -4629,9 +4750,11 @@ export default function App() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className={`transition-transform duration-100 pointer-events-auto flex items-center justify-center p-1 rounded-none hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] ${
-                    isDarkMode
-                      ? "text-zinc-300 hover:text-white"
-                      : "text-zinc-900/85 hover:text-black"
+                    isBloodMoonActive
+                      ? "text-red-200/85 hover:text-red-400"
+                      : isDarkMode
+                        ? "text-zinc-300 hover:text-white"
+                        : "text-zinc-900/85 hover:text-black"
                   }`}
                   title="Github"
                   aria-label="GitHub"
@@ -4643,9 +4766,11 @@ export default function App() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className={`transition-transform duration-100 pointer-events-auto flex items-center justify-center p-1 rounded-none hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] ${
-                    isDarkMode
-                      ? "text-zinc-300 hover:text-white"
-                      : "text-zinc-900/85 hover:text-black"
+                    isBloodMoonActive
+                      ? "text-red-200/85 hover:text-red-400"
+                      : isDarkMode
+                        ? "text-zinc-300 hover:text-white"
+                        : "text-zinc-900/85 hover:text-black"
                   }`}
                   title="Facebook"
                   aria-label="Facebook"
@@ -4657,9 +4782,11 @@ export default function App() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className={`transition-transform duration-100 pointer-events-auto flex items-center justify-center p-1 rounded-none hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] ${
-                    isDarkMode
-                      ? "text-zinc-300 hover:text-white"
-                      : "text-zinc-900/85 hover:text-black"
+                    isBloodMoonActive
+                      ? "text-red-200/85 hover:text-red-400"
+                      : isDarkMode
+                        ? "text-zinc-300 hover:text-white"
+                        : "text-zinc-900/85 hover:text-black"
                   }`}
                   title="Twitter / X"
                   aria-label="Twitter / X"
@@ -4688,9 +4815,11 @@ export default function App() {
                 href="#home"
                 onClick={(e) => scrollToSection(e, "home")}
                 className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right ${
-                  isDarkMode
-                    ? "text-white hover:text-zinc-300"
-                    : "text-zinc-950 hover:text-zinc-700"
+                  isBloodMoonActive
+                    ? "text-red-50 hover:text-red-400"
+                    : isDarkMode
+                      ? "text-white hover:text-zinc-300"
+                      : "text-zinc-950 hover:text-zinc-700"
                 }`}
               >
                 {TRANSLATIONS[currentLang].home?.toUpperCase() || "HOME"}
@@ -4703,9 +4832,11 @@ export default function App() {
                 href="#about"
                 onClick={(e) => scrollToSection(e, "about")}
                 className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right ${
-                  isDarkMode
-                    ? "text-white hover:text-zinc-300"
-                    : "text-zinc-950 hover:text-zinc-700"
+                  isBloodMoonActive
+                    ? "text-red-50 hover:text-red-400"
+                    : isDarkMode
+                      ? "text-white hover:text-zinc-300"
+                      : "text-zinc-950 hover:text-zinc-700"
                 }`}
               >
                 {TRANSLATIONS[currentLang].about?.toUpperCase() || "ABOUT"}
@@ -4718,9 +4849,11 @@ export default function App() {
                 href="#works"
                 onClick={(e) => scrollToSection(e, "works")}
                 className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right ${
-                  isDarkMode
-                    ? "text-white hover:text-zinc-300"
-                    : "text-zinc-950 hover:text-zinc-700"
+                  isBloodMoonActive
+                    ? "text-red-50 hover:text-red-400"
+                    : isDarkMode
+                      ? "text-white hover:text-zinc-300"
+                      : "text-zinc-950 hover:text-zinc-700"
                 }`}
               >
                 {TRANSLATIONS[currentLang].works?.toUpperCase() || "WORKS"}
@@ -4732,9 +4865,11 @@ export default function App() {
               <button
                 onClick={handleContactAction}
                 className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase cursor-pointer text-right ${
-                  isDarkMode
-                    ? "text-white hover:text-zinc-300"
-                    : "text-zinc-950 hover:text-zinc-700"
+                  isBloodMoonActive
+                    ? "text-red-50 hover:text-red-400"
+                    : isDarkMode
+                      ? "text-white hover:text-zinc-300"
+                      : "text-zinc-950 hover:text-zinc-700"
                 }`}
               >
                 {TRANSLATIONS[currentLang].letsTalk?.toUpperCase() || "CONTACT"}
@@ -4767,7 +4902,13 @@ export default function App() {
                 type="button"
                 aria-label="Close project details"
                 onClick={() => setSelectedProject(null)}
-                className={`flex items-center gap-2 sm:gap-3 p-3 sm:px-5 sm:py-3 rounded-none transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] group border-2 cursor-pointer ${isDarkMode ? "bg-[#141418] border-zinc-700 hover:bg-zinc-800 text-white shadow-[3px_3px_0_0_#000]" : "bg-[#f6f6f8] border-zinc-800 hover:bg-zinc-100 text-black shadow-[3px_3px_0_0_#18181b]"}`}
+                className={`flex items-center gap-2 sm:gap-3 p-3 sm:px-5 sm:py-3 rounded-none transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] group border-2 cursor-pointer ${
+                  isBloodMoonActive
+                    ? "bg-[#1b0509] border-red-600 hover:bg-red-950 text-red-50 shadow-[3px_3px_0_0_#7f1d1d]"
+                    : isDarkMode
+                      ? "bg-[#141418] border-zinc-700 hover:bg-zinc-800 text-white shadow-[3px_3px_0_0_#000]"
+                      : "bg-[#f6f6f8] border-zinc-800 hover:bg-zinc-100 text-black shadow-[3px_3px_0_0_#18181b]"
+                }`}
               >
                 <ArrowLeft
                   size={16}
@@ -5124,9 +5265,11 @@ export default function App() {
                   <button
                     onClick={handlePrevProject}
                     className={`group relative w-full sm:w-1/2 flex items-center justify-start gap-4 p-4 rounded-none border-2 text-left transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer ${
-                      isDarkMode
-                        ? "bg-[#141418] border-zinc-700 hover:bg-zinc-900 text-zinc-300 shadow-[3px_3px_0_0_#000]"
-                        : "bg-[#f6f6f8] border-zinc-800 hover:bg-zinc-100 text-zinc-700 shadow-[3px_3px_0_0_#18181b]"
+                      isBloodMoonActive
+                        ? "bg-[#160508] border-red-700/85 hover:bg-red-950/60 text-red-100 shadow-[3px_3px_0_0_#450a0a]"
+                        : isDarkMode
+                          ? "bg-[#141418] border-zinc-700 hover:bg-zinc-900 text-zinc-300 shadow-[3px_3px_0_0_#000]"
+                          : "bg-[#f6f6f8] border-zinc-800 hover:bg-zinc-100 text-zinc-700 shadow-[3px_3px_0_0_#18181b]"
                     }`}
                   >
                     <PixelCornerBrackets
@@ -5139,9 +5282,11 @@ export default function App() {
                     />
                     <div
                       className={`flex items-center justify-center w-8 h-8 rounded-none border-2 transition-transform duration-300 group-hover:-translate-x-1 shrink-0 ${
-                        isDarkMode
-                          ? "border-zinc-700 bg-zinc-950 text-zinc-400 group-hover:text-zinc-100"
-                          : "border-zinc-800 bg-white text-zinc-600 group-hover:text-zinc-950"
+                        isBloodMoonActive
+                          ? "border-red-700/80 bg-[#0d0204] text-red-400 group-hover:text-red-200"
+                          : isDarkMode
+                            ? "border-zinc-700 bg-zinc-950 text-zinc-400 group-hover:text-zinc-100"
+                            : "border-zinc-800 bg-white text-zinc-600 group-hover:text-zinc-950"
                       }`}
                     >
                       <ArrowLeft size={14} />
@@ -5149,14 +5294,18 @@ export default function App() {
                     <div className="min-w-0 flex-1">
                       <div
                         className={`text-[9px] font-mono uppercase tracking-[0.15em] font-medium ${
-                          isDarkMode ? "text-zinc-500" : "text-zinc-400"
+                          isBloodMoonActive ? "text-red-300/70" : isDarkMode ? "text-zinc-500" : "text-zinc-400"
                         }`}
                       >
                         {TRANSLATIONS[currentLang].previousWork || "Previous Work"}
                       </div>
                       <div
                         className={`text-xs sm:text-sm font-semibold tracking-tight truncate ${
-                          isDarkMode ? "text-zinc-300 group-hover:text-zinc-100" : "text-zinc-800 group-hover:text-zinc-950"
+                          isBloodMoonActive
+                            ? "text-red-100 group-hover:text-white"
+                            : isDarkMode
+                              ? "text-zinc-300 group-hover:text-zinc-100"
+                              : "text-zinc-800 group-hover:text-zinc-950"
                         }`}
                       >
                         {
@@ -5174,9 +5323,11 @@ export default function App() {
                   <button
                     onClick={handleNextProject}
                     className={`group relative w-full sm:w-1/2 flex items-center justify-end gap-4 p-4 rounded-none border-2 text-right transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer ${
-                      isDarkMode
-                        ? "bg-[#141418] border-zinc-700 hover:bg-zinc-900 text-zinc-300 shadow-[3px_3px_0_0_#000]"
-                        : "bg-[#f6f6f8] border-zinc-800 hover:bg-zinc-100 text-zinc-700 shadow-[3px_3px_0_0_#18181b]"
+                      isBloodMoonActive
+                        ? "bg-[#160508] border-red-700/85 hover:bg-red-950/60 text-red-100 shadow-[3px_3px_0_0_#450a0a]"
+                        : isDarkMode
+                          ? "bg-[#141418] border-zinc-700 hover:bg-zinc-900 text-zinc-300 shadow-[3px_3px_0_0_#000]"
+                          : "bg-[#f6f6f8] border-zinc-800 hover:bg-zinc-100 text-zinc-700 shadow-[3px_3px_0_0_#18181b]"
                     }`}
                   >
                     <PixelCornerBrackets
@@ -5190,14 +5341,18 @@ export default function App() {
                     <div className="min-w-0 flex-1 order-1 sm:order-none text-left sm:text-right">
                       <div
                         className={`text-[9px] font-mono uppercase tracking-[0.15em] font-medium ${
-                          isDarkMode ? "text-zinc-500" : "text-zinc-400"
+                          isBloodMoonActive ? "text-red-300/70" : isDarkMode ? "text-zinc-500" : "text-zinc-400"
                         }`}
                       >
                         {TRANSLATIONS[currentLang].nextWork || "Next Work"}
                       </div>
                       <div
                         className={`text-xs sm:text-sm font-semibold tracking-tight truncate ${
-                          isDarkMode ? "text-zinc-300 group-hover:text-zinc-100" : "text-zinc-800 group-hover:text-zinc-950"
+                          isBloodMoonActive
+                            ? "text-red-100 group-hover:text-white"
+                            : isDarkMode
+                              ? "text-zinc-300 group-hover:text-zinc-100"
+                              : "text-zinc-800 group-hover:text-zinc-950"
                         }`}
                       >
                         {
@@ -5211,9 +5366,11 @@ export default function App() {
                     </div>
                     <div
                       className={`flex items-center justify-center w-8 h-8 rounded-none border-2 transition-transform duration-300 group-hover:translate-x-1 shrink-0 ${
-                        isDarkMode
-                          ? "border-zinc-700 bg-zinc-950 text-zinc-400 group-hover:text-zinc-100"
-                          : "border-zinc-800 bg-white text-zinc-600 group-hover:text-zinc-950"
+                        isBloodMoonActive
+                          ? "border-red-700/80 bg-[#0d0204] text-red-400 group-hover:text-red-200"
+                          : isDarkMode
+                            ? "border-zinc-700 bg-zinc-950 text-zinc-400 group-hover:text-zinc-100"
+                            : "border-zinc-800 bg-white text-zinc-600 group-hover:text-zinc-950"
                       }`}
                     >
                       <ArrowRight size={14} />
@@ -5234,7 +5391,13 @@ export default function App() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.8, y: 20 }}
             onClick={scrollToTop}
-            className={`fixed bottom-8 left-8 z-50 p-3 rounded-none border-2 transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer ${isDarkMode ? "bg-[#141418] hover:bg-zinc-800 border-zinc-700 text-white shadow-[3px_3px_0_0_#000]" : "bg-[#f6f6f8] hover:bg-zinc-100 border-zinc-800 text-black shadow-[3px_3px_0_0_#18181b]"}`}
+            className={`fixed bottom-8 left-8 z-50 p-3 rounded-none border-2 transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer ${
+              isBloodMoonActive
+                ? "bg-[#1b0509] hover:bg-red-950 border-red-600 text-red-100 shadow-[3px_3px_0_0_#7f1d1d]"
+                : isDarkMode
+                  ? "bg-[#141418] hover:bg-zinc-800 border-zinc-700 text-white shadow-[3px_3px_0_0_#000]"
+                  : "bg-[#f6f6f8] hover:bg-zinc-100 border-zinc-800 text-black shadow-[3px_3px_0_0_#18181b]"
+            }`}
             aria-label="Scroll to top"
           >
             <ArrowUp size={22} />
@@ -5247,6 +5410,7 @@ export default function App() {
           isOpen={isResumeOpen}
           onClose={() => setIsResumeOpen(false)}
           isDarkMode={isDarkMode}
+          isBloodMoonActive={isBloodMoonActive}
           accentHex={activeTheme.hex}
           experiences={EXPERIENCES.map((exp) => ({
             ...exp,
@@ -5284,9 +5448,11 @@ export default function App() {
                 aria-label="Close contact form"
                 onClick={handleContactClose}
                 className={`flex items-center gap-2 group text-xs font-mono font-bold tracking-widest uppercase px-3 sm:px-4 py-2 border-2 rounded-none transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer ${
-                  isDarkMode 
-                    ? "border-zinc-700 hover:border-zinc-500 bg-[#141418] text-zinc-200 hover:text-white shadow-[2px_2px_0_0_#000]" 
-                    : "border-zinc-800 hover:border-black bg-[#f6f6f8] text-zinc-700 hover:text-black shadow-[2px_2px_0_0_#18181b]"
+                  isBloodMoonActive
+                    ? "border-red-600 hover:border-red-400 bg-[#1b0509] text-red-100 hover:text-white shadow-[2px_2px_0_0_#7f1d1d]"
+                    : isDarkMode
+                      ? "border-zinc-700 hover:border-zinc-500 bg-[#141418] text-zinc-200 hover:text-white shadow-[2px_2px_0_0_#000]"
+                      : "border-zinc-800 hover:border-black bg-[#f6f6f8] text-zinc-700 hover:text-black shadow-[2px_2px_0_0_#18181b]"
                 }`}
               >
                 <span className="hidden xs:inline">{TRANSLATIONS[currentLang].close}</span>{" "}
@@ -5315,9 +5481,11 @@ export default function App() {
                       target="_blank"
                       rel="noopener noreferrer"
                       className={`w-10 h-10 flex items-center justify-center rounded-none border-2 transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] ${
-                        isDarkMode 
-                          ? "border-zinc-700 text-zinc-400 hover:text-white bg-[#141418] shadow-[2px_2px_0_0_#000]" 
-                          : "border-zinc-800 text-zinc-600 hover:text-black bg-[#f6f6f8] shadow-[2px_2px_0_0_#18181b]"
+                        isBloodMoonActive
+                          ? "border-red-700/85 text-red-200/80 hover:text-red-400 bg-[#180508] shadow-[2px_2px_0_0_#450a0a]"
+                          : isDarkMode
+                            ? "border-zinc-700 text-zinc-400 hover:text-white bg-[#141418] shadow-[2px_2px_0_0_#000]"
+                            : "border-zinc-800 text-zinc-600 hover:text-black bg-[#f6f6f8] shadow-[2px_2px_0_0_#18181b]"
                       }`}
                     >
                       <svg
@@ -5332,9 +5500,11 @@ export default function App() {
                       target="_blank"
                       rel="noopener noreferrer"
                       className={`w-10 h-10 flex items-center justify-center rounded-none border-2 transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] ${
-                        isDarkMode 
-                          ? "border-zinc-700 text-zinc-400 hover:text-[#1877F2] bg-[#141418] shadow-[2px_2px_0_0_#000]" 
-                          : "border-zinc-800 text-zinc-600 hover:text-[#1877F2] bg-[#f6f6f8] shadow-[2px_2px_0_0_#18181b]"
+                        isBloodMoonActive
+                          ? "border-red-700/85 text-red-200/80 hover:text-red-400 bg-[#180508] shadow-[2px_2px_0_0_#450a0a]"
+                          : isDarkMode
+                            ? "border-zinc-700 text-zinc-400 hover:text-[#1877F2] bg-[#141418] shadow-[2px_2px_0_0_#000]"
+                            : "border-zinc-800 text-zinc-600 hover:text-[#1877F2] bg-[#f6f6f8] shadow-[2px_2px_0_0_#18181b]"
                       }`}
                     >
                       <Facebook
@@ -5348,9 +5518,11 @@ export default function App() {
                       target="_blank"
                       rel="noopener noreferrer"
                       className={`w-10 h-10 flex items-center justify-center rounded-none border-2 transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] ${
-                        isDarkMode 
-                          ? "border-zinc-700 text-zinc-400 hover:text-[#0A66C2] bg-[#141418] shadow-[2px_2px_0_0_#000]" 
-                          : "border-zinc-800 text-zinc-600 hover:text-[#0A66C2] bg-[#f6f6f8] shadow-[2px_2px_0_0_#18181b]"
+                        isBloodMoonActive
+                          ? "border-red-700/85 text-red-200/80 hover:text-red-400 bg-[#180508] shadow-[2px_2px_0_0_#450a0a]"
+                          : isDarkMode
+                            ? "border-zinc-700 text-zinc-400 hover:text-[#0A66C2] bg-[#141418] shadow-[2px_2px_0_0_#000]"
+                            : "border-zinc-800 text-zinc-600 hover:text-[#0A66C2] bg-[#f6f6f8] shadow-[2px_2px_0_0_#18181b]"
                       }`}
                       title="LinkedIn"
                     >
@@ -5361,9 +5533,11 @@ export default function App() {
                       target="_blank"
                       rel="noopener noreferrer"
                       className={`w-10 h-10 flex items-center justify-center rounded-none border-2 transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] ${
-                        isDarkMode 
-                          ? "border-zinc-700 text-zinc-400 hover:text-white bg-[#141418] shadow-[2px_2px_0_0_#000]" 
-                          : "border-zinc-800 text-zinc-600 hover:text-black bg-[#f6f6f8] shadow-[2px_2px_0_0_#18181b]"
+                        isBloodMoonActive
+                          ? "border-red-700/85 text-red-200/80 hover:text-red-400 bg-[#180508] shadow-[2px_2px_0_0_#450a0a]"
+                          : isDarkMode
+                            ? "border-zinc-700 text-zinc-400 hover:text-white bg-[#141418] shadow-[2px_2px_0_0_#000]"
+                            : "border-zinc-800 text-zinc-600 hover:text-black bg-[#f6f6f8] shadow-[2px_2px_0_0_#18181b]"
                       }`}
                     >
                       <Github size={16} />
@@ -5405,9 +5579,11 @@ export default function App() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.55, duration: 0.8 }}
                     className={`group relative overflow-hidden flex items-center justify-between w-full max-w-sm px-4 sm:px-5 py-4 sm:py-5 mt-1 rounded-none border-2 text-left transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer ${
-                      isDarkMode
-                        ? "bg-[#141418] border-zinc-700 hover:bg-zinc-900 shadow-[3px_3px_0_0_#000]"
-                        : "bg-[#f6f6f8] border-zinc-800 hover:bg-zinc-100 shadow-[3px_3px_0_0_#18181b]"
+                      isBloodMoonActive
+                        ? "bg-[#180508] border-red-700/85 hover:bg-[#24070c] shadow-[3px_3px_0_0_#450a0a]"
+                        : isDarkMode
+                          ? "bg-[#141418] border-zinc-700 hover:bg-zinc-900 shadow-[3px_3px_0_0_#000]"
+                          : "bg-[#f6f6f8] border-zinc-800 hover:bg-zinc-100 shadow-[3px_3px_0_0_#18181b]"
                     }`}
                   >
                     <PixelCornerBrackets
@@ -5551,9 +5727,11 @@ export default function App() {
                           type="button"
                           onClick={() => setContactSubmitSuccess(false)}
                           className={`mt-3 sm:mt-4 text-xs font-mono tracking-widest uppercase font-bold px-5 py-2 sm:px-6 sm:py-2.5 border-2 rounded-none transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer ${
-                            isDarkMode 
-                              ? "border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 shadow-[2px_2px_0_0_#000]" 
-                              : "border-zinc-800 bg-white hover:bg-zinc-100 text-zinc-800 shadow-[2px_2px_0_0_#18181b]"
+                            isBloodMoonActive
+                              ? "border-red-600 bg-[#1b0509] hover:bg-red-950 text-red-100 shadow-[2px_2px_0_0_#7f1d1d]"
+                              : isDarkMode
+                                ? "border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 shadow-[2px_2px_0_0_#000]"
+                                : "border-zinc-800 bg-white hover:bg-zinc-100 text-zinc-800 shadow-[2px_2px_0_0_#18181b]"
                           }`}
                         >
                           Send another message now
@@ -5753,9 +5931,11 @@ export default function App() {
                               onClick={handleClearDraft}
                               title="Clear draft"
                               className={`flex items-center justify-center gap-2 px-4 py-3.5 sm:py-4 rounded-none border-2 text-xs font-mono tracking-widest uppercase font-bold transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer shrink-0 ${
-                                isDarkMode
-                                  ? "bg-zinc-900 hover:bg-zinc-800 border-zinc-700 text-zinc-300 hover:text-white shadow-[2px_2px_0_0_#000]"
-                                  : "bg-zinc-100 hover:bg-zinc-200 border-zinc-800 text-zinc-700 hover:text-black shadow-[2px_2px_0_0_#18181b]"
+                                isBloodMoonActive
+                                  ? "bg-[#1b0509] hover:bg-red-950 border-red-700 text-red-200 hover:text-white shadow-[2px_2px_0_0_#450a0a]"
+                                  : isDarkMode
+                                    ? "bg-zinc-900 hover:bg-zinc-800 border-zinc-700 text-zinc-300 hover:text-white shadow-[2px_2px_0_0_#000]"
+                                    : "bg-zinc-100 hover:bg-zinc-200 border-zinc-800 text-zinc-700 hover:text-black shadow-[2px_2px_0_0_#18181b]"
                               }`}
                             >
                               <Trash2 size={13} />
@@ -5768,9 +5948,11 @@ export default function App() {
                             type="submit"
                             disabled={isContactSubmitting}
                             className={`group flex-1 relative overflow-hidden flex items-center justify-center gap-2 py-3.5 sm:py-4 rounded-none border-2 text-xs font-mono tracking-widest uppercase font-bold transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] disabled:opacity-50 disabled:pointer-events-none cursor-pointer ${
-                              isDarkMode
-                                ? "bg-white border-zinc-950 text-black hover:bg-zinc-100 shadow-[3px_3px_0_0_#000]"
-                                : "bg-black border-zinc-950 text-white hover:bg-zinc-900 shadow-[3px_3px_0_0_#71717a]"
+                              isBloodMoonActive
+                                ? "bg-red-600 border-red-950 text-white hover:bg-red-500 shadow-[3px_3px_0_0_#450a0a]"
+                                : isDarkMode
+                                  ? "bg-white border-zinc-950 text-black hover:bg-zinc-100 shadow-[3px_3px_0_0_#000]"
+                                  : "bg-black border-zinc-950 text-white hover:bg-zinc-900 shadow-[3px_3px_0_0_#71717a]"
                             }`}
                           >
                             {isContactSubmitting ? (
@@ -5849,9 +6031,11 @@ export default function App() {
                       setShowCookieConsent(false);
                     }}
                     className={`flex-1 py-3 px-4 rounded-none border-2 text-xs font-mono tracking-widest uppercase font-bold transition-all hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer ${
-                      isDarkMode
-                        ? "bg-white border-zinc-950 text-black hover:bg-zinc-200 shadow-[2px_2px_0_0_#000]"
-                        : "bg-black border-zinc-950 text-white hover:bg-zinc-800 shadow-[2px_2px_0_0_#71717a]"
+                      isBloodMoonActive
+                        ? "bg-red-600 border-red-950 text-white hover:bg-red-500 shadow-[2px_2px_0_0_#450a0a]"
+                        : isDarkMode
+                          ? "bg-white border-zinc-950 text-black hover:bg-zinc-200 shadow-[2px_2px_0_0_#000]"
+                          : "bg-black border-zinc-950 text-white hover:bg-zinc-800 shadow-[2px_2px_0_0_#71717a]"
                     }`}
                   >
                     Accept
@@ -5864,9 +6048,11 @@ export default function App() {
                       setShowCookieConsent(false);
                     }}
                     className={`flex-1 py-3 px-4 rounded-none border-2 text-xs font-mono tracking-widest uppercase font-bold transition-all hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer ${
-                      isDarkMode
-                        ? "border-zinc-700 hover:border-zinc-500 text-zinc-300 hover:text-white bg-zinc-900 shadow-[2px_2px_0_0_#000]"
-                        : "border-zinc-800 hover:border-black text-zinc-700 hover:text-black bg-white shadow-[2px_2px_0_0_#18181b]"
+                      isBloodMoonActive
+                        ? "border-red-700 hover:border-red-500 text-red-200 hover:text-white bg-[#1b0509] shadow-[2px_2px_0_0_#450a0a]"
+                        : isDarkMode
+                          ? "border-zinc-700 hover:border-zinc-500 text-zinc-300 hover:text-white bg-zinc-900 shadow-[2px_2px_0_0_#000]"
+                          : "border-zinc-800 hover:border-black text-zinc-700 hover:text-black bg-white shadow-[2px_2px_0_0_#18181b]"
                     }`}
                   >
                     Refuse
