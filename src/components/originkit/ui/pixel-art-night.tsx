@@ -1255,13 +1255,19 @@ function spawnKrakenBubbleBurst(
     }
 }
 
-const SKY_CREATURE_SILHOUETTE = pack("#050001")
+const SKY_CREATURE_PALETTE = {
+    core: pack("#050001"),
+    fold: pack("#180207"),
+    trim: pack("#3A0612"),
+    rim: pack("#640C1E"),
+    eye: pack("#EF4444"),
+}
 
 function resetFlyerCloak(life: SkyLifeState) {
     const d = life.flyerDir
     life.flyerPrevX = life.flyerX
     life.flyerPrevY = life.flyerY
-    life.cloakTrail = -d * 2.8
+    life.cloakTrail = -d * 3.8
     life.cloakTrailVel = 0
     life.cloakLift = 0
     life.cloakLiftVel = 0
@@ -1277,24 +1283,24 @@ function stepCloakPhysics(life: SkyLifeState, dt: number, t: number) {
     const isDive = life.flyerPhase === "dive" && life.flyerAge / Math.max(0.5, life.flyerDur) < 0.78
 
     // Aerodynamic target lag & hem flare driven directly by flight velocity + soft sky breeze
-    const gust = Math.sin(t * 2.1) * 0.75 + Math.cos(t * 3.4) * 0.45
+    const gust = Math.sin(t * 2.1) * 1.05 + Math.cos(t * 3.4) * 0.65
     const baseTrail = isDive
-        ? -d * 7.2
-        : -vx * 0.14 - d * (2.6 + Math.min(3.4, horizSpeed * 0.08) + gust)
-    const targetTrail = Math.max(-9.0, Math.min(9.0, baseTrail))
+        ? -d * 11.0
+        : -vx * 0.18 - d * (3.6 + Math.min(4.8, horizSpeed * 0.11) + gust)
+    const targetTrail = Math.max(-13.0, Math.min(13.0, baseTrail))
 
     const baseLift = isDive
-        ? -2.3 + Math.sin(t * 5.2) * 0.35
-        : -vy * 0.09 - Math.min(1.3, horizSpeed * 0.04) + Math.sin(t * 2.7) * 0.35
-    const targetLift = Math.max(-3.2, Math.min(1.6, baseLift))
+        ? -3.4 + Math.sin(t * 5.2) * 0.45
+        : -vy * 0.11 - Math.min(1.8, horizSpeed * 0.05) + Math.sin(t * 2.7) * 0.45
+    const targetLift = Math.max(-4.5, Math.min(2.2, baseLift))
 
     // Critically damped 2nd-order spring integration in uniform substeps (zero jitter or explosion)
     const substeps = Math.max(1, Math.ceil(safeDt / (1 / 60)))
     const h = safeDt / substeps
-    const kTrail = 34
-    const cTrail = 10.5
-    const kLift = 28
-    const cLift = 9.0
+    const kTrail = 32
+    const cTrail = 10.0
+    const kLift = 26
+    const cLift = 8.8
 
     for (let s = 0; s < substeps; s++) {
         const aTrail = (targetTrail - life.cloakTrail) * kTrail - life.cloakTrailVel * cTrail
@@ -1313,15 +1319,16 @@ function drawBloodSkyCreature(
     life: SkyLifeState
 ) {
     const { artW, hzTop, skyOut, skyMask } = scene
-    if (!skyOut || hzTop < 22 || life.flyerPhase === "absent") return
+    if (!skyOut || hzTop < 26 || life.flyerPhase === "absent") return
 
-    const plotSil = (pxX: number, pxY: number) => {
+    const C = SKY_CREATURE_PALETTE
+    const plotPx = (pxX: number, pxY: number, col: number) => {
         if (pxX < 0 || pxX >= artW || pxY < 0 || pxY >= hzTop) return
         const p = pxY * artW + pxX
         // Occlude behind distant coastal hills at left/right margins; never clip on Blood Moon rim
         const atSideHill = pxX < artW * 0.09 || pxX > artW * 0.91
         if (atSideHill && skyMask[p] === 0 && pxY >= hzTop - 7) return
-        skyOut[p] = SKY_CREATURE_SILHOUETTE
+        skyOut[p] = col
     }
 
     const phase = life.flyerPhase
@@ -1329,83 +1336,35 @@ function drawBloodSkyCreature(
     const by = Math.round(life.flyerY)
     const d = life.flyerDir
     const isDive = phase === "dive" && life.flyerAge / Math.max(0.5, life.flyerDur) < 0.78
+    const hairFlutter = Math.sin(t * 4.8) > 0.2 ? 1 : 0
 
-    // 1. Rigid Unhooded Humanoid Body (clear human head, neck, shoulders, torso & draped lower legs)
-    if (isDive) {
-        // Rigid forward-pitched human swoop posture (head nestled cleanly into cloak collar)
-        const diveBody: ReadonlyArray<[number, number]> = [
-            // Natural rounded unhooded head pitched forward
-            [2, -6], [3, -6],
-            [1, -5], [2, -5], [3, -5], [4, -5],
-            [1, -4], [2, -4], [3, -4],
-            // Seamless cloak collar join (no exposed skinny neck)
-            [0, -3], [1, -3], [2, -3],
-            // Rigid broad shoulders & angled torso
-            [-1, -2], [0, -2], [1, -2], [2, -2],
-            [-2, -1], [-1, -1], [0, -1], [1, -1],
-            [-2, 0], [-1, 0], [0, 0],
-            // Covered legs held straight along flight vector
-            [-3, 1], [-2, 1], [-1, 1],
-            [-4, 2], [-3, 2], [-2, 2],
-            [-4, 3], [-3, 3],
-        ]
-        for (let i = 0; i < diveBody.length; i++) {
-            plotSil(bx + diveBody[i][0] * d, by + diveBody[i][1])
-        }
-    } else {
-        const movingFast = phase === "enter" || phase === "exit" || phase === "circle"
-        const leanPx = movingFast ? 1 : 0
-        const uprightBody: ReadonlyArray<[number, number]> = [
-            // Natural rounded unhooded human head nestled into the cloak collar (no exposed neck)
-            [0 + leanPx, -7], [1 + leanPx, -7],
-            [-1 + leanPx, -6], [0 + leanPx, -6], [1 + leanPx, -6], [2 + leanPx, -6],
-            [-1 + leanPx, -5], [0 + leanPx, -5], [1 + leanPx, -5], [2 + leanPx, -5],
-            // Wrapped cloak collar & shoulder transition
-            [-1, -4], [0, -4], [1, -4],
-            // Solid broad cloak-covered shoulders & upright torso
-            [-2, -3], [-1, -3], [0, -3], [1, -3], [2, -3],
-            [-2, -2], [-1, -2], [0, -2], [1, -2], [2, -2],
-            [-1, -1], [0, -1], [1, -1],
-            [-1, 0], [0, 0], [1, 0],
-            [-1, 1], [0, 1], [1, 1],
-            // Draped lower body / boots
-            [-1, 2], [0, 2], [1, 2],
-            [0, 3], [1, 3],
-            [0, 4], [1, 4],
-            [0, 5],
-        ]
-        for (let i = 0; i < uprightBody.length; i++) {
-            plotSil(bx + uprightBody[i][0] * d, by + uprightBody[i][1])
-        }
-    }
-
-    // 2. Structured Spring-Physics Full-Body Cloak (stays firmly tethered to shoulders & never clips inside mesh)
-    const cloakLen = isDive ? 6.2 : 8.6
-    const startY = isDive ? by - 2.0 : by - 3.0
+    // 1. Physics-Driven Layered Full-Body Cloak (drawn first behind torso, with cloth fold ribs & tattered tips)
+    const cloakLen = isDive ? 9.4 : 14.0
+    const startY = isDive ? by - 4.0 : by - 6.0
     const trail = life.cloakTrail
     const lift = life.cloakLift
-    const steps = 24
+    const steps = 34
 
     for (let s = 0; s <= steps; s++) {
         const u = s / steps
-        const yFloat = startY + u * cloakLen + lift * (u * u)
+        const wave = Math.sin(t * 4.2 - u * 3.8) * (0.6 + u * 1.45)
+        const hemNotch = u > 0.82 ? Math.sin(u * 22 + t * 3.2) * 0.6 : 0
+        const yFloat = startY + u * cloakLen + lift * (u * u) + hemNotch
 
-        // Inner boundary stays strictly anchored along the back spine of the rigid body (never crossing through front!)
+        // Inner boundary stays strictly anchored along the back spine of the rigid body
         const innerOffset = isDive
-            ? -d * (0.4 + u * 2.8)
-            : -d * (0.4 + u * 0.25)
+            ? -d * (0.5 + u * 4.4)
+            : -d * (0.4 + u * 0.35)
         const innerX = bx + innerOffset
 
-        // Outer edge flows smoothly behind using spring lag + travelling wind ripple
-        const wave = Math.sin(t * 4.2 - u * 3.4) * (0.45 + u * 1.1)
+        // Outer edge flows smoothly behind using spring lag + travelling wind wave
         const desiredOuterX =
             bx -
-            d * (1.8 + u * 1.4) +
-            trail * Math.pow(u, 1.15) -
+            d * (2.6 + u * 2.1) +
+            trail * Math.pow(u, 1.12) -
             d * wave
 
-        // Enforce minimum structural cloak thickness behind inner spine so cloak never vanishes or pinches
-        const minGarmentWidth = 1.4 + u * 1.8
+        const minGarmentWidth = 1.8 + u * 2.5
         const relBack = (innerX - desiredOuterX) * d
         const outerX =
             relBack < minGarmentWidth ? innerX - d * minGarmentWidth : desiredOuterX
@@ -1414,12 +1373,118 @@ function drawBloodSkyCreature(
         const x0 = Math.round(Math.min(innerX, outerX))
         const x1 = Math.round(Math.max(innerX, outerX))
         for (let px = x0; px <= x1; px++) {
-            plotSil(px, py)
-            if (u > 0.35 && Math.abs(lift) > 0.7) {
-                // Smooth diagonal fill when the cloak hem flares upward in flight
-                plotSil(px, py + 1)
+            plotPx(px, py, C.core)
+            if (u > 0.3 && Math.abs(lift) > 0.7) {
+                plotPx(px, py + 1, C.core)
             }
         }
+
+        // Dynamic dark-crimson fabric fold pleats & moonlit outer cloak rim
+        if (u > 0.08 && u < 0.96) {
+            const outerPx = Math.round(outerX)
+            const pleat1 = Math.round(innerX + (outerX - innerX) * (0.42 + Math.sin(t * 3.6 - u * 3.0) * 0.08))
+            const pleat2 = Math.round(innerX + (outerX - innerX) * 0.74)
+            plotPx(pleat1, py, C.fold)
+            if (u > 0.24) plotPx(pleat2, py, C.fold)
+            // Subtle moonlit crimson rim along the wind-billowed outer silhouette edge
+            plotPx(outerPx, py, wave > 0.25 && u > 0.2 ? C.rim : C.trim)
+        }
+    }
+
+    // Ragged twin swallowtail cloak tips trailing dynamically from the bottom hem
+    const hemY = startY + cloakLen + lift
+    const outerHemX = bx - d * 4.7 + trail - d * Math.sin(t * 4.2 - 3.8) * 1.8
+    const midHemX = (bx - d * 0.8 + outerHemX) * 0.5
+    const tipWaveA = Math.round(Math.sin(t * 5.1) * 0.8)
+    const tipWaveB = Math.round(Math.cos(t * 4.4) * 0.8)
+    for (let k = 1; k <= 3; k++) {
+        const txA = Math.round(outerHemX - d * (k * 0.65))
+        const tyA = Math.round(hemY + k * 0.6 + tipWaveA * 0.4)
+        plotPx(txA, tyA, k === 3 ? C.trim : C.core)
+        if (k <= 2) {
+            const txB = Math.round(midHemX - d * (k * 0.4))
+            const tyB = Math.round(hemY + k * 0.55 + tipWaveB * 0.4)
+            plotPx(txB, tyB, k === 2 ? C.fold : C.core)
+        }
+    }
+
+    // 2. Rigid Detailed Unhooded Humanoid Silhouette (swept hair, high collar, contoured cloak body & eye glint)
+    if (isDive) {
+        // Sleek forward-pitched human swoop posture with windswept hair & flared collar
+        const divePts: ReadonlyArray<[number, number, number]> = [
+            // Unhooded head pitched forward facing d + windswept dark locks
+            [3, -8, C.rim], [4, -8, C.trim],
+            [2, -7, C.core], [3, -7, C.core], [4, -7, C.core], [5, -7, C.core],
+            [1, -7, C.trim], [0 - hairFlutter, -7, C.fold],
+            [2, -6, C.core], [3, -6, C.core], [4, -6, C.core], [5, -6, C.core], [6, -6, C.core],
+            [3, -5, C.core], [4, -5, C.core], [5, -5, C.core],
+            // Piercing crimson eye
+            [5, -6, C.eye],
+            // Flared swept collar + moonlit top edge
+            [1, -6, C.rim], [0, -6, C.trim],
+            [1, -5, C.core], [2, -5, C.core], [0, -5, C.fold],
+            // Broad angled shoulders & draped chest
+            [-1, -4, C.trim], [0, -4, C.core], [1, -4, C.core], [2, -4, C.core], [3, -4, C.core],
+            [-2, -3, C.core], [-1, -3, C.core], [0, -3, C.fold], [1, -3, C.core], [2, -3, C.core], [3, -3, C.trim],
+            [-3, -2, C.core], [-2, -2, C.core], [-1, -2, C.fold], [0, -2, C.core], [1, -2, C.core], [2, -2, C.core],
+            [-3, -1, C.core], [-2, -1, C.core], [-1, -1, C.core], [0, -1, C.fold], [1, -1, C.core],
+            [-4, 0, C.core], [-3, 0, C.core], [-2, 0, C.core], [-1, 0, C.fold], [0, 0, C.core],
+            // Covered legs held straight along swoop trajectory
+            [-5, 1, C.core], [-4, 1, C.core], [-3, 1, C.fold], [-2, 1, C.core], [-1, 1, C.core],
+            [-6, 2, C.core], [-5, 2, C.core], [-4, 2, C.core], [-3, 2, C.core],
+            [-7, 3, C.trim], [-6, 3, C.core], [-5, 3, C.core], [-4, 3, C.core],
+            [-7, 4, C.fold], [-6, 4, C.core],
+        ]
+        for (let i = 0; i < divePts.length; i++) {
+            plotPx(bx + divePts[i][0] * d, by + divePts[i][1], divePts[i][2])
+        }
+    } else {
+        const movingFast = phase === "enter" || phase === "exit" || phase === "circle"
+        const lean = movingFast ? 1 : 0
+        const uprightPts: ReadonlyArray<[number, number, number]> = [
+            // Swept-back hair crown & locks fluttering subtly in night breeze (unhooded)
+            [0 + lean, -11, C.rim], [1 + lean, -11, C.trim],
+            [-2 + lean - hairFlutter, -10, C.trim], [-1 + lean, -10, C.core], [0 + lean, -10, C.core], [1 + lean, -10, C.core], [2 + lean, -10, C.core],
+            [-2 + lean, -9, C.fold], [-1 + lean, -9, C.core], [0 + lean, -9, C.core], [1 + lean, -9, C.core], [2 + lean, -9, C.core], [3 + lean, -9, C.core],
+            [-1 + lean, -8, C.core], [0 + lean, -8, C.core], [1 + lean, -8, C.core], [2 + lean, -8, C.core],
+            // Piercing 1px crimson eye facing direction d
+            [2 + lean, -9, C.eye],
+
+            // High sculpted cloak collar framing the jawline (no skinny neck!)
+            [-2, -8, C.rim], [-3, -7, C.trim], [-2, -7, C.core], [-1, -7, C.core], [0, -7, C.fold], [1, -7, C.core], [2, -7, C.trim],
+
+            // Broad draped cloak shoulders with moonlit rim crease
+            [-3, -6, C.rim], [-2, -6, C.trim], [-1, -6, C.core], [0, -6, C.core], [1, -6, C.fold], [2, -6, C.core], [3, -6, C.trim],
+            [-3, -5, C.core], [-2, -5, C.core], [-1, -5, C.fold], [0, -5, C.core], [1, -5, C.fold], [2, -5, C.core], [3, -5, C.core],
+
+            // Rigid cloaked upper chest, tucked arm fold & chest seam
+            [-2, -4, C.core], [-1, -4, C.core], [0, -4, C.fold], [1, -4, C.trim], [2, -4, C.core], [3, -4, C.trim],
+            [-2, -3, C.core], [-1, -3, C.fold], [0, -3, C.core], [1, -3, C.fold], [2, -3, C.core], [3, -3, C.core],
+            [-2, -2, C.core], [-1, -2, C.core], [0, -2, C.fold], [1, -2, C.core], [2, -2, C.core],
+            [-2, -1, C.core], [-1, -1, C.fold], [0, -1, C.core], [1, -1, C.fold], [2, -1, C.core],
+            [-2, 0, C.core], [-1, 0, C.core], [0, 0, C.fold], [1, 0, C.core], [2, 0, C.core],
+
+            // Full draped lower cloak over suspended human legs with front pleat highlight
+            [-2, 1, C.core], [-1, 1, C.core], [0, 1, C.fold], [1, 1, C.core], [2, 1, C.core],
+            [-2, 2, C.core], [-1, 2, C.fold], [0, 2, C.core], [1, 2, C.trim], [2, 2, C.core],
+            [-1, 3, C.core], [0, 3, C.core], [1, 3, C.fold], [2, 3, C.core],
+            [-1, 4, C.core], [0, 4, C.fold], [1, 4, C.core], [2, 4, C.core],
+            [-1, 5, C.core], [0, 5, C.core], [1, 5, C.fold], [2, 5, C.trim],
+            [-1, 6, C.core], [0, 6, C.fold], [1, 6, C.core],
+            [0, 7, C.core], [1, 7, C.trim],
+            [0, 8, C.fold],
+        ]
+        for (let i = 0; i < uprightPts.length; i++) {
+            plotPx(bx + uprightPts[i][0] * d, by + uprightPts[i][1], uprightPts[i][2])
+        }
+    }
+
+    // 3. Subtle Shadow Mist Motes Drifting Gently Beneath the Levitating Cloak Hem
+    for (let m = 0; m < 3; m++) {
+        const mPhase = (t * 0.95 + m * 0.34) % 1
+        const mx = Math.round(bx - d * (1 + m * 1.8) + Math.sin(t * 2.2 + m * 2.1) * 1.4)
+        const my = Math.round((isDive ? by + 4 : by + 8) + mPhase * 4.5)
+        plotPx(mx, my, mPhase < 0.45 ? C.trim : C.fold)
     }
 }
 
@@ -2495,8 +2560,8 @@ export default function PixelArtNight(props: any) {
                                     skyLife.flyerDur = 4.0 + Math.random() * 0.8
                                     const dir: 1 | -1 = skyLife.flyerX < scene.artW * 0.5 ? 1 : -1
                                     skyLife.flyerDir = dir
-                                    skyLife.flyerTargetX = Math.max(24, Math.min(scene.artW - 24, skyLife.flyerX + dir * scene.artW * 0.28))
-                                    skyLife.flyerTargetY = Math.max(22, Math.min(scene.hzTop - 22, skyLife.flyerY + scene.hzTop * 0.22))
+                                    skyLife.flyerTargetX = Math.max(26, Math.min(scene.artW - 26, skyLife.flyerX + dir * scene.artW * 0.28))
+                                    skyLife.flyerTargetY = Math.max(24, Math.min(scene.hzTop - 28, skyLife.flyerY + scene.hzTop * 0.22))
                                 }
                                 skyLife.flyerStep += 1
                             }
