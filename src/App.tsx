@@ -2663,6 +2663,38 @@ export default function App() {
   const worksRef = useRef<HTMLElement>(null);
   const footerRef = useRef<HTMLElement>(null);
   const isFooterNearView = useInView(footerRef, { margin: "500px 0px" });
+  const isFooterInView = useInView(footerRef, { amount: 0.22 });
+  const [footerBloodReady, setFooterBloodReady] = useState(false);
+  const [hasPlayedBloodTransition, setHasPlayedBloodTransition] = useState(false);
+  const curvedMenuClosedAtRef = useRef(0);
+  const prevCurvedMenuOpenRef = useRef(isCurvedMenuOpen);
+
+  useEffect(() => {
+    if (prevCurvedMenuOpenRef.current && !isCurvedMenuOpen) {
+      curvedMenuClosedAtRef.current = performance.now();
+    }
+    prevCurvedMenuOpenRef.current = isCurvedMenuOpen;
+  }, [isCurvedMenuOpen]);
+
+  useEffect(() => {
+    if (!isBloodMoonActive) {
+      setFooterBloodReady(false);
+      return;
+    }
+    if (hasPlayedBloodTransition) {
+      setFooterBloodReady(true);
+      return;
+    }
+    if (footerBloodReady) return;
+    if (!isFooterInView || isCurvedMenuOpen || isCompactMenuOpen) return;
+
+    const elapsedSinceMenuClosed = performance.now() - curvedMenuClosedAtRef.current;
+    const delayMs = elapsedSinceMenuClosed < 480 ? Math.max(180, 480 - elapsedSinceMenuClosed) : 140;
+    const timer = window.setTimeout(() => {
+      setFooterBloodReady(true);
+    }, delayMs);
+    return () => window.clearTimeout(timer);
+  }, [isBloodMoonActive, hasPlayedBloodTransition, footerBloodReady, isFooterInView, isCurvedMenuOpen, isCompactMenuOpen]);
 
   const heroScroll = useScroll({
     target: heroContainerRef,
@@ -4646,8 +4678,10 @@ export default function App() {
             <Suspense fallback={null}>
               <PixelArtNight
                 mode={isDarkMode ? "night" : "day"}
-                variant={isBloodMoonActive ? "blood" : "normal"}
+                variant={footerBloodReady ? "blood" : "normal"}
                 size={isMobileDevice ? 84 : 116}
+                skipBloodTransition={hasPlayedBloodTransition}
+                onBloodTransitionComplete={() => setHasPlayedBloodTransition(true)}
                 style={{ minWidth: 0, minHeight: 0, width: "100%", height: "100%" }}
               />
             </Suspense>
