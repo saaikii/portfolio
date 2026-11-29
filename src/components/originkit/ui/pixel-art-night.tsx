@@ -201,6 +201,45 @@ type TwinkleStar = {
     speed: number
 }
 
+type ConstellationNode = {
+    x: number
+    y: number
+    group: number
+}
+
+type ConstellationLink = {
+    x1: number
+    y1: number
+    x2: number
+    y2: number
+    group: number
+}
+
+type ConstellationAnchor = {
+    cx: number
+    cy: number
+}
+
+type BioRipple = {
+    x: number
+    y: number
+    age: number
+    life: number
+    maxR: number
+}
+
+type BioSparkle = {
+    x: number
+    y: number
+    vx: number
+    vy: number
+    age: number
+    life: number
+    tone: 0 | 1 | 2
+}
+
+type WhalePhase = "submerged" | "spout" | "breach" | "splash"
+
 type ShootingStar = {
     x: number
     y: number
@@ -225,7 +264,7 @@ type PixelBird = {
     ephemeral?: boolean
 }
 
-type KrakenMode = "idle" | "peek" | "tentacles" | "lurk" | "rise" | "slam"
+type KrakenMode = "idle" | "peek" | "roar" | "tentacles" | "lurk" | "rise" | "slam"
 
 type FlyerPhase = "enter" | "idle" | "dive" | "hover" | "circle" | "exit" | "absent"
 
@@ -322,6 +361,20 @@ type SkyLifeState = {
     bloodTransDone: boolean
     bloodTransBubbleAt55: boolean
     bloodTransAwakened: boolean
+    ptrY: number
+    constellationGlow: number[]
+    bioRipples: BioRipple[]
+    bioSparkles: BioSparkle[]
+    bioWakeAcc: number
+    boatNormX: number
+    boatDir: 1 | -1
+    whalePhase: WhalePhase
+    whaleAge: number
+    whaleDur: number
+    whaleNextIn: number
+    whaleNormX: number
+    whaleNormY: number
+    whaleDir: 1 | -1
 }
 
 type Scene = {
@@ -372,6 +425,9 @@ type Scene = {
     skyMask: Uint8Array
     cloudTile: Uint8Array
     stars: TwinkleStar[]
+    constellationNodes: ConstellationNode[]
+    constellationLinks: ConstellationLink[]
+    constellationAnchors: ConstellationAnchor[]
     skyImg: ImageData | null
     skyOut: Uint32Array | null
     skyClean: Uint32Array | null
@@ -643,6 +699,89 @@ function bakeScene(
         }
     }
 
+    // Mythic pixel-art constellation clusters in open midnight sky
+    const constellationNodes: ConstellationNode[] = []
+    const constellationLinks: ConstellationLink[] = []
+    const constellationAnchors: ConstellationAnchor[] = []
+    if (!isDay && !isBlood && hzTop > 22 && artW > 48) {
+        const canPlaceConstStar = (sx: number, sy: number) => {
+            const xi = Math.round(sx)
+            const yi = Math.round(sy)
+            if (xi < 3 || yi < 3 || xi >= artW - 3 || yi >= hzTop - 4) return false
+            if (yi >= hzTop - hillH(xi) - 3) return false
+            const dx = xi + 0.5 - mx
+            const dy = yi + 0.5 - my
+            return dx * dx + dy * dy > (R + 5) * (R + 5)
+        }
+        const patterns: Array<{
+            cxFrac: number
+            cyFrac: number
+            pts: Array<[number, number]>
+            edges: Array<[number, number]>
+        }> = [
+            {
+                // Cetus (the Whale) — left-mid sky
+                cxFrac: 0.20,
+                cyFrac: 0.34,
+                pts: [[-0.08, 0.03], [-0.04, -0.04], [0.02, -0.02], [0.06, 0.05], [0.09, -0.05]],
+                edges: [[0, 1], [1, 2], [2, 3], [2, 4]],
+            },
+            {
+                // Compass Crown — upper-center-right sky
+                cxFrac: 0.72,
+                cyFrac: 0.25,
+                pts: [[-0.06, 0.04], [-0.02, -0.05], [0.04, -0.06], [0.07, 0.02], [0.01, 0.06]],
+                edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]],
+            },
+            {
+                // Navigator Kite — far-right sky
+                cxFrac: 0.87,
+                cyFrac: 0.48,
+                pts: [[0, -0.08], [-0.04, 0], [0.04, 0], [0, 0.08]],
+                edges: [[0, 1], [0, 2], [1, 3], [2, 3], [1, 2]],
+            },
+        ]
+
+        for (let g = 0; g < patterns.length; g++) {
+            const pat = patterns[g]
+            const cxBase = pat.cxFrac * artW
+            const cyBase = pat.cyFrac * hzTop
+            const placed: Array<{ x: number; y: number } | null> = []
+            let validCount = 0
+            for (let p = 0; p < pat.pts.length; p++) {
+                const pxStar = Math.round(cxBase + pat.pts[p][0] * artW)
+                const pyStar = Math.round(cyBase + pat.pts[p][1] * hzTop)
+                if (canPlaceConstStar(pxStar, pyStar)) {
+                    placed.push({ x: pxStar, y: pyStar })
+                    validCount++
+                } else {
+                    placed.push(null)
+                }
+            }
+            if (validCount >= 3) {
+                const groupIdx = constellationAnchors.length
+                let sumX = 0
+                let sumY = 0
+                for (let p = 0; p < placed.length; p++) {
+                    const node = placed[p]
+                    if (node) {
+                        constellationNodes.push({ x: node.x, y: node.y, group: groupIdx })
+                        sumX += node.x
+                        sumY += node.y
+                    }
+                }
+                for (let e = 0; e < pat.edges.length; e++) {
+                    const a = placed[pat.edges[e][0]]
+                    const b = placed[pat.edges[e][1]]
+                    if (a && b) {
+                        constellationLinks.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y, group: groupIdx })
+                    }
+                }
+                constellationAnchors.push({ cx: sumX / validCount, cy: sumY / validCount })
+            }
+        }
+    }
+
     // water source (unshifted), rippled per frame
     const rows = artH - waterTop
     const src = new Uint32Array(Math.max(1, rows * artW))
@@ -758,6 +897,9 @@ function bakeScene(
         skyMask,
         cloudTile,
         stars,
+        constellationNodes,
+        constellationLinks,
+        constellationAnchors,
         skyImg,
         skyOut,
         skyClean,
@@ -834,6 +976,8 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
         skyMask,
         cloudTile,
         stars,
+        constellationNodes,
+        constellationLinks,
         skyImg,
         skyOut,
     } = scene
@@ -846,7 +990,7 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
 
     const shift = ((Math.floor(t * 4.5) % tileW) + tileW) % tileW
     const starTick = isDay ? 0 : Math.floor(t * 4)
-    const motionTick = isDay || life.meteors.length > 0 ? Math.floor(t * 18) : starTick
+    const motionTick = isDay || !isBlood || life.meteors.length > 0 ? Math.floor(t * 18) : starTick
     if (
         shift === scene.lastCloudShift &&
         starTick === scene.lastStarTick &&
@@ -1041,6 +1185,48 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
         skyOut[p] = col
     }
 
+    // Standard Night Pixel: Twinkling Interactive Constellations (boosted on hover / sky click)
+    if (!isDay && !isBlood) {
+        const constDim = pack("#38BDF8")
+        const constGlow = pack("#93C5FD")
+        const constBright = pack("#E0F2FE")
+        for (let i = 0; i < constellationLinks.length; i++) {
+            const lk = constellationLinks[i]
+            const glow = Math.max(0, Math.min(1, life.constellationGlow[lk.group] ?? 0))
+            const dx = lk.x2 - lk.x1
+            const dy = lk.y2 - lk.y1
+            const steps = Math.max(Math.abs(dx), Math.abs(dy))
+            if (steps < 2) continue
+            const stride = glow > 0.35 ? 2 : 3
+            const pulse = 0.5 + 0.5 * Math.sin(t * 2.1 + lk.group * 1.7)
+            const lineAlpha = 0.22 + pulse * 0.14 + glow * 0.52
+            for (let s = 2; s <= steps - 2; s += stride) {
+                const lx = Math.round(lk.x1 + (dx * s) / steps)
+                const ly = Math.round(lk.y1 + (dy * s) / steps)
+                if (lx < 0 || ly < 0 || lx >= artW || ly >= hzTop) continue
+                const p = ly * artW + lx
+                if (skyMask[p] !== 1) continue
+                const sx = lx >= shift ? lx - shift : lx - shift + tileW
+                if (cloudTile[ly * tileW + sx] !== 0) continue
+                const lineCol = glow > 0.55 ? constGlow : constDim
+                skyOut[p] = mixPacked(skyOut[p], lineCol, lineAlpha)
+            }
+        }
+        for (let i = 0; i < constellationNodes.length; i++) {
+            const nd = constellationNodes[i]
+            const glow = Math.max(0, Math.min(1, life.constellationGlow[nd.group] ?? 0))
+            const pulse = 0.5 + 0.5 * Math.sin(t * 2.8 + i * 1.1 + nd.group)
+            const starCol = glow > 0.4 || pulse > 0.72 ? constBright : constGlow
+            plotClear(nd.x, nd.y, starCol)
+            if (glow > 0.28 || pulse > 0.8) {
+                plotClear(nd.x - 1, nd.y, constGlow)
+                plotClear(nd.x + 1, nd.y, constGlow)
+                plotClear(nd.x, nd.y - 1, constGlow)
+                plotClear(nd.x, nd.y + 1, constGlow)
+            }
+        }
+    }
+
     // Blinking pixel stars + periodic shooting stars in Dark Mode only
     if (!isDay) {
         if (stars.length > 0) {
@@ -1205,6 +1391,721 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
         scene.skyClean.set(skyOut)
     }
     actx.putImageData(skyImg, 0, 0)
+}
+
+const NIGHT_LIFE_PALETTE = {
+    hullDark: pack("#180F0C"),
+    hullMid: pack("#362119"),
+    hullTrim: pack("#523326"),
+    cloakDark: pack("#0F172A"),
+    cloakRim: pack("#334155"),
+    lanternBody: pack("#451A03"),
+    lanternWarm: pack("#F59E0B"),
+    lanternGold: pack("#FBBF24"),
+    lanternCore: pack("#FEF08A"),
+    bioDeep: pack("#0E7490"),
+    bioMid: pack("#22D3EE"),
+    bioBright: pack("#67E8F9"),
+    bioWhite: pack("#E0F2FE"),
+    whaleOutline: pack("#030510"),
+    whaleDark: pack("#0B1130"),
+    whaleMid: pack("#1D2A6B"),
+    whaleGlow: pack("#6366F1"),
+    whaleLight: pack("#38BDF8"),
+    whaleRim: pack("#7DD3FC"),
+    whaleBelly: pack("#99F6E4"),
+    whaleBellyDark: pack("#1E4E68"),
+    whaleSpirit: pack("#C4B5FD"),
+    whaleEye: pack("#F0FDFA"),
+}
+
+function drawNightOceanLife(
+    scene: Scene,
+    actx: CanvasRenderingContext2D,
+    t: number,
+    adv: Adv,
+    life: SkyLifeState,
+    ptr: { x: number; over: number }
+) {
+    const { artW, artH, hzTop, waterTop, skyOut, skyClean, skyImg, hzRows, hzOut, hzImg, skyBase, out } = scene
+    if (!out || artW < 42 || artH - waterTop < 18) return
+
+    // Restore clean sky & horizon bands before drawing jumping whales or lantern glow across horizon
+    if (skyOut && skyClean) {
+        skyOut.set(skyClean)
+    }
+    if (hzOut && hzRows > 0) {
+        hzOut.set(skyBase.subarray(hzTop * artW, waterTop * artW))
+    }
+
+    const plot = (pxX: number, pxY: number, col: number) => {
+        if (pxX < 0 || pxX >= artW || pxY < 0 || pxY >= artH) return
+        if (pxY >= waterTop) {
+            out[(pxY - waterTop) * artW + pxX] = col
+        } else if (pxY >= hzTop) {
+            if (hzOut) hzOut[(pxY - hzTop) * artW + pxX] = col
+        } else if (skyOut) {
+            skyOut[pxY * artW + pxX] = col
+        }
+    }
+
+    const blendPx = (pxX: number, pxY: number, col: number, alpha: number) => {
+        if (pxX < 0 || pxX >= artW || pxY < 0 || pxY >= artH || alpha <= 0.02) return
+        const a = Math.min(1, alpha)
+        let buf: Uint32Array | null = null
+        let idx = 0
+        if (pxY >= waterTop) {
+            buf = out
+            idx = (pxY - waterTop) * artW + pxX
+        } else if (pxY >= hzTop) {
+            if (!hzOut) return
+            buf = hzOut
+            idx = (pxY - hzTop) * artW + pxX
+        } else {
+            if (!skyOut) return
+            buf = skyOut
+            idx = pxY * artW + pxX
+        }
+        buf[idx] = mixPacked(buf[idx], col, a)
+    }
+
+    const P = NIGHT_LIFE_PALETTE
+    const rows = artH - waterTop
+    const periodSec = Math.max(0.1, adv.periodMs / 1000)
+    const omega = (2 * Math.PI) / periodSec
+
+    // 1. Subtle natural bioluminescent plankton sparkles along undulating midnight wave crests
+    const shimmerTick = Math.floor(t * 7)
+    for (let r = 1; r < rows; r += 2) {
+        const y = waterTop + r
+        const depth = r / Math.max(1, rows - 1)
+        const crestWave = Math.sin(y * 0.25 + omega * t)
+        if (crestWave < 0.48) continue
+        for (let x = 2; x < artW - 2; x += 3) {
+            const hVal = hash(x + shimmerTick, y, Math.round(adv.seed) + 89)
+            const nearPtr = ptr.over > 0.05 && Math.abs(x - ptr.x * artW) < artW * 0.10
+            const threshold = nearPtr ? 0.915 : 0.962 - depth * 0.015
+            if (hVal > threshold) {
+                const col = hVal > 0.985 ? P.bioBright : P.bioMid
+                blendPx(x, y, col, 0.55 + depth * 0.25)
+                if (hVal > 0.985) blendPx(x + 1, y, P.bioDeep, 0.35)
+            }
+        }
+    }
+
+    // 2. Expanding concentric bioluminescent click ripple rings across the water surface
+    for (let i = 0; i < life.bioRipples.length; i++) {
+        const rp = life.bioRipples[i]
+        const u = Math.max(0, Math.min(1, rp.age / Math.max(0.1, rp.life)))
+        if (u >= 1) continue
+        const fade = u < 0.14 ? u / 0.14 : Math.pow(1 - (u - 0.14) / 0.86, 1.35)
+        for (let ring = 0; ring < 2; ring++) {
+            const ru = u - ring * 0.22
+            if (ru <= 0 || ru >= 1) continue
+            const rx = Math.max(2, Math.round(ru * rp.maxR))
+            const ry = Math.max(1, Math.round(rx * 0.38))
+            const steps = Math.max(16, Math.round(rx * 4))
+            for (let s = 0; s < steps; s++) {
+                const ang = (s / steps) * Math.PI * 2
+                const pxX = Math.round(rp.x + Math.cos(ang) * rx)
+                const pxY = Math.round(rp.y + Math.sin(ang) * ry)
+                if (pxY < waterTop || pxY >= artH) continue
+                const col = ring === 0 && ru < 0.35 ? P.bioWhite : ring === 0 ? P.bioBright : P.bioMid
+                blendPx(pxX, pxY, col, fade * (ring === 0 ? 0.88 : 0.52))
+            }
+        }
+    }
+
+    // 3. Transient pointer-wake & click bioluminescent plankton sparkles
+    for (let i = 0; i < life.bioSparkles.length; i++) {
+        const sp = life.bioSparkles[i]
+        const p = Math.max(0, Math.min(1, sp.age / Math.max(0.1, sp.life)))
+        if (p >= 1) continue
+        const alpha = (p < 0.2 ? p / 0.2 : 1 - (p - 0.2) / 0.8) * 0.92
+        const pxX = Math.round(sp.x)
+        const pxY = Math.round(sp.y)
+        if (pxY >= waterTop && pxY < artH) {
+            const col = sp.tone === 0 ? P.bioWhite : sp.tone === 1 ? P.bioBright : P.bioMid
+            blendPx(pxX, pxY, col, alpha)
+        }
+    }
+
+    // 4. Mythical Astral Starlight Leviathan Whale Choreography
+    if (life.whalePhase !== "submerged") {
+        const wu = Math.max(0, Math.min(1, life.whaleAge / Math.max(0.2, life.whaleDur)))
+        const whaleScale =
+            artW < 150
+                ? Math.max(0.95, Math.min(1.25, artW / 95))
+                : Math.min(1.75, Math.max(1.15, Math.min(artW / 205, artH / 138)))
+        const wxBase = Math.round(artW * (0.15 + 0.70 * life.whaleNormX))
+        const wyBase = Math.min(
+            artH - 5,
+            Math.max(waterTop + 5, Math.round(waterTop + rows * (0.28 + 0.36 * life.whaleNormY)))
+        )
+        const dir = life.whaleDir
+
+        // Organic choppy churning sea foam mound & spray (no uniform dotted lines)
+        const drawChurningSurf = (cx: number, cy: number, halfSpan: number, intensity: number) => {
+            if (intensity <= 0.05) return
+            const surfTick = Math.floor(t * 6)
+            for (let dx = -halfSpan; dx <= halfSpan; dx++) {
+                const edgeFade = 1 - Math.pow(Math.abs(dx) / Math.max(1, halfSpan), 1.65)
+                if (edgeFade <= 0.05) continue
+                const n = hash(Math.round(cx + dx + surfTick), Math.round(cy), 71)
+                const wave = 0.5 + 0.5 * Math.sin(dx * 0.55 + t * 5.2)
+                const crestH = Math.round(edgeFade * intensity * (wave * 1.9 + n * 1.4))
+                if (crestH <= 0 && n < 0.45) continue
+                for (let h = 0; h <= crestH; h++) {
+                    const py = cy - h
+                    if (py < waterTop - 2) continue
+                    const col =
+                        h === crestH && wave > 0.6
+                            ? P.bioWhite
+                            : h > 0
+                              ? P.bioBright
+                              : n > 0.45
+                                ? P.bioMid
+                                : P.bioDeep
+                    blendPx(Math.round(cx + dx), py, col, edgeFade * intensity * (h === crestH ? 0.92 : 0.72))
+                }
+                if (n > 0.86 && edgeFade > 0.45) {
+                    blendPx(Math.round(cx + dx), cy - crestH - 2, P.bioWhite, edgeFade * intensity * 0.78)
+                }
+            }
+        }
+
+        // Dynamic multi-jet ballistic water splash erupting cleanly into arcs & misty foam puffs
+        const drawOrganicSplash = (cx: number, cy: number, prog: number, spanScale: number) => {
+            if (prog <= 0 || prog >= 1) return
+            const env = prog < 0.2 ? prog / 0.2 : Math.pow(1 - (prog - 0.2) / 0.8, 1.15)
+            if (env <= 0.05) return
+
+            // Billowing foam crown mound at splash base
+            const baseSpan = Math.max(4, Math.round((5 + prog * 11) * spanScale))
+            drawChurningSurf(cx, cy, baseSpan, env * 1.15)
+
+            // Asymmetric fanning water jets curving under gravity
+            const jets: ReadonlyArray<{ ang: number; spd: number; grav: number; tint: number }> = [
+                { ang: -Math.PI * 0.82, spd: 20, grav: 32, tint: 0 },
+                { ang: -Math.PI * 0.72, spd: 26, grav: 34, tint: 1 },
+                { ang: -Math.PI * 0.61, spd: 31, grav: 36, tint: 0 },
+                { ang: -Math.PI * 0.54, spd: 24, grav: 30, tint: 2 },
+                { ang: -Math.PI * 0.46, spd: 32, grav: 35, tint: 0 },
+                { ang: -Math.PI * 0.37, spd: 25, grav: 33, tint: 1 },
+                { ang: -Math.PI * 0.27, spd: 28, grav: 35, tint: 0 },
+                { ang: -Math.PI * 0.18, spd: 19, grav: 31, tint: 2 },
+                { ang: -Math.PI * 0.67, spd: 17, grav: 26, tint: 1 },
+                { ang: -Math.PI * 0.33, spd: 18, grav: 28, tint: 1 },
+            ]
+            for (let j = 0; j < jets.length; j++) {
+                const jt = jets[j]
+                const dtJ = prog * 0.92
+                for (let tr = 0; tr < 3; tr++) {
+                    const tj = Math.max(0, dtJ - tr * 0.085)
+                    const jx = Math.round(cx + Math.cos(jt.ang) * jt.spd * spanScale * tj)
+                    const jy = Math.round(
+                        cy + Math.sin(jt.ang) * jt.spd * spanScale * tj + 0.5 * jt.grav * spanScale * tj * tj
+                    )
+                    if (jy > cy + 1 || jy < 0) continue
+                    const col = tr === 0 && jt.tint === 0 ? P.bioWhite : tr <= 1 ? P.bioBright : P.bioMid
+                    blendPx(jx, jy, col, env * (1 - tr * 0.26) * 0.94)
+                    if (tr === 0 && spanScale > 1.05 && j % 2 === 0) {
+                        blendPx(jx + (j % 4 === 0 ? 1 : -1), jy, P.bioBright, env * 0.55)
+                    }
+                }
+            }
+        }
+
+        if (life.whalePhase === "spout") {
+            // Mythical leviathan cresting with jagged cosmic dorsal spines, glowing runes & billowing mist geyser
+            const rise = wu < 0.24 ? easeOutCubic(wu / 0.24) : wu > 0.76 ? 1 - easeOutCubic((wu - 0.76) / 0.24) : 1
+            const backW = Math.max(8, Math.round(15 * whaleScale * rise))
+            const backH = Math.max(2, Math.round(5.0 * whaleScale * rise))
+
+            // Dark abyssal shadow beneath surfacing leviathan
+            for (let dy = 1; dy <= Math.round(4 * whaleScale); dy++) {
+                const sHW = Math.max(3, backW - dy * 2)
+                for (let dx = -sHW; dx <= sHW; dx++) {
+                    if (((dx + dy + Math.floor(t * 2)) & 3) === 0 && dy >= 2) continue
+                    plot(wxBase + dx, wyBase + dy, P.whaleOutline)
+                }
+            }
+
+            // Sculpted astral back + luminous serrated spirit spines & constellation spots
+            for (let dx = -backW; dx <= backW; dx++) {
+                const nx = dx / Math.max(1, backW)
+                const arch = Math.sqrt(Math.max(0, 1 - nx * nx))
+                const finMain = Math.abs(nx + dir * 0.30) < 0.14 ? (1 - Math.abs(nx + dir * 0.30) / 0.14) * 2.8 * whaleScale * rise : 0
+                const spineWave = nx * dir > -0.2 ? Math.max(0, Math.sin(nx * 18)) * 0.9 * whaleScale * rise : 0
+                const colH = Math.round(arch * backH + finMain + spineWave)
+                if (colH <= 0) continue
+                plot(wxBase + dx, wyBase - colH - 1, P.whaleOutline)
+                for (let dy = 0; dy <= colH; dy++) {
+                    const isTip = dy === colH
+                    const isUpper = dy >= colH - 1
+                    plot(
+                        wxBase + dx,
+                        wyBase - dy,
+                        isTip ? P.whaleRim : isUpper ? P.whaleLight : dy > colH * 0.5 ? P.whaleGlow : P.whaleMid
+                    )
+                }
+            }
+
+            // Glowing astral star-dots embedded along the surfacing flank (no stripes!)
+            for (let s = -2; s <= 2; s++) {
+                const sx = wxBase + Math.round(s * 3.8 * whaleScale * rise)
+                const sy = wyBase - Math.max(1, Math.round(backH * 0.45 * (1 - Math.abs(s) * 0.2)))
+                if (rise > 0.45 && Math.abs(sx - wxBase) < backW - 2) {
+                    plot(sx, sy, s === 0 ? P.bioWhite : P.whaleSpirit)
+                }
+            }
+
+            drawChurningSurf(wxBase, wyBase, backW + 2, 0.95 * rise)
+
+            // Billowing organic cosmic-mist cloud fountain (replaces straight V sticks)
+            if (wu > 0.14 && wu < 0.90) {
+                const su = (wu - 0.14) / 0.76
+                const puffCount = 14
+                const bx = wxBase + dir * Math.round(4 * whaleScale)
+                const by0 = wyBase - Math.round(backH * 0.85)
+                for (let p = 0; p < puffCount; p++) {
+                    const pf = (su * 1.45 - p * 0.065)
+                    if (pf <= 0 || pf >= 1) continue
+                    const swayDir = p % 2 === 0 ? -1 : 1
+                    const spread = swayDir * (0.4 + Math.pow(pf, 1.25) * 6.5) * whaleScale
+                    const curlX = Math.sin(t * 4.5 + p * 1.3) * 0.9 * pf * whaleScale
+                    const riseY = Math.sin(Math.min(1, pf * 1.15) * Math.PI * 0.5) * 14 * whaleScale - pf * pf * 3.5 * whaleScale
+                    const px = Math.round(bx + spread + curlX)
+                    const py = Math.round(by0 - riseY)
+                    if (py > wyBase) continue
+                    const pFade = pf < 0.2 ? pf / 0.2 : Math.pow(1 - (pf - 0.2) / 0.8, 1.2)
+                    const rad = pf > 0.45 && whaleScale > 1.1 ? 1 : 0
+                    for (let oy = -rad; oy <= rad; oy++) {
+                        for (let ox = -rad; ox <= rad; ox++) {
+                            if (Math.abs(ox) + Math.abs(oy) > rad + 1) continue
+                            const col =
+                                pf < 0.35
+                                    ? P.bioWhite
+                                    : (p + ox) % 3 === 0
+                                      ? P.whaleSpirit
+                                      : P.bioBright
+                            blendPx(px + ox, py + oy, col, pFade * (ox === 0 && oy === 0 ? 0.88 : 0.46))
+                        }
+                    }
+                }
+            }
+        } else if (life.whalePhase === "breach") {
+            // Colossal Mythical Astral Starlight Whale launching across the night sky!
+            const jumpProgress = wu
+            const jumpArc = Math.sin(jumpProgress * Math.PI)
+            const travelX = (jumpProgress - 0.5) * 44 * whaleScale * dir
+            const whaleCenterX = wxBase + travelX
+            const whaleCenterY = wyBase - jumpArc * Math.max(21, 33 * whaleScale)
+            const pitch = -dir * (0.90 - jumpProgress * 1.80)
+
+            const cosP = Math.cos(pitch)
+            const sinP = Math.sin(pitch)
+            const normX = -sinP
+            const normY = cosP
+            const bodyLen = Math.round(35 * whaleScale)
+            const samples = 44
+
+            // Underwater cosmic shadow below the airborne leviathan
+            const shHW = Math.max(5, Math.round(14 * whaleScale * (1 - jumpArc * 0.32)))
+            for (let dy = 1; dy <= Math.round(4 * whaleScale); dy++) {
+                for (let dx = -shHW + dy; dx <= shHW - dy; dx++) {
+                    if (((dx + dy) & 3) === 0 && dy >= 2) continue
+                    blendPx(Math.round(whaleCenterX) + dx, wyBase + dy, P.whaleOutline, 0.65)
+                }
+            }
+
+            if (wu < 0.38) {
+                drawOrganicSplash(wxBase - 18 * whaleScale * dir, wyBase, wu / 0.38, whaleScale * 1.15)
+            }
+            if (wu > 0.72) {
+                drawOrganicSplash(wxBase + 18 * whaleScale * dir, wyBase, ((wu - 0.72) / 0.28) * 0.42, whaleScale * 1.42)
+            }
+
+            type SpineNode = {
+                cx: number
+                cy: number
+                rad: number
+                f: number
+            }
+            const spineNodes: SpineNode[] = []
+            for (let i = 0; i <= samples; i++) {
+                const f = i / samples
+                const localX = dir * (0.44 - f) * bodyLen
+                const localY = Math.sin(f * Math.PI) * -3.8 * whaleScale
+                const rx = whaleCenterX + localX * cosP - localY * sinP
+                const ry = whaleCenterY + localX * sinP + localY * cosP
+
+                let rad = 1.2
+                if (f < 0.18) rad = 1.8 + Math.pow(f / 0.18, 0.72) * 4.0
+                else if (f < 0.48) rad = 5.8 + Math.sin(((f - 0.18) / 0.30) * Math.PI) * 0.65
+                else if (f < 0.90) rad = 5.8 - ((f - 0.48) / 0.42) * 4.3
+                else rad = 1.5 - ((f - 0.90) / 0.10) * 0.45
+
+                spineNodes.push({
+                    cx: Math.round(rx),
+                    cy: Math.round(ry),
+                    rad: Math.max(1, rad * whaleScale),
+                    f,
+                })
+            }
+
+            // Tail fluke wings + undulating trailing astral spirit ribbons
+            const tailBase = spineNodes[spineNodes.length - 1]
+            const tailWingSpan = Math.round(9.5 * whaleScale)
+            const drawFlukePass = (isOutline: boolean) => {
+                for (const lobeSign of [-1, 1] as const) {
+                    let tipX = tailBase.cx
+                    let tipY = tailBase.cy
+                    for (let k = 1; k <= tailWingSpan; k++) {
+                        const kf = k / tailWingSpan
+                        const sweepBack = dir * (-bodyLen * 0.02 - Math.pow(kf, 1.35) * 5.8 * whaleScale)
+                        const spreadOut = lobeSign * k * 0.98
+                        const fx = Math.round(tailBase.cx + sweepBack * cosP - spreadOut * sinP)
+                        const fy = Math.round(tailBase.cy + sweepBack * sinP + spreadOut * cosP)
+                        if (k === tailWingSpan) {
+                            tipX = fx
+                            tipY = fy
+                        }
+                        if (fy > wyBase) continue
+                        const lRad = Math.max(1, Math.round((1 - kf * 0.72) * 2.5 * whaleScale) + (isOutline ? 1 : 0))
+                        for (let oy = -lRad; oy <= lRad; oy++) {
+                            for (let ox = -lRad; ox <= lRad; ox++) {
+                                if (ox * ox + oy * oy > lRad * lRad + 0.3) continue
+                                const py = fy + oy
+                                if (py > wyBase) continue
+                                if (isOutline) {
+                                    plot(fx + ox, py, P.whaleOutline)
+                                } else {
+                                    const col =
+                                        kf > 0.72
+                                            ? P.whaleSpirit
+                                            : oy < 0 && kf > 0.35
+                                              ? P.whaleRim
+                                              : lobeSign < 0
+                                                ? P.whaleLight
+                                                : P.whaleGlow
+                                    plot(fx + ox, py, col)
+                                }
+                            }
+                        }
+                    }
+
+                    // Flowing glowing spirit-ribbon tendrils trailing from each fluke tip
+                    if (!isOutline && tipY <= wyBase) {
+                        const ribLen = Math.round(7.5 * whaleScale)
+                        for (let r = 1; r <= ribLen; r++) {
+                            const rf = r / ribLen
+                            const wave = Math.sin(t * 9.5 + lobeSign * 1.4 + r * 0.75) * 1.5
+                            const rx = Math.round(tipX - dir * r * 1.15 * cosP - wave * sinP)
+                            const ry = Math.round(tipY - dir * r * 1.15 * sinP + wave * cosP)
+                            if (ry <= wyBase && ry >= 0) {
+                                blendPx(rx, ry, rf < 0.45 ? P.bioWhite : P.whaleSpirit, (1 - rf * 0.75) * 0.85)
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Crown horn, ethereal spine crests, and long sky-wing pectoral fin
+            const browNode = spineNodes[Math.round(samples * 0.12)]
+            const pecNode = spineNodes[Math.round(samples * 0.33)]
+            const pecLen = Math.round(13.5 * whaleScale)
+
+            const drawMythicAppendages = (isOutline: boolean) => {
+                // 1. Swept-back Luminous Starlight Horn Crown on brow
+                if (browNode.cy <= wyBase) {
+                    const hornLen = Math.round(6.5 * whaleScale)
+                    for (let h = 0; h <= hornLen; h++) {
+                        const hf = h / Math.max(1, hornLen)
+                        const backLean = -dir * hf * 4.2 * whaleScale
+                        const upDist = -browNode.rad * 0.72 - h * 0.92
+                        const hx = Math.round(browNode.cx + backLean * cosP - upDist * sinP)
+                        const hy = Math.round(browNode.cy + backLean * sinP + upDist * cosP)
+                        if (hy > wyBase) continue
+                        const rH = isOutline ? 1 : 0
+                        for (let oy = -rH; oy <= rH; oy++) {
+                            for (let ox = -rH; ox <= rH; ox++) {
+                                if (hy + oy > wyBase) continue
+                                plot(
+                                    hx + ox,
+                                    hy + oy,
+                                    isOutline ? P.whaleOutline : hf > 0.72 ? P.bioWhite : hf > 0.35 ? P.whaleSpirit : P.whaleRim
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // 2. Jagged Glowing Dorsal Fin & Astral Spine Ridges (f = 0.36..0.82)
+                for (let sp = 0; sp < 4; sp++) {
+                    const sIdx = Math.round(samples * (0.40 + sp * 0.12))
+                    const sNode = spineNodes[sIdx]
+                    if (!sNode || sNode.cy > wyBase) continue
+                    const isMainFin = sp === 2
+                    const finLen = Math.round((isMainFin ? 5.5 : 2.8 - sp * 0.25) * whaleScale)
+                    for (let h = 0; h <= finLen; h++) {
+                        const hf = h / Math.max(1, finLen)
+                        const backLean = -dir * hf * (isMainFin ? 3.5 : 1.8) * whaleScale
+                        const upDist = -sNode.rad * 0.75 - h * 0.88
+                        const fx = Math.round(sNode.cx + backLean * cosP - upDist * sinP)
+                        const fy = Math.round(sNode.cy + backLean * sinP + upDist * cosP)
+                        if (fy > wyBase) continue
+                        const rf = Math.max(isOutline ? 1 : 0, Math.round((1 - hf * 0.75) * (isMainFin ? 1.8 : 1.0) * whaleScale) + (isOutline ? 1 : 0))
+                        for (let oy = -rf; oy <= rf; oy++) {
+                            for (let ox = -rf; ox <= rf; ox++) {
+                                if (ox * ox + oy * oy > rf * rf + 0.25 || fy + oy > wyBase) continue
+                                plot(
+                                    fx + ox,
+                                    fy + oy,
+                                    isOutline ? P.whaleOutline : hf > 0.65 ? P.bioWhite : isMainFin ? P.whaleSpirit : P.whaleRim
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // 3. Ethereal Manta-Like Winged Pectoral Fin + Spirit Tendril
+                if (pecNode.cy <= wyBase) {
+                    let wingTipX = pecNode.cx
+                    let wingTipY = pecNode.cy
+                    for (let p = 0; p <= pecLen; p++) {
+                        const pf = p / Math.max(1, pecLen)
+                        const backSweep = -dir * (Math.pow(pf, 1.15) * 7.8 * whaleScale)
+                        const downExtend = pecNode.rad * 0.50 + p * 0.88
+                        const pfx = Math.round(pecNode.cx + backSweep * cosP - downExtend * sinP)
+                        const pfy = Math.round(pecNode.cy + backSweep * sinP + downExtend * cosP)
+                        if (p === pecLen) {
+                            wingTipX = pfx
+                            wingTipY = pfy
+                        }
+                        if (pfy > wyBase) continue
+                        const rPec = Math.max(1, Math.round((1 - pf * 0.70) * 2.4 * whaleScale) + (isOutline ? 1 : 0))
+                        for (let oy = -rPec; oy <= rPec; oy++) {
+                            for (let ox = -rPec; ox <= rPec; ox++) {
+                                if (ox * ox + oy * oy > rPec * rPec + 0.3 || pfy + oy > wyBase) continue
+                                if (isOutline) {
+                                    plot(pfx + ox, pfy + oy, P.whaleOutline)
+                                } else {
+                                    const isFrontEdge = ox * dir > 0
+                                    plot(
+                                        pfx + ox,
+                                        pfy + oy,
+                                        pf > 0.76
+                                            ? P.whaleSpirit
+                                            : isFrontEdge
+                                              ? P.whaleBelly
+                                              : pf > 0.45
+                                                ? P.whaleLight
+                                                : P.whaleGlow
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    if (!isOutline && wingTipY <= wyBase) {
+                        const wRibLen = Math.round(6 * whaleScale)
+                        for (let r = 1; r <= wRibLen; r++) {
+                            const rf = r / wRibLen
+                            const wave = Math.sin(t * 10 + r * 0.8) * 1.2
+                            const rx = Math.round(wingTipX - dir * r * 1.05 * cosP - wave * sinP)
+                            const ry = Math.round(wingTipY - dir * r * 1.05 * sinP + wave * cosP)
+                            if (ry <= wyBase && ry >= 0) {
+                                blendPx(rx, ry, rf < 0.4 ? P.bioBright : P.whaleSpirit, (1 - rf * 0.75) * 0.82)
+                            }
+                        }
+                    }
+                }
+            }
+
+            // PASS 1: Crisp deep abyssal outline around entire mythical leviathan
+            for (let i = 0; i < spineNodes.length; i++) {
+                const nd = spineNodes[i]
+                if (nd.cy > wyBase + 2) continue
+                const oRad = Math.round(nd.rad) + 1
+                for (let oy = -oRad; oy <= oRad; oy++) {
+                    for (let ox = -oRad; ox <= oRad; ox++) {
+                        if (ox * ox + oy * oy > oRad * oRad + 0.35 || nd.cy + oy > wyBase) continue
+                        plot(nd.cx + ox, nd.cy + oy, P.whaleOutline)
+                    }
+                }
+            }
+            drawFlukePass(true)
+            drawMythicAppendages(true)
+
+            // PASS 2: Cosmic astral body shading, aqua throat grooves, glowing constellation runes & celestial eye
+            for (let i = 0; i < spineNodes.length; i++) {
+                const nd = spineNodes[i]
+                if (nd.cy > wyBase + 1) continue
+                const iRad = Math.max(1, Math.round(nd.rad))
+                const f = nd.f
+                for (let oy = -iRad; oy <= iRad; oy++) {
+                    for (let ox = -iRad; ox <= iRad; ox++) {
+                        if (ox * ox + oy * oy > iRad * iRad + 0.35) continue
+                        const py = nd.cy + oy
+                        if (py > wyBase) continue
+
+                        const dvProj = (ox * normX + oy * normY) / Math.max(1, iRad)
+                        let col = P.whaleMid
+                        if (dvProj < -0.68) {
+                            col = dvProj < -0.84 ? P.whaleRim : P.whaleLight
+                        } else if (dvProj < -0.30) {
+                            col = P.whaleGlow
+                        } else if (dvProj > 0.30 && f >= 0.06 && f <= 0.48) {
+                            const grooveBand = Math.floor((dvProj - 0.30) * 8)
+                            col = (grooveBand & 1) === 0 ? P.whaleBelly : P.whaleBellyDark
+                        } else if (dvProj > 0.45) {
+                            col = P.whaleDark
+                        }
+                        plot(nd.cx + ox, py, col)
+                    }
+                }
+            }
+
+            drawFlukePass(false)
+            drawMythicAppendages(false)
+
+            // Glowing constellation star-runes & spirit lines embedded along the cosmic flank
+            const starNodes = [0.24, 0.36, 0.50, 0.64, 0.78]
+            for (let s = 0; s < starNodes.length; s++) {
+                const sn = spineNodes[Math.round(samples * starNodes[s])]
+                if (!sn || sn.cy > wyBase - 1) continue
+                const rx = Math.round(sn.cx - normX * sn.rad * 0.14)
+                const ry = Math.round(sn.cy - normY * sn.rad * 0.14)
+                if (ry <= wyBase - 1) {
+                    plot(rx, ry, s % 2 === 0 ? P.bioWhite : P.whaleSpirit)
+                    if (s > 0) {
+                        const prev = spineNodes[Math.round(samples * starNodes[s - 1])]
+                        if (prev && prev.cy <= wyBase - 1) {
+                            const mxR = Math.round((rx + prev.cx) * 0.5)
+                            const myR = Math.round((ry + prev.cy) * 0.5)
+                            if (myR <= wyBase - 1) blendPx(mxR, myR, P.whaleSpirit, 0.55)
+                        }
+                    }
+                }
+            }
+
+            // Luminous star-white celestial eye near brow hinge (f ~ 0.13)
+            const eyeNode = spineNodes[Math.round(samples * 0.13)]
+            const ex = Math.round(eyeNode.cx + normX * eyeNode.rad * 0.12)
+            const ey = Math.round(eyeNode.cy + normY * eyeNode.rad * 0.12)
+            if (ey <= wyBase - 1) {
+                plot(ex, ey, P.bioBright)
+                plot(ex + dir, ey, P.whaleEye)
+            }
+
+            // Organic stardust & glowing water mist trailing in the leviathan's wake
+            for (let d = 0; d < 12; d++) {
+                const backFrac = Math.min(samples - 1, Math.max(0, Math.round((d / 12) * samples)))
+                const tn = spineNodes[backFrac]
+                const lag = ((wu * 3.1 + d * 0.18) % 1)
+                const dx = Math.round(tn.cx - dir * lag * 8 * whaleScale + Math.sin(t * 6 + d) * 1.5)
+                const dy = Math.round(tn.cy + lag * 6 * whaleScale)
+                if (dy <= wyBase && dy >= 0) {
+                    blendPx(dx, dy, d % 3 === 0 ? P.whaleSpirit : d % 2 === 0 ? P.bioWhite : P.bioBright, (1 - lag) * 0.84)
+                }
+            }
+
+            drawChurningSurf(Math.round(whaleCenterX), wyBase, Math.round(15 * whaleScale), 0.78)
+        } else if (life.whalePhase === "splash") {
+            // Settling water splash & churning bioluminescent foam where the leviathan dove back in
+            const plungeX = Math.round(wxBase + 18 * whaleScale * dir)
+            drawOrganicSplash(plungeX, wyBase, 0.42 + wu * 0.58, whaleScale * 1.42)
+            drawChurningSurf(plungeX, wyBase, Math.round(12 * whaleScale), Math.max(0, 1 - wu) * 0.95)
+        }
+    }
+
+    // 5. Drifting Wooden Lantern Boat with Warm Amber Flame & Water Reflections
+    const boatY = Math.min(artH - 6, waterTop + Math.max(8, Math.round(rows * 0.48)))
+    const bobY = Math.round(Math.sin(omega * t * 0.48) * 0.7)
+    const bx = Math.round(artW * life.boatNormX)
+    const by = boatY + bobY
+    const dir = life.boatDir
+    const flicker = 0.84 + 0.16 * (Math.sin(t * 9.3) * 0.6 + Math.cos(t * 15.1) * 0.4)
+
+    const lanternX = bx + dir * 8
+    const swayShift = Math.sin(t * 2.8) > 0.55 ? 1 : Math.sin(t * 2.8) < -0.55 ? -1 : 0
+    const lx = lanternX + swayShift
+    const ly = by - 6
+
+    // Warm golden ambient pixel halo around lantern (Bayer-dithered softly over night sea/sky)
+    const haloRad = 7
+    for (let oy = -haloRad; oy <= haloRad; oy++) {
+        for (let ox = -haloRad; ox <= haloRad; ox++) {
+            const d = Math.hypot(ox, oy)
+            if (d > haloRad || d < 0.5) continue
+            const bv = BAYER[((lx + ox) & 1) + (((ly + oy) & 1) << 1)]
+            const str = (1 - d / haloRad) * flicker
+            if (str + (bv - 0.375) * 0.24 <= 0.16) continue
+            const haloCol = d < 2.6 ? P.lanternGold : P.lanternWarm
+            blendPx(lx + ox, ly + oy, haloCol, str * 0.34)
+        }
+    }
+
+    // Warm golden-amber reflection ribbon rippling beneath the skiff & lantern
+    for (let dy = 1; dy <= 7; dy++) {
+        const wShift = Math.round(Math.sin(t * 2.7 + dy * 1.15) * 1.1)
+        const refHalf = Math.max(1, 5 - Math.floor(dy * 0.55))
+        for (let dx = -refHalf; dx <= refHalf; dx++) {
+            if (((dx + dy + Math.floor(t * 2.2)) & 3) === 0 && dy >= 3) continue
+            plot(bx + dx + wShift, by + dy, P.hullDark)
+        }
+        if (((dy + Math.floor(t * 4.5)) & 1) === 0 || dy <= 2) {
+            const glowCol = dy <= 2 ? P.lanternGold : P.lanternWarm
+            blendPx(lx + wShift, by + dy, glowCol, (1 - dy / 8) * 0.78 * flicker)
+            if (dy <= 4) {
+                blendPx(lx + wShift - dir, by + dy, P.lanternWarm, (1 - dy / 6) * 0.42 * flicker)
+            }
+        }
+    }
+
+    // Cloaked Ferryman / Lantern Keeper silhouette seated mid-boat
+    plot(bx - dir, by - 4, P.cloakDark)
+    plot(bx, by - 4, P.cloakDark)
+    plot(bx - dir, by - 5, P.cloakDark)
+    plot(bx, by - 5, P.cloakRim)
+    plot(bx - dir, by - 6, P.cloakDark)
+    plot(bx, by - 6, P.cloakDark)
+    plot(bx, by - 7, P.cloakRim)
+    plot(bx - dir, by - 7, P.cloakDark)
+
+    // Subtle wooden hull (facing `dir`)
+    plot(bx - 7 * dir, by - 3, P.hullDark)
+    plot(bx + 7 * dir, by - 3, P.hullDark)
+    for (let dx = -6; dx <= 6; dx++) {
+        plot(bx + dx, by - 3, Math.abs(dx) >= 4 ? P.hullTrim : P.hullMid)
+    }
+    for (let dx = -6; dx <= 6; dx++) {
+        plot(bx + dx, by - 2, Math.abs(dx) === 6 ? P.hullDark : P.hullMid)
+    }
+    for (let dx = -5; dx <= 5; dx++) {
+        plot(bx + dx, by - 1, P.hullDark)
+    }
+    for (let dx = -4; dx <= 4; dx++) {
+        plot(bx + dx, by, P.hullDark)
+    }
+
+    // Bow lantern pole & swaying glowing warm lantern
+    plot(bx + 5 * dir, by - 4, P.hullTrim)
+    plot(bx + 6 * dir, by - 5, P.hullTrim)
+    plot(bx + 6 * dir, by - 6, P.hullTrim)
+    plot(bx + 7 * dir, by - 7, P.hullTrim)
+    plot(bx + 8 * dir, by - 7, P.lanternBody)
+    plot(lx, ly - 1, P.lanternBody)
+    plot(lx, ly, flicker > 0.84 ? P.lanternCore : P.lanternGold)
+    plot(lx, ly + 1, P.lanternWarm)
+
+    // Subtle cyan bioluminescent bow ripples pushed by the drifting boat
+    const bowSpark = Math.floor(t * 2.5) & 1
+    blendPx(bx + 7 * dir + bowSpark * dir, by, P.bioMid, 0.65)
+    blendPx(bx - 7 * dir - bowSpark * dir, by, P.bioDeep, 0.45)
+
+    if (skyImg) actx.putImageData(skyImg, 0, 0)
+    if (hzImg) actx.putImageData(hzImg, 0, hzTop)
 }
 
 const DAY_FISHER_PALETTE = {
@@ -1500,13 +2401,14 @@ const BLOOD_KRAKEN_PALETTE = {
 }
 
 const KRAKEN_SEQUENCE: ReadonlyArray<{ mode: KrakenMode; dur: number }> = [
-    { mode: "peek", dur: 5.2 },
+    { mode: "peek", dur: 4.8 },
+    { mode: "roar", dur: 4.8 },
+    { mode: "idle", dur: 7.5 },
+    { mode: "tentacles", dur: 5.6 },
     { mode: "idle", dur: 8.5 },
-    { mode: "tentacles", dur: 5.8 },
-    { mode: "idle", dur: 9.5 },
     { mode: "lurk", dur: 4.4 },
     { mode: "rise", dur: 6.2 },
-    { mode: "idle", dur: 9.0 },
+    { mode: "idle", dur: 8.5 },
     { mode: "slam", dur: 3.2 },
 ]
 
@@ -1563,6 +2465,14 @@ function getKrakenTentacleAnchors(mode: KrakenMode, scale: number): Array<{ dx: 
             { dx: Math.round(-15 * scale), maxH: Math.round(31 * scale) },
             { dx: Math.round(15 * scale), maxH: Math.round(32 * scale) },
             { dx: Math.round(26 * scale), maxH: Math.round(42 * scale) },
+        ]
+    }
+    if (mode === "roar") {
+        return [
+            { dx: Math.round(-23 * scale), maxH: Math.round(28 * scale) },
+            { dx: Math.round(-13 * scale), maxH: Math.round(16 * scale) },
+            { dx: Math.round(13 * scale), maxH: Math.round(16 * scale) },
+            { dx: Math.round(23 * scale), maxH: Math.round(28 * scale) },
         ]
     }
     if (mode === "slam") {
@@ -2662,18 +3572,100 @@ function drawBloodKraken(
         drawWaterlineFoam(anchorX, anchorY, baseHalf + 4, 1.0)
     }
 
+    const drawKrakenRoarEffects = (
+        centerX: number,
+        mouthY: number,
+        roarProg: number,
+        strength: number
+    ) => {
+        if (roarProg <= 0 || roarProg >= 1 || strength <= 0.05) return
+
+        // 1. Expanding elliptical acoustic shockwave rings blasting out of the Kraken's gaping maw
+        const maxRad = Math.round(32 * scale * (0.72 + strength * 0.35))
+        for (let w = 0; w < 3; w++) {
+            const wavePhase = roarProg * 3.1 - w * 0.32
+            if (wavePhase <= 0 || wavePhase >= 1.35) continue
+            const wp = wavePhase % 1
+            const radX = Math.max(4, Math.round(4 * scale + wp * maxRad))
+            const radY = Math.max(3, Math.round(radX * 0.76))
+            const waveFade = (1 - wp * 0.78) * strength
+            if (waveFade <= 0.08) continue
+
+            const steps = Math.max(24, Math.round(radX * 4.4))
+            for (let s = 0; s < steps; s++) {
+                const ang = (s / steps) * Math.PI * 2
+                // Break lower underwater half softly while beaming wide across horizon & crimson sky
+                if (Math.sin(ang) > 0.52 && (s & 1) === 0) continue
+                const rx = centerX + Math.round(Math.cos(ang) * radX)
+                const ry = mouthY + Math.round(Math.sin(ang) * radY)
+                if (ry > waterY + 2) continue
+
+                const isArcCrest = (s + Math.floor(t * 22)) % 7 !== 0
+                if (!isArcCrest && wp > 0.45) continue
+
+                const col =
+                    wp < 0.25
+                        ? P.eyeBright
+                        : wp < 0.55
+                          ? P.eyeGlow
+                          : wp < 0.8
+                            ? P.foamLight
+                            : P.foamMid
+                blendGlobalPx(rx, ry, col, waveFade * (wp < 0.35 ? 0.92 : 0.74))
+
+                // Subtle trailing shockwave thickness & dark pressure wake
+                if (wp < 0.65 && (s & 1) === 0) {
+                    const ix = centerX + Math.round(Math.cos(ang) * Math.max(2, radX - 1))
+                    const iy = mouthY + Math.round(Math.sin(ang) * Math.max(2, radY - 1))
+                    if (iy <= waterY) {
+                        blendGlobalPx(ix, iy, wp < 0.3 ? P.foamMid : P.reflDark, waveFade * 0.42)
+                    }
+                }
+            }
+        }
+
+        // 2. Blasting crimson sonic spray droplets & spittle jetting outward from the maw
+        const sprayCount = 14
+        for (let d = 0; d < sprayCount; d++) {
+            const dPhase = (roarProg * 3.6 + d * 0.17) % 1
+            const arcAng = -Math.PI * 0.86 + ((d * 7) % sprayCount) / (sprayCount - 1) * (Math.PI * 0.72)
+            const dist = (3 + dPhase * 22 * strength) * scale
+            const sx = centerX + Math.round(Math.cos(arcAng) * dist)
+            const sy = mouthY + Math.round(Math.sin(arcAng) * dist * 0.82 + dPhase * dPhase * 5 * scale)
+            if (sy <= waterY + 1) {
+                const dropCol = d % 3 === 0 ? P.eyeBright : d % 3 === 1 ? P.foamLight : P.foamMid
+                blendGlobalPx(sx, sy, dropCol, (1 - dPhase) * strength * 0.9)
+            }
+        }
+
+        // 3. Expanding foaming shock-ripples racing left and right along the sea surface
+        const rippleSpan = Math.round((8 + ((roarProg * 2.4) % 1) * 28 * strength) * scale)
+        const rippleAlpha = (1 - ((roarProg * 2.4) % 1) * 0.65) * strength
+        for (const rSign of [-1, 1] as const) {
+            const rBase = centerX + rSign * rippleSpan
+            blendGlobalPx(rBase, waterY, P.foamLight, rippleAlpha)
+            blendGlobalPx(rBase - rSign, waterY, P.foamMid, rippleAlpha * 0.8)
+            blendGlobalPx(rBase - rSign * 2, waterY - 1, P.foamLight, rippleAlpha * 0.75)
+            blendGlobalPx(rBase - rSign * 4, waterY, P.foamDark, rippleAlpha * 0.6)
+        }
+    }
+
     const drawHead = (
         cx: number,
         hy: number,
         emergeRatio: number,
         flareEyes: boolean,
         lookDir: -1 | 0 | 1,
-        isBlinking: boolean
+        isBlinking: boolean,
+        roarLevel = 0
     ) => {
         if (emergeRatio <= 0.04) return
 
-        const headH = Math.max(18, Math.round(27 * scale))
-        const headHalfMax = Math.max(7, Math.round(10.2 * scale))
+        const roar = Math.max(0, Math.min(1, roarLevel))
+        const headCx = cx + (roar > 0.12 ? Math.round(Math.sin(t * 48) * roar * 1.1) : 0)
+
+        const headH = Math.max(18, Math.round((27 + roar * 2.5) * scale))
+        const headHalfMax = Math.max(7, Math.round((10.2 + roar * 0.9) * scale))
         const vr = Math.round(headH * Math.max(0, Math.min(1, emergeRatio)))
         if (vr <= 3) return
 
@@ -2684,70 +3676,72 @@ function drawBloodKraken(
             const hw = Math.max(3, maxReflW - Math.floor(dy * 1.05))
             for (let dx = -hw; dx <= hw; dx++) {
                 if (((dx + dy + Math.floor(t * 2)) & 3) === 0 && dy >= 4) continue
-                plot(cx + dx + wShift, hy + dy, dy <= 3 ? P.reflDark : P.reflMid)
+                plot(headCx + dx + wShift, hy + dy, dy <= 3 ? P.reflDark : P.reflMid)
             }
         }
 
         const headTop = hy - vr
-        const eyeRowTop = Math.round(headH * 0.50)
+        const eyeRowTop = Math.round(headH * (0.50 - roar * 0.04))
         const eyeRowBot = eyeRowTop + Math.max(2, Math.round(2.4 * scale))
         const eyeCenter = Math.max(3, Math.round(headHalfMax * 0.48))
         const eyeHalfW = Math.max(1, Math.round(1.7 * scale))
-        const subEyeRow = Math.round(headH * 0.42)
+        const subEyeRow = Math.round(headH * (0.42 - roar * 0.04))
         const subEyeX = Math.max(5, Math.round(headHalfMax * 0.76))
+        const mouthTopRf = 0.74 - roar * 0.18
+        const roarPulse = Math.sin(t * 28) > 0
 
         for (let row = 0; row <= vr && row <= headH; row++) {
             const py = headTop + row
             if (py < 0 || py > hy) continue
             const rf = row / headH
 
-            // Jagged armored leviathan silhouette with muscular cheek flare & narrowed mandible jaw
+            // Jagged armored leviathan silhouette with muscular cheek flare & unhinging roaring jaw
             let hwF = 0
             if (rf < 0.14) hwF = 0.14 + (rf / 0.14) * 0.44
             else if (rf < 0.42) hwF = 0.58 + ((rf - 0.14) / 0.28) * 0.42
-            else if (rf < 0.68) hwF = 1.0 - ((rf - 0.42) / 0.26) * 0.08
-            else hwF = 0.92 - ((rf - 0.68) / 0.32) * 0.24
+            else if (rf < 0.68) hwF = 1.0 - ((rf - 0.42) / 0.26) * (0.08 - roar * 0.06)
+            else hwF = 0.92 - ((rf - 0.68) / 0.32) * (0.24 - roar * 0.14)
 
             // Slight craggy brow/cheek ridges along outer edge
             const crag = rf > 0.2 && rf < 0.75 && row % 5 === 0 ? 1 : 0
             const hw = Math.max(1, Math.round(hwF * headHalfMax) + crag)
 
-            plot(cx - hw - 1, py, P.outline)
-            plot(cx + hw + 1, py, P.outline)
+            plot(headCx - hw - 1, py, P.outline)
+            plot(headCx + hw + 1, py, P.outline)
 
             // Jagged dorsal bone crown spire at apex
             if (row === 0) {
-                for (let dx = -hw; dx <= hw; dx++) plot(cx + dx, py, P.outline)
-                plot(cx, py - 2, P.outline)
-                plot(cx, py - 1, P.boneLight)
-                plot(cx - 1, py - 1, P.outline)
-                plot(cx + 1, py - 1, P.outline)
+                for (let dx = -hw; dx <= hw; dx++) plot(headCx + dx, py, P.outline)
+                plot(headCx, py - 2, P.outline)
+                plot(headCx, py - 1, P.boneLight)
+                plot(headCx - 1, py - 1, P.outline)
+                plot(headCx + 1, py - 1, P.outline)
                 continue
             }
 
-            // Swept-back horned lateral mantle fins with bone-tipped spikes (rf = 0.18..0.46)
+            // Swept-back horned lateral mantle fins flare outward aggressively while roaring (rf = 0.18..0.46)
             if (rf >= 0.18 && rf <= 0.46) {
                 const finProg = (rf - 0.18) / 0.28
                 const finWave = Math.sin(finProg * Math.PI)
                 const spike = Math.round(finProg * 5) % 2 === 0 ? 1 : 0
-                const finExt = Math.max(1, Math.round(finWave * 4.8 * scale) + spike)
-                plot(cx - hw - finExt - 1, py, P.outline)
-                plot(cx + hw + finExt + 1, py, P.outline)
+                const finExt = Math.max(1, Math.round(finWave * (4.8 + roar * 2.2) * scale) + spike)
+                plot(headCx - hw - finExt - 1, py, P.outline)
+                plot(headCx + hw + finExt + 1, py, P.outline)
                 for (let fx = 1; fx <= finExt; fx++) {
                     const isTip = fx === finExt
-                    plot(cx - hw - fx, py, isTip ? (spike ? P.boneLight : P.bodyRim) : fx <= 2 ? P.bodyDark : P.bodyLight)
-                    plot(cx + hw + fx, py, isTip ? (spike ? P.boneDark : P.bodyLight) : fx <= 2 ? P.bodyDeep : P.bodyMid)
+                    plot(headCx - hw - fx, py, isTip ? (spike ? P.boneLight : P.bodyRim) : fx <= 2 ? P.bodyDark : P.bodyLight)
+                    plot(headCx + hw + fx, py, isTip ? (spike ? P.boneDark : P.bodyLight) : fx <= 2 ? P.bodyDeep : P.bodyMid)
                 }
             }
 
-            // Deep flesh texture, armored ridge plates, gill vents & scar seams
+            // Deep flesh texture, armored ridge plates, roaring crimson gill vents & unhinged gaping maw
             for (let dx = -hw; dx <= hw; dx++) {
                 const absDx = Math.abs(dx)
                 let col = P.bodyMid
                 if (dx <= -hw + 1 || row <= 2) col = P.bodyLight
                 else if (dx >= hw - 1) col = P.bodyDeep
                 else if (dx >= hw - 3) col = P.bodyDark
-                else if (((dx * 3 + row * 5) & 7) === 0 && rf < 0.72) col = P.bodyDark
+                else if (((dx * 3 + row * 5) & 7) === 0 && rf < mouthTopRf) col = P.bodyDark
 
                 // Central jagged dorsal spine ridge & wet moonlight sheen
                 if (rf >= 0.08 && rf <= 0.44) {
@@ -2756,28 +3750,46 @@ function drawBloodKraken(
                     else if (absDx === Math.round(hw * 0.48) && (row % 4 === 0)) col = P.bodySpot
                 }
 
-                // Asymmetric diagonal monster scar across left brow & pulsing cheek gill slits
+                // Asymmetric diagonal monster scar across left brow & flaring cheek gill slits
                 if (rf >= 0.26 && rf <= 0.48 && dx === -Math.round(hw * 0.35 + (rf - 0.26) * 4)) {
                     col = P.outline
                 }
-                if (rf >= 0.54 && rf <= 0.74 && absDx >= hw - 3 && absDx <= hw - 1 && row % 3 === 0) {
-                    col = P.eyeSocket
+                if (rf >= 0.50 && rf <= 0.72 && absDx >= hw - 3 && absDx <= hw - 1 && row % 3 === 0) {
+                    col = roar > 0.25 ? (roarPulse ? P.eyeGlow : P.foamMid) : P.eyeSocket
                 }
 
-                // Armored dark jaw & tentacle-beard / chitinous hooked beak around rf >= 0.74
-                if (rf >= 0.74) {
-                    const jawProg = (rf - 0.74) / 0.26
-                    if (absDx <= Math.round(2.4 * scale * (1 - jawProg * 0.35))) {
-                        // Gaping abyssal maw with curved bone fangs & central obsidian parrot beak
-                        if (absDx <= 1 && jawProg > 0.25 && jawProg < 0.85) {
-                            col = jawProg < 0.55 ? P.outline : P.bodyDeep
-                        } else if (
-                            (row % 3 === 1 && absDx === Math.max(1, Math.round(1.6 * scale))) ||
-                            (jawProg > 0.3 && jawProg < 0.65 && absDx === 0)
-                        ) {
-                            col = jawProg > 0.5 ? P.boneDark : P.boneLight
+                // Unhinged gaping abyssal maw, jagged curved fangs, & blazing sonic throat core while roaring
+                if (rf >= mouthTopRf) {
+                    const jawProg = (rf - mouthTopRf) / Math.max(0.08, 1 - mouthTopRf)
+                    const mawHW = Math.round((2.4 + roar * 3.0) * scale * (1 - jawProg * (0.35 - roar * 0.18)))
+                    if (absDx <= mawHW) {
+                        if (roar > 0.18) {
+                            const coreDist = Math.max(absDx / Math.max(1, mawHW), Math.abs(jawProg - 0.50) * 1.9)
+                            const isUpperFang =
+                                jawProg < 0.28 && (absDx === Math.max(1, mawHW - 1) || absDx === Math.max(1, Math.round(mawHW * 0.45)))
+                            const isLowerFang =
+                                jawProg > 0.70 && (absDx === Math.max(1, mawHW - 1) || absDx === Math.max(1, Math.round(mawHW * 0.5)))
+                            if (isUpperFang || isLowerFang) {
+                                col = jawProg > 0.55 ? P.boneDark : P.boneLight
+                            } else if (coreDist < 0.42 * roar) {
+                                col = roarPulse ? P.eyeBright : P.eyeGlow
+                            } else if (coreDist < 0.72) {
+                                col = roarPulse ? P.eyeGlow : P.foamMid
+                            } else {
+                                col = P.outline
+                            }
                         } else {
-                            col = P.bodyDeep
+                            // Standard resting parrot-beak & fang maw
+                            if (absDx <= 1 && jawProg > 0.25 && jawProg < 0.85) {
+                                col = jawProg < 0.55 ? P.outline : P.bodyDeep
+                            } else if (
+                                (row % 3 === 1 && absDx === Math.max(1, Math.round(1.6 * scale))) ||
+                                (jawProg > 0.3 && jawProg < 0.65 && absDx === 0)
+                            ) {
+                                col = jawProg > 0.5 ? P.boneDark : P.boneLight
+                            } else {
+                                col = P.bodyDeep
+                            }
                         }
                     } else if (absDx % 3 === 0) {
                         col = P.bodyDeep
@@ -2786,16 +3798,22 @@ function drawBloodKraken(
                     }
                 }
 
-                plot(cx + dx, py, col)
+                plot(headCx + dx, py, col)
             }
 
             // Secondary high pit-eyes (sub-ocelli) for eldritch multi-eyed dread
             if (row >= subEyeRow && row <= subEyeRow + 1 && vr > subEyeRow + 1) {
-                const subCol = isBlinking ? P.outline : row === subEyeRow ? P.eyeGlow : P.eyeSocket
-                plot(cx - subEyeX, py, subCol)
-                plot(cx + subEyeX, py, subCol)
-                plot(cx - subEyeX - 1, py, P.outline)
-                plot(cx + subEyeX + 1, py, P.outline)
+                const subCol = isBlinking
+                    ? P.outline
+                    : row === subEyeRow
+                      ? roar > 0.25
+                          ? P.eyeBright
+                          : P.eyeGlow
+                      : P.eyeSocket
+                plot(headCx - subEyeX, py, subCol)
+                plot(headCx + subEyeX, py, subCol)
+                plot(headCx - subEyeX - 1, py, P.outline)
+                plot(headCx + subEyeX + 1, py, P.outline)
             }
 
             // Heavy scowling brow plates angling downward toward the nose ridge
@@ -2804,10 +3822,10 @@ function drawBloodKraken(
                     const browDipL = ex >= 0 ? 1 : 0
                     const browDipR = ex <= 0 ? 1 : 0
                     if (row === eyeRowTop - 1 + browDipL || (row === eyeRowTop - 2 && ex < 0)) {
-                        plot(cx - eyeCenter + ex, py, ex === -eyeHalfW ? P.bodyRim : P.outline)
+                        plot(headCx - eyeCenter + ex, py, ex === -eyeHalfW ? P.bodyRim : P.outline)
                     }
                     if (row === eyeRowTop - 1 + browDipR || (row === eyeRowTop - 2 && ex > 0)) {
-                        plot(cx + eyeCenter + ex, py, ex === eyeHalfW ? P.bodyRim : P.outline)
+                        plot(headCx + eyeCenter + ex, py, ex === eyeHalfW ? P.bodyRim : P.outline)
                     }
                 }
             }
@@ -2816,37 +3834,39 @@ function drawBloodKraken(
             if (row >= eyeRowTop && row <= eyeRowBot && vr >= eyeRowBot) {
                 for (let ex = -eyeHalfW; ex <= eyeHalfW; ex++) {
                     if (isBlinking) {
-                        plot(cx - eyeCenter + ex, py, P.outline)
-                        plot(cx + eyeCenter + ex, py, P.outline)
+                        plot(headCx - eyeCenter + ex, py, P.outline)
+                        plot(headCx + eyeCenter + ex, py, P.outline)
                     } else {
                         const atOuter = Math.abs(ex) === eyeHalfW && (row === eyeRowTop || row === eyeRowBot)
                         const isSlit = ex === lookDir && row >= eyeRowTop && row <= eyeRowBot
                         const isBrightIris = Math.abs(ex - lookDir) === 1 && row > eyeRowTop && row < eyeRowBot
                         let col = P.eyeGlow
                         if (atOuter) col = P.eyeSocket
-                        else if (isSlit) col = flareEyes ? P.eyeBright : P.eyeSlit
-                        else if (isBrightIris && flareEyes) col = P.eyeBright
-                        plot(cx - eyeCenter + ex, py, col)
-                        plot(cx + eyeCenter + ex, py, col)
+                        else if (isSlit) col = flareEyes || roar > 0.2 ? P.eyeBright : P.eyeSlit
+                        else if (isBrightIris && (flareEyes || roar > 0.25)) col = P.eyeBright
+                        plot(headCx - eyeCenter + ex, py, col)
+                        plot(headCx + eyeCenter + ex, py, col)
                     }
                 }
             }
         }
 
-        // Writhing facial jaw-barbels hanging into the churning crimson foam
-        if (vr >= headH * 0.78) {
-            const barbLen = Math.max(2, Math.round(3.5 * scale))
+        // Writhing facial jaw-barbels thrashing aggressively outward while roaring
+        if (vr >= headH * 0.76) {
+            const barbLen = Math.max(2, Math.round((3.5 + roar * 1.2) * scale))
+            const swayFreq = 4.5 + roar * 11.5
+            const swayAmp = 0.8 + roar * 1.8
             for (const bSign of [-1, 1] as const) {
-                const bx0 = cx + bSign * Math.round(headHalfMax * 0.55)
+                const bx0 = headCx + bSign * Math.round(headHalfMax * (0.55 + roar * 0.16))
                 for (let k = 0; k < barbLen; k++) {
-                    const sway = Math.round(Math.sin(t * 4.5 + bSign + k * 0.8) * 0.8)
+                    const sway = Math.round(Math.sin(t * swayFreq + bSign + k * 0.8) * swayAmp) + Math.round(bSign * roar * (k * 0.45))
                     plot(bx0 + sway, hy - barbLen + k, k === 0 ? P.outline : P.bodyDark)
                     plot(bx0 + sway + bSign, hy - barbLen + k, P.outline)
                 }
             }
         }
 
-        drawWaterlineFoam(cx, hy, headHalfMax + 4, 1)
+        drawWaterlineFoam(headCx, hy, headHalfMax + 4, 1)
     }
 
     const drawTargetedTentacle = (
@@ -3136,7 +4156,13 @@ function drawBloodKraken(
                 drawTentacle(kx + Math.round(24 * scale), waterY, Math.round(flankEnv * 28 * scale), 4.0 * scale, 2.6, 2.4, 1, 2)
             }
 
-            drawHead(kx + headTremorX, waterY, headRatio, flareEyes, lookDir, isBlink)
+            const lungeRoar = eu >= 0.14 && eu < 0.34 ? Math.sin(((eu - 0.14) / 0.20) * Math.PI) * 0.65 : 0
+            drawHead(kx + headTremorX, waterY, headRatio, flareEyes, lookDir, isBlink, lungeRoar)
+
+            if (lungeRoar > 0.2) {
+                const roarMouthY = waterY - Math.round(28 * scale * headRatio * 0.24)
+                drawKrakenRoarEffects(kx + headTremorX, roarMouthY, (eu - 0.14) / 0.20, lungeRoar * 0.75)
+            }
 
             // Massive sky-reaching tentacle tries to snatch the figure, gets sliced off cleanly at eu = 0.44, & falls into the sea!
             const reach = eu < 0.30 ? easeOutCubic(eu / 0.30) : eu < 0.44 ? 1 : 0
@@ -3270,10 +4296,45 @@ function drawBloodKraken(
         const creepX = kx + Math.round(Math.sin(u * Math.PI * 2) * 8 * scale)
         drawHead(kx - Math.round(8 * scale), waterY, env * 0.24, false, 1, false)
         drawTentacle(creepX, waterY, Math.round(5 + env * 12 * scale), 3.2 * scale, 2.8, 1.2, 1, 1)
+    } else if (mode === "roar") {
+        // Leviathan rears high out of the crimson sea, unhinges its abyssal jaw, & unleashes a sonic roar across the sky!
+        const env = u < 0.18 ? easeOutCubic(u / 0.18) : u > 0.80 ? easeOutCubic((1 - u) / 0.20) : 1
+        const armEnv = u < 0.16 ? easeOutCubic(u / 0.16) : u > 0.82 ? easeOutCubic((1 - u) / 0.18) : 1
+        const roarLevel =
+            u < 0.16
+                ? 0
+                : u < 0.24
+                  ? easeOutCubic((u - 0.16) / 0.08)
+                  : u < 0.72
+                    ? 0.90 + Math.sin((u - 0.24) * Math.PI * 6) * 0.10
+                    : u < 0.82
+                      ? 1 - easeOutCubic((u - 0.72) / 0.10)
+                      : 0
+
+        // Flanking tentacles flare outward in roaring dominance
+        const splay = Math.round(roarLevel * 4 * scale)
+        drawTentacle(kx - Math.round(23 * scale) - splay, waterY, Math.round(armEnv * 31 * scale), 4.8 * scale, 3.2, 0.3, -1, 2)
+        drawTentacle(kx + Math.round(23 * scale) + splay, waterY, Math.round(armEnv * 31 * scale), 4.8 * scale, 3.3, 2.2, 1, 2)
+        drawTentacle(kx - Math.round(13 * scale), waterY, Math.round(armEnv * 17 * scale), 2.8 * scale, 3.8, 1.4, -1, 1)
+        drawTentacle(kx + Math.round(13 * scale), waterY, Math.round(armEnv * 17 * scale), 2.8 * scale, 3.6, 3.1, 1, 1)
+
+        const emergeH = env * 0.94
+        drawHead(kx, waterY, emergeH, roarLevel > 0.12, 0, false, roarLevel)
+
+        if (u >= 0.20 && u < 0.78) {
+            const roarProg = (u - 0.20) / 0.58
+            const roarMouthY = waterY - Math.round(29 * scale * emergeH * 0.24)
+            drawKrakenRoarEffects(kx, roarMouthY, roarProg, Math.min(1, roarLevel * 1.05))
+        }
+        if (u < 0.28) {
+            drawSplash(kx - Math.round(14 * scale), waterY, u / 0.28, Math.round(6 * scale))
+            drawSplash(kx + Math.round(14 * scale), waterY, u / 0.28, Math.round(6 * scale))
+        }
     } else if (mode === "rise") {
         // Full colossal Kraken emerges: giant horned spiky dome + blazing 4 slit eyes + 4 towering tentacles + front jaw arms
         const env = u < 0.22 ? easeOutCubic(u / 0.22) : u > 0.78 ? easeOutCubic((1 - u) / 0.22) : 1
         const armEnv = u < 0.18 ? easeOutCubic(u / 0.18) : u > 0.80 ? easeOutCubic((1 - u) / 0.20) : 1
+        const riseRoar = u >= 0.38 && u < 0.64 ? Math.sin(((u - 0.38) / 0.26) * Math.PI) * 0.85 : 0
 
         // Outer colossal framing tentacles towering above the horizon
         drawTentacle(kx - Math.round(27 * scale), waterY, Math.round(armEnv * 44 * scale), 5.6 * scale, 2.5, 0.5, -1, 2)
@@ -3283,8 +4344,13 @@ function drawBloodKraken(
         drawTentacle(kx + Math.round(15 * scale), waterY, Math.round(armEnv * 33 * scale), 3.8 * scale, 2.9, 3.5, 1, 2)
 
         const lookPulse = Math.sin(u * Math.PI * 2.5)
-        const lookDir: -1 | 0 | 1 = lookPulse < -0.35 ? -1 : lookPulse > 0.35 ? 1 : 0
-        drawHead(kx, waterY, env, true, lookDir, false)
+        const lookDir: -1 | 0 | 1 = riseRoar > 0.2 ? 0 : lookPulse < -0.35 ? -1 : lookPulse > 0.35 ? 1 : 0
+        drawHead(kx, waterY, env, true, lookDir, false, riseRoar)
+
+        if (riseRoar > 0.15) {
+            const roarMouthY = waterY - Math.round(28 * scale * env * 0.24)
+            drawKrakenRoarEffects(kx, roarMouthY, (u - 0.38) / 0.26, riseRoar)
+        }
 
         // Shorter foreground mandible arms framing the gaping beak
         if (armEnv > 0.25) {
@@ -3619,6 +4685,8 @@ function drawWater(
         drawDayFisherman(scene, t, adv, life)
     } else if (scene.isBlood) {
         drawBloodKraken(scene, actx, t, adv, life)
+    } else {
+        drawNightOceanLife(scene, actx, t, adv, life, ptr)
     }
     actx.putImageData(img, 0, waterTop)
 }
@@ -3789,6 +4857,20 @@ export default function PixelArtNight(props: any) {
             bloodTransDone: !initIsBlood || initSkipBlood,
             bloodTransBubbleAt55: false,
             bloodTransAwakened: initIsBlood && initSkipBlood,
+            ptrY: 0.5,
+            constellationGlow: [0, 0, 0],
+            bioRipples: [],
+            bioSparkles: [],
+            bioWakeAcc: 0,
+            boatNormX: 0.24,
+            boatDir: 1,
+            whalePhase: "submerged",
+            whaleAge: 0,
+            whaleDur: 2.5,
+            whaleNextIn: 4.5,
+            whaleNormX: 0.68,
+            whaleNormY: 0.35,
+            whaleDir: -1,
         }
 
         const spawnMeteor = (originX?: number, originY?: number, burst = false) => {
@@ -3817,9 +4899,12 @@ export default function PixelArtNight(props: any) {
         const ptr = { x: 0.5, over: 0, overT: 0, down: 0, downT: 0 }
         const onMove = (e: PointerEvent) => {
             const w = root.offsetWidth || 1
+            const h = root.offsetHeight || 1
             const target = e.target as HTMLElement
             const ox = target === root || target === canvas ? e.offsetX : ptr.x * w
+            const oy = target === root || target === canvas ? e.offsetY : skyLife.ptrY * h
             ptr.x = ox / w
+            skyLife.ptrY = Math.max(0, Math.min(1, oy / h))
             ptr.overT = 1
         }
         const onEnter = () => (ptr.overT = 1)
@@ -3855,13 +4940,62 @@ export default function PixelArtNight(props: any) {
                     skyLife.krakenTargetY = Math.max(0.1, Math.min(0.9, (cy - minWaterY) / Math.max(1, maxWaterY - minWaterY)))
                     skyLife.krakenNormX += (skyLife.krakenTargetX - skyLife.krakenNormX) * 0.45
                     skyLife.krakenNormY += (skyLife.krakenTargetY - skyLife.krakenNormY) * 0.45
-                    const nextAttack: KrakenMode = skyLife.krakenMode === "slam" ? "rise" : "slam"
+                    const nextAttack: KrakenMode =
+                        skyLife.krakenMode === "slam"
+                            ? "roar"
+                            : skyLife.krakenMode === "roar"
+                              ? "rise"
+                              : "slam"
                     skyLife.krakenMode = nextAttack
                     skyLife.krakenAge = 0
-                    skyLife.krakenDur = nextAttack === "slam" ? 3.2 : 6.0
+                    skyLife.krakenDur = nextAttack === "slam" ? 3.2 : nextAttack === "roar" ? 4.8 : 6.0
                     spawnKrakenBubbleBurst(skyLife, scene.artW, scene.artH, scene.waterTop, 10, true)
+                } else if (!scene.isBlood && cy >= scene.waterTop) {
+                    // Clicking the Night Pixel sea triggers expanding bioluminescent ripples & summons a breaching whale!
+                    if (skyLife.bioRipples.length < 8) {
+                        skyLife.bioRipples.push({
+                            x: cx,
+                            y: cy,
+                            age: 0,
+                            life: 1.6,
+                            maxR: Math.max(14, Math.round(scene.artW * 0.16)),
+                        })
+                    }
+                    for (let k = 0; k < 10 && skyLife.bioSparkles.length < 48; k++) {
+                        const ang = (k / 10) * Math.PI * 2 + Math.random() * 0.4
+                        const spd = 8 + Math.random() * 14
+                        skyLife.bioSparkles.push({
+                            x: cx + (Math.random() - 0.5) * 4,
+                            y: cy + (Math.random() - 0.5) * 2,
+                            vx: Math.cos(ang) * spd,
+                            vy: Math.sin(ang) * spd * 0.42,
+                            age: 0,
+                            life: 0.75 + Math.random() * 0.45,
+                            tone: k % 3 === 0 ? 0 : k % 3 === 1 ? 1 : 2,
+                        })
+                    }
+                    skyLife.whaleNormX = Math.max(0.12, Math.min(0.88, rx))
+                    skyLife.whaleNormY = Math.max(0.14, Math.min(0.82, (cy - scene.waterTop) / Math.max(1, scene.rows)))
+                    skyLife.whaleDir = rx < 0.5 ? 1 : -1
+                    skyLife.whalePhase = "breach"
+                    skyLife.whaleAge = 0
+                    skyLife.whaleDur = 2.5
                 } else {
                     spawnMeteor(cx, Math.min(scene.hzTop * 0.45, cy), true)
+                    if (!scene.isBlood && scene.constellationAnchors.length > 0) {
+                        // Sky click pulses the nearest constellation cluster brightly
+                        let bestIdx = 0
+                        let bestDist = Infinity
+                        for (let g = 0; g < scene.constellationAnchors.length; g++) {
+                            const anc = scene.constellationAnchors[g]
+                            const d = Math.hypot(cx - anc.cx, cy - anc.cy)
+                            if (d < bestDist) {
+                                bestDist = d
+                                bestIdx = g
+                            }
+                        }
+                        skyLife.constellationGlow[bestIdx] = 1.0
+                    }
                     if (scene.isBlood && skyLife.bloodTransDone) {
                         const hitMoon = Math.hypot(cx - scene.mx, cy - scene.my) <= scene.moonR + 4
                         if (hitMoon) {
@@ -3994,12 +5128,19 @@ export default function PixelArtNight(props: any) {
                 scene = bakeScene(art, actx, artW, artH, cell, live, adv, sig)
             }
 
-            // Update sky life state (shooting stars + blood moon kraken in night mode, birds + fisherman in day mode)
+            // Update sky life state (shooting stars + aurora/whales/lantern boat in night mode, Kraken in blood moon, birds + fisherman in day)
             if (skyLife.isDay !== scene.isDay || skyLife.isBlood !== scene.isBlood) {
                 skyLife.isDay = scene.isDay
                 skyLife.isBlood = scene.isBlood
                 skyLife.meteors = []
                 skyLife.birds = scene.isDay ? seedDayBirds(scene.artW, scene.hzTop) : []
+                skyLife.bioRipples = []
+                skyLife.bioSparkles = []
+                skyLife.bioWakeAcc = 0
+                skyLife.whalePhase = "submerged"
+                skyLife.whaleAge = 0
+                skyLife.whaleNextIn = 3.5
+                skyLife.constellationGlow = [0, 0, 0]
                 skyLife.nextMeteorIn = 1.2
                 skyLife.nextCatchIn = 5.0
                 skyLife.catchAge = -1
@@ -4273,7 +5414,14 @@ export default function PixelArtNight(props: any) {
                             skyLife.flyerTargetY = skyLife.flyerY
                         }
                     } else {
-                        skyLife.screenShakeAmp = Math.max(0, skyLife.screenShakeAmp - realDt * 4.5)
+                        const ku = skyLife.krakenAge / Math.max(0.5, skyLife.krakenDur)
+                        const roarShake =
+                            skyLife.krakenMode === "roar" && ku >= 0.20 && ku < 0.78
+                                ? 1.35 * Math.sin(((ku - 0.20) / 0.58) * Math.PI)
+                                : skyLife.krakenMode === "rise" && ku >= 0.38 && ku < 0.64
+                                  ? 0.75 * Math.sin(((ku - 0.38) / 0.26) * Math.PI)
+                                  : 0
+                        skyLife.screenShakeAmp = Math.max(Math.max(0, skyLife.screenShakeAmp - realDt * 4.5), roarShake)
                         // Roam smoothly across the entire sea (faster glide while submerged in idle/lurk, subtle drift while surfaced)
                         const dx = skyLife.krakenTargetX - skyLife.krakenNormX
                         const dy = skyLife.krakenTargetY - skyLife.krakenNormY
@@ -4295,8 +5443,11 @@ export default function PixelArtNight(props: any) {
                             skyLife.krakenNormY += (dy / dist) * step
                         }
 
-                        const prevSlamPhase = skyLife.krakenMode === "slam" && skyLife.krakenAge / Math.max(0.5, skyLife.krakenDur) < 0.56
+                        const prevKu = skyLife.krakenAge / Math.max(0.5, skyLife.krakenDur)
+                        const prevSlamPhase = skyLife.krakenMode === "slam" && prevKu < 0.56
+                        const prevPreRoar = skyLife.krakenMode === "roar" && prevKu < 0.22
                         skyLife.krakenAge += realDt
+                        const nextKu = skyLife.krakenAge / Math.max(0.5, skyLife.krakenDur)
                         if (skyLife.krakenAge >= skyLife.krakenDur) {
                             skyLife.krakenCycleIdx = (skyLife.krakenCycleIdx + 1) % KRAKEN_SEQUENCE.length
                             const next = KRAKEN_SEQUENCE[skyLife.krakenCycleIdx]
@@ -4320,10 +5471,17 @@ export default function PixelArtNight(props: any) {
                         } else if (
                             prevSlamPhase &&
                             skyLife.krakenMode === "slam" &&
-                            skyLife.krakenAge / Math.max(0.5, skyLife.krakenDur) >= 0.56
+                            nextKu >= 0.56
                         ) {
                             // Extra splash & bubble eruption right on tentacle impact!
                             spawnKrakenBubbleBurst(skyLife, scene.artW, scene.artH, scene.waterTop, 11, true)
+                        } else if (
+                            prevPreRoar &&
+                            skyLife.krakenMode === "roar" &&
+                            nextKu >= 0.22
+                        ) {
+                            // Water churn & bubble eruption right as the Kraken bellows its sonic roar!
+                            spawnKrakenBubbleBurst(skyLife, scene.artW, scene.artH, scene.waterTop, 12, true)
                         }
                     }
 
@@ -4333,6 +5491,7 @@ export default function PixelArtNight(props: any) {
                         const isIdle = skyLife.krakenMode === "idle" && !skyLife.encounterActive
                         const isHighActivity =
                             skyLife.encounterActive ||
+                            skyLife.krakenMode === "roar" ||
                             skyLife.krakenMode === "tentacles" ||
                             skyLife.krakenMode === "rise" ||
                             skyLife.krakenMode === "slam"
@@ -4510,6 +5669,116 @@ export default function PixelArtNight(props: any) {
                             }
                         }
                     }
+                    }
+                } else {
+                    // Standard Night Pixel Updates: Constellations, Bioluminescent Ripples/Wake, Lantern Boat, & Breaching Whales
+                    const ptrArtX = ptr.x * scene.artW
+                    const ptrArtY = skyLife.ptrY * scene.artH
+                    for (let g = 0; g < scene.constellationAnchors.length; g++) {
+                        const anc = scene.constellationAnchors[g]
+                        const d = Math.hypot(ptrArtX - anc.cx, ptrArtY - anc.cy)
+                        const hoverTarget =
+                            ptr.over > 0.1 && ptrArtY < scene.hzTop && d < scene.artW * 0.18
+                                ? Math.max(0, 1 - d / (scene.artW * 0.18)) * 0.92
+                                : 0
+                        const prevG = skyLife.constellationGlow[g] ?? 0
+                        const nextG = hoverTarget > prevG ? prevG + (hoverTarget - prevG) * Math.min(1, realDt * 8) : Math.max(hoverTarget, prevG - realDt * 0.65)
+                        skyLife.constellationGlow[g] = nextG
+                    }
+
+                    // Drift Lantern Boat peacefully across midnight waters
+                    skyLife.boatNormX += skyLife.boatDir * 0.015 * realDt
+                    if (skyLife.boatNormX >= 0.84) {
+                        skyLife.boatNormX = 0.84
+                        skyLife.boatDir = -1
+                    } else if (skyLife.boatNormX <= 0.16) {
+                        skyLife.boatNormX = 0.16
+                        skyLife.boatDir = 1
+                    }
+
+                    // Pointer-trail bioluminescent water wake sparkles
+                    if (ptr.over > 0.15 && ptrArtY >= scene.waterTop) {
+                        skyLife.bioWakeAcc += realDt
+                        while (skyLife.bioWakeAcc >= 0.08 && skyLife.bioSparkles.length < 48) {
+                            skyLife.bioWakeAcc -= 0.08
+                            skyLife.bioSparkles.push({
+                                x: ptrArtX + (Math.random() - 0.5) * 6,
+                                y: ptrArtY + (Math.random() - 0.5) * 2,
+                                vx: (Math.random() - 0.5) * 6,
+                                vy: (Math.random() - 0.5) * 2.5,
+                                age: 0,
+                                life: 0.65 + Math.random() * 0.35,
+                                tone: Math.random() < 0.3 ? 0 : 1,
+                            })
+                        }
+                    } else {
+                        skyLife.bioWakeAcc = 0
+                    }
+
+                    for (let i = skyLife.bioRipples.length - 1; i >= 0; i--) {
+                        const rp = skyLife.bioRipples[i]
+                        rp.age += realDt
+                        if (rp.age >= rp.life) skyLife.bioRipples.splice(i, 1)
+                    }
+                    for (let i = skyLife.bioSparkles.length - 1; i >= 0; i--) {
+                        const sp = skyLife.bioSparkles[i]
+                        sp.age += realDt
+                        sp.x += sp.vx * realDt
+                        sp.y += sp.vy * realDt
+                        if (sp.age >= sp.life) skyLife.bioSparkles.splice(i, 1)
+                    }
+
+                    // Autonomous Breaching Whale Lifecycle
+                    if (skyLife.whalePhase === "submerged") {
+                        skyLife.whaleNextIn -= realDt
+                        if (skyLife.whaleNextIn <= 0) {
+                            skyLife.whalePhase = "spout"
+                            skyLife.whaleAge = 0
+                            skyLife.whaleDur = 1.9
+                            skyLife.whaleNormX = 0.18 + Math.random() * 0.64
+                            skyLife.whaleNormY = 0.24 + Math.random() * 0.42
+                            skyLife.whaleDir = skyLife.whaleNormX > 0.5 ? -1 : 1
+                        }
+                    } else {
+                        skyLife.whaleAge += realDt
+                        if (skyLife.whaleAge >= skyLife.whaleDur) {
+                            if (skyLife.whalePhase === "spout") {
+                                skyLife.whalePhase = "breach"
+                                skyLife.whaleAge = 0
+                                skyLife.whaleDur = 2.6
+                            } else if (skyLife.whalePhase === "breach") {
+                                skyLife.whalePhase = "splash"
+                                skyLife.whaleAge = 0
+                                skyLife.whaleDur = 1.15
+                                const wScale =
+                                    scene.artW < 150
+                                        ? Math.max(0.95, Math.min(1.25, scene.artW / 95))
+                                        : Math.min(1.75, Math.max(1.15, Math.min(scene.artW / 205, scene.artH / 138)))
+                                const plungeX = Math.round(
+                                    scene.artW * (0.15 + 0.70 * skyLife.whaleNormX) + 18 * wScale * skyLife.whaleDir
+                                )
+                                // Add glowing landing ripple where the whale plunged back in
+                                if (skyLife.bioRipples.length < 8) {
+                                    skyLife.bioRipples.push({
+                                        x: Math.max(4, Math.min(scene.artW - 4, plungeX)),
+                                        y: Math.min(
+                                            scene.artH - 5,
+                                            Math.max(
+                                                scene.waterTop + 5,
+                                                Math.round(scene.waterTop + scene.rows * (0.28 + 0.36 * skyLife.whaleNormY))
+                                            )
+                                        ),
+                                        age: 0,
+                                        life: 1.6,
+                                        maxR: Math.max(14, Math.round(scene.artW * 0.14)),
+                                    })
+                                }
+                            } else {
+                                skyLife.whalePhase = "submerged"
+                                skyLife.whaleAge = 0
+                                skyLife.whaleNextIn = 9.5 + Math.random() * 6.5
+                            }
+                        }
                     }
                 }
             } else {
