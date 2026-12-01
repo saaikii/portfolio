@@ -330,6 +330,7 @@ type SkyLifeState = {
     flyerTargetX: number
     flyerTargetY: number
     flyerDir: 1 | -1
+    flyerMoveDir: 1 | -1
     flyerStep: number
     cloakTrail: number
     cloakTrailVel: number
@@ -2827,8 +2828,12 @@ function stepCloakPhysics(life: SkyLifeState, dt: number, t: number) {
         life.cloakLift += life.cloakLiftVel * h
     }
 
-    // Emit path-following motion-blur samples only while actively flying/drifting
-    if (life.flyerPhase !== "hover" && life.flyerPhase !== "absent" && speed > 7.5) {
+    // Emit path-following motion-blur samples only while actively flying/drifting cleanly
+    const frameStepDist = Math.hypot(life.flyerX - life.flyerPrevX, life.flyerY - life.flyerPrevY)
+    if (frameStepDist > 18) {
+        life.flyerTrail = []
+        life.flyerTrailAcc = 0
+    } else if (life.flyerPhase !== "hover" && life.flyerPhase !== "absent" && speed > 7.5) {
         life.flyerTrailAcc += safeDt
         const last = life.flyerTrail[life.flyerTrail.length - 1]
         const distSq = last
@@ -4997,6 +5002,7 @@ export default function PixelArtNight(props: any) {
             flyerTargetX: 110,
             flyerTargetY: 48,
             flyerDir: 1,
+            flyerMoveDir: 1,
             flyerStep: 0,
             cloakTrail: -2.8,
             cloakTrailVel: 0,
@@ -5312,6 +5318,7 @@ export default function PixelArtNight(props: any) {
                 skyLife.flyerTargetX = scene.artW * (fDir === 1 ? 0.36 : 0.64)
                 skyLife.flyerTargetY = Math.max(20, scene.hzTop * 0.42)
                 skyLife.flyerDir = fDir
+                skyLife.flyerMoveDir = fDir
                 skyLife.flyerStep = 0
                 skyLife.encounterActive = false
                 skyLife.encounterAge = 0
@@ -5431,6 +5438,7 @@ export default function PixelArtNight(props: any) {
                             skyLife.flyerTargetX = scene.artW * (fDir === 1 ? 0.36 : 0.64)
                             skyLife.flyerTargetY = Math.max(20, scene.hzTop * 0.42)
                             skyLife.flyerDir = fDir
+                            skyLife.flyerMoveDir = fDir
                             skyLife.flyerStep = 0
                             resetFlyerCloak(skyLife)
                             live.onBloodTransitionComplete?.()
@@ -5689,7 +5697,7 @@ export default function PixelArtNight(props: any) {
                             // Slow eerie levitating drift across a gentle horizontal arc with subtle weightless vertical bob
                             const spanX = Math.max(10, scene.artW * 0.085)
                             const spanY = Math.max(3, scene.hzTop * 0.045)
-                            skyLife.flyerX = skyLife.flyerTargetX + Math.sin(fu * Math.PI * 2) * spanX * skyLife.flyerDir
+                            skyLife.flyerX = skyLife.flyerTargetX + Math.sin(fu * Math.PI * 2) * spanX * skyLife.flyerMoveDir
                             skyLife.flyerY =
                                 skyLife.flyerTargetY +
                                 Math.sin(fu * Math.PI * 2) * spanY +
@@ -5703,13 +5711,13 @@ export default function PixelArtNight(props: any) {
                             skyLife.flyerX = skyLife.flyerTargetX + swayX
                             skyLife.flyerY = skyLife.flyerTargetY + bobY
                         } else if (skyLife.flyerPhase === "circle") {
-                            // C1-continuous loop starting directly from flyerStartX/Y (zero teleport jump!)
+                            // C1-continuous loop using fixed flyerMoveDir so facing updates never teleport the orbit center
                             const rx = Math.max(16, scene.artW * 0.13)
                             const ry = Math.max(7, scene.hzTop * 0.11)
-                            const cx = skyLife.flyerStartX - rx * skyLife.flyerDir
+                            const cx = skyLife.flyerStartX - rx * skyLife.flyerMoveDir
                             const cy = skyLife.flyerStartY
                             const ang = fu * Math.PI * 2
-                            skyLife.flyerX = Math.max(16, Math.min(scene.artW - 16, cx + Math.cos(ang) * rx * skyLife.flyerDir))
+                            skyLife.flyerX = Math.max(16, Math.min(scene.artW - 16, cx + Math.cos(ang) * rx * skyLife.flyerMoveDir))
                             skyLife.flyerY = Math.max(16, Math.min(scene.hzTop - 18, cy + Math.sin(ang) * ry))
                             const vx = (skyLife.flyerX - prevX) / Math.max(0.001, realDt)
                             if (Math.abs(vx) > 2.2) skyLife.flyerDir = vx >= 0 ? 1 : -1
@@ -5779,12 +5787,14 @@ export default function PixelArtNight(props: any) {
                                     if (roll < 0.55) {
                                         skyLife.flyerPhase = "idle"
                                         skyLife.flyerDur = 9.5 + Math.random() * 2.5
+                                        skyLife.flyerMoveDir = skyLife.flyerX < scene.artW * 0.5 ? 1 : -1
+                                        skyLife.flyerDir = skyLife.flyerMoveDir
                                         skyLife.flyerTargetX = Math.max(28, Math.min(scene.artW - 28, skyLife.flyerX))
                                         skyLife.flyerTargetY = Math.max(20, Math.min(scene.hzTop * 0.54, skyLife.flyerY))
                                     } else if (roll < 0.80) {
                                         skyLife.flyerPhase = "circle"
                                         skyLife.flyerDur = 7.2 + Math.random() * 1.2
-                                        skyLife.flyerDir = skyLife.flyerX > scene.artW * 0.5 ? 1 : -1
+                                        skyLife.flyerMoveDir = skyLife.flyerX > scene.artW * 0.5 ? 1 : -1
                                         skyLife.flyerTargetX = skyLife.flyerX
                                         skyLife.flyerTargetY = skyLife.flyerY
                                     } else {
