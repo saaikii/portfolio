@@ -228,16 +228,6 @@ type BioRipple = {
     maxR: number
 }
 
-type BioSparkle = {
-    x: number
-    y: number
-    vx: number
-    vy: number
-    age: number
-    life: number
-    tone: 0 | 1 | 2
-}
-
 type WhalePhase = "submerged" | "spout" | "breach" | "splash"
 
 type ShootingStar = {
@@ -364,8 +354,6 @@ type SkyLifeState = {
     ptrY: number
     constellationGlow: number[]
     bioRipples: BioRipple[]
-    bioSparkles: BioSparkle[]
-    bioWakeAcc: number
     boatNormX: number
     boatDir: 1 | -1
     whalePhase: WhalePhase
@@ -1477,26 +1465,7 @@ function drawNightOceanLife(
     const periodSec = Math.max(0.1, adv.periodMs / 1000)
     const omega = (2 * Math.PI) / periodSec
 
-    // 1. Subtle natural bioluminescent plankton sparkles along undulating midnight wave crests
-    const shimmerTick = Math.floor(t * 7)
-    for (let r = 1; r < rows; r += 2) {
-        const y = waterTop + r
-        const depth = r / Math.max(1, rows - 1)
-        const crestWave = Math.sin(y * 0.25 + omega * t)
-        if (crestWave < 0.48) continue
-        for (let x = 2; x < artW - 2; x += 3) {
-            const hVal = hash(x + shimmerTick, y, Math.round(adv.seed) + 89)
-            const nearPtr = ptr.over > 0.05 && Math.abs(x - ptr.x * artW) < artW * 0.10
-            const threshold = nearPtr ? 0.915 : 0.962 - depth * 0.015
-            if (hVal > threshold) {
-                const col = hVal > 0.985 ? P.bioBright : P.bioMid
-                blendPx(x, y, col, 0.55 + depth * 0.25)
-                if (hVal > 0.985) blendPx(x + 1, y, P.bioDeep, 0.35)
-            }
-        }
-    }
-
-    // 2. Expanding concentric bioluminescent click ripple rings across the water surface
+    // 1. Expanding concentric water ripple rings across the water surface
     for (let i = 0; i < life.bioRipples.length; i++) {
         const rp = life.bioRipples[i]
         const u = Math.max(0, Math.min(1, rp.age / Math.max(0.1, rp.life)))
@@ -1516,20 +1485,6 @@ function drawNightOceanLife(
                 const col = ring === 0 && ru < 0.35 ? P.bioWhite : ring === 0 ? P.bioBright : P.bioMid
                 blendPx(pxX, pxY, col, fade * (ring === 0 ? 0.88 : 0.52))
             }
-        }
-    }
-
-    // 3. Transient pointer-wake & click bioluminescent plankton sparkles
-    for (let i = 0; i < life.bioSparkles.length; i++) {
-        const sp = life.bioSparkles[i]
-        const p = Math.max(0, Math.min(1, sp.age / Math.max(0.1, sp.life)))
-        if (p >= 1) continue
-        const alpha = (p < 0.2 ? p / 0.2 : 1 - (p - 0.2) / 0.8) * 0.92
-        const pxX = Math.round(sp.x)
-        const pxY = Math.round(sp.y)
-        if (pxY >= waterTop && pxY < artH) {
-            const col = sp.tone === 0 ? P.bioWhite : sp.tone === 1 ? P.bioBright : P.bioMid
-            blendPx(pxX, pxY, col, alpha)
         }
     }
 
@@ -2309,11 +2264,6 @@ function drawNightOceanLife(
     plot(lx, ly - 1, P.lanternBody)
     plot(lx, ly, flicker > 0.84 ? P.lanternCore : P.lanternGold)
     plot(lx, ly + 1, P.lanternWarm)
-
-    // Subtle cyan bioluminescent bow ripples pushed by the drifting boat
-    const bowSpark = Math.floor(t * 2.5) & 1
-    blendPx(bx + 7 * dir + bowSpark * dir, by, P.bioMid, 0.65)
-    blendPx(bx - 7 * dir - bowSpark * dir, by, P.bioDeep, 0.45)
 
     if (skyImg) actx.putImageData(skyImg, 0, 0)
     if (hzImg) actx.putImageData(hzImg, 0, hzTop)
@@ -5071,8 +5021,6 @@ export default function PixelArtNight(props: any) {
             ptrY: 0.5,
             constellationGlow: [0, 0, 0],
             bioRipples: [],
-            bioSparkles: [],
-            bioWakeAcc: 0,
             boatNormX: 0.24,
             boatDir: 1,
             whalePhase: "submerged",
@@ -5170,19 +5118,6 @@ export default function PixelArtNight(props: any) {
                             age: 0,
                             life: 1.6,
                             maxR: Math.max(14, Math.round(scene.artW * 0.16)),
-                        })
-                    }
-                    for (let k = 0; k < 10 && skyLife.bioSparkles.length < 48; k++) {
-                        const ang = (k / 10) * Math.PI * 2 + Math.random() * 0.4
-                        const spd = 8 + Math.random() * 14
-                        skyLife.bioSparkles.push({
-                            x: cx + (Math.random() - 0.5) * 4,
-                            y: cy + (Math.random() - 0.5) * 2,
-                            vx: Math.cos(ang) * spd,
-                            vy: Math.sin(ang) * spd * 0.42,
-                            age: 0,
-                            life: 0.75 + Math.random() * 0.45,
-                            tone: k % 3 === 0 ? 0 : k % 3 === 1 ? 1 : 2,
                         })
                     }
                     skyLife.whaleNormX = Math.max(0.12, Math.min(0.88, rx))
@@ -5346,8 +5281,6 @@ export default function PixelArtNight(props: any) {
                 skyLife.meteors = []
                 skyLife.birds = scene.isDay ? seedDayBirds(scene.artW, scene.hzTop) : []
                 skyLife.bioRipples = []
-                skyLife.bioSparkles = []
-                skyLife.bioWakeAcc = 0
                 skyLife.whalePhase = "submerged"
                 skyLife.whaleAge = 0
                 skyLife.whaleNextIn = 3.5
@@ -5907,36 +5840,10 @@ export default function PixelArtNight(props: any) {
                         skyLife.boatDir = 1
                     }
 
-                    // Pointer-trail bioluminescent water wake sparkles
-                    if (ptr.over > 0.15 && ptrArtY >= scene.waterTop) {
-                        skyLife.bioWakeAcc += realDt
-                        while (skyLife.bioWakeAcc >= 0.08 && skyLife.bioSparkles.length < 48) {
-                            skyLife.bioWakeAcc -= 0.08
-                            skyLife.bioSparkles.push({
-                                x: ptrArtX + (Math.random() - 0.5) * 6,
-                                y: ptrArtY + (Math.random() - 0.5) * 2,
-                                vx: (Math.random() - 0.5) * 6,
-                                vy: (Math.random() - 0.5) * 2.5,
-                                age: 0,
-                                life: 0.65 + Math.random() * 0.35,
-                                tone: Math.random() < 0.3 ? 0 : 1,
-                            })
-                        }
-                    } else {
-                        skyLife.bioWakeAcc = 0
-                    }
-
                     for (let i = skyLife.bioRipples.length - 1; i >= 0; i--) {
                         const rp = skyLife.bioRipples[i]
                         rp.age += realDt
                         if (rp.age >= rp.life) skyLife.bioRipples.splice(i, 1)
-                    }
-                    for (let i = skyLife.bioSparkles.length - 1; i >= 0; i--) {
-                        const sp = skyLife.bioSparkles[i]
-                        sp.age += realDt
-                        sp.x += sp.vx * realDt
-                        sp.y += sp.vy * realDt
-                        if (sp.age >= sp.life) skyLife.bioSparkles.splice(i, 1)
                     }
 
                     // Autonomous Breaching Whale Lifecycle
