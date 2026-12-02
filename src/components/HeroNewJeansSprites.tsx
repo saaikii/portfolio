@@ -16,10 +16,13 @@ type SpriteFrameName =
   | "blink"
   | "walk1"
   | "walk2"
+  | "walk3"
+  | "walk4"
   | "happy"
   | "dance1"
   | "dance2"
-  | "dance3";
+  | "dance3"
+  | "dance4";
 
 interface MemberSpec {
   id: "minji" | "hanni" | "danielle" | "haerin" | "hyein";
@@ -29,8 +32,8 @@ interface MemberSpec {
   hairHex: string;
   hairSheenHex: string;
   skirtHex: string;
-  eyeRow: number;
-  blushRow: number;
+  skirtHighlightHex: string;
+  eyeHex: string;
   baseFacing: 1 | -1;
   entrySide: "left" | "right";
   entryDelayMs: number;
@@ -38,27 +41,32 @@ interface MemberSpec {
   mobileSlotRatio: number;
   quotes: string[];
   catQuotes: string[];
-  baseGrid: string[];
+  idleGrid: string[];
+  walkHeadIdle: string[];
+  walkHeadBob: string[];
 }
 
-const GRID_WIDTH = 16;
-const GRID_HEIGHT = 24;
+const GRID_WIDTH = 20;
+const GRID_HEIGHT = 28;
 
-// Classic 16x24 chibi pixel palette legend:
-// O = outline, K = skin, k = blush, E = eye, W = crisp white,
-// H = hair base, h = hair highlight, A = signature accent,
-// B = pastel trim, D = skirt/shorts base, S = cool shadow/pleat
+// Detailed 20x28 chibi pixel palette legend:
+// O = outline, K = warm skin, d = skin shadow, k = blush,
+// E = eye iris, e = crisp eye shine/highlight,
+// W = crisp white, w = cool light fabric shadow,
+// H = hair base, h = hair highlight,
+// A = signature accent, B = pastel trim/detail,
+// D = skirt/shorts base, s = skirt/denim highlight, S = cool deep shadow
 const MEMBERS: MemberSpec[] = [
   {
     id: "minji",
     name: "Minji",
-    accentHex: "#0084FF", // Blue
+    accentHex: "#0084FF",
     pastelHex: "#93c5fd",
-    hairHex: "#1e1b24",
-    hairSheenHex: "#3f3a4d",
+    hairHex: "#1c1926",
+    hairSheenHex: "#46405c",
     skirtHex: "#1d4ed8",
-    eyeRow: 6,
-    blushRow: 8,
+    skirtHighlightHex: "#3b82f6",
+    eyeHex: "#0f172a",
     baseFacing: 1,
     entrySide: "left",
     entryDelayMs: 80,
@@ -66,43 +74,76 @@ const MEMBERS: MemberSpec[] = [
     mobileSlotRatio: 0.125,
     quotes: ["Attention!", "Blue~"],
     catQuotes: ["Kitty!", "Cute~"],
-    baseGrid: [
-      "................",
-      "....OOOOOOOO....",
-      "..OOAAAAAAAAOO..",
-      ".OAAAWWWWWWAAAO.",
-      ".OAAAAAAAAAAAAO.",
-      ".OHHhKKKKKKhHHO.",
-      ".OHHKEKKKKEKHHO.",
-      ".OHHKEKKKKEKHHO.",
-      ".OHHkKKKKKKkHHO.",
-      ".OHHOKKKKKKOHHO.",
-      "..OHHOAAAAOHHO..",
-      "..OHOAAWWAAOHO..",
-      ".OHOAAWWWWAAOHO.",
-      ".OKOAABBBBAAOKO.",
-      "..O.OAAAAAAO.O..",
-      "....ODDDDDDO....",
-      "...ODSDDDDSDO...",
-      "...ODSDDDDSDO...",
-      "...OBSSSSSSBO...",
-      "...OKKO..OKKO...",
-      "...OBBO..OBBO...",
-      "...OWWO..OWWO...",
-      "..OAAWO..OWAAO..",
-      "..OOOOO..OOOOO..",
+    // Blue baseball cap with white crown panel, sleek dark hair, varsity jacket & blue skirt
+    idleGrid: [
+      "....................",
+      ".......OOOOOO.......",
+      ".....OOAAWWAAOO.....",
+      "....OAAAWWWWAAAO....",
+      "...OAAAAAAAAAAAAO...",
+      "....OHhHHHHHHhHO....",
+      "....OHKKKKKKKKHO....",
+      "....OHKEeKKeEKHO....",
+      "....OHKEEKKEEKHO....",
+      "....OHKkKKKKkKHO....",
+      "....OHHOKKKKOHHO....",
+      "...OHHOdOAWOdOHHO...",
+      "...OHOAAWWWWAAOHO...",
+      "..OHHOAAWWWWAAOHHO..",
+      "..OKKOAABBBBAAOKKO..",
+      "...OO.OAAAAAAO.OO...",
+      ".....ODsDDDDsDO.....",
+      "....ODsDDDDDDsDO....",
+      "....ODsDDSSDDsDO....",
+      "....OBSSSSSSSSBO....",
+      ".....OKKO..OKKO.....",
+      ".....OWWO..OWWO.....",
+      ".....OBBO..OBBO.....",
+      ".....OWwO..OwWO.....",
+      "....OAAWO..OWAAO....",
+      "....OWWWO..OWWWO....",
+      "....OOOOO..OOOOO....",
+      "....................",
+    ],
+    walkHeadIdle: [
+      "....................",
+      ".......OOOOOO.......",
+      ".....OOAAWWAAOO.....",
+      "....OAAAWWWWAAAO....",
+      "....OAAAAAAAAAAAAO..",
+      "....OHhHHHHHHhHO....",
+      "....OHhHHHHKKKKO....",
+      "....OHHhHHKEeKEO....",
+      "....OHHhHHKEEKEO....",
+      "....OHHhhHKkKKKO....",
+      "....OHHhHHOKKKOO....",
+      "....OHHHHOOOOO......",
+    ],
+    walkHeadBob: [
+      ".......OOOOOO.......",
+      ".....OOAAWWAAOO.....",
+      "....OAAAWWWWAAAO....",
+      "....OAAAAAAAAAAAAO..",
+      "....OHhHHHHHHhHO....",
+      "....OHhHHHHKKKKO....",
+      "....OHHhHHKEeKEO....",
+      "....OHHhHHKEEKEO....",
+      "....OHHhhHKkKKKO....",
+      "....OHHhHHOKKKOO....",
+      "....OHHHHOOOOO......",
+      "....OHHOAWWAAO......",
     ],
   },
   {
     id: "hanni",
     name: "Hanni",
-    accentHex: "#FF4088", // Pink
+    accentHex: "#FF4088",
     pastelHex: "#fbcfe8",
     hairHex: "#231c24",
-    hairSheenHex: "#473a48",
-    skirtHex: "#f472b6",
-    eyeRow: 6,
-    blushRow: 8,
+    hairSheenHex: "#524154",
+    skirtHex: "#ec4899",
+    skirtHighlightHex: "#f472b6",
+    eyeHex: "#0f172a",
     baseFacing: 1,
     entrySide: "left",
     entryDelayMs: 240,
@@ -110,43 +151,76 @@ const MEMBERS: MemberSpec[] = [
     mobileSlotRatio: 0.31,
     quotes: ["OMG!", "Bunnies!"],
     catQuotes: ["So cute~", "Kitty!"],
-    baseGrid: [
-      "..OO........OO..",
-      ".OAWO......OWAO.",
-      ".OAWO......OWAO.",
-      ".OAWWWWWWWWWWAO.",
-      ".OWWWAAAAAAWWWO.",
-      ".OWHHKKKKKKHHWO.",
-      ".OWHKEKKKKEKHWO.",
-      ".OWHKEKKKKEKHWO.",
-      ".OWHkKKKKKKkHWO.",
-      "..OHOKKKKKKOHO..",
-      "..OOAAWWWWAAOO..",
-      ".OAAOAAWWAAOAAO.",
-      ".OBBOABBBBAOBBO.",
-      ".OKOAAAAAAAAOKO.",
-      "..O.OBBBBBBO.O..",
-      "....ODDDDDDO....",
-      "...ODSDWWDSDO...",
-      "...ODSDDDDSDO...",
-      "...OWSSSSSSWO...",
-      "...OWWO..OWWO...",
-      "...OWSO..OSWO...",
-      "...OWWO..OWWO...",
-      "..OAAWO..OWAAO..",
-      "..OOOOO..OOOOO..",
+    // Floppy pink-lined white bunny beanie, cozy cropped pink zip-up, pleated skirt & leg warmers
+    idleGrid: [
+      "...OOO........OOO...",
+      "..OAWWO......OWWAO..",
+      "..OAPWO......OWPAO..",
+      "..OAWWWWWWWWWWWWAO..",
+      "...OWWWAAAAAAAWWO...",
+      "....OHhHHHHHHhHO....",
+      "...OWHKKKKKKKKHWO...",
+      "...OWHKEeKKeEKHWO...",
+      "...OWHKEEKKEEKHWO...",
+      "...OWHKkKKKKkKHWO...",
+      "....OHHOKKKKOHHO....",
+      "...OHOdOAWWAOdOHO...",
+      "..OAAOAAWWWWAAOAAO..",
+      ".OABBOAAWWWWAAOBBAO.",
+      ".OKKOAABBBBBAAOKKO..",
+      "..OO.OAAAAAAAAO.OO..",
+      ".....ODsDDDDsDO.....",
+      "....ODsDWWWWDsDO....",
+      "....ODsDDDDDDsDO....",
+      "....OWSSSSSSSSWO....",
+      ".....OKKO..OKKO.....",
+      ".....OWwO..OwWO.....",
+      ".....OBwO..OwBO.....",
+      ".....OWWO..OWWO.....",
+      "....OAAWO..OWAAO....",
+      "....OWWWO..OWWWO....",
+      "....OOOOO..OOOOO....",
+      "....................",
+    ],
+    walkHeadIdle: [
+      "....................",
+      "...OOO..............",
+      "..OAWWO..OOOOO......",
+      "..OAPWOOOWWWWWAO....",
+      "..OAWWWOWWAAAAWWO...",
+      "...OAWWOHhHHHHhHO...",
+      "....OOWOHhHKKKKWO...",
+      "....OWHHhHKEeKEO....",
+      "....OWHHHHKEEKEO....",
+      "....OWHHhhKkKKKO....",
+      ".....OHHHHOdKKOO....",
+      ".....OHHHOOOOO......",
+    ],
+    walkHeadBob: [
+      "...OOO..............",
+      "..OAWWO..OOOOO......",
+      "..OAPWOOOWWWWWAO....",
+      "..OAWWWOWWAAAAWWO...",
+      "...OAWWOHhHHHHhHO...",
+      "....OOWOHhHKKKKWO...",
+      "....OWHHhHKEeKEO....",
+      "....OWHHHHKEEKEO....",
+      "....OWHHhhKkKKKO....",
+      ".....OHHHHOdKKOO....",
+      ".....OHHHOOOOO......",
+      ".....OWWOAWWWO......",
     ],
   },
   {
     id: "danielle",
     name: "Danielle",
-    accentHex: "#FFB800", // Yellow
+    accentHex: "#FFB800",
     pastelHex: "#fef08a",
     hairHex: "#78350f",
     hairSheenHex: "#d97706",
     skirtHex: "#2563eb",
-    eyeRow: 6,
-    blushRow: 8,
+    skirtHighlightHex: "#60a5fa",
+    eyeHex: "#1e1b18",
     baseFacing: 1,
     entrySide: "left",
     entryDelayMs: 400,
@@ -154,43 +228,76 @@ const MEMBERS: MemberSpec[] = [
     mobileSlotRatio: 0.5,
     quotes: ["Super Shy~", "Sunshine!"],
     catQuotes: ["Psps~", "Hi kitty!"],
-    baseGrid: [
-      "..OOO......OOO..",
-      ".OHhHO....OHhHO.",
-      ".OHAAOOOOOOAAHO.",
-      ".OHHhHHHHHHhHHO.",
-      ".OHHhKKKKKKhHHO.",
-      ".OHHKKKKKKKKHHO.",
-      ".OHHKEKKKKEKHHO.",
-      ".OHHKEKKKKEKHHO.",
-      ".OHHkKKKKKKkHHO.",
-      ".OHHOKKKKKKOHHO.",
-      "..OHOAAWWAAOHO..",
-      ".OHOAOAAAAOAOHO.",
-      ".OHOWOAWWWAOWHO.",
-      ".OK.OAAAAAAO.KO.",
-      "..O.OBBBBBBO.O..",
-      "....ODDDDDDO....",
-      "...ODSDDBDSDO...",
-      "...ODSDDDDSDO...",
-      "...OBSSSSSSBO...",
-      "...OKKO..OKKO...",
-      "...OWWO..OWWO...",
-      "...OAAO..OAAO...",
-      "..OAAWO..OWAAO..",
-      "..OOOOO..OOOOO..",
+    // Curly chestnut twin-buns with gold ties, sunny cardigan vest, crisp denim skirt & yellow sneakers
+    idleGrid: [
+      "...OOO........OOO...",
+      "..OHhhO......OhhHO..",
+      "..OHAAOOOOOOOOAAHO..",
+      "...OOHhHHHHHHhHOO...",
+      "....OHhHHHHHHhHO....",
+      "....OHhHHHHHHhHO....",
+      "....OHKKKKKKKKHO....",
+      "....OHKEeKKeEKHO....",
+      "....OHKEEKKEEKHO....",
+      "....OHKkKKKKkKHO....",
+      "....OHHOKKKKOHHO....",
+      "...OHOdOAWWAOdOHO...",
+      "..OHOAAOAAAAOAAOHO..",
+      ".OHHOAWOAWWWAOWOHHO.",
+      ".OK.OAAABBBBAAAO.KO.",
+      "..O..OAAAAAAAAO..O..",
+      ".....ODsDDDDsDO.....",
+      "....ODsDDBBBDDsO....",
+      "....ODsDDDDDDsDO....",
+      "....OBSSSSSSSSBO....",
+      ".....OKKO..OKKO.....",
+      ".....OKKO..OKKO.....",
+      ".....OWWO..OWWO.....",
+      ".....OAAO..OAAO.....",
+      "....OAAWO..OWAAO....",
+      "....OWWWO..OWWWO....",
+      "....OOOOO..OOOOO....",
+      "....................",
+    ],
+    walkHeadIdle: [
+      "....................",
+      "......OOOO..........",
+      ".....OHhhHO.........",
+      "...OOOHAAhHOOOOO....",
+      "..OHhHHHHhHHHHHhHO..",
+      "..OHAAHHHhHHHHHhHO..",
+      "...OOOHHhHHKKKKO....",
+      "....OHHHhHKEeKEO....",
+      "....OHHHHHKEEKEO....",
+      "....OHHHhhKkKKKO....",
+      ".....OHHhHOKKKOO....",
+      ".....OHHHHOOOOO.....",
+    ],
+    walkHeadBob: [
+      "......OOOO..........",
+      ".....OHhhHO.........",
+      "...OOOHAAhHOOOOO....",
+      "..OHhHHHHhHHHHHhHO..",
+      "..OHAAHHHhHHHHHhHO..",
+      "...OOOHHhHHKKKKO....",
+      "....OHHHhHKEeKEO....",
+      "....OHHHHHKEEKEO....",
+      "....OHHHhhKkKKKO....",
+      ".....OHHhHOKKKOO....",
+      ".....OHHHHOOOOO.....",
+      ".....OHHOAWWAAO.....",
     ],
   },
   {
     id: "haerin",
     name: "Haerin",
-    accentHex: "#00D084", // Green
+    accentHex: "#00D084",
     pastelHex: "#a7f3d0",
     hairHex: "#18181b",
     hairSheenHex: "#3f3f46",
     skirtHex: "#27272a",
-    eyeRow: 6,
-    blushRow: 8,
+    skirtHighlightHex: "#52525b",
+    eyeHex: "#064e3b",
     baseFacing: -1,
     entrySide: "right",
     entryDelayMs: 160,
@@ -198,43 +305,76 @@ const MEMBERS: MemberSpec[] = [
     mobileSlotRatio: 0.69,
     quotes: ["Mew~", "Cool~"],
     catQuotes: ["Twin~", "Meow~"],
-    baseGrid: [
-      "................",
-      "..OO........OO..",
-      ".OABO.OOOO.OBAO.",
-      ".OAAAAAAAAAAAAO.",
-      ".OABBBBBBBBBBAO.",
-      ".OHHEKKKKKKEHHO.",
-      ".OHHKEKKKKEKHHO.",
-      ".OHHKEKKKKEKHHO.",
-      ".OHHkKKKKKKkHHO.",
-      ".OHHOKKKKKKOHHO.",
-      "..OHOABKKBAOHO..",
-      ".OHOAAOAAOAAOHO.",
-      ".OHOBBOAAOBBOHO.",
-      ".OK.OWAAAAWO.KO.",
-      "..O.OBBBBBBO.O..",
-      "....ODDDDDDO....",
-      "...ODSDDDDSDO...",
-      "...ODSDDDDSDO...",
-      "...OBSSSSSSBO...",
-      "...OKKO..OKKO...",
-      "...OAAO..OAAO...",
-      "...OWWO..OWWO...",
-      "..OAAWO..OWAAO..",
-      "..OOOOO..OOOOO..",
+    // Emerald cat-ear headphones, sharp hime-cut dark hair, green-piped track top & charcoal skirt
+    idleGrid: [
+      "....................",
+      "...OO..........OO...",
+      "..OABO..OOOO..OBAO..",
+      "..OAAOOOOOOOOOOAAO..",
+      "...OABBBBBBBBBBAO...",
+      "....OHhHHHHHHhHO....",
+      "....OHKKKKKKKKHO....",
+      "....OHKEeKKeEKHO....",
+      "....OHKEEKKEEKHO....",
+      "....OHKkKKKKkKHO....",
+      "....OHHOKKKKOHHO....",
+      "...OHOdOABBAOdOHO...",
+      "..OHOAAOAAAAOAAOHO..",
+      ".OHHOBBOAAAAOBBOHHO.",
+      ".OK.OAAWAAAAWAAO.KO.",
+      "..O..OBBBBBBBBO..O..",
+      ".....ODsDDDDsDO.....",
+      "....ODsDDDDDDsDO....",
+      "....ODsDDSSDDsDO....",
+      "....OBSSSSSSSSBO....",
+      ".....OKKO..OKKO.....",
+      ".....OKKO..OKKO.....",
+      ".....OAAO..OAAO.....",
+      ".....OWWO..OWWO.....",
+      "....OAAWO..OWAAO....",
+      "....OWWWO..OWWWO....",
+      "....OOOOO..OOOOO....",
+      "....................",
+    ],
+    walkHeadIdle: [
+      "....................",
+      "......OO...OO.......",
+      ".....OABAOABAO......",
+      "....OOAAAAAAAOO.....",
+      "....OABBBBBBBBAO....",
+      "....OHhHHHHKKKKO....",
+      "....OHHhHHKEeKEO....",
+      "....OHHAAHKEEKEO....",
+      "....OHHBBhKkKKKO....",
+      "....OHHAAHOKKKOO....",
+      ".....OHHHHOOOOO.....",
+      ".....OHHHHOOOOO.....",
+    ],
+    walkHeadBob: [
+      "......OO...OO.......",
+      ".....OABAOABAO......",
+      "....OOAAAAAAAOO.....",
+      "....OABBBBBBBBAO....",
+      "....OHhHHHHKKKKO....",
+      "....OHHhHHKEeKEO....",
+      "....OHHAAHKEEKEO....",
+      "....OHHBBhKkKKKO....",
+      "....OHHAAHOKKKOO....",
+      ".....OHHHHOOOOO.....",
+      ".....OHHHHOOOOO.....",
+      ".....OHHOABBBBO.....",
     ],
   },
   {
     id: "hyein",
     name: "Hyein",
-    accentHex: "#9B51E0", // Purple
+    accentHex: "#9B51E0",
     pastelHex: "#ddd6fe",
     hairHex: "#1c172b",
-    hairSheenHex: "#4c3b73",
+    hairSheenHex: "#554282",
     skirtHex: "#312e81",
-    eyeRow: 6,
-    blushRow: 8,
+    skirtHighlightHex: "#6366f1",
+    eyeHex: "#1e1b4b",
     baseFacing: -1,
     entrySide: "right",
     entryDelayMs: 320,
@@ -242,37 +382,71 @@ const MEMBERS: MemberSpec[] = [
     mobileSlotRatio: 0.875,
     quotes: ["Ditto!", "Hype Boy!"],
     catQuotes: ["Aw~", "Kitty!"],
-    baseGrid: [
-      "...OOOOOOOOOO...",
-      "..OAAAAAAAAAAO..",
-      ".OABBBBBBBBBBAO.",
-      ".OHHHHHHHHHHHHO.",
-      ".OHHhHHHHHHhHHO.",
-      ".OHHKKKKKKKKHHO.",
-      ".OHHKEKKKKEKHHO.",
-      ".OHHKEKKKKEKHHO.",
-      ".OHHkKKKKKKkHHO.",
-      ".OHHOKKKKKKOHHO.",
-      "..OHOAAKKAAOHO..",
-      ".OHOAAOWWOAAOHO.",
-      ".OHOBBOAAOBBOHO.",
-      ".OK.OWAAAAWO.KO.",
-      "..O.OBBBBBBO.O..",
-      "....ODDDDDDO....",
-      "...ODSDDBDSDO...",
-      "...ODSDDDDSDO...",
-      "...OBSSSSSSBO...",
-      "...OWWO..OWWO...",
-      "...OWSO..OSWO...",
-      "...OWWO..OWWO...",
-      "..OAAWO..OWAAO..",
-      "..OOOOO..OOOOO..",
+    // Chic purple beret, glossy long dark-violet hair, oversized sweater & purple chunky sneakers
+    idleGrid: [
+      ".....OOOOOOOOOO.....",
+      "....OAAAAAAAAAAO....",
+      "...OABBBBBBBBBBAO...",
+      "....OHhHHHHHHhHO....",
+      "....OHHhHHHHHhHO....",
+      "....OHhHHHHHHhHO....",
+      "....OHKKKKKKKKHO....",
+      "....OHKEeKKeEKHO....",
+      "....OHKEEKKEEKHO....",
+      "....OHKkKKKKkKHO....",
+      "....OHHOKKKKOHHO....",
+      "...OHOdOAWWAOdOHO...",
+      "..OHOAAOWWWWWAAOHO..",
+      ".OHHOBBOAAAAAAOBBHO.",
+      ".OK.OAAWABBBBAWAAKO.",
+      "..O..OBBBBBBBBO..O..",
+      ".....ODsDDDDsDO.....",
+      "....ODsDDBBBDDsO....",
+      "....ODsDDDDDDsDO....",
+      "....OBSSSSSSSSBO....",
+      ".....OWWO..OWWO.....",
+      ".....OWwO..OwWO.....",
+      ".....OBBO..OBBO.....",
+      ".....OWWO..OWWO.....",
+      "....OAAWO..OWAAO....",
+      "....OWWWO..OWWWO....",
+      "....OOOOO..OOOOO....",
+      "....................",
+    ],
+    walkHeadIdle: [
+      "....................",
+      ".....OOOOOOOOOO.....",
+      "....OAAAAAAAAAAO....",
+      "...OABBBBBBBBBBAO...",
+      "....OHhHHHHHHhHO....",
+      "....OHHhHHHKKKKO....",
+      "....OHHhHHKEeKEO....",
+      "....OHHhHHKEEKEO....",
+      "....OHHhhHKkKKKO....",
+      "....OHHhHHOKKKOO....",
+      "....OHhHHHOOOOO.....",
+      "....OHHHHOOOOO......",
+    ],
+    walkHeadBob: [
+      ".....OOOOOOOOOO.....",
+      "....OAAAAAAAAAAO....",
+      "...OABBBBBBBBBBAO...",
+      "....OHhHHHHHHhHO....",
+      "....OHHhHHHKKKKO....",
+      "....OHHhHHKEeKEO....",
+      "....OHHhHHKEEKEO....",
+      "....OHHhhHKkKKKO....",
+      "....OHHhHHOKKKOO....",
+      "....OHhHHHOOOOO.....",
+      "....OHHHHOOOOO......",
+      "....OHHOAWWAAO......",
     ],
   },
 ];
 
-const DANCE_CYCLE: SpriteFrameName[] = ["dance1", "dance2", "dance3", "dance2"];
-const WALK_CYCLE: SpriteFrameName[] = ["walk1", "walk2"];
+// Four-frame human stride loop + four-step synchronized choreography
+const WALK_CYCLE: SpriteFrameName[] = ["walk1", "walk2", "walk3", "walk4"];
+const DANCE_CYCLE: SpriteFrameName[] = ["dance1", "dance2", "dance3", "dance4"];
 
 const BUNNY_ICON_GRID = [
   ".O.O.",
@@ -310,6 +484,87 @@ const NOTE_DOUBLE_GRID = [
   ".A...A.",
 ];
 
+// Dedicated RIGHT-facing 3/4-profile lower-body poses (rows 12..27, width 20)
+// Stride 1: Front right leg kicked forward, rear left leg stretched back, near arm swinging back
+const WALK_LOWER_STRIDE_1 = [
+  "....OHOAWWWWAAO.....", // row 12: shoulder + collar
+  "...OHHOAAWWAAAO.....", // row 13: back hair tip + chest
+  "...OAO.OAAAAABO.....", // row 14: back arm swinging left + front torso
+  "..OKKO.OAABBAAO.....", // row 15: back hand + front pocket/trim
+  "...OO..ODsDDsDO.....", // row 16: waist + skirt top
+  "......ODsDDDDsDO....", // row 17: flowing skirt mid
+  ".....ODsDDDDDDsDO...", // row 18: skirt flare
+  ".....OBSSSSSSSSBO...", // row 19: skirt hem
+  ".....OKKO....OKKO...", // row 20: split legs front/back
+  "....OKKO......OKKO..", // row 21: extending thighs
+  "....OWWO......OWWO..", // row 22: socks
+  "...OBBWO......OWBBO.", // row 23: sock stripe
+  "..OAAWWO......OAAWWO", // row 24: sneakers angled right
+  "..OWWWWO......OWWWWO", // row 25: white soles
+  "..OOOOOO......OOOOOO", // row 26: shoe outlines
+  "....................", // row 27
+];
+
+// Stride 2: Passing frame (spring lift — planted standing leg vertical, rear foot lifted & tucking forward)
+const WALK_LOWER_PASS_1 = [
+  "....OHHOAAAWWAAO....", // row 12: slightly raised torso
+  ".....OHOAAWWAAAO....", // row 13
+  ".....OAAOABBBAAO....", // row 14: near arm vertical at hip
+  ".....OAAOAAAAAOO....", // row 15
+  ".....OKKOAAAAO......", // row 16: relaxed hand at side
+  "......OOODsDDsDO....", // row 17: skirt lifted 1px
+  "......ODsDDDDDsDO...", // row 18
+  "......OBSSSSSSSBO...", // row 19
+  ".......OKKO..OKKO...", // row 20: passing legs close together
+  ".......OKKO..OWWO...", // row 21: tucked knee lifting rear sock
+  ".......OWWO..OAAWO..", // row 22: rear sneaker raised mid-swing
+  ".......OBBO..OWWWO..", // row 23
+  ".......OWWO..OOOOO..", // row 24: standing leg sock
+  ".......OAAWO........", // row 25: planted sneaker sole
+  ".......OWWWO........", // row 26: floor contact
+  ".......OOOOO........", // row 27
+];
+
+// Stride 3: Opposite stride (near arm swings forward across torso, far leg extended forward, near leg behind)
+const WALK_LOWER_STRIDE_2 = [
+  "....OHHOAWWWWAAO....", // row 12: torso leans 1px into stride
+  ".....OHOAAWWAAAO....", // row 13
+  ".....OAOAAOAAAO.....", // row 14: far arm back, near shoulder sweeping forward
+  ".....OOOAAOAAAKKO...", // row 15: near hand swinging right
+  ".......OAAOBBBOOO...", // row 16: waist & cuff
+  "......ODsDDDDsDO....", // row 17: skirt sway
+  ".....ODsDDDDDDsDO...", // row 18
+  ".....OBSSSSSSSSBO...", // row 19
+  ".....OKKO....OKKO...", // row 20: opposite stride scissor
+  "....OKKO......OKKO..", // row 21
+  "....OWWO......OWWO..", // row 22
+  "...OBBWO......OWBBO.", // row 23
+  "..OAAWWO......OAAWWO", // row 24
+  "..OWWWWO......OWWWWO", // row 25
+  "..OOOOOO......OOOOOO", // row 26
+  "....................", // row 27
+];
+
+// Stride 4: Opposite passing lift (standing leg vertical, front leg preparing heel strike)
+const WALK_LOWER_PASS_2 = [
+  "....OHHOAAAWWAAO....", // row 12
+  ".....OHOAAWWAAAO....", // row 13
+  ".....OAAOAAAAAO.....", // row 14
+  "......OAAOABBBKO....", // row 15
+  "......OKKOAAAAOO....", // row 16
+  ".......OOODsDDsDO...", // row 17
+  "......ODsDDDDDsDO...", // row 18
+  "......OBSSSSSSSBO...", // row 19
+  ".......OKKO.OKKO....", // row 20
+  "......OWWO...OKKO...", // row 21: opposite rear heel lifting cleanly
+  ".....OAAWO...OWWO...", // row 22
+  ".....OWWWO...OBBO...", // row 23
+  ".....OOOOO...OWWO...", // row 24
+  ".............OAAWO..", // row 25
+  ".............OWWWO..", // row 26
+  ".............OOOOO..", // row 27
+];
+
 function normalizeRow(row: string): string {
   if (row.length === GRID_WIDTH) return row;
   if (row.length > GRID_WIDTH) return row.slice(0, GRID_WIDTH);
@@ -332,139 +587,165 @@ function replaceCharInRow(row: string, from: string, to: string): string {
   return row.split(from).join(to);
 }
 
-function buildMemberFrames(member: MemberSpec): Record<SpriteFrameName, string[]> {
-  const idle = member.baseGrid.map(normalizeRow);
-  const isHaerin = member.id === "haerin";
-  const blankRow = ".".repeat(GRID_WIDTH);
-  const half = GRID_WIDTH / 2;
-
-  // 1. IDLE BOB: lively 1px idle breath dip on head, torso & skirt while legs stay planted
-  const idleBob = idle.map((row, idx) => {
-    if (idx === 0) return blankRow;
-    if (idx <= 18) return idle[idx - 1];
-    return row;
-  });
-
-  // 2. BLINK: clean closed lash line across eye rows
-  const blink = idle.map((row, idx) => {
-    if (idx === member.eyeRow) {
-      return replaceCharInRow(row, "E", "K");
-    }
-    if (idx === member.eyeRow + 1) {
-      return replaceCharInRow(row, "E", "O");
-    }
-    if (isHaerin && idx === member.eyeRow - 1) {
-      return replaceCharInRow(row, "E", "K");
-    }
-    return row;
-  });
-
-  // 3. HAPPY: ^ ^ cheerful curved eyes, rosy cheeks & raised celebration hands
-  const happy = idle.map((row, idx) => {
-    let r = row;
-    if (idx === member.eyeRow) {
-      r = replaceCharInRow(r, "E", "O");
-    } else if (idx === member.eyeRow + 1) {
-      r = replaceCharInRow(r, "E", "K");
-    } else if (isHaerin && idx === member.eyeRow - 1) {
-      r = replaceCharInRow(r, "E", "K");
-    }
-    if (idx === member.blushRow) {
-      r = setRowChar(r, 4, "k");
-      r = setRowChar(r, 5, "k");
-      r = setRowChar(r, 10, "k");
-      r = setRowChar(r, 11, "k");
-    }
-    if (idx === 12 || idx === 13) {
-      r = setRowChar(setRowChar(r, 1, "."), 14, ".");
-      r = setRowChar(setRowChar(r, 2, "O"), 13, "O");
-    }
-    if (idx === 9) {
-      r = setRowChar(setRowChar(r, 0, "O"), 15, "O");
-      r = setRowChar(setRowChar(r, 1, "K"), 14, "K");
-    } else if (idx === 10) {
-      r = setRowChar(setRowChar(r, 1, "O"), 14, "O");
-      r = setRowChar(setRowChar(r, 2, "A"), 13, "A");
+function tailorLowerWalkForMember(lower: string[], member: MemberSpec): string[] {
+  const isLongHair = member.id === "hyein" || member.id === "minji";
+  return lower.map((row, relIdx) => {
+    let r = normalizeRow(row);
+    // Tailor silhouette touches on shoulders/back hair so walk profile stays distinct per member
+    if (member.id === "hanni" && relIdx <= 1) {
+      // Hanni's fluffy white hoodie collar rim
+      r = replaceCharInRow(r, "OHHO", "OWWO");
+    } else if (!isLongHair && relIdx === 1) {
+      // Shorter hair stays tucked above collar
+      r = r.replace("...OHHO", "....OHO");
     }
     return normalizeRow(r);
   });
+}
 
-  // 4. WALK 1: left foot forward, right leg raised
-  const walk1 = idle.map((row, idx) => {
-    if (idx >= 19 && idx <= 22) {
-      const leftHalf = shiftRowHoriz(row.slice(0, half).padEnd(GRID_WIDTH, "."), -1).slice(0, half);
-      const nextRightSrc = idx + 1 < GRID_HEIGHT ? idle[idx + 1] : blankRow;
-      const rightHalf = nextRightSrc.slice(half);
-      return leftHalf + rightHalf;
-    }
-    if (idx === 23) {
-      return shiftRowHoriz(row.slice(0, half).padEnd(GRID_WIDTH, "."), -1).slice(0, half) + ".".repeat(half);
-    }
-    return row;
-  });
+function buildMemberFrames(member: MemberSpec): Record<SpriteFrameName, string[]> {
+  const idle = member.idleGrid.map(normalizeRow);
+  const blankRow = ".".repeat(GRID_WIDTH);
+  const half = GRID_WIDTH / 2;
 
-  // 5. WALK 2: 1px stride drop, right foot forward, left leg lifted
-  const walk2 = idle.map((row, idx) => {
-    if (idx === 0) return blankRow;
-    if (idx >= 1 && idx <= 18) return idle[idx - 1];
-    if (idx >= 19 && idx <= 22) {
-      const nextLeftSrc = idx + 1 < GRID_HEIGHT ? idle[idx + 1] : blankRow;
-      const leftHalf = nextLeftSrc.slice(0, half);
-      const rightHalf = shiftRowHoriz(row.slice(half).padStart(GRID_WIDTH, "."), 1).slice(half);
-      return leftHalf + rightHalf;
-    }
-    if (idx === 23) {
-      return ".".repeat(half) + shiftRowHoriz(row.slice(half).padStart(GRID_WIDTH, "."), 1).slice(half);
-    }
-    return row;
-  });
-
-  // 6. DANCE 1: groove sway left + left hand raised + right foot tap
-  const dance1 = idle.map((row, idx) => {
-    if (idx <= 18) {
-      let r = shiftRowHoriz(row, -1);
-      if (idx === 8) {
-        r = setRowChar(setRowChar(r, 0, "O"), 1, "K");
-      } else if (idx === 9) {
-        r = setRowChar(setRowChar(r, 0, "O"), 1, "A");
-      } else if (idx === 10) {
-        r = setRowChar(setRowChar(r, 1, "O"), 2, "A");
-      }
-      return normalizeRow(r);
-    }
-    if (idx >= 21 && idx <= 23) {
-      return row.slice(0, half) + shiftRowHoriz(row.slice(half).padStart(GRID_WIDTH, "."), 1).slice(half);
-    }
-    return row;
-  });
-
-  // 7. DANCE 2: on-beat knee-bend dip
-  const dance2 = idle.map((row, idx) => {
+  // 1. IDLE BOB: lively 1px head & upper-body breath dip + subtle hair tip/skirt settle
+  const idleBob = idle.map((row, idx) => {
     if (idx === 0) return blankRow;
     if (idx <= 19) return idle[idx - 1];
     return row;
   });
 
-  // 8. DANCE 3: groove sway right + right hand raised + left foot tap
-  const dance3 = idle.map((row, idx) => {
-    if (idx <= 18) {
-      let r = shiftRowHoriz(row, 1);
-      if (idx === 8) {
-        r = setRowChar(setRowChar(r, 14, "K"), 15, "O");
-      } else if (idx === 9) {
-        r = setRowChar(setRowChar(r, 14, "A"), 15, "O");
-      } else if (idx === 10) {
-        r = setRowChar(setRowChar(r, 13, "A"), 14, "O");
+  // 2. BLINK: clean closed lash curves with eyelid shading
+  const blink = idle.map((row, idx) => {
+    if (idx === 7) {
+      return replaceCharInRow(replaceCharInRow(row, "e", "K"), "E", "K");
+    }
+    if (idx === 8) {
+      return replaceCharInRow(row, "E", "O");
+    }
+    return row;
+  });
+
+  // 3. HAPPY: joyful ^ ^ smiling eyes, extra rosy cheeks & raised celebration V-arms
+  const happy = idle.map((row, idx) => {
+    let r = row;
+    if (idx === 7) {
+      r = replaceCharInRow(replaceCharInRow(r, "e", "O"), "E", "O");
+    } else if (idx === 8) {
+      r = replaceCharInRow(r, "E", "K");
+    }
+    if (idx === 9) {
+      r = setRowChar(setRowChar(r, 6, "k"), 7, "k");
+      r = setRowChar(setRowChar(r, 12, "k"), 13, "k");
+    }
+    // Lower normal hanging hands at rows 14..15 and raise both hands cheerfully at rows 10..12
+    if (idx === 14 || idx === 15) {
+      for (const c of [1, 2, 3, 4, 15, 16, 17, 18]) {
+        if (r[c] === "K") r = setRowChar(r, c, ".");
+      }
+      r = setRowChar(setRowChar(r, 1, "."), 18, ".");
+      r = setRowChar(setRowChar(r, 2, "."), 17, ".");
+    }
+    if (idx === 10) {
+      r = setRowChar(setRowChar(r, 1, "O"), 18, "O");
+      r = setRowChar(setRowChar(r, 2, "K"), 17, "K");
+    } else if (idx === 11) {
+      r = setRowChar(setRowChar(r, 1, "O"), 18, "O");
+      r = setRowChar(setRowChar(r, 2, "A"), 17, "A");
+    } else if (idx === 12) {
+      r = setRowChar(setRowChar(r, 2, "O"), 17, "O");
+      r = setRowChar(setRowChar(r, 3, "A"), 16, "A");
+    }
+    return normalizeRow(r);
+  });
+
+  // 4..7 TRUE DIRECTIONAL 4-FRAME WALK CYCLE (head turned right in 3/4 profile + 4-phase stride)
+  const headIdle = member.walkHeadIdle.map(normalizeRow);
+  const headBob = member.walkHeadBob.map(normalizeRow);
+  const walk1 = [...headIdle, ...tailorLowerWalkForMember(WALK_LOWER_STRIDE_1, member)];
+  const walk2 = [...headBob, ...tailorLowerWalkForMember(WALK_LOWER_PASS_1, member)];
+  const walk3 = [...headIdle, ...tailorLowerWalkForMember(WALK_LOWER_STRIDE_2, member)];
+  const walk4 = [...headBob, ...tailorLowerWalkForMember(WALK_LOWER_PASS_2, member)];
+
+  // 8..11 SYNCHRONIZED 4-BEAT K-POP CHOREOGRAPHY
+  // Dance 1: Sway left, left arm popped up, right foot tapped out
+  const dance1 = idle.map((row, idx) => {
+    if (idx <= 19) {
+      let r = shiftRowHoriz(row, -1);
+      if (idx === 10) {
+        r = setRowChar(setRowChar(r, 0, "O"), 1, "K");
+      } else if (idx === 11) {
+        r = setRowChar(setRowChar(r, 0, "O"), 1, "A");
+      } else if (idx === 12) {
+        r = setRowChar(setRowChar(r, 1, "O"), 2, "A");
       }
       return normalizeRow(r);
     }
-    if (idx >= 21 && idx <= 23) {
+    if (idx >= 23) {
+      return row.slice(0, half) + shiftRowHoriz(row.slice(half).padStart(GRID_WIDTH, "."), 1).slice(half);
+    }
+    return row;
+  });
+
+  // Dance 2: Sharp on-beat knee-bend dip + chest-pop shoulders
+  const dance2 = idle.map((row, idx) => {
+    if (idx === 0) return blankRow;
+    if (idx <= 20) return idle[idx - 1];
+    return row;
+  });
+
+  // Dance 3: Sway right, right arm popped up, left foot tapped out
+  const dance3 = idle.map((row, idx) => {
+    if (idx <= 19) {
+      let r = shiftRowHoriz(row, 1);
+      if (idx === 10) {
+        r = setRowChar(setRowChar(r, 18, "K"), 19, "O");
+      } else if (idx === 11) {
+        r = setRowChar(setRowChar(r, 18, "A"), 19, "O");
+      } else if (idx === 12) {
+        r = setRowChar(setRowChar(r, 17, "A"), 18, "O");
+      }
+      return normalizeRow(r);
+    }
+    if (idx >= 23) {
       return shiftRowHoriz(row.slice(0, half).padEnd(GRID_WIDTH, "."), -1).slice(0, half) + row.slice(half);
     }
     return row;
   });
 
-  return { idle, idleBob, blink, walk1, walk2, happy, dance1, dance2, dance3 };
+  // Dance 4: Upbeat center bunny-pose clap / bounce (both hands tucked high near cheeks, rosy smile!)
+  const dance4 = idle.map((row, idx) => {
+    let r = row;
+    if (idx === 9) {
+      r = setRowChar(setRowChar(r, 6, "k"), 13, "k");
+    }
+    if (idx === 11) {
+      r = setRowChar(setRowChar(r, 4, "O"), 15, "O");
+      r = setRowChar(setRowChar(r, 5, "K"), 14, "K");
+    } else if (idx === 12) {
+      r = setRowChar(setRowChar(r, 4, "O"), 15, "O");
+      r = setRowChar(setRowChar(r, 5, "A"), 14, "A");
+    } else if (idx === 14 || idx === 15) {
+      r = setRowChar(setRowChar(r, 1, "."), 18, ".");
+      r = setRowChar(setRowChar(r, 2, "."), 17, ".");
+    }
+    return normalizeRow(r);
+  });
+
+  return {
+    idle,
+    idleBob,
+    blink,
+    walk1,
+    walk2,
+    walk3,
+    walk4,
+    happy,
+    dance1,
+    dance2,
+    dance3,
+    dance4,
+  };
 }
 
 function renderRects(grid: string[], palette: Record<string, string>): React.ReactNode[] {
@@ -577,16 +858,20 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
     return MEMBERS.map((member) => {
       const frames = buildMemberFrames(member);
       const palette: Record<string, string> = {
-        O: isDarkMode ? "#3f3f46" : "#18181b",
+        O: isDarkMode ? "#27272a" : "#18181b",
         K: "#ffdec4",
-        k: "#fda4af",
-        E: member.id === "haerin" ? "#052e16" : "#09090b",
+        d: "#f1be9b",
+        k: "#fb7185",
+        E: member.eyeHex,
+        e: "#ffffff",
         W: isDarkMode ? "#f4f4f5" : "#ffffff",
+        w: isDarkMode ? "#d4d4d8" : "#e4e4e7",
         H: member.hairHex,
         h: member.hairSheenHex,
         A: member.accentHex,
         B: member.pastelHex,
         D: member.skirtHex,
+        s: member.skirtHighlightHex,
         S: isDarkMode ? "#18181b" : "#334155",
       };
 
@@ -596,10 +881,13 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
         blink: renderRects(frames.blink, palette),
         walk1: renderRects(frames.walk1, palette),
         walk2: renderRects(frames.walk2, palette),
+        walk3: renderRects(frames.walk3, palette),
+        walk4: renderRects(frames.walk4, palette),
         happy: renderRects(frames.happy, palette),
         dance1: renderRects(frames.dance1, palette),
         dance2: renderRects(frames.dance2, palette),
         dance3: renderRects(frames.dance3, palette),
+        dance4: renderRects(frames.dance4, palette),
       };
 
       const bunnyIconNodes = renderRects(BUNNY_ICON_GRID, {
@@ -637,7 +925,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
       facing: m.entrySide === "left" ? 1 : -1,
       waitElapsedMs: 0,
       walkAccum: 0,
-      walkIdx: idx % 2,
+      walkIdx: idx % WALK_CYCLE.length,
       paceCooldown: 1.5 + idx * 0.75,
       blinkCooldown: 1.5 + idx * 0.6,
       isBlinking: false,
@@ -656,7 +944,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
     const getRoamBounds = () => {
       const width = trackRef.current?.clientWidth || window.innerWidth || 1024;
       const isDesktop = width >= 768;
-      const spriteWidth = isDesktop ? 44 : 34;
+      const spriteWidth = isDesktop ? 48 : 38;
       const pad = Math.max(20, Math.min(56, width * 0.05));
       const minX = pad;
       const maxX = Math.max(minX + 60, width - spriteWidth - pad);
@@ -740,7 +1028,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
       rt.facing = m.entrySide === "left" ? 1 : -1;
       rt.waitElapsedMs = 0;
       rt.walkAccum = 0;
-      rt.walkIdx = idx % 2;
+      rt.walkIdx = idx % WALK_CYCLE.length;
       rt.paceCooldown = 1.6 + idx * 0.75;
       rt.blinkCooldown = 1.4 + idx * 0.5;
       rt.isBlinking = false;
@@ -757,13 +1045,14 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
         const el = itemRefs.current[idx];
         if (!el) return;
         let stepBounceY = 0;
+        const wf = WALK_CYCLE[rt.walkIdx];
         if (
           (rt.phase === "entering" || rt.phase === "pacing") &&
-          WALK_CYCLE[rt.walkIdx] === "walk2"
+          (wf === "walk2" || wf === "walk4")
         ) {
-          stepBounceY = -3;
+          stepBounceY = -2;
         } else if (dancingNow && rt.phase === "dancing") {
-          stepBounceY = danceIdx === 1 || danceIdx === 3 ? 0 : -3;
+          stepBounceY = danceIdx === 1 ? 0 : danceIdx === 3 ? -4 : -2;
         }
         const totalY = Math.round(rt.hopY + stepBounceY);
         el.style.transform = `translate3d(${rt.x.toFixed(1)}px, ${totalY}px, 0)`;
@@ -802,7 +1091,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
       const { minX, maxX, isDesktop } = getRoamBounds();
       const dancingNow = isDancingRef.current;
       beatClock += dt;
-      const danceIdx = Math.floor(beatClock / 0.22) % DANCE_CYCLE.length;
+      const danceIdx = Math.floor(beatClock / 0.21) % DANCE_CYCLE.length;
       const idleBobPhase = Math.floor(beatClock / 0.45) % 2;
 
       if (dancingNow) {
@@ -844,7 +1133,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
       const nextEntered = [...prevEntered];
 
       const catState = catLiveRef?.current ?? null;
-      const catHalfW = isDesktop ? 27 : 22;
+      const catHalfW = isDesktop ? 29 : 23;
 
       runtimeRef.current.forEach((rt, idx) => {
         const spec = MEMBERS[idx];
@@ -893,7 +1182,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
             rt.x += stepDir * speed * dt;
             rt.facing = stepDir;
             rt.walkAccum += dt;
-            if (rt.walkAccum >= 0.13) {
+            if (rt.walkAccum >= 0.105) {
               rt.walkAccum = 0;
               rt.walkIdx = (rt.walkIdx + 1) % WALK_CYCLE.length;
             }
@@ -908,7 +1197,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
             rt.x += stepDir * Math.min(Math.abs(drift), danceWalkSpeed * dt);
             rt.facing = stepDir;
             rt.walkAccum += dt;
-            if (rt.walkAccum >= 0.13) {
+            if (rt.walkAccum >= 0.105) {
               rt.walkAccum = 0;
               rt.walkIdx = (rt.walkIdx + 1) % WALK_CYCLE.length;
             }
@@ -933,7 +1222,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
             !rt.focused &&
             now > rt.happyUntil
           ) {
-            const memberCenter = rt.x + (isDesktop ? 22 : 17);
+            const memberCenter = rt.x + (isDesktop ? 24 : 19);
             const catCenter = catState.x + catHalfW;
             if (Math.abs(memberCenter - catCenter) <= 52) {
               // Lock global encounter cooldown (~28 to 42 seconds) so interactions remain rare & cozy
@@ -978,10 +1267,9 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
               rt.paceCooldown = 2.0 + Math.random() * 2.0;
             } else {
               const dx = rt.targetX - rt.x;
-              const roamSpeed = 46 + (idx % 3) * 7;
+              const roamSpeed = 52 + (idx % 3) * 7;
               if (Math.abs(dx) <= roamSpeed * dt + 1) {
                 rt.x = rt.targetX;
-                // Face gently toward the center of stage when arriving
                 rt.facing = rt.x < (minX + maxX) / 2 ? 1 : -1;
                 rt.phase = "idle";
                 rt.paceCooldown = 2.5 + Math.random() * 4.0;
@@ -990,7 +1278,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
                 rt.x += dir * roamSpeed * dt;
                 rt.facing = dir;
                 rt.walkAccum += dt;
-                if (rt.walkAccum >= 0.155) {
+                if (rt.walkAccum >= 0.125) {
                   rt.walkAccum = 0;
                   rt.walkIdx = (rt.walkIdx + 1) % WALK_CYCLE.length;
                 }
@@ -1287,13 +1575,13 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
 
             {/* Crisp 16-bit Pixel Sprite (hover lift + directional facing flip isolated cleanly from rAF position) */}
             <div
-              className="w-[34px] h-[51px] md:w-[44px] md:h-[66px] transition-transform duration-150 group-hover:-translate-y-0.5 group-focus-visible:outline-2 group-focus-visible:outline-offset-2"
+              className="w-[38px] h-[54px] md:w-[48px] md:h-[68px] transition-transform duration-150 group-hover:-translate-y-0.5 group-focus-visible:outline-2 group-focus-visible:outline-offset-2"
               style={{
                 outlineColor: member.accentHex,
               }}
             >
               <svg
-                className="w-full h-full block transition-transform duration-150"
+                className="w-full h-full block"
                 viewBox={`0 0 ${GRID_WIDTH} ${GRID_HEIGHT}`}
                 shapeRendering="crispEdges"
                 aria-hidden="true"

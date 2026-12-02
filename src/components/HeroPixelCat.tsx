@@ -27,180 +27,292 @@ type CatFrame =
   | "walk1"
   | "walk2"
   | "walk3"
+  | "walk4"
   | "sit"
+  | "sitTwitch"
   | "blink"
   | "happy"
   | "vibe1"
   | "vibe2"
+  | "vibe3"
+  | "vibe4"
   | "sleep1"
   | "sleep2";
 
-// 18x14 pixel grid facing RIGHT
-// O = outline, W = coat, P = inner ear/nose/blush, E = eye, A = collar accent
+// 24x16 detailed pixel grid facing RIGHT
+// O = outline, W = cream-white coat, w = soft fur shadow (far limbs / belly / shade),
+// P = sakura pink inner ear/nose/blush, E = eye iris, e = eye sparkle catchlight,
+// A = signature collar accent, G = golden collar bell
 const CAT_FRAMES: Record<CatFrame, string[]> = {
+  // True side-profile feline quadruped stride 1: sharp triangular ears, short cat muzzle, sinuous S-tail
   walk1: [
-    "..........OO...OO.",
-    ".........OWPO.OWPO",
-    ".........OWWOOOWWO",
-    "........OWWWWWWWWO",
-    "........OWWEWWWEWO",
-    "........OWPWWPWWPO",
-    "..OO...OOWWWWWWWOO",
-    ".OWO..OWWWOOAAAAAO",
-    "OWWO.OWWWWWWWWWWO.",
-    ".OWOOOWWWWWWWWWWO.",
-    "..OOOWWWWWWWWWWWO.",
-    "....OWWO.OOO.OWWO.",
-    "...OWO..OWO...OWO.",
-    "...OOO..OOO...OOO.",
+    "..............O...O.....",
+    ".............OWO.OWO....",
+    "...OO.......OWPWWWPWO...",
+    "..OWO......OWWWWWWeEWO..",
+    "..OWWO.....OWWWWWWEEPO..",
+    "...OWO......OWWWWWWWOO..",
+    "...OWWO....OWWWWWwOOAAO.",
+    "....OWO...OWWWWWWWWOGAO.",
+    "....OWWO.OWWWWWwWWWWWO..",
+    ".....OWOOWWWWWWWWWwWWO..",
+    "......OWWWWWWWWWWwWWO...",
+    ".....OWWO..OOOO..OWWO...",
+    "....OWWO..........OWWO..",
+    "....OWO............OWwO.",
+    "....OOO............OOOO.",
+    "........................",
   ],
+  // Side-profile stride 2 (passing lift): gathered paws under lithe torso, tail curled high
   walk2: [
-    "..........OO...OO.",
-    ".........OWPO.OWPO",
-    ".........OWWOOOWWO",
-    "........OWWWWWWWWO",
-    "........OWWEWWWEWO",
-    "........OWPWWPWWPO",
-    ".OO....OOWWWWWWWOO",
-    "OWWO..OWWWOOAAAAAO",
-    ".OWO.OWWWWWWWWWWO.",
-    "..OWOOWWWWWWWWWWO.",
-    "...OOWWWWWWWWWWWO.",
-    "....OWWO.OOO.OWWO.",
-    "....OWO..OWO..OWO.",
-    "....OOO..OOO..OOO.",
+    "........................",
+    "..OO..........O...O.....",
+    ".OWWO........OWO.OWO....",
+    ".OWO........OWPWWWPWO...",
+    "..OWO......OWWWWWWeEWO..",
+    "..OWWO.....OWWWWWWEEPO..",
+    "...OWOO.....OWWWWWWWOO..",
+    "....OWWO...OWWWWWwOOAAO.",
+    "....OWWOO.OWWWWWWWWOGAO.",
+    ".....OWWWWWWWWWwWWWWWO..",
+    "......OWWWWWWWWWwwWWO...",
+    ".......OWwWO...OWWO.....",
+    ".......OWWO.....OWwO....",
+    ".......OWO......OWWO....",
+    ".......OOO.......OOO....",
+    "........................",
   ],
+  // Side-profile stride 3: opposite scissor stride (far limbs shaded w)
   walk3: [
-    "..........OO...OO.",
-    ".........OWPO.OWPO",
-    ".........OWWOOOWWO",
-    "........OWWWWWWWWO",
-    "........OWWEWWWEWO",
-    "........OWPWWPWWPO",
-    "...OO..OOWWWWWWWOO",
-    "..OWO.OWWWOOAAAAAO",
-    "..OWOOWWWWWWWWWWO.",
-    "...OOWWWWWWWWWWWO.",
-    "....OWWWWWWWWWWWO.",
-    "....OWWO.OOO.OWWO.",
-    "....OWO..OWO...OWO",
-    "....OOO..OOO...OOO",
+    "..............O...O.....",
+    ".............OWO.OWO....",
+    "....OO......OWPWWWPWO...",
+    "...OWWO....OWWWWWWeEWO..",
+    "...OWO.....OWWWWWWEEPO..",
+    "...OWO......OWWWWWWWOO..",
+    "....OWO....OWWWWWwOOAAO.",
+    "....OWWO..OWWWWWWWWOGAO.",
+    ".....OWWOOWWWWWwWWWWWO..",
+    ".....OWWWWWWWWWWWWwWWO..",
+    "......OWWWWWWWWWWwWWO...",
+    "......OwWO..OOOO..OwWO..",
+    ".....OwWO..........OwWO.",
+    ".....OwO............OWO.",
+    ".....OOO............OOO.",
+    "........................",
   ],
+  // Side-profile stride 4 (opposite passing lift): rear foot lifting cleanly, tail sweeping down
+  walk4: [
+    "........................",
+    "..............O...O.....",
+    ".............OWO.OWO....",
+    "............OWPWWWPWO...",
+    ".OO........OWWWWWWeEWO..",
+    "OWWO.......OWWWWWWEEPO..",
+    ".OWOO.......OWWWWWWWOO..",
+    "..OWWO.....OWWWWWwOOAAO.",
+    "...OWWOO..OWWWWWWWWOGAO.",
+    "....OWWWWWWWWWwWWWWWO...",
+    ".....OWWWWWWWWWwwWWO....",
+    "......OWWO....OWwWO.....",
+    "......OWwO....OWWO......",
+    "......OOO......OWO......",
+    "...............OOO......",
+    "........................",
+  ],
+  // Cozy sitting kitty: sharp triangular ears, big bright cat eyes, 1px centered pink nose, slender collar & curved tail
   sit: [
-    "..........OO...OO.",
-    ".........OWPO.OWPO",
-    ".........OWWOOOWWO",
-    "........OWWWWWWWWO",
-    "........OWWEWWWEWO",
-    "........OWPWWPWWPO",
-    ".......OOWWWWWWWOO",
-    ".....OOWWWOOAAAAAO",
-    "....OWWWWWWWWWWWWO",
-    "...OWWWWWWWWWWWWWO",
-    "..OWOOWWWWWWWWWWO.",
-    "..OO..OWWO..OWWO..",
-    "......OWWO..OWWO..",
-    "......OOOO..OOOO..",
+    "............O.....O.....",
+    "...........OWO...OWO....",
+    "..........OWPOOOOWPO....",
+    "..........OWWWWWWWWWO...",
+    "..........OWEeWWWeEWO...",
+    "..........OWEEWPWEEWO...",
+    "..........OWWWWWWWWWO...",
+    "...........OOWWWWWOO....",
+    "........OOWWWWOOOAAAO...",
+    "..OO...OWWWWWwOOOGAO....",
+    ".OWWO.OWWWWWWWwWWWWO....",
+    ".OWO.OWWWWWWWWWWWWWO....",
+    "..OOOWWWWWWWWWWWWWWO....",
+    ".....OWWO..OOOO..OWWO...",
+    ".....OWWO........OWWO...",
+    ".....OOOO........OOOO...",
   ],
+  // Sitting ear twitch + tail tip flick
+  sitTwitch: [
+    "............O......O....",
+    "...........OWO....OWO...",
+    "..........OWPOOOOOWPO...",
+    "..........OWWWWWWWWWO...",
+    "..........OWEeWWWeEWO...",
+    "..........OWEEWPWEEWO...",
+    "..........OWWWWWWWWWO...",
+    "...........OOWWWWWOO....",
+    "........OOWWWWOOOAAAO...",
+    "...OO..OWWWWWwOOOGAO....",
+    "..OWWOOWWWWWWWwWWWWO....",
+    "..OWO.OWWWWWWWWWWWWO....",
+    "...OOOWWWWWWWWWWWWWO....",
+    ".....OWWO..OOOO..OWWO...",
+    ".....OWWO........OWWO...",
+    ".....OOOO........OOOO...",
+  ],
+  // Calm closed-eye blink while sitting
   blink: [
-    "..........OO...OO.",
-    ".........OWPO.OWPO",
-    ".........OWWOOOWWO",
-    "........OWWWWWWWWO",
-    "........OWWOWWWOWO",
-    "........OWPWWPWWPO",
-    ".......OOWWWWWWWOO",
-    ".....OOWWWOOAAAAAO",
-    "....OWWWWWWWWWWWWO",
-    "...OWWWWWWWWWWWWWO",
-    "..OWOOWWWWWWWWWWO.",
-    "..OO..OWWO..OWWO..",
-    "......OWWO..OWWO..",
-    "......OOOO..OOOO..",
+    "............O.....O.....",
+    "...........OWO...OWO....",
+    "..........OWPOOOOWPO....",
+    "..........OWWWWWWWWWO...",
+    "..........OWWWWWWWWWO...",
+    "..........OWOOWPWOOWO...",
+    "..........OWWWWWWWWWO...",
+    "...........OOWWWWWOO....",
+    "........OOWWWWOOOAAAO...",
+    "..OO...OWWWWWwOOOGAO....",
+    ".OWWO.OWWWWWWWwWWWWO....",
+    ".OWO.OWWWWWWWWWWWWWO....",
+    "..OOOWWWWWWWWWWWWWWO....",
+    ".....OWWO..OOOO..OWWO...",
+    ".....OWWO........OWWO...",
+    ".....OOOO........OOOO...",
   ],
+  // Joyful ^ ^ kitty smile & perked tail when petted or greeted
   happy: [
-    "..........OO...OO.",
-    ".........OWPO.OWPO",
-    ".........OWWOOOWWO",
-    "........OWWWWWWWWO",
-    "........OWWOWWWOWO",
-    "........OWPWWPWWPO",
-    "..OO..OOOWWWWWWWOO",
-    ".OWO.OWWWWOOAAAAAO",
-    ".OWOOWWWWWWWWWWWWO",
-    "..OOOWWWWWWWWWWWWO",
-    "....OOWWWWWWWWWWO.",
-    "......OWWO..OWWO..",
-    "......OWWO..OWWO..",
-    "......OOOO..OOOO..",
+    "............O.....O.....",
+    "...........OWO...OWO....",
+    "..........OWPOOOOWPO....",
+    "..........OWWWWWWWWWO...",
+    "..........OWOOWWWOOWO...",
+    "..........OWWWWPWWWWO...",
+    "..OO.......OOWWWWWOO....",
+    ".OWWO...OOWWWWOOOAAAO...",
+    ".OWOO..OWWWWWwOOOGAO....",
+    "..OWO.OWWWWWWWwWWWWO....",
+    "...OOOWWWWWWWWWWWWWO....",
+    ".....OWWWWWWWWWWWWWO....",
+    ".....OWWO..OOOO..OWWO...",
+    ".....OWWO........OWWO...",
+    ".....OOOO........OOOO...",
+    "........................",
   ],
+  // 4-step rhythmic music groove: vibe1 (left sway + tail perk)
   vibe1: [
-    "..........OO...OO.",
-    ".........OWPO.OWPO",
-    ".........OWWOOOWWO",
-    "........OWWWWWWWWO",
-    "........OWWOWWWOWO",
-    "........OWPWWPWWPO",
-    "..OO...OOWWWWWWWOO",
-    ".OWO..OWWWOOAAAAAO",
-    "OWWO.OWWWWWWWWWWWO",
-    ".OWO.OWWWWWWWWWWWO",
-    "..OO.OWWWWWWWWWWWO",
-    ".....OWWO...OWWO..",
-    ".....OWWO...OWWO..",
-    ".....OOOO...OOOO..",
+    "...........O.....O......",
+    "..........OWO...OWO.....",
+    ".........OWPOOOOWPO.....",
+    ".........OWWWWWWWWWO....",
+    ".........OWOOWWWOOWO....",
+    ".........OWWWWPWWWWO....",
+    "..OO......OOWWWWWOO.....",
+    ".OWWO..OOWWWWOOOAAAO....",
+    ".OWOO.OWWWWWwOOOGAO.....",
+    "..OWOOWWWWWWWWwWWWWO....",
+    "...OOOWWWWWWWWWWWWWO....",
+    ".....OWWWWWWWWWWWWWO....",
+    "....OWWO...OOOO..OWWO...",
+    "....OWO...........OWO...",
+    "....OOO...........OOO...",
+    "........................",
   ],
+  // vibe2: sharp on-beat head-bob dip
   vibe2: [
-    "..................",
-    "..........OO...OO.",
-    ".........OWPO.OWPO",
-    "...OO....OWWOOOWWO",
-    "..OWO...OWWWWWWWWO",
-    "..OWO...OWWOWWWOWO",
-    "...OWO..OWPWWPWWPO",
-    "...OWOOOWWWOOAAAAO",
-    "....OOOWWWWWWWWWWO",
-    ".....OWWWWWWWWWWWO",
-    ".....OWWWWWWWWWWWO",
-    ".....OWWO....OWWO.",
-    ".....OWWO....OOOO.",
-    ".....OOOO.........",
+    "........................",
+    "............O.....O.....",
+    "...........OWO...OWO....",
+    "....OO....OWPOOOOWPO....",
+    "...OWWO...OWWWWWWWWWO...",
+    "...OWO....OWOOWWWOOWO...",
+    "....OWO...OWWWWPWWWWO...",
+    "....OWOO...OOWWWWWOO....",
+    ".....OO.OOWWWWOOOAAAO...",
+    ".......OWWWWWwOOOGAO....",
+    "......OWWWWWWWwWWWWO....",
+    "......OWWWWWWWWWWWWO....",
+    "......OWWO..OOOO..OWWO..",
+    "......OWWO........OWWO..",
+    "......OOOO........OOOO..",
+    "........................",
   ],
+  // vibe3: right sway + front paw tap
+  vibe3: [
+    ".............O.....O....",
+    "............OWO...OWO...",
+    "...........OWPOOOOWPO...",
+    "...........OWWWWWWWWWO..",
+    "...........OWOOWWWOOWO..",
+    "...........OWWWWPWWWWO..",
+    ".OO.........OOWWWWWOO...",
+    "OWWO....OOWWWWOOOAAAO...",
+    ".OWOO..OWWWWWwOOOGAO....",
+    "..OWO.OWWWWWWWwWWWWO....",
+    "...OOOWWWWWWWWWWWWWO....",
+    ".....OWWWWWWWWWWWWWO....",
+    ".....OWWO..OOOO..OWWO...",
+    ".....OWO..........OOO...",
+    ".....OOO................",
+    "........................",
+  ],
+  // vibe4: upbeat bounce recovery + tail whip
+  vibe4: [
+    "........................",
+    "............O.....O.....",
+    "...........OWO...OWO....",
+    "..........OWPOOOOWPO....",
+    "..........OWWWWWWWWWO...",
+    "...OO.....OWOOWWWOOWO...",
+    "..OWWO....OWWWWPWWWWO...",
+    "..OWO......OOWWWWWOO....",
+    "...OWOO.OOWWWWOOOAAAO...",
+    "....OWWOOWWWWwOOOGAO....",
+    ".....OOOWWWWWWWwWWWO....",
+    "......OWWWWWWWWWWWWO....",
+    "......OWWO..OOOO..OWWO..",
+    "......OWO..........OWO..",
+    "......OOO..........OOO..",
+    "........................",
+  ],
+  // Curled-up sleeping kitty ball with sharp ears, peaceful closed eyes, 1px nose & curled tail
   sleep1: [
-    "..................",
-    "..................",
-    "..................",
-    "..................",
-    "..................",
-    ".........OO...OO..",
-    "...OOOOOOWPO.OWPO.",
-    "..OWWWWWWWOOOOOWO.",
-    ".OWWWWWWWWWWWWWWWO",
-    ".OWWWWWWWWWOWWWOWO",
-    ".OWWWWWWWWPWWPWWPO",
-    ".OWOOWWWWWOOAAAOO.",
-    "..OOWWWWWWWWWWWWO.",
-    "...OOOOOOOOOOOOOO.",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "..............O...O.....",
+    ".............OWO.OWO....",
+    "......OOOOOOOWPWWWPWO...",
+    "....OOWWWWWWWWWWWWWWO...",
+    "...OWWWWWWWWWWWWWWWWWO..",
+    "..OWWWWWWWWWWWOOWWOOWO..",
+    "..OWWWOOOOOWWWWPWWWWwO..",
+    "...OOWWWWWWWWWwWGAWO....",
+    "....OOOOOOOOOOOOOOOO....",
+    "........................",
   ],
   sleep2: [
-    "..................",
-    "..................",
-    "..................",
-    "..................",
-    "...OOOOOO.........",
-    "..OWWWWWWOO...OO..",
-    ".OWWWWWWWWPO.OWPO.",
-    ".OWWWWWWWWWOOOOWO.",
-    ".OWWWWWWWWWWWWWWWO",
-    ".OWWWWWWWWWOWWWOWO",
-    ".OWWWWWWWWPWWPWWPO",
-    ".OWOOWWWWWOOAAAOO.",
-    "..OOWWWWWWWWWWWWO.",
-    "...OOOOOOOOOOOOOO.",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "......OOOOOO..O...O.....",
+    "....OOWWWWWWOOWO.OWO....",
+    "...OWWWWWWWWWWPWWWPWO...",
+    "..OWWWWWWWWWWWWWWWWWWO..",
+    "..OWWWWWWWWWWWWWWWWWWO..",
+    "..OWWWWWWWWWWWOOWWOOWO..",
+    "..OWWWOOOOOWWWWPWWWWwO..",
+    "...OOWWWWWWWWWwWGAWO....",
+    "....OOOOOOOOOOOOOOOO....",
+    "........................",
   ],
 };
 
-const WALK_CYCLE: CatFrame[] = ["walk1", "walk2", "walk3", "walk2"];
+const WALK_CYCLE: CatFrame[] = ["walk1", "walk2", "walk3", "walk4"];
+const VIBE_CYCLE: CatFrame[] = ["vibe1", "vibe2", "vibe3", "vibe4"];
 
 const HEART_GRID = [
   ".OO.OO.",
@@ -320,13 +432,15 @@ export const HeroPixelCat: React.FC<HeroPixelCatProps> = ({
     stepAccum: 0,
     walkIdx: 0,
     vibeAccum: 0,
-    vibeBeat: false,
+    vibeIdx: 0,
     noteAccum: 0,
     sleepAccum: 0,
     sleepBreath: false,
     zzzAccum: 0,
     blinkTimer: 1.5,
     isBlinking: false,
+    earTwitchTimer: 2.2,
+    isEarTwitched: false,
     hopY: 0,
     hopVel: 0,
     happyUntil: 0,
@@ -337,9 +451,12 @@ export const HeroPixelCat: React.FC<HeroPixelCatProps> = ({
     () => ({
       O: isDarkMode ? "#27272a" : "#18181b",
       W: isDarkMode ? "#f4f4f5" : "#ffffff",
+      w: isDarkMode ? "#d4d4d8" : "#e4e4e7",
       P: "#fda4af",
       E: "#09090b",
+      e: "#ffffff",
       A: accentHex,
+      G: "#fbbf24",
     }),
     [isDarkMode, accentHex]
   );
@@ -403,7 +520,7 @@ export const HeroPixelCat: React.FC<HeroPixelCatProps> = ({
 
     const getBounds = () => {
       const trackWidth = trackRef.current?.clientWidth || window.innerWidth || 800;
-      const catWidth = trackWidth < 768 ? 44 : 54;
+      const catWidth = trackWidth < 768 ? 50 : 62;
       const pad = Math.max(20, Math.min(56, trackWidth * 0.05));
       const minX = pad;
       const maxX = Math.max(minX + 60, trackWidth - catWidth - pad);
@@ -463,7 +580,7 @@ export const HeroPixelCat: React.FC<HeroPixelCatProps> = ({
     s.stepAccum = 0;
     s.walkIdx = 0;
     s.vibeAccum = 0;
-    s.vibeBeat = false;
+    s.vibeIdx = 0;
     s.noteAccum = 0.2;
     s.sleepAccum = 0;
     s.sleepBreath = false;
@@ -471,6 +588,8 @@ export const HeroPixelCat: React.FC<HeroPixelCatProps> = ({
     s.pauseTimer = 0;
     s.blinkTimer = 1.4;
     s.isBlinking = false;
+    s.earTwitchTimer = 2.0;
+    s.isEarTwitched = false;
     s.hopY = 0;
     s.hopVel = 0;
     s.wasVibing = isVibingRef.current;
@@ -481,12 +600,14 @@ export const HeroPixelCat: React.FC<HeroPixelCatProps> = ({
       const activeWalkFrame = WALK_CYCLE[s.walkIdx];
       const walkBounce =
         (s.phase === "entering" || s.phase === "walk") &&
-        activeWalkFrame === "walk2" &&
+        (activeWalkFrame === "walk2" || activeWalkFrame === "walk4") &&
         performance.now() > s.happyUntil
-          ? -2
+          ? -1
           : 0;
       const vibeBounce =
-        s.phase === "vibe" && !s.vibeBeat && performance.now() > s.happyUntil
+        s.phase === "vibe" &&
+        (s.vibeIdx === 0 || s.vibeIdx === 2) &&
+        performance.now() > s.happyUntil
           ? -1
           : 0;
       const totalY = Math.round(walkBounce + vibeBounce + s.hopY);
@@ -592,6 +713,7 @@ export const HeroPixelCat: React.FC<HeroPixelCatProps> = ({
             s.phase = "vibe";
             s.dir = 1;
             s.vibeAccum = 0;
+            s.vibeIdx = 0;
             s.noteAccum = 0.55;
             spawnNote();
           }
@@ -602,7 +724,7 @@ export const HeroPixelCat: React.FC<HeroPixelCatProps> = ({
         }
       }
 
-      const speed = vibingNow ? (tW < 768 ? 66 : 92) : (tW < 768 ? 58 : 78);
+      const speed = vibingNow ? (tW < 768 ? 68 : 94) : (tW < 768 ? 60 : 80);
 
       if (s.phase === "sleep") {
         // Curled up sleeping with calm breathing and floating pixel zZz
@@ -618,7 +740,7 @@ export const HeroPixelCat: React.FC<HeroPixelCatProps> = ({
         }
         syncFrame(s.sleepBreath ? "sleep2" : "sleep1");
       } else if (s.phase === "entering") {
-        // Walk onto screen from off-screen left edge
+        // Trot smoothly onto screen from off-screen left edge with 4-frame side profile gait
         const dx = s.targetX - s.x;
         if (dx <= speed * dt + 1.5) {
           s.x = s.targetX;
@@ -627,6 +749,7 @@ export const HeroPixelCat: React.FC<HeroPixelCatProps> = ({
             s.phase = "vibe";
             s.dir = 1;
             s.vibeAccum = 0;
+            s.vibeIdx = 0;
             s.noteAccum = 0.5;
             spawnNote();
             syncFrame("vibe1");
@@ -641,26 +764,26 @@ export const HeroPixelCat: React.FC<HeroPixelCatProps> = ({
           s.dir = 1;
           s.x += speed * dt;
           s.stepAccum += dt;
-          if (s.stepAccum >= 0.135) {
+          if (s.stepAccum >= 0.115) {
             s.stepAccum = 0;
             s.walkIdx = (s.walkIdx + 1) % WALK_CYCLE.length;
           }
           syncFrame(WALK_CYCLE[s.walkIdx]);
         }
       } else if (s.phase === "vibe") {
-        // Groove rhythmically to the spinning vinyl beat
+        // 4-step rhythmic groove matching the spinning vinyl beat
         s.dir = 1;
         s.vibeAccum += dt;
-        if (s.vibeAccum >= 0.225) {
+        if (s.vibeAccum >= 0.21) {
           s.vibeAccum = 0;
-          s.vibeBeat = !s.vibeBeat;
+          s.vibeIdx = (s.vibeIdx + 1) % VIBE_CYCLE.length;
         }
         s.noteAccum += dt;
         if (s.noteAccum >= 0.72) {
           s.noteAccum = 0;
           spawnNote();
         }
-        syncFrame(s.vibeBeat ? "vibe2" : "vibe1");
+        syncFrame(VIBE_CYCLE[s.vibeIdx]);
       } else if (s.phase === "walk") {
         s.targetX = Math.max(bMin, Math.min(bMax, s.targetX));
         const dx = s.targetX - s.x;
@@ -670,6 +793,7 @@ export const HeroPixelCat: React.FC<HeroPixelCatProps> = ({
             s.phase = "vibe";
             s.dir = 1;
             s.vibeAccum = 0;
+            s.vibeIdx = 0;
             s.noteAccum = 0.55;
             spawnNote();
             syncFrame("vibe1");
@@ -684,21 +808,26 @@ export const HeroPixelCat: React.FC<HeroPixelCatProps> = ({
           s.dir = dx >= 0 ? 1 : -1;
           s.x += s.dir * speed * dt;
           s.stepAccum += dt;
-          if (s.stepAccum >= 0.14) {
+          if (s.stepAccum >= 0.12) {
             s.stepAccum = 0;
             s.walkIdx = (s.walkIdx + 1) % WALK_CYCLE.length;
           }
           syncFrame(WALK_CYCLE[s.walkIdx]);
         }
       } else {
-        // Sitting idle pause, then resume patrol loop
+        // Sitting idle pause with natural ear twitches & blinks, then resume patrol loop
         s.pauseTimer -= dt;
         s.blinkTimer -= dt;
         if (s.blinkTimer <= 0) {
           s.isBlinking = !s.isBlinking;
-          s.blinkTimer = s.isBlinking ? 0.16 : 1.1 + Math.random() * 1.4;
+          s.blinkTimer = s.isBlinking ? 0.15 : 1.2 + Math.random() * 1.4;
         }
-        syncFrame(s.isBlinking ? "blink" : "sit");
+        s.earTwitchTimer -= dt;
+        if (s.earTwitchTimer <= 0) {
+          s.isEarTwitched = !s.isEarTwitched;
+          s.earTwitchTimer = s.isEarTwitched ? 0.22 : 1.6 + Math.random() * 2.2;
+        }
+        syncFrame(s.isBlinking ? "blink" : s.isEarTwitched ? "sitTwitch" : "sit");
 
         if (s.pauseTimer <= 0) {
           s.targetX = pickNextTarget(s.x, bMin, bMax);
@@ -774,7 +903,7 @@ export const HeroPixelCat: React.FC<HeroPixelCatProps> = ({
         role="button"
         tabIndex={-1}
         aria-label="Pixel cat companion"
-        className="absolute bottom-0 left-0 w-[44px] h-[34px] md:w-[54px] md:h-[42px] pointer-events-auto cursor-pointer will-change-transform"
+        className="absolute bottom-0 left-0 w-[50px] h-[34px] md:w-[62px] md:h-[42px] pointer-events-auto cursor-pointer will-change-transform"
         style={{
           visibility: "hidden",
           transformOrigin: "center bottom",
@@ -855,10 +984,10 @@ export const HeroPixelCat: React.FC<HeroPixelCatProps> = ({
           }`}
         />
 
-        {/* Crisp pixel cat sprite */}
+        {/* Crisp 24x16 pixel cat sprite */}
         <svg
           className="w-full h-full block"
-          viewBox="0 0 18 14"
+          viewBox="0 0 24 16"
           shapeRendering="crispEdges"
         >
           {frameRects}

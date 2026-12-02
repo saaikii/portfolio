@@ -2678,8 +2678,16 @@ export default function App() {
 
   useEffect(() => {
     if (!isBloodMoonActive) {
-      setFooterBloodReady(false);
-      return;
+      if (!footerBloodReady) return;
+      if (isCurvedMenuOpen || isCompactMenuOpen) return;
+
+      const elapsedSinceMenuClosed = performance.now() - curvedMenuClosedAtRef.current;
+      const delayMs = elapsedSinceMenuClosed < 480 ? Math.max(160, 480 - elapsedSinceMenuClosed) : 120;
+      const timer = window.setTimeout(() => {
+        setFooterBloodReady(false);
+        setHasPlayedBloodTransition(false);
+      }, delayMs);
+      return () => window.clearTimeout(timer);
     }
     if (hasPlayedBloodTransition) {
       setFooterBloodReady(true);
