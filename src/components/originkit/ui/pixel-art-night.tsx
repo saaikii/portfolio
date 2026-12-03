@@ -4199,12 +4199,7 @@ function drawBloodSkyCreature(
     const sYaw = absYaw * absYaw * (3 - 2 * absYaw)
     const turnDir: 1 | -1 = Math.abs(yaw) < 0.008 ? d : yaw >= 0 ? 1 : -1
     const isDive = !life.encounterActive && phase === "dive" && life.flyerAge / Math.max(0.5, life.flyerDur) < 0.78
-
-    // Perspective Demonic Magic Circle Geometry Directly Beneath the Floating Figure's Feet
-    const circleCenterY = by + 11
-    const circlePower = Math.min(1.28, auraEnv + burstSpike)
-    const circleRx = Math.round(16 + circlePower * 8)
-    const circleRy = Math.max(5, Math.round(circleRx * 0.36))
+    const auraPower = Math.min(1.25, auraEnv + burstSpike)
 
     // Helper to draw jagged deterministic pixel lightning arcs between two points
     const drawPixelLightning = (
@@ -4249,256 +4244,6 @@ function drawBloodSkyCreature(
             }
             prevX = curX
             prevY = curY
-        }
-    }
-
-    const drawMagicCircleFloor = () => {
-        if (!hasFlameAura || auraEnv <= 0.04) return
-        const baseAlpha = auraEnv * 0.96
-        const rotCW = t * 1.95
-        const rotCCW = -t * 1.45
-
-        // Helper to rasterize crisp glowing elliptical segments across the magic circle plane
-        const drawEllipseLine = (
-            x0: number,
-            y0: number,
-            x1: number,
-            y1: number,
-            col: number,
-            alpha: number,
-            glowCol?: number
-        ) => {
-            const dist = Math.hypot(x1 - x0, y1 - y0)
-            const steps = Math.max(4, Math.ceil(dist * 1.45))
-            for (let s = 0; s <= steps; s++) {
-                const f = s / steps
-                const px = Math.round(x0 + (x1 - x0) * f)
-                const py = Math.round(y0 + (y1 - y0) * f)
-                if (glowCol !== undefined) {
-                    blendSkyPx(px, py + 1, glowCol, alpha * 0.46)
-                }
-                blendSkyPx(px, py, col, alpha)
-            }
-        }
-
-        // 0. Deep Abyssal & Crimson Aura Floor Glow Pool + Dual Expanding Shock-Pulses
-        for (let dy = -circleRy - 3; dy <= circleRy + 3; dy++) {
-            for (let dx = -circleRx - 4; dx <= circleRx + 4; dx++) {
-                const normD = Math.hypot(dx / Math.max(1, circleRx), dy / Math.max(1, circleRy))
-                if (normD > 1.20) continue
-                const radialFade = (1 - normD / 1.20) * auraEnv
-                if (normD < 0.25) {
-                    blendSkyPx(bx + dx, circleCenterY + dy, C.auraBright, radialFade * 0.52)
-                } else if (normD < 0.56) {
-                    blendSkyPx(bx + dx, circleCenterY + dy, C.auraCrimson, radialFade * 0.56)
-                } else if (normD < 0.92) {
-                    blendSkyPx(bx + dx, circleCenterY + dy, C.auraDark, radialFade * 0.48)
-                } else {
-                    blendSkyPx(bx + dx, circleCenterY + dy, C.auraVoid, radialFade * 0.54)
-                }
-            }
-        }
-
-        // Expanding ignition shock-rings sweeping across the summoning plane
-        for (let waveIdx = 0; waveIdx < 2; waveIdx++) {
-            const pulsePhase =
-                waveIdx === 0
-                    ? euAura < 0.40
-                        ? (euAura - 0.28) / 0.12
-                        : (t * 1.15) % 1
-                    : (t * 1.15 + 0.5) % 1
-            if (pulsePhase > 0 && pulsePhase < 1) {
-                const pRx = circleRx * (0.48 + pulsePhase * 1.05)
-                const pRy = circleRy * (0.48 + pulsePhase * 1.05)
-                const pAlpha =
-                    (1 - pulsePhase) * auraEnv * (waveIdx === 0 && euAura < 0.40 ? 0.98 : waveIdx === 0 ? 0.58 : 0.36)
-                for (let i = 0; i < 64; i++) {
-                    const ang = (i / 64) * Math.PI * 2
-                    if (Math.sin(ang) >= 0) continue // front half drawn cleanly in drawMagicCircleFront
-                    const px = Math.round(bx + Math.cos(ang) * pRx)
-                    const py = Math.round(circleCenterY + Math.sin(ang) * pRy)
-                    blendSkyPx(px, py, pulsePhase < 0.32 ? C.auraBlaze : C.auraBright, pAlpha)
-                }
-            }
-        }
-
-        // 1. Concentric rings, radial spokes & pulsing center summoning seal
-        const ringSamples = 88
-        for (let i = 0; i < ringSamples; i++) {
-            const ang = (i / ringSamples) * Math.PI * 2
-            const cosA = Math.cos(ang)
-            const sinA = Math.sin(ang)
-
-            // Middle inner ring (0.68 R) & mid-seal ring (0.48 R)
-            const mx = Math.round(bx + cosA * (circleRx * 0.68))
-            const my = Math.round(circleCenterY + sinA * (circleRy * 0.68))
-            blendSkyPx(mx, my, C.auraBright, baseAlpha * 0.85)
-
-            if ((i & 1) === 0) {
-                const hx = Math.round(bx + cosA * (circleRx * 0.48))
-                const hy = Math.round(circleCenterY + sinA * (circleRy * 0.48))
-                blendSkyPx(hx, hy, C.auraMid, baseAlpha * 0.68)
-            }
-
-            // Center core binding ring (0.24 R) directly beneath feet
-            if (i % 2 === 0) {
-                const cx0 = Math.round(bx + cosA * (circleRx * 0.24))
-                const cy0 = Math.round(circleCenterY + sinA * (circleRy * 0.24))
-                blendSkyPx(cx0, cy0, C.auraCore, baseAlpha * 0.94)
-            }
-
-            // Back half of outer ring & abyssal border
-            if (sinA < 0) {
-                const ox = Math.round(bx + cosA * circleRx)
-                const oy = Math.round(circleCenterY + sinA * circleRy)
-                const rimPulse = Math.sin(ang * 6 - t * 10) * 0.35 + 0.65
-                blendSkyPx(ox, oy - 1, C.auraVoid, baseAlpha * 0.72)
-                blendSkyPx(
-                    ox,
-                    oy,
-                    rimPulse > 0.84 ? C.auraBlaze : rimPulse > 0.65 ? C.auraCore : C.auraBright,
-                    baseAlpha * 0.88
-                )
-
-                const rxInner = Math.round(bx + cosA * (circleRx * 0.84))
-                const ryInner = Math.round(circleCenterY + sinA * (circleRy * 0.84))
-                blendSkyPx(rxInner, ryInner, C.auraCrimson, baseAlpha * 0.76)
-            }
-        }
-
-        // 2. Counter-rotating inscribed demonic octagram (dual interlocking squares) + radial spokes
-        for (let sq = 0; sq < 2; sq++) {
-            const sqRot = sq === 0 ? rotCCW : rotCCW + Math.PI / 4
-            const sqCol = sq === 0 ? C.auraCrimson : C.auraMid
-            for (let q = 0; q < 4; q++) {
-                const a0 = sqRot + (q / 4) * Math.PI * 2
-                const a1 = sqRot + (((q + 1) % 4) / 4) * Math.PI * 2
-                drawEllipseLine(
-                    bx + Math.cos(a0) * (circleRx * 0.70),
-                    circleCenterY + Math.sin(a0) * (circleRy * 0.70),
-                    bx + Math.cos(a1) * (circleRx * 0.70),
-                    circleCenterY + Math.sin(a1) * (circleRy * 0.70),
-                    sqCol,
-                    baseAlpha * (sq === 0 ? 0.82 : 0.64)
-                )
-                if (sq === 0) {
-                    drawEllipseLine(
-                        bx + Math.cos(a0) * (circleRx * 0.24),
-                        circleCenterY + Math.sin(a0) * (circleRy * 0.24),
-                        bx + Math.cos(a0) * (circleRx * 0.70),
-                        circleCenterY + Math.sin(a0) * (circleRy * 0.70),
-                        C.auraMid,
-                        baseAlpha * 0.66
-                    )
-                }
-            }
-        }
-
-        // 3. Rotating inverted demonic 5-pointed pentagram star across the full interior (0.83 R)
-        for (let v = 0; v < 5; v++) {
-            const a0 = rotCW + (v / 5) * Math.PI * 2
-            const a1 = rotCW + (((v + 2) % 5) / 5) * Math.PI * 2
-            drawEllipseLine(
-                bx + Math.cos(a0) * (circleRx * 0.83),
-                circleCenterY + Math.sin(a0) * (circleRy * 0.83),
-                bx + Math.cos(a1) * (circleRx * 0.83),
-                circleCenterY + Math.sin(a1) * (circleRy * 0.83),
-                C.auraBright,
-                baseAlpha * 0.94,
-                C.auraMid
-            )
-        }
-
-        // Blazing core sigil directly under figure's feet
-        blendSkyPx(bx, circleCenterY, C.auraBlaze, baseAlpha)
-        blendSkyPx(bx - 1, circleCenterY, C.auraCore, baseAlpha * 0.88)
-        blendSkyPx(bx + 1, circleCenterY, C.auraCore, baseAlpha * 0.88)
-    }
-
-    const drawMagicCircleFront = () => {
-        if (!hasFlameAura || auraEnv <= 0.05) return
-        const frontAlpha = auraEnv * 0.98
-        const rotCW = t * 1.95
-        const rotGlyph = -t * 1.55
-
-        // Front half of dual expanding shock-rings
-        for (let waveIdx = 0; waveIdx < 2; waveIdx++) {
-            const pulsePhase =
-                waveIdx === 0
-                    ? euAura < 0.40
-                        ? (euAura - 0.28) / 0.12
-                        : (t * 1.15) % 1
-                    : (t * 1.15 + 0.5) % 1
-            if (pulsePhase > 0 && pulsePhase < 1) {
-                const pRx = circleRx * (0.48 + pulsePhase * 1.05)
-                const pRy = circleRy * (0.48 + pulsePhase * 1.05)
-                const pAlpha =
-                    (1 - pulsePhase) * auraEnv * (waveIdx === 0 && euAura < 0.40 ? 0.98 : waveIdx === 0 ? 0.64 : 0.40)
-                for (let i = 0; i < 64; i++) {
-                    const ang = (i / 64) * Math.PI * 2
-                    if (Math.sin(ang) < 0) continue
-                    const px = Math.round(bx + Math.cos(ang) * pRx)
-                    const py = Math.round(circleCenterY + Math.sin(ang) * pRy)
-                    blendSkyPx(px, py, pulsePhase < 0.32 ? C.auraBlaze : C.auraBright, pAlpha)
-                }
-            }
-        }
-
-        // Front half of triple concentric outer rings + void shadow rim + scarlet blaze
-        const steps = 88
-        for (let i = 0; i < steps; i++) {
-            const ang = (i / steps) * Math.PI * 2
-            const sinA = Math.sin(ang)
-            if (sinA < 0) continue
-            const cosA = Math.cos(ang)
-
-            const ox = Math.round(bx + cosA * circleRx)
-            const oy = Math.round(circleCenterY + sinA * circleRy)
-            const rimPulse = Math.sin(ang * 6 - t * 10) * 0.35 + 0.65
-            blendSkyPx(ox, oy + 1, C.auraVoid, frontAlpha * 0.74)
-            blendSkyPx(
-                ox,
-                oy,
-                rimPulse > 0.84 ? C.auraBlaze : rimPulse > 0.66 ? C.auraCore : C.auraBright,
-                frontAlpha
-            )
-
-            // Secondary rune border track (0.85 R)
-            const ix = Math.round(bx + cosA * (circleRx * 0.85))
-            const iy = Math.round(circleCenterY + sinA * (circleRy * 0.85))
-            blendSkyPx(ix, iy, C.auraBright, frontAlpha * 0.86)
-        }
-
-        // Rotating crisp occult glyph sigils spaced along the outer rune track
-        for (let g = 0; g < 12; g++) {
-            const ga = rotGlyph + (g / 12) * Math.PI * 2
-            const gx = Math.round(bx + Math.cos(ga) * (circleRx * 0.92))
-            const gy = Math.round(circleCenterY + Math.sin(ga) * (circleRy * 0.92))
-            const isFrontOrSide = Math.sin(ga) >= -0.25 || Math.abs(Math.cos(ga)) > 0.72
-            if (!isFrontOrSide) continue
-            const gPulse = Math.sin(t * 7.5 + g * 1.1) > 0.10
-            blendSkyPx(gx, gy, gPulse ? C.auraBlaze : C.auraCore, frontAlpha * 0.96)
-            blendSkyPx(gx + (g % 2 === 0 ? 1 : -1), gy, C.auraBright, frontAlpha * 0.72)
-            if (g % 2 === 0) {
-                blendSkyPx(gx, gy - 1, C.auraCrimson, frontAlpha * 0.78)
-            }
-        }
-
-        // Five glowing pentagram vertex node flares + tall ascending arcane energy spires
-        for (let v = 0; v < 5; v++) {
-            const va = rotCW + (v / 5) * Math.PI * 2
-            const vx = Math.round(bx + Math.cos(va) * circleRx)
-            const vy = Math.round(circleCenterY + Math.sin(va) * circleRy)
-            const isFront = Math.sin(va) >= -0.15
-            const nodeAlpha = isFront ? frontAlpha : frontAlpha * 0.72
-            blendSkyPx(vx, vy, C.auraBlaze, nodeAlpha)
-            blendSkyPx(vx - 1, vy, C.auraCore, nodeAlpha * 0.78)
-            blendSkyPx(vx + 1, vy, C.auraCore, nodeAlpha * 0.78)
-            const pillarH = 5 + Math.round((Math.sin(t * 14 + v * 1.7) * 0.5 + 0.5) * 4)
-            for (let ph = 1; ph <= pillarH; ph++) {
-                const col = ph <= 2 ? C.auraCore : ph <= 4 ? C.auraBright : ph <= 6 ? C.auraCrimson : C.auraDark
-                blendSkyPx(vx, vy - ph, col, nodeAlpha * (1 - ph / (pillarH + 2)))
-            }
         }
     }
 
@@ -4822,228 +4567,118 @@ function drawBloodSkyCreature(
         const isHoverStance = !isDive && absYaw < 0.55
         const ambScroll = t * 13
 
-        // Subtle simmering blood-rune ring below feet when hovering upright
-        if (isHoverStance && !hasFlameAura) {
-            const hoverRx = 10
-            const hoverRy = 3.5
-            const hoverAlpha = 0.34 + Math.sin(t * 2.8) * 0.08
-            for (let i = 0; i < 36; i++) {
-                const ang = t * 1.1 + (i / 36) * Math.PI * 2
-                if (i % 3 === 1) continue
-                const rx = Math.round(bx + Math.cos(ang) * hoverRx)
-                const ry = Math.round(by + 11 + Math.sin(ang) * hoverRy)
-                blendSkyPx(rx, ry, i % 6 === 0 ? C.haloRune : C.auraMid, hoverAlpha)
-            }
-        }
-
-        // Restrained spectral shadow-flame sheath + curling dark wings hugging silhouette
+        // Restrained spectral shadow-flame sheath + curling dark tendrils hugging silhouette
         const ambTop = isDive ? by - 13 : by - 19
         const ambBot = isDive ? by + 7 : by + 11
-        const ambMaxX = isHoverStance ? 14 : 12
+        const ambMaxX = isHoverStance ? 13 : 11
         for (let py = ambTop; py <= ambBot; py++) {
             const dy = py - by
             const vNorm = (py - ambTop) / Math.max(1, ambBot - ambTop)
             for (let dx = -ambMaxX; dx <= ambMaxX; dx++) {
                 const absDx = Math.abs(dx)
-                // Core dark flame shroud closely framing head, horns, pauldrons & cloak
                 const shroudW = isDive
-                    ? 6.5 - Math.abs(dy + 2) * 0.42
-                    : (absDx < 5 ? 5.8 : 7.8 + vNorm * 4.5) - (dy < -10 ? (-10 - dy) * 0.65 : 0)
+                    ? 6.2 - Math.abs(dy + 2) * 0.42
+                    : (absDx < 5 ? 5.6 : 7.5 + vNorm * 4.2) - (dy < -10 ? (-10 - dy) * 0.65 : 0)
                 const flameFlicker =
-                    Math.sin(dx * 0.72 - dy * 0.42 - ambScroll * 0.78) * 1.45 +
-                    Math.cos(absDx * 0.55 + dy * 0.50 - ambScroll * 1.05) * 0.95
+                    Math.sin(dx * 0.72 - dy * 0.42 - ambScroll * 0.78) * 1.4 +
+                    Math.cos(absDx * 0.55 + dy * 0.50 - ambScroll * 1.05) * 0.9
                 const driftX = isDive ? -turnDir * (1 - vNorm * 0.3) * 2.5 : life.cloakTrail * 0.22 * vNorm
                 const distFromCenter = Math.abs(dx - driftX)
 
-                // Sweeping shadow-flame wing tendrils unfurling slightly behind upright shoulders
-                const wingCurveY = -7 - Math.max(0, absDx - 6) * 0.62 + Math.sin(absDx * 0.45 - t * 4.2) * 1.1
+                const wingCurveY = -7 - Math.max(0, absDx - 6) * 0.62 + Math.sin(absDx * 0.45 - t * 4.2) * 1.0
                 const inShadowWing =
                     isHoverStance &&
                     absDx >= 6 &&
-                    absDx <= 13 &&
-                    Math.abs(dy - wingCurveY) < (2.4 - (absDx - 6) * 0.18 + flameFlicker * 0.45)
+                    absDx <= 12 &&
+                    Math.abs(dy - wingCurveY) < (2.1 - (absDx - 6) * 0.18 + flameFlicker * 0.4)
 
-                const inShroud = distFromCenter < shroudW + flameFlicker * 0.85 && distFromCenter > Math.max(1.5, shroudW - 3.0)
+                const inShroud = distFromCenter < shroudW + flameFlicker * 0.82 && distFromCenter > Math.max(1.5, shroudW - 2.8)
                 if (!inShroud && !inShadowWing) continue
 
                 const wispField = Math.sin(dx * 0.85 + dy * 0.45 - ambScroll * 0.92) + Math.cos(dy * 0.65 - ambScroll * 1.2) * 0.6
-                if (wispField < -0.15) continue
+                if (wispField < -0.12) continue
 
                 const col =
-                    wispField > 1.05
+                    wispField > 1.08
                         ? C.auraCrimson
-                        : wispField > 0.52
+                        : wispField > 0.55
                           ? C.auraDark
-                          : wispField > 0.18
+                          : wispField > 0.20
                             ? C.auraAbyss
                             : C.auraVoid
-                const alpha = (inShadowWing ? 0.54 : 0.44) * ambientPresence * (1 - vNorm * 0.25)
+                const alpha = (inShadowWing ? 0.50 : 0.42) * ambientPresence * (1 - vNorm * 0.25)
                 blendSkyPx(bx + dx, py, col, alpha)
             }
         }
     }
 
-    // 1. Intricate Demonic Magic Circle Floor, Spectral Demon-Flame Wings & Cathedral Inferno Aura Behind the Figure
+    // 1. Minimal, High-Contrast Abyssal Black & Blood-Crimson Demonic Aura Flame
     if (hasFlameAura && auraEnv > 0.03) {
-        drawMagicCircleFloor()
+        const scroll = t * 24
+        const auraBaseY = by + 12
+        const flameTotalH = Math.round(32 + auraPower * 10)
+        const topY = auraBaseY - flameTotalH
+        const maxHalfScan = Math.round(13 + auraPower * 4)
 
-        const scroll = t * 22
-        const totalH = Math.round(35 + circlePower * 13)
-        const topY = circleCenterY - totalH
-        const botY = circleCenterY + 1
-        const maxScanX = circleRx + 14
-
-        for (let py = topY; py <= botY; py++) {
+        // Focused razor-edged dark void & crimson flame tongues clinging tight to the figure
+        for (let py = topY; py <= auraBaseY; py++) {
             const dy = py - by
-            const hProg = Math.max(0, Math.min(1, (circleCenterY - py) / Math.max(1, totalH))) // 0 at magic circle base, 1 at top spires
+            const hProg = Math.max(0, Math.min(1, (auraBaseY - py) / Math.max(1, flameTotalH)))
 
-            // Curved cathedral-arch outer pillar spine + secondary braided inner flame helix
-            const pillarCurveX = (circleRx - 1.0) * Math.pow(Math.max(0.08, 1 - hProg * 0.76), 0.70)
-            const ribbonSway =
-                Math.sin(hProg * 8.0 - scroll * 0.78) * (1.4 + hProg * 2.2) +
-                Math.cos(hProg * 13.0 - scroll * 1.15) * 0.85
+            // Silhouette-hugging flame sheath: broadens cleanly over armored shoulders, tapers into sharp upper tongues
+            const bodyProfile =
+                hProg < 0.22
+                    ? 5.2 + (hProg / 0.22) * 5.2
+                    : hProg < 0.52
+                      ? 10.4 - (hProg - 0.22) * 3.0
+                      : Math.max(1.2, 9.5 * Math.pow(1 - (hProg - 0.52) / 0.48, 0.88))
+            const flameWidth = bodyProfile * (0.72 + 0.28 * auraPower)
 
-            // Secondary faster-twisting helical ribbon weaving across the main aura spire
-            const helixSway = Math.sin(hProg * 10.5 - scroll * 1.05 + 1.4) * (2.6 * (1 - hProg * 0.55))
+            const sway =
+                Math.sin(hProg * 7.5 - scroll * 0.72) * (1.1 + hProg * 1.8) +
+                Math.cos(hProg * 12.5 - scroll * 1.08) * 0.65
 
-            // Pillar thickness tapers from roaring circle perimeter to sharp whipping wisps at top
-            const pillarHalfW =
-                (4.0 + Math.sin(hProg * Math.PI * 0.88) * 2.2) *
-                (1 - Math.pow(hProg, 1.32) * 0.76) *
-                (0.60 + 0.40 * circlePower)
+            for (let dx = -maxHalfScan; dx <= maxHalfScan; dx++) {
+                const absDx = Math.abs(dx - sway * 0.45)
+                const edgeNoise =
+                    Math.sin(dy * 0.46 - scroll * 0.92 + Math.abs(dx) * 0.55) * 1.65 +
+                    Math.cos(dx * 0.78 + dy * 0.32 - scroll * 1.18) * 1.05
+                const effWidth = flameWidth + edgeNoise * (0.85 + hProg * 0.55)
+                if (absDx > effWidth) continue
 
-            for (let dx = -maxScanX; dx <= maxScanX; dx++) {
-                const absDx = Math.abs(dx)
-                const side = dx < 0 ? -1 : 1
+                const innerDist = absDx / Math.max(0.8, effWidth)
+                // Carve sharp hollow dark-flame tongues near the top spires so tips whip cleanly
+                const tongueField =
+                    Math.sin(dx * 0.68 - dy * 0.38 - scroll * 0.88) * 0.55 +
+                    Math.cos(Math.abs(dx) * 0.82 + dy * 0.48 - scroll * 1.24) * 0.45
+                if (hProg > 0.64 && tongueField < -0.18 + (hProg - 0.64) * 1.2) continue
 
-                const sideCurl = side * ribbonSway + Math.sin(dy * 0.26 + scroll * 0.65 + side * 1.4) * 1.25
-                const pillarCenterX = pillarCurveX + sideCurl * 0.55
-                const distFromPillar = Math.abs(absDx - pillarCenterX)
-
-                const helixCenterX = Math.max(2.5, pillarCurveX * 0.76 + side * helixSway)
-                const distFromHelix = Math.abs(absDx - helixCenterX)
-                const helixW = (1.75 + Math.sin(dy * 0.42 - scroll * 1.2) * 0.45) * (1 - hProg * 0.64)
-
-                const outerHookWave =
-                    Math.sin(dy * 0.36 - scroll * 1.08 + absDx * 0.42) + Math.cos(dy * 0.64 - scroll * 1.38) * 0.68
-                const pillarW = pillarHalfW + outerHookWave * (1.40 - hProg * 0.36)
-
-                // Sweeping spectral demon-flame wings arching outward & upward from behind the shoulders
-                const wingMaxReach = 20 + circlePower * 6.5
-                const wingFrac = Math.max(0, Math.min(1, (absDx - 4) / Math.max(1, wingMaxReach - 4)))
-                const wingUpperY = -5 - Math.sin(wingFrac * Math.PI * 0.78) * (14 + circlePower * 3.5) - wingFrac * 4.5
-                const wingMembraneH = (6.8 - wingFrac * 4.4) * (0.78 + 0.22 * circlePower)
-                const wingScallop = Math.sin(wingFrac * Math.PI * 3.0) * 1.7 + Math.sin(absDx * 0.55 - scroll * 0.95) * 0.95
-                const wingLowerY = wingUpperY + wingMembraneH - Math.max(0, wingScallop)
-                const inDemonWing =
-                    absDx >= 5 &&
-                    absDx <= wingMaxReach &&
-                    dy >= wingUpperY - 1.2 &&
-                    dy <= wingLowerY
-
-                // Central roaring flame mantle + abyssal spine backlight
-                const centerMaxW = (5.6 + (1 - hProg) * 5.4) * (0.60 + 0.40 * circlePower)
-                const centerSpire =
-                    Math.sin(dx * 0.62 - dy * 0.24 - scroll * 0.98) * 2.1 +
-                    Math.cos(dx * 1.28 + dy * 0.34 - scroll * 1.35) * 1.30
-                const inCenterFlame =
-                    hProg >= 0.05 && hProg < 0.84 && absDx < centerMaxW + centerSpire && dy > -25 - centerSpire * 1.8
-
-                const inPillarFlame = distFromPillar < pillarW && !(hProg > 0.84 && outerHookWave < -0.18)
-                const inHelixFlame = distFromHelix < helixW && hProg > 0.05 && hProg < 0.94
-                if (!inPillarFlame && !inCenterFlame && !inHelixFlame && !inDemonWing) continue
-
-                const swirlField =
-                    Math.sin(dx * 0.46 - dy * 0.32 - scroll * 0.96) * 0.56 +
-                    Math.cos(absDx * 0.64 + dy * 0.40 - scroll * 1.26) * 0.44
-
-                const pillarHeat = inPillarFlame ? Math.max(0, 1 - distFromPillar / Math.max(0.8, pillarW)) : 0
-                const helixHeat = inHelixFlame ? Math.max(0, 1 - distFromHelix / Math.max(0.6, helixW)) * 0.96 : 0
-                const centerFade = inCenterFlame ? Math.min(1, (hProg - 0.05) / 0.12) : 0
-                const centerHeat = inCenterFlame
-                    ? Math.max(0, 1 - absDx / Math.max(1, centerMaxW + centerSpire)) * 0.92 * centerFade
-                    : 0
-                const wingSpineDist = Math.abs(dy - wingUpperY)
-                const wingHeat = inDemonWing
-                    ? wingSpineDist < 1.35
-                        ? 0.86 - wingFrac * 0.22
-                        : Math.max(0.08, 0.58 - (dy - wingUpperY) / Math.max(1.5, wingMembraneH) * 0.52)
-                    : 0
-
-                const baseHeat = Math.max(pillarHeat, helixHeat, centerHeat, wingHeat)
-                const flameTone = baseHeat + swirlField * 0.38 - hProg * 0.12
-                if (flameTone < 0.03) continue
+                const heat = (1 - innerDist * 0.78) * (1 - hProg * 0.42) + tongueField * 0.34
+                if (heat < 0.06) continue
 
                 let col = C.auraVoid
-                let alpha = 0.90 * auraEnv
-                if (flameTone > 0.94 && hProg < 0.52) {
-                    col = C.auraBlaze
-                    alpha = 0.98 * auraEnv
-                } else if (flameTone > 0.78 && hProg < 0.70) {
+                let alpha = 0.88 * auraEnv
+                if (heat > 0.96 && hProg < 0.48 && innerDist < 0.55) {
                     col = C.auraCore
                     alpha = 0.96 * auraEnv
-                } else if (flameTone > 0.54) {
+                } else if (heat > 0.76 && hProg < 0.66) {
                     col = C.auraBright
                     alpha = 0.94 * auraEnv
-                } else if (flameTone > 0.34) {
+                } else if (heat > 0.54) {
                     col = C.auraCrimson
-                    alpha = 0.90 * auraEnv
-                } else if (flameTone > 0.19) {
+                    alpha = 0.92 * auraEnv
+                } else if (heat > 0.34) {
                     col = C.auraDark
-                    alpha = 0.88 * auraEnv
-                } else if (flameTone > 0.09) {
+                    alpha = 0.90 * auraEnv
+                } else if (heat > 0.18) {
                     col = C.auraAbyss
-                    alpha = 0.86 * auraEnv
+                    alpha = 0.88 * auraEnv
                 } else {
                     col = C.auraVoid
-                    alpha = 0.82 * auraEnv
+                    alpha = 0.84 * auraEnv
                 }
 
                 blendSkyPx(bx + dx, py, col, alpha)
-            }
-        }
-    }
-
-    // 1C. Double-Ringed Demonic Rune Crown Halo & Horn Crown Spires Behind Head During Power-Up
-    if (hasFlameAura && auraEnv > 0.12) {
-        const haloCy = by - 12
-        const haloRx = Math.round(10 + circlePower * 2.2)
-        const haloRy = Math.round(haloRx * 0.64)
-        const hAlpha = auraEnv * 0.94
-
-        // Outer abyssal-framed occult rune circle
-        for (let r = 0; r < 28; r++) {
-            const ang = -t * 1.15 + (r / 28) * Math.PI * 2
-            if (r % 2 === 1 && Math.sin(ang) > -0.15) continue
-            const rx = Math.round(bx + Math.cos(ang) * haloRx)
-            const ry = Math.round(haloCy + Math.sin(ang) * haloRy)
-            blendSkyPx(rx, ry - 1, C.auraVoid, hAlpha * 0.55)
-            blendSkyPx(rx, ry, r % 3 === 0 ? C.haloRune : C.auraMid, hAlpha * 0.78)
-        }
-
-        // Inner counter-rotating sigil ring
-        const innerRx = Math.max(5, haloRx - 3)
-        const innerRy = Math.max(3, haloRy - 2)
-        for (let r = 0; r < 16; r++) {
-            const ang = t * 1.8 + (r / 16) * Math.PI * 2
-            const rx = Math.round(bx + Math.cos(ang) * innerRx)
-            const ry = Math.round(haloCy + Math.sin(ang) * innerRy)
-            blendSkyPx(rx, ry, r % 2 === 0 ? C.auraCore : C.auraBright, hAlpha * 0.82)
-        }
-
-        // 8 major orbiting sigil nodes & horned cardinal crown flares
-        for (let i = 0; i < 8; i++) {
-            const ang = t * 1.65 + (i / 8) * Math.PI * 2
-            const hx = Math.round(bx + Math.cos(ang) * haloRx)
-            const hy = Math.round(haloCy + Math.sin(ang) * haloRy)
-            const isCardinal = i % 2 === 0
-            blendSkyPx(hx, hy, isCardinal ? C.auraBlaze : C.haloRune, hAlpha)
-            if (isCardinal) {
-                const prongX = Math.round(bx + Math.cos(ang) * (haloRx + 2.2))
-                const prongY = Math.round(haloCy + Math.sin(ang) * (haloRy + 1.8))
-                blendSkyPx(prongX, prongY, C.auraCore, hAlpha * 0.90)
-                blendSkyPx(hx, hy - 1, C.auraBright, hAlpha * 0.80)
-                blendSkyPx(hx, hy - 2, C.auraCrimson, hAlpha * 0.62)
             }
         }
     }
@@ -5119,82 +4754,47 @@ function drawBloodSkyCreature(
         blendSkyPx(rightEx, eyeY - 1, C.auraBright, auraEnv * 0.56)
     }
 
-    // 3. Front Glowing Arc of Demonic Magic Circle + Palm Summoning Sigils + Jagged Lightning + Rising Energy Ribbons
+    // 3. Restrained Gauntlet Sparks, Sparse Abyssal Lightning & Rising Void-Flame Embers
     if (hasFlameAura && auraEnv > 0.08) {
-        drawMagicCircleFront()
-
-        // Crackling demonic summoning sigil orbs & jagged lightning arcs from outward raised clawed hands
-        if (euAura >= 0.29 && euAura < 0.76) {
-            const palmPulse = Math.sin(t * 26) > 0
+        if (euAura >= 0.30 && euAura < 0.74) {
             const handDist = absYaw < 0.24 ? 11 : 9
             const handYOffset = absYaw < 0.24 ? -9 : -8
             for (const pSign of [-1, 1] as const) {
                 const px = figBx + pSign * handDist
                 const py = by + handYOffset
-                blendSkyPx(px, py, C.auraBlaze, auraEnv * 0.99)
-                blendSkyPx(px + pSign, py, C.auraCore, auraEnv * 0.90)
-                blendSkyPx(px - pSign, py, C.auraBright, auraEnv * 0.78)
-                blendSkyPx(px, py - 1, palmPulse ? C.auraBlaze : C.haloRune, auraEnv * 0.92)
-                blendSkyPx(px, py + 1, C.auraBright, auraEnv * 0.78)
-                blendSkyPx(px + pSign, py - 1, C.auraBright, auraEnv * 0.68)
+                blendSkyPx(px, py, C.auraBlaze, auraEnv * 0.96)
+                blendSkyPx(px + pSign, py, C.auraCore, auraEnv * 0.84)
+                blendSkyPx(px, py - 1, C.auraBright, auraEnv * 0.78)
+                blendSkyPx(px, py + 1, C.auraCrimson, auraEnv * 0.68)
 
-                // Jagged pixel demonic lightning arcing from palm down to the magic circle edge & up to the halo
-                const circleEdgeX = bx + pSign * Math.round(circleRx * 0.82)
-                const circleEdgeY = circleCenterY - 1
-                drawPixelLightning(px, py + 1, circleEdgeX, circleEdgeY, pSign * 3 + 1, C.auraCore, C.auraBright, auraEnv * 0.86, 2.2)
-
-                if (burstSpike > 0.03 || Math.sin(t * 18 + pSign * 2.4) > 0.15) {
-                    const haloNodeX = bx + pSign * 9
-                    const haloNodeY = by - 17
-                    drawPixelLightning(px, py - 1, haloNodeX, haloNodeY, pSign * 7 + 5, C.auraBlaze, C.haloRune, auraEnv * 0.82, 1.8)
+                // Sparse crackling arc snapping up along the flame column during peak surge only
+                if (burstSpike > 0.04 || Math.sin(t * 14 + pSign * 2.1) > 0.55) {
+                    drawPixelLightning(
+                        px,
+                        py - 1,
+                        bx + pSign * 6,
+                        by - 19,
+                        pSign * 7 + 5,
+                        C.auraCore,
+                        C.auraCrimson,
+                        auraEnv * 0.82,
+                        1.7
+                    )
                 }
             }
-
-            // Extra jagged lightning snapping across the magic circle pillars during peak burst
-            if (burstSpike > 0.04 || Math.sin(t * 13) > 0.35) {
-                const arcSign = Math.sin(t * 17) >= 0 ? 1 : -1
-                drawPixelLightning(
-                    bx + arcSign * Math.round(circleRx * 0.92),
-                    circleCenterY - 2,
-                    bx + arcSign * Math.round(circleRx * 0.42),
-                    by - 20,
-                    11,
-                    C.auraBlaze,
-                    C.auraBright,
-                    auraEnv * 0.88,
-                    2.6
-                )
-            }
         }
 
-        // Dense vertical demonic energy streaks & glowing embers shooting upward from the magic circle & wing tips
-        const sparkScroll = t * 30
-        for (let k = 0; k < 24; k++) {
+        // Minimal ascending flame sparks & dark void wisps peeling off the top flame tongues
+        const sparkScroll = t * 22
+        for (let k = 0; k < 10; k++) {
             const side = k % 2 === 0 ? -1 : 1
-            const rise = (sparkScroll + k * 3.8) % 42
-            const hProg = Math.min(1, rise / 42)
-            const archX =
-                k < 16
-                    ? (circleRx - 0.8) * Math.pow(Math.max(0.1, 1 - hProg * 0.80), 0.70)
-                    : 13 + ((k * 3) % 10)
-            const laneJitter = ((k * 3) % 7) - 3
-            const sx = Math.round(bx + side * (archX + laneJitter * 0.85) + Math.sin(t * 9.5 + k) * 1.0)
-            const sy = Math.round(circleCenterY - rise)
-            const streakLen = k % 4 === 0 ? 4 : k % 2 === 0 ? 3 : 2
-            const fade = Math.min(1, rise < 4 ? rise / 4 : (42 - rise) / 12) * auraEnv
-            const col = k % 4 === 0 ? C.auraBlaze : k % 2 === 0 ? C.auraCore : C.auraBright
-            for (let s = 0; s < streakLen; s++) {
-                blendSkyPx(sx, sy - s, s === 0 && k % 3 === 0 ? C.auraBlaze : col, fade * 0.90 * (1 - s * 0.22))
-            }
-        }
-
-        // Detached glowing rune embers & helical wisps drifting upward around the magic circle perimeter
-        for (let w = 0; w < 12; w++) {
-            const ang = t * 3.9 + (w / 12) * Math.PI * 2
-            const ox = Math.round(bx + Math.cos(ang) * (circleRx * 0.94))
-            const oy = Math.round(circleCenterY + Math.sin(ang) * (circleRy * 0.94) - ((t * 12 + w * 2.1) % 9))
-            blendSkyPx(ox, oy, w % 3 === 0 ? C.auraBlaze : w % 2 === 0 ? C.auraCore : C.auraBright, 0.90 * auraEnv)
-            blendSkyPx(ox, oy - 1, C.auraCrimson, 0.68 * auraEnv)
+            const rise = (sparkScroll + k * 4.2) % 30
+            const sx = Math.round(bx + side * (3.5 + ((k * 3) % 6)) + Math.sin(t * 7.5 + k) * 1.1)
+            const sy = Math.round(by + 6 - rise)
+            const fade = Math.min(1, rise < 4 ? rise / 4 : (30 - rise) / 10) * auraEnv
+            const col = k % 3 === 0 ? C.auraCore : k % 2 === 0 ? C.auraBright : C.auraVoid
+            blendSkyPx(sx, sy, col, fade * 0.88)
+            blendSkyPx(sx, sy - 1, C.auraCrimson, fade * 0.55)
         }
     }
 
@@ -6767,101 +6367,64 @@ function drawBloodKraken(
         }
     }
 
-    // Floating Figure's Demonic Sonic Waves, Acoustic Shock Fronts & Pressure Burst Over the Kraken
+    // Floating Figure's Minimal Abyssal Pressure Waves & Crushing Dominion Over the Kraken
     if (life.encounterActive) {
         const eu = Math.max(0, Math.min(1, life.encounterAge / Math.max(0.5, life.encounterDur)))
-        if (eu >= 0.30 && eu < 0.76) {
+        if (eu >= 0.30 && eu < 0.74) {
             const fx = Math.round(life.flyerX)
             const fy = Math.round(life.flyerY)
             const C = SKY_CREATURE_PALETTE
-            const maxSpan = Math.max(52, Math.round(artW * 0.40))
+            const maxSpan = Math.max(44, Math.round(artW * 0.34))
 
-            // 1. Five staggered harmonic sonic shockwave rings with blazing leading crests, dark void wakes & sea intersection spray
-            const waveConfigs: ReadonlyArray<{ start: number; span: number; reachMul: number; peakAlpha: number; harms: number; sharp?: boolean }> = [
-                { start: 0.30, span: 0.14, reachMul: 0.68, peakAlpha: 0.96, harms: 10, sharp: true },
-                { start: 0.32, span: 0.22, reachMul: 0.88, peakAlpha: 0.88, harms: 14 },
-                { start: 0.37, span: 0.25, reachMul: 1.12, peakAlpha: 0.94, harms: 18 },
-                { start: 0.44, span: 0.23, reachMul: 0.96, peakAlpha: 0.80, harms: 16 },
-                { start: 0.51, span: 0.23, reachMul: 0.78, peakAlpha: 0.64, harms: 20 },
+            // 1. Two razor-sharp dark-void pressure rings expanding cleanly without noisy acoustic wobbles
+            const pulseConfigs: ReadonlyArray<{ start: number; span: number; reachMul: number; peakAlpha: number }> = [
+                { start: 0.30, span: 0.16, reachMul: 0.78, peakAlpha: 0.90 },
+                { start: 0.40, span: 0.22, reachMul: 1.05, peakAlpha: 0.78 },
             ]
 
-            for (let w = 0; w < waveConfigs.length; w++) {
-                const cfg = waveConfigs[w]
+            for (let w = 0; w < pulseConfigs.length; w++) {
+                const cfg = pulseConfigs[w]
                 if (eu < cfg.start || eu > cfg.start + cfg.span) continue
                 const wu = (eu - cfg.start) / cfg.span
-                const ringR = 8 + easeOutCubic(wu) * maxSpan * cfg.reachMul
-                const ringFade = (wu < 0.10 ? wu / 0.10 : 1 - (wu - 0.10) / 0.90) * cfg.peakAlpha
+                const rx = 8 + easeOutCubic(wu) * maxSpan * cfg.reachMul
+                const ry = rx * 0.54
+                const ringFade = (wu < 0.12 ? wu / 0.12 : Math.pow(1 - (wu - 0.12) / 0.88, 1.25)) * cfg.peakAlpha
                 if (ringFade <= 0.04) continue
 
-                const bandHalf = cfg.sharp ? 2.8 : 3.8
-                const minR = Math.max(5, Math.floor(ringR - bandHalf - 1.6))
-                const maxR = Math.ceil(ringR + bandHalf + 1.6)
-                const minR2 = minR * minR
-                const maxR2 = maxR * maxR
+                const steps = Math.max(48, Math.round(rx * 4.2))
+                for (let i = 0; i < steps; i++) {
+                    const ang = (i / steps) * Math.PI * 2
+                    const cosA = Math.cos(ang)
+                    const sinA = Math.sin(ang)
+                    // Crisp 1px razor crimson-white crest + dark abyssal vacuum wake right behind it
+                    const px = Math.round(fx + cosA * rx)
+                    const py = Math.round(fy - 1 + sinA * ry)
+                    const wakeX = Math.round(fx + cosA * Math.max(2, rx - 1.6))
+                    const wakeY = Math.round(fy - 1 + sinA * Math.max(1.2, ry - 0.9))
+                    const dirBias = sinA > 0 ? 1.0 : 0.62
 
-                const paintAnnulusPx = (dx: number, dy: number) => {
-                    const dist = Math.sqrt(dx * dx + dy * dy)
-                    const ang = Math.atan2(dy, dx)
-                    // Multi-harmonic acoustic oscillation warping each sonic wavefront into vibrant sound ripples
-                    const acousticRipple = Math.sin(ang * cfg.harms + t * 30 + w * 1.9) * (cfg.sharp ? 0.85 : 1.35)
-                    const subRipple = Math.cos(ang * (cfg.harms * 2) - t * 38) * 0.52
-                    const signedDelta = dist - (ringR + acousticRipple + subRipple)
-
-                    if (signedDelta < -3.4 || signedDelta > 2.6) return
-
-                    // White-rose / blazing scarlet leading edge (+0.0..+2.2), crisp core ridge, abyssal pressure wake behind (-3.2..-0.6)
-                    const ditherBit = ((fx + dx + fy + dy) & 1) === 0
-                    if (signedDelta >= -0.60) {
-                        const crestNorm = Math.max(0, 1 - Math.abs(signedDelta - 0.50) / 2.05)
-                        const crackle = Math.sin(ang * (cfg.harms - 2) - t * 26 + w) * 0.26 + 0.74
-                        const a = crestNorm * ringFade * crackle
-                        const col =
-                            signedDelta > -0.05 && signedDelta < 0.72 && (cfg.sharp || crackle > 0.80)
-                                ? C.auraBlaze
-                                : signedDelta > -0.25 && signedDelta < 1.05 && crackle > 0.64
-                                  ? C.auraCore
-                                  : signedDelta < 1.45
-                                    ? C.auraBright
-                                    : C.auraCrimson
-                        blendGlobalPx(fx + dx, fy + dy, col, a)
-                    } else if (ditherBit || signedDelta > -2.0) {
-                        // Deep abyssal vacuum trough trailing directly inside the sonic shock crest
-                        const wakeNorm = Math.max(0, 1 - Math.abs(signedDelta + 1.7) / 1.7)
-                        blendGlobalPx(fx + dx, fy + dy, C.auraAbyss, wakeNorm * ringFade * 0.68)
-                    }
+                    blendGlobalPx(wakeX, wakeY, C.auraVoid, ringFade * 0.56 * dirBias)
+                    blendGlobalPx(
+                        px,
+                        py,
+                        wu < 0.28 && w === 0 ? C.auraBlaze : sinA > 0.25 ? C.auraBright : C.auraCrimson,
+                        ringFade * dirBias
+                    )
                 }
 
-                for (let dy = -maxR; dy <= maxR; dy++) {
-                    const outerX = Math.floor(Math.sqrt(Math.max(0, maxR2 - dy * dy)))
-                    const innerX = Math.abs(dy) < minR ? Math.floor(Math.sqrt(Math.max(0, minR2 - dy * dy))) + 1 : 0
-                    if (innerX === 0) {
-                        for (let dx = -outerX; dx <= outerX; dx++) {
-                            paintAnnulusPx(dx, dy)
-                        }
-                    } else {
-                        for (let dx = -outerX; dx <= -innerX; dx++) {
-                            paintAnnulusPx(dx, dy)
-                        }
-                        for (let dx = innerX; dx <= outerX; dx++) {
-                            paintAnnulusPx(dx, dy)
-                        }
-                    }
-                }
-
-                // Sea-surface acoustic shock spray where the expanding circular sonic wavefront intersects waterY
-                const dyWater = waterY - fy
-                if (Math.abs(dyWater) < ringR - 2) {
-                    const hitSpanX = Math.round(Math.sqrt(Math.max(0, ringR * ringR - dyWater * dyWater)))
+                // Subtle parted sea spray where the expanding void pressure sweeps waterY
+                const dyWater = waterY - (fy - 1)
+                if (dyWater > 2 && dyWater < ry - 1) {
+                    const hitSpanX = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dyWater * dyWater) / (ry * ry))))
                     for (const hSign of [-1, 1] as const) {
                         const hx = fx + hSign * hitSpanX
-                        blendGlobalPx(hx, waterY, P.bubbleShine, ringFade * 0.88)
-                        blendGlobalPx(hx - hSign, waterY - 1, P.foamLight, ringFade * 0.75)
-                        blendGlobalPx(hx + hSign, waterY, P.foamMid, ringFade * 0.65)
+                        blendGlobalPx(hx, waterY, P.foamLight, ringFade * 0.78)
+                        blendGlobalPx(hx - hSign, waterY, P.foamMid, ringFade * 0.55)
                     }
                 }
             }
 
-            // 2. Four Directional Sonic Concussion Crescent Waves Slamming Downward Toward the Kraken
+            // 2. Twin Sleek Downward Void-Pressure Slash Veils & Vertical Gravity Streaks Pressing onto the Kraken
             const aimDx = kx - fx
             const aimDy = Math.max(12, waterY - fy)
             const aimLen = Math.hypot(aimDx, aimDy) || 1
@@ -6870,92 +6433,62 @@ function drawBloodKraken(
             const perpX = -dirY
             const perpY = dirX
 
-            for (let arc = 0; arc < 4; arc++) {
-                const arcStart = 0.32 + arc * 0.055
-                const arcSpan = 0.17
+            const dominionEnv = eu < 0.36 ? (eu - 0.30) / 0.06 : eu > 0.58 ? (0.74 - eu) / 0.16 : 1
+            if (dominionEnv > 0.05) {
+                // Sparse vertical dark-crimson gravity pressure streaks plunging straight down onto the Kraken
+                const streakScroll = t * 44
+                for (let k = 0; k < 8; k++) {
+                    const latOff = ((k - 3.5) / 3.5) * 14
+                    const prog = (streakScroll * 0.025 + k * 0.19) % 1
+                    const travelDist = 9 + prog * (aimLen - 6)
+                    const sx = Math.round(fx + dirX * travelDist + perpX * latOff)
+                    const sy = Math.round(fy + dirY * travelDist + perpY * latOff)
+                    const sAlpha = Math.sin(prog * Math.PI) * dominionEnv * 0.68
+                    blendGlobalPx(sx, sy, k % 2 === 0 ? C.auraBright : C.auraCrimson, sAlpha)
+                    blendGlobalPx(Math.round(sx - dirX), Math.round(sy - dirY), C.auraVoid, sAlpha * 0.85)
+                    blendGlobalPx(Math.round(sx - dirX * 2), Math.round(sy - dirY * 2), C.auraAbyss, sAlpha * 0.55)
+                }
+            }
+
+            for (let arc = 0; arc < 2; arc++) {
+                const arcStart = 0.33 + arc * 0.12
+                const arcSpan = 0.19
                 if (eu < arcStart || eu > arcStart + arcSpan) continue
                 const au = (eu - arcStart) / arcSpan
-                const travel = 11 + easeOutCubic(au) * aimLen * 1.12
-                const arcSpread = 7 + au * 21
-                const arcAlpha = (1 - au * 0.88) * 0.94
-                const arcSteps = Math.max(18, Math.round(arcSpread * 2.4))
+                const travel = 12 + easeOutCubic(au) * aimLen * 1.04
+                const arcSpread = 8 + au * 17
+                const arcAlpha = (1 - Math.pow(au, 1.35)) * 0.92
+                const arcSteps = Math.max(16, Math.round(arcSpread * 2.2))
 
                 for (let i = -arcSteps; i <= arcSteps; i++) {
-                    const uArc = i / arcSteps // -1..+1
-                    const bow = (1 - uArc * uArc) * (4.0 + au * 5.2)
-                    const ripple = Math.sin(uArc * 12 + t * 34 + arc) * 0.75
-                    const distAlong = travel + bow + ripple
+                    const uArc = i / arcSteps
+                    const bow = (1 - uArc * uArc) * (3.2 + au * 3.8)
+                    const distAlong = travel + bow
                     const lat = uArc * arcSpread
                     const px = Math.round(fx + dirX * distAlong + perpX * lat)
                     const py = Math.round(fy + dirY * distAlong + perpY * lat)
-                    const edgeFade = 1 - Math.abs(uArc) * 0.50
-                    const leadCol = Math.abs(uArc) < 0.28 ? C.auraBlaze : Math.abs(uArc) < 0.58 ? C.auraCore : C.auraBright
+                    const edgeFade = 1 - Math.abs(uArc) * 0.62
+                    const leadCol = Math.abs(uArc) < 0.25 ? C.auraBlaze : Math.abs(uArc) < 0.60 ? C.auraCore : C.auraCrimson
                     blendGlobalPx(px, py, leadCol, arcAlpha * edgeFade)
-                    blendGlobalPx(Math.round(px - dirX), Math.round(py - dirY), C.auraBright, arcAlpha * edgeFade * 0.72)
-                    blendGlobalPx(Math.round(px - dirX * 2), Math.round(py - dirY * 2), C.auraAbyss, arcAlpha * edgeFade * 0.52)
+                    blendGlobalPx(Math.round(px - dirX), Math.round(py - dirY), C.auraVoid, arcAlpha * edgeFade * 0.78)
+                    blendGlobalPx(Math.round(px - dirX * 2), Math.round(py - dirY * 2), C.auraAbyss, arcAlpha * edgeFade * 0.45)
                 }
 
-                // Wingtip sonic chevron tails curling back from both ends of the crescent shock-blade
-                for (const wSign of [-1, 1] as const) {
-                    const endX = fx + dirX * travel + perpX * (wSign * arcSpread)
-                    const endY = fy + dirY * travel + perpY * (wSign * arcSpread)
-                    for (let tail = 1; tail <= 4; tail++) {
-                        const tx = Math.round(endX - dirX * tail * 1.4 + perpX * wSign * tail * 0.55)
-                        const ty = Math.round(endY - dirY * tail * 1.4 + perpY * wSign * tail * 0.55)
-                        blendGlobalPx(tx, ty, tail <= 2 ? C.auraBright : C.auraCrimson, arcAlpha * (0.72 - tail * 0.14))
-                    }
-                }
-
-                // Sea-surface sonic depression glints & twin water-parting plumes when downward blast hits waterTop..waterY
+                // Clean parted dark-crimson impact ripple on the water surface as the downward pressure hits
                 const impactY = fy + dirY * travel
-                if (impactY >= waterTop - 2 && impactY <= waterY + 8) {
+                if (impactY >= waterTop - 2 && impactY <= waterY + 6) {
                     const surfX = Math.round(fx + dirX * travel)
                     const surfY = Math.max(waterTop, Math.min(artH - 2, Math.round(impactY)))
-                    const surfW = Math.round(12 + au * 20)
+                    const surfW = Math.round(10 + au * 16)
                     for (let sx = -surfW; sx <= surfW; sx += 2) {
                         const normS = Math.abs(sx) / Math.max(1, surfW)
                         const sFade = (1 - normS) * arcAlpha
                         blendGlobalPx(
                             surfX + sx,
                             surfY,
-                            normS < 0.25 ? P.bubbleShine : normS < 0.55 ? P.foamLight : P.foamMid,
-                            sFade * 0.90
+                            normS < 0.25 ? P.bubbleShine : normS < 0.60 ? P.foamLight : P.foamMid,
+                            sFade * 0.85
                         )
-                        if (normS > 0.65 && surfY > waterTop) {
-                            blendGlobalPx(surfX + sx, surfY - 1, P.foamLight, sFade * 0.62)
-                        }
-                    }
-                }
-            }
-
-            // 3. Radiating Forked Demonic Sonic Pressure Shear Bolts Whipping Outward Across the Sky
-            const burstEnv = eu < 0.36 ? (eu - 0.30) / 0.06 : eu > 0.60 ? (0.76 - eu) / 0.16 : 1
-            for (let r = 0; r < 14; r++) {
-                const baseAng = (r / 14) * Math.PI * 2 + Math.sin(t * 11 + r) * 0.20
-                const boltLen = Math.round((18 + ((r * 7 + Math.floor(t * 24)) % 16)) * burstEnv)
-                for (let step = 7; step <= boltLen; step++) {
-                    const jitter = Math.sin(step * 1.65 + t * 30 + r) * 1.45
-                    const px = Math.round(fx + Math.cos(baseAng) * step - Math.sin(baseAng) * jitter)
-                    const py = Math.round(fy + Math.sin(baseAng) * step + Math.cos(baseAng) * jitter)
-                    const fade = (1 - step / Math.max(9, boltLen + 2)) * 0.86 * burstEnv
-                    const col =
-                        step < 11
-                            ? C.auraBlaze
-                            : step < boltLen - 4
-                              ? C.auraBright
-                              : step % 2 === 0
-                                ? C.auraCrimson
-                                : C.auraCore
-                    blendGlobalPx(px, py, col, fade)
-
-                    // Sharp secondary fork spur on alternating pressure bolts
-                    if (r % 2 === 0 && step === Math.floor(boltLen * 0.62)) {
-                        const forkAng = baseAng + (r % 4 === 0 ? 0.42 : -0.42)
-                        for (let fs = 1; fs <= 5; fs++) {
-                            const fpx = Math.round(px + Math.cos(forkAng) * fs)
-                            const fpy = Math.round(py + Math.sin(forkAng) * fs)
-                            blendGlobalPx(fpx, fpy, fs <= 2 ? C.auraCore : C.auraBright, fade * (0.85 - fs * 0.14))
-                        }
                     }
                 }
             }
