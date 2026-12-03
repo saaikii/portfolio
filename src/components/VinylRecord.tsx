@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 interface VinylRecordProps {
   isDarkMode?: boolean;
   isAttached?: boolean;
+  paused?: boolean;
 }
 
 const ART_SIZE = 64;
@@ -178,11 +179,11 @@ const PixelNoteDouble: React.FC<{ className?: string }> = React.memo(({ classNam
   </svg>
 ));
 
-export const VinylRecord: React.FC<VinylRecordProps> = React.memo(({ isAttached = false }) => {
+export const VinylRecord: React.FC<VinylRecordProps> = React.memo(({ isAttached = false, paused = false }) => {
   const [isHovered, setIsHovered] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const shouldSpin = isAttached;
+  const shouldSpin = isAttached && !paused;
 
   useEffect(() => {
     const canvas = canvasRef.current;

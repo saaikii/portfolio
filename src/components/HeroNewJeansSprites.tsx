@@ -5,6 +5,7 @@ interface HeroNewJeansSpritesProps {
   visible: boolean;
   isDarkMode: boolean;
   isDancing?: boolean;
+  paused?: boolean;
 }
 
 type SpriteFrameName =
@@ -993,12 +994,15 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
   visible,
   isDarkMode,
   isDancing = false,
+  paused = false,
 }) => {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const trailCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const shadowRefs = useRef<(HTMLDivElement | null)[]>([]);
   const isDancingRef = useRef(isDancing);
+  const isPausedRef = useRef(paused);
+  const syncPlaybackRef = useRef<(() => void) | null>(null);
 
   const [enteredByMember, setEnteredByMember] = useState<boolean[]>(() =>
     MEMBERS.map(() => false)
@@ -1027,6 +1031,11 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
       setNotesByMember(MEMBERS.map(() => []));
     }
   }, [isDancing]);
+
+  useEffect(() => {
+    isPausedRef.current = paused;
+    syncPlaybackRef.current?.();
+  }, [paused]);
 
   const memberArt = useMemo(() => {
     return MEMBERS.map((member) => {
@@ -1532,23 +1541,56 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
     let lastTime = performance.now();
     let beatClock = 0;
     let noteClock = 0;
+    let isInViewport = true;
     // Member-to-member social encounter cooldown (~6.5s grace on entry, then ~16-26s between duo chats)
     let nextEncounterEligibleAt = lastTime + 6500;
     let prevFrames: SpriteFrameName[] = [...initialFrames];
     let prevFacings: (1 | -1)[] = [...initialFacings];
     let prevEntered: boolean[] = [...initialEntered];
 
-    const onVisibility = () => {
-      if (!document.hidden) {
-        lastTime = performance.now();
+    const stopLoop = () => {
+      if (animId) {
+        cancelAnimationFrame(animId);
+        animId = 0;
       }
+    };
+
+    const startLoop = () => {
+      if (!animId && isInViewport && !document.hidden && !isPausedRef.current) {
+        lastTime = performance.now();
+        animId = requestAnimationFrame(tick);
+      }
+    };
+
+    const syncPlayback = () => {
+      if (isInViewport && !document.hidden && !isPausedRef.current) {
+        startLoop();
+      } else {
+        stopLoop();
+      }
+    };
+    syncPlaybackRef.current = syncPlayback;
+
+    const onVisibility = () => {
+      syncPlayback();
     };
     document.addEventListener("visibilitychange", onVisibility);
 
+    const io = new IntersectionObserver(
+      (entries) => {
+        isInViewport = entries[0]?.isIntersecting ?? false;
+        syncPlayback();
+      },
+      { threshold: 0 }
+    );
+    if (trackRef.current) {
+      io.observe(trackRef.current);
+    }
+
     const tick = (now: number) => {
-      if (document.hidden) {
+      if (document.hidden || !isInViewport || isPausedRef.current) {
+        animId = 0;
         lastTime = now;
-        animId = requestAnimationFrame(tick);
         return;
       }
 
@@ -1932,10 +1974,14 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
       }
 
       applyDomPositions(danceIdx, dancingNow, beatClock, bounds);
-      animId = requestAnimationFrame(tick);
+      if (isInViewport && !document.hidden && !isPausedRef.current) {
+        animId = requestAnimationFrame(tick);
+      } else {
+        animId = 0;
+      }
     };
 
-    animId = requestAnimationFrame(tick);
+    syncPlayback();
 
     const handleResize = () => {
       const updatedSlots = getStageSlots();
@@ -1960,7 +2006,9 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
 
     window.addEventListener("resize", handleResize, { passive: true });
     return () => {
-      cancelAnimationFrame(animId);
+      syncPlaybackRef.current = null;
+      stopLoop();
+      io.disconnect();
       window.removeEventListener("resize", handleResize);
       document.removeEventListener("visibilitychange", onVisibility);
       activeTimersRef.current.forEach((t) => clearTimeout(t));

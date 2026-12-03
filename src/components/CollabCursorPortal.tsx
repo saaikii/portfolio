@@ -32,6 +32,10 @@ export const CollabCursorPortal: React.FC<CollabCursorPortalProps> = ({
     let rafId = 0;
 
     const sync = () => {
+      if (document.hidden) {
+        rafId = 0;
+        return;
+      }
       const target = getTarget ? getTarget() : targetRef?.current ?? null;
       const tracker = trackerRef.current;
 
@@ -64,9 +68,17 @@ export const CollabCursorPortal: React.FC<CollabCursorPortalProps> = ({
       rafId = window.requestAnimationFrame(sync);
     };
 
+    const onVisibility = () => {
+      if (!document.hidden && !rafId) {
+        rafId = window.requestAnimationFrame(sync);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
     sync();
 
     return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, [active, targetRef, getTarget]);

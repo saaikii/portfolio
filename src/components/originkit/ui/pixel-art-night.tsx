@@ -8652,7 +8652,7 @@ export default function PixelArtNight(props: any) {
         let t = 0
         let last = -1
         let raf = 0
-        let isInViewport = true
+        let isInViewport = false
         let isPageVisible = typeof document !== "undefined" ? !document.hidden : true
 
         const stopLoop = () => {
@@ -10313,7 +10313,7 @@ export default function PixelArtNight(props: any) {
 
         const io = new IntersectionObserver(
             (entries) => {
-                isInViewport = entries[0]?.isIntersecting ?? true
+                isInViewport = entries[0]?.isIntersecting ?? false
                 if (isInViewport) startLoop()
                 else stopLoop()
             },
@@ -10328,7 +10328,11 @@ export default function PixelArtNight(props: any) {
         }
         document.addEventListener("visibilitychange", onVisibility)
 
-        startLoop()
+        const initialRect = root.getBoundingClientRect()
+        if (initialRect.width > 0 && initialRect.height > 0 && initialRect.bottom > 0 && initialRect.top < (window.innerHeight || 900)) {
+            isInViewport = true
+            startLoop()
+        }
 
         return () => {
             stopLoop()

@@ -212,6 +212,8 @@ interface BaseTargetBox {
 interface CollaborativeHeroCursorsProps {
   onComplete?: () => void;
   isVinylAttached?: boolean;
+  isVinylDocked?: boolean;
+  paused?: boolean;
 }
 
 const getIsVinylAlreadyAttached = () => {
@@ -227,12 +229,21 @@ const getIsVinylAlreadyAttached = () => {
 export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> = ({
   onComplete,
   isVinylAttached,
+  isVinylDocked: isVinylDockedProp,
+  paused = false,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isFinished, setIsFinished] = useState(false);
   const onCompleteRef = useRef(onComplete);
+  const isPausedRef = useRef(paused);
+  const syncLoopRef = useRef<(() => void) | null>(null);
 
-  const isVinylDocked = isVinylAttached ?? getIsVinylAlreadyAttached();
+  useEffect(() => {
+    isPausedRef.current = paused;
+    syncLoopRef.current?.();
+  }, [paused]);
+
+  const isVinylDocked = isVinylDockedProp ?? isVinylAttached ?? getIsVinylAlreadyAttached();
 
   // If vinyl record is already placed in the music player, hide the cursor assigned to it (Haerin)
   const activeCursors = useMemo(() => {
@@ -260,8 +271,10 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
 
   useEffect(() => {
     let active = true;
-    let animId: number;
+    let animId = 0;
     let startTime: number | null = null;
+    let pausedAt: number | null = null;
+    let isInViewport = true;
 
     const measure = () => {
       if (!containerRef.current) return;
@@ -392,9 +405,56 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
     }
     window.addEventListener("resize", measure);
 
+    const stopLoop = () => {
+      if (animId) {
+        cancelAnimationFrame(animId);
+        animId = 0;
+      }
+      if (pausedAt === null) {
+        pausedAt = performance.now();
+      }
+    };
+
+    const startLoop = () => {
+      if (!active || animId || !isInViewport || document.hidden || isPausedRef.current) return;
+      if (pausedAt !== null && startTime !== null) {
+        startTime += performance.now() - pausedAt;
+      }
+      pausedAt = null;
+      animId = requestAnimationFrame(tick);
+    };
+
+    const syncLoop = () => {
+      if (active && isInViewport && !document.hidden && !isPausedRef.current) {
+        startLoop();
+      } else {
+        stopLoop();
+      }
+    };
+    syncLoopRef.current = syncLoop;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        isInViewport = entries[0]?.isIntersecting ?? false;
+        syncLoop();
+      },
+      { threshold: 0 }
+    );
+    if (containerRef.current) {
+      io.observe(containerRef.current);
+    }
+
+    const onVisibility = () => {
+      syncLoop();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
     // High-performance RAF animation loop: pure direct GPU manipulation, ZERO React state re-renders!
     const tick = (now: number) => {
-      if (!active) return;
+      if (!active || !isInViewport || document.hidden || isPausedRef.current) {
+        animId = 0;
+        return;
+      }
       if (startTime === null) startTime = now;
       const frameTime = now - startTime;
 
@@ -644,14 +704,21 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
         }
       });
 
-      animId = requestAnimationFrame(tick);
+      if (active && isInViewport && !document.hidden && !isPausedRef.current) {
+        animId = requestAnimationFrame(tick);
+      } else {
+        animId = 0;
+      }
     };
 
-    animId = requestAnimationFrame(tick);
+    syncLoop();
 
     return () => {
       active = false;
-      cancelAnimationFrame(animId);
+      syncLoopRef.current = null;
+      stopLoop();
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("resize", measure);
       const isMobile = dimensionsRef.current.w < 768;
       activeTargetsRef.current.forEach((target, idx) => {

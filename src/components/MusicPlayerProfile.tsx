@@ -304,6 +304,7 @@ export const MusicPlayerProfile = React.memo(
       isHeroAnimating = true,
       onPlayingChange,
       isBloodMoonActive = false,
+      paused = false,
     }: {
       image: string;
       isDarkMode: boolean;
@@ -313,6 +314,7 @@ export const MusicPlayerProfile = React.memo(
       isHeroAnimating?: boolean;
       onPlayingChange?: (playing: boolean) => void;
       isBloodMoonActive?: boolean;
+      paused?: boolean;
     },
     ref,
   ) => {
@@ -458,7 +460,7 @@ export const MusicPlayerProfile = React.memo(
                 <PixelArtwork
                   src={image}
                   isDarkMode={isDarkMode}
-                  className={isDocked ? "anim-photo-bounce" : ""}
+                  className={isDocked && !paused ? "anim-photo-bounce" : ""}
                 />
               </motion.div>
             </div>
@@ -500,34 +502,34 @@ export const MusicPlayerProfile = React.memo(
                     fill="#3B82F6"
                     shadow="#1D4ED8"
                     highlight="#93C5FD"
-                    className={`transition-transform duration-300 ${isDocked ? "anim-glow-blue" : ""}`}
+                    className={`transition-transform duration-300 ${isDocked && !paused ? "anim-glow-blue" : ""}`}
                   />
                   <PixelHeart
                     fill="#EC4899"
                     shadow="#BE185D"
                     highlight="#F9A8D4"
-                    className={`transition-transform duration-300 ${isDocked ? "anim-glow-pink" : ""}`}
+                    className={`transition-transform duration-300 ${isDocked && !paused ? "anim-glow-pink" : ""}`}
                     style={{ animationDelay: "200ms" }}
                   />
                   <PixelHeart
                     fill="#EAB308"
                     shadow="#B45309"
                     highlight="#FEF08A"
-                    className={`transition-transform duration-300 ${isDocked ? "anim-glow-yellow" : ""}`}
+                    className={`transition-transform duration-300 ${isDocked && !paused ? "anim-glow-yellow" : ""}`}
                     style={{ animationDelay: "400ms" }}
                   />
                   <PixelHeart
                     fill="#22C55E"
                     shadow="#15803D"
                     highlight="#86EFAC"
-                    className={`transition-transform duration-300 ${isDocked ? "anim-glow-green" : ""}`}
+                    className={`transition-transform duration-300 ${isDocked && !paused ? "anim-glow-green" : ""}`}
                     style={{ animationDelay: "600ms" }}
                   />
                   <PixelHeart
                     fill="#A855F7"
                     shadow="#7E22CE"
                     highlight="#D8B4FE"
-                    className={`transition-transform duration-300 ${isDocked ? "anim-glow-purple" : ""}`}
+                    className={`transition-transform duration-300 ${isDocked && !paused ? "anim-glow-purple" : ""}`}
                     style={{ animationDelay: "800ms" }}
                   />
                 </motion.div>
@@ -550,7 +552,7 @@ export const MusicPlayerProfile = React.memo(
                 className="flex flex-col w-full"
               >
                 {/* Pixel Progress Bar */}
-                <PlayerProgressBar isPlaying={isPlaying} isDarkMode={isDarkMode} isBloodMoonActive={isBloodMoonActive} />
+                <PlayerProgressBar isPlaying={isPlaying && !paused} isDarkMode={isDarkMode} isBloodMoonActive={isBloodMoonActive} />
 
                 {/* Pixel Controls */}
                 <div className="flex items-center justify-center gap-5">

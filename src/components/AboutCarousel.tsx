@@ -352,6 +352,7 @@ interface AboutCarouselProps {
   imgDark: any;
   isMobileDevice: boolean;
   isBloodMoonActive?: boolean;
+  isVisible?: boolean;
   isMobilePortraitOpen: boolean;
   setIsMobilePortraitOpen: (open: boolean) => void;
   isPortraitHovered: boolean;
@@ -387,6 +388,7 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
   imgDark,
   isMobileDevice,
   isBloodMoonActive = false,
+  isVisible = true,
   isMobilePortraitOpen,
   setIsMobilePortraitOpen,
   isPortraitHovered,
@@ -527,6 +529,12 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
     };
   }, [aboutScrollProgress]);
 
+  useEffect(() => {
+    if (!isVisible) {
+      setIsScrollingInAbout(false);
+    }
+  }, [isVisible]);
+
   return (
     <div
       onTouchStart={handleTouchStart}
@@ -547,7 +555,7 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
           {slides.map((s, idx) => {
             const isActive = activeSlide === idx;
             const isSecondaryTab = s.id === "academic" || s.id === "certifications";
-            const shouldShake = isSecondaryTab && isScrollingInAbout && activeSlide === 0;
+            const shouldShake = isVisible && isSecondaryTab && isScrollingInAbout && activeSlide === 0;
 
             return (
               <motion.button
@@ -895,7 +903,7 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                       borderStyle: "solid",
                     }}
                     animate={{
-                      borderColor: !isMobilePortraitOpen
+                      borderColor: !isMobilePortraitOpen && isVisible
                         ? [
                             `rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.25)`,
                             `rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.75)`,
@@ -903,13 +911,17 @@ export const AboutCarousel: React.FC<AboutCarouselProps> = ({
                           ]
                         : `rgba(var(--theme-color-rgb, ${activeTheme.rgb.join(",")}), 0.2)`,
                     }}
-                    transition={{
-                      borderColor: {
-                        duration: 2.2,
-                        repeat: Infinity,
-                        ease: "easeInOut",
-                      },
-                    }}
+                    transition={
+                      !isMobilePortraitOpen && isVisible
+                        ? {
+                            borderColor: {
+                              duration: 2.2,
+                              repeat: Infinity,
+                              ease: "easeInOut",
+                            },
+                          }
+                        : { duration: 0.2 }
+                    }
                     onClick={() => setIsMobilePortraitOpen(!isMobilePortraitOpen)}
                   >
                     <ChevronLeft

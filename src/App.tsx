@@ -1064,7 +1064,7 @@ const VirtualProjectCard = ({
         setIsVisible(entry.isIntersecting);
       },
       {
-        rootMargin: "350px 0px 350px 0px", // Prefetch 350px above/below viewport to ensure smooth visual entry
+        rootMargin: "100px 0px 100px 0px", // Prefetch 100px above/below viewport for smooth entry while aggressively unmounting offscreen cards
         threshold: 0.01,
       }
     );
@@ -1590,9 +1590,6 @@ export default function App() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isFooterLanded, setIsFooterLanded] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
-  const isHomeAlive = useMemo(() => activeSection === "home" || activeSection === "about", [activeSection]);
-  const isAboutAlive = useMemo(() => activeSection === "home" || activeSection === "about" || activeSection === "works", [activeSection]);
-  const isWorksAlive = useMemo(() => activeSection === "about" || activeSection === "works", [activeSection]);
   const [showCookieConsent, setShowCookieConsent] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [isProjectModalActive, setIsProjectModalActive] = useState(false);
@@ -2646,14 +2643,27 @@ export default function App() {
   const vinylAttachStartPosRef = useRef({ x: 0, y: 0 });
 
   const heroContainerRef = useRef<HTMLDivElement>(null);
+  const aboutScrollRef = useRef<HTMLElement>(null);
+  const skillsRef = useRef<HTMLDivElement>(null);
   const worksRef = useRef<HTMLElement>(null);
   const footerRef = useRef<HTMLElement>(null);
+  const isHeroInView = useInView(heroContainerRef, { margin: "80px 0px" });
+  const isAboutInView = useInView(aboutScrollRef, { margin: "120px 0px" });
+  const isSkillsInView = useInView(skillsRef, { margin: "120px 0px" });
+  const isWorksInView = useInView(worksRef, { margin: "80px 0px" });
   const isFooterNearView = useInView(footerRef, { margin: "500px 0px" });
   const isFooterInView = useInView(footerRef, { amount: 0.22 });
+  const [hasFooterMounted, setHasFooterMounted] = useState(false);
   const [footerBloodReady, setFooterBloodReady] = useState(false);
   const [hasPlayedBloodTransition, setHasPlayedBloodTransition] = useState(false);
   const curvedMenuClosedAtRef = useRef(0);
   const prevCurvedMenuOpenRef = useRef(isCurvedMenuOpen);
+
+  useEffect(() => {
+    if (isFooterNearView) {
+      setHasFooterMounted(true);
+    }
+  }, [isFooterNearView]);
 
   useEffect(() => {
     if (prevCurvedMenuOpenRef.current && !isCurvedMenuOpen) {
@@ -2663,12 +2673,17 @@ export default function App() {
   }, [isCurvedMenuOpen]);
 
   useEffect(() => {
+    if (!isDarkMode) {
+      if (footerBloodReady) setFooterBloodReady(false);
+      if (hasPlayedBloodTransition) setHasPlayedBloodTransition(false);
+      return;
+    }
     if (!isBloodMoonActive) {
       if (!footerBloodReady) return;
-      if (isCurvedMenuOpen || isCompactMenuOpen) return;
+      if (!isFooterInView || isCurvedMenuOpen || isCompactMenuOpen) return;
 
       const elapsedSinceMenuClosed = performance.now() - curvedMenuClosedAtRef.current;
-      const delayMs = elapsedSinceMenuClosed < 480 ? Math.max(160, 480 - elapsedSinceMenuClosed) : 120;
+      const delayMs = elapsedSinceMenuClosed < 480 ? Math.max(160, 480 - elapsedSinceMenuClosed) : 140;
       const timer = window.setTimeout(() => {
         setFooterBloodReady(false);
         setHasPlayedBloodTransition(false);
@@ -2688,7 +2703,7 @@ export default function App() {
       setFooterBloodReady(true);
     }, delayMs);
     return () => window.clearTimeout(timer);
-  }, [isBloodMoonActive, hasPlayedBloodTransition, footerBloodReady, isFooterInView, isCurvedMenuOpen, isCompactMenuOpen]);
+  }, [isDarkMode, isBloodMoonActive, hasPlayedBloodTransition, footerBloodReady, isFooterInView, isCurvedMenuOpen, isCompactMenuOpen]);
 
   const heroScroll = useScroll({
     target: heroContainerRef,
@@ -2699,6 +2714,10 @@ export default function App() {
     target: worksRef,
     offset: ["start start", "end end"],
   });
+
+  const [isHeroInteractiveVisible, setIsHeroInteractiveVisible] = useState(true);
+  const [isHeroOverlayVisible, setIsHeroOverlayVisible] = useState(true);
+  const [hasAboutEnteredView, setHasAboutEnteredView] = useState(false);
 
   // Timelines manual toggle state
   // (Auto-opening on scroll removed for clean manual control)
@@ -2711,8 +2730,14 @@ export default function App() {
   useEffect(() => {
     const checkSimulationState = () => {
       const latest = heroScroll.get() || 0;
+      const nextInteractive = latest < 0.12 && isHeroInView;
+      setIsHeroInteractiveVisible((prev) => (prev !== nextInteractive ? nextInteractive : prev));
+
+      const nextOverlay = latest < 0.99 && isHeroInView;
+      setIsHeroOverlayVisible((prev) => (prev !== nextOverlay ? nextOverlay : prev));
+
       const isActive =
-        latest <= 0.25 && !isMobileDevice && activeSection === "home" && !isCurvedMenuOpen;
+        latest <= 0.14 && !isMobileDevice && isHeroInView && !isCurvedMenuOpen && !isGameOverOpen;
 
       if (isActive !== isSimulationActiveRef.current) {
         isSimulationActiveRef.current = isActive;
@@ -2743,11 +2768,23 @@ export default function App() {
     checkSimulationState();
     const unsub = heroScroll.on("change", checkSimulationState);
     return () => unsub();
-  }, [isMobileDevice, activeSection, heroScroll, isCurvedMenuOpen]);
+  }, [isMobileDevice, isHeroInView, heroScroll, isCurvedMenuOpen, isGameOverOpen]);
 
-  const aboutScrollRef = useRef<HTMLElement>(null);
   const aboutScrollProgress = useMotionValue(0);
   const aboutEntranceProgress = useMotionValue(0);
+
+  useEffect(() => {
+    const syncAboutEntered = (latest: number) => {
+      const next = latest > 0.001;
+      setHasAboutEnteredView((prev) => (prev !== next ? next : prev));
+    };
+    syncAboutEntered(aboutEntranceProgress.get() || 0);
+    return aboutEntranceProgress.on("change", syncAboutEntered);
+  }, [aboutEntranceProgress]);
+
+  const isHomeAlive = isHeroInView && isHeroOverlayVisible;
+  const isAboutAlive = isAboutInView && hasAboutEnteredView;
+  const isWorksAlive = isWorksInView;
 
   const scale = useTransform(
     heroScroll,
@@ -4081,7 +4118,11 @@ export default function App() {
             className="sticky top-0 h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-transparent pointer-events-none isolate"
           >
             {/* Real-time Collaborative Multi-Cursor Multiplier Effect on Hero Elements */}
-            <CollaborativeHeroCursors onComplete={handleHeroAnimComplete} isVinylAttached={isVinylAttached} />
+            <CollaborativeHeroCursors
+              onComplete={handleHeroAnimComplete}
+              isVinylAttached={isVinylAttached}
+              paused={!isHomeAlive || isCurvedMenuOpen || isGameOverOpen}
+            />
 
             <motion.div
               style={{
@@ -4118,10 +4159,11 @@ export default function App() {
                       translations={TRANSLATIONS[currentLang]}
                       isHeroAnimating={isHeroAnimating}
                       onPlayingChange={setIsMusicPlaying}
+                      paused={!isHeroInteractiveVisible || isCurvedMenuOpen || isGameOverOpen}
                     />
                   </Suspense>
                   <AnimatePresence>
-                    {isMusicPlayerDocked && isVinylDragging && (
+                    {isHeroInteractiveVisible && isMusicPlayerDocked && isVinylDragging && (
                       <motion.div
                         initial={{ opacity: 0, scale: 0.85 }}
                         animate={{ opacity: 1, scale: 1 }}
@@ -4189,7 +4231,11 @@ export default function App() {
                   className={`hidden md:block absolute top-0 left-0 w-32 md:w-40 h-32 md:h-40 cursor-grab active:cursor-grabbing select-none pointer-events-auto will-change-transform ${isVinylAttached ? "z-30" : "z-45"}`}
                 >
                   <Suspense fallback={null}>
-                    <VinylRecord isDarkMode={isDarkMode} isAttached={isVinylAttached && !isCurvedMenuOpen} />
+                    <VinylRecord
+                      isDarkMode={isDarkMode}
+                      isAttached={isVinylAttached && !isCurvedMenuOpen}
+                      paused={!isHeroInteractiveVisible || isCurvedMenuOpen || isGameOverOpen}
+                    />
                   </Suspense>
                 </div>
               </motion.div>
@@ -4204,6 +4250,7 @@ export default function App() {
                 visible={!isHeroAnimating && !isAppLoading}
                 isDarkMode={isDarkMode}
                 isDancing={isVinylAttached && isMusicPlaying}
+                paused={!isHeroInteractiveVisible || isCurvedMenuOpen || isGameOverOpen}
               />
             </motion.div>
 
@@ -4356,6 +4403,7 @@ export default function App() {
                   <AboutCarousel
                     isDarkMode={isDarkMode}
                     isBloodMoonActive={isBloodMoonActive}
+                    isVisible={isAboutAlive && !isCurvedMenuOpen && !isGameOverOpen}
                     activeTheme={activeTheme}
                     currentLang={currentLang}
                     translations={TRANSLATIONS}
@@ -4388,10 +4436,14 @@ export default function App() {
 
         {/* Sticky Stickers Section */}
         <div
-          style={{ visibility: (isAboutAlive || isWorksAlive) ? "visible" : "hidden" }}
+          ref={skillsRef}
+          style={{ visibility: isSkillsInView ? "visible" : "hidden" }}
           className="relative z-10 w-full h-[220vh] -mb-[120vh]"
         >
-          <div className="sticky top-0 h-screen w-full flex items-center justify-center overflow-hidden pointer-events-auto">
+          <div
+            style={{ display: isSkillsInView ? undefined : "none" }}
+            className="sticky top-0 h-screen w-full flex items-center justify-center overflow-hidden pointer-events-auto"
+          >
             <Suspense fallback={null}>
               <Marquee isDarkMode={isDarkMode} />
             </Suspense>
@@ -4651,7 +4703,7 @@ export default function App() {
             isDarkMode ? "bg-black" : "bg-[#38BDF8]"
           }`}
         >
-          {isFooterNearView && (
+          {hasFooterMounted && (
             <Suspense fallback={null}>
               <PixelArtNight
                 mode={isDarkMode ? "night" : "day"}
