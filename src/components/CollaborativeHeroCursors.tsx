@@ -77,30 +77,6 @@ const DESKTOP_TARGETS: ElementTarget[] = [
     flightDur: 540,
     dragDur: 820,
   },
-  // Minji: Drags Music Player directly into the Dock Station outline
-  {
-    id: "music-player",
-    cursorId: "minji",
-    label: "Player · 384 x 180",
-    domSelector: "#hero-music-player",
-    offset: { x: -220, y: -140 },
-    curveOffset: 35,
-    startDelay: 60,
-    flightDur: 500,
-    dragDur: 780,
-  },
-  // Haerin: Drags Vinyl Record and places it on the ground outside the Music Player
-  {
-    id: "vinyl-disc",
-    cursorId: "haerin",
-    label: "Vinyl · 160 x 160",
-    domSelector: "#hero-vinyl-disc",
-    offset: { x: -260, y: -160 },
-    curveOffset: -30,
-    startDelay: 280,
-    flightDur: 540,
-    dragDur: 840,
-  },
   // Hyein: Drags the Navigation trigger button
   {
     id: "nav-menu",
@@ -211,25 +187,11 @@ interface BaseTargetBox {
 
 interface CollaborativeHeroCursorsProps {
   onComplete?: () => void;
-  isVinylAttached?: boolean;
-  isVinylDocked?: boolean;
   paused?: boolean;
 }
 
-const getIsVinylAlreadyAttached = () => {
-  try {
-    const consent = localStorage.getItem("cookieConsent");
-    const storage = consent === "true" ? localStorage : sessionStorage;
-    return storage.getItem("vinylAttached") === "true";
-  } catch {
-    return false;
-  }
-};
-
 export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> = ({
   onComplete,
-  isVinylAttached,
-  isVinylDocked: isVinylDockedProp,
   paused = false,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -243,15 +205,7 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
     syncLoopRef.current?.();
   }, [paused]);
 
-  const isVinylDocked = isVinylDockedProp ?? isVinylAttached ?? getIsVinylAlreadyAttached();
-
-  // If vinyl record is already placed in the music player, hide the cursor assigned to it (Haerin)
-  const activeCursors = useMemo(() => {
-    if (isVinylDocked) {
-      return HERO_CURSORS.filter((c) => c.id !== "haerin");
-    }
-    return HERO_CURSORS;
-  }, [isVinylDocked]);
+  const activeCursors = HERO_CURSORS;
 
   useEffect(() => {
     onCompleteRef.current = onComplete;
@@ -265,8 +219,6 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
   const activeTargetsRef = useRef<ElementTarget[]>(DESKTOP_TARGETS);
   const cachedBoxesRef = useRef<BaseTargetBox[]>([]);
   const targetElsRef = useRef<(HTMLElement | null)[]>([]);
-  const vinylElRef = useRef<HTMLElement | null>(null);
-  const dockStationRef = useRef<HTMLElement | null>(null);
   const dimensionsRef = useRef({ w: 1200, h: 800 });
 
   useEffect(() => {
@@ -286,47 +238,7 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
       const isMobile = w < 768;
       let targets = isMobile ? MOBILE_TARGETS : DESKTOP_TARGETS;
 
-      // When the user has already placed the vinyl disc, do not animate/drag it from outside
-      if (isVinylDocked) {
-        targets = targets.filter((t) => t.id !== "vinyl-disc");
-      }
       activeTargetsRef.current = targets;
-
-      const dockStation = document.getElementById("dock-station");
-      dockStationRef.current = dockStation;
-      vinylElRef.current = document.getElementById("hero-vinyl-disc");
-
-      // Calculate dock station position
-      let dockDest = {
-        x: w - 80 - 370 / 2,
-        y: h - 80 - 170 / 2,
-        w: 370,
-        h: 170,
-      };
-
-      if (dockStation) {
-        const dRect = dockStation.getBoundingClientRect();
-        if (dRect.width > 0 && dRect.height > 0) {
-          dockDest = {
-            x: dRect.left - cBox.left + dRect.width / 2,
-            y: dRect.top - cBox.top + dRect.height / 2,
-            w: dRect.width,
-            h: dRect.height,
-          };
-        }
-      }
-
-      // Music player and vinyl dimensions & targets
-      const playerW = isMobile ? 300 : 384;
-      const playerH = isMobile ? 140 : 180;
-      const playerFinalX = isMobile ? w * 0.5 - playerW / 2 : dockDest.x - playerW / 2;
-      const playerFinalY = isMobile ? 130 - playerH / 2 : dockDest.y - playerH / 2;
-
-      const vinylW = isMobile ? 128 : 160;
-      const vinylH = isMobile ? 128 : 160;
-      const floorTop = h - 30;
-      const vinylFinalX = isMobile ? w * 0.5 - vinylW / 2 : playerFinalX - vinylW - 40;
-      const vinylFinalY = floorTop - vinylH;
 
       // Cache target DOM elements and their base positions
       targetElsRef.current = targets.map((t) =>
@@ -336,21 +248,7 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
       cachedBoxesRef.current = targets.map((target, idx) => {
         let baseRect = { x: w * 0.5 - 100, y: h * 0.5 - 40, w: 200, h: 80 };
 
-        if (target.id === "music-player") {
-          baseRect = {
-            x: playerFinalX,
-            y: playerFinalY,
-            w: playerW,
-            h: playerH,
-          };
-        } else if (target.id === "vinyl-disc") {
-          baseRect = {
-            x: vinylFinalX,
-            y: vinylFinalY,
-            w: vinylW,
-            h: vinylH,
-          };
-        } else if (!target.domSelector) {
+        if (!target.domSelector) {
           // Ambient mobile helper cursor target box near center-top / bottom-right
           const isMinji = target.cursorId === "minji";
           baseRect = {
@@ -463,38 +361,15 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
 
       // Sequence terminates at 2350ms
       if (frameTime >= 2350) {
-        // Clean up inline styles: headings return to natural CSS, player and vinyl remain at docked position
+        // Clean up inline styles: headings return to natural CSS
         currentTargets.forEach((target, idx) => {
           const el = targetElsRef.current[idx];
           if (el) {
-            if (target.id === "music-player" || target.id === "vinyl-disc") {
-              const box = cachedBoxesRef.current[idx];
-              if (box) {
-                el.style.transform = `translate3d(${box.baseRect.x}px, ${box.baseRect.y}px, 0px)`;
-              }
-              el.style.opacity = "1";
-            } else {
-              el.style.transform = "";
-              el.style.opacity = "1";
-            }
+            el.style.transform = "";
+            el.style.opacity = "1";
           }
         });
 
-        if (isVinylDocked) {
-          const vinylEl = vinylElRef.current;
-          const playerBox = cachedBoxesRef.current.find((b) => b.target.id === "music-player");
-          if (vinylEl && playerBox) {
-            const vOffset = isMobile ? 24 : 28;
-            const vOffsetY = isMobile ? 6 : 10;
-            vinylEl.style.transform = `translate3d(${playerBox.baseRect.x - vOffset}px, ${playerBox.baseRect.y + vOffsetY}px, 0px)`;
-            vinylEl.style.opacity = "1";
-          }
-        }
-
-        const dockStation = dockStationRef.current;
-        if (dockStation) {
-          dockStation.classList.remove("border-dashed", "border-zinc-500", "opacity-50");
-        }
         setIsFinished(true);
         onCompleteRef.current?.();
         return; // stop RAF loop
@@ -515,7 +390,6 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
         const targetEl = targetElsRef.current[targetIdx];
 
         const { offset, curveOffset, startDelay, flightDur, dragDur } = target;
-        const isAbsoluteCoord = target.id === "music-player" || target.id === "vinyl-disc";
 
         const startPos = {
           x: cursor.startRatio.x * w,
@@ -666,40 +540,12 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
 
         // Apply smooth styles directly to target element
         if (targetEl) {
-          if (isAbsoluteCoord) {
-            const curX = baseRect.x + currentDragOffsetX;
-            const curY = baseRect.y + currentDragOffsetY;
-            if (frameTime < tDropEnd) {
-              targetEl.style.transform = `translate3d(${curX}px, ${curY}px, 0px) scale(${currentScale})`;
-              targetEl.style.opacity = `${currentOpacity}`;
-            } else {
-              targetEl.style.transform = `translate3d(${baseRect.x}px, ${baseRect.y}px, 0px)`;
-              targetEl.style.opacity = "1";
-            }
-
-            // If vinyl is already attached in the music player, make the vinyl disc track cleanly with the music player
-            if (isVinylDocked && target.id === "music-player") {
-              const vinylEl = vinylElRef.current;
-              if (vinylEl) {
-                const vOffset = isMobile ? 24 : 28;
-                const vOffsetY = isMobile ? 6 : 10;
-                if (frameTime < tDropEnd) {
-                  vinylEl.style.transform = `translate3d(${curX - vOffset}px, ${curY + vOffsetY}px, 0px) scale(${currentScale})`;
-                  vinylEl.style.opacity = `${currentOpacity}`;
-                } else {
-                  vinylEl.style.transform = `translate3d(${baseRect.x - vOffset}px, ${baseRect.y + vOffsetY}px, 0px)`;
-                  vinylEl.style.opacity = "1";
-                }
-              }
-            }
+          if (frameTime < tDropEnd) {
+            targetEl.style.transform = `translate3d(${currentDragOffsetX}px, ${currentDragOffsetY}px, 0px) scale(${currentScale})`;
+            targetEl.style.opacity = `${currentOpacity}`;
           } else {
-            if (frameTime < tDropEnd) {
-              targetEl.style.transform = `translate3d(${currentDragOffsetX}px, ${currentDragOffsetY}px, 0px) scale(${currentScale})`;
-              targetEl.style.opacity = `${currentOpacity}`;
-            } else {
-              targetEl.style.transform = "";
-              targetEl.style.opacity = "1";
-            }
+            targetEl.style.transform = "";
+            targetEl.style.opacity = "1";
           }
         }
       });
@@ -720,35 +566,15 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
       io.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("resize", measure);
-      const isMobile = dimensionsRef.current.w < 768;
       activeTargetsRef.current.forEach((target, idx) => {
         const el = targetElsRef.current[idx];
         if (el) {
-          if (target.id === "music-player" || target.id === "vinyl-disc") {
-            const box = cachedBoxesRef.current[idx];
-            if (box) {
-              el.style.transform = `translate3d(${box.baseRect.x}px, ${box.baseRect.y}px, 0px)`;
-            }
-            el.style.opacity = "1";
-          } else {
-            el.style.transform = "";
-            el.style.opacity = "1";
-          }
+          el.style.transform = "";
+          el.style.opacity = "1";
         }
       });
-
-      if (isVinylDocked) {
-        const vinylEl = vinylElRef.current;
-        const playerBox = cachedBoxesRef.current.find((b) => b.target.id === "music-player");
-        if (vinylEl && playerBox) {
-          const vOffset = isMobile ? 24 : 28;
-          const vOffsetY = isMobile ? 6 : 10;
-          vinylEl.style.transform = `translate3d(${playerBox.baseRect.x - vOffset}px, ${playerBox.baseRect.y + vOffsetY}px, 0px)`;
-          vinylEl.style.opacity = "1";
-        }
-      }
     };
-  }, [isVinylDocked, activeCursors]);
+  }, [activeCursors]);
 
   if (isFinished) {
     return null;
