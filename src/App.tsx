@@ -53,11 +53,6 @@ import TextEmerge from "./components/TextEmerge";
 import { AboutCarousel } from "./components/AboutCarousel";
 import { PixelTransitionOverlay } from "./components/PixelTransitionOverlay";
 import { PixelCursor } from "./components/PixelCursor";
-import {
-  HeroPixelCat,
-  type CatLiveState,
-  type CatEncounterSignal,
-} from "./components/HeroPixelCat";
 import { HeroNewJeansSprites } from "./components/HeroNewJeansSprites";
 import { PixelCornerBrackets } from "./components/PixelCornerBrackets";
 import { PixelMenuTriggerIcon } from "./components/PixelMenuTriggerIcon";
@@ -1904,15 +1899,6 @@ export default function App() {
 
   const handleHeroAnimComplete = useCallback(() => {
     setIsHeroAnimating(false);
-  }, []);
-
-  const catLiveRef = useRef<CatLiveState | null>(null);
-  const catEncounterSignalRef = useRef<CatEncounterSignal | null>(null);
-  const handleCatEncounter = useCallback((fromX: number) => {
-    catEncounterSignalRef.current = {
-      id: (catEncounterSignalRef.current?.id ?? 0) + 1,
-      fromX,
-    };
   }, []);
 
   const isAnyModalOpenRef = useRef(false);
@@ -4209,32 +4195,15 @@ export default function App() {
               </motion.div>
             </div>
 
-            {/* Interactive 16-bit NewJeans Member Companions — walk onto Hero floor after cursor intro and dance to the vinyl */}
+            {/* Interactive 16-bit NewJeans PPG Companions — fly across the hero sky and sync-dance to the vinyl */}
             <motion.div
               style={{ opacity: physicsOpacity, display: physicsDisplay }}
-              className="absolute inset-0 z-[33] w-full h-screen pointer-events-none"
+              className="absolute inset-0 z-[36] md:z-[33] w-full h-screen pointer-events-none"
             >
               <HeroNewJeansSprites
                 visible={!isHeroAnimating && !isAppLoading}
                 isDarkMode={isDarkMode}
                 isDancing={isVinylAttached && isMusicPlaying}
-                catLiveRef={catLiveRef}
-                onCatEncounter={handleCatEncounter}
-              />
-            </motion.div>
-
-            {/* Wandering Pixel Cat Companion — appears along the Hero floor after collaborative cursor intro completes */}
-            <motion.div
-              style={{ opacity: physicsOpacity, display: physicsDisplay }}
-              className="absolute inset-0 z-[32] w-full h-screen pointer-events-none"
-            >
-              <HeroPixelCat
-                visible={!isHeroAnimating && !isAppLoading}
-                isDarkMode={isDarkMode}
-                accentHex={activeTheme.hex}
-                isVibing={isVinylAttached && isMusicPlaying}
-                liveStateRef={catLiveRef}
-                encounterSignalRef={catEncounterSignalRef}
               />
             </motion.div>
 

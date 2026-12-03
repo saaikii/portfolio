@@ -4718,6 +4718,8 @@ function drawBloodKraken(
             const absDx = Math.abs(dx)
             const waveBit = (dx + Math.floor(t * 3.4)) & 3
             if (waveBit === 0 && absDx > 2) continue
+            const rippleOffset = Math.round(Math.sin(dx * 0.44 + t * 3.8) * 0.56)
+            const wy = cy + rippleOffset
             const edgeFade = absDx > span * 0.72
             const col =
                 edgeFade
@@ -4727,12 +4729,12 @@ function drawBloodKraken(
                       : waveBit === 1
                         ? P.foamMid
                         : P.foamDark
-            plot(cx + dx, cy, col)
+            plot(cx + dx, wy, col)
             if (absDx < span - 1 && ((dx + Math.floor(t * 2)) & 1) === 0) {
-                plot(cx + dx, cy + 1, absDx < span * 0.45 ? P.reflDark : P.reflMid)
+                plot(cx + dx, wy + 1, absDx < span * 0.45 ? P.reflDark : P.reflMid)
             }
             if (intensity > 0.85 && absDx < span * 0.55 && (Math.abs(dx + Math.floor(t * 5)) % 7 === 0)) {
-                plot(cx + dx, cy - 1, absDx < span * 0.28 ? P.bubbleShine : P.foamLight)
+                plot(cx + dx, wy - 1, absDx < span * 0.28 ? P.bubbleShine : P.foamLight)
             }
         }
     }
@@ -4790,7 +4792,7 @@ function drawBloodKraken(
         }
 
         const baseHalf = thickTier === 2 ? Math.max(2, Math.round(3.3 * scale)) : Math.max(1, Math.round(2.1 * scale))
-        const steps = Math.max(wholeLen + 2, Math.round(wholeLen * 1.3))
+        const steps = Math.max(wholeLen * 2 + 2, Math.round(wholeLen * 2.2))
 
         type TSpinePt = {
             px: number
@@ -4807,10 +4809,11 @@ function drawBloodKraken(
         let prevY = anchorY
         for (let i = 0; i <= steps; i++) {
             const frac = i / Math.max(1, steps)
-            const tipWhip = frac > 0.64 ? Math.pow((frac - 0.64) / 0.36, 1.45) * curlSign * 3.1 * scale : 0
+            const tipWhip = frac > 0.60 ? Math.pow((frac - 0.60) / 0.40, 1.38) * curlSign * 3.4 * scale : 0
+            const arcCurve = Math.sin(frac * 2.15 + 0.28) - Math.sin(0.28)
             const wave =
-                curlSign * bendAmp * Math.sin(frac * 2.45 + phase * 0.4) +
-                Math.sin(t * freq + phase - frac * 3.8) * ((1.1 + frac * 3.5) * scale) -
+                curlSign * bendAmp * arcCurve +
+                Math.sin(t * freq + phase - frac * 3.8) * ((0.9 + frac * 3.6) * scale) -
                 tipWhip
             const fx = anchorX + wave
             const fy = anchorY - frac * wholeLen
@@ -4827,10 +4830,10 @@ function drawBloodKraken(
             prevX = fx
             prevY = fy
 
-            // Subtle flared muscular base tapering smoothly into an armored whip
+            // Subtle flared muscular base tapering smoothly into a solid armored whip
             const baseFlare = frac < 0.14 ? (1 - frac / 0.14) * 0.65 * scale : 0
-            const taper = baseHalf * (1 - Math.pow(frac, 1.28)) + baseFlare
-            const rad = Math.max(0, Math.round(taper))
+            const taper = baseHalf * (1 - Math.pow(frac, 1.45)) + baseFlare
+            const rad = frac < 0.90 ? Math.max(1, Math.round(taper)) : Math.max(0, Math.round(taper))
             spine.push({ px, py, nx, ny, rad, frac, sIdx: i })
         }
 
@@ -4935,15 +4938,15 @@ function drawBloodKraken(
             }
         }
 
-        // Hooked bone-blade terminal claw & dripping sea-water droplets on raised whips
+        // Hooked bone-blade terminal claw (tightly connected to spine tip) & dripping sea-water droplets
         if (spine.length > 5 && wholeLen > 6) {
             const last = spine[spine.length - 1]
             const dirX = Math.round(Math.sign(last.nx) || curlSign)
-            plot(last.px - dirX, last.py - 1, P.boneLight)
-            plot(last.px - dirX * 2, last.py, P.barnacleMid)
+            plot(last.px, last.py - 1, P.boneLight)
+            plot(last.px - dirX, last.py - 1, P.barnacleMid)
             plot(last.px - dirX, last.py, P.outline)
-            plot(last.px, last.py - 2, P.boneLight)
-            plot(last.px, last.py - 3, P.outline)
+            plot(last.px + dirX, last.py - 1, P.outline)
+            plot(last.px, last.py - 2, P.outline)
 
             // Subtle falling water droplets off curled tip
             if (wholeLen > 14 * scale) {
@@ -4955,6 +4958,99 @@ function drawBloodKraken(
         }
 
         drawWaterlineFoam(anchorX, anchorY, baseHalf + 4, 1.0)
+    }
+
+    const drawTentacleArch = (
+        startX: number,
+        endX: number,
+        baseY: number,
+        archHeight: number,
+        phase: number,
+        dirSign: 1 | -1,
+        thickTier: 1 | 2
+    ) => {
+        if (archHeight < 2.2) return
+        const midX = (startX + endX) * 0.5 + Math.sin(t * 1.9 + phase) * 2.2 * scale
+        const ctrlY = baseY - archHeight * 1.92
+        const baseRad = thickTier === 2 ? Math.max(2, Math.round(2.8 * scale)) : Math.max(1, Math.round(1.9 * scale))
+        const span = Math.abs(endX - startX)
+        const steps = Math.max(24, Math.round((span + archHeight * 2) * 1.35))
+
+        type ArchPt = { px: number; py: number; nx: number; ny: number; rad: number; f: number; idx: number }
+        const pts: ArchPt[] = []
+        for (let i = 0; i <= steps; i++) {
+            const f = i / steps
+            const inv = 1 - f
+            const waveY = Math.sin(f * Math.PI * 2 - t * 2.6 + phase) * 0.7 * scale * Math.sin(f * Math.PI)
+            const fx = inv * inv * startX + 2 * inv * f * midX + f * f * endX
+            const fy = inv * inv * baseY + 2 * inv * f * ctrlY + f * f * baseY + waveY
+            const py = Math.round(fy)
+            if (py < 0 || py > baseY + 1) continue
+
+            const tx = 2 * inv * (midX - startX) + 2 * f * (endX - midX)
+            const ty = 2 * inv * (ctrlY - baseY) + 2 * f * (baseY - ctrlY)
+            const tLen = Math.hypot(tx, ty) || 1
+            // Upper outward dorsal normal points upward out of the sea arch
+            const nx = (ty / tLen) * dirSign
+            const ny = (-tx / tLen) * dirSign
+            const swell = Math.sin(f * Math.PI) * 0.35 * baseRad
+            const rad = Math.max(1, Math.round(baseRad * 0.75 + swell))
+            pts.push({ px: Math.round(fx), py, nx, ny, rad, f, idx: i })
+        }
+
+        if (pts.length < 3) return
+
+        // Submerged shadow beneath the sea-serpent loop
+        for (const rootX of [Math.round(startX), Math.round(endX)]) {
+            for (let dy = 1; dy <= 3; dy++) {
+                const hw = Math.max(1, 4 - dy)
+                for (let rx = -hw; rx <= hw; rx++) {
+                    plot(rootX + rx, baseY + dy, dy === 1 ? P.reflDark : P.reflMid)
+                }
+            }
+        }
+
+        for (let i = 0; i < pts.length; i++) {
+            const pt = pts[i]
+            const oR = pt.rad + 1
+            const oR2 = oR * oR + 0.35
+            for (let oy = -oR; oy <= oR; oy++) {
+                for (let ox = -oR; ox <= oR; ox++) {
+                    if (pt.py + oy <= baseY + 1 && ox * ox + oy * oy <= oR2) {
+                        plot(pt.px + ox, pt.py + oy, P.outline)
+                    }
+                }
+            }
+        }
+
+        for (let i = 0; i < pts.length; i++) {
+            const pt = pts[i]
+            const isSeam = pt.idx % 8 === 0
+            const r2 = pt.rad * pt.rad + 0.35
+            for (let oy = -pt.rad; oy <= pt.rad; oy++) {
+                for (let ox = -pt.rad; ox <= pt.rad; ox++) {
+                    if (pt.py + oy > baseY || ox * ox + oy * oy > r2) continue
+                    const topBias = oy
+                    let col = P.bodyMid
+                    if (isSeam && pt.rad >= 2) col = oy <= 0 ? P.chitinEdge : P.chitinDark
+                    else if (topBias <= -pt.rad + 0.6) col = pt.idx % 5 === 0 ? P.wetHighlight : P.bodyRim
+                    else if (topBias < 0) col = P.bodyLight
+                    else if (topBias >= pt.rad - 0.6) col = P.bodyDeep
+                    else if (topBias > 0) col = P.bodyDark
+                    plot(pt.px + ox, pt.py + oy, col)
+                }
+            }
+            if (pt.idx % 6 === 2 && pt.f > 0.14 && pt.f < 0.86) {
+                plot(pt.px, pt.py - pt.rad - 1, P.boneLight)
+                plot(pt.px, pt.py - pt.rad - 2, P.outline)
+            }
+            if (pt.idx % 5 === 1 && pt.rad >= 2 && pt.f > 0.12 && pt.f < 0.88) {
+                plot(pt.px, pt.py + Math.max(1, pt.rad - 1), pt.idx % 10 === 1 ? P.bubbleShine : P.sucker)
+            }
+        }
+
+        drawWaterlineFoam(Math.round(startX), baseY, baseRad + 4, 0.92)
+        drawWaterlineFoam(Math.round(endX), baseY, baseRad + 4, 0.92)
     }
 
     const drawKrakenRoarEffects = (
@@ -5823,83 +5919,39 @@ function drawBloodKraken(
             drawWaterlineFoam(kx, waterY, Math.round(8 * scale), 0.6)
         }
     } else if (mode === "idle") {
-        // Deep-sea stalking: wide submerged shadow, triple armored dorsal crest plates, fleeting submerged eye glint & lazy curling tip
-        const shadowW = Math.round(17 * scale)
-        for (let dy = 1; dy <= Math.round(6 * scale); dy++) {
-            const rShift = Math.round(Math.sin(t * 1.8 + dy) * 1.2)
-            const hw = Math.max(3, shadowW - Math.floor(dy * 1.8))
-            for (let dx = -hw; dx <= hw; dx++) {
-                if (((dx + dy + Math.floor(t * 2)) & 3) === 0 && dy >= 3) continue
-                plot(kx + dx + rShift, waterY + dy, dy <= 2 ? P.reflDark : P.reflMid)
-            }
+        // Real horned Kraken prowling calmly at eye-level across the crimson sea, flanked by a rolling coil & curling tentacle
+        const moveDir: 1 | -1 = life.krakenTargetX >= life.krakenNormX ? 1 : -1
+        const breath = 0.5 + 0.5 * Math.sin(u * Math.PI * 2 - Math.PI * 0.35)
+        const headDepth = 0.50 + breath * 0.11
+        const isBlink = (u > 0.38 && u < 0.43) || (u > 0.78 && u < 0.82)
+
+        // Rolling arched tentacle coil trailing gracefully behind the prowling Kraken
+        const archGlide = Math.sin(u * Math.PI * 2) * 3.0 * scale
+        const archStartX = kx - moveDir * Math.round((27 - archGlide) * scale)
+        const archEndX = kx - moveDir * Math.round((13 - archGlide) * scale)
+        drawTentacleArch(archStartX, archEndX, waterY, (4.2 + breath * 4.4) * scale, 0.6, moveDir, 2)
+
+        // Curled foreground tentacle gently swaying ahead
+        const tipWave = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(u * Math.PI * 2 + 0.9))
+        drawTentacle(
+            kx + moveDir * Math.round(18 * scale),
+            waterY,
+            Math.round((7 + tipWave * 7) * scale),
+            3.6 * scale,
+            1.7,
+            1.2,
+            moveDir,
+            1
+        )
+
+        // Actual detailed Kraken head peering ominously above the waves while patrolling
+        drawHead(kx, waterY, headDepth, false, moveDir, isBlink)
+
+        const wakeTick = Math.floor(t * 2.6) % 4
+        for (let w = 0; w < 6; w++) {
+            const wx = kx - moveDir * Math.round((12 + w * 5.2 + wakeTick) * scale)
+            plot(wx, waterY + (w % 2), w === 0 ? P.foamLight : w <= 2 ? P.foamMid : P.foamDark)
         }
-        // Subtle twin crimson eye glints pulsing faintly beneath the surface
-        const glint = Math.sin(u * Math.PI * 3)
-        if (glint > 0.45) {
-            const eOff = Math.round(3.5 * scale)
-            plot(kx - eOff, waterY + 2, P.eyeGlow)
-            plot(kx + eOff, waterY + 2, P.eyeGlow)
-        }
-        // Triple jagged dorsal bone-spined chitin plates breaking the waves
-        const breath = Math.max(0, Math.sin(u * Math.PI * 2))
-        const crestH = Math.round(breath * 6 * scale)
-        const moveDir = life.krakenTargetX >= life.krakenNormX ? 1 : -1
-        if (crestH >= 1) {
-            const crestHW = Math.max(2, Math.round(5.5 * scale))
-            for (let r = 0; r < crestH; r++) {
-                const hw = Math.max(1, crestHW - r)
-                const py = waterY - r
-                plot(kx - hw - 1, py, P.outline)
-                plot(kx + hw + 1, py, P.outline)
-                for (let dx = -hw; dx <= hw; dx++) {
-                    const col =
-                        r === crestH - 1
-                            ? P.boneLight
-                            : r >= crestH - 2
-                              ? P.barnacleMid
-                              : dx === -hw
-                                ? P.bodyRim
-                                : r % 2 === 0
-                                  ? P.chitinDark
-                                  : P.bodyMid
-                    plot(kx + dx, py, col)
-                }
-            }
-            // Secondary & tertiary trailing dorsal bone spikes
-            for (const fSpec of [
-                { dist: 7, hDrop: 1 },
-                { dist: 12, hDrop: 2 },
-            ]) {
-                const finH = Math.max(1, crestH - fSpec.hDrop)
-                const finX = kx - moveDir * Math.round(fSpec.dist * scale)
-                for (let r = 0; r < finH; r++) {
-                    plot(finX, waterY - r, r === finH - 1 ? P.boneLight : P.bodyMid)
-                    plot(finX - 1, waterY - r, P.outline)
-                    plot(finX + 1, waterY - r, P.outline)
-                }
-            }
-        }
-        // Lazy slow-swaying barbed tentacle tip midway through idle
-        if (u > 0.35 && u < 0.78) {
-            const tu = (u - 0.35) / 0.43
-            const tEnv = tu < 0.25 ? tu / 0.25 : tu > 0.75 ? (1 - tu) / 0.25 : 1
-            drawTentacle(
-                kx + Math.round(13 * scale),
-                waterY,
-                Math.round(tEnv * 10 * scale),
-                2.5 * scale,
-                1.8,
-                1.1,
-                1,
-                1
-            )
-        }
-        const wakeTick = Math.floor(t * 2.5) % 4
-        for (let w = 0; w < 5; w++) {
-            const wx = kx - moveDir * (Math.round((8 + w * 5.5 + wakeTick) * scale))
-            plot(wx, waterY + (w & 1), w === 0 ? P.foamLight : w <= 2 ? P.foamMid : P.foamDark)
-        }
-        drawWaterlineFoam(kx, waterY, Math.round(10 * scale), 0.72)
     } else if (mode === "peek") {
         // Huge horned cephalopod head rises ~68% out, 6 glowing eyes scan & blink, twin barbed tentacles coil
         const env = u < 0.22 ? easeOutCubic(u / 0.22) : u > 0.76 ? easeOutCubic((1 - u) / 0.24) : 1
@@ -5934,12 +5986,29 @@ function drawBloodKraken(
             if (lu < 0.35) drawSplash(kx + Math.round(td.dx), waterY, lu / 0.35, Math.round(4 * scale))
         }
     } else if (mode === "lurk") {
-        // Sinister stalking tentacle + low horned crown crest + second whip tip sliding along the churned waves
-        const env = u < 0.25 ? u / 0.25 : u > 0.75 ? (1 - u) / 0.25 : 1
-        const creepX = kx + Math.round(Math.sin(u * Math.PI * 2) * 8 * scale)
-        drawHead(kx - Math.round(8 * scale), waterY, env * 0.26, false, 1, false)
-        drawTentacle(creepX, waterY, Math.round(6 + env * 13 * scale), 3.2 * scale, 2.8, 1.2, 1, 1)
-        drawTentacle(kx - Math.round(20 * scale), waterY, Math.round(3 + env * 6 * scale), 2.0 * scale, 2.2, 2.7, -1, 1)
+        // Massive sea-monster coils & hunting tentacles gliding silently across the crimson surface
+        const env = u < 0.22 ? easeOutCubic(u / 0.22) : u > 0.78 ? easeOutCubic((1 - u) / 0.22) : 1
+        const creepX = kx + Math.round(Math.sin(u * Math.PI * 2) * 5 * scale)
+        drawTentacleArch(
+            kx - Math.round(26 * scale),
+            kx - Math.round(9 * scale),
+            waterY,
+            Math.round((3.5 + env * 7.5) * scale),
+            0.8,
+            -1,
+            2
+        )
+        drawTentacleArch(
+            kx - Math.round(3 * scale),
+            kx + Math.round(12 * scale),
+            waterY,
+            Math.round((2.8 + env * 5.2) * scale),
+            2.4,
+            1,
+            1
+        )
+        drawTentacle(creepX + Math.round(18 * scale), waterY, Math.round(7 + env * 16 * scale), 4.0 * scale, 2.7, 1.2, 1, 2)
+        drawWaterlineFoam(kx, waterY, Math.round(20 * scale), 0.85)
     } else if (mode === "roar") {
         // Leviathan rears high out of the crimson sea, unhinges its abyssal jaw, & unleashes a sonic roar across the sky!
         const env = u < 0.18 ? easeOutCubic(u / 0.18) : u > 0.80 ? easeOutCubic((1 - u) / 0.20) : 1
