@@ -9,13 +9,30 @@ interface HeroNewJeansSpritesProps {
 }
 
 type MainFrameName =
-  | "idle"
-  | "idleRest"
-  | "idleFolded"
-  | "idleLeftUp"
-  | "idleRightUp"
-  | "idleKick"
-  | "blink"
+  | "idle1"
+  | "idle2"
+  | "idle3"
+  | "idle4"
+  | "idle5"
+  | "idle6"
+  | "idle7"
+  | "idle8"
+  | "idle1Blink"
+  | "idle2Blink"
+  | "idle3Blink"
+  | "idle4Blink"
+  | "idle5Blink"
+  | "idle6Blink"
+  | "idle7Blink"
+  | "idle8Blink"
+  | "idleFolded1"
+  | "idleFolded2"
+  | "idleFolded3"
+  | "idleFolded4"
+  | "idleFolded1Blink"
+  | "idleFolded2Blink"
+  | "idleFolded3Blink"
+  | "idleFolded4Blink"
   | "happy"
   | "fly1"
   | "fly2"
@@ -59,32 +76,32 @@ interface MemberSpec {
   quotes: string[];
 }
 
-const GRID_WIDTH = 54;
-const GRID_HEIGHT = 48;
+const GRID_WIDTH = 72;
+const GRID_HEIGHT = 64;
 
-// 54x48 Pixelated NJ x PPG Palette Legend:
+// 72x64 High-Detail Pixelated NJ x PPG Palette Legend:
 // O = crisp cartoon ink outline, E = jet-black pupils/brows/lashes/dress-belt/shoes,
 // e = crisp white eye sparkle, W = bright white sclera / tights / shoe strap shine,
 // K = warm PPG skin, d = subtle skin shadow, m = coral-pink open tongue,
 // H = hair base color, h = hair highlight sheen, s = hair depth shadow,
 // I = PPG colored eye iris, l = luminous iris highlight rim,
 // A = PPG dress color, a = dress hem shade,
-// Y = sunny yellow clip, R = coral-orange clip, B = sky-blue clip, P = lavender butterfly clip
+// Y = sunny yellow clip, T = warm tangerine clip, R = coral-red clip, B = sky-blue clip, P = lavender butterfly clip
 const MEMBERS: MemberSpec[] = [
   {
     id: "haerin",
     name: "Haerin",
     accentHex: "#16C60C",
     pastelHex: "#86efac",
-    skinHex: "#ffe0c4",
+    skinHex: "#ffe1c6",
     skinShadowHex: "#eab996",
-    hairHex: "#f5820d",
-    hairSheenHex: "#fca63d",
-    hairShadeHex: "#c96206",
-    irisHex: "#12c90c",
-    irisLightHex: "#4ade80",
-    dressHex: "#12c90c",
-    dressShadeHex: "#0c9608",
+    hairHex: "#f3870d",
+    hairSheenHex: "#ffae3d",
+    hairShadeHex: "#c45c05",
+    irisHex: "#14c80c",
+    irisLightHex: "#6ee76b",
+    dressHex: "#14c80c",
+    dressShadeHex: "#0b9407",
     baseFacing: 1,
     entrySide: "left",
     entryDelayMs: 80,
@@ -97,15 +114,15 @@ const MEMBERS: MemberSpec[] = [
     name: "Hanni",
     accentHex: "#FF2E88",
     pastelHex: "#f9a8d4",
-    skinHex: "#ffe0c4",
+    skinHex: "#ffe1c6",
     skinShadowHex: "#eab996",
-    hairHex: "#a61b82",
-    hairSheenHex: "#d140ab",
-    hairShadeHex: "#78105d",
-    irisHex: "#ff2e88",
-    irisLightHex: "#ff7ab3",
-    dressHex: "#ff2e88",
-    dressShadeHex: "#d6166b",
+    hairHex: "#a91b7e",
+    hairSheenHex: "#d94bb0",
+    hairShadeHex: "#761057",
+    irisHex: "#f42c7f",
+    irisLightHex: "#ff78b4",
+    dressHex: "#f42c7f",
+    dressShadeHex: "#c91560",
     baseFacing: -1,
     entrySide: "right",
     entryDelayMs: 320,
@@ -118,15 +135,15 @@ const MEMBERS: MemberSpec[] = [
     name: "Minji",
     accentHex: "#1E6BF1",
     pastelHex: "#93c5fd",
-    skinHex: "#ffe0c4",
+    skinHex: "#ffe1c6",
     skinShadowHex: "#eab996",
-    hairHex: "#18181f",
-    hairSheenHex: "#3e3e4b",
-    hairShadeHex: "#101015",
-    irisHex: "#1e6bf1",
-    irisLightHex: "#60a5fa",
-    dressHex: "#1e6bf1",
-    dressShadeHex: "#1551bd",
+    hairHex: "#16161c",
+    hairSheenHex: "#444656",
+    hairShadeHex: "#0a0a0e",
+    irisHex: "#1f6cf1",
+    irisLightHex: "#69a9ff",
+    dressHex: "#1f6cf1",
+    dressShadeHex: "#154eb8",
     baseFacing: 1,
     entrySide: "left",
     entryDelayMs: 360,
@@ -139,15 +156,15 @@ const MEMBERS: MemberSpec[] = [
     name: "Danielle",
     accentHex: "#FACC15",
     pastelHex: "#fef08a",
-    skinHex: "#ffe0c4",
+    skinHex: "#ffe1c6",
     skinShadowHex: "#eab996",
-    hairHex: "#18181f",
-    hairSheenHex: "#3e3e4b",
-    hairShadeHex: "#101015",
+    hairHex: "#16161c",
+    hairSheenHex: "#444656",
+    hairShadeHex: "#0a0a0e",
     irisHex: "#facc15",
-    irisLightHex: "#fde047",
+    irisLightHex: "#fef08a",
     dressHex: "#facc15",
-    dressShadeHex: "#ca9a04",
+    dressShadeHex: "#ca9304",
     baseFacing: 1,
     entrySide: "left",
     entryDelayMs: 220,
@@ -160,15 +177,15 @@ const MEMBERS: MemberSpec[] = [
     name: "Hyein",
     accentHex: "#9B4DFF",
     pastelHex: "#d8b4fe",
-    skinHex: "#ffe0c4",
+    skinHex: "#ffe1c6",
     skinShadowHex: "#eab996",
-    hairHex: "#e8481c",
-    hairSheenHex: "#ff7247",
-    hairShadeHex: "#b52f0c",
-    irisHex: "#9844ec",
-    irisLightHex: "#c084fc",
-    dressHex: "#9844ec",
-    dressShadeHex: "#7728c8",
+    hairHex: "#eb4716",
+    hairSheenHex: "#ff7847",
+    hairShadeHex: "#b52e09",
+    irisHex: "#9a4df4",
+    irisLightHex: "#c896ff",
+    dressHex: "#9a4df4",
+    dressShadeHex: "#7429c9",
     baseFacing: -1,
     entrySide: "right",
     entryDelayMs: 180,
@@ -224,11 +241,11 @@ const FLY_CYCLE: MainFrameName[] = ["fly1", "fly2", "fly3", "fly4"];
 const DANCE_CYCLE: MainFrameName[] = ["dance1", "dance2", "dance3", "dance4"];
 
 const IDLE_POSES_BY_MEMBER: Record<MemberSpec["id"], MainFrameName[]> = {
-  haerin: ["idle", "idleKick", "idleRest", "idleKick", "idleLeftUp"],
-  hanni: ["idle", "idleKick", "idleRightUp", "idleRest", "idleLeftUp", "idleFolded"],
-  minji: ["idle", "idleRest", "idleKick", "idleRightUp", "idleFolded"],
-  danielle: ["idleFolded", "idle", "idleKick", "idleFolded", "idleLeftUp", "idleRightUp"],
-  hyein: ["idleKick", "idle", "idleLeftUp", "idleRightUp", "idleRest"],
+  haerin: ["idle1", "idle2", "idle3", "idle4", "idle5", "idle6", "idle7", "idle8"],
+  hanni: ["idle1", "idle2", "idle3", "idle4", "idle5", "idle6", "idle7", "idle8"],
+  minji: ["idle1", "idle2", "idle3", "idle4"],
+  danielle: ["idleFolded1", "idleFolded2", "idleFolded3", "idleFolded4"],
+  hyein: ["idle1", "idle2", "idle3", "idle4", "idle5", "idle6", "idle7", "idle8"],
 };
 
 const BUNNY_ICON_GRID = [
@@ -451,9 +468,52 @@ interface FramePose {
   bodyDx: number;
   bodyDy: number;
   eyeMode: "open" | "blink" | "happy";
-  armMode: "down" | "poise" | "folded" | "up" | "leftUp" | "rightUp" | "fly";
-  legMode: "stand" | "kick" | "stepLeft" | "stepRight" | "fly1" | "fly2" | "fly3";
+  armMode:
+    | "down"
+    | "wide"
+    | "poise"
+    | "folded"
+    | "up"
+    | "leftUp"
+    | "rightUp"
+    | "asymLeft"
+    | "asymRight"
+    | "fly";
+  legMode:
+    | "stand"
+    | "tuck"
+    | "kick"
+    | "kickLeft"
+    | "stepLeft"
+    | "stepRight"
+    | "fly1"
+    | "fly2"
+    | "fly3";
   isFlyPose?: boolean;
+}
+
+function drawPixelButterfly(
+  grid: PixelGrid,
+  cx: number,
+  cy: number,
+  colorCh: string
+): void {
+  // Recognizable miniature pixel butterfly: wide scalloped upper wings + tapered lower wings + dark body core
+  grid.set(cx - 2, cy - 1, colorCh);
+  grid.set(cx - 1, cy - 1, colorCh);
+  grid.set(cx - 2, cy, colorCh);
+  grid.set(cx - 1, cy, colorCh);
+  grid.set(cx - 1, cy + 1, colorCh);
+
+  grid.set(cx + 1, cy - 1, colorCh);
+  grid.set(cx + 2, cy - 1, colorCh);
+  grid.set(cx + 1, cy, colorCh);
+  grid.set(cx + 2, cy, colorCh);
+  grid.set(cx + 1, cy + 1, colorCh);
+
+  grid.set(cx, cy - 1, "O");
+  grid.set(cx, cy, "O");
+  grid.set(cx, cy + 1, "O");
 }
 
 function drawBackHairPhysics(
@@ -472,66 +532,65 @@ function drawBackHairPhysics(
 
   const swayDir = hairState === "swayL" ? -1 : hairState === "swayR" ? 1 : 0;
   const isLift = hairState === "lift";
-  const wave = hairState === "flyA" ? 1.2 : hairState === "flyB" ? -1.2 : 0;
-  const vSlope = hairState === "climb" ? 5.2 : hairState === "dive" ? -5.0 : 0;
-  const sweepScale = hairState === "glide" ? 0.62 : 1.0;
+  const wave = hairState === "flyA" ? 1.5 : hairState === "flyB" ? -1.5 : 0;
+  const vSlope = hairState === "climb" ? 6.8 : hairState === "dive" ? -6.6 : 0;
+  const sweepScale = hairState === "glide" ? 0.65 : 1.0;
 
   if (memberId === "haerin") {
-    g.fillEllipse(hx + (isWind ? -1.0 : 0), hy - 3.0, 14.3, 8.2, "H");
+    g.fillEllipse(hx + (isWind ? -1.4 : 0), hy - 4.0, 19.0, 11.0, "H");
     if (isWind) {
-      // Rich bright orange straight hair streaming naturally backward with notched blade tips
+      // Haerin: Smooth golden-orange locks streaming naturally backward with notched blade tips
       const len = sweepScale;
-      const sx1 = -14 * len;
-      const sx2 = -24 * len;
-      const sx3 = -28 * len;
+      const sx1 = -18 * len;
+      const sx2 = -31 * len;
+      const sx3 = -36 * len;
       g.drawPolyline(
         [
-          [hx - 5, hy + 2, 4.8],
-          [hx + sx1, hy + 5 + vSlope * 0.45 + wave, 4.4],
-          [hx + sx2, hy + 6.5 + vSlope * 0.85 + wave * 1.1, 2.3],
-          [hx + sx3, hy + 7.5 + vSlope + wave * 1.2, 0.8],
+          [hx - 7, hy + 2.5, 6.2],
+          [hx + sx1, hy + 6.5 + vSlope * 0.45 + wave, 5.6],
+          [hx + sx2, hy + 8.5 + vSlope * 0.85 + wave * 1.1, 3.0],
+          [hx + sx3, hy + 10.0 + vSlope + wave * 1.2, 1.0],
         ],
         "H"
       );
       g.drawPolyline(
         [
-          [hx - 3, hy + 7, 4.5],
-          [hx + sx1 + 1, hy + 11.5 + vSlope * 0.5 - wave * 0.8, 3.8],
-          [hx + sx2 + 2, hy + 14.0 + vSlope * 0.85 - wave, 1.9],
-          [hx + sx3 + 3, hy + 15.5 + vSlope - wave, 0.7],
+          [hx - 4, hy + 9.0, 5.8],
+          [hx + sx1 + 1.5, hy + 15.0 + vSlope * 0.5 - wave * 0.8, 5.0],
+          [hx + sx2 + 3.0, hy + 18.5 + vSlope * 0.85 - wave, 2.5],
+          [hx + sx3 + 4.5, hy + 20.5 + vSlope - wave, 0.9],
         ],
         "H"
       );
       g.drawPolyline(
         [
-          [hx + 2, hy + 9, 3.5],
-          [hx + sx1 + 6, hy + 14.5 + vSlope * 0.4 + wave * 0.6, 2.8],
-          [hx + sx2 + 9, hy + 17.0 + vSlope * 0.7 + wave * 0.8, 1.2],
+          [hx + 2.5, hy + 12.0, 4.4],
+          [hx + sx1 + 8.0, hy + 19.0 + vSlope * 0.4 + wave * 0.6, 3.6],
+          [hx + sx2 + 12.0, hy + 22.5 + vSlope * 0.7 + wave * 0.8, 1.5],
         ],
         "H"
       );
-      g.drawStroke(hx - 10, hy + 4.5 + vSlope * 0.3, hx + sx2 + 2, hy + 6.5 + vSlope * 0.8, 0.7, "h");
-      g.drawStroke(hx - 8, hy + 11 + vSlope * 0.4, hx + sx2 + 4, hy + 13.5 + vSlope * 0.75, 0.6, "s");
+      g.drawStroke(hx - 13, hy + 6 + vSlope * 0.3, hx + sx2 + 3, hy + 8.5 + vSlope * 0.8, 0.9, "h");
+      g.drawStroke(hx - 10, hy + 14.5 + vSlope * 0.4, hx + sx2 + 5, hy + 18.0 + vSlope * 0.75, 0.8, "s");
     } else {
-      // Official sheet trapezoid orange cape hanging cleanly behind arms & torso with 4 sharp bottom comb notches
-      const flare = isLift ? 1.4 : 0;
-      const maxRow = isLift ? 23 : 24;
+      // Haerin's iconic flaring golden-orange cape behind torso with 4 clean upward notch splits at hem
+      const flare = isLift ? 1.8 : 0;
+      const maxRow = isLift ? 31 : 32;
       for (let row = 0; row <= maxRow; row++) {
-        const y = Math.round(hy - 2 + row);
+        const y = Math.round(hy - 2.5 + row);
         const prog = row / maxRow;
-        const offsetX = swayDir * Math.pow(prog, 1.35) * 2.8;
-        const hw = 14.2 + prog * (4.1 + flare);
+        const offsetX = swayDir * Math.pow(prog, 1.35) * 3.6;
+        const hw = 18.8 + prog * (5.6 + flare);
         const startX = Math.round(hx - hw + offsetX);
         const endX = Math.round(hx + hw + offsetX);
         for (let x = startX; x <= endX; x++) {
           const dxFromCenter = x - (hx + offsetX);
-          const notchZone = prog > 0.78;
-          // Four distinct upward V-slit comb notches along the bottom hair curtain (matching ref!)
-          const slitDepth = (prog - 0.78) / 0.22;
+          const notchZone = prog > 0.76;
+          const slitDepth = (prog - 0.76) / 0.24;
           if (
             notchZone &&
-            (Math.abs(Math.abs(dxFromCenter) - 10.6) < slitDepth * 1.45 ||
-              Math.abs(Math.abs(dxFromCenter) - 15.2) < slitDepth * 1.3)
+            (Math.abs(Math.abs(dxFromCenter) - 13.8) < slitDepth * 1.9 ||
+              Math.abs(Math.abs(dxFromCenter) - 19.8) < slitDepth * 1.7)
           ) {
             continue;
           }
@@ -539,267 +598,257 @@ function drawBackHairPhysics(
         }
       }
       g.drawStroke(
-        hx - 13.5 + swayDir * 1.4,
-        hy + 3,
-        hx - 16.5 + swayDir * 2.2,
-        hy + 18,
-        0.65,
+        hx - 17.8 + swayDir * 1.8,
+        hy + 4,
+        hx - 22.0 + swayDir * 2.8,
+        hy + 24,
+        0.85,
         "h"
       );
       g.drawStroke(
-        hx + 13.5 + swayDir * 1.4,
-        hy + 3,
-        hx + 16.5 + swayDir * 2.2,
-        hy + 18,
-        0.65,
+        hx + 17.8 + swayDir * 1.8,
+        hy + 4,
+        hx + 22.0 + swayDir * 2.8,
+        hy + 24,
+        0.85,
         "h"
       );
     }
   } else if (memberId === "hanni") {
-    g.fillEllipse(hx, hy - 3.6, 14.0, 7.6, "H");
+    g.fillEllipse(hx, hy - 4.8, 18.6, 10.2, "H");
     const clipNodes: Array<{ x: number; y: number }> = [];
     if (isWind) {
       const len = sweepScale;
-      const s1 = -16 * len;
-      const s2 = -24 * len;
-      const s3 = -29 * len;
+      const s1 = -21 * len;
+      const s2 = -31 * len;
+      const s3 = -37 * len;
       g.drawPolyline(
         [
-          [hx - 9, hy - 7, 3.2],
-          [hx + s1, hy - 8.5 + vSlope * 0.4 + wave, 3.8],
-          [hx + s2, hy - 5.5 + vSlope * 0.8 + wave * 1.1, 2.7],
-          [hx + s3, hy - 2.5 + vSlope + wave * 1.2, 1.0],
+          [hx - 12, hy - 9.5, 4.2],
+          [hx + s1, hy - 11.5 + vSlope * 0.4 + wave, 5.0],
+          [hx + s2, hy - 7.5 + vSlope * 0.8 + wave * 1.1, 3.6],
+          [hx + s3, hy - 3.5 + vSlope + wave * 1.2, 1.2],
         ],
         "H"
       );
       g.drawPolyline(
         [
-          [hx - 8, hy - 1, 2.8],
-          [hx + s1 + 1, hy + 1.0 + vSlope * 0.45 - wave, 3.4],
-          [hx + s2 + 1, hy + 4.0 + vSlope * 0.8 - wave, 2.3],
-          [hx + s3 + 2, hy + 6.5 + vSlope - wave, 0.85],
+          [hx - 10.5, hy - 1.5, 3.8],
+          [hx + s1 + 1.5, hy + 1.2 + vSlope * 0.45 - wave, 4.5],
+          [hx + s2 + 1.5, hy + 5.2 + vSlope * 0.8 - wave, 3.0],
+          [hx + s3 + 3.0, hy + 8.5 + vSlope - wave, 1.1],
         ],
         "H"
       );
-      g.drawStroke(hx - 14, hy - 8 + vSlope * 0.35 + wave, hx + s2, hy - 6 + vSlope * 0.8 + wave, 0.7, "h");
-      clipNodes.push({ x: hx - 10.5, y: hy - 8.5 }, { x: hx - 9.5, y: hy - 3.5 });
+      g.drawStroke(hx - 18, hy - 10.5 + vSlope * 0.35 + wave, hx + s2, hy - 8 + vSlope * 0.8 + wave, 0.9, "h");
+      clipNodes.push({ x: hx - 14.0, y: hy - 11.5 }, { x: hx - 12.5, y: hy - 5.0 });
     } else {
-      // High curving magenta twin-tails springing cleanly out from crown & curling gently at tips
-      const liftOut = isLift ? 2.2 : 0;
-      const liftUp = isLift ? -1.4 : 0;
+      // Hanni: Tall high-curving magenta twin-tails arching ABOVE crown corners before sweeping outward!
+      const liftOut = isLift ? 2.8 : 0;
+      const liftUp = isLift ? -1.8 : 0;
       for (const side of [-1, 1] as const) {
-        const sxShift = swayDir * 2.4;
+        const sxShift = swayDir * 3.0;
         g.drawPolyline(
           [
-            [hx + side * 11, hy - 9, 2.9],
-            [hx + side * (16.5 + liftOut * 0.5) + sxShift * 0.35, hy - 9 + liftUp * 0.4, 4.0],
-            [hx + side * (20.5 + liftOut * 0.8) + sxShift * 0.65, hy - 0.5 + liftUp * 0.7, 4.1],
-            [hx + side * (21.2 + liftOut) + sxShift * 0.9, hy + 8.5 + liftUp, 3.2],
-            [hx + side * (19.6 + liftOut) + sxShift, hy + 13.8 + liftUp, 1.8],
+            [hx + side * 14.5, hy - 11.5, 3.8],
+            [hx + side * (22.0 + liftOut * 0.5) + sxShift * 0.35, hy - 12.2 + liftUp * 0.4, 5.3],
+            [hx + side * (27.0 + liftOut * 0.8) + sxShift * 0.65, hy - 0.5 + liftUp * 0.7, 5.4],
+            [hx + side * (27.8 + liftOut) + sxShift * 0.9, hy + 11.5 + liftUp, 4.2],
+            [hx + side * (25.5 + liftOut) + sxShift, hy + 18.2 + liftUp, 2.3],
           ],
           "H"
         );
-        // Outward-flicked pointed crescent twin-tail tip
+        // Outward-flicked J-hook crescent twin-tail tip
         g.fillTriangle(
-          hx + side * (17.8 + liftOut) + sxShift,
-          hy + 12.0 + liftUp,
-          hx + side * (21.4 + liftOut) + sxShift,
-          hy + 12.0 + liftUp,
-          hx + side * (23.6 + liftOut) + sxShift,
-          hy + 16.5 + liftUp,
+          hx + side * (23.2 + liftOut) + sxShift,
+          hy + 15.8 + liftUp,
+          hx + side * (28.0 + liftOut) + sxShift,
+          hy + 15.8 + liftUp,
+          hx + side * (31.5 + liftOut) + sxShift,
+          hy + 22.0 + liftUp,
           "H"
         );
         g.drawStroke(
-          hx + side * 16.5 + sxShift * 0.4,
-          hy - 9,
-          hx + side * (20.5 + liftOut * 0.6) + sxShift * 0.7,
-          hy + 3,
-          0.9,
+          hx + side * 21.8 + sxShift * 0.4,
+          hy - 12.0,
+          hx + side * (27.0 + liftOut * 0.6) + sxShift * 0.7,
+          hy + 4.0,
+          1.15,
           "h"
         );
         g.drawStroke(
-          hx + side * 15.5 + sxShift * 0.5,
-          hy + 1,
-          hx + side * 18.0 + sxShift * 0.8,
-          hy + 10,
-          0.7,
+          hx + side * 20.5 + sxShift * 0.5,
+          hy + 1.5,
+          hx + side * 23.8 + sxShift * 0.8,
+          hy + 13.5,
+          0.9,
           "s"
         );
         clipNodes.push({
-          x: hx + side * 12.6 + sxShift * 0.25,
-          y: hy - 9.4 + liftUp * 0.2,
+          x: hx + side * 16.8 + sxShift * 0.25,
+          y: hy - 12.6 + liftUp * 0.2,
         });
       }
     }
 
     g.outlineOpaque("O");
 
-    // Butterfly hair clip clusters attached natively to the twin-tail arches
+    // 3-Butterfly Autumn Clusters nestled natively on BOTH of Hanni's twin-tails (image_78f74273.png / image_902ad11b.png!)
     const clips = new PixelGrid();
     clipNodes.forEach((pos, idx) => {
-      const cA = idx % 2 === 0 ? "Y" : "R";
-      const cB = idx % 2 === 0 ? "R" : "Y";
-      // Butterfly clip 1
-      clips.set(pos.x - 1, pos.y - 1, cA);
-      clips.set(pos.x + 1, pos.y - 1, cA);
-      clips.set(pos.x - 1, pos.y + 1, cA);
-      clips.set(pos.x + 1, pos.y + 1, cA);
-      clips.set(pos.x, pos.y, "O");
-      // Second tiny orange/yellow butterfly nestled beside it
-      const nx = pos.x + (isWind ? -2.1 : idx === 0 ? -2.4 : 2.4);
-      const ny = pos.y + 1.8;
-      clips.set(nx - 1, ny - 1, cB);
-      clips.set(nx + 1, ny - 1, cB);
-      clips.set(nx - 1, ny + 1, cB);
-      clips.set(nx + 1, ny + 1, cB);
-      clips.set(nx, ny, "O");
+      const side = idx === 0 ? -1 : 1;
+      if (isWind) {
+        drawPixelButterfly(clips, pos.x, pos.y, idx === 0 ? "Y" : "T");
+        drawPixelButterfly(clips, pos.x - 3.6, pos.y + 2.4, idx === 0 ? "R" : "Y");
+        drawPixelButterfly(clips, pos.x - 1.2, pos.y - 3.4, "T");
+      } else {
+        drawPixelButterfly(clips, pos.x, pos.y, idx === 0 ? "Y" : "R");
+        drawPixelButterfly(clips, pos.x + side * 3.8, pos.y + 2.8, idx === 0 ? "T" : "Y");
+        drawPixelButterfly(clips, pos.x - side * 2.2, pos.y + 3.4, idx === 0 ? "R" : "T");
+      }
     });
     clips.outlineOpaque("O");
     g.compositeFrom(clips);
     return g;
   } else if (memberId === "minji") {
-    g.fillEllipse(hx + (isWind ? -0.8 : 0), hy - 3.4, 14.5, 8.3, "H");
+    g.fillEllipse(hx + (isWind ? -1.0 : 0), hy - 4.4, 19.2, 11.0, "H");
     if (isWind) {
       const len = sweepScale;
       g.drawPolyline(
         [
-          [hx - 5, hy + 2, 5.2],
-          [hx - 15 * len, hy + 4.5 + vSlope * 0.45 + wave, 4.6],
-          [hx - 24 * len, hy + 6.5 + vSlope * 0.8 + wave * 1.1, 2.4],
-          [hx - 28 * len, hy + 7.5 + vSlope + wave * 1.2, 0.7],
+          [hx - 6.5, hy + 2.5, 6.8],
+          [hx - 20 * len, hy + 6.0 + vSlope * 0.45 + wave, 6.0],
+          [hx - 31 * len, hy + 8.5 + vSlope * 0.8 + wave * 1.1, 3.2],
+          [hx - 37 * len, hy + 10.0 + vSlope + wave * 1.2, 0.9],
         ],
         "H"
       );
       g.drawPolyline(
         [
-          [hx - 3, hy + 7, 4.5],
-          [hx - 14 * len, hy + 11.5 + vSlope * 0.5 - wave * 0.7, 3.8],
-          [hx - 23 * len, hy + 14.5 + vSlope * 0.8 - wave, 1.8],
-          [hx - 26 * len, hy + 16.0 + vSlope - wave, 0.65],
+          [hx - 4.0, hy + 9.2, 5.8],
+          [hx - 18.5 * len, hy + 15.2 + vSlope * 0.5 - wave * 0.7, 5.0],
+          [hx - 30.0 * len, hy + 19.2 + vSlope * 0.8 - wave, 2.4],
+          [hx - 34.5 * len, hy + 21.2 + vSlope - wave, 0.85],
         ],
         "H"
       );
-      g.drawStroke(hx - 11, hy + 3.5 + vSlope * 0.35, hx - 21 * len, hy + 5.5 + vSlope * 0.75, 0.55, "h");
+      g.drawStroke(hx - 14.5, hy + 4.8 + vSlope * 0.35, hx - 28 * len, hy + 7.2 + vSlope * 0.75, 0.8, "h");
     } else {
-      // Sleek continuous jet-black hair cloak wrapping behind arms & torso down to sharp flaring tips
-      const flare = isLift ? 1.6 : 0;
-      for (let row = 0; row <= 21; row++) {
-        const y = Math.round(hy - 2.5 + row);
-        const prog = row / 21;
-        const offsetX = swayDir * Math.pow(prog, 1.4) * 3.0;
-        const hw = 14.2 + prog * (4.0 + flare);
-        // Keep seamless across head/shoulders/torso, opening cleanly behind ankles below row 18
-        const innerGap = row >= 19 ? 6.2 : 0;
+      // Minji: Sleek raven-black hair cloak wrapping smoothly behind torso & ending in 5 sharp sweeping points!
+      const flare = isLift ? 2.0 : 0;
+      for (let row = 0; row <= 28; row++) {
+        const y = Math.round(hy - 3.0 + row);
+        const prog = row / 28;
+        const offsetX = swayDir * Math.pow(prog, 1.4) * 3.8;
+        const hw = 18.8 + prog * (5.2 + flare);
+        const innerGap = row >= 25 ? 8.0 : 0;
         for (let x = Math.round(hx - hw + offsetX); x <= Math.round(hx + hw + offsetX); x++) {
           if (innerGap > 0 && Math.abs(x - (hx + offsetX)) < innerGap) continue;
           g.set(x, y, "H");
         }
       }
-      // Signature outward-swept sharp tips at outer bottom sides (matching ref image_d30d3b64.png!)
+      // 5 Iconic razor-sharp flaring black hair tips across lower edge (image_78f74273.png / image_d30d3b64.png)
       for (const side of [-1, 1] as const) {
-        const offX = swayDir * 3.0;
-        const liftY = isLift ? -1.0 : 0;
-        const baseX = hx + side * (11.5 + flare * 0.5) + offX;
-        const outerX = hx + side * (17.5 + flare) + offX;
+        const offX = swayDir * 3.8;
+        const liftY = isLift ? -1.4 : 0;
+        const baseX = hx + side * (15.2 + flare * 0.5) + offX;
+        const outerX = hx + side * (23.2 + flare) + offX;
         g.fillTriangle(
-          hx + side * 6.8 + offX,
-          hy + 17 + liftY,
-          hx + side * 12.2 + offX,
-          hy + 17 + liftY,
-          hx + side * 9.8 + offX,
-          hy + 22.0 + liftY,
+          hx + side * 8.8 + offX,
+          hy + 22.5 + liftY,
+          hx + side * 16.0 + offX,
+          hy + 22.5 + liftY,
+          hx + side * 12.8 + offX,
+          hy + 29.5 + liftY,
           "H"
         );
         g.fillTriangle(
           baseX,
-          hy + 17 + liftY,
+          hy + 22.5 + liftY,
           outerX,
-          hy + 17 + liftY,
-          hx + side * (15.5 + flare) + offX,
-          hy + 22.8 + liftY,
+          hy + 22.5 + liftY,
+          hx + side * (20.6 + flare) + offX,
+          hy + 30.5 + liftY,
           "H"
         );
         g.fillTriangle(
-          outerX - side * 2.4,
-          hy + 16.5 + liftY,
-          outerX + side * 1.4,
-          hy + 16.5 + liftY,
-          outerX + side * (3.6 + flare * 0.6),
-          hy + 21.0 + liftY,
+          outerX - side * 3.2,
+          hy + 22.0 + liftY,
+          outerX + side * 1.8,
+          hy + 22.0 + liftY,
+          outerX + side * (4.8 + flare * 0.6),
+          hy + 28.0 + liftY,
           "H"
         );
-        g.drawStroke(hx + side * 5, hy - 9.0, hx + side * 11, hy - 6.8, 0.55, "h");
+        // Glossy sheen arcs on Minji's sleek raven hair dome & flowing side locks
+        g.drawStroke(hx + side * 6.5, hy - 12.0, hx + side * 14.5, hy - 9.0, 0.75, "h");
+        g.drawStroke(hx + side * 18.0 + offX * 0.4, hy + 4.0, hx + side * 21.5 + offX * 0.8, hy + 20.0, 0.7, "h");
       }
     }
   } else if (memberId === "danielle") {
-    // Jet-black crown + iconic triple-lobed puffy scalloped odango buns (from image_8878a5ca.png!)
-    g.fillEllipse(hx, hy - 3.6, 13.9, 7.6, "H");
-    const lagX = isWind ? -1.4 * sweepScale : swayDir * 0.9;
-    const lagY = isWind ? vSlope * 0.22 + wave * 0.3 : isLift ? -0.9 : 0;
+    // Danielle: Jet-black crown + iconic big 3-scalloped puffy clover space buns!
+    g.fillEllipse(hx, hy - 4.8, 18.5, 10.2, "H");
+    const lagX = isWind ? -1.8 * sweepScale : swayDir * 1.2;
+    const lagY = isWind ? vSlope * 0.25 + wave * 0.4 : isLift ? -1.2 : 0;
     for (const side of [-1, 1] as const) {
-      const bx = hx + side * 11.8 + lagX;
-      const by = hy - 9.5 + lagY;
-      // Triple puffy clover silhouette matching Danielle's distinctive heart/cloud buns
-      g.fillCircle(bx, by, 4.1, "H");
-      g.fillCircle(bx + side * 1.5, by - 2.6, 2.7, "H");
-      g.fillCircle(bx + side * 3.5, by + 0.4, 2.5, "H");
-      g.drawStroke(bx - 1.2, by - 2.8, bx + 1.4, by - 2.8, 0.65, "h");
+      const bx = hx + side * 15.8 + lagX;
+      const by = hy - 12.5 + lagY;
+      g.fillCircle(bx, by, 5.4, "H");
+      g.fillCircle(bx + side * 2.0, by - 3.4, 3.6, "H");
+      g.fillCircle(bx + side * 4.6, by + 0.5, 3.4, "H");
+      g.drawStroke(bx - 1.6, by - 3.8, bx + 2.0, by - 3.8, 0.85, "h");
+      g.drawStroke(bx + side * 3.8, by - 1.2, bx + side * 5.2, by + 1.2, 0.65, "h");
     }
   } else if (memberId === "hyein") {
-    // Flame red-orange crown + dramatic high sweeping ponytail + sky-blue butterfly clip!
-    g.fillEllipse(hx, hy - 3.5, 14.0, 7.6, "H");
-    let clipX = hx + 2.5;
-    let clipY = hy - 11.6;
+    // Hyein: Flame red-orange crown + dramatic high sweeping S-curved ponytail + sky-blue butterfly clip!
+    g.fillEllipse(hx, hy - 4.6, 18.6, 10.2, "H");
+    let clipX = hx + 3.2;
+    let clipY = hy - 15.6;
     if (isWind) {
       const len = sweepScale;
       g.drawPolyline(
         [
-          [hx - 2, hy - 11.2, 3.8],
-          [hx - 11 * len, hy - 14.2 + vSlope * 0.4 + wave, 4.0],
-          [hx - 21 * len, hy - 12.8 + vSlope * 0.8 + wave * 1.1, 2.7],
-          [hx - 27 * len, hy - 9.5 + vSlope + wave * 1.2, 0.85],
+          [hx - 2.5, hy - 15.0, 5.0],
+          [hx - 14.5 * len, hy - 19.0 + vSlope * 0.4 + wave, 5.4],
+          [hx - 28.0 * len, hy - 17.0 + vSlope * 0.8 + wave * 1.1, 3.6],
+          [hx - 35.5 * len, hy - 12.5 + vSlope + wave * 1.2, 1.1],
         ],
         "H"
       );
       g.drawStroke(
-        hx - 5,
-        hy - 13.5 + vSlope * 0.35 + wave,
-        hx - 18 * len,
-        hy - 13.0 + vSlope * 0.7 + wave,
-        0.8,
+        hx - 6.5,
+        hy - 18.0 + vSlope * 0.35 + wave,
+        hx - 24 * len,
+        hy - 17.2 + vSlope * 0.7 + wave,
+        1.0,
         "h"
       );
-      clipX = hx - 2.5;
-      clipY = hy - 12.2;
+      clipX = hx - 3.5;
+      clipY = hy - 16.5;
     } else {
-      // Sweeping S-curve high ponytail arching up-right behind shoulder & curling outward!
-      const sw = swayDir * 2.6;
-      const liftY = isLift ? -1.4 : 0;
+      const sw = swayDir * 3.4;
+      const liftY = isLift ? -1.8 : 0;
       g.drawPolyline(
         [
-          [hx + 2.0, hy - 10.6, 4.0],
-          [hx + 9.5 + sw * 0.35, hy - 13.2 + liftY, 4.4],
-          [hx + 16.5 + sw * 0.65, hy - 8.0 + liftY * 0.7, 4.0],
-          [hx + 19.0 + sw * 0.9, hy + 1.5 + liftY * 0.4, 3.4],
-          [hx + 21.8 + sw, hy + 6.5 + liftY * 0.3, 2.0],
-          [hx + 25.0 + sw, hy + 5.8 + liftY * 0.3, 0.7],
+          [hx + 2.5, hy - 14.2, 5.2],
+          [hx + 12.5 + sw * 0.35, hy - 17.6 + liftY, 5.8],
+          [hx + 22.0 + sw * 0.65, hy - 10.5 + liftY * 0.7, 5.4],
+          [hx + 25.2 + sw * 0.9, hy + 2.0 + liftY * 0.4, 4.4],
+          [hx + 29.0 + sw, hy + 8.5 + liftY * 0.3, 2.6],
+          [hx + 33.2 + sw, hy + 7.6 + liftY * 0.3, 0.95],
         ],
         "H"
       );
-      g.drawStroke(hx + 4, hy - 12.5 + liftY, hx + 15 + sw * 0.5, hy - 9.5 + liftY, 0.8, "h");
-      clipX = hx + 2.5 + sw * 0.15;
-      clipY = hy - 11.4 + liftY * 0.4;
+      g.drawStroke(hx + 5.5, hy - 16.6 + liftY, hx + 20.0 + sw * 0.5, hy - 12.6 + liftY, 1.0, "h");
+      clipX = hx + 3.2 + sw * 0.15;
+      clipY = hy - 15.4 + liftY * 0.4;
     }
 
     g.outlineOpaque("O");
 
-    // Iconic sky-blue butterfly clip pinned cleanly atop Hyein's ponytail root (from image_248a6645.png!)
+    // Iconic sky-blue butterfly clip pinned cleanly atop Hyein's ponytail root (image_9ee741fe.png / image_248a6645.png!)
     const clip = new PixelGrid();
-    clip.set(clipX - 1, clipY - 1, "B");
-    clip.set(clipX + 1, clipY - 1, "B");
-    clip.set(clipX - 1, clipY + 1, "B");
-    clip.set(clipX + 1, clipY + 1, "B");
-    clip.set(clipX, clipY, "O");
+    drawPixelButterfly(clip, clipX, clipY, "B");
     clip.outlineOpaque("O");
     g.compositeFrom(clip);
     return g;
@@ -822,59 +871,61 @@ function drawBodyLayer(
     // Streamlined Powerpuff superhero diagonal flight pose (right-facing)
     const dx = bx;
     const dy = by;
-    const flutter = pose.legMode === "fly2" ? 0.7 : pose.legMode === "fly3" ? -0.7 : 0;
+    const flutter = pose.legMode === "fly2" ? 0.9 : pose.legMode === "fly3" ? -0.9 : 0;
 
     // 1. Trailing rear leg extended back along flight vector
     g.drawPolyline(
       [
-        [dx - 5.5, dy + 16.5, 1.4],
-        [dx - 11.5, dy + 19.0 + flutter, 1.45],
-        [dx - 16.5, dy + 21.0 + flutter, 1.4],
+        [dx - 7.5, dy + 22.0, 2.0],
+        [dx - 15.2, dy + 25.2 + flutter, 2.05],
+        [dx - 22.0, dy + 28.0 + flutter, 1.95],
       ],
       "W"
     );
-    g.fillEllipse(dx - 18.0, dy + 21.6 + flutter, 2.1, 1.6, "E");
-    g.set(dx - 17.0, dy + 20.5 + flutter, "W");
+    g.fillEllipse(dx - 24.0, dy + 28.8 + flutter, 2.9, 2.2, "E");
+    g.set(dx - 22.8, dy + 27.3 + flutter, "W");
+    g.set(dx - 21.8, dy + 27.3 + flutter, "W");
 
     // 2. Front tucked leg bent gracefully under dress
-    const kneeLift = pose.legMode === "fly3" ? -0.8 : 0;
+    const kneeLift = pose.legMode === "fly3" ? -1.1 : 0;
     g.drawPolyline(
       [
-        [dx - 1.5, dy + 16.5, 1.4],
-        [dx + 2.0, dy + 18.5 + kneeLift, 1.5],
-        [dx - 1.0, dy + 21.6 + kneeLift, 1.4],
+        [dx - 2.0, dy + 22.0, 2.0],
+        [dx + 2.6, dy + 24.6 + kneeLift, 2.1],
+        [dx - 1.4, dy + 28.8 + kneeLift, 1.95],
       ],
       "W"
     );
-    g.fillEllipse(dx - 0.5, dy + 22.3 + kneeLift, 2.1, 1.6, "E");
-    g.set(dx, dy + 21.2 + kneeLift, "W");
+    g.fillEllipse(dx - 0.6, dy + 29.8 + kneeLift, 2.9, 2.2, "E");
+    g.set(dx, dy + 28.2 + kneeLift, "W");
+    g.set(dx + 1, dy + 28.2 + kneeLift, "W");
 
-    // 3. Trailing back arm swept neatly behind waist
+    // 3. Trailing back arm swept neatly behind waist (plump rounded PPG paddle!)
     g.drawPolyline(
       [
-        [dx - 4.2, dy + 11.2, 1.3],
-        [dx - 9.2, dy + 13.8 - flutter * 0.4, 1.25],
+        [dx - 5.5, dy + 15.0, 2.15],
+        [dx - 13.6, dy + 18.8 - flutter * 0.4, 2.35],
       ],
       "K"
     );
 
-    // 4. Streamlined diagonal A-line PPG dress
-    for (let row = 0; row <= 8; row++) {
-      const y = dy + 9.5 + row;
-      const tiltX = dx - row * 0.62;
-      const hw = 4.3 + row * 0.28;
-      const ch = row === 3 || row === 4 ? "E" : row === 8 ? "a" : "A";
+    // 4. Streamlined diagonal A-line PPG dress with thick centered black belt
+    for (let row = 0; row <= 10; row++) {
+      const y = dy + 12.5 + row;
+      const tiltX = dx - row * 0.82;
+      const hw = 5.6 + row * 0.36;
+      const ch = row === 4 || row === 5 ? "E" : row === 10 ? "a" : "A";
       for (let x = Math.round(tiltX - hw); x <= Math.round(tiltX + hw); x++) {
         g.set(x, y, ch);
       }
     }
 
-    // 5. Heroic front arm punching cleanly forward-upward
+    // 5. Heroic front arm punching cleanly forward-upward (plump rounded mitten)
     g.drawPolyline(
       [
-        [dx + 3.5, dy + 11.0, 1.4],
-        [dx + 10.0, dy + 9.2, 1.5],
-        [dx + 12.2, dy + 8.6, 1.65],
+        [dx + 4.6, dy + 14.6, 2.3],
+        [dx + 13.2, dy + 12.0, 2.45],
+        [dx + 16.4, dy + 11.2, 2.55],
       ],
       "K"
     );
@@ -884,119 +935,156 @@ function drawBodyLayer(
   }
 
   // Standing / Hovering / Dancing poses
-  const stepL = pose.legMode === "stepLeft" ? -1.2 : 0;
-  const stepR = pose.legMode === "stepRight" ? 1.2 : 0;
+  const stepL = pose.legMode === "stepLeft" ? -1.6 : 0;
+  const stepR = pose.legMode === "stepRight" ? 1.6 : 0;
 
   if (pose.legMode === "kick") {
-    // Cute buoyant mid-air PPG hover kick (left leg extended gently down, right knee tucked softly!)
-    for (let row = 0; row <= 5; row++) {
-      const y = by + 19 + row;
-      for (let lx = -1; lx <= 1; lx++) {
-        g.set(bx - 2.6 + lx, y, "W");
+    // Cute buoyant mid-air PPG hover kick (left leg down, right knee tucked softly!)
+    for (let row = 0; row <= 7; row++) {
+      const y = by + 24.5 + row;
+      for (let lx = -1.8; lx <= 1.8; lx += 1) {
+        g.set(bx - 3.6 + lx, y, "W");
       }
     }
-    g.fillEllipse(bx - 2.6, by + 25.0, 2.2, 1.7, "E");
-    g.set(bx - 3.1, by + 23.8, "W");
-    g.set(bx - 2.1, by + 23.8, "W");
+    g.fillEllipse(bx - 3.6, by + 32.8, 3.0, 2.2, "E");
+    g.set(bx - 4.4, by + 31.2, "W");
+    g.set(bx - 3.6, by + 31.2, "W");
+    g.set(bx - 2.8, by + 31.2, "W");
 
     // Softly tucked hovering right leg
     g.drawPolyline(
       [
-        [bx + 2.5, by + 18.5, 1.35],
-        [bx + 4.0, by + 20.8, 1.4],
-        [bx + 2.4, by + 22.8, 1.35],
+        [bx + 3.4, by + 24.2, 1.9],
+        [bx + 5.6, by + 27.0, 1.95],
+        [bx + 3.2, by + 29.6, 1.85],
       ],
       "W"
     );
-    g.fillEllipse(bx + 2.6, by + 23.4, 2.1, 1.6, "E");
-    g.set(bx + 2.7, by + 22.3, "W");
-  } else {
-    // 1. White tights (left & right legs separated cleanly)
-    for (let row = 0; row <= 5; row++) {
-      const y = by + 19 + row;
-      for (let lx = -1; lx <= 1; lx++) {
-        g.set(bx - 2.8 + stepL + lx, y, "W");
-        g.set(bx + 2.8 + stepR + lx, y, "W");
+    g.fillEllipse(bx + 3.6, by + 30.6, 2.9, 2.1, "E");
+    g.set(bx + 2.8, by + 29.1, "W");
+    g.set(bx + 3.8, by + 29.1, "W");
+  } else if (pose.legMode === "kickLeft") {
+    // Alternating mid-air PPG hover kick (right leg down, left knee tucked softly!)
+    for (let row = 0; row <= 7; row++) {
+      const y = by + 24.5 + row;
+      for (let lx = -1.8; lx <= 1.8; lx += 1) {
+        g.set(bx + 3.6 + lx, y, "W");
       }
     }
-    // 2. Rounded black Mary-Jane shoes with white strap highlight
+    g.fillEllipse(bx + 3.6, by + 32.8, 3.0, 2.2, "E");
+    g.set(bx + 2.8, by + 31.2, "W");
+    g.set(bx + 3.6, by + 31.2, "W");
+    g.set(bx + 4.4, by + 31.2, "W");
+
+    // Softly tucked hovering left leg
+    g.drawPolyline(
+      [
+        [bx - 3.4, by + 24.2, 1.9],
+        [bx - 5.6, by + 27.0, 1.95],
+        [bx - 3.2, by + 29.6, 1.85],
+      ],
+      "W"
+    );
+    g.fillEllipse(bx - 3.6, by + 30.6, 2.9, 2.1, "E");
+    g.set(bx - 3.8, by + 29.1, "W");
+    g.set(bx - 2.8, by + 29.1, "W");
+  } else if (pose.legMode === "tuck") {
+    // Buoyant air-float tuck (both legs slightly bent/lifted on upward hover beat!)
     for (const side of [-1, 1] as const) {
-      const sx = bx + side * 2.8 + (side < 0 ? stepL : stepR);
-      g.fillEllipse(sx, by + 25.0, 2.2, 1.7, "E");
-      g.set(sx - 0.5, by + 23.8, "W");
-      g.set(sx + 0.5, by + 23.8, "W");
+      g.drawPolyline(
+        [
+          [bx + side * 3.5, by + 24.2, 1.9],
+          [bx + side * 4.4, by + 27.2, 1.9],
+          [bx + side * 3.4, by + 29.8, 1.85],
+        ],
+        "W"
+      );
+      g.fillEllipse(bx + side * 3.5, by + 31.0, 2.9, 2.1, "E");
+      g.set(bx + side * 3.5 - 0.8, by + 29.5, "W");
+      g.set(bx + side * 3.5, by + 29.6, "W");
+      g.set(bx + side * 3.5 + 0.8, by + 29.5, "W");
+    }
+  } else {
+    // 1. Crisp white tights (separated cleanly)
+    for (let row = 0; row <= 7; row++) {
+      const y = by + 24.5 + row;
+      for (let lx = -1.8; lx <= 1.8; lx += 1) {
+        g.set(bx - 3.8 + stepL + lx, y, "W");
+        g.set(bx + 3.8 + stepR + lx, y, "W");
+      }
+    }
+    // 2. Rounded black Mary-Jane shoes with iconic white U-cutout
+    for (const side of [-1, 1] as const) {
+      const sx = bx + side * 3.8 + (side < 0 ? stepL : stepR);
+      g.fillEllipse(sx, by + 32.8, 3.0, 2.2, "E");
+      g.set(sx - 0.8, by + 31.2, "W");
+      g.set(sx, by + 31.3, "W");
+      g.set(sx + 0.8, by + 31.2, "W");
     }
   }
 
-  // 3. Expressive PPG arms: folded (Danielle signature!), poised out, waving, or relaxed
-  const drawLeftArm = () => {
-    if (pose.armMode === "up" || pose.armMode === "leftUp") {
+  // 3. Plump, soft rounded Powerpuff Girls paddle arms (clearly visible & never clipped thin!)
+  const drawSideArm = (side: -1 | 1, gesture: "up" | "poise" | "wide" | "down") => {
+    if (gesture === "up") {
       g.drawPolyline(
         [
-          [bx - 4.5, by + 11.5, 1.4],
-          [bx - 8.4, by + 7.2, 1.6],
+          [bx + side * 6.0, by + 15.0, 2.35],
+          [bx + side * 12.6, by + 11.4, 2.5],
+          [bx + side * 15.8, by + 8.6, 2.65],
         ],
         "K"
       );
-    } else if (pose.armMode === "poise") {
+    } else if (gesture === "poise") {
       g.drawPolyline(
         [
-          [bx - 4.5, by + 11.5, 1.35],
-          [bx - 8.2, by + 13.8, 1.5],
+          [bx + side * 6.0, by + 15.0, 2.35],
+          [bx + side * 12.2, by + 14.6, 2.5],
+          [bx + side * 15.0, by + 14.2, 2.65],
         ],
         "K"
       );
-    } else if (pose.armMode === "folded") {
-      return; // folded arms draw cleanly OVER upper dress after dress fill!
+    } else if (gesture === "wide") {
+      g.drawPolyline(
+        [
+          [bx + side * 6.0, by + 15.2, 2.35],
+          [bx + side * 12.0, by + 17.0, 2.5],
+          [bx + side * 14.4, by + 18.2, 2.6],
+        ],
+        "K"
+      );
     } else {
+      // Relaxed down/hover arm angled cleanly clear of the A-line dress skirt
       g.drawPolyline(
         [
-          [bx - 4.8, by + 11.5, 1.4],
-          [bx - 6.8, by + 16.5, 1.5],
+          [bx + side * 6.0, by + 15.2, 2.35],
+          [bx + side * 11.2, by + 18.6, 2.45],
+          [bx + side * 12.4, by + 21.6, 2.6],
         ],
         "K"
       );
     }
   };
 
-  const drawRightArm = () => {
-    if (pose.armMode === "up" || pose.armMode === "rightUp") {
-      g.drawPolyline(
-        [
-          [bx + 4.5, by + 11.5, 1.4],
-          [bx + 8.4, by + 7.2, 1.6],
-        ],
-        "K"
-      );
-    } else if (pose.armMode === "poise") {
-      g.drawPolyline(
-        [
-          [bx + 4.5, by + 11.5, 1.35],
-          [bx + 8.2, by + 13.8, 1.5],
-        ],
-        "K"
-      );
-    } else if (pose.armMode === "folded") {
-      return;
-    } else {
-      g.drawPolyline(
-        [
-          [bx + 4.8, by + 11.5, 1.4],
-          [bx + 6.8, by + 16.5, 1.5],
-        ],
-        "K"
-      );
-    }
-  };
-
-  drawLeftArm();
-  drawRightArm();
+  if (pose.armMode !== "folded") {
+    const resolveSideGesture = (
+      mode: FramePose["armMode"],
+      side: -1 | 1
+    ): "up" | "poise" | "wide" | "down" => {
+      if (mode === "up") return "up";
+      if (mode === "leftUp" || mode === "asymLeft") return side === -1 ? "up" : "wide";
+      if (mode === "rightUp" || mode === "asymRight") return side === 1 ? "up" : "wide";
+      if (mode === "poise" || mode === "wide" || mode === "down") return mode;
+      return "wide";
+    };
+    drawSideArm(-1, resolveSideGesture(pose.armMode, -1));
+    drawSideArm(1, resolveSideGesture(pose.armMode, 1));
+  }
 
   // 4. Classic A-line PPG dress with thick horizontal black waist belt
-  for (let row = 0; row <= 8; row++) {
-    const y = by + 10 + row;
-    const hw = 4.6 + row * 0.28;
-    const ch = row === 3 || row === 4 ? "E" : row === 8 ? "a" : "A";
+  for (let row = 0; row <= 10; row++) {
+    const y = by + 13.0 + row;
+    const hw = 6.0 + row * 0.36;
+    const ch = row === 4 || row === 5 ? "E" : row === 10 ? "a" : "A";
     for (let x = Math.round(bx - hw); x <= Math.round(bx + hw); x++) {
       g.set(x, y, ch);
     }
@@ -1004,36 +1092,40 @@ function drawBodyLayer(
 
   g.outlineOpaque("O");
 
-  // Cozy folded arms tucked across front chest under chin (matches Danielle's reference pose!)
+  // Cozy folded arms tucked plumply across front chest under chin (Danielle's signature pose!)
   if (pose.armMode === "folded") {
     const folded = new PixelGrid();
     folded.drawPolyline(
       [
-        [bx - 4.8, by + 11.8, 1.4],
-        [bx - 1.2, by + 12.6, 1.5],
+        [bx - 7.4, by + 15.6, 2.25],
+        [bx - 1.8, by + 16.4, 2.35],
       ],
       "K"
     );
     folded.drawPolyline(
       [
-        [bx + 4.8, by + 11.8, 1.4],
-        [bx + 1.2, by + 12.6, 1.5],
+        [bx + 7.4, by + 15.6, 2.25],
+        [bx + 1.8, by + 16.4, 2.35],
       ],
       "K"
     );
     folded.outlineOpaque("O");
+    // Subtle dark crease separating left & right cozy mittens cleanly
+    folded.set(bx, by + 15.6, "O");
+    folded.set(bx, by + 16.6, "O");
+    folded.set(bx, by + 17.5, "O");
     g.compositeFrom(folded);
   }
 
   // Subtle crisp centerline divider between white tights
-  if (pose.legMode !== "kick") {
-    for (let y = by + 20; y <= by + 26; y++) {
+  if (pose.legMode === "stand" || pose.legMode === "stepLeft" || pose.legMode === "stepRight") {
+    for (let y = by + 25; y <= by + 34; y++) {
       g.set(bx, y, "O");
     }
   }
   if (memberId === "minji" || memberId === "haerin") {
-    g.set(bx - 3, by + 10, "A");
-    g.set(bx + 3, by + 10, "A");
+    g.set(bx - 4, by + 13, "A");
+    g.set(bx + 4, by + 13, "A");
   }
   return g;
 }
@@ -1047,45 +1139,45 @@ function drawHeadAndFace(
   const g = new PixelGrid();
   const isFly = Boolean(pose.isFlyPose);
 
-  // Subtle peeking ear for Hyein (ponytail leaves right ear open!)
+  // Cute rounded peeking ear for Hyein where ponytail sweeps clear (image_9ee741fe.png / image_248a6645.png!)
   if (memberId === "hyein") {
     for (const side of [-1, 1] as const) {
-      g.fillCircle(hx + side * 14.3, hy + 0.5, 2.2, "O");
-      g.fillCircle(hx + side * 14.2, hy + 0.5, 1.2, "K");
+      g.fillCircle(hx + side * 18.8, hy + 0.6, 2.8, "O");
+      g.fillCircle(hx + side * 18.7, hy + 0.6, 1.6, "K");
     }
   }
 
-  // Crisp oval PPG head
-  g.fillEllipse(hx, hy, 14.6, 10.9, "O");
-  g.fillEllipse(hx, hy, 13.5, 9.8, "K");
+  // Crisp wide oval PPG head
+  g.fillEllipse(hx, hy, 19.4, 14.3, "O");
+  g.fillEllipse(hx, hy, 18.0, 12.9, "K");
   // Subtle warm chin shadow arc
-  for (let x = Math.round(hx - 6); x <= Math.round(hx + 6); x++) {
-    if (g.get(x, hy + 9) === "K") {
-      g.set(x, hy + 9, "d");
+  for (let x = Math.round(hx - 8); x <= Math.round(hx + 8); x++) {
+    if (g.get(x, hy + 12) === "K") {
+      g.set(x, hy + 12, "d");
     }
   }
 
-  // Eyes (shifted slightly toward flight direction when flying)
-  const eyeShiftX = isFly ? 1.0 : 0;
-  const eyeLx = hx - 6.8 + eyeShiftX;
-  const eyeRx = hx + 6.8 + eyeShiftX;
-  const ey = hy + 0.4;
+  // Huge expressive Powerpuff eyes
+  const eyeShiftX = isFly ? 1.3 : 0;
+  const eyeLx = hx - 9.0 + eyeShiftX;
+  const eyeRx = hx + 9.0 + eyeShiftX;
+  const ey = hy + 0.5;
 
   if (pose.eyeMode === "blink") {
     for (const ex of [eyeLx, eyeRx]) {
-      g.drawStroke(ex - 4, ey + 0.5, ex + 4, ey + 0.5, 0.5, "E");
-      g.set(ex - 4.5, ey - 0.3, "E");
-      g.set(ex + 4.5, ey - 0.3, "E");
+      g.drawStroke(ex - 5.2, ey + 0.7, ex + 5.2, ey + 0.7, 0.65, "E");
+      g.set(ex - 5.8, ey - 0.3, "E");
+      g.set(ex + 5.8, ey - 0.3, "E");
     }
   } else if (pose.eyeMode === "happy") {
     for (const ex of [eyeLx, eyeRx]) {
       g.drawPolyline(
         [
-          [ex - 4.2, ey + 1.4, 0.55],
-          [ex - 2.0, ey - 1.2, 0.55],
-          [ex + 0.2, ey - 1.8, 0.55],
-          [ex + 2.2, ey - 1.2, 0.55],
-          [ex + 4.2, ey + 1.4, 0.55],
+          [ex - 5.4, ey + 1.8, 0.72],
+          [ex - 2.6, ey - 1.6, 0.72],
+          [ex + 0.2, ey - 2.4, 0.72],
+          [ex + 2.8, ey - 1.6, 0.72],
+          [ex + 5.4, ey + 1.8, 0.72],
         ],
         "E"
       );
@@ -1095,105 +1187,110 @@ function drawHeadAndFace(
     const pupilSet = new Set(["E"]);
     for (const side of [-1, 1] as const) {
       const ex = side < 0 ? eyeLx : eyeRx;
-      // Outer black socket & crisp white sclera
-      g.fillEllipse(ex, ey, 5.4, 5.1, "O");
-      g.fillEllipse(ex, ey, 4.4, 4.1, "W");
-      // Colored iris crescent shifted gently toward nose bridge
-      const irisCx = ex - side * 1.1;
-      g.fillEllipseClipped(irisCx, ey, 3.85, 3.85, "I", scleraSet);
-      // Soft iris rim accent on outer curved arc
-      g.set(ex - side * 3.1, ey - 2.0, "l");
-      g.set(ex - side * 3.1, ey + 2.0, "l");
-      // Large black PPG pupil
-      const pupilCx = ex - side * 1.8;
-      g.fillEllipseClipped(pupilCx, ey + 0.1, 2.8, 3.0, "E", new Set(["I", "l", "W"]));
-      // Crisp 2x2 white catchlight inside upper-inner pupil
-      const gx = Math.round(pupilCx + side * 0.4);
-      const gy = Math.round(ey - 1.2);
-      g.set(gx, gy, "e");
-      g.set(gx + 1, gy, "e");
-      g.set(gx, gy + 1, "e");
-      g.set(gx + 1, gy + 1, "e");
+      // Outer crisp black socket & bright white sclera
+      g.fillEllipse(ex, ey, 7.2, 6.8, "O");
+      g.fillEllipse(ex, ey, 5.9, 5.5, "W");
+      // Rich colored iris crescent shifted toward nose bridge
+      const irisCx = ex - side * 1.4;
+      g.fillEllipseClipped(irisCx, ey, 5.1, 5.1, "I", scleraSet);
+      // Curved luminous inner-iris rim accent
+      g.set(ex - side * 4.2, ey - 2.6, "l");
+      g.set(ex - side * 4.4, ey - 1.6, "l");
+      g.set(ex - side * 4.2, ey + 2.6, "l");
+      // Giant jet-black PPG pupil
+      const pupilCx = ex - side * 2.4;
+      g.fillEllipseClipped(pupilCx, ey + 0.1, 3.7, 4.0, "E", new Set(["I", "l", "W"]));
+      // Crisp round upper-inner white catchlight
+      g.fillEllipseClipped(pupilCx + side * 0.55, ey - 1.5, 1.3, 1.3, "e", pupilSet);
 
-      // Danielle: double lower extra starry glints + 3 outer curved eyelashes + subtle lower lashes!
+      // Danielle: Iconic Bubbles-style triple starry glints + 3 outer curved eyelashes + 2 lower lashes!
       if (memberId === "danielle") {
-        g.fillEllipseClipped(pupilCx - side * 0.9, ey + 1.6, 0.65, 0.65, "e", pupilSet);
-        g.fillEllipseClipped(pupilCx + side * 0.7, ey + 1.8, 0.55, 0.55, "e", pupilSet);
-        g.set(ex - side * 2.8, ey + 1.4, "l");
+        g.fillEllipseClipped(pupilCx - side * 1.15, ey + 2.0, 0.82, 0.82, "e", pupilSet);
+        g.fillEllipseClipped(pupilCx + side * 0.9, ey + 2.3, 0.68, 0.68, "e", pupilSet);
+        g.set(ex - side * 3.8, ey + 1.8, "l");
         for (let lIdx = 0; lIdx < 3; lIdx++) {
-          const ly0 = ey + 0.6 + lIdx * 1.3;
-          const lx0 = ex + side * (4.6 - lIdx * 0.5);
-          g.set(lx0 + side * 1.0, ly0 + 0.3, "E");
-          g.set(lx0 + side * 2.0, ly0 + 0.7, "E");
+          const ly0 = ey + 0.7 + lIdx * 1.65;
+          const lx0 = ex + side * (6.2 - lIdx * 0.6);
+          g.set(lx0 + side * 1.1, ly0 + 0.3, "E");
+          g.set(lx0 + side * 2.2, ly0 + 0.7, "E");
+          g.set(lx0 + side * 3.1, ly0 + 1.1, "E");
         }
-        g.set(ex + side * 1.8, ey + 5.2, "E");
-        g.set(ex + side * 2.4, ey + 5.9, "E");
+        // Two delicate lower lashes directly beneath eye
+        g.set(ex + side * 2.2, ey + 6.9, "E");
+        g.set(ex + side * 2.8, ey + 7.8, "E");
+        g.set(ex + side * 0.4, ey + 7.1, "E");
+        g.set(ex + side * 0.8, ey + 8.0, "E");
       }
 
-      // Haerin: cool slightly stern inward-sloped upper kitty eyelids + tiny top outer corner eyelash!
+      // Haerin: Cool slanted-inward kitty eyelids + sharp corner eyelash!
       if (memberId === "haerin") {
-        for (let dx = -3; dx <= 4; dx++) {
-          const innerProg = side < 0 ? (dx + 3) / 7 : (4 - dx) / 7;
-          const lidY = Math.round(ey - 4.2 + innerProg * 1.8);
-          for (let yFill = Math.round(ey - 5); yFill <= lidY; yFill++) {
+        for (let dx = -4; dx <= 5; dx++) {
+          const innerProg = side < 0 ? (dx + 4) / 9 : (5 - dx) / 9;
+          const lidY = Math.round(ey - 5.5 + innerProg * 2.4);
+          for (let yFill = Math.round(ey - 7); yFill <= lidY; yFill++) {
             g.set(ex + dx, yFill, yFill === lidY ? "O" : "K");
           }
         }
-        g.set(ex + side * 5.2, ey - 3.6, "E");
-        g.set(ex + side * 6.0, ey - 4.1, "E");
+        g.set(ex + side * 6.8, ey - 4.7, "E");
+        g.set(ex + side * 7.8, ey - 5.3, "E");
       }
 
-      // Minji: distinct small straight dark brow bars tucked neatly inside V-part above eyes!
+      // Minji: Distinct thick confident straight dark eyebrows tucked neatly above inner eyes (image_2680b9be.png!)
       if (memberId === "minji") {
-        g.set(ex - side * 1.4, ey - 5.7, "E");
-        g.set(ex - side * 2.4, ey - 5.7, "E");
-        g.set(ex - side * 3.4, ey - 5.7, "E");
+        for (let bxOff = 1.6; bxOff <= 5.6; bxOff += 1) {
+          g.set(ex - side * bxOff, ey - 7.5, "E");
+          g.set(ex - side * bxOff, ey - 8.2, "E");
+        }
       }
     }
   }
 
   // Expressive signature mouths
   const mx = hx + eyeShiftX;
-  const my = hy + 6.2;
+  const my = hy + 8.2;
 
   if (pose.eyeMode === "happy" || (memberId === "hanni" && !isFly) || (memberId === "danielle" && isFly)) {
     // Joyful open D-smile with coral-pink tongue
-    for (let x = Math.round(mx - 2); x <= Math.round(mx + 2); x++) {
-      g.set(x, my - 1, "O");
+    for (let x = Math.round(mx - 2.6); x <= Math.round(mx + 2.6); x++) {
+      g.set(x, my - 1.2, "O");
     }
-    g.set(mx - 2, my, "O");
-    g.set(mx - 1, my, "E");
+    g.set(mx - 2.6, my, "O");
+    g.set(mx - 1.6, my, "E");
     g.set(mx, my, "E");
-    g.set(mx + 1, my, "E");
-    g.set(mx + 2, my, "O");
-    g.set(mx - 1, my + 1, "O");
-    g.set(mx, my + 1, "m");
-    g.set(mx + 1, my + 1, "m");
-    g.set(mx + 2, my + 1, "O");
-    g.set(mx, my + 2, "O");
-    g.set(mx + 1, my + 2, "O");
+    g.set(mx + 1.6, my, "E");
+    g.set(mx + 2.6, my, "O");
+    g.set(mx - 1.8, my + 1.2, "O");
+    g.set(mx - 0.6, my + 1.2, "m");
+    g.set(mx + 0.6, my + 1.2, "m");
+    g.set(mx + 1.8, my + 1.2, "m");
+    g.set(mx + 2.6, my + 1.2, "O");
+    g.set(mx - 0.8, my + 2.3, "O");
+    g.set(mx + 0.4, my + 2.3, "O");
+    g.set(mx + 1.6, my + 2.3, "O");
   } else if (memberId === "haerin") {
     // Crisp iconic small kitty inverted-V ^ mouth
-    g.set(mx, my, "O");
-    g.set(mx + 1, my, "O");
-    g.set(mx - 1, my + 1, "O");
-    g.set(mx + 2, my + 1, "O");
+    g.set(mx, my - 0.4, "O");
+    g.set(mx + 1, my - 0.4, "O");
+    g.set(mx - 1, my + 0.6, "O");
+    g.set(mx + 2, my + 0.6, "O");
+    g.set(mx - 1.8, my + 1.4, "O");
+    g.set(mx + 2.8, my + 1.4, "O");
   } else if (memberId === "hyein") {
-    // Cute gentle double-curved smirk smile (image_248a6645.png)
-    g.set(mx - 1, my, "O");
-    g.set(mx, my, "O");
-    g.set(mx - 2, my + 1, "O");
-    g.set(mx - 1, my + 2, "O");
-    g.set(mx, my + 2, "O");
-    g.set(mx + 1, my + 2, "O");
-    g.set(mx + 2, my + 1, "O");
+    // Hyein's gentle cute curved double smirk smile (image_9ee741fe.png / image_248a6645.png)
+    g.set(mx - 1, my - 0.2, "O");
+    g.set(mx + 1, my - 0.2, "O");
+    g.set(mx - 2.5, my + 0.8, "O");
+    g.set(mx - 1.5, my + 1.8, "O");
+    g.set(mx, my + 1.8, "O");
+    g.set(mx + 1.5, my + 1.8, "O");
+    g.set(mx + 2.5, my + 0.8, "O");
   } else {
-    // Sweet Minji / Danielle U-smile
-    g.set(mx - 2, my, "O");
-    g.set(mx - 1, my + 1, "O");
-    g.set(mx, my + 1, "O");
-    g.set(mx + 1, my + 1, "O");
-    g.set(mx + 2, my, "O");
+    // Sweet Minji / Danielle crisp U-smile
+    g.set(mx - 2.6, my - 0.2, "O");
+    g.set(mx - 1.6, my + 0.9, "O");
+    g.set(mx, my + 1.2, "O");
+    g.set(mx + 1.6, my + 0.9, "O");
+    g.set(mx + 2.6, my - 0.2, "O");
   }
 
   return g;
@@ -1215,8 +1312,8 @@ function drawFrontHairAndClips(
       for (let x = 0; x < raw.w; x++) {
         if (raw.get(x, y) !== ".") continue;
         const aboveIsBang = y > 0 && raw.get(x, y - 1) !== ".";
-        const leftIsBang = x > 0 && raw.get(x - 1, y) !== "." && y > hy - 6;
-        const rightIsBang = x < raw.w - 1 && raw.get(x + 1, y) !== "." && y > hy - 6;
+        const leftIsBang = x > 0 && raw.get(x - 1, y) !== "." && y > hy - 8;
+        const rightIsBang = x < raw.w - 1 && raw.get(x + 1, y) !== "." && y > hy - 8;
         if (aboveIsBang || leftIsBang || rightIsBang) {
           g.set(x, y, "O");
         }
@@ -1226,202 +1323,221 @@ function drawFrontHairAndClips(
   };
 
   if (memberId === "haerin") {
-    // Bright orange bangs with 3 crisp triangular V-notches (matching image_5e0275de.png!)
+    // Haerin: Sweeping golden-orange curved anime bangs sitting right across top eye rim with 3 curved notches!
     paintBangsWithBottomEdge((raw) => {
-      for (let x = Math.round(hx - 13.2); x <= Math.round(hx + 13.2); x++) {
+      for (let x = Math.round(hx - 17.6); x <= Math.round(hx + 17.6); x++) {
         const dx = x - hx;
-        const arch = Math.sqrt(Math.max(0, 1 - (dx / 14.5) * (dx / 14.5)));
-        const topY = Math.round(hy - 9.4 * arch - 0.8);
-        let botY = Math.round(hy - 4.0 - Math.abs(dx) * 0.04);
-        if (Math.abs(dx) <= 1.1) botY -= 2;
-        if (Math.abs(dx + 6.4) <= 1.0 || Math.abs(dx - 6.4) <= 1.0) botY -= 2;
+        const arch = Math.sqrt(Math.max(0, 1 - (dx / 19.2) * (dx / 19.2)));
+        const topY = Math.round(hy - 12.6 * arch - 1.0);
+        // Gentle sweeping bangs curve + 3 crisp upward V-splits
+        let botY = Math.round(hy - 5.0 - Math.abs(dx) * 0.04 + Math.sin(dx * 0.14) * 0.5);
+        if (Math.abs(dx - 0.4) <= 1.2) botY -= 3;
+        if (Math.abs(dx + 8.0) <= 1.1 || Math.abs(dx - 8.4) <= 1.1) botY -= 3;
         for (let y = Math.max(0, topY); y <= botY; y++) {
-          raw.set(x, y, y === topY + 2 ? "h" : "H");
+          raw.set(x, y, y === topY + 2 || y === topY + 3 ? "h" : "H");
         }
       }
     });
 
-    // Two beaded braided diagonal triangular cat-ear loops (tilted outward subtly as in sheet!)
-    const catShift = isFly ? -1 : 0;
-    for (const side of [-1, 1] as const) {
-      const baseCx = hx + side * 8.2 + catShift;
-      const apexX = baseCx + side * 1.8;
-      const apexY = hy - 15.6;
-      const earOverlay = new PixelGrid();
-      const leftLeg: Array<[number, number]> = [
-        [baseCx - 4.0, hy - 8.5],
-        [baseCx - 2.0, hy - 11.0],
-        [baseCx - 0.2, hy - 13.4],
-        [apexX, apexY],
-      ];
-      const rightLeg: Array<[number, number]> = [
-        [baseCx + 4.0, hy - 8.5],
-        [baseCx + 3.2, hy - 11.0],
-        [baseCx + 2.4, hy - 13.4],
-        [apexX, apexY],
-      ];
-      [...leftLeg, ...rightLeg].forEach(([bx, by], bIdx) => {
-        earOverlay.fillCircle(bx, by, 1.15, bIdx % 2 === 0 ? "H" : "h");
-      });
-      earOverlay.outlineOpaque("O");
-      for (let x = Math.round(baseCx - 5); x <= Math.round(baseCx + 5); x++) {
-        for (let y = Math.round(hy - 8); y <= Math.round(hy - 6); y++) {
-          if (earOverlay.get(x, y) === "O") earOverlay.set(x, y, ".");
-        }
-      }
-      g.compositeFrom(earOverlay);
+    // Two crisp HOLLOW braided beaded triangular cat-ear loops (distinct tiny circles with clear interior triangle!)
+    const ox = Math.round(hx - 35.5 + (isFly ? -1.4 : 0));
+    const oy = Math.round(hy - 25.0);
+    // Top-left pixel coordinates of each 2x2 golden-orange bead along left ear outer & inner legs
+    const leftBeads: Array<[number, number]> = [
+      // Outer leg (5 distinct tiny circular beads climbing from outer crown edge up to tip)
+      [18 + ox, 15 + oy],
+      [19 + ox, 12 + oy],
+      [20 + ox, 9 + oy],
+      [21 + ox, 6 + oy],
+      [22 + ox, 3 + oy], // shared apex bead
+      // Inner leg (3 crisp diagonal beads connecting upper crown cleanly to apex bead)
+      [30 + ox, 9 + oy],
+      [28 + ox, 7 + oy],
+      [25 + ox, 5 + oy],
+    ];
+    // Symmetrical mirror across center (x -> 70 - x + 2*ox for 2x2 top-left)
+    const rightBeads: Array<[number, number]> = leftBeads.map(([bx0, by0]) => [
+      70 - bx0 + 2 * ox,
+      by0,
+    ]);
+    const allBeads = [...leftBeads, ...rightBeads];
+    const earOverlay = new PixelGrid();
+    // Pass 1: Stamp chamfered 4x4 dark outline rings so every bead keeps a crisp pinched seam
+    for (const [bx0, by0] of allBeads) {
+      earOverlay.set(bx0, by0 - 1, "O");
+      earOverlay.set(bx0 + 1, by0 - 1, "O");
+      earOverlay.set(bx0 - 1, by0, "O");
+      earOverlay.set(bx0 + 2, by0, "O");
+      earOverlay.set(bx0 - 1, by0 + 1, "O");
+      earOverlay.set(bx0 + 2, by0 + 1, "O");
+      earOverlay.set(bx0, by0 + 2, "O");
+      earOverlay.set(bx0 + 1, by0 + 2, "O");
     }
+    // Pass 2: Stamp crisp 2x2 golden-orange circular bead cores with specular top-left gleam
+    for (const [bx0, by0] of allBeads) {
+      earOverlay.set(bx0, by0, "h");
+      earOverlay.set(bx0 + 1, by0, "H");
+      earOverlay.set(bx0, by0 + 1, "H");
+      earOverlay.set(bx0 + 1, by0 + 1, "H");
+    }
+    g.compositeFrom(earOverlay);
   } else if (memberId === "hanni") {
-    // Rich magenta blunt high bangs with 2 crisp small V-notches + long right-cheek strand!
+    // Hanni: Crisp magenta blunt hime bangs with 2 delicate V-notches + long glossy right-cheek hime lock!
     paintBangsWithBottomEdge((raw) => {
-      for (let x = Math.round(hx - 13.0); x <= Math.round(hx + 13.0); x++) {
+      for (let x = Math.round(hx - 17.4); x <= Math.round(hx + 17.4); x++) {
         const dx = x - hx;
-        const arch = Math.sqrt(Math.max(0, 1 - (dx / 14.5) * (dx / 14.5)));
-        const topY = Math.round(hy - 9.4 * arch - 0.8);
-        let botY = Math.round(hy - 4.6);
-        if (Math.abs(dx + 4.4) <= 0.9 || Math.abs(dx - 4.4) <= 0.9) botY -= 2;
+        const arch = Math.sqrt(Math.max(0, 1 - (dx / 19.2) * (dx / 19.2)));
+        const topY = Math.round(hy - 12.6 * arch - 1.0);
+        let botY = Math.round(hy - 6.2);
+        if (Math.abs(dx + 5.8) <= 1.0 || Math.abs(dx - 5.8) <= 1.0) botY -= 3;
         for (let y = Math.max(0, topY); y <= botY; y++) {
-          raw.set(x, y, y === topY + 2 ? "h" : "H");
+          raw.set(x, y, y === topY + 2 || y === topY + 3 ? "h" : "H");
         }
       }
     });
 
-    // Long glossy side-bang strand framing Hanni's right cheek (image_a03e5064.png)
     const sideLock = new PixelGrid();
     const lockPts: Array<[number, number, number]> = isFly
       ? [
-          [hx + 9.2, hy - 5.2, 1.35],
-          [hx + 11.2, hy - 0.8, 1.2],
-          [hx + 10.5, hy + 4.0, 0.85],
-          [hx + 8.6, hy + 7.0, 0.45],
+          [hx + 12.2, hy - 6.8, 1.8],
+          [hx + 14.8, hy - 1.0, 1.6],
+          [hx + 14.0, hy + 5.2, 1.15],
+          [hx + 11.4, hy + 9.2, 0.55],
         ]
       : [
-          [hx + 10.2, hy - 5.2, 1.35],
-          [hx + 12.8, hy - 0.2, 1.2],
-          [hx + 12.4, hy + 5.0, 0.85],
-          [hx + 10.4, hy + 8.0, 0.45],
+          [hx + 13.6, hy - 6.8, 1.8],
+          [hx + 17.0, hy - 0.2, 1.6],
+          [hx + 16.5, hy + 6.6, 1.15],
+          [hx + 13.8, hy + 10.6, 0.55],
         ];
     sideLock.drawPolyline(lockPts, "H");
     sideLock.outlineOpaque("O");
     g.compositeFrom(sideLock);
   } else if (memberId === "minji") {
-    // Iconic tall inverted-V center forehead part curving gracefully around upper eyes (image_d30d3b64.png!)
+    // Minji: Tall graceful inverted-V center forehead part curving cleanly down temples past cheeks (image_d30d3b64.png!)
     paintBangsWithBottomEdge((raw) => {
-      for (let x = Math.round(hx - 13.6); x <= Math.round(hx + 13.6); x++) {
+      for (let x = Math.round(hx - 18.0); x <= Math.round(hx + 18.0); x++) {
         const dx = x - hx;
         const absDx = Math.abs(dx);
-        const arch = Math.sqrt(Math.max(0, 1 - (dx / 14.5) * (dx / 14.5)));
-        const topY = Math.round(hy - 9.6 * arch - 0.8);
-        // Steep tall inverted V opening high on crown apex down past inner eye tops & brows
+        const arch = Math.sqrt(Math.max(0, 1 - (dx / 19.2) * (dx / 19.2)));
+        const topY = Math.round(hy - 12.8 * arch - 1.0);
         const botY =
-          absDx < 1.2
-            ? Math.round(hy - 9.4 + absDx * 0.9)
-            : absDx < 7.5
-            ? Math.round(hy - 8.5 + (absDx - 1.2) * 0.54)
-            : Math.round(hy - 5.1 + (absDx - 7.5) * 0.65);
+          absDx < 1.6
+            ? Math.round(hy - 12.4 + absDx * 0.9)
+            : absDx < 10.0
+            ? Math.round(hy - 11.2 + (absDx - 1.6) * 0.54)
+            : Math.round(hy - 6.7 + (absDx - 10.0) * 0.65);
         for (let y = Math.max(0, topY); y <= botY; y++) {
           raw.set(x, y, y === topY + 2 ? "h" : "H");
         }
       }
     });
 
-    // Two tall razor-thin V-antennae crown ahoge (drawn un-outlined AFTER scalp outline for exact crisp 1px look!)
-    const windLean = isFly ? -1.5 : 0;
-    g.set(hx, hy - 11, "H");
-    g.set(hx - 1 + windLean * 0.3, hy - 12, "H");
-    g.set(hx - 2 + windLean * 0.6, hy - 13, "H");
-    g.set(hx - 3 + windLean * 0.8, hy - 14, "H");
-    g.set(hx - 4 + windLean, hy - 15, "H");
-
-    g.set(hx + 1 + windLean * 0.3, hy - 12, "H");
-    g.set(hx + 2 + windLean * 0.6, hy - 13, "H");
-    g.set(hx + 3 + windLean * 0.8, hy - 14, "H");
-    g.set(hx + 4 + windLean, hy - 15, "H");
+    // Twin delicate curved sprout antennae rising from Minji's crown part
+    const windLean = isFly ? -2.0 : 0;
+    for (const sgn of [-1, 1] as const) {
+      g.drawPolyline(
+        [
+          [hx, hy - 14.2, 0.45],
+          [hx + sgn * 2.2 + windLean * 0.35, hy - 16.8, 0.45],
+          [hx + sgn * 4.8 + windLean * 0.8, hy - 19.6, 0.45],
+        ],
+        "H"
+      );
+    }
   } else if (memberId === "danielle") {
-    // Open forehead hairline + signature long black front lock sweeping over her right eye!
+    // Danielle: Open smooth forehead hairline + iconic long thin front black lock sweeping in FRONT of right eye!
     paintBangsWithBottomEdge((raw) => {
-      for (let x = Math.round(hx - 13.2); x <= Math.round(hx + 13.2); x++) {
+      for (let x = Math.round(hx - 17.6); x <= Math.round(hx + 17.6); x++) {
         const dx = x - hx;
         const absDx = Math.abs(dx);
-        const arch = Math.sqrt(Math.max(0, 1 - (dx / 14.5) * (dx / 14.5)));
-        const topY = Math.round(hy - 9.4 * arch - 0.8);
+        const arch = Math.sqrt(Math.max(0, 1 - (dx / 19.2) * (dx / 19.2)));
+        const topY = Math.round(hy - 12.6 * arch - 1.0);
         const botY =
-          absDx < 4.0
-            ? Math.round(hy - 7.8 + absDx * 0.32)
-            : Math.round(hy - 6.5 + (absDx - 4.0) * 0.45);
+          absDx < 5.4
+            ? Math.round(hy - 10.2 + absDx * 0.32)
+            : Math.round(hy - 8.5 + (absDx - 5.4) * 0.45);
         for (let y = Math.max(0, topY); y <= botY; y++) {
           raw.set(x, y, y === topY + 2 ? "h" : "H");
         }
       }
     });
 
-    // Signature thin glossy black lock sweeping across her right eye/cheek (image_8878a5ca.png!)
+    // Iconic sleek black strand sweeping directly across the front of Danielle's right eye down to lower cheek (image_8878a5ca.png / image_2680b9be.png!)
     const lockPts: Array<[number, number, number]> = isFly
       ? [
-          [hx + 6.5, hy - 6.2, 0.9],
-          [hx + 9.2, hy - 1.5, 0.85],
-          [hx + 9.8, hy + 3.2, 0.55],
-          [hx + 9.2, hy + 6.4, 0.35],
+          [hx + 7.2, hy - 8.2, 1.2],
+          [hx + 10.6, hy - 2.0, 1.15],
+          [hx + 12.2, hy + 4.4, 0.75],
+          [hx + 11.4, hy + 8.8, 0.45],
         ]
       : [
-          [hx + 5.8, hy - 6.2, 0.9],
-          [hx + 9.4, hy - 1.2, 0.85],
-          [hx + 10.6, hy + 3.6, 0.55],
-          [hx + 9.8, hy + 7.2, 0.35],
+          [hx + 6.4, hy - 8.4, 1.2],
+          [hx + 10.8, hy - 1.8, 1.15],
+          [hx + 13.0, hy + 4.8, 0.75],
+          [hx + 12.0, hy + 9.6, 0.45],
         ];
     g.drawPolyline(lockPts, "H");
   } else if (memberId === "hyein") {
-    // Flame red-orange center-parted choppy bangs + sprout cowlicks + diagonal cheek strand + purple clip!
+    // Hyein: Fiery red-orange choppy center-parted bangs + twin curved cowlick sprouts + diagonal cheek strand + purple butterfly clip!
     paintBangsWithBottomEdge((raw) => {
-      for (let x = Math.round(hx - 13.2); x <= Math.round(hx + 13.2); x++) {
+      for (let x = Math.round(hx - 17.6); x <= Math.round(hx + 17.6); x++) {
         const dx = x - hx;
         const absDx = Math.abs(dx);
-        const arch = Math.sqrt(Math.max(0, 1 - (dx / 14.5) * (dx / 14.5)));
-        const topY = Math.round(hy - 9.4 * arch - 0.8);
-        let botY = Math.round(hy - 4.8 - Math.max(0, 2.2 - absDx) * 0.65);
-        if (Math.abs(dx + 1.5) <= 0.9) botY -= 2;
-        if (Math.abs(dx - 3.5) <= 0.9) botY -= 1;
+        const arch = Math.sqrt(Math.max(0, 1 - (dx / 19.2) * (dx / 19.2)));
+        const topY = Math.round(hy - 12.6 * arch - 1.0);
+        let botY = Math.round(hy - 6.4 - Math.max(0, 3.0 - absDx) * 0.65);
+        if (Math.abs(dx + 2.0) <= 1.1) botY -= 2.5;
+        if (Math.abs(dx - 4.8) <= 1.1) botY -= 1.8;
         for (let y = Math.max(0, topY); y <= botY; y++) {
-          raw.set(x, y, y === topY + 2 ? "h" : "H");
+          raw.set(x, y, y === topY + 2 || y === topY + 3 ? "h" : "H");
         }
       }
     });
 
-    // Two crisp upward-left curved whisker cowlicks above bang part (image_248a6645.png!)
-    const lean = isFly ? -1.2 : 0;
-    g.drawStroke(hx - 2.5, hy - 10, hx - 4.5 + lean, hy - 14.5, 0.5, "H");
-    g.drawStroke(hx - 4.5 + lean, hy - 14.5, hx - 6.5 + lean, hy - 16.0, 0.45, "H");
-    g.drawStroke(hx - 2.5, hy - 10, hx - 6.0 + lean, hy - 12.2, 0.5, "H");
-    g.drawStroke(hx - 6.0 + lean, hy - 12.2, hx - 8.5 + lean, hy - 12.5, 0.45, "H");
+    // Two crisp upward-left curved whisker cowlicks above bang part (image_9ee741fe.png / image_248a6645.png!)
+    const lean = isFly ? -1.6 : 0;
+    g.drawPolyline(
+      [
+        [hx - 3.2, hy - 13.2, 0.6],
+        [hx - 5.8 + lean, hy - 18.8, 0.55],
+        [hx - 8.6 + lean, hy - 21.0, 0.45],
+      ],
+      "H"
+    );
+    g.drawPolyline(
+      [
+        [hx - 3.2, hy - 13.2, 0.6],
+        [hx - 7.8 + lean, hy - 16.0, 0.55],
+        [hx - 11.2 + lean, hy - 16.5, 0.45],
+      ],
+      "H"
+    );
 
     // Long diagonal red-orange cheek strand across right temple -> jawline
     const cheekLock = new PixelGrid();
     const strandPts: Array<[number, number, number]> = isFly
       ? [
-          [hx + 4.5, hy - 6.5, 1.15],
-          [hx + 8.8, hy - 2.0, 1.05],
-          [hx + 11.2, hy + 2.6, 0.8],
-          [hx + 11.8, hy + 5.8, 0.45],
+          [hx + 6.0, hy - 8.6, 1.5],
+          [hx + 11.6, hy - 2.6, 1.35],
+          [hx + 14.8, hy + 3.4, 1.05],
+          [hx + 15.6, hy + 7.6, 0.55],
         ]
       : [
-          [hx + 4.5, hy - 6.5, 1.15],
-          [hx + 9.2, hy - 1.8, 1.05],
-          [hx + 12.2, hy + 3.0, 0.8],
-          [hx + 12.8, hy + 6.4, 0.45],
+          [hx + 6.0, hy - 8.6, 1.5],
+          [hx + 12.2, hy - 2.4, 1.35],
+          [hx + 16.0, hy + 4.0, 1.05],
+          [hx + 16.8, hy + 8.4, 0.55],
         ];
     cheekLock.drawPolyline(strandPts, "H");
     cheekLock.outlineOpaque("O");
     g.compositeFrom(cheekLock);
 
-    // Lavender-purple butterfly hair clip pinning bottom of Hyein's cheek lock (image_248a6645.png!)
+    // Iconic lavender-purple butterfly clip pinning bottom of Hyein's cheek lock (image_9ee741fe.png / image_248a6645.png!)
     const pin = new PixelGrid();
-    const px0 = isFly ? hx + 11.0 : hx + 12.0;
-    const py0 = hy + 3.6;
-    pin.set(px0 - 1, py0 - 1, "P");
-    pin.set(px0 + 1, py0 - 1, "P");
-    pin.set(px0 - 1, py0 + 1, "P");
-    pin.set(px0 + 1, py0 + 1, "P");
-    pin.set(px0, py0, "O");
+    const px0 = isFly ? hx + 14.4 : hx + 15.8;
+    const py0 = hy + 4.8;
+    drawPixelButterfly(pin, px0, py0, "P");
     pin.outlineOpaque("O");
     g.compositeFrom(pin);
   }
@@ -1430,8 +1546,8 @@ function drawFrontHairAndClips(
 }
 
 function renderMainMemberFrame(memberId: MemberSpec["id"], pose: FramePose): string[] {
-  const cx = 26.5;
-  const cy = 18.5;
+  const cx = 35.5;
+  const cy = 25.0;
   const hx = cx + pose.headDx;
   const hy = cy + pose.headDy;
   const bx = cx + pose.bodyDx;
@@ -1454,8 +1570,8 @@ function renderBackHairFrame(
     hairState === "flyB" ||
     hairState === "climb" ||
     hairState === "dive";
-  const hx = 26.5 + (isWind ? 2.0 : 0);
-  const hy = 18.5;
+  const hx = 35.5 + (isWind ? 2.5 : 0);
+  const hy = 25.0;
   return drawBackHairPhysics(memberId, hx, hy, hairState).toRows();
 }
 
@@ -1473,40 +1589,60 @@ function buildMemberArtFrames(member: MemberSpec): {
     legMode: "stand",
   };
 
+  const idlePoses: Record<
+    | "idle1"
+    | "idle2"
+    | "idle3"
+    | "idle4"
+    | "idle5"
+    | "idle6"
+    | "idle7"
+    | "idle8"
+    | "idleFolded1"
+    | "idleFolded2"
+    | "idleFolded3"
+    | "idleFolded4",
+    FramePose
+  > = {
+    idle1: { ...basePose, armMode: "wide", legMode: "stand" },
+    idle2: { ...basePose, bodyDy: -1, armMode: "poise", legMode: "tuck" },
+    idle3: { ...basePose, headDy: -1, bodyDy: -1, armMode: "poise", legMode: "tuck" },
+    idle4: { ...basePose, headDy: -1, armMode: "wide", legMode: "stand" },
+    idle5: { ...basePose, armMode: "wide", legMode: "stand" },
+    idle6: { ...basePose, bodyDy: -1, armMode: "poise", legMode: "kick" },
+    idle7: { ...basePose, headDy: -1, bodyDy: -1, armMode: "poise", legMode: "kick" },
+    idle8: { ...basePose, headDy: -1, armMode: "wide", legMode: "stand" },
+    idleFolded1: { ...basePose, armMode: "folded", legMode: "stand" },
+    idleFolded2: { ...basePose, bodyDy: -1, armMode: "folded", legMode: "tuck" },
+    idleFolded3: { ...basePose, headDy: -1, bodyDy: -1, armMode: "folded", legMode: "tuck" },
+    idleFolded4: { ...basePose, headDy: -1, armMode: "folded", legMode: "stand" },
+  };
+
   const mainFrames: Record<MainFrameName, string[]> = {
-    idle: renderMainMemberFrame(member.id, basePose),
-    idleRest: renderMainMemberFrame(member.id, {
-      ...basePose,
-      armMode: "down",
-      legMode: "stand",
-    }),
-    idleFolded: renderMainMemberFrame(member.id, {
-      ...basePose,
-      armMode: "folded",
-      legMode: "stand",
-    }),
-    idleLeftUp: renderMainMemberFrame(member.id, {
-      ...basePose,
-      headDx: -0.4,
-      armMode: "leftUp",
-      legMode: "kick",
-    }),
-    idleRightUp: renderMainMemberFrame(member.id, {
-      ...basePose,
-      headDx: 0.4,
-      armMode: "rightUp",
-      legMode: "kick",
-    }),
-    idleKick: renderMainMemberFrame(member.id, {
-      ...basePose,
-      armMode: "poise",
-      legMode: "kick",
-    }),
-    blink: renderMainMemberFrame(member.id, {
-      ...basePose,
-      eyeMode: "blink",
-      legMode: "kick",
-    }),
+    idle1: renderMainMemberFrame(member.id, idlePoses.idle1),
+    idle2: renderMainMemberFrame(member.id, idlePoses.idle2),
+    idle3: renderMainMemberFrame(member.id, idlePoses.idle3),
+    idle4: renderMainMemberFrame(member.id, idlePoses.idle4),
+    idle5: renderMainMemberFrame(member.id, idlePoses.idle5),
+    idle6: renderMainMemberFrame(member.id, idlePoses.idle6),
+    idle7: renderMainMemberFrame(member.id, idlePoses.idle7),
+    idle8: renderMainMemberFrame(member.id, idlePoses.idle8),
+    idle1Blink: renderMainMemberFrame(member.id, { ...idlePoses.idle1, eyeMode: "blink" }),
+    idle2Blink: renderMainMemberFrame(member.id, { ...idlePoses.idle2, eyeMode: "blink" }),
+    idle3Blink: renderMainMemberFrame(member.id, { ...idlePoses.idle3, eyeMode: "blink" }),
+    idle4Blink: renderMainMemberFrame(member.id, { ...idlePoses.idle4, eyeMode: "blink" }),
+    idle5Blink: renderMainMemberFrame(member.id, { ...idlePoses.idle5, eyeMode: "blink" }),
+    idle6Blink: renderMainMemberFrame(member.id, { ...idlePoses.idle6, eyeMode: "blink" }),
+    idle7Blink: renderMainMemberFrame(member.id, { ...idlePoses.idle7, eyeMode: "blink" }),
+    idle8Blink: renderMainMemberFrame(member.id, { ...idlePoses.idle8, eyeMode: "blink" }),
+    idleFolded1: renderMainMemberFrame(member.id, idlePoses.idleFolded1),
+    idleFolded2: renderMainMemberFrame(member.id, idlePoses.idleFolded2),
+    idleFolded3: renderMainMemberFrame(member.id, idlePoses.idleFolded3),
+    idleFolded4: renderMainMemberFrame(member.id, idlePoses.idleFolded4),
+    idleFolded1Blink: renderMainMemberFrame(member.id, { ...idlePoses.idleFolded1, eyeMode: "blink" }),
+    idleFolded2Blink: renderMainMemberFrame(member.id, { ...idlePoses.idleFolded2, eyeMode: "blink" }),
+    idleFolded3Blink: renderMainMemberFrame(member.id, { ...idlePoses.idleFolded3, eyeMode: "blink" }),
+    idleFolded4Blink: renderMainMemberFrame(member.id, { ...idlePoses.idleFolded4, eyeMode: "blink" }),
     happy: renderMainMemberFrame(member.id, {
       ...basePose,
       eyeMode: "happy",
@@ -1514,9 +1650,9 @@ function buildMemberArtFrames(member: MemberSpec): {
       legMode: "kick",
     }),
     fly1: renderMainMemberFrame(member.id, {
-      headDx: 2.0,
+      headDx: 2.5,
       headDy: 0,
-      bodyDx: -1.0,
+      bodyDx: -1.5,
       bodyDy: 0,
       eyeMode: "open",
       armMode: "fly",
@@ -1524,9 +1660,9 @@ function buildMemberArtFrames(member: MemberSpec): {
       isFlyPose: true,
     }),
     fly2: renderMainMemberFrame(member.id, {
-      headDx: 2.0,
+      headDx: 2.5,
       headDy: 0,
-      bodyDx: -1.0,
+      bodyDx: -1.5,
       bodyDy: 0,
       eyeMode: "open",
       armMode: "fly",
@@ -1534,9 +1670,9 @@ function buildMemberArtFrames(member: MemberSpec): {
       isFlyPose: true,
     }),
     fly3: renderMainMemberFrame(member.id, {
-      headDx: 2.0,
+      headDx: 2.5,
       headDy: 0,
-      bodyDx: -1.0,
+      bodyDx: -1.5,
       bodyDy: 0,
       eyeMode: "open",
       armMode: "fly",
@@ -1544,9 +1680,9 @@ function buildMemberArtFrames(member: MemberSpec): {
       isFlyPose: true,
     }),
     fly4: renderMainMemberFrame(member.id, {
-      headDx: 2.0,
+      headDx: 2.5,
       headDy: 0,
-      bodyDx: -1.0,
+      bodyDx: -1.5,
       bodyDy: 0,
       eyeMode: "open",
       armMode: "fly",
@@ -1555,27 +1691,29 @@ function buildMemberArtFrames(member: MemberSpec): {
     }),
     dance1: renderMainMemberFrame(member.id, {
       ...basePose,
-      headDx: -1,
-      bodyDx: -0.5,
+      headDx: -1.2,
+      bodyDx: -0.6,
       armMode: "leftUp",
       legMode: "stepRight",
     }),
     dance2: renderMainMemberFrame(member.id, {
       ...basePose,
-      headDy: -1,
-      bodyDy: -1,
+      headDy: -1.2,
+      bodyDy: -1.2,
       armMode: "poise",
+      legMode: "tuck",
     }),
     dance3: renderMainMemberFrame(member.id, {
       ...basePose,
-      headDx: 1,
-      bodyDx: 0.5,
+      headDx: 1.2,
+      bodyDx: 0.6,
       armMode: "rightUp",
       legMode: "stepLeft",
     }),
     dance4: renderMainMemberFrame(member.id, {
       ...basePose,
       armMode: "up",
+      legMode: "kick",
     }),
   };
 
@@ -1770,7 +1908,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
     MEMBERS.map(() => false)
   );
   const [mainFramesByMember, setMainFramesByMember] = useState<MainFrameName[]>(() =>
-    MEMBERS.map(() => "idle")
+    MEMBERS.map(() => "idle1")
   );
   const [hairFramesByMember, setHairFramesByMember] = useState<HairPhysicsFrameName[]>(() =>
     MEMBERS.map(() => "rest")
@@ -1822,19 +1960,37 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
         A: member.dressHex,
         a: member.dressShadeHex,
         Y: "#facc15",
-        R: "#ff6b5a",
-        B: "#67e8f9",
-        P: "#c084fc",
+        T: "#fb923c",
+        R: "#ff5a36",
+        B: "#38bdf8",
+        P: "#a855f7",
       };
 
       const mainSvgNodes: Record<MainFrameName, React.ReactNode[]> = {
-        idle: renderRects(mainFrames.idle, palette),
-        idleRest: renderRects(mainFrames.idleRest, palette),
-        idleFolded: renderRects(mainFrames.idleFolded, palette),
-        idleLeftUp: renderRects(mainFrames.idleLeftUp, palette),
-        idleRightUp: renderRects(mainFrames.idleRightUp, palette),
-        idleKick: renderRects(mainFrames.idleKick, palette),
-        blink: renderRects(mainFrames.blink, palette),
+        idle1: renderRects(mainFrames.idle1, palette),
+        idle2: renderRects(mainFrames.idle2, palette),
+        idle3: renderRects(mainFrames.idle3, palette),
+        idle4: renderRects(mainFrames.idle4, palette),
+        idle5: renderRects(mainFrames.idle5, palette),
+        idle6: renderRects(mainFrames.idle6, palette),
+        idle7: renderRects(mainFrames.idle7, palette),
+        idle8: renderRects(mainFrames.idle8, palette),
+        idle1Blink: renderRects(mainFrames.idle1Blink, palette),
+        idle2Blink: renderRects(mainFrames.idle2Blink, palette),
+        idle3Blink: renderRects(mainFrames.idle3Blink, palette),
+        idle4Blink: renderRects(mainFrames.idle4Blink, palette),
+        idle5Blink: renderRects(mainFrames.idle5Blink, palette),
+        idle6Blink: renderRects(mainFrames.idle6Blink, palette),
+        idle7Blink: renderRects(mainFrames.idle7Blink, palette),
+        idle8Blink: renderRects(mainFrames.idle8Blink, palette),
+        idleFolded1: renderRects(mainFrames.idleFolded1, palette),
+        idleFolded2: renderRects(mainFrames.idleFolded2, palette),
+        idleFolded3: renderRects(mainFrames.idleFolded3, palette),
+        idleFolded4: renderRects(mainFrames.idleFolded4, palette),
+        idleFolded1Blink: renderRects(mainFrames.idleFolded1Blink, palette),
+        idleFolded2Blink: renderRects(mainFrames.idleFolded2Blink, palette),
+        idleFolded3Blink: renderRects(mainFrames.idleFolded3Blink, palette),
+        idleFolded4Blink: renderRects(mainFrames.idleFolded4Blink, palette),
         happy: renderRects(mainFrames.happy, palette),
         fly1: renderRects(mainFrames.fly1, palette),
         fly2: renderRects(mainFrames.fly2, palette),
@@ -1917,7 +2073,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
       focused: false,
       trail: [],
       trailPower: 0,
-      idleMoodTimer: 0.75 + idx * 0.28,
+      idleMoodTimer: 0.14 + idx * 0.06,
       idlePoseIdx: idx % IDLE_POSES_BY_MEMBER[m.id].length,
       hairLagX: 0,
       hairLagY: 0,
@@ -1937,8 +2093,8 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
       const width = trackRef.current?.clientWidth || window.innerWidth || 1024;
       const height = trackRef.current?.clientHeight || window.innerHeight || 768;
       const isDesktop = width >= 768;
-      const spriteWidth = isDesktop ? 108 : 82;
-      const spriteHeight = isDesktop ? 96 : 73;
+      const spriteWidth = isDesktop ? 114 : 88;
+      const spriteHeight = isDesktop ? 101 : 78;
       const padX = Math.max(20, Math.min(54, width * 0.04));
       const minX = padX;
       const maxX = Math.max(minX + 60, width - spriteWidth - padX);
@@ -2037,7 +2193,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
     const initialSlots = getStageSlots();
     const initialBounds = getRoamBounds();
 
-    const initialMainFrames: MainFrameName[] = MEMBERS.map(() => "idle");
+    const initialMainFrames: MainFrameName[] = MEMBERS.map(() => "idle1");
     const initialHairFrames: HairPhysicsFrameName[] = MEMBERS.map(() => "rest");
     const initialFacings: (1 | -1)[] = MEMBERS.map((m) =>
       m.entrySide === "left" ? 1 : -1
@@ -2091,7 +2247,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
       rt.focused = false;
       rt.trail = [];
       rt.trailPower = 0;
-      rt.idleMoodTimer = 0.75 + idx * 0.28;
+      rt.idleMoodTimer = 0.14 + idx * 0.06;
       rt.idlePoseIdx = idx % IDLE_POSES_BY_MEMBER[m.id].length;
       rt.hairLagX = 0;
       rt.hairLagY = 0;
@@ -2128,7 +2284,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
       scratchCtx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, vw, vh);
 
-      const maxHalfW = bounds.isDesktop ? 13.5 : 10.5;
+      const maxHalfW = bounds.isDesktop ? 14.2 : 11.0;
 
       runtimeRef.current.forEach((rt, idx) => {
         if (rt.phase === "waiting" || rt.trailPower <= 0.015 || rt.trail.length < 2) {
@@ -2303,11 +2459,11 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
           rt.hoverVx = 0;
           rt.hoverVy = 0;
         } else if (rt.phase === "idle" || rt.phase === "encounter") {
-          hoverX = Math.cos(clock * 1.65 + idx * 1.7) * 2.8;
-          hoverY = Math.sin(clock * 2.45 + idx * 1.35) * 5.2;
-          idleSwayDeg = Math.sin(clock * 1.85 + idx * 1.15) * 2.2;
-          rt.hoverVx = -Math.sin(clock * 1.65 + idx * 1.7) * 2.8 * 1.65;
-          rt.hoverVy = Math.cos(clock * 2.45 + idx * 1.35) * 5.2 * 2.45;
+          hoverX = Math.cos(clock * 1.35 + idx * 1.7) * 1.8;
+          hoverY = Math.sin(clock * 2.0 + idx * 1.35) * 3.8;
+          idleSwayDeg = Math.sin(clock * 1.45 + idx * 1.15) * 1.6;
+          rt.hoverVx = -Math.sin(clock * 1.35 + idx * 1.7) * 1.8 * 1.35;
+          rt.hoverVy = Math.cos(clock * 2.0 + idx * 1.35) * 3.8 * 2.0;
         } else {
           rt.hoverVx = 0;
           rt.hoverVy = 0;
@@ -2731,12 +2887,12 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
             rt.vy *= Math.exp(-10 * dt);
             easePitch(0);
 
-            // Dynamic expressive body hover animation cycle so stopped members stay lively!
+            // Calm ~2.4fps gentle breathing & hover cycle
             rt.idleMoodTimer -= dt;
             if (rt.idleMoodTimer <= 0) {
               const pool = IDLE_POSES_BY_MEMBER[spec.id];
               rt.idlePoseIdx = (rt.idlePoseIdx + 1) % pool.length;
-              rt.idleMoodTimer = 0.72 + Math.random() * 0.78;
+              rt.idleMoodTimer = 0.42 + (idx % 3) * 0.04;
             }
 
             if (!rt.hovered && !rt.focused) {
@@ -2804,9 +2960,9 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
           rt.trailPower = 0;
         }
 
-        // Determine active main body/face pose
+        // Determine active main body/face pose (zero limb-snap blinking!)
         const idlePool = IDLE_POSES_BY_MEMBER[spec.id];
-        const curIdlePose = idlePool[rt.idlePoseIdx % idlePool.length] || "idle";
+        const curIdlePose = idlePool[rt.idlePoseIdx % idlePool.length] || "idle1";
         let desiredMainFrame: MainFrameName = curIdlePose;
         if (now < rt.happyUntil) {
           desiredMainFrame = "happy";
@@ -2814,8 +2970,8 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
           desiredMainFrame = FLY_CYCLE[rt.flyIdx];
         } else if (rt.phase === "dancing") {
           desiredMainFrame = DANCE_CYCLE[danceIdx];
-        } else if (rt.isBlinking && curIdlePose !== "idleLeftUp" && curIdlePose !== "idleRightUp") {
-          desiredMainFrame = "blink";
+        } else if (rt.isBlinking) {
+          desiredMainFrame = `${curIdlePose}Blink` as MainFrameName;
         }
 
         // Determine realistic physics-driven hair silhouette frame + directional flip
@@ -3007,7 +3163,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
             doubleNoteNodes,
           } = art;
           const isEntered = enteredByMember[index];
-          const currentMainFrame = mainFramesByMember[index] || "idle";
+          const currentMainFrame = mainFramesByMember[index] || "idle1";
           const currentHairFrame = hairFramesByMember[index] || "rest";
           const currentFacing = facingsByMember[index] || member.baseFacing;
           const emote = emotesByMember[index];
@@ -3166,9 +3322,9 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
                 }`}
               />
 
-              {/* Crisp 54x48 Dual-Layer Pixel NJ x PPG Avatar (BackHair Physics Layer + Expressive Body/Head Layer) */}
+              {/* Crisp 72x64 Dual-Layer Pixel NJ x PPG Avatar (BackHair Physics Layer + Expressive Body/Head Layer) */}
               <div
-                className="relative w-[82px] h-[73px] md:w-[108px] md:h-[96px] transition-transform duration-150 group-hover:-translate-y-1 group-focus-visible:outline-2 group-focus-visible:outline-offset-2"
+                className="relative w-[88px] h-[78px] md:w-[114px] md:h-[101px] transition-transform duration-150 group-hover:-translate-y-1 group-focus-visible:outline-2 group-focus-visible:outline-offset-2"
                 style={{
                   outlineColor: member.accentHex,
                   filter: isDarkMode

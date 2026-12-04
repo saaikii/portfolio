@@ -5080,16 +5080,22 @@ const PORTAL_PALETTE = {
     voidInner: pack("#2A020C"),
     ringCrimson: pack("#EF233C"),
     crimsonBright: pack("#FF4D6D"),
+    crimsonDeep: pack("#881337"),
+    bloodLacquer: pack("#7F1D1D"),
     ringDark: pack("#9F1239"),
+    bronzeDark: pack("#78350F"),
     goldDark: pack("#B45309"),
     goldMid: pack("#F59E0B"),
     goldBright: pack("#FDE047"),
     goldWhite: pack("#FEF9C3"),
+    runeCyan: pack("#7DD3FC"),
+    runeCyanCore: pack("#E0F2FE"),
     steelCore: pack("#E2E8F0"),
     steelEdge: pack("#FFFFFF"),
     steelDark: pack("#94A3B8"),
     steelShadow: pack("#475569"),
     bladeOutline: pack("#1E293B"),
+    bladeVoid: pack("#0F172A"),
     gripDark: pack("#451A03"),
 }
 
@@ -5143,20 +5149,20 @@ function getSwordGatePortals(
         swordLen: number
     }> = [
         // Left & Right Inner Shoulder Gates (well clear of Sovereign shoulders)
-        { offXFrac: -0.31, offYRel: 0.08, r: 7.8, openAt: 0.09, launchAt: 0.56, tOffX: -9, tOffY: -18, parried: false, weaponStyle: 0, swordLen: 25 },
-        { offXFrac: 0.31, offYRel: 0.08, r: 7.8, openAt: 0.09, launchAt: 0.59, tOffX: 9, tOffY: -18, parried: false, weaponStyle: 1, swordLen: 27 },
+        { offXFrac: -0.31, offYRel: 0.08, r: 7.8, openAt: 0.09, launchAt: 0.56, tOffX: -9, tOffY: -18, parried: false, weaponStyle: 0, swordLen: 28 },
+        { offXFrac: 0.31, offYRel: 0.08, r: 7.8, openAt: 0.09, launchAt: 0.59, tOffX: 9, tOffY: -18, parried: false, weaponStyle: 1, swordLen: 30 },
         // Left & Right High Inner Crown Gates
-        { offXFrac: -0.48, offYRel: -0.82, r: 8.0, openAt: 0.125, launchAt: 0.62, tOffX: -4, tOffY: -22, parried: false, weaponStyle: 2, swordLen: 26 },
-        { offXFrac: 0.48, offYRel: -0.82, r: 8.0, openAt: 0.125, launchAt: 0.648, tOffX: 4, tOffY: -22, parried: false, weaponStyle: 0, swordLen: 25 },
+        { offXFrac: -0.48, offYRel: -0.82, r: 8.0, openAt: 0.125, launchAt: 0.62, tOffX: -4, tOffY: -22, parried: false, weaponStyle: 2, swordLen: 29 },
+        { offXFrac: 0.48, offYRel: -0.82, r: 8.0, openAt: 0.125, launchAt: 0.648, tOffX: 4, tOffY: -22, parried: false, weaponStyle: 0, swordLen: 28 },
         // Left & Right Mid Wing Gates
-        { offXFrac: -0.66, offYRel: -0.18, r: 8.4, openAt: 0.16, launchAt: 0.455, tOffX: -14, tOffY: -24, parried: false, weaponStyle: 1, swordLen: 27 },
-        { offXFrac: 0.66, offYRel: -0.18, r: 8.4, openAt: 0.16, launchAt: 0.48, tOffX: 14, tOffY: -23, parried: true, weaponStyle: 2, swordLen: 26 },
+        { offXFrac: -0.66, offYRel: -0.18, r: 8.4, openAt: 0.16, launchAt: 0.455, tOffX: -14, tOffY: -24, parried: false, weaponStyle: 1, swordLen: 30 },
+        { offXFrac: 0.66, offYRel: -0.18, r: 8.4, openAt: 0.16, launchAt: 0.48, tOffX: 14, tOffY: -23, parried: true, weaponStyle: 2, swordLen: 29 },
         // Left & Right Outer Low Flank Gates
-        { offXFrac: -0.84, offYRel: 0.65, r: 8.2, openAt: 0.195, launchAt: 0.395, tOffX: -20, tOffY: -18, parried: true, weaponStyle: 0, swordLen: 25 },
-        { offXFrac: 0.84, offYRel: 0.65, r: 8.2, openAt: 0.195, launchAt: 0.425, tOffX: 20, tOffY: -17, parried: false, weaponStyle: 1, swordLen: 27 },
+        { offXFrac: -0.84, offYRel: 0.65, r: 8.2, openAt: 0.195, launchAt: 0.395, tOffX: -20, tOffY: -18, parried: true, weaponStyle: 0, swordLen: 28 },
+        { offXFrac: 0.84, offYRel: 0.65, r: 8.2, openAt: 0.195, launchAt: 0.425, tOffX: 20, tOffY: -17, parried: false, weaponStyle: 1, swordLen: 30 },
         // Left & Right Outer High Apex Gates
-        { offXFrac: -0.95, offYRel: -0.70, r: 8.8, openAt: 0.23, launchAt: 0.51, tOffX: -3, tOffY: -26, parried: true, weaponStyle: 2, swordLen: 26 },
-        { offXFrac: 0.95, offYRel: -0.70, r: 8.8, openAt: 0.23, launchAt: 0.535, tOffX: 3, tOffY: -25, parried: false, weaponStyle: 0, swordLen: 26 },
+        { offXFrac: -0.95, offYRel: -0.70, r: 8.8, openAt: 0.23, launchAt: 0.51, tOffX: -3, tOffY: -26, parried: true, weaponStyle: 2, swordLen: 29 },
+        { offXFrac: 0.95, offYRel: -0.70, r: 8.8, openAt: 0.23, launchAt: 0.535, tOffX: 3, tOffY: -25, parried: false, weaponStyle: 0, swordLen: 29 },
     ]
 
     const portals: SwordGatePortal[] = specs.map((sp, i) => {
@@ -5202,7 +5208,7 @@ function getSwordGatePortals(
         isGrand: true,
         parriedByTentacle: false,
         weaponStyle: 1,
-        swordLen: 38,
+        swordLen: 41,
     })
 
     // Repulsion pass so no two portals ever crowd or overlap, and all keep clear of the Sovereign silhouette
@@ -8812,14 +8818,18 @@ function drawBloodKraken(
         } else if (ek === "gate_barrage") {
             if (eu < 0.20) {
                 drawSplash(kx, waterY, eu / 0.20, Math.round(8 * scale))
-            } else if (eu >= 0.44 && eu < 0.74) {
-                const sp = ((eu - 0.44) * 4.2) % 1
-                drawSplash(kx + Math.round(Math.sin(eu * 55) * 14 * scale), waterY, sp, Math.round(6 * scale))
+            } else if (eu >= 0.44 && eu < 0.77) {
+                const sp1 = ((eu - 0.44) * 5.2) % 1
+                const sp2 = ((eu - 0.44) * 5.2 + 0.48) % 1
+                drawSplash(kx + Math.round(Math.sin(eu * 58) * 14 * scale), waterY, sp1, Math.round(7 * scale))
+                drawSplash(kx - Math.round(Math.cos(eu * 46) * 17 * scale), waterY, sp2, Math.round(6 * scale))
             } else if (eu >= 0.77 && eu < 0.96) {
                 const sp = (eu - 0.77) / 0.19
-                drawSplash(kx, waterY, sp, Math.round(12 * scale))
-                drawSplash(kx - Math.round(21 * scale), waterY, sp, Math.round(9 * scale))
-                drawSplash(kx + Math.round(21 * scale), waterY, sp, Math.round(9 * scale))
+                drawSplash(kx, waterY, sp, Math.round(14 * scale))
+                drawSplash(kx - Math.round(16 * scale), waterY, sp, Math.round(10 * scale))
+                drawSplash(kx + Math.round(16 * scale), waterY, sp, Math.round(10 * scale))
+                drawSplash(kx - Math.round(28 * scale), waterY, Math.min(0.99, sp * 1.15), Math.round(8 * scale))
+                drawSplash(kx + Math.round(28 * scale), waterY, Math.min(0.99, sp * 1.15), Math.round(8 * scale))
             }
         } else {
             if (eu < 0.24) {
@@ -9465,17 +9475,18 @@ function drawBloodKraken(
                 usePortalClip: boolean,
                 alpha: number,
                 isMotionGhost = false,
-                showPortalSeam = false
+                showPortalSeam = false,
+                animSeed = 0
             ) => {
                 if (alpha <= 0.025) return
                 const perpX = -dirY
                 const perpY = dirX
 
-                // Canonical high-res pixel-art blueprints (25-27px for Heroic Blades, 38px for Grand Relic Greatsword)
-                const canonLen = isGrand ? 38 : style === 1 ? 27 : style === 2 ? 26 : 25
-                const longScale = Math.max(0.40, swordLen / canonLen)
-                const latScale = Math.max(0.76, longScale)
-                const maxLatExtent = (isGrand ? 9.4 : style === 1 ? 6.2 : style === 0 ? 5.6 : 5.2) * latScale
+                // High-res canonical relic blueprints (28-30px Heroic Blades, 41px Grand Relic Greatsword)
+                const canonLen = isGrand ? 41 : style === 1 ? 30 : style === 2 ? 29 : 28
+                const longScale = Math.max(0.38, swordLen / canonLen)
+                const latScale = Math.max(0.78, longScale)
+                const maxLatExtent = (isGrand ? 11.2 : style === 1 ? 7.2 : style === 0 ? 6.6 : 6.2) * latScale
 
                 // Exact rotated AABB around the sword's 4 corners in screen space
                 const tailX = tipX - dirX * swordLen
@@ -9493,9 +9504,10 @@ function drawBloodKraken(
                 const minPy = Math.floor(Math.min(cy0, cy1, cy2, cy3)) - 1
                 const maxPy = Math.ceil(Math.max(cy0, cy1, cy2, cy3)) + 1
 
-                const guardU = isGrand ? 27.2 : style === 1 ? 18.8 : style === 2 ? 18.0 : 17.4
-                const guardThick = isGrand ? 2.55 : 1.85
-                const gripEndU = canonLen - (isGrand ? 3.4 : 2.6)
+                const guardU = isGrand ? 28.8 : style === 1 ? 20.6 : style === 2 ? 19.8 : 19.0
+                const guardThick = isGrand ? 3.2 : 2.35
+                const gripEndU = canonLen - (isGrand ? 4.2 : 3.2)
+                const sheenU = ((t * 28 + animSeed * 7) % (guardU + 14)) - 5
 
                 for (let py = minPy; py <= maxPy; py++) {
                     for (let px = minPx; px <= maxPx; px++) {
@@ -9506,7 +9518,7 @@ function drawBloodKraken(
                         const rx = px - tipX
                         const ry = py - tipY
                         const uRaw = -(rx * dirX + ry * dirY)
-                        if (uRaw < -0.65 || uRaw > swordLen + 0.65) continue
+                        if (uRaw < -0.8 || uRaw > swordLen + 0.8) continue
                         const vRaw = rx * perpX + ry * perpY
                         const u = uRaw / longScale
                         const v = vRaw / latScale
@@ -9516,168 +9528,248 @@ function drawBloodKraken(
                         let aMul = 1
 
                         if (u <= guardU) {
-                            // 1. High-Res Forged Blade + Stepped Ricasso Collar / Dragon-Wing Spurs
+                            // 1. High-Res Intricate Relic Blade Silhouettes, Stepped Ricasso & Winged Spurs
                             let halfW = 0
                             if (isGrand) {
-                                // Imperial Relic Excalibur: Chiseled heavy point + broad rune blade + twin dragon-wing ricasso spurs
+                                // Imperial Relic Excalibur: Chiseled broad spear-tip, slight waisted fuller, twin dragon-wing parrying hooks & stepped collar
                                 if (u < 0) halfW = 0
-                                else if (u < 5.6) halfW = 0.35 + (u / 5.6) * 3.35
-                                else if (u < 22.8) halfW = 3.7 - ((u - 5.6) / 17.2) * 0.25
-                                else if (u < 25.0) halfW = 4.65 // Winged parrying collar flare
-                                else halfW = 3.25
+                                else if (u < 6.4) halfW = 0.36 + (u / 6.4) * 3.84
+                                else if (u < 23.4) halfW = 4.2 - Math.sin(((u - 6.4) / 17.0) * Math.PI) * 0.36
+                                else if (u < 26.2) halfW = 5.45 - Math.abs(u - 24.8) * 0.65 // Sweeping dragon-wing ricasso spurs
+                                else halfW = 3.65
                             } else if (style === 1) {
-                                // Abyssal Crimson Flamberge: Crisp serrated flame-teeth + twin swept Zweihander parrying spurs
+                                // Abyssal Crimson Flamberge: Sharp flame-tip + alternating serrated wave teeth + swept Zweihander parrying hooks
                                 if (u < 0) halfW = 0
-                                else if (u < 4.2) halfW = 0.32 + (u / 4.2) * 2.15
-                                else if (u < 15.8) halfW = 2.28 + Math.sin((u - 4.2) * 1.55) * 0.56
-                                else if (u < 17.4) halfW = 3.25 // Swept parrying spurs
-                                else halfW = 2.1
+                                else if (u < 4.6) halfW = 0.34 + (u / 4.6) * 2.26
+                                else if (u < 16.8) {
+                                    const wave = Math.sin((u - 4.6) * 1.48)
+                                    halfW = 2.48 + wave * 0.66
+                                } else if (u < 18.8) halfW = 3.75 - Math.abs(u - 17.8) * 0.55 // Zweihander parrying spurs
+                                else halfW = 2.35
                             } else if (style === 2) {
-                                // Celestial Winged Estoc: Razor piercing diamond + mid-blade angelic parrying wings
+                                // Celestial Winged Estoc: Piercing needle diamond + dual-feathered angelic parrying wings
                                 if (u < 0) halfW = 0
-                                else if (u < 5.0) halfW = 0.28 + (u / 5.0) * 1.52
-                                else if (u >= 11.8 && u <= 14.8) halfW = 1.85 + (1 - Math.abs(u - 13.3) / 1.5) * 1.15
-                                else halfW = 1.82 - ((u - 5.0) / 13.0) * 0.22
+                                else if (u < 5.4) halfW = 0.28 + (u / 5.4) * 1.68
+                                else if (u >= 11.4 && u <= 15.8) {
+                                    const wingF = 1 - Math.abs(u - 13.6) / 2.2
+                                    const featherNotch = Math.abs(((u - 11.4) % 1.4) - 0.7) < 0.24 ? -0.32 : 0
+                                    halfW = 1.98 + wingF * 1.65 + featherNotch
+                                } else halfW = 1.96 - ((u - 5.4) / 14.4) * 0.28
                             } else {
-                                // Imperial Rune Broadsword: Sharp spear point + wide beveled steel flats + octagonal gold collar
+                                // Imperial Rune Claymore: Crisp diamond spearhead + slight waisted flat + octagonal gilded ricasso collar
                                 if (u < 0) halfW = 0
-                                else if (u < 4.2) halfW = 0.32 + (u / 4.2) * 2.02
-                                else if (u < 15.3) halfW = 2.34 - ((u - 4.2) / 11.1) * 0.22
-                                else halfW = 2.55
+                                else if (u < 4.5) halfW = 0.34 + (u / 4.5) * 2.30
+                                else if (u < 16.4) halfW = 2.64 - ((u - 4.5) / 11.9) * 0.32
+                                else halfW = 2.95
                             }
 
                             if (absV <= halfW) {
                                 if (isMotionGhost) {
                                     col =
-                                        absV < 0.72
-                                            ? style === 1 || isGrand
-                                                ? P_GATE.crimsonBright
-                                                : P_GATE.goldBright
-                                            : P_GATE.ringCrimson
-                                    aMul = absV < 0.72 ? 0.86 : 0.58
+                                        absV < 0.78
+                                            ? style === 2
+                                                ? P_GATE.runeCyanCore
+                                                : style === 1 || isGrand
+                                                  ? P_GATE.crimsonBright
+                                                  : P_GATE.goldBright
+                                            : style === 2
+                                              ? P_GATE.runeCyan
+                                              : P_GATE.ringCrimson
+                                    aMul = absV < 0.78 ? 0.85 : 0.56
                                 } else {
-                                    const isOuterOutline = absV > halfW - 0.68 || (u >= 0 && u < 1.1)
-                                    const isCollar = u >= (isGrand ? 24.4 : style === 1 ? 17.2 : style === 2 ? 16.2 : 15.3)
+                                    const isOuterPerimeter = absV > halfW - 0.62 || (u >= 0 && u < 1.0)
+                                    const isCollar = u >= (isGrand ? 26.2 : style === 1 ? 18.8 : style === 2 ? 17.6 : 16.6)
+                                    const inSheen = Math.abs(u - sheenU) < (isGrand ? 1.5 : 1.1)
+
                                     if (isCollar) {
-                                        // Stepped Engraved Golden Ricasso Collar with Crimson Rivet Stud
-                                        col = isOuterOutline ? P_GATE.goldDark : v > 0 ? P_GATE.goldBright : P_GATE.goldMid
-                                        if (absV <= 0.68) col = isGrand || style === 1 ? P_GATE.crimsonBright : P_GATE.goldWhite
+                                        // Ornate Stepped Golden Filigree Collar + Inset Crimson/Cyan Medallion Stud
+                                        if (isOuterPerimeter) {
+                                            col = v > 0 ? P_GATE.goldMid : P_GATE.bronzeDark
+                                        } else if (absV <= (isGrand ? 1.1 : 0.78) && Math.abs(u - (guardU - (isGrand ? 1.4 : 1.1))) < 0.9) {
+                                            col = style === 2 && !isGrand ? P_GATE.runeCyanCore : P_GATE.crimsonBright
+                                        } else {
+                                            col = v > 0 ? P_GATE.goldWhite : P_GATE.goldBright
+                                        }
                                     } else if (isGrand) {
-                                        if (isOuterOutline) {
-                                            col = u < 2.6 ? P_GATE.goldWhite : v > 0 ? P_GATE.steelEdge : P_GATE.bladeOutline
-                                        } else if (u > 5.8 && u < 22.8 && absV <= 1.25) {
-                                            if (absV > 0.92) {
-                                                // Gold rail border around central rune channel
+                                        // Grand Relic Excalibur Detail Pass
+                                        if (isOuterPerimeter) {
+                                            col = u < 3.2 ? P_GATE.goldWhite : v > 0 ? P_GATE.steelEdge : P_GATE.bladeVoid
+                                        } else if (u >= 23.4 && u < 26.2 && absV > 2.4) {
+                                            // Dragon-wing parrying hook highlights
+                                            col = absV > halfW - 1.1 ? P_GATE.goldBright : P_GATE.goldMid
+                                        } else if (u > 6.4 && u < 23.4 && absV <= 1.55) {
+                                            if (absV > 1.12) {
+                                                // Gold double-rail bordering central glyph fuller
                                                 col = P_GATE.goldMid
                                             } else {
-                                                // Void-inlaid Crimson & Gold Imperial Glyph Bars
-                                                const runeGlyph = Math.abs(((u - 6.0) % 2.8) - 1.4) < 0.52
-                                                col = runeGlyph ? P_GATE.goldWhite : Math.sin(u * 1.4) > 0 ? P_GATE.crimsonBright : P_GATE.voidInner
+                                                // Void-inlaid Illuminated Imperial Runes (alternating gold-white & radiant crimson/cyan)
+                                                const runeCell = Math.floor((u - 6.4) / 2.6)
+                                                const runeSub = ((u - 6.4) % 2.6) / 2.6
+                                                const isGlyphStroke =
+                                                    (runeSub > 0.25 && runeSub < 0.72 && absV < 0.75) ||
+                                                    (Math.abs(runeSub - 0.5) < 0.18 && absV <= 1.05)
+                                                if (isGlyphStroke) {
+                                                    col = runeCell % 3 === 0 ? P_GATE.goldWhite : runeCell % 3 === 1 ? P_GATE.crimsonBright : P_GATE.runeCyanCore
+                                                } else {
+                                                    col = P_GATE.voidInner
+                                                }
                                             }
                                         } else {
-                                            // Multi-stepped Damascus metallic bevels
-                                            col =
-                                                v > 1.4
-                                                    ? P_GATE.steelEdge
-                                                    : v > 0.3
-                                                      ? P_GATE.steelCore
-                                                      : v < -1.4
-                                                        ? P_GATE.steelShadow
-                                                        : P_GATE.steelDark
+                                            // Stepped Damascus metallic bevels + traveling forged steel sheen
+                                            const damascusCheck = ((Math.floor(u * 0.9) + Math.floor(absV * 1.4)) & 1) === 0
+                                            if (inSheen && v > -0.6) {
+                                                col = P_GATE.steelEdge
+                                            } else if (v > 1.75) {
+                                                col = P_GATE.steelEdge
+                                            } else if (v > 0.35) {
+                                                col = damascusCheck ? P_GATE.steelCore : P_GATE.steelEdge
+                                            } else if (v < -1.75) {
+                                                col = P_GATE.bladeOutline
+                                            } else {
+                                                col = damascusCheck ? P_GATE.steelDark : P_GATE.steelShadow
+                                            }
                                         }
                                     } else if (style === 1) {
-                                        if (isOuterOutline) {
-                                            col = u < 2.2 ? P_GATE.goldWhite : v > 0 ? P_GATE.steelEdge : P_GATE.bladeOutline
-                                        } else if (u > 4.4 && u < 16.0 && absV <= 0.72) {
-                                            col = Math.sin(u * 2.1) > 0.2 ? P_GATE.goldBright : P_GATE.crimsonBright
+                                        // Abyssal Crimson Flamberge Detail Pass
+                                        if (isOuterPerimeter) {
+                                            col = u < 2.6 ? P_GATE.goldWhite : v > 0 ? P_GATE.steelEdge : P_GATE.bladeVoid
+                                        } else if (u >= 16.8 && u < 18.8 && absV > 1.85) {
+                                            col = v > 0 ? P_GATE.goldBright : P_GATE.goldDark
+                                        } else if (u > 4.6 && u < 16.8 && absV <= 0.92) {
+                                            // Undulating twin-serpent crimson-lacquer & gold spine
+                                            const spineWave = Math.sin(u * 1.45) * 0.42
+                                            if (Math.abs(v - spineWave) < 0.42) col = P_GATE.crimsonBright
+                                            else if (absV > 0.55) col = P_GATE.goldMid
+                                            else col = P_GATE.bloodLacquer
                                         } else {
-                                            col = v >= 0.4 ? P_GATE.steelEdge : v >= -0.4 ? P_GATE.steelCore : P_GATE.steelDark
+                                            col = inSheen && v > -0.4 ? P_GATE.steelEdge : v > 0.5 ? P_GATE.steelEdge : v < -0.5 ? P_GATE.steelDark : P_GATE.steelCore
                                         }
                                     } else if (style === 2) {
-                                        if (isOuterOutline) {
-                                            col = u < 2.4 ? P_GATE.goldWhite : v > 0 ? P_GATE.goldWhite : P_GATE.bladeOutline
-                                        } else if (absV <= 0.58) {
-                                            col = P_GATE.goldWhite
+                                        // Celestial Winged Estoc Detail Pass
+                                        if (isOuterPerimeter) {
+                                            col = u < 2.8 ? P_GATE.runeCyanCore : v > 0 ? P_GATE.goldWhite : P_GATE.bladeOutline
+                                        } else if (u >= 11.4 && u <= 15.8 && absV > 1.6) {
+                                            // Feathered celestial wing tips
+                                            col = absV > halfW - 0.95 ? P_GATE.goldWhite : v > 0 ? P_GATE.goldBright : P_GATE.runeCyan
+                                        } else if (absV <= 0.66) {
+                                            const astralNode = Math.abs(((u - 4.0) % 3.2) - 1.6) < 0.48
+                                            col = astralNode ? P_GATE.goldWhite : P_GATE.runeCyanCore
                                         } else {
-                                            col = v >= 0 ? P_GATE.goldBright : P_GATE.steelCore
+                                            col = inSheen ? P_GATE.steelEdge : v >= 0 ? P_GATE.goldBright : P_GATE.steelDark
                                         }
                                     } else {
-                                        if (isOuterOutline) {
-                                            col = u < 2.0 ? P_GATE.steelEdge : v > 0 ? P_GATE.steelEdge : P_GATE.bladeOutline
-                                        } else if (u > 4.4 && u < 14.8 && absV <= 0.68) {
-                                            const pip = Math.abs(((u - 4.6) % 2.5) - 1.25) < 0.44
-                                            col = pip ? P_GATE.goldWhite : P_GATE.steelShadow
+                                        // Imperial Rune Claymore Detail Pass
+                                        if (isOuterPerimeter) {
+                                            col = u < 2.4 ? P_GATE.steelEdge : v > 0 ? P_GATE.steelEdge : P_GATE.bladeVoid
+                                        } else if (u > 4.6 && u < 16.4 && absV <= 0.85) {
+                                            // Deep recessed fuller groove studded with glowing golden rune pips
+                                            const pip = Math.abs(((u - 5.0) % 2.7) - 1.35) < 0.44
+                                            col = pip ? P_GATE.goldWhite : absV > 0.55 ? P_GATE.steelDark : P_GATE.bladeOutline
                                         } else {
-                                            col = v > 0.4 ? P_GATE.steelEdge : v < -0.4 ? P_GATE.steelDark : P_GATE.steelCore
+                                            col = inSheen && v > -0.4 ? P_GATE.steelEdge : v > 0.45 ? P_GATE.steelEdge : v < -0.45 ? P_GATE.steelDark : P_GATE.steelCore
                                         }
                                     }
                                 }
                             }
                         } else if (u <= guardU + guardThick) {
-                            // 2. Sculpted Multi-Tier Wing Crossguard + Faceted Core Jewel
-                            const gHalfW = isGrand ? 8.8 : style === 1 ? 5.8 : style === 2 ? 4.8 : 5.2
+                            // 2. Sculpted Multi-Tier Filigree Crossguard + Crisp Dark Perimeter + Inset Faceted Jewels
+                            const gHalfW = isGrand ? 9.8 : style === 1 ? 6.4 : style === 2 ? 5.2 : 5.8
                             const wingSweep =
-                                (isGrand ? 2.15 : style === 1 ? 1.85 : style === 0 ? 1.1 : 0.65) *
-                                Math.pow(Math.min(1, absV / gHalfW), 1.55)
-                            const localDu = Math.abs(u - (guardU + guardThick * 0.55 - wingSweep))
-                            const maxThick = absV < 1.8 ? guardThick * 0.68 : absV > gHalfW * 0.72 ? guardThick * 0.56 : guardThick * 0.45
+                                (isGrand ? 2.45 : style === 1 ? 2.15 : style === 0 ? 1.35 : -0.85) *
+                                Math.pow(Math.min(1, absV / gHalfW), 1.45)
+                            const localDu = Math.abs(u - (guardU + guardThick * 0.52 - wingSweep))
+                            const maxThick =
+                                absV < 1.9
+                                    ? guardThick * 0.72
+                                    : absV > gHalfW * 0.74
+                                      ? guardThick * 0.58
+                                      : guardThick * 0.44
                             if (absV <= gHalfW && localDu <= maxThick) {
                                 if (isMotionGhost) {
-                                    col = P_GATE.goldMid
+                                    col = style === 2 ? P_GATE.runeCyan : P_GATE.goldMid
                                     aMul = 0.58
-                                } else if (absV <= (isGrand ? 1.55 : 1.05)) {
-                                    col = localDu < 0.52 && absV < 0.62 ? P_GATE.goldWhite : P_GATE.crimsonBright
-                                } else if (absV > gHalfW * 0.76) {
-                                    col = P_GATE.goldWhite
-                                } else if (isGrand && Math.abs(absV - gHalfW * 0.45) < 0.55) {
-                                    // Secondary guard jewel pins on Imperial Relic Excalibur
-                                    col = P_GATE.ringCrimson
                                 } else {
-                                    col = localDu > maxThick * 0.58 && v < 0 ? P_GATE.goldDark : P_GATE.goldBright
+                                    const isGuardBorder = localDu > maxThick - 0.52 || absV > gHalfW - 0.62
+                                    if (isGuardBorder && v < 0) {
+                                        col = P_GATE.bronzeDark
+                                    } else if (isGuardBorder && localDu > maxThick - 0.45) {
+                                        col = P_GATE.bladeOutline
+                                    } else if (absV <= (isGrand ? 1.65 : 1.15) && localDu < maxThick * 0.72) {
+                                        // Faceted Core Crossguard Jewel with white specular dot
+                                        col =
+                                            localDu < 0.48 && absV < 0.58
+                                                ? P_GATE.goldWhite
+                                                : style === 2 && !isGrand
+                                                  ? P_GATE.runeCyan
+                                                  : localDu > maxThick * 0.45
+                                                    ? P_GATE.bloodLacquer
+                                                    : P_GATE.crimsonBright
+                                    } else if (absV > gHalfW * 0.78) {
+                                        col = v > 0 ? P_GATE.goldWhite : P_GATE.goldBright
+                                    } else if (
+                                        (isGrand && Math.abs(absV - gHalfW * 0.48) < 0.62) ||
+                                        (style === 1 && Math.abs(absV - gHalfW * 0.55) < 0.52)
+                                    ) {
+                                        // Twin Secondary Wing Bezels
+                                        col = isGrand && v > 0 ? P_GATE.runeCyanCore : P_GATE.ringCrimson
+                                    } else {
+                                        col = localDu > maxThick * 0.48 && v < 0 ? P_GATE.goldDark : v > 0 ? P_GATE.goldWhite : P_GATE.goldBright
+                                    }
                                 }
                             }
                         } else if (u <= gripEndU) {
-                            // 3. Basket Knuckle-Bow (Style 2) + Criss-Cross Wire-Wrapped Grip + Crown Ring
-                            const gripHalfW = isGrand ? 1.45 : 1.08
-                            const isBolsterRing = (isGrand || style === 1) && Math.abs(u - (guardU + guardThick + gripEndU) * 0.5) < 0.58
+                            // 3. Ornate Knuckle-Bow (Style 2) + Criss-Cross Gold-Wire Wrapped Grip + Bolster Ring
+                            const gripHalfW = isGrand ? 1.62 : 1.22
+                            const midGripU = (guardU + guardThick + gripEndU) * 0.5
+                            const isBolsterRing = (isGrand || style === 1 || style === 0) && Math.abs(u - midGripU) < 0.62
                             const inKnuckleBow =
                                 style === 2 &&
                                 !isGrand &&
-                                v >= 1.65 &&
-                                v <= 3.65 &&
-                                Math.abs(v - (3.05 - Math.pow((u - (guardU + gripEndU) * 0.5) / 3.2, 2) * 1.25)) < 0.58
+                                v >= 1.75 &&
+                                v <= 3.95 &&
+                                Math.abs(v - (3.32 - Math.pow((u - midGripU) / 3.4, 2) * 1.4)) < 0.64
                             if (inKnuckleBow) {
-                                col = isMotionGhost ? P_GATE.goldMid : P_GATE.goldBright
-                                aMul = isMotionGhost ? 0.5 : 0.96
-                            } else if (absV <= (isBolsterRing ? gripHalfW + 0.62 : gripHalfW)) {
+                                col = isMotionGhost ? P_GATE.runeCyan : v > 2.9 ? P_GATE.goldWhite : P_GATE.goldBright
+                                aMul = isMotionGhost ? 0.52 : 0.96
+                            } else if (absV <= (isBolsterRing ? gripHalfW + 0.68 : gripHalfW)) {
                                 if (isMotionGhost) {
                                     col = P_GATE.goldDark
                                     aMul = 0.46
+                                } else if (absV > (isBolsterRing ? gripHalfW + 0.25 : gripHalfW - 0.36) && v < 0) {
+                                    col = P_GATE.bladeVoid
                                 } else if (isBolsterRing) {
-                                    col = P_GATE.goldBright
-                                } else if (absV > gripHalfW - 0.35 && v < 0) {
-                                    col = P_GATE.bladeOutline
+                                    col = absV < 0.55 ? P_GATE.crimsonBright : P_GATE.goldWhite
                                 } else {
-                                    const wrapBand = Math.sin((u - guardU) * 2.8 + v * 1.1) > 0.2
-                                    col = wrapBand ? P_GATE.goldMid : P_GATE.gripDark
+                                    // Crisp diamond gold-wire criss-cross over dark crimson/mahogany leather
+                                    const wrapBand = Math.sin((u - guardU) * 3.1 + v * 1.25) > 0.24 || Math.sin((u - guardU) * 3.1 - v * 1.25) > 0.55
+                                    col = wrapBand ? P_GATE.goldMid : style === 1 || isGrand ? P_GATE.bloodLacquer : P_GATE.gripDark
                                 }
                             }
                         } else {
-                            // 4. Faceted / Sunburst Winged Jeweled Pommel
+                            // 4. Crowned / Horned Sunburst Jeweled Pommel with Crisp Outline
                             const pCenterU = (gripEndU + canonLen) * 0.5
-                            const pRadU = Math.max(0.95, (canonLen - gripEndU) * 0.5)
-                            const pMaxV = isGrand ? 2.95 : style === 1 ? 2.2 : style === 2 ? 1.75 : 2.05
-                            const pNorm = Math.hypot((u - pCenterU) / pRadU, absV / pMaxV)
+                            const pRadU = Math.max(1.05, (canonLen - gripEndU) * 0.5)
+                            const pMaxV = isGrand ? 3.25 : style === 1 ? 2.45 : style === 2 ? 1.95 : 2.25
+                            const uRelP = (u - pCenterU) / pRadU
+                            const vRelP = absV / pMaxV
+                            // Pointed twin crown horns at lateral pommel tips for Grand & Style 1
+                            const hornFlare = (isGrand || style === 1) && vRelP > 0.65 && uRelP > 0.1 ? 0.22 : 0
+                            const pNorm = Math.hypot(uRelP, vRelP) - hornFlare
                             if (pNorm <= 1.08) {
                                 if (isMotionGhost) {
                                     col = P_GATE.goldBright
                                     aMul = 0.5
-                                } else if (pNorm < 0.48) {
-                                    col = isGrand || style === 1 ? P_GATE.crimsonBright : P_GATE.goldWhite
-                                } else if (pNorm > 0.82 && v < 0) {
-                                    col = P_GATE.goldDark
+                                } else if (pNorm > 0.85) {
+                                    col = v < 0 || uRelP > 0.4 ? P_GATE.bronzeDark : P_GATE.goldMid
+                                } else if (pNorm < 0.46) {
+                                    col =
+                                        style === 2 && !isGrand
+                                            ? P_GATE.runeCyanCore
+                                            : pNorm < 0.22
+                                              ? P_GATE.goldWhite
+                                              : P_GATE.crimsonBright
                                 } else {
-                                    col = P_GATE.goldBright
+                                    col = v > 0 ? P_GATE.goldWhite : P_GATE.goldBright
                                 }
                             }
                         }
@@ -9691,6 +9783,113 @@ function drawBloodKraken(
                                 }
                             }
                             blendGlobalPx(px, py, col, alpha * aMul)
+                        }
+                    }
+                }
+            }
+
+            // Helper: Crisp Directional Pixel Slash Wound / Impact Shock-Cone / Hit-Flash Star
+            const drawSwordImpactVfx = (
+                ix: number,
+                iy: number,
+                dirX: number,
+                dirY: number,
+                impElapsed: number,
+                seed: number,
+                isParried: boolean,
+                isGrand: boolean
+            ) => {
+                const perpX = -dirY
+                const perpY = dirX
+
+                // 1. Razor-sharp 4-point + diagonal Hit-Flash Cross Star on immediate collision (0..0.14s)
+                if (impElapsed < 0.14) {
+                    const flashU = impElapsed / 0.14
+                    const flashAlpha = (1 - flashU * flashU) * 0.98
+                    const armMain = Math.round((isGrand ? 13 : isParried ? 8 : 7) * scale * (0.65 + 0.5 * flashU))
+                    const armDiag = Math.round(armMain * 0.58)
+                    for (let k = -armMain; k <= armMain; k++) {
+                        const ka = flashAlpha * (1 - Math.abs(k) / (armMain + 1.2))
+                        const c = Math.abs(k) <= 2 ? P_GATE.goldWhite : isParried ? P_GATE.steelEdge : P_GATE.crimsonBright
+                        blendGlobalPx(Math.round(ix + k), Math.round(iy), c, ka)
+                        blendGlobalPx(Math.round(ix), Math.round(iy + k), c, ka)
+                    }
+                    for (let k = -armDiag; k <= armDiag; k++) {
+                        const ka = flashAlpha * 0.82 * (1 - Math.abs(k) / (armDiag + 1.2))
+                        blendGlobalPx(Math.round(ix + k), Math.round(iy + k), Math.abs(k) <= 1 ? P_GATE.goldWhite : P_GATE.goldBright, ka)
+                        blendGlobalPx(Math.round(ix + k), Math.round(iy - k), Math.abs(k) <= 1 ? P_GATE.goldWhite : P_GATE.goldBright, ka)
+                    }
+                }
+
+                // 2. Oriented Impact Shockwave Cone blasting perpendicular & rebounding off Kraken hide (0..0.30s)
+                const coneDur = isGrand ? 0.52 : 0.28
+                if (impElapsed < coneDur) {
+                    const cU = impElapsed / coneDur
+                    const cEase = easeOutCubic(cU)
+                    const cAlpha = (1 - cU) * 0.94
+                    const coneW = (isGrand ? 22 : isParried ? 10 : 11.5) * scale * (0.3 + cEase * 0.95)
+                    const coneDepth = (isGrand ? 9 : 4.5) * scale * cEase
+                    const steps = Math.max(18, Math.round(coneW * 2.4))
+                    for (let s = -steps; s <= steps; s++) {
+                        const f = s / steps
+                        const lat = f * coneW
+                        const pushBack = (1 - f * f) * coneDepth
+                        const sx = Math.round(ix + perpX * lat - dirX * pushBack)
+                        const sy = Math.round(iy + perpY * lat - dirY * pushBack)
+                        const col =
+                            Math.abs(f) < 0.35
+                                ? P_GATE.goldWhite
+                                : isParried
+                                  ? P_GATE.steelEdge
+                                  : Math.abs(f) < 0.72
+                                    ? P_GATE.goldBright
+                                    : P_GATE.crimsonBright
+                        blendGlobalPx(sx, sy, col, cAlpha * (1 - Math.abs(f) * 0.35))
+                        if (Math.abs(f) < 0.68 && cU < 0.65) {
+                            blendGlobalPx(
+                                Math.round(sx + dirX),
+                                Math.round(sy + dirY),
+                                isParried ? P_GATE.goldBright : P_GATE.ringCrimson,
+                                cAlpha * 0.65
+                            )
+                        }
+                    }
+                }
+
+                // 3. Direct Strike Cleave Wound Scar + Crimson Abyssal Ichor & Smoke Puffs on Kraken (0..0.38s)
+                if (!isParried && impElapsed < 0.38) {
+                    const wU = impElapsed / 0.38
+                    const wFade = 1 - Math.pow(wU, 1.3)
+                    const slashHalf = Math.round((isGrand ? 14 : 6.5) * scale * Math.min(1, impElapsed * 14))
+                    const slashAng = Math.atan2(dirY, dirX) + ((Math.floor(seed * 3) & 1) === 0 ? 0.55 : -0.55)
+                    const slX = Math.cos(slashAng)
+                    const slY = Math.sin(slashAng)
+                    for (let k = -slashHalf; k <= slashHalf; k++) {
+                        const kf = Math.abs(k) / Math.max(1, slashHalf)
+                        const wx = Math.round(ix + slX * k)
+                        const wy = Math.round(iy + slY * k)
+                        blendGlobalPx(wx, wy, kf < 0.42 ? P_GATE.goldWhite : P_GATE.crimsonBright, wFade * (1 - kf * 0.35))
+                        if (kf < 0.72) {
+                            blendGlobalPx(wx, wy + 1, P_GATE.ringCrimson, wFade * 0.7)
+                        }
+                    }
+
+                    // Abyssal Crimson Ichor & Smoldering Hit Droplets arcing outward under gravity
+                    const dropCount = isGrand ? 16 : 9
+                    for (let dIdx = 0; dIdx < dropCount; dIdx++) {
+                        const dAng =
+                            -Math.PI * 0.92 +
+                            (dIdx / Math.max(1, dropCount - 1)) * Math.PI * 0.84 +
+                            Math.sin(seed * 2.3 + dIdx * 1.7) * 0.24
+                        const dSpd = (isGrand ? 28 : 16) * (0.7 + (dIdx % 3) * 0.32) * scale
+                        const gx = Math.round(ix + Math.cos(dAng) * dSpd * wU)
+                        const gy = Math.round(iy + Math.sin(dAng) * dSpd * wU + (isGrand ? 36 : 24) * wU * wU)
+                        const isEmber = dIdx % 3 === 0
+                        const isSmoke = dIdx % 4 === 3
+                        const col = isEmber ? P_GATE.goldWhite : isSmoke ? P.outline : dIdx % 2 === 0 ? P.eyeBright : P_GATE.crimsonBright
+                        blendGlobalPx(gx, gy, col, wFade * (isSmoke ? 0.76 : 0.94))
+                        if (!isSmoke && wU < 0.72) {
+                            blendGlobalPx(gx - Math.round(Math.cos(dAng)), gy - Math.round(Math.sin(dAng)), P_GATE.bloodLacquer, wFade * 0.55)
                         }
                     }
                 }
@@ -9710,7 +9909,7 @@ function drawBloodKraken(
                 // A. Concentric Portal Emergence Ripples & Orbiting Rune Sparks
                 if (eu >= pt.emergeAt && eu < pt.launchAt + 0.04) {
                     const ripProg = ((eu - pt.emergeAt) * 14 + i * 0.25) % 1
-                    const ripR = (1.8 + ripProg * (pt.r * 0.72))
+                    const ripR = 1.8 + ripProg * (pt.r * 0.72)
                     const ripAlpha = (1 - ripProg) * 0.88
                     const rSteps = Math.max(12, Math.round(ripR * 3.6))
                     for (let r = 0; r < rSteps; r++) {
@@ -9744,20 +9943,26 @@ function drawBloodKraken(
                         true,
                         Math.min(1, emergeU * 1.6),
                         false,
-                        emergeU < 0.98
+                        emergeU < 0.98,
+                        pt.seed
                     )
 
                     // Orbiting pixel rune sparks swirling around the poised blade before launch
                     if (emergeU > 0.35) {
-                        const spCount = pt.isGrand ? 6 : 3
+                        const spCount = pt.isGrand ? 8 : 3
                         for (let s = 0; s < spCount; s++) {
                             const sProg = (t * 2.8 + s * (1 / spCount) + pt.seed) % 1
-                            const along = 0.22 + sProg * 0.62
+                            const along = 0.20 + sProg * 0.64
                             const orbitAng = t * 8 * pt.spinDir + s * 2.1
-                            const radLat = (pt.isGrand ? 4.8 : 2.8) * Math.sin(sProg * Math.PI)
+                            const radLat = (pt.isGrand ? 5.2 : 3.0) * Math.sin(sProg * Math.PI)
                             const sx = Math.round(tipX - dirX * (swordLen * along) + perpX * Math.cos(orbitAng) * radLat)
                             const sy = Math.round(tipY - dirY * (swordLen * along) + perpY * Math.cos(orbitAng) * radLat)
-                            blendGlobalPx(sx, sy, s % 2 === 0 ? P_GATE.goldWhite : P_GATE.crimsonBright, Math.sin(sProg * Math.PI) * 0.85)
+                            blendGlobalPx(
+                                sx,
+                                sy,
+                                pt.weaponStyle === 2 && !pt.isGrand ? P_GATE.runeCyanCore : s % 2 === 0 ? P_GATE.goldWhite : P_GATE.crimsonBright,
+                                Math.sin(sProg * Math.PI) * 0.88
+                            )
                         }
                     }
 
@@ -9848,16 +10053,18 @@ function drawBloodKraken(
                             pt.y,
                             true,
                             ghostAlpha,
-                            true
+                            true,
+                            false,
+                            pt.seed
                         )
                     }
 
                     // Silky Lateral Edge Slipstream Ribbons & Center Comet Motion Blur Streak
                     const streakLen = Math.min(
                         Math.hypot(curTipX - startTipX, curTipY - startTipY) + swordLen * 0.4,
-                        pt.isGrand ? 38 : 26
+                        pt.isGrand ? 40 : 28
                     )
-                    const latSpan = pt.isGrand ? 2.1 : 1.25
+                    const latSpan = pt.isGrand ? 2.3 : 1.35
                     for (let tr = 0; tr < streakLen; tr++) {
                         const trFrac = tr / Math.max(1, streakLen)
                         const txPt = curTipX - dirX * (swordLen * 0.32 + tr)
@@ -9866,7 +10073,7 @@ function drawBloodKraken(
                         blendGlobalPx(
                             Math.round(txPt),
                             Math.round(tyPt),
-                            tr < 5 ? P_GATE.goldWhite : tr < 12 ? P_GATE.goldBright : P_GATE.ringCrimson,
+                            tr < 5 ? P_GATE.goldWhite : tr < 13 ? P_GATE.goldBright : P_GATE.ringCrimson,
                             trFade
                         )
                         // Feathered lateral blade-edge motion blur speed lines
@@ -9896,56 +10103,114 @@ function drawBloodKraken(
                         )
                     }
 
-                    drawMagicSword(curTipX, curTipY, dirX, dirY, swordLen, pt.weaponStyle, pt.isGrand, pt.x, pt.y, false, 1)
+                    drawMagicSword(curTipX, curTipY, dirX, dirY, swordLen, pt.weaponStyle, pt.isGrand, pt.x, pt.y, false, 1, false, false, pt.seed)
                 } else if (eu >= pt.launchAt + pt.flyDur) {
-                    // D. Sword Impact, Collapsing Motion Blur Tail, Tentacle Deflection Ricochet, Quivering Impale & Grand Explosion!
+                    // D. Visceral Kraken Impact VFX: Directional Shock-Cones, Gouge Scars, Ichor & Sparks, Sea Geysers & Grand Cataclysm!
                     const impElapsed = (eu - (pt.launchAt + pt.flyDur)) * life.encounterDur
 
                     // Subtle residual velocity blur collapsing into impact point for the first 0.14s
                     if (impElapsed < 0.14) {
                         const tailU = impElapsed / 0.14
-                        const remLen = Math.round((pt.isGrand ? 26 : 16) * (1 - tailU))
+                        const remLen = Math.round((pt.isGrand ? 28 : 18) * (1 - tailU))
                         const startBack = Math.round(tailU * 14)
                         for (let tr = 0; tr < remLen; tr++) {
                             const bx = pt.tx - dirX * (startBack + tr)
                             const byPt = pt.ty - dirY * (startBack + tr)
-                            const fAlpha = (1 - tailU) * (1 - tr / Math.max(1, remLen)) * 0.48
+                            const fAlpha = (1 - tailU) * (1 - tr / Math.max(1, remLen)) * 0.50
                             blendGlobalPx(Math.round(bx), Math.round(byPt), tr < 4 ? P_GATE.goldWhite : P_GATE.goldBright, fAlpha)
                         }
                     }
 
-                    if (!pt.isGrand && impElapsed < 0.48) {
-                        const impU = impElapsed / 0.48
-                        drawClashBurst(pt.tx, pt.ty, impU, (pt.parriedByTentacle ? 16 : 14) * scale, pt.seed, 0.98)
-                        if (pt.parriedByTentacle && impElapsed < 0.34) {
+                    if (!pt.isGrand && impElapsed < 0.50) {
+                        const impU = impElapsed / 0.50
+                        drawSwordImpactVfx(pt.tx, pt.ty, dirX, dirY, impElapsed, pt.seed, pt.parriedByTentacle, false)
+                        drawClashBurst(pt.tx, pt.ty, impU, (pt.parriedByTentacle ? 17 : 15) * scale, pt.seed, 0.98)
+
+                        // Brief Hit-Flash Halo on Kraken's Mantle upon Direct Strikes
+                        if (!pt.parriedByTentacle && impElapsed < 0.09) {
+                            const hAlpha = (1 - impElapsed / 0.09) * 0.72
+                            for (let r = -2; r <= 2; r++) {
+                                for (let c = -2; c <= 2; c++) {
+                                    if (r * r + c * c <= 5) {
+                                        blendGlobalPx(pt.tx + c, pt.ty + r, P_GATE.goldWhite, hAlpha)
+                                    }
+                                }
+                            }
+                        }
+
+                        if (pt.parriedByTentacle && impElapsed < 0.36) {
+                            const parryU = impElapsed / 0.36
                             const parryAng = Math.atan2(dirY, dirX)
-                            drawSlashArc(pt.tx, pt.ty, 11 * scale, parryAng - 1.35, parryAng + 1.35, impElapsed / 0.34, 0.96)
-                            // Deflected blade fragment bouncing outward from Kraken's tentacle!
-                            const ricU = impElapsed / 0.34
+                            drawSlashArc(pt.tx, pt.ty, 12 * scale, parryAng - 1.45, parryAng + 1.45, parryU, 0.98)
+                            drawClashBurst(pt.tx, pt.ty, parryU, 10 * scale, pt.seed + 5.2, 0.84)
+
+                            // High-velocity Metallic Clang Spark Shower blasting skyward off Kraken's tentacle
+                            for (let ps = 0; ps < 10; ps++) {
+                                const sAng = parryAng + Math.PI + (ps - 4.5) * 0.24 + Math.sin(pt.seed + ps) * 0.15
+                                const sSpd = (18 + (ps % 4) * 7) * scale
+                                const sx0 = pt.tx + Math.cos(sAng) * sSpd * parryU
+                                const sy0 = pt.ty + Math.sin(sAng) * sSpd * parryU + 14 * parryU * parryU
+                                const sx1 = sx0 - Math.cos(sAng) * 1.5
+                                const sy1 = sy0 - Math.sin(sAng) * 1.5
+                                const sa = (1 - parryU) * 0.95
+                                blendGlobalPx(Math.round(sx0), Math.round(sy0), ps % 2 === 0 ? P_GATE.steelEdge : P_GATE.goldWhite, sa)
+                                blendGlobalPx(Math.round(sx1), Math.round(sy1), P_GATE.goldBright, sa * 0.75)
+                            }
+
+                            // Deflected blade fragment spinning outward!
                             const sideSgn = pt.seed % 2 > 1 ? 1 : -1
-                            const rx = pt.tx + perpX * sideSgn * ricU * 14 * scale - dirX * ricU * 8
-                            const ry = pt.ty - ricU * 11 + 22 * ricU * ricU
+                            const rx = pt.tx + perpX * sideSgn * parryU * 15 * scale - dirX * parryU * 8
+                            const ry = pt.ty - parryU * 12 + 24 * parryU * parryU
                             const rdxRaw = sideSgn * perpX - dirX * 0.45
-                            const rdyRaw = sideSgn * perpY - 0.65 + ricU * 1.1
+                            const rdyRaw = sideSgn * perpY - 0.65 + parryU * 1.15
                             const rLen = Math.hypot(rdxRaw, rdyRaw) || 1
-                            drawMagicSword(rx, ry, rdxRaw / rLen, rdyRaw / rLen, 10, pt.weaponStyle, false, rx, ry, false, (1 - ricU) * 0.85)
-                        } else if (!pt.parriedByTentacle && impElapsed < 0.36) {
-                            // Quivering impaled blade embedded in Kraken before shattering into golden-crimson embers
-                            const vibX = Math.sin(t * 64 + pt.seed) * 0.6
                             drawMagicSword(
-                                pt.tx + dirX * 4.5 + vibX,
-                                pt.ty + dirY * 4.5,
+                                rx,
+                                ry,
+                                rdxRaw / rLen,
+                                rdyRaw / rLen,
+                                11,
+                                pt.weaponStyle,
+                                false,
+                                rx,
+                                ry,
+                                false,
+                                (1 - parryU) * 0.88,
+                                false,
+                                false,
+                                pt.seed
+                            )
+                        } else if (!pt.parriedByTentacle && impElapsed < 0.38) {
+                            // Quivering impaled blade embedded in Kraken + Sea Geyser Plume underneath
+                            const vibX = Math.sin(t * 68 + pt.seed) * 0.65
+                            drawMagicSword(
+                                pt.tx + dirX * 5.0 + vibX,
+                                pt.ty + dirY * 5.0,
                                 dirX,
                                 dirY,
                                 swordLen,
                                 pt.weaponStyle,
                                 false,
-                                pt.tx - dirX * (swordLen - 4.5),
-                                pt.ty - dirY * (swordLen - 4.5),
+                                pt.tx - dirX * (swordLen - 5.0),
+                                pt.ty - dirY * (swordLen - 5.0),
                                 true,
-                                1 - impElapsed / 0.36
+                                1 - impElapsed / 0.38,
+                                false,
+                                false,
+                                pt.seed
                             )
+                            const geyserU = impElapsed / 0.38
+                            const geyserH = Math.round(Math.sin(geyserU * Math.PI) * 5.5 * scale)
+                            for (let gy = 0; gy <= geyserH; gy++) {
+                                blendGlobalPx(
+                                    pt.tx + ((gy & 1) === 0 ? 0 : Math.sign(pt.tx - headX)),
+                                    waterY - gy,
+                                    gy >= geyserH - 1 ? P.bubbleShine : P.foamLight,
+                                    (1 - geyserU) * 0.85
+                                )
+                            }
                         }
+
                         if (impU < 0.55) {
                             drawClashLightning(
                                 pt.tx,
@@ -9955,29 +10220,50 @@ function drawBloodKraken(
                                 pt.seed + 3.1,
                                 P_GATE.goldBright,
                                 P_GATE.ringCrimson,
-                                (1 - impU / 0.55) * 0.85,
-                                2.1
+                                (1 - impU / 0.55) * 0.88,
+                                2.2
                             )
                         }
-                        // Pixelated Shatter Splinters & Golden Embers flying off each sword strike
-                        if (impElapsed > 0.08 && impElapsed < 0.45) {
-                            const shU = (impElapsed - 0.08) / 0.37
-                            const shFade = (1 - shU) * 0.9
-                            for (let sh = 0; sh < 6; sh++) {
-                                const ang = -Math.PI * 0.92 + (sh / 5) * Math.PI * 0.84 + Math.sin(pt.seed + sh) * 0.25
-                                const spd = (14 + (sh % 3) * 8) * scale
+
+                        // Pixelated Shatter Splinters & Golden Steel Shards flying off each sword strike
+                        if (impElapsed > 0.07 && impElapsed < 0.46) {
+                            const shU = (impElapsed - 0.07) / 0.39
+                            const shFade = (1 - shU) * 0.94
+                            for (let sh = 0; sh < 8; sh++) {
+                                const ang = -Math.PI * 0.94 + (sh / 7) * Math.PI * 0.88 + Math.sin(pt.seed + sh) * 0.25
+                                const spd = (15 + (sh % 3) * 9) * scale
                                 const sx = Math.round(pt.tx + Math.cos(ang) * spd * shU)
-                                const sy = Math.round(pt.ty + Math.sin(ang) * spd * shU + 18 * shU * shU)
+                                const sy = Math.round(pt.ty + Math.sin(ang) * spd * shU + 20 * shU * shU)
                                 blendGlobalPx(sx, sy, sh % 2 === 0 ? P_GATE.goldWhite : P_GATE.crimsonBright, shFade)
-                                blendGlobalPx(sx - 1, sy, P_GATE.steelCore, shFade * 0.65)
+                                blendGlobalPx(sx - 1, sy, sh % 3 === 0 ? P_GATE.steelEdge : P_GATE.goldMid, shFade * 0.72)
                             }
                         }
                     } else if (pt.isGrand && impElapsed < 1.60) {
                         const expU = Math.min(1, impElapsed / 1.50)
-                        // Massive Imperial Greatsword Cataclysm + Towering Pixel Judgement Pillar!
-                        if (expU < 0.58) {
-                            const beamEnv = expU < 0.14 ? expU / 0.14 : 1 - (expU - 0.14) / 0.44
-                            const beamHalfW = Math.max(2, Math.round((5.5 - expU * 3.5) * scale))
+
+                        // 1. Blinding Judgement X-Cleave Cross-Slash cutting across the Kraken's silhouette (0..0.28s)
+                        if (impElapsed < 0.30) {
+                            const xU = impElapsed / 0.30
+                            const xAlpha = (1 - xU * xU) * 0.98
+                            const diagSpan = Math.round(24 * scale * easeOutCubic(Math.min(1, xU * 2.1)))
+                            for (let k = -diagSpan; k <= diagSpan; k++) {
+                                const kf = Math.abs(k) / Math.max(1, diagSpan)
+                                const thick = kf < 0.45 ? 1 : 0
+                                const c = kf < 0.35 ? P_GATE.goldWhite : kf < 0.72 ? P_GATE.goldBright : P_GATE.crimsonBright
+                                blendGlobalPx(headX + k, waterY - Math.round(10 * scale) + Math.round(k * 0.65), c, xAlpha * (1 - kf * 0.3))
+                                blendGlobalPx(headX + k, waterY - Math.round(10 * scale) - Math.round(k * 0.65), c, xAlpha * (1 - kf * 0.3))
+                                if (thick) {
+                                    blendGlobalPx(headX + k, waterY - Math.round(10 * scale) + Math.round(k * 0.65) + 1, P_GATE.ringCrimson, xAlpha * 0.75)
+                                    blendGlobalPx(headX + k, waterY - Math.round(10 * scale) - Math.round(k * 0.65) + 1, P_GATE.ringCrimson, xAlpha * 0.75)
+                                }
+                            }
+                        }
+
+                        // 2. Massive Imperial Greatsword Cataclysm Impact Shock-Cone & Towering Pixel Judgement Pillar!
+                        drawSwordImpactVfx(pt.tx, pt.ty, dirX, dirY, impElapsed, 9.7, false, true)
+                        if (expU < 0.60) {
+                            const beamEnv = expU < 0.14 ? expU / 0.14 : 1 - (expU - 0.14) / 0.46
+                            const beamHalfW = Math.max(2, Math.round((6.2 - expU * 3.8) * scale))
                             const colTop = 2
                             const colBot = waterY + 2
                             for (let py = colTop; py <= colBot; py++) {
@@ -9985,47 +10271,90 @@ function drawBloodKraken(
                                     const absOx = Math.abs(ox)
                                     if (absOx === beamHalfW && ((py + Math.floor(t * 24)) & 1) === 0) continue
                                     const bCol =
-                                        absOx <= Math.max(1, Math.floor(beamHalfW * 0.35))
+                                        absOx <= Math.max(1, Math.floor(beamHalfW * 0.36))
                                             ? P_GATE.goldWhite
-                                            : absOx <= Math.floor(beamHalfW * 0.7)
+                                            : absOx <= Math.floor(beamHalfW * 0.72)
                                               ? P_GATE.goldBright
                                               : P_GATE.ringCrimson
-                                    blendGlobalPx(headX + ox, py, bCol, beamEnv * (absOx === beamHalfW ? 0.65 : 0.94))
+                                    blendGlobalPx(headX + ox, py, bCol, beamEnv * (absOx === beamHalfW ? 0.68 : 0.95))
+                                }
+                                // Spiraling golden-cyan rune helix motes climbing inside the Judgement Pillar
+                                const helixX = Math.round(Math.sin(py * 0.32 - t * 22) * (beamHalfW * 0.85))
+                                if (((py + Math.floor(t * 18)) % 3) === 0) {
+                                    blendGlobalPx(headX + helixX, py, P_GATE.runeCyanCore, beamEnv * 0.88)
                                 }
                             }
                         }
-                        drawClashBurst(pt.tx, pt.ty, expU, 40 * scale, 9.7, 1.0)
-                        if (impElapsed > 0.14 && impElapsed < 1.15) {
-                            drawClashBurst(pt.tx, waterY - 4 * scale, (impElapsed - 0.14) / 1.01, 30 * scale, 4.3, 0.94)
+
+                        // 3. Multi-Dome Expanding Cataclysm Shockwaves across Kraken & Sea
+                        drawClashBurst(pt.tx, pt.ty, expU, 44 * scale, 9.7, 1.0)
+                        if (impElapsed > 0.10 && impElapsed < 1.15) {
+                            drawClashBurst(headX, waterY - 4 * scale, (impElapsed - 0.10) / 1.05, 34 * scale, 4.3, 0.96)
                         }
-                        // Scattering Imperial Relic Rune Shards & Blade Splinters
-                        if (expU < 0.72) {
-                            const rU = expU / 0.72
-                            const rFade = (1 - rU) * 0.95
-                            for (let rs = 0; rs < 12; rs++) {
-                                const rAng = -Math.PI * 0.95 + (rs / 11) * Math.PI * 0.90
-                                const rDist = (10 + rU * (32 + (rs % 3) * 10)) * scale
-                                const rx = Math.round(headX + Math.cos(rAng) * rDist)
-                                const ry = Math.round(waterY - 4 * scale + Math.sin(rAng) * rDist * 0.75 + rU * rU * 12)
-                                blendGlobalPx(rx, ry, rs % 3 === 0 ? P_GATE.goldWhite : rs % 2 === 0 ? P_GATE.crimsonBright : P_GATE.steelEdge, rFade)
-                                blendGlobalPx(rx, ry - 1, P_GATE.goldMid, rFade * 0.7)
+                        if (impElapsed > 0.22 && impElapsed < 1.25) {
+                            drawClashBurst(headX, waterY - 12 * scale, (impElapsed - 0.22) / 1.03, 28 * scale, 13.1, 0.88)
+                        }
+
+                        // 4. Burning Abyssal Judgement Fissure Scar across the Kraken's Mantle/Face while recoiling
+                        if (expU < 0.74) {
+                            const scarFade = (1 - expU / 0.74) * 0.95
+                            for (let f = -5; f <= 5; f++) {
+                                const fxPos = headX + Math.round(f * 1.1 * scale)
+                                const fyPos = waterY - Math.round(11 * scale) + Math.round(Math.sin(f * 1.4) * 2.2)
+                                blendGlobalPx(fxPos, fyPos, Math.abs(f) <= 2 ? P_GATE.goldWhite : P_GATE.crimsonBright, scarFade)
+                                blendGlobalPx(fxPos, fyPos + 1, P_GATE.ringCrimson, scarFade * 0.78)
                             }
                         }
-                        if (impElapsed < 0.62) {
-                            const bladeFade = 1 - impElapsed / 0.62
-                            drawMagicSword(pt.tx, waterY + 2, dirX, dirY, swordLen, 1, true, pt.x, pt.y, false, bladeFade)
+
+                        // 5. Scattering Imperial Relic Rune Shards, Ichor & Steel Blade Splinters
+                        if (expU < 0.75) {
+                            const rU = expU / 0.75
+                            const rFade = (1 - rU) * 0.96
+                            for (let rs = 0; rs < 18; rs++) {
+                                const rAng = -Math.PI * 0.95 + (rs / 17) * Math.PI * 0.90
+                                const rDist = (10 + rU * (36 + (rs % 4) * 9)) * scale
+                                const rx = Math.round(headX + Math.cos(rAng) * rDist)
+                                const ry = Math.round(waterY - 4 * scale + Math.sin(rAng) * rDist * 0.76 + rU * rU * 14)
+                                blendGlobalPx(
+                                    rx,
+                                    ry,
+                                    rs % 4 === 0 ? P_GATE.goldWhite : rs % 3 === 0 ? P_GATE.runeCyanCore : rs % 2 === 0 ? P_GATE.crimsonBright : P_GATE.steelEdge,
+                                    rFade
+                                )
+                                blendGlobalPx(rx, ry - 1, P_GATE.goldMid, rFade * 0.72)
+                            }
                         }
-                        const waveSpan = Math.round(easeOutCubic(expU) * 48 * scale)
-                        const waveAlpha = (1 - expU) * 0.96
+
+                        if (impElapsed < 0.64) {
+                            const bladeFade = 1 - impElapsed / 0.64
+                            drawMagicSword(pt.tx, waterY + 2, dirX, dirY, swordLen, 1, true, pt.x, pt.y, false, bladeFade, false, false, pt.seed)
+                        }
+
+                        // 6. Towering Twin Tsunami Wall Plumes & Horizontal Ground-Split Shockwave at Waterline
+                        const waveSpan = Math.round(easeOutCubic(expU) * 54 * scale)
+                        const waveAlpha = (1 - expU) * 0.98
+                        const crestH = Math.max(2, Math.round(Math.sin(Math.min(1, expU * 1.35) * Math.PI) * 6.5 * scale))
                         for (const sgn of [-1, 1] as const) {
-                            for (let k = 0; k < 6; k++) {
+                            for (let k = 0; k < 8; k++) {
                                 const wx = headX + sgn * Math.max(2, waveSpan - k * 2)
                                 blendGlobalPx(wx, waterY, k === 0 ? P_GATE.goldWhite : P.foamLight, waveAlpha)
-                                blendGlobalPx(wx, waterY - 1, k <= 1 ? P_GATE.ringCrimson : P.foamMid, waveAlpha * 0.82)
+                                blendGlobalPx(wx, waterY - 1, k <= 2 ? P_GATE.ringCrimson : P.foamMid, waveAlpha * 0.88)
+                                if (k < 4) {
+                                    const colH = Math.max(1, crestH - k)
+                                    for (let cy = 2; cy <= colH; cy++) {
+                                        blendGlobalPx(
+                                            wx,
+                                            waterY - cy,
+                                            cy === colH ? P.bubbleShine : k === 0 ? P_GATE.goldBright : P.foamMid,
+                                            waveAlpha * (1 - cy / (colH + 2))
+                                        )
+                                    }
+                                }
                             }
                         }
-                        if (expU < 0.60) {
-                            const lAlpha = (1 - expU / 0.60) * 0.94
+
+                        if (expU < 0.62) {
+                            const lAlpha = (1 - expU / 0.62) * 0.95
                             drawClashLightning(headX - 24 * scale, 8, headX, waterY, 12.1, P_GATE.goldWhite, P_GATE.ringCrimson, lAlpha, 3.8)
                             drawClashLightning(headX + 24 * scale, 10, headX, waterY, 17.5, P_GATE.goldWhite, P_GATE.ringCrimson, lAlpha, 3.8)
                         }
