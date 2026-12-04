@@ -4183,22 +4183,30 @@ function drawDayFisherman(
 }
 
 const BLOOD_KRAKEN_PALETTE = {
-    outline: pack("#070002"),
-    chitinDark: pack("#130106"),
-    bodyDeep: pack("#1E0207"),
-    bodyDark: pack("#36050F"),
-    bodyMid: pack("#580A19"),
-    chitinEdge: pack("#6B0F23"),
-    chitinShine: pack("#9A142D"),
-    bodyLight: pack("#841227"),
-    bodyRim: pack("#B91C3C"),
+    outline: pack("#060002"),
+    abyssBlack: pack("#0B0106"),
+    chitinDark: pack("#140107"),
+    bodyDeep: pack("#1F0208"),
+    webbingDark: pack("#28030B"),
+    bodyDark: pack("#390510"),
+    webbingMid: pack("#480715"),
+    bodyMid: pack("#5C0B1B"),
+    chitinEdge: pack("#6F1025"),
+    bodyLight: pack("#8A1329"),
+    chitinShine: pack("#9E1630"),
+    bodyRim: pack("#BE1E3E"),
     bodySpot: pack("#DC2626"),
+    chromaSpot: pack("#E11D48"),
     veinGlow: pack("#F43F5E"),
     wetHighlight: pack("#FB7185"),
     sucker: pack("#FCA5A5"),
     suckerDim: pack("#9F1239"),
-    eyeSocket: pack("#0B0002"),
-    eyeSlit: pack("#040001"),
+    suckerPit: pack("#2A030B"),
+    suckerHook: pack("#FDE68A"),
+    beakDark: pack("#0E0205"),
+    beakEdge: pack("#D6C3AA"),
+    eyeSocket: pack("#0A0002"),
+    eyeSlit: pack("#030001"),
     eyeGlow: pack("#EF4444"),
     eyeIris: pack("#F97316"),
     eyeBright: pack("#FEF08A"),
@@ -4210,8 +4218,8 @@ const BLOOD_KRAKEN_PALETTE = {
     foamMid: pack("#E11D48"),
     foamLight: pack("#FDA4AF"),
     bubbleShine: pack("#FFF1F2"),
-    reflDark: pack("#140105"),
-    reflMid: pack("#3B0711"),
+    reflDark: pack("#120105"),
+    reflMid: pack("#340610"),
 }
 
 const KRAKEN_SEQUENCE: ReadonlyArray<{ mode: KrakenMode; dur: number }> = [
@@ -6333,25 +6341,27 @@ function drawBloodKraken(
         freq: number,
         phase: number,
         curlSign: 1 | -1,
-        thickTier: number
+        thickTier: number,
+        hasClub = false
     ) => {
         const wholeLen = Math.round(len)
         if (wholeLen <= 0) return
         const tWeight = Math.max(0, Math.min(1, thickTier - 1))
 
-        // Deep shadowed reflection under titanic tentacle root
-        const reflSpan = Math.round(4 + tWeight * 2)
-        for (let dy = 1; dy <= Math.round(6 * scale); dy++) {
+        // Deep shadowed reflection & underwater trunk mass under tentacle root
+        const reflSpan = Math.round(4 + tWeight * 2.5)
+        for (let dy = 1; dy <= Math.round(7 * scale); dy++) {
             const rShift = Math.round(Math.sin(t * 2.5 + dy + phase) * 1.1)
-            const hw = Math.max(1, reflSpan - Math.floor(dy * 0.65))
+            const hw = Math.max(1, reflSpan - Math.floor(dy * 0.6))
             for (let rx = -hw; rx <= hw; rx++) {
                 if (dy > 3 && ((rx + dy) & 1) === 1) continue
                 plot(anchorX + rx + rShift, anchorY + dy, dy <= 2 ? P.reflDark : P.reflMid)
             }
         }
 
-        const baseHalf = Math.max(1, Math.round((2.1 + tWeight * 1.2) * scale))
-        const steps = Math.max(wholeLen * 2 + 2, Math.round(wholeLen * 2.2))
+        const baseHalf = Math.max(1, Math.round((2.2 + tWeight * 1.35) * scale))
+        const steps = Math.max(wholeLen * 2 + 4, Math.round(wholeLen * 2.35))
+        const stepDs = wholeLen / Math.max(1, steps)
 
         type TSpinePt = {
             px: number
@@ -6361,39 +6371,48 @@ function drawBloodKraken(
             rad: number
             frac: number
             sIdx: number
+            inClub: boolean
         }
         const spine: TSpinePt[] = []
 
-        let prevX = anchorX
-        let prevY = anchorY
+        // Integrate organic S-curve + true spiral curl at the distal whip/club
+        let curFx = anchorX
+        let curFy = anchorY
+        const baseTilt = curlSign * Math.min(0.46, (bendAmp / Math.max(8, wholeLen)) * 1.35)
         for (let i = 0; i <= steps; i++) {
             const frac = i / Math.max(1, steps)
-            const tipWhip = frac > 0.60 ? Math.pow((frac - 0.60) / 0.40, 1.38) * curlSign * 3.4 * scale : 0
-            const arcCurve = Math.sin(frac * 2.15 + 0.28) - Math.sin(0.28)
-            const wave =
-                curlSign * bendAmp * arcCurve +
-                Math.sin(t * freq + phase - frac * 3.8) * ((0.9 + frac * 3.6) * scale) -
-                tipWhip
-            const fx = anchorX + wave
-            const fy = anchorY - frac * wholeLen
-            const px = Math.round(fx)
-            const py = Math.round(fy)
-            if (py < 0) continue
+            const px = Math.round(curFx)
+            const py = Math.round(curFy)
 
-            const tx = i === 0 ? 0 : fx - prevX
-            const ty = i === 0 ? -1 : fy - prevY
-            const tLen = Math.hypot(tx, ty) || 1
+            // Tip curl intensifies cleanly past 68% length so mythical Kraken tentacles hook & coil!
+            const curlProg = frac > 0.68 ? (frac - 0.68) / 0.32 : 0
+            const whipSway = Math.sin(t * freq + phase - frac * 4.2) * (0.34 + frac * 0.56)
+            const sCurve = baseTilt * Math.cos(frac * Math.PI * 1.18)
+            const spiralCurl = curlProg > 0 ? curlSign * Math.pow(curlProg, 1.45) * (1.85 + Math.sin(t * freq * 0.8 + phase) * 0.42) : 0
+            const ang = -Math.PI * 0.5 + sCurve + whipSway * 0.38 + spiralCurl
+
+            const tx = Math.cos(ang)
+            const ty = Math.sin(ang)
             // Outward dorsal normal along curlSign side
-            const nx = (-ty / tLen) * curlSign
-            const ny = (tx / tLen) * curlSign
-            prevX = fx
-            prevY = fy
+            const nx = -ty * curlSign
+            const ny = tx * curlSign
 
-            // Subtle flared muscular base tapering smoothly into a solid armored whip
-            const baseFlare = frac < 0.14 ? (1 - frac / 0.14) * 0.65 * scale : 0
-            const taper = baseHalf * (1 - Math.pow(frac, 1.45)) + baseFlare
-            const rad = frac < 0.90 ? Math.max(1, Math.round(taper)) : Math.max(0, Math.round(taper))
-            spine.push({ px, py, nx, ny, rad, frac, sIdx: i })
+            if (py >= 0 && py <= anchorY + 2) {
+                const baseFlare = frac < 0.16 ? (1 - frac / 0.16) * 0.85 * scale : 0
+                let taper = baseHalf * (1 - Math.pow(frac, 1.42)) + baseFlare
+                let inClub = false
+                if (hasClub && wholeLen > 14 * scale && frac >= 0.66 && frac <= 0.89) {
+                    const clubU = (frac - 0.66) / 0.23
+                    const clubWave = Math.sin(clubU * Math.PI)
+                    taper += clubWave * (1.55 * scale)
+                    inClub = clubWave > 0.45
+                }
+                const rad = frac < 0.91 ? Math.max(1, Math.round(taper)) : Math.max(0, Math.round(taper))
+                spine.push({ px, py, nx, ny, rad, frac, sIdx: i, inClub })
+            }
+
+            curFx += tx * stepDs
+            curFy += ty * stepDs
         }
 
         if (spine.length === 0) return
@@ -6413,7 +6432,7 @@ function drawBloodKraken(
             }
         }
 
-        // Pass 2: Cylindrical flesh shading, chitin armor rings, wet moonlight sheen & encrusted barnacles
+        // Pass 2: Cylindrical cephalopod flesh, chromatophore spots, chitin armor seams, wet sheen & barnacles
         for (let i = 0; i < spine.length; i++) {
             const pt = spine[i]
             if (pt.rad === 0) {
@@ -6422,8 +6441,8 @@ function drawBloodKraken(
                 }
                 continue
             }
-            const isArmorSeam = pt.sIdx % 9 === 0 && pt.frac > 0.08 && pt.frac < 0.82
-            const isArmorBevel = pt.sIdx % 9 === 1 && pt.frac > 0.08 && pt.frac < 0.82
+            const isArmorSeam = pt.sIdx % 9 === 0 && pt.frac > 0.08 && pt.frac < 0.82 && !pt.inClub
+            const isArmorBevel = pt.sIdx % 9 === 1 && pt.frac > 0.08 && pt.frac < 0.82 && !pt.inClub
             const r2 = pt.rad * pt.rad + 0.35
             for (let oy = -pt.rad; oy <= pt.rad; oy++) {
                 if (pt.py + oy > anchorY) continue
@@ -6436,16 +6455,18 @@ function drawBloodKraken(
                         col = nProj < -0.4 ? P.bodyDark : P.chitinDark
                     } else if (isArmorBevel && pt.rad >= 2 && nProj < 0.35) {
                         col = nProj < -0.5 ? P.wetHighlight : P.chitinShine
+                    } else if (pt.inClub && Math.abs(nProj) < 0.45) {
+                        col = pt.sIdx % 4 === 0 ? P.chromaSpot : P.bodyLight
                     } else if (nProj <= -(pt.rad - 0.55)) {
-                        col = pt.sIdx % 5 === 0 ? P.wetHighlight : P.bodyRim
+                        col = pt.sIdx % 4 === 0 ? P.wetHighlight : P.bodyRim
                     } else if (nProj < -0.25) {
                         col = P.bodyLight
                     } else if (nProj >= pt.rad - 0.55) {
                         col = P.bodyDeep
                     } else if (nProj > 0.3) {
                         col = P.bodyDark
-                    } else if (pt.sIdx % 8 === 3 && pt.rad >= 2) {
-                        col = tWeight > 0.35 && pt.sIdx % 16 === 3 ? P.eyeGlow : P.veinGlow
+                    } else if (pt.sIdx % 7 === 3 && pt.rad >= 2) {
+                        col = tWeight > 0.35 && pt.sIdx % 14 === 3 ? P.eyeGlow : P.chromaSpot
                     } else if (((pt.px + pt.py + ox) & 3) === 0 && pt.rad >= 2) {
                         col = P.bodyDark
                     }
@@ -6454,76 +6475,86 @@ function drawBloodKraken(
             }
 
             // Encrusted pale deep-sea barnacles clustered on the lower muscular trunk
-            if (pt.rad >= 2 && pt.frac > 0.06 && pt.frac < 0.46 && pt.sIdx % 10 === 4) {
+            if (pt.rad >= 2 && pt.frac > 0.05 && pt.frac < 0.44 && pt.sIdx % 10 === 4) {
                 const bx = pt.px + Math.round(pt.nx * Math.max(0, pt.rad - 1))
                 const by = pt.py + Math.round(pt.ny * Math.max(0, pt.rad - 1))
                 if (by <= anchorY) {
                     plot(bx, by, P.barnacleMid)
-                    plot(bx - curlSign, by, P.boneLight)
+                    plot(bx - Math.round(Math.sign(pt.nx) || curlSign), by, P.boneLight)
                     if (by + 1 <= anchorY) plot(bx, by + 1, P.chitinDark)
                 }
             }
         }
 
-        // Pass 3: Serrated chitinous dorsal spines, dual-shaded cupped suckers & curved scythe-blade tip
+        // Pass 3: Serrated dorsal keel spikes, 3D concave suckers with chitin hooks & club barbs
         for (let i = 0; i < spine.length; i++) {
             const pt = spine[i]
             if (pt.rad >= 1) {
-                // Multi-pixel dorsal bone-chitin spines along outer arc
-                if (pt.sIdx % 7 === 3 && pt.frac > 0.10 && pt.frac < 0.86) {
+                const dirX = Math.round(Math.sign(pt.nx) || curlSign)
+                const dirY = Math.round(Math.sign(pt.ny))
+                // Multi-pixel dorsal bone-chitin spines along outer arc (and sharper barbs along feeding club!)
+                const spineInterval = pt.inClub ? 5 : 7
+                if (pt.sIdx % spineInterval === 3 && pt.frac > 0.09 && pt.frac < 0.88) {
                     const bx0 = pt.px + Math.round(pt.nx * (pt.rad + 1))
                     const by0 = pt.py + Math.round(pt.ny * (pt.rad + 1))
-                    const dirX = Math.round(Math.sign(pt.nx) || curlSign)
-                    plot(bx0, by0, P.chitinDark)
-                    plot(bx0 + dirX, by0 - 1, pt.rad >= 2 ? P.boneLight : P.barnacleMid)
-                    plot(bx0 + dirX, by0, P.outline)
-                    if (pt.rad >= 2) {
-                        plot(bx0, by0 - 1, P.boneDark)
-                        plot(bx0 + dirX * 2, by0 - 1, pt.rad >= 3 ? P.ivoryTip : P.outline)
-                    }
-                    if (pt.rad >= 3) {
-                        plot(bx0 + dirX * 2, by0 - 2, P.outline)
-                        plot(bx0 + dirX * 3, by0 - 1, P.outline)
+                    if (by0 <= anchorY) {
+                        plot(bx0, by0, P.chitinDark)
+                        plot(bx0 + dirX, by0 - 1, pt.rad >= 2 ? P.boneLight : P.barnacleMid)
+                        plot(bx0 + dirX, by0, P.outline)
+                        if (pt.rad >= 2 || pt.inClub) {
+                            plot(bx0, by0 - 1, P.boneDark)
+                            plot(bx0 + dirX * 2, by0 - 1, pt.rad >= 3 || pt.inClub ? P.ivoryTip : P.outline)
+                        }
+                        if (pt.rad >= 3) {
+                            plot(bx0 + dirX * 2, by0 - 2, P.outline)
+                            plot(bx0 + dirX * 3, by0 - 1, P.outline)
+                        }
                     }
                 }
 
-                // Cupped rim-shaded sucker disks along inner face (paired near thick trunk)
-                if (pt.sIdx % 5 === 1 && pt.frac > 0.06 && pt.frac < 0.88) {
+                // Detailed 3D cupped suckers along inner face (with dark pit + hooked teeth on big arms & club!)
+                const suckerStride = pt.inClub ? 4 : 5
+                if (pt.sIdx % suckerStride === 1 && pt.frac > 0.05 && pt.frac < 0.90) {
                     const sx = pt.px - Math.round(pt.nx * Math.max(1, pt.rad))
                     const sy = pt.py - Math.round(pt.ny * Math.max(1, pt.rad))
-                    const dirX = Math.round(Math.sign(pt.nx) || curlSign)
-                    plot(sx, sy, pt.sIdx % 10 === 1 ? P.bubbleShine : P.sucker)
-                    if (pt.rad >= 2) {
-                        plot(sx - dirX, sy, P.outline)
-                        plot(sx, sy + 1, P.suckerDim)
-                        plot(sx + dirX, sy, P.chitinDark)
-                        if (pt.rad >= 3 && pt.sIdx % 10 === 1) {
-                            // Staggered inner twin sucker on thick trunks
-                            plot(sx + dirX, sy - 1, P.sucker)
+                    if (sy <= anchorY) {
+                        const isHooked = pt.inClub || (pt.rad >= 2 && pt.sIdx % 10 === 1)
+                        plot(sx, sy, isHooked ? P.suckerHook : P.sucker)
+                        if (pt.rad >= 2) {
+                            plot(sx - dirX, sy - dirY, isHooked ? P.ivoryTip : P.outline)
+                            plot(sx, sy + 1, P.suckerPit)
                             plot(sx + dirX, sy, P.suckerDim)
+                            if (pt.rad >= 3 && (pt.inClub || pt.sIdx % 10 === 1)) {
+                                // Staggered twin 3D sucker cup with dark pit & rim highlight
+                                plot(sx + dirX, sy - 1, P.sucker)
+                                plot(sx + dirX, sy, P.suckerPit)
+                                plot(sx + dirX * 2, sy - 1, P.chitinDark)
+                            }
                         }
                     }
                 }
             }
         }
 
-        // Hooked bone-scythe terminal claw (tightly connected to spine tip) & dripping sea-water droplets
+        // Hooked bone-scythe terminal claw (aligned with tangent curl tip) & dripping sea-water droplets
         if (spine.length > 5 && wholeLen > 6) {
             const last = spine[spine.length - 1]
             const dirX = Math.round(Math.sign(last.nx) || curlSign)
-            plot(last.px, last.py - 1, P.ivoryTip)
-            plot(last.px - dirX, last.py - 1, P.boneLight)
-            plot(last.px - dirX * 2, last.py, P.barnacleMid)
-            plot(last.px - dirX, last.py, P.outline)
-            plot(last.px + dirX, last.py - 1, P.outline)
-            plot(last.px, last.py - 2, P.outline)
-            plot(last.px - dirX, last.py - 2, P.outline)
+            if (last.py <= anchorY) {
+                plot(last.px, last.py - 1, P.ivoryTip)
+                plot(last.px - dirX, last.py - 1, P.boneLight)
+                plot(last.px - dirX * 2, last.py, P.barnacleMid)
+                plot(last.px - dirX, last.py, P.outline)
+                plot(last.px + dirX, last.py - 1, P.outline)
+                plot(last.px, last.py - 2, P.outline)
+                plot(last.px - dirX, last.py - 2, P.outline)
+            }
 
-            // Subtle falling water droplets off curled tip
+            // Falling crimson seawater droplets off curled tip
             if (wholeLen > 14 * scale) {
-                const dripY = last.py + 2 + (Math.floor(t * 7 + phase * 3) % 5)
-                if (dripY < anchorY) {
-                    blendGlobalPx(last.px - dirX, dripY, P.foamLight, 0.72)
+                const dripY = last.py + 2 + (Math.floor(t * 7 + phase * 3) % 6)
+                if (dripY < anchorY && dripY >= 0) {
+                    blendGlobalPx(last.px - dirX, dripY, P.foamLight, 0.78)
                 }
             }
         }
@@ -6670,16 +6701,17 @@ function drawBloodKraken(
         const roar = Math.max(0, Math.min(1, roarLevel))
         const headCx = cx + (roar > 0.12 ? Math.round(Math.sin(t * 48) * roar * 1.1) : 0)
 
-        const headH = Math.max(22, Math.round((34 + roar * 3.0) * scale))
-        const headHalfMax = Math.max(9, Math.round((12.6 + roar * 1.1) * scale))
+        // Taller bulbous cephalopod mantle + pinched collar + wide flared tentacle oral skirt
+        const headH = Math.max(24, Math.round((38 + roar * 3.0) * scale))
+        const headHalfMax = Math.max(10, Math.round((13.6 + roar * 1.2) * scale))
         const vr = Math.round(headH * Math.max(0, Math.min(1, emergeRatio)))
         if (vr <= 3) return
 
-        // Colossal abyssal shadow reflection beneath the monster head
-        const maxReflW = headHalfMax + 6
-        for (let dy = 1; dy <= Math.round(9 * scale); dy++) {
+        // Colossal abyssal shadow reflection beneath the Kraken's oral collar
+        const maxReflW = headHalfMax + 8
+        for (let dy = 1; dy <= Math.round(10 * scale); dy++) {
             const wShift = Math.round(Math.sin(t * 2.2 + dy * 1.1) * 1.3)
-            const hw = Math.max(3, maxReflW - Math.floor(dy * 1.15))
+            const hw = Math.max(3, maxReflW - Math.floor(dy * 1.1))
             for (let dx = -hw; dx <= hw; dx++) {
                 if (((dx + dy + Math.floor(t * 2)) & 3) === 0 && dy >= 4) continue
                 plot(headCx + dx + wShift, hy + dy, dy <= 3 ? P.reflDark : P.reflMid)
@@ -6687,22 +6719,22 @@ function drawBloodKraken(
         }
 
         const headTop = hy - vr
-        const eyeRowTop = Math.round(headH * (0.41 - roar * 0.03))
-        const eyeRowBot = eyeRowTop + Math.max(2, Math.round(3.1 * scale))
-        const eyeCenter = Math.max(4, Math.round(headHalfMax * 0.44))
-        const eyeHalfW = Math.max(2, Math.round(2.4 * scale))
-        const subEyeRow = Math.round(headH * (0.31 - roar * 0.03))
-        const subEyeX = Math.max(5, Math.round(headHalfMax * 0.72))
-        const tertEyeRow = Math.round(headH * (0.22 - roar * 0.02))
-        const tertEyeX = Math.max(3, Math.round(headHalfMax * 0.44))
-        const mouthTopRf = 0.67 - roar * 0.18
+        const eyeRowTop = Math.round(headH * (0.49 - roar * 0.03))
+        const eyeRowBot = eyeRowTop + Math.max(2, Math.round(3.4 * scale))
+        const eyeCenter = Math.max(4, Math.round(headHalfMax * 0.45))
+        const eyeHalfW = Math.max(2, Math.round(2.7 * scale))
+        const subEyeRow = Math.round(headH * (0.39 - roar * 0.03))
+        const subEyeX = Math.max(5, Math.round(headHalfMax * 0.70))
+        const tertEyeRow = Math.round(headH * (0.29 - roar * 0.02))
+        const tertEyeX = Math.max(3, Math.round(headHalfMax * 0.42))
+        const mouthTopRf = 0.72 - roar * 0.17
         const roarPulse = Math.sin(t * 28) > 0
         const glowPulse = Math.sin(t * 4.2) > 0.35
 
-        // Multi-pronged armored bone crown crest (tall central serrated horn + paired flanking dorsal ridges)
+        // Multi-pronged armored bone crown crest at the cephalopod mantle apex
         if (vr > 5) {
             const crownRise = Math.min(1, (vr - 4) / (headH * 0.30))
-            const spireH = Math.max(3, Math.round(6.4 * scale * crownRise))
+            const spireH = Math.max(3, Math.round(6.6 * scale * crownRise))
             for (let sy = 1; sy <= spireH; sy++) {
                 const sw = sy <= 2 ? 2 : sy <= 4 ? 1 : 0
                 plot(headCx - sw - 1, headTop - sy, P.outline)
@@ -6727,15 +6759,15 @@ function drawBloodKraken(
             }
             plot(headCx, headTop - spireH - 1, P.outline)
 
-            // Flanking jagged dorsal crest ridges beside the main crown spire
+            // Flanking jagged dorsal crest spurs along upper spearhead mantle
             if (vr > 8) {
-                const sideCrestH = Math.max(2, Math.round(3.2 * scale * crownRise))
-                const crestDx = Math.max(3, Math.round(headHalfMax * 0.34))
+                const sideCrestH = Math.max(2, Math.round(3.4 * scale * crownRise))
+                const crestDx = Math.max(3, Math.round(headHalfMax * 0.32))
                 for (const cSign of [-1, 1] as const) {
                     const cx0 = headCx + cSign * crestDx
                     for (let sy = 0; sy < sideCrestH; sy++) {
                         const px = cx0 + cSign * Math.floor(sy * 0.4)
-                        const py = headTop + Math.round(headH * 0.05) - sy
+                        const py = headTop + Math.round(headH * 0.07) - sy
                         plot(px - cSign, py, P.outline)
                         plot(px + cSign, py, P.outline)
                         plot(px, py - 1, P.outline)
@@ -6750,16 +6782,17 @@ function drawBloodKraken(
             if (py < 0 || py > hy) continue
             const rf = row / headH
 
-            // Sculpted ridged cephalopod hood -> armored temples -> pinched brow -> flared cheek plates -> heavy collar
+            // Authentic Kraken silhouette: pointed arrowhead mantle -> bulbous upper dome -> pinched muscular collar -> flared brow/cheeks -> scalloped oral tentacle-skirt
             let hwF = 0
-            if (rf < 0.16) hwF = 0.30 + Math.sin((rf / 0.16) * Math.PI * 0.5) * 0.52
-            else if (rf < 0.38) hwF = 0.82 + Math.sin(((rf - 0.16) / 0.22) * Math.PI * 0.5) * 0.18
-            else if (rf < 0.49) hwF = 1.0 - ((rf - 0.38) / 0.11) * 0.11
-            else if (rf < 0.76) hwF = 0.89 + Math.sin(((rf - 0.49) / 0.27) * Math.PI * 0.5) * (0.14 + roar * 0.09)
-            else hwF = (1.03 + roar * 0.09) - ((rf - 0.76) / 0.24) * (0.17 - roar * 0.10)
+            if (rf < 0.14) hwF = 0.22 + Math.sin((rf / 0.14) * Math.PI * 0.5) * 0.56
+            else if (rf < 0.36) hwF = 0.78 + Math.sin(((rf - 0.14) / 0.22) * Math.PI * 0.5) * 0.22
+            else if (rf < 0.47) hwF = 1.0 - ((rf - 0.36) / 0.11) * 0.18
+            else if (rf < 0.72) hwF = 0.82 + Math.sin(((rf - 0.47) / 0.25) * Math.PI * 0.5) * (0.20 + roar * 0.08)
+            else hwF = (1.02 + roar * 0.08) + ((rf - 0.72) / 0.28) * (0.14 + roar * 0.10)
 
-            const crag = rf > 0.18 && rf < 0.84 && row % 4 === 0 ? 1 : 0
-            const hw = Math.max(2, Math.round(hwF * headHalfMax) + crag)
+            const crag = rf > 0.16 && rf < 0.86 && row % 4 === 0 ? 1 : 0
+            const skirtScallop = rf > 0.86 ? Math.round(Math.sin((rf - 0.86) * 28) * 1.2) : 0
+            const hw = Math.max(2, Math.round(hwF * headHalfMax) + crag + skirtScallop)
 
             plot(headCx - hw - 1, py, P.outline)
             plot(headCx + hw + 1, py, P.outline)
@@ -6769,19 +6802,26 @@ function drawBloodKraken(
                 continue
             }
 
-            // Swept webbed cephalopod mantle wing-fins with protruding bone fin-rays (rf = 0.16..0.50)
-            if (rf >= 0.16 && rf <= 0.50) {
-                const finProg = (rf - 0.16) / 0.34
-                // Asymmetric wing curve: rises sharply near top, scallops cleanly along trailing rays
-                const finShape = Math.sin(Math.pow(finProg, 0.72) * Math.PI)
-                const isRayRow = row % 3 === 0 || Math.abs(finProg - 0.28) < 0.07 || Math.abs(finProg - 0.62) < 0.07
+            // Broad undulating delta Kraken mantle fins with ribbed fin-rays & battle-notched trailing edges (rf = 0.10..0.44)
+            if (rf >= 0.10 && rf <= 0.44) {
+                const finProg = (rf - 0.10) / 0.34
+                // Swept arrowhead fin profile: sweeps fiercely outward high up, curves gracefully inward to collar
+                const finShape = Math.sin(Math.pow(finProg, 0.58) * Math.PI)
+                const finUndulate = Math.sin(t * 2.8 - finProg * 3.0) * 0.85 * scale
+                const isRayRow = row % 3 === 0 || Math.abs(finProg - 0.24) < 0.06 || Math.abs(finProg - 0.58) < 0.06
+                const isBattleNotch = Math.abs(finProg - 0.44) < 0.045 || Math.abs(finProg - 0.74) < 0.04
                 const raySpur = isRayRow && finProg < 0.86 ? 1 : 0
-                const finExt = Math.max(1, Math.round(finShape * (5.8 + roar * 2.0) * scale) + raySpur)
+                const notchCut = isBattleNotch ? -Math.max(1, Math.round(1.6 * scale)) : 0
+                const finExt = Math.max(
+                    1,
+                    Math.round(finShape * (8.8 + roar * 2.2) * scale + finUndulate) + raySpur + notchCut
+                )
                 plot(headCx - hw - finExt - 1, py, P.outline)
                 plot(headCx + hw + finExt + 1, py, P.outline)
                 for (let fx = 1; fx <= finExt; fx++) {
                     const isTip = fx === finExt
-                    const isSpurTip = isTip && isRayRow && finShape > 0.65
+                    const isSpurTip = isTip && isRayRow && finShape > 0.55 && !isBattleNotch
+                    const finFrac = fx / Math.max(1, finExt)
                     const leftCol = isSpurTip
                         ? P.ivoryTip
                         : isTip
@@ -6789,12 +6829,14 @@ function drawBloodKraken(
                           : fx <= 1
                             ? P.chitinDark
                             : isRayRow
-                              ? fx > finExt * 0.65
+                              ? finFrac > 0.62
                                   ? P.boneLight
                                   : P.chitinShine
-                              : fx % 2 === 0
-                                ? P.bodyLight
-                                : P.bodyMid
+                              : finFrac > 0.72
+                                ? P.bodyRim
+                                : fx % 2 === 0
+                                  ? P.bodyLight
+                                  : P.bodyMid
                     const rightCol = isSpurTip
                         ? P.boneLight
                         : isTip
@@ -6802,27 +6844,45 @@ function drawBloodKraken(
                           : fx <= 1
                             ? P.chitinDark
                             : isRayRow
-                              ? fx > finExt * 0.65
+                              ? finFrac > 0.62
                                   ? P.barnacleMid
                                   : P.chitinEdge
-                              : fx % 2 === 0
-                                ? P.bodyDark
-                                : P.bodyMid
+                              : finFrac > 0.72
+                                ? P.bodyLight
+                                : fx % 2 === 0
+                                  ? P.bodyDark
+                                  : P.bodyMid
                     plot(headCx - hw - fx, py, leftCol)
                     plot(headCx + hw + fx, py, rightCol)
                 }
             }
 
-            // Armored V-chevron carapace plates, third-eye crest, battle scar, barnacles, gill slits & gaping maw
-            const plateRow = row % 5 === 0 && rf < 0.58
-            const plateBevel = row % 5 === 1 && rf < 0.58
+            // Paired flared cephalopod mantle siphon / gill vents at the neck collar constriction (rf = 0.42..0.52)
+            if (rf >= 0.42 && rf <= 0.52) {
+                const siphProg = (rf - 0.42) / 0.10
+                const siphExt = Math.max(1, Math.round(Math.sin(siphProg * Math.PI) * 2.8 * scale))
+                for (const sSign of [-1, 1] as const) {
+                    plot(headCx + sSign * (hw + siphExt + 1), py, P.outline)
+                    for (let sx = 1; sx <= siphExt; sx++) {
+                        plot(
+                            headCx + sSign * (hw + sx),
+                            py,
+                            sx === siphExt ? (roar > 0.2 ? P.eyeGlow : P.chitinShine) : P.eyeSocket
+                        )
+                    }
+                }
+            }
+
+            // Armored V-chevron carapace plates, bioluminescent chromatophore spots, battle scar, barnacles, oral webbing & hooked parrot beak
+            const plateRow = row % 5 === 0 && rf < 0.62
+            const plateBevel = row % 5 === 1 && rf < 0.62
             for (let dx = -hw; dx <= hw; dx++) {
                 const absDx = Math.abs(dx)
-                let col = P.bodyMid
+                let col = rf > 0.74 ? P.webbingMid : P.bodyMid
 
                 if (dx <= -hw + 1 || row <= 2) col = P.bodyLight
-                else if (dx === -hw + 2 && rf < 0.48) col = P.bodyRim
-                else if (dx >= hw - 1) col = P.bodyDeep
+                else if (dx === -hw + 2 && rf < 0.52) col = P.bodyRim
+                else if (dx >= hw - 1) col = P.abyssBlack
                 else if (dx >= hw - 3) col = P.bodyDark
                 else if (((dx * 3 + row * 5) & 7) === 0 && rf < mouthTopRf) col = P.bodyDark
 
@@ -6832,60 +6892,73 @@ function drawBloodKraken(
                 }
 
                 // Overlapping V-shaped chitin armor plates & segmented dorsal spine keel
-                if (rf >= 0.10 && rf <= 0.48) {
-                    const plateDip = Math.round(absDx * 0.36)
+                if (rf >= 0.08 && rf <= 0.46) {
+                    const plateDip = Math.round(absDx * 0.38)
                     if (((row - plateDip) % 5) === 0 && absDx >= 2 && absDx < hw - 1) {
                         col = P.chitinDark
                     } else if (((row - plateDip) % 5) === 1 && absDx >= 2 && absDx < hw - 1) {
                         col = dx < 0 ? P.bodyRim : P.chitinShine
+                    } else if (
+                        absDx >= Math.round(hw * 0.42) &&
+                        absDx <= Math.round(hw * 0.72) &&
+                        ((Math.abs(dx * 5 + row * 7)) % 11 === 0)
+                    ) {
+                        // Subtle pulsing cephalopod chromatophore pigment speckles
+                        col = glowPulse || roar > 0.2 ? P.chromaSpot : P.bodySpot
                     }
-                    if (absDx <= 1 && (row % 3 === 0)) col = P.chitinDark
-                    else if (dx === -1 && (row % 3 === 1)) col = P.wetHighlight
-                    else if (dx === 0 && (row % 3 === 2)) col = P.boneDark
+                    if (absDx <= 1 && row % 3 === 0) col = P.chitinDark
+                    else if (dx === -1 && row % 3 === 1) col = P.wetHighlight
+                    else if (dx === 0 && row % 3 === 2) col = P.boneDark
                 } else if (plateRow && absDx > 2 && absDx < hw - 2 && rf < mouthTopRf) {
                     col = P.chitinDark
                 } else if (plateBevel && absDx > 2 && absDx < hw - 2 && rf < mouthTopRf) {
                     col = dx < 0 ? P.chitinShine : P.bodyDark
                 }
 
+                // Muscular oral skirt ribbing radiating downward around the collar
+                if (rf >= 0.74) {
+                    if (absDx % 4 === 0) col = P.webbingDark
+                    else if (absDx % 4 === 1 && dx < 0) col = P.chitinEdge
+                }
+
                 // Glowing crimson forehead vein-runes & cheek gill slits
                 if (rf >= 0.14 && rf <= 0.44 && absDx === Math.round(hw * 0.34) && row % 3 === 0) {
                     col = roar > 0.25 || glowPulse ? P.veinGlow : P.bodySpot
                 }
-                if (rf >= 0.50 && rf <= 0.80 && absDx >= hw - 3 && absDx <= hw - 1 && row % 2 === 0) {
+                if (rf >= 0.56 && rf <= 0.84 && absDx >= hw - 3 && absDx <= hw - 1 && row % 2 === 0) {
                     col = roar > 0.22 ? (roarPulse ? P.eyeBright : P.eyeGlow) : row % 4 === 0 ? P.veinGlow : P.eyeSocket
                 }
 
                 // Sculpted abyssal forehead third-eye diamond & bone-ribbed nasal bridge above main eyes
-                if (rf >= 0.24 && rf <= 0.36 && absDx <= 1) {
-                    if (absDx === 0 && rf >= 0.27 && rf <= 0.33) {
+                if (rf >= 0.30 && rf <= 0.41 && absDx <= 1) {
+                    if (absDx === 0 && rf >= 0.33 && rf <= 0.39) {
                         col = roar > 0.25 || flareEyes ? P.eyeBright : glowPulse ? P.eyeIris : P.eyeGlow
                     } else {
                         col = P.eyeSocket
                     }
-                } else if (rf >= 0.37 && rf <= 0.48 && absDx === 0) {
+                } else if (rf >= 0.42 && rf <= 0.54 && absDx === 0) {
                     col = row % 2 === 0 ? P.barnacleMid : P.chitinDark
                 }
 
                 // Diagonal battle scar across left brow & bone-encrusted barnacle clusters on temples & jaw
-                if (rf >= 0.23 && rf <= 0.49 && dx === -Math.round(hw * 0.35 + (rf - 0.23) * 5)) {
+                if (rf >= 0.26 && rf <= 0.52 && dx === -Math.round(hw * 0.34 + (rf - 0.26) * 5)) {
                     col = P.outline
-                } else if (rf >= 0.24 && rf <= 0.47 && dx === -Math.round(hw * 0.35 + (rf - 0.23) * 5) + 1) {
+                } else if (rf >= 0.27 && rf <= 0.50 && dx === -Math.round(hw * 0.34 + (rf - 0.26) * 5) + 1) {
                     col = P.barnacleMid
                 }
 
                 if (
                     (rf >= 0.16 && rf <= 0.25 && dx >= Math.round(hw * 0.36) && dx <= Math.round(hw * 0.58) && row % 2 === 0) ||
-                    (rf >= 0.58 && rf <= 0.72 && dx <= -Math.round(hw * 0.50) && dx >= -Math.round(hw * 0.76) && row % 2 === 1) ||
-                    (rf >= 0.56 && rf <= 0.68 && dx >= Math.round(hw * 0.48) && dx <= Math.round(hw * 0.70) && row % 2 === 0)
+                    (rf >= 0.60 && rf <= 0.74 && dx <= -Math.round(hw * 0.52) && dx >= -Math.round(hw * 0.78) && row % 2 === 1) ||
+                    (rf >= 0.58 && rf <= 0.70 && dx >= Math.round(hw * 0.50) && dx <= Math.round(hw * 0.72) && row % 2 === 0)
                 ) {
                     col = (dx + row) % 2 === 0 ? P.boneLight : P.barnacleMid
                 }
 
-                // Armored cheek-mandible lip ridges bordering the maw
+                // Armored cheek-mandible lip ridges bordering the hooked Kraken parrot-beak maw
                 if (rf >= mouthTopRf - 0.04) {
                     const jawProgPre = (rf - mouthTopRf) / Math.max(0.08, 1 - mouthTopRf)
-                    const mawHW = Math.round((3.2 + roar * 3.8) * scale * (1 - Math.max(0, jawProgPre) * (0.30 - roar * 0.16)))
+                    const mawHW = Math.round((3.6 + roar * 4.0) * scale * (1 - Math.max(0, jawProgPre) * (0.28 - roar * 0.16)))
                     if (absDx === mawHW + 1 && rf >= mouthTopRf) {
                         col = dx < 0 ? P.chitinShine : P.chitinDark
                     }
@@ -6894,37 +6967,34 @@ function drawBloodKraken(
                         if (roar > 0.18) {
                             const coreDist = Math.max(absDx / Math.max(1, mawHW), Math.abs(jawProg - 0.50) * 1.85)
                             const isUpperFang =
-                                jawProg < 0.32 &&
+                                jawProg < 0.34 &&
                                 (absDx === Math.max(1, mawHW - 1) ||
-                                    absDx === Math.max(1, Math.round(mawHW * 0.50)) ||
-                                    (jawProg < 0.18 && absDx === 0))
+                                    absDx === Math.max(1, Math.round(mawHW * 0.52)) ||
+                                    (jawProg < 0.20 && absDx <= 1))
                             const isLowerFang =
-                                jawProg > 0.66 &&
+                                jawProg > 0.64 &&
                                 (absDx === Math.max(1, mawHW - 1) || absDx === Math.max(1, Math.round(mawHW * 0.46)))
                             if (isUpperFang || isLowerFang) {
                                 col = jawProg > 0.55 ? P.boneLight : P.ivoryTip
-                            } else if (coreDist < 0.42 * roar) {
+                            } else if (coreDist < 0.44 * roar) {
                                 col = roarPulse ? P.eyeBright : P.eyeIris
-                            } else if (coreDist < 0.74) {
+                            } else if (coreDist < 0.76) {
                                 col = roarPulse ? P.eyeGlow : P.foamMid
                             } else {
                                 col = P.outline
                             }
                         } else {
-                            // Sculpted hooked chitin parrot-beak & flanking razor fangs even while resting
-                            const beakSpan = Math.max(1, Math.round((1 - Math.abs(jawProg - 0.42) * 1.4) * 2.0 * scale))
-                            if (absDx <= beakSpan && jawProg > 0.14 && jawProg < 0.88) {
-                                col =
-                                    jawProg < 0.48
-                                        ? absDx === 0
-                                            ? P.ivoryTip
-                                            : P.barnacleMid
-                                        : absDx === 0
-                                          ? P.outline
-                                          : P.boneDark
+                            // Sculpted hooked obsidian & ivory Kraken parrot-beak + concentric tooth-rings
+                            const beakSpan = Math.max(1, Math.round((1 - Math.abs(jawProg - 0.40) * 1.4) * 2.2 * scale))
+                            if (absDx <= beakSpan && jawProg > 0.10 && jawProg < 0.90) {
+                                if (jawProg < 0.52) {
+                                    col = absDx === 0 ? P.ivoryTip : absDx === 1 ? P.beakEdge : P.beakDark
+                                } else {
+                                    col = absDx === 0 ? P.beakDark : P.boneDark
+                                }
                             } else if (
-                                (row % 3 === 1 && absDx === Math.max(2, Math.round(mawHW * 0.74))) ||
-                                (jawProg > 0.60 && absDx === Math.max(1, Math.round(mawHW * 0.46)))
+                                (row % 3 === 1 && absDx === Math.max(2, Math.round(mawHW * 0.76))) ||
+                                (jawProg > 0.58 && absDx === Math.max(1, Math.round(mawHW * 0.48)))
                             ) {
                                 col = jawProg > 0.55 ? P.barnacleMid : P.ivoryTip
                             } else {
@@ -6985,7 +7055,7 @@ function drawBloodKraken(
                 }
             }
 
-            // Main abyssal predator eyes: bone-socket rim, crimson sclera, fiery amber inner iris & slit pupil
+            // Main abyssal predator Kraken eyes: sunken socket, crimson sclera, amber iris, razor slit pupil & wet corneal glint
             if (row >= eyeRowTop && row <= eyeRowBot && vr >= eyeRowBot) {
                 for (let ex = -eyeHalfW; ex <= eyeHalfW; ex++) {
                     if (isBlinking) {
@@ -6994,9 +7064,11 @@ function drawBloodKraken(
                     } else {
                         const atCorner = Math.abs(ex) === eyeHalfW && (row === eyeRowTop || row === eyeRowBot)
                         const isSlit = ex === lookDir && row >= eyeRowTop && row <= eyeRowBot
+                        const isGlint = ex === lookDir - 1 && row === eyeRowTop + 1 && !flareEyes
                         const isInnerIris = Math.abs(ex - lookDir) === 1 && row > eyeRowTop && row < eyeRowBot
                         let col = P.eyeGlow
                         if (atCorner) col = P.eyeSocket
+                        else if (isGlint) col = P.bubbleShine
                         else if (isSlit) col = flareEyes || roar > 0.2 ? P.eyeBright : P.eyeSlit
                         else if (isInnerIris) col = flareEyes || roar > 0.25 ? P.eyeBright : P.eyeIris
                         plot(headCx - eyeCenter + ex, py, col)
@@ -7014,17 +7086,16 @@ function drawBloodKraken(
             }
         }
 
-        // Twin thick S-curved leviathan horns emerging cleanly out of armored skull sockets + temple & cheek bone spurs
+        // Twin thick S-curved leviathan horns emerging cleanly out of armored collar sockets + temple & cheek bone spurs
         if (vr > 5) {
             const crownRise = Math.min(1, (vr - 4) / (headH * 0.30))
-            const hornStartY = headTop + Math.max(2, Math.round(headH * 0.21))
+            const hornStartY = headTop + Math.max(2, Math.round(headH * 0.30))
             const hornLen = Math.max(8, Math.round(14.5 * scale * crownRise))
             if (hornStartY <= hy - 2) {
                 for (const hSign of [-1, 1] as const) {
-                    const baseOffX = Math.max(3, Math.round(headHalfMax * 0.50))
+                    const baseOffX = Math.max(3, Math.round(headHalfMax * 0.56))
                     for (let hs = 0; hs < hornLen; hs++) {
                         const hf = hs / Math.max(1, hornLen - 1)
-                        // Root flares out from chitin socket, sweeps outward, then hooks fiercely inward-upward to ivory tip
                         const hookIn = hf > 0.65 ? ((hf - 0.65) / 0.35) * 3.8 : 0
                         const curveOut = (Math.sin(hf * Math.PI * 0.68) * 6.0 + hf * 1.4 - hookIn) * scale
                         const curveUp = (Math.pow(hf, 1.12) * 13.0) * scale
@@ -7034,7 +7105,6 @@ function drawBloodKraken(
 
                         const halfThick = hf < 0.28 ? 2 : hf < 0.68 ? 1 : 0
                         if (hs === 0) {
-                            // Armored chitin socket ring anchoring the horn root seamlessly into the dome
                             for (let st = -halfThick - 1; st <= halfThick + 1; st++) {
                                 plot(hx + hSign * st, hyPt + 1, P.chitinDark)
                                 plot(hx + hSign * st, hyPt, Math.abs(st) === halfThick + 1 ? P.outline : P.chitinShine)
@@ -7067,10 +7137,10 @@ function drawBloodKraken(
                     }
 
                     // Upper temple horn-spur jutting cleanly above the eye ridge
-                    const spurY = headTop + Math.max(4, Math.round(headH * 0.34))
+                    const spurY = headTop + Math.max(4, Math.round(headH * 0.42))
                     if (spurY <= hy - 2) {
-                        const spurRootX = headCx + hSign * Math.max(5, Math.round(headHalfMax * 0.88))
-                        const spurLen = Math.max(3, Math.round(4.4 * scale * crownRise))
+                        const spurRootX = headCx + hSign * Math.max(5, Math.round(headHalfMax * 0.86))
+                        const spurLen = Math.max(3, Math.round(4.6 * scale * crownRise))
                         for (let sp = 0; sp < spurLen; sp++) {
                             const sx = spurRootX + hSign * sp
                             const sy = spurY - Math.floor(sp * 0.72)
@@ -7083,10 +7153,10 @@ function drawBloodKraken(
 
                     // Lower jagged cheek-jaw bone spike flaring from the lower jaw armor plate
                     if (vr >= headH * 0.74) {
-                        const jawSpurY = headTop + Math.round(headH * 0.68)
+                        const jawSpurY = headTop + Math.round(headH * 0.72)
                         if (jawSpurY <= hy - 2) {
-                            const jawRootX = headCx + hSign * Math.round(headHalfMax * 0.96)
-                            const jawSpurLen = Math.max(2, Math.round(3.4 * scale))
+                            const jawRootX = headCx + hSign * Math.round(headHalfMax * 0.98)
+                            const jawSpurLen = Math.max(2, Math.round(3.6 * scale))
                             for (let sp = 0; sp < jawSpurLen; sp++) {
                                 const sx = jawRootX + hSign * sp
                                 const sy = jawSpurY - Math.floor(sp * 0.45)
@@ -7101,16 +7171,17 @@ function drawBloodKraken(
             }
         }
 
-        // Four thicker segmented mandible tentacles / jaw barbels writhing aggressively around the beak
-        if (vr >= headH * 0.68) {
+        // Six segmented oral feeding barbels / jaw tentacles writhing around the Kraken parrot-beak
+        if (vr >= headH * 0.66) {
             const swayFreq = 4.2 + roar * 11.5
-            const swayAmp = 1.1 + roar * 2.2
+            const swayAmp = 1.2 + roar * 2.3
             const barbels = [
-                { offF: 0.44, lenF: 4.0, phaseOff: 0.2 },
-                { offF: 0.68, lenF: 5.5, phaseOff: 1.5 },
+                { offF: 0.34, lenF: 3.6, phaseOff: 0.9 },
+                { offF: 0.56, lenF: 4.8, phaseOff: 0.2 },
+                { offF: 0.78, lenF: 6.2, phaseOff: 1.5 },
             ]
             for (const bSpec of barbels) {
-                const barbLen = Math.max(3, Math.round((bSpec.lenF + roar * 1.5) * scale))
+                const barbLen = Math.max(3, Math.round((bSpec.lenF + roar * 1.6) * scale))
                 for (const bSign of [-1, 1] as const) {
                     const bx0 = headCx + bSign * Math.round(headHalfMax * (bSpec.offF + roar * 0.14))
                     for (let k = 0; k < barbLen; k++) {
@@ -7121,7 +7192,7 @@ function drawBloodKraken(
                         const bx = bx0 + sway
                         const by = hy - barbLen + k + 1
                         if (by > hy + 1) continue
-                        const thickRoot = kf < 0.42
+                        const thickRoot = kf < 0.45
                         plot(bx - bSign, by, P.outline)
                         plot(bx + bSign * (thickRoot ? 2 : 1), by, P.outline)
                         plot(
@@ -7141,7 +7212,7 @@ function drawBloodKraken(
             }
         }
 
-        drawWaterlineFoam(headCx, hy, headHalfMax + 6, 1.0)
+        drawWaterlineFoam(headCx, hy, headHalfMax + 8, 1.0)
     }
 
     const drawTargetedTentacle = (
@@ -7161,7 +7232,7 @@ function drawBloodKraken(
         const steps = Math.max(28, Math.round(dist * 1.5))
         const effectiveReach = sliceElapsed >= 0 ? 1 : Math.min(1, reach)
         const maxS = Math.max(2, Math.round(steps * effectiveReach))
-        const baseHalf = Math.max(2, Math.round(3.3 * scale))
+        const baseHalf = Math.max(2, Math.round(3.4 * scale))
 
         type SpinePt = {
             px: number
@@ -7171,6 +7242,7 @@ function drawBloodKraken(
             rad: number
             frac: number
             sIdx: number
+            inClub: boolean
         }
 
         const spine: SpinePt[] = []
@@ -7191,8 +7263,14 @@ function drawBloodKraken(
             const ny = (tx / tLen) * curlSign
 
             const localFrac = s / Math.max(1, steps)
-            const baseFlare = localFrac < 0.12 ? (1 - localFrac / 0.12) * 0.55 * scale : 0
-            const taper = (baseHalf * (1 - Math.pow(localFrac, 1.28)) + baseFlare) * Math.min(1, 0.45 + effectiveReach * 0.55)
+            const baseFlare = localFrac < 0.12 ? (1 - localFrac / 0.12) * 0.65 * scale : 0
+            let taper = (baseHalf * (1 - Math.pow(localFrac, 1.28)) + baseFlare) * Math.min(1, 0.45 + effectiveReach * 0.55)
+            let inClub = false
+            if (localFrac >= 0.68 && localFrac <= 0.90) {
+                const clubWave = Math.sin(((localFrac - 0.68) / 0.22) * Math.PI)
+                taper += clubWave * 1.35 * scale
+                inClub = clubWave > 0.4
+            }
             const rad = Math.max(0, Math.round(taper))
             spine.push({
                 px: Math.round(fxPos),
@@ -7202,6 +7280,7 @@ function drawBloodKraken(
                 rad,
                 frac: localFrac,
                 sIdx: s,
+                inClub,
             })
         }
 
@@ -7228,7 +7307,7 @@ function drawBloodKraken(
                 }
             }
 
-            // Pass 2: Muscular crimson flesh, chitin armor rings, wet sheen & encrusted base barnacles
+            // Pass 2: Muscular crimson flesh, chromatophores, chitin armor rings, wet sheen & barnacles
             for (let i = 0; i < pts.length; i++) {
                 const pt = pts[i]
                 if (pt.rad === 0) {
@@ -7237,8 +7316,8 @@ function drawBloodKraken(
                     }
                     continue
                 }
-                const isArmorSeam = pt.sIdx % 9 === 0 && pt.frac > 0.08 && pt.frac < 0.84
-                const isArmorBevel = pt.sIdx % 9 === 1 && pt.frac > 0.08 && pt.frac < 0.84
+                const isArmorSeam = pt.sIdx % 9 === 0 && pt.frac > 0.08 && pt.frac < 0.84 && !pt.inClub
+                const isArmorBevel = pt.sIdx % 9 === 1 && pt.frac > 0.08 && pt.frac < 0.84 && !pt.inClub
                 const r2 = pt.rad * pt.rad + 0.35
                 for (let oy = -pt.rad; oy <= pt.rad; oy++) {
                     if (!bleedStartCap && pt.py + oy > anchorY) continue
@@ -7250,6 +7329,8 @@ function drawBloodKraken(
                             col = nProj < -0.4 ? P.bodyDark : P.chitinDark
                         } else if (isArmorBevel && pt.rad >= 2 && nProj < 0.3) {
                             col = nProj < -0.5 ? P.wetHighlight : P.chitinEdge
+                        } else if (pt.inClub && Math.abs(nProj) < 0.45) {
+                            col = pt.sIdx % 4 === 0 ? P.chromaSpot : P.bodyLight
                         } else if (nProj <= -(pt.rad - 0.55)) {
                             col = pt.sIdx % 5 === 0 ? P.wetHighlight : P.bodyRim
                         } else if (nProj < -0.25) {
@@ -7275,25 +7356,25 @@ function drawBloodKraken(
                 }
             }
 
-            // Pass 3: Serrated chitinous dorsal barbs & cupped rim-shaded suckers
+            // Pass 3: Serrated chitinous dorsal barbs & 3D concave hooked suckers
             for (let i = 0; i < pts.length; i++) {
                 const pt = pts[i]
                 if (pt.rad >= 1) {
-                    if (pt.sIdx % 7 === 3 && pt.frac > 0.10 && pt.frac < 0.86) {
+                    if (pt.sIdx % (pt.inClub ? 5 : 7) === 3 && pt.frac > 0.10 && pt.frac < 0.86) {
                         const bx0 = pt.px + Math.round(pt.nx * (pt.rad + 1))
                         const by0 = pt.py + Math.round(pt.ny * (pt.rad + 1))
                         plot(bx0, by0, P.boneDark)
-                        plot(bx0 + curlSign, by0 - 1, pt.rad >= 2 ? P.boneLight : P.barnacleMid)
+                        plot(bx0 + curlSign, by0 - 1, pt.rad >= 2 || pt.inClub ? P.ivoryTip : P.barnacleMid)
                         plot(bx0 + curlSign, by0, P.outline)
                     }
-                    if (pt.sIdx % 5 === 1 && pt.frac > 0.05 && pt.frac < 0.88) {
+                    if (pt.sIdx % (pt.inClub ? 4 : 5) === 1 && pt.frac > 0.05 && pt.frac < 0.88) {
                         const sx = pt.px - Math.round(pt.nx * Math.max(1, pt.rad))
                         const sy = pt.py - Math.round(pt.ny * Math.max(1, pt.rad))
-                        plot(sx, sy, pt.sIdx % 10 === 1 ? P.bubbleShine : P.sucker)
+                        plot(sx, sy, pt.inClub || pt.sIdx % 10 === 1 ? P.suckerHook : P.sucker)
                         if (pt.rad >= 2) {
-                            plot(sx - curlSign, sy, P.outline)
-                            plot(sx, sy + 1, P.suckerDim)
-                            plot(sx + curlSign, sy, P.chitinDark)
+                            plot(sx - curlSign, sy, pt.inClub ? P.ivoryTip : P.outline)
+                            plot(sx, sy + 1, P.suckerPit)
+                            plot(sx + curlSign, sy, P.suckerDim)
                         }
                     }
                 }
@@ -7301,7 +7382,7 @@ function drawBloodKraken(
 
             if (drawHookTip && pts.length > 4) {
                 const last = pts[pts.length - 1]
-                plot(last.px - curlSign, last.py - 1, P.boneLight)
+                plot(last.px - curlSign, last.py - 1, P.ivoryTip)
                 plot(last.px - curlSign * 2, last.py, P.barnacleMid)
                 plot(last.px - curlSign, last.py, P.outline)
                 plot(last.px, last.py - 2, P.boneLight)
@@ -7330,7 +7411,6 @@ function drawBloodKraken(
         }
 
         if (sliceElapsed < 0) {
-            // Intact full-length Kraken tentacle (also restored on next encounter)
             for (let dy = 1; dy <= 6; dy++) {
                 const rShift = Math.round(Math.sin(t * 2.5 + dy) * 1.1)
                 for (let rx = -5; rx <= 5; rx++) {
@@ -7347,7 +7427,6 @@ function drawBloodKraken(
         const cutIdx = Math.max(6, Math.min(spine.length - 6, Math.round(spine.length * 0.56)))
         const cutPt = spine[cutIdx]
 
-        // 1. Lower severed stump recoiling rapidly back down into the sea over 2.0s
         const stumpRetract = Math.max(0, 1 - easeOutCubic(Math.min(1, sliceElapsed / 2.0)))
         const stumpCount = Math.round(cutIdx * stumpRetract)
         if (stumpCount >= 2) {
@@ -7362,7 +7441,6 @@ function drawBloodKraken(
             drawWaterlineFoam(anchorX, anchorY, baseHalf + 4, 1.0)
         }
 
-        // 2. Upper severed chunk tumbling downward under gravity and crashing into the blood waves
         const fallDropY = 0.5 * 68 * sliceElapsed * sliceElapsed
         const fallKnockX = -curlSign * 9 * Math.min(1.6, sliceElapsed)
         const rotAng = -curlSign * Math.min(1.55, sliceElapsed * 1.25)
@@ -7386,6 +7464,7 @@ function drawBloodKraken(
                 rad: orig.rad,
                 frac: orig.frac,
                 sIdx: orig.sIdx,
+                inClub: orig.inClub,
             })
         }
         if (upperTransformed.length >= 2) {
@@ -7397,7 +7476,6 @@ function drawBloodKraken(
             drawSplash(Math.round(cutPt.px + fallKnockX), anchorY, sp, Math.round(7 * scale))
         }
 
-        // 3. Blinding demonic slash arc & blood spray right at the sever point during first 0.42s
         if (sliceElapsed < 0.42) {
             const slashU = sliceElapsed / 0.42
             const slashAlpha = 1 - slashU
@@ -7433,10 +7511,10 @@ function drawBloodKraken(
             const exRMid = Math.round(pose.rMidH * sinkEnv * scale)
             const exLOut = Math.round(pose.lOuterH * sinkEnv * scale)
             const exROut = Math.round(pose.rOuterH * sinkEnv * scale)
-            if (exLOut > 2) drawTentacle(kx + Math.round(pose.lOuterDx * scale), waterY, exLOut, 4.4 * scale, 2.7, 0.5, -1, 2)
-            if (exROut > 2) drawTentacle(kx + Math.round(pose.rOuterDx * scale), waterY, exROut, 4.4 * scale, 2.8, 2.3, 1, 2)
-            if (exLMid > 2) drawTentacle(kx + Math.round(pose.lMidDx * scale), waterY, exLMid, 3.2 * scale, 2.3, 0.4, -1, pose.lMidThick)
-            if (exRMid > 2) drawTentacle(kx + Math.round(pose.rMidDx * scale), waterY, exRMid, 3.2 * scale, 2.5, 2.1, 1, pose.rMidThick)
+            if (exLOut > 2) drawTentacle(kx + Math.round(pose.lOuterDx * scale), waterY, exLOut, 4.4 * scale, 2.7, 0.5, -1, 2, true)
+            if (exROut > 2) drawTentacle(kx + Math.round(pose.rOuterDx * scale), waterY, exROut, 4.4 * scale, 2.8, 2.3, 1, 2, true)
+            if (exLMid > 2) drawTentacle(kx + Math.round(pose.lMidDx * scale), waterY, exLMid, 3.2 * scale, 2.3, 0.4, -1, pose.lMidThick, false)
+            if (exRMid > 2) drawTentacle(kx + Math.round(pose.rMidDx * scale), waterY, exRMid, 3.2 * scale, 2.5, 2.1, 1, pose.rMidThick, false)
             if (exHead > 0.04) {
                 drawHead(kx + Math.round(pose.headOffX * scale), waterY, exHead, false, 0, exitU > 0.25)
             }
@@ -7471,15 +7549,29 @@ function drawBloodKraken(
     const moveDir: 1 | -1 = life.krakenDir
     const headX = kx + Math.round(pose.headOffX * scale)
 
-    // 1. Submerged shadow silhouette & directional swim wake
-    if (pose.lurkShadow > 0.04) {
-        const shadowRx = Math.round((12 + pose.lurkShadow * 3) * scale)
-        for (let dy = 1; dy <= Math.round(7 * scale); dy++) {
-            const hw = Math.max(3, Math.round(shadowRx * (1 - dy / (8.5 * scale))))
+    // 1. Submerged silhouette coils & colossal shadow beneath the crimson waves
+    if (pose.lurkShadow > 0.04 || pose.headVis > 0.15) {
+        const shadowStrength = Math.max(pose.lurkShadow, pose.headVis * 0.72)
+        const shadowRx = Math.round((14 + shadowStrength * 5) * scale)
+        for (let dy = 1; dy <= Math.round(8 * scale); dy++) {
+            const hw = Math.max(3, Math.round(shadowRx * (1 - dy / (9.5 * scale))))
             const rippleShift = Math.round(Math.sin(t * 2.4 + dy) * 1.2)
             for (let dx = -hw; dx <= hw; dx++) {
                 if (dy > 3 && ((dx + dy + Math.floor(t * 2)) & 3) === 0) continue
                 plot(kx + dx + rippleShift, waterY + dy, dy <= 3 ? P.reflDark : P.reflMid)
+            }
+        }
+        // Submerged writhing coil shadows glimpsed underwater to left and right of the Kraken mass
+        if (shadowStrength > 0.25) {
+            for (const cSign of [-1, 1] as const) {
+                for (let s = 0; s < 10; s++) {
+                    const sx = kx + cSign * Math.round((18 + s * 1.8) * scale + Math.sin(t * 2.1 + s * 0.4) * 1.4)
+                    const sy = waterY + Math.round((2 + Math.sin(s * 0.55) * 2.5) * scale)
+                    if (sy > waterY && sy < artH) {
+                        plot(sx, sy, s % 3 === 0 ? P.bodyDeep : P.reflDark)
+                        plot(sx, sy + 1, P.reflMid)
+                    }
+                }
             }
         }
     }
@@ -7491,20 +7583,21 @@ function drawBloodKraken(
         }
     }
 
-    // 2. Back-layer towering tentacles (drawn behind the horned skull dome)
+    // 2. Back-layer towering Kraken feeding-club tentacles & lower flanking arch coils
     if (pose.cArmH > 1.5) {
-        drawTentacle(kx, waterY, Math.round(pose.cArmH * scale), 4.2 * scale, 2.4, 2.7, 1, 2)
+        drawTentacle(kx, waterY, Math.round(pose.cArmH * scale), 4.2 * scale, 2.4, 2.7, 1, 2, true)
     }
     if (pose.lOuterH > 1.5) {
         drawTentacle(
             kx + Math.round(pose.lOuterDx * scale),
             waterY,
             Math.round(pose.lOuterH * scale),
-            (mode === "rise" ? 5.6 : 4.6) * scale,
+            (mode === "rise" ? 5.8 : 4.8) * scale,
             mode === "roar" ? 3.2 : 2.6,
             0.5,
             -1,
-            2
+            2,
+            true
         )
     }
     if (pose.rOuterH > 1.5) {
@@ -7512,15 +7605,43 @@ function drawBloodKraken(
             kx + Math.round(pose.rOuterDx * scale),
             waterY,
             Math.round(pose.rOuterH * scale),
-            (mode === "rise" ? 5.6 : 4.6) * scale,
+            (mode === "rise" ? 5.8 : 4.8) * scale,
             mode === "roar" ? 3.3 : 2.7,
             2.3,
             1,
-            2
+            2,
+            true
         )
     }
 
-    // 3. Mid-layer flanking & strike tentacles
+    // Extra outer curling flank coils when the Kraken surges or unleashes tentacles (completing an 8-10 arm silhouette)
+    const outerFlankH = Math.max(pose.lOuterH, pose.rOuterH) * 0.46
+    if (outerFlankH > 4.5) {
+        drawTentacle(
+            kx + Math.round((pose.lOuterDx - 8) * scale),
+            waterY + 1,
+            Math.round(outerFlankH * scale),
+            6.2 * scale,
+            2.8,
+            1.4,
+            -1,
+            1,
+            false
+        )
+        drawTentacle(
+            kx + Math.round((pose.rOuterDx + 8) * scale),
+            waterY + 1,
+            Math.round(outerFlankH * scale),
+            6.2 * scale,
+            2.9,
+            3.1,
+            1,
+            1,
+            false
+        )
+    }
+
+    // 3. Mid-layer muscular grasping tentacles
     if (pose.lMidH > 1.5) {
         const slamWhip = mode === "slam" && u >= 0.44 && u < 0.62
         drawTentacle(
@@ -7531,7 +7652,8 @@ function drawBloodKraken(
             slamWhip ? 4.4 : mode === "slam" ? 3.4 : 2.1,
             0.4,
             -1,
-            pose.lMidThick
+            pose.lMidThick,
+            false
         )
     }
     if (pose.rMidH > 1.5) {
@@ -7543,7 +7665,8 @@ function drawBloodKraken(
             2.3,
             2.1,
             1,
-            pose.rMidThick
+            pose.rMidThick,
+            false
         )
     }
 
@@ -7609,7 +7732,7 @@ function drawBloodKraken(
         drawHead(headX, waterY, pose.headVis, flareEyes, lookDir, isBlink, pose.roar)
 
         if (pose.roar > 0.20) {
-            const roarMouthY = waterY - Math.round(32 * scale * pose.headVis * 0.24)
+            const roarMouthY = waterY - Math.round(36 * scale * pose.headVis * 0.22)
             const roarProg = isEncounter
                 ? ek === "abyssal_duel"
                     ? (eu - 0.16) / 0.22
@@ -7623,10 +7746,10 @@ function drawBloodKraken(
         }
     }
 
-    // 5. Foreground mandible arms (rise apex, ambush triumph & standoff)
+    // 5. Foreground muscular oral arms (rise apex, ambush triumph & standoff)
     if (pose.jawArmH > 1.5) {
-        drawTentacle(kx - Math.round(9 * scale), waterY + 1, Math.round(pose.jawArmH * scale), 2.1 * scale, 3.4, 0.9, -1, 1)
-        drawTentacle(kx + Math.round(9 * scale), waterY + 1, Math.round(pose.jawArmH * scale), 2.1 * scale, 3.6, 2.6, 1, 1)
+        drawTentacle(kx - Math.round(9 * scale), waterY + 1, Math.round(pose.jawArmH * scale), 2.3 * scale, 3.4, 0.9, -1, 1.35, false)
+        drawTentacle(kx + Math.round(9 * scale), waterY + 1, Math.round(pose.jawArmH * scale), 2.3 * scale, 3.6, 2.6, 1, 1.35, false)
     }
 
     // 6. Encounter sky-reaching targeted tentacle (snare, duel whip, or ambush swat)
