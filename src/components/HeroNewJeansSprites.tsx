@@ -533,7 +533,7 @@ function drawBackHairPhysics(
   const swayDir = hairState === "swayL" ? -1 : hairState === "swayR" ? 1 : 0;
   const isLift = hairState === "lift";
   const wave = hairState === "flyA" ? 1.5 : hairState === "flyB" ? -1.5 : 0;
-  const vSlope = hairState === "climb" ? 6.8 : hairState === "dive" ? -6.6 : 0;
+  const vSlope = hairState === "climb" ? 3.2 : hairState === "dive" ? -3.0 : 0;
   const sweepScale = hairState === "glide" ? 0.65 : 1.0;
 
   if (memberId === "haerin") {
@@ -615,7 +615,7 @@ function drawBackHairPhysics(
       );
     }
   } else if (memberId === "hanni") {
-    g.fillEllipse(hx, hy - 4.8, 18.6, 10.2, "H");
+    g.fillEllipse(hx, hy - 4.8, 17.6, 9.6, "H");
     const clipNodes: Array<{ x: number; y: number }> = [];
     if (isWind) {
       const len = sweepScale;
@@ -669,20 +669,12 @@ function drawBackHairPhysics(
           "H"
         );
         g.drawStroke(
-          hx + side * 21.8 + sxShift * 0.4,
-          hy - 12.0,
-          hx + side * (27.0 + liftOut * 0.6) + sxShift * 0.7,
-          hy + 4.0,
-          1.15,
+          hx + side * (21.8 + liftOut * 0.4) + sxShift * 0.4,
+          hy - 12.0 + liftUp * 0.35,
+          hx + side * (27.0 + liftOut * 0.75) + sxShift * 0.7,
+          hy + 4.0 + liftUp * 0.65,
+          1.1,
           "h"
-        );
-        g.drawStroke(
-          hx + side * 20.5 + sxShift * 0.5,
-          hy + 1.5,
-          hx + side * 23.8 + sxShift * 0.8,
-          hy + 13.5,
-          0.9,
-          "s"
         );
         clipNodes.push({
           x: hx + side * 16.8 + sxShift * 0.25,
@@ -2471,21 +2463,25 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
 
         const totalX = rt.x + hoverX;
         const totalY = rt.y + rt.hopY + hoverY;
-        const tiltSign = rt.facing;
-        const visualPitch = rt.pitchDeg * tiltSign + idleSwayDeg;
+        const visualPitch = rt.pitchDeg + idleSwayDeg;
 
         if (el) {
           el.style.transform = `translate3d(${totalX.toFixed(1)}px, ${totalY.toFixed(1)}px, 0) rotate(${visualPitch.toFixed(1)}deg)`;
         }
 
         if (hairEl) {
-          const lagDeg = Math.max(-6.5, Math.min(6.5, -rt.hairLagX * 2.0));
+          const lagDeg = Math.max(-3.0, Math.min(3.0, -rt.hairLagX * 1.1));
           hairEl.style.transform = `translate3d(${rt.hairLagX.toFixed(2)}px, ${rt.hairLagY.toFixed(2)}px, 0) rotate(${lagDeg.toFixed(2)}deg) scaleX(${rt.hairScaleX})`;
         }
 
-        // Sample body-center anchor slightly behind facing side so curved trail emerges cleanly behind torso
-        const anchorX = totalX + spriteWidth * 0.5 - rt.facing * 10;
-        const anchorY = totalY + spriteHeight * 0.56;
+        // Sample body-center trail anchor rotated smoothly behind the tilted torso/feet
+        const pitchRad = (visualPitch * Math.PI) / 180;
+        const cosP = Math.cos(pitchRad);
+        const sinP = Math.sin(pitchRad);
+        const localTailX = -11 * rt.facing;
+        const localTailY = 5;
+        const anchorX = totalX + spriteWidth * 0.5 + (localTailX * cosP - localTailY * sinP);
+        const anchorY = totalY + spriteHeight * 0.5 + (localTailX * sinP + localTailY * cosP);
         if (rt.trailPower > 0.015) {
           const lastPt = rt.trail[rt.trail.length - 1];
           if (
@@ -2781,15 +2777,16 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
           if (Math.abs(rt.vx) > 16) {
             rt.lastMoveVx = rt.vx >= 0 ? 1 : -1;
           }
-          if (Math.abs(rt.vx) > 26) {
+          if (Math.abs(rt.vx) > 42 && dist > 40) {
             rt.facing = rt.vx > 0 ? 1 : -1;
           }
-          const curSpeed = Math.max(40, Math.hypot(rt.vx, rt.vy));
-          // Always bank smoothly FORWARD into the flight vector (softening near arrival)
-          const arrivalEase = dist < 56 ? dist / 56 : 1;
-          const slopeTilt = (rt.vy / curSpeed) * 6;
-          const angleDeg = Math.max(4, Math.min(18, 12 + slopeTilt)) * arrivalEase;
-          easePitch(angleDeg);
+          // Compute world-space aerodynamic bank angle from true 2D flight trajectory (vy < 0 tilts nose UP, vy > 0 tilts nose DOWN)
+          const horizRef = Math.max(58, Math.abs(rt.vx));
+          const slopeDeg = (Math.atan2(rt.vy, horizRef) * 180) / Math.PI;
+          const localForwardTilt = Math.max(-28, Math.min(32, 6 + slopeDeg * 0.56));
+          const arrivalEase = dist < 64 ? dist / 64 : 1;
+          const targetWorldPitch = localForwardTilt * arrivalEase * rt.facing;
+          easePitch(targetWorldPitch);
 
           rt.flyAccum += dt;
           if (rt.flyAccum >= 0.13) {
@@ -2849,6 +2846,11 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
             rt.phase = "flying";
             rt.flyElapsed = 0;
             rt.swoopSign = idx % 2 === 0 ? 1 : -1;
+            if (Math.abs(rt.homeX - rt.x) > 12) {
+              rt.facing = rt.homeX >= rt.x ? 1 : -1;
+            }
+            rt.targetX = rt.homeX;
+            rt.targetY = rt.homeY;
           } else {
             rt.x = rt.homeX;
             rt.y = rt.homeY;
@@ -2873,6 +2875,9 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
                 const nextT = pickRoamTarget(idx, rt.x, rt.y, bounds);
                 rt.targetX = nextT.x;
                 rt.targetY = nextT.y;
+                if (Math.abs(nextT.x - rt.x) > 12) {
+                  rt.facing = nextT.x >= rt.x ? 1 : -1;
+                }
                 rt.phase = "flying";
                 rt.flyElapsed = 0;
                 rt.swoopSign = Math.random() < 0.5 ? 1 : -1;
@@ -2901,6 +2906,9 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
                 const nextT = pickRoamTarget(idx, rt.x, rt.y, bounds);
                 rt.targetX = nextT.x;
                 rt.targetY = nextT.y;
+                if (Math.abs(nextT.x - rt.x) > 12) {
+                  rt.facing = nextT.x >= rt.x ? 1 : -1;
+                }
                 rt.phase = "flying";
                 rt.flyElapsed = 0;
                 rt.swoopSign = Math.random() < 0.5 ? 1 : -1;
@@ -2930,20 +2938,25 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
           }
         }
 
-        // Realistic 2D spring-damper hair physics driven by true head velocity + vertical hover bobbing
+        // Realistic 2D spring-damper hair physics projected cleanly into rotated sprite coordinates
         const totalHeadVx = rt.vx + rt.hoverVx;
         const totalHeadVy = rt.vy + rt.hoverVy + rt.hopVel;
-        const windJitter = Math.hypot(rt.vx, rt.vy) > 40 ? Math.sin(beatClock * 13 + idx * 2.1) * 0.45 : 0;
-        const targetLagX = Math.max(-2.8, Math.min(2.8, -totalHeadVx * 0.015));
-        const targetLagY = Math.max(-2.4, Math.min(2.4, -totalHeadVy * 0.014 + windJitter));
-        const stiffness = 58;
-        const damping = 9.5;
+        const pRad = (rt.pitchDeg * Math.PI) / 180;
+        const pCos = Math.cos(pRad);
+        const pSin = Math.sin(pRad);
+        const localHeadVx = totalHeadVx * pCos + totalHeadVy * pSin;
+        const localHeadVy = -totalHeadVx * pSin + totalHeadVy * pCos;
+        const windJitter = Math.hypot(rt.vx, rt.vy) > 40 ? Math.sin(beatClock * 13 + idx * 2.1) * 0.35 : 0;
+        const targetLagX = Math.max(-1.6, Math.min(1.6, -localHeadVx * 0.009));
+        const targetLagY = Math.max(-1.5, Math.min(1.5, -localHeadVy * 0.009 + windJitter));
+        const stiffness = 62;
+        const damping = 10.5;
         const ax = (targetLagX - rt.hairLagX) * stiffness - rt.hairVelX * damping;
         const ay = (targetLagY - rt.hairLagY) * stiffness - rt.hairVelY * damping;
         rt.hairVelX += ax * dt;
         rt.hairVelY += ay * dt;
-        rt.hairLagX = Math.max(-3.2, Math.min(3.2, rt.hairLagX + rt.hairVelX * dt));
-        rt.hairLagY = Math.max(-2.8, Math.min(2.8, rt.hairLagY + rt.hairVelY * dt));
+        rt.hairLagX = Math.max(-2.0, Math.min(2.0, rt.hairLagX + rt.hairVelX * dt));
+        rt.hairLagY = Math.max(-1.8, Math.min(1.8, rt.hairLagY + rt.hairVelY * dt));
 
         // Tie trail ribbon energy strictly to movement speed & taper cleanly BEFORE landing!
         const isFlyingPhase = rt.phase === "entering" || rt.phase === "flying";
@@ -2966,7 +2979,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
         let desiredMainFrame: MainFrameName = curIdlePose;
         if (now < rt.happyUntil) {
           desiredMainFrame = "happy";
-        } else if (rt.phase === "entering" || (rt.phase === "flying" && curSpeed > 52)) {
+        } else if (rt.phase === "entering" || (rt.phase === "flying" && curSpeed > 32)) {
           desiredMainFrame = FLY_CYCLE[rt.flyIdx];
         } else if (rt.phase === "dancing") {
           desiredMainFrame = DANCE_CYCLE[danceIdx];
@@ -2977,7 +2990,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
         // Determine realistic physics-driven hair silhouette frame + directional flip
         let desiredHairFrame: HairPhysicsFrameName = "rest";
         let nextHairScaleX: 1 | -1 = 1;
-        if (rt.phase === "entering" || (rt.phase === "flying" && curSpeed > 52)) {
+        if (rt.phase === "entering" || (rt.phase === "flying" && curSpeed > 32)) {
           nextHairScaleX = rt.facing;
           if (curSpeed < 105) {
             desiredHairFrame = "glide";
@@ -3341,7 +3354,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
                   shapeRendering="crispEdges"
                   aria-hidden="true"
                   style={{
-                    transformOrigin: "50% 34%",
+                    transformOrigin: "50% 39%",
                   }}
                 >
                   {backHairSvgNodes[currentHairFrame]}
