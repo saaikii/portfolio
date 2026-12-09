@@ -2579,8 +2579,51 @@ export default function App() {
   const [hasFooterMounted, setHasFooterMounted] = useState(false);
   const [footerBloodReady, setFooterBloodReady] = useState(false);
   const [hasPlayedBloodTransition, setHasPlayedBloodTransition] = useState(false);
+  const [isFooterUiHidden, setIsFooterUiHidden] = useState(false);
+  const [hoveredFooterZone, setHoveredFooterZone] = useState<"coords" | "socials" | "nav" | null>(null);
   const curvedMenuClosedAtRef = useRef(0);
   const prevCurvedMenuOpenRef = useRef(isCurvedMenuOpen);
+
+  useEffect(() => {
+    const checkIsHoverDesktop = () => {
+      if (typeof window === "undefined") return false;
+      if (window.innerWidth < 768) return false;
+      if (
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(hover: none)").matches
+      ) {
+        return false;
+      }
+      return true;
+    };
+
+    if (!isFooterInView || !checkIsHoverDesktop()) {
+      setIsFooterUiHidden(false);
+      setHoveredFooterZone(null);
+      return;
+    }
+
+    let timer: number | null = window.setTimeout(() => {
+      setIsFooterUiHidden(true);
+    }, 4500);
+
+    const handleResize = () => {
+      if (!checkIsHoverDesktop()) {
+        if (timer !== null) {
+          window.clearTimeout(timer);
+          timer = null;
+        }
+        setIsFooterUiHidden(false);
+        setHoveredFooterZone(null);
+      }
+    };
+
+    window.addEventListener("resize", handleResize, { passive: true });
+    return () => {
+      if (timer !== null) window.clearTimeout(timer);
+      window.removeEventListener("resize", handleResize);
+    };
+  }, [isFooterInView, isMobileDevice]);
 
   useEffect(() => {
     if (isFooterNearView) {
@@ -3802,7 +3845,9 @@ export default function App() {
 
         {/* Subtle top gradient scrim so footer navigation remains razor-sharp over sky */}
         <div
-          className={`absolute top-0 left-0 right-0 h-44 bg-gradient-to-b pointer-events-none z-[1] transition-colors duration-500 ${
+          className={`absolute top-0 left-0 right-0 h-44 bg-gradient-to-b pointer-events-none z-[1] transition-all duration-500 ${
+            !isFooterUiHidden || hoveredFooterZone !== null ? "opacity-100" : "opacity-0"
+          } ${
             isDarkMode
               ? "from-black/60 via-black/25 to-transparent"
               : "from-[#BAE6FD]/65 via-[#BAE6FD]/20 to-transparent"
@@ -3828,36 +3873,52 @@ export default function App() {
               outlineInsetClass="-inset-2"
               className="md:col-span-1 flex flex-col gap-3 relative z-20 w-fit max-w-full"
             >
-              <div className="flex flex-col gap-1 md:gap-1.5 items-start text-left">
-                <a 
-                  href="mailto:abadrafael13@gmail.com" 
-                  onClick={(e) => {
-                    e.preventDefault();
-                    copyEmail();
-                  }}
-                  onMouseEnter={() => setIsHoveringFooterEmail(true)}
-                  onMouseLeave={() => setIsHoveringFooterEmail(false)}
-                  title="Click to copy email"
-                  className={`tracking-tight font-sans text-base sm:text-base md:text-lg lg:text-xl lowercase cursor-pointer pointer-events-auto font-normal transition-colors duration-300 ${
-                    isDarkMode ? "text-white" : "text-zinc-950"
-                  }`}
-                  style={{
-                    color: isHoveringFooterEmail
-                      ? "var(--theme-color-hex, " + activeTheme.hex + ")"
-                      : isDarkMode
-                        ? "#ffffff"
-                        : "#09090b",
-                  }}
-                >
-                  abadrafael13@gmail.com
-                </a>
-                <span
-                  className={`text-[10px] sm:text-xs md:text-sm tracking-widest uppercase font-normal transition-colors duration-300 ${
-                    isDarkMode ? "text-zinc-300/80" : "text-zinc-900/75"
+              <div
+                onMouseEnter={() => setHoveredFooterZone("coords")}
+                onMouseLeave={() => setHoveredFooterZone((prev) => (prev === "coords" ? null : prev))}
+                onFocusCapture={() => setHoveredFooterZone("coords")}
+                onBlurCapture={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                    setHoveredFooterZone((prev) => (prev === "coords" ? null : prev));
+                  }
+                }}
+                className="-m-4 p-4 sm:-m-6 sm:p-6 pointer-events-auto"
+              >
+                <div
+                  className={`flex flex-col gap-1 md:gap-1.5 items-start text-left transition-opacity duration-500 ease-out ${
+                    !isFooterUiHidden || hoveredFooterZone === "coords" ? "opacity-100" : "opacity-0"
                   }`}
                 >
-                  © 2026
-                </span>
+                  <a 
+                    href="mailto:abadrafael13@gmail.com" 
+                    onClick={(e) => {
+                      e.preventDefault();
+                      copyEmail();
+                    }}
+                    onMouseEnter={() => setIsHoveringFooterEmail(true)}
+                    onMouseLeave={() => setIsHoveringFooterEmail(false)}
+                    title="Click to copy email"
+                    className={`tracking-tight font-sans text-base sm:text-base md:text-2xl lg:text-[26px] lowercase cursor-pointer pointer-events-auto font-normal transition-colors duration-300 ${
+                      isDarkMode ? "text-white" : "text-zinc-950"
+                    }`}
+                    style={{
+                      color: isHoveringFooterEmail
+                        ? "var(--theme-color-hex, " + activeTheme.hex + ")"
+                        : isDarkMode
+                          ? "#ffffff"
+                          : "#09090b",
+                    }}
+                  >
+                    abadrafael13@gmail.com
+                  </a>
+                  <span
+                    className={`text-[10px] sm:text-xs md:text-base lg:text-lg tracking-widest uppercase font-normal transition-colors duration-300 ${
+                      isDarkMode ? "text-zinc-300/80" : "text-zinc-900/75"
+                    }`}
+                  >
+                    © 2026
+                  </span>
+                </div>
               </div>
             </ViewportCollabDrag>
 
@@ -3874,71 +3935,87 @@ export default function App() {
               outlineInsetClass="-inset-2"
               className="md:col-span-1 flex flex-col gap-2 items-start md:items-center justify-start relative z-20 md:justify-self-center w-fit"
             >
-              <div className="flex flex-row gap-3 sm:gap-4 items-center justify-start md:justify-center pointer-events-auto pt-0.5 md:pt-1">
-                <a
-                  href="https://www.linkedin.com/in/rafael-abad-1ba458417"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`transition-transform duration-100 pointer-events-auto flex items-center justify-center p-1 rounded-none hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] ${
-                    isBloodMoonActive
-                      ? "text-red-200/85 hover:text-red-400"
-                      : isDarkMode
-                        ? "text-zinc-300 hover:text-white"
-                        : "text-zinc-900/85 hover:text-black"
+              <div
+                onMouseEnter={() => setHoveredFooterZone("socials")}
+                onMouseLeave={() => setHoveredFooterZone((prev) => (prev === "socials" ? null : prev))}
+                onFocusCapture={() => setHoveredFooterZone("socials")}
+                onBlurCapture={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                    setHoveredFooterZone((prev) => (prev === "socials" ? null : prev));
+                  }
+                }}
+                className="-m-4 p-4 sm:-m-6 sm:p-6 pointer-events-auto"
+              >
+                <div
+                  className={`flex flex-row gap-3 sm:gap-4 md:gap-5 items-center justify-start md:justify-center pointer-events-auto pt-0.5 md:pt-1 transition-opacity duration-500 ease-out ${
+                    !isFooterUiHidden || hoveredFooterZone === "socials" ? "opacity-100" : "opacity-0"
                   }`}
-                  title="LinkedIn"
-                  aria-label="LinkedIn"
                 >
-                  <PixelLinkedInIcon className="w-[20px] h-[20px] sm:w-[24px] sm:h-[24px]" />
-                </a>
-                <a
-                  href="https://github.com/saaikii"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`transition-transform duration-100 pointer-events-auto flex items-center justify-center p-1 rounded-none hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] ${
-                    isBloodMoonActive
-                      ? "text-red-200/85 hover:text-red-400"
-                      : isDarkMode
-                        ? "text-zinc-300 hover:text-white"
-                        : "text-zinc-900/85 hover:text-black"
-                  }`}
-                  title="Github"
-                  aria-label="GitHub"
-                >
-                  <PixelGitHubIcon className="w-[20px] h-[20px] sm:w-[24px] sm:h-[24px]" />
-                </a>
-                <a
-                  href="https://www.facebook.com/saikiiiiii/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`transition-transform duration-100 pointer-events-auto flex items-center justify-center p-1 rounded-none hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] ${
-                    isBloodMoonActive
-                      ? "text-red-200/85 hover:text-red-400"
-                      : isDarkMode
-                        ? "text-zinc-300 hover:text-white"
-                        : "text-zinc-900/85 hover:text-black"
-                  }`}
-                  title="Facebook"
-                  aria-label="Facebook"
-                >
-                  <PixelFacebookIcon className="w-[20px] h-[20px] sm:w-[24px] sm:h-[24px]" />
-                </a>
-                <a
-                  href="https://x.com/saitokki13"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`transition-transform duration-100 pointer-events-auto flex items-center justify-center p-1 rounded-none hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] ${
-                    isBloodMoonActive
-                      ? "text-red-200/85 hover:text-red-400"
-                      : isDarkMode
-                        ? "text-zinc-300 hover:text-white"
-                        : "text-zinc-900/85 hover:text-black"
-                  }`}
-                  title="Twitter / X"
-                  aria-label="Twitter / X"
-                >
-                  <PixelXIcon className="w-[20px] h-[20px] sm:w-[24px] sm:h-[24px]" />
-                </a>
+                  <a
+                    href="https://www.linkedin.com/in/rafael-abad-1ba458417"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`transition-transform duration-100 pointer-events-auto flex items-center justify-center p-1 rounded-none hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] ${
+                      isBloodMoonActive
+                        ? "text-red-200/85 hover:text-red-400"
+                        : isDarkMode
+                          ? "text-zinc-300 hover:text-white"
+                          : "text-zinc-900/85 hover:text-black"
+                    }`}
+                    title="LinkedIn"
+                    aria-label="LinkedIn"
+                  >
+                    <PixelLinkedInIcon className="w-[20px] h-[20px] sm:w-[24px] sm:h-[24px] md:w-[28px] md:h-[28px] lg:w-[30px] lg:h-[30px]" />
+                  </a>
+                  <a
+                    href="https://github.com/saaikii"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`transition-transform duration-100 pointer-events-auto flex items-center justify-center p-1 rounded-none hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] ${
+                      isBloodMoonActive
+                        ? "text-red-200/85 hover:text-red-400"
+                        : isDarkMode
+                          ? "text-zinc-300 hover:text-white"
+                          : "text-zinc-900/85 hover:text-black"
+                    }`}
+                    title="Github"
+                    aria-label="GitHub"
+                  >
+                    <PixelGitHubIcon className="w-[20px] h-[20px] sm:w-[24px] sm:h-[24px] md:w-[28px] md:h-[28px] lg:w-[30px] lg:h-[30px]" />
+                  </a>
+                  <a
+                    href="https://www.facebook.com/saikiiiiii/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`transition-transform duration-100 pointer-events-auto flex items-center justify-center p-1 rounded-none hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] ${
+                      isBloodMoonActive
+                        ? "text-red-200/85 hover:text-red-400"
+                        : isDarkMode
+                          ? "text-zinc-300 hover:text-white"
+                          : "text-zinc-900/85 hover:text-black"
+                    }`}
+                    title="Facebook"
+                    aria-label="Facebook"
+                  >
+                    <PixelFacebookIcon className="w-[20px] h-[20px] sm:w-[24px] sm:h-[24px] md:w-[28px] md:h-[28px] lg:w-[30px] lg:h-[30px]" />
+                  </a>
+                  <a
+                    href="https://x.com/saitokki13"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`transition-transform duration-100 pointer-events-auto flex items-center justify-center p-1 rounded-none hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] ${
+                      isBloodMoonActive
+                        ? "text-red-200/85 hover:text-red-400"
+                        : isDarkMode
+                          ? "text-zinc-300 hover:text-white"
+                          : "text-zinc-900/85 hover:text-black"
+                    }`}
+                    title="Twitter / X"
+                    aria-label="Twitter / X"
+                  >
+                    <PixelXIcon className="w-[20px] h-[20px] sm:w-[24px] sm:h-[24px] md:w-[28px] md:h-[28px] lg:w-[30px] lg:h-[30px]" />
+                  </a>
+                </div>
               </div>
             </ViewportCollabDrag>
           </div>
@@ -3956,74 +4033,90 @@ export default function App() {
             outlineInsetClass="-inset-2"
             className="md:col-span-1 flex flex-col items-end justify-start relative z-20 justify-self-end w-fit"
           >
-            <div className="flex flex-col gap-1 md:gap-1.5 items-end text-right pointer-events-auto">
-              <a
-                href="#home"
-                onClick={(e) => scrollToSection(e, "home")}
-                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right ${
-                  isBloodMoonActive
-                    ? "text-red-50 hover:text-red-400"
-                    : isDarkMode
-                      ? "text-white hover:text-zinc-300"
-                      : "text-zinc-950 hover:text-zinc-700"
+            <div
+              onMouseEnter={() => setHoveredFooterZone("nav")}
+              onMouseLeave={() => setHoveredFooterZone((prev) => (prev === "nav" ? null : prev))}
+              onFocusCapture={() => setHoveredFooterZone("nav")}
+              onBlurCapture={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                  setHoveredFooterZone((prev) => (prev === "nav" ? null : prev));
+                }
+              }}
+              className="-m-4 p-4 sm:-m-6 sm:p-6 pointer-events-auto"
+            >
+              <div
+                className={`flex flex-col gap-1 md:gap-2 items-end text-right pointer-events-auto transition-opacity duration-500 ease-out ${
+                  !isFooterUiHidden || hoveredFooterZone === "nav" ? "opacity-100" : "opacity-0"
                 }`}
               >
-                {TRANSLATIONS[currentLang].home?.toUpperCase() || "HOME"}
-                <ArrowUpRight
-                  size={14}
-                  className="ml-1 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-0.5 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                />
-              </a>
-              <a
-                href="#about"
-                onClick={(e) => scrollToSection(e, "about")}
-                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right ${
-                  isBloodMoonActive
-                    ? "text-red-50 hover:text-red-400"
-                    : isDarkMode
-                      ? "text-white hover:text-zinc-300"
-                      : "text-zinc-950 hover:text-zinc-700"
-                }`}
-              >
-                {TRANSLATIONS[currentLang].about?.toUpperCase() || "ABOUT"}
-                <ArrowUpRight
-                  size={14}
-                  className="ml-1 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-0.5 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                />
-              </a>
-              <a
-                href="#works"
-                onClick={(e) => scrollToSection(e, "works")}
-                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase text-right ${
-                  isBloodMoonActive
-                    ? "text-red-50 hover:text-red-400"
-                    : isDarkMode
-                      ? "text-white hover:text-zinc-300"
-                      : "text-zinc-950 hover:text-zinc-700"
-                }`}
-              >
-                {TRANSLATIONS[currentLang].works?.toUpperCase() || "WORKS"}
-                <ArrowUpRight
-                  size={14}
-                  className="ml-1 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-0.5 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                />
-              </a>
-              <button
-                onClick={handleContactAction}
-                className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-lg lg:text-xl uppercase cursor-pointer text-right ${
-                  isBloodMoonActive
-                    ? "text-red-50 hover:text-red-400"
-                    : isDarkMode
-                      ? "text-white hover:text-zinc-300"
-                      : "text-zinc-950 hover:text-zinc-700"
-                }`}
-              >
-                {TRANSLATIONS[currentLang].letsTalk?.toUpperCase() || "CONTACT"}
-                <ArrowUpRight
-                  size={14}
-                  className="ml-1 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-0.5 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                />
-              </button>
+                <a
+                  href="#home"
+                  onClick={(e) => scrollToSection(e, "home")}
+                  className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-2xl lg:text-[26px] uppercase text-right ${
+                    isBloodMoonActive
+                      ? "text-red-50 hover:text-red-400"
+                      : isDarkMode
+                        ? "text-white hover:text-zinc-300"
+                        : "text-zinc-950 hover:text-zinc-700"
+                  }`}
+                >
+                  {TRANSLATIONS[currentLang].home?.toUpperCase() || "HOME"}
+                  <ArrowUpRight
+                    size={16}
+                    className="ml-1 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-0.5 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  />
+                </a>
+                <a
+                  href="#about"
+                  onClick={(e) => scrollToSection(e, "about")}
+                  className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-2xl lg:text-[26px] uppercase text-right ${
+                    isBloodMoonActive
+                      ? "text-red-50 hover:text-red-400"
+                      : isDarkMode
+                        ? "text-white hover:text-zinc-300"
+                        : "text-zinc-950 hover:text-zinc-700"
+                  }`}
+                >
+                  {TRANSLATIONS[currentLang].about?.toUpperCase() || "ABOUT"}
+                  <ArrowUpRight
+                    size={16}
+                    className="ml-1 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-0.5 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  />
+                </a>
+                <a
+                  href="#works"
+                  onClick={(e) => scrollToSection(e, "works")}
+                  className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-2xl lg:text-[26px] uppercase text-right ${
+                    isBloodMoonActive
+                      ? "text-red-50 hover:text-red-400"
+                      : isDarkMode
+                        ? "text-white hover:text-zinc-300"
+                        : "text-zinc-950 hover:text-zinc-700"
+                  }`}
+                >
+                  {TRANSLATIONS[currentLang].works?.toUpperCase() || "WORKS"}
+                  <ArrowUpRight
+                    size={16}
+                    className="ml-1 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-0.5 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  />
+                </a>
+                <button
+                  onClick={handleContactAction}
+                  className={`group flex items-center justify-end font-normal transition-colors duration-300 tracking-wider text-base sm:text-base md:text-2xl lg:text-[26px] uppercase cursor-pointer text-right ${
+                    isBloodMoonActive
+                      ? "text-red-50 hover:text-red-400"
+                      : isDarkMode
+                        ? "text-white hover:text-zinc-300"
+                        : "text-zinc-950 hover:text-zinc-700"
+                  }`}
+                >
+                  {TRANSLATIONS[currentLang].letsTalk?.toUpperCase() || "CONTACT"}
+                  <ArrowUpRight
+                    size={16}
+                    className="ml-1 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-0.5 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  />
+                </button>
+              </div>
             </div>
           </ViewportCollabDrag>
         </div>

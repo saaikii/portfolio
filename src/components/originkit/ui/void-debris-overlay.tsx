@@ -13,6 +13,7 @@ export interface VoidRiftSyncState {
     detonateU: number
     impactNdcX: number
     impactNdcY: number
+    waterNdcY: number
 }
 
 export function createInitialVoidRiftSyncState(): VoidRiftSyncState {
@@ -25,6 +26,7 @@ export function createInitialVoidRiftSyncState(): VoidRiftSyncState {
         detonateU: 0,
         impactNdcX: 0,
         impactNdcY: 0,
+        waterNdcY: -0.35,
     }
 }
 
@@ -244,6 +246,98 @@ void main() {
 }
 `
 
+const VOID_BEAM_VERTEX_SHADER = /* glsl */ `
+varying vec2 vUv;
+void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
+`
+
+const VOID_BEAM_FRAGMENT_SHADER = /* glsl */ `
+uniform float uDetonate;
+uniform float uOpacity;
+uniform vec2 uBase;
+uniform float uAspect;
+uniform float uTime;
+
+varying vec2 vUv;
+
+float hash21(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+
+void main() {
+    if (uOpacity <= 0.005 || uDetonate <= 0.001 || uDetonate >= 0.96) discard;
+
+    // Rapid beam spearhead descent in first 5.5% of detonation, then sustained pillar
+    float slamHead = mix(1.02, uBase.y - 0.015, smoothstep(0.0, 0.055, uDetonate));
+    if (vUv.y < slamHead - 0.04) discard;
+
+    float envIn = smoothstep(0.0, 0.06, uDetonate);
+    float envOut = 1.0 - smoothstep(0.60, 0.95, uDetonate);
+    float surge = 1.0 + (1.0 - smoothstep(0.0, 0.22, uDetonate)) * 0.42;
+    float breath = 1.0 + 0.08 * sin(uTime * 34.0 + vUv.y * 16.0);
+    float beamEnv = envIn * envOut;
+
+    float dx = (vUv.x - uBase.x) * uAspect;
+    float dyBase = vUv.y - uBase.y;
+
+    // Beam widens slightly at top orbital maw and flares wide into an impact crucible at waterline
+    float topFlare = smoothstep(0.76, 1.0, vUv.y) * 0.065;
+    float baseFlare = exp(-max(0.0, dyBase) * 9.0) * 0.085;
+    float waveWobble = sin(vUv.y * 20.0 + uTime * 28.0) * 0.007;
+    float halfW = (0.072 * beamEnv * surge * breath + topFlare + baseFlare) + waveWobble;
+
+    float adx = abs(dx);
+    float vertMask = smoothstep(slamHead - 0.035, slamHead + 0.02, vUv.y);
+
+    // Volumetric outer plasma corona & vertical energy filaments rushing downward
+    float flow1 = 0.5 + 0.5 * sin(dx * 78.0 + sin(vUv.y * 18.0 + uTime * 24.0) * 1.4);
+    float flow2 = 0.5 + 0.5 * cos(dx * 135.0 - vUv.y * 26.0 - uTime * 32.0);
+    float filaments = pow(flow1 * 0.65 + flow2 * 0.35, 2.2);
+
+    // Supersonic Void Shock-Chevrons racing down the pillar
+    float chevPhase = fract(vUv.y * 2.8 + adx * 3.4 + uTime * 4.2);
+    float chev = smoothstep(0.84, 0.96, chevPhase) * (1.0 - smoothstep(0.96, 1.0, chevPhase));
+
+    // Phase rim glow right outside the pitch-black pixel void core so the dark center stays razor-crisp
+    float coreCut = smoothstep(halfW * 0.24, halfW * 0.46, adx);
+    float rimGlow = exp(-pow((adx - halfW * 0.48) / max(0.012, halfW * 0.22), 2.0));
+    float outerCorona = exp(-pow(adx / max(0.02, halfW * 1.45), 1.8));
+    float wideAura = exp(-pow(adx / max(0.04, halfW * 3.1), 1.5)) * 0.34;
+
+    // Ground-zero plasma impact wings + bloom funnel at waterline
+    vec2 gDelta = vec2(dx, (vUv.y - uBase.y) * 1.55);
+    float gDist = length(gDelta);
+    float impactBloom = exp(-gDist * 4.6) * (0.75 + 0.25 * sin(uTime * 36.0));
+    float wingSpread = exp(-abs(dyBase) * 28.0) * exp(-adx * 3.2) * (0.55 + 0.45 * filaments);
+
+    // Subtle spatial-tear horizontal shimmer bands across beam
+    float sliceId = floor(vUv.y * 72.0 + floor(uTime * 24.0));
+    float tearRand = hash21(vec2(sliceId, floor(uTime * 18.0)));
+    float tearBand = step(0.91, tearRand) * exp(-adx / max(0.02, halfW * 1.7)) * 0.65;
+
+    vec3 colViolet = vec3(0.576, 0.200, 0.918);   // #9333EA
+    vec3 colMagenta = vec3(0.910, 0.475, 0.976);  // #E879F9
+    vec3 colCrimson = vec3(0.937, 0.137, 0.235);  // #EF233C
+    vec3 colWhite = vec3(1.0, 0.945, 0.949);      // #FFF1F2
+
+    vec3 beamCol = mix(colViolet, colCrimson, clamp(adx / max(0.03, halfW * 1.8), 0.0, 1.0) * 0.55);
+    beamCol = mix(beamCol, colMagenta, clamp(outerCorona * 0.72 + filaments * 0.55 + wingSpread * 0.6, 0.0, 1.0));
+    beamCol = mix(beamCol, colWhite, clamp(rimGlow * 0.85 + chev * 0.75 + impactBloom * 0.85 + tearBand, 0.0, 1.0));
+
+    float shaftAlpha = ((rimGlow * 0.52 + outerCorona * (0.34 + 0.32 * filaments) + wideAura + chev * 0.44 + tearBand * 0.55) * mix(0.22, 1.0, coreCut)) * vertMask;
+    float baseAlpha = (impactBloom * 0.68 + wingSpread * 0.62) * smoothstep(0.04, 0.08, uDetonate);
+    float totalAlpha = clamp((shaftAlpha + baseAlpha) * beamEnv * uOpacity, 0.0, 0.92);
+    if (totalAlpha <= 0.008) discard;
+
+    gl_FragColor = vec4(beamCol, totalAlpha);
+}
+`
+
 interface ParticleSimBuffers {
     positions: Float32Array
     angles: Float32Array
@@ -264,11 +358,12 @@ interface ParticleSimBuffers {
 function VoidDebrisPoints({ stateRef }: { stateRef: React.RefObject<VoidRiftSyncState> }) {
     const pointsRef = useRef<THREE.Points>(null)
     const shockMeshRef = useRef<THREE.Mesh>(null)
+    const beamMeshRef = useRef<THREE.Mesh>(null)
     const fadeRef = useRef(0)
     const wasActiveRef = useRef(false)
     const wasDetonatedRef = useRef(false)
 
-    const { geometry, material, sim, ringGeometry, ringMaterial } = useMemo(() => {
+    const { geometry, material, sim, ringGeometry, ringMaterial, beamGeometry, beamMaterial } = useMemo(() => {
         const positions = new Float32Array(DEBRIS_COUNT * 3)
         const angles = new Float32Array(DEBRIS_COUNT)
         const sizes = new Float32Array(DEBRIS_COUNT)
@@ -349,11 +444,30 @@ function VoidDebrisPoints({ stateRef }: { stateRef: React.RefObject<VoidRiftSync
             blending: THREE.AdditiveBlending,
         })
 
+        const bGeo = new THREE.PlaneGeometry(1, 1)
+        const bMat = new THREE.ShaderMaterial({
+            uniforms: {
+                uDetonate: { value: 0 },
+                uOpacity: { value: 0 },
+                uBase: { value: new THREE.Vector2(0.5, 0.32) },
+                uAspect: { value: 1.5 },
+                uTime: { value: 0 },
+            },
+            vertexShader: VOID_BEAM_VERTEX_SHADER,
+            fragmentShader: VOID_BEAM_FRAGMENT_SHADER,
+            transparent: true,
+            depthWrite: false,
+            depthTest: false,
+            blending: THREE.AdditiveBlending,
+        })
+
         return {
             geometry: geo,
             material: mat,
             ringGeometry: rGeo,
             ringMaterial: rMat,
+            beamGeometry: bGeo,
+            beamMaterial: bMat,
             sim: {
                 positions,
                 angles,
@@ -378,13 +492,16 @@ function VoidDebrisPoints({ stateRef }: { stateRef: React.RefObject<VoidRiftSync
             material.dispose()
             ringGeometry.dispose()
             ringMaterial.dispose()
+            beamGeometry.dispose()
+            beamMaterial.dispose()
         }
-    }, [geometry, material, ringGeometry, ringMaterial])
+    }, [geometry, material, ringGeometry, ringMaterial, beamGeometry, beamMaterial])
 
     // Dedicated useFrame animation loop for inward spiral suction AND explosive outward Void detonation
     useFrame((state, rawDelta) => {
         const points = pointsRef.current
         const shockMesh = shockMeshRef.current
+        const beamMesh = beamMeshRef.current
         const sync = stateRef.current
         if (!points || !sync) return
 
@@ -426,6 +543,8 @@ function VoidDebrisPoints({ stateRef }: { stateRef: React.RefObject<VoidRiftSync
             material.uniforms.uOpacity.value = 0
             if (shockMesh) shockMesh.visible = false
             ringMaterial.uniforms.uOpacity.value = 0
+            if (beamMesh) beamMesh.visible = false
+            beamMaterial.uniforms.uOpacity.value = 0
             return
         }
         points.visible = true
@@ -465,17 +584,45 @@ function VoidDebrisPoints({ stateRef }: { stateRef: React.RefObject<VoidRiftSync
                 ringMaterial.uniforms.uAspect.value = viewport.width / Math.max(0.01, viewport.height)
                 ringMaterial.uniforms.uTime.value = elapsed
             }
+
+            if (beamMesh) {
+                beamMesh.visible = sync.detonateU < 0.95
+                beamMesh.scale.set(viewport.width, viewport.height, 1)
+                beamMaterial.uniforms.uDetonate.value = sync.detonateU
+                beamMaterial.uniforms.uOpacity.value = 0.88
+                beamMaterial.uniforms.uBase.value.set(sync.impactNdcX * 0.5 + 0.5, sync.waterNdcY * 0.5 + 0.5)
+                beamMaterial.uniforms.uAspect.value = viewport.width / Math.max(0.01, viewport.height)
+                beamMaterial.uniforms.uTime.value = elapsed
+            }
         } else {
             if (shockMesh) shockMesh.visible = false
             ringMaterial.uniforms.uOpacity.value = 0
+            if (beamMesh) beamMesh.visible = false
+            beamMaterial.uniforms.uOpacity.value = 0
 
             const targetX = sync.ndcX * halfW
             const targetY = sync.ndcY * halfH
-            const collapseBoost = 1 + sync.progress * 0.85 + sync.collapseU * 2.9
-            const spiralTwist = 2.6 + sync.progress * 1.4 + sync.collapseU * 2.1
+            // Temporal dilation: heavy time-drag through mid-pull so debris hangs weightily against Void gravity, then snaps on collapse
+            const midPullHang = Math.sin(Math.min(1, Math.max(0, sync.progress)) * Math.PI)
+            const globalTimeScale =
+                sync.collapseU > 0.62
+                    ? 1.35 + (sync.collapseU - 0.62) * 5.8
+                    : Math.max(0.30, 0.72 - midPullHang * 0.38 + sync.collapseU * 0.75)
+            const spiralTwist = 2.4 + sync.progress * 1.15 + sync.collapseU * 2.2
 
             for (let i = 0; i < DEBRIS_COUNT; i++) {
-                let p = sim.progress[i] + dt * sim.speed[i] * collapseBoost
+                // Local gravitational time-dilation belt (p = 0.34..0.82 slows heavily as shards fight the event horizon)
+                const curP = sim.progress[i]
+                const horizonBand =
+                    curP > 0.30 && curP < 0.84
+                        ? Math.sin(((curP - 0.30) / 0.54) * Math.PI)
+                        : 0
+                const localTimeDilation =
+                    sync.collapseU > 0.62
+                        ? 1.0 + (sync.collapseU - 0.62) * 2.2
+                        : Math.max(0.28, 1.0 - horizonBand * 0.66)
+
+                let p = curP + dt * sim.speed[i] * globalTimeScale * localTimeDilation
                 if (p >= 1) {
                     if (sync.active && sync.collapseU < 0.72) {
                         p = p % 1
@@ -486,16 +633,18 @@ function VoidDebrisPoints({ stateRef }: { stateRef: React.RefObject<VoidRiftSync
                 }
                 sim.progress[i] = p
 
-                const radFrac = Math.pow(Math.max(0, 1 - p), 1.85)
-                const curRadius = maxOrbitR * sim.startRadiusScale[i] * radFrac
-                const theta = sim.startAngle[i] + sim.spinDir[i] * Math.pow(p, 1.38) * spiralTwist
+                // Heavy gravity-defying curve + subtle low-frequency tremor while suspended in slow-motion
+                const radFrac = Math.pow(Math.max(0, 1 - p), 1.65)
+                const tremorAmp = horizonBand * (1 - sync.collapseU) * 0.055
+                const curRadius = maxOrbitR * sim.startRadiusScale[i] * radFrac + Math.sin(elapsed * 5.2 + i * 1.7) * tremorAmp
+                const theta = sim.startAngle[i] + sim.spinDir[i] * Math.pow(p, 1.32) * spiralTwist
 
                 const idx3 = i * 3
                 sim.positions[idx3] = targetX + Math.cos(theta) * curRadius
-                sim.positions[idx3 + 1] = targetY + Math.sin(theta) * curRadius * 0.74
+                sim.positions[idx3 + 1] = targetY + Math.sin(theta) * curRadius * 0.74 + Math.cos(elapsed * 4.4 + i) * tremorAmp * 0.6
                 sim.positions[idx3 + 2] = sim.zOrigin[i] * radFrac
 
-                sim.angles[i] += dt * sim.rotVel[i] * (1 + p * 1.6)
+                sim.angles[i] += dt * sim.rotVel[i] * globalTimeScale * localTimeDilation * (0.65 + p * 0.85)
                 sim.lifes[i] = p
             }
         }
@@ -516,6 +665,7 @@ function VoidDebrisPoints({ stateRef }: { stateRef: React.RefObject<VoidRiftSync
 
     return (
         <>
+            <mesh ref={beamMeshRef} geometry={beamGeometry} material={beamMaterial} frustumCulled={false} visible={false} />
             <mesh ref={shockMeshRef} geometry={ringGeometry} material={ringMaterial} frustumCulled={false} visible={false} />
             <points ref={pointsRef} geometry={geometry} material={material} frustumCulled={false} />
         </>
