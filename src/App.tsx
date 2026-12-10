@@ -1828,12 +1828,9 @@ export default function App() {
     }
   };
   const isAudit = isCrawlerOrAuditBot();
-  const [isAppLoading, setIsAppLoading] = useState(false);
   const [scrollCurtainPhase, setScrollCurtainPhase] = useState<"idle" | "incoming" | "revealing">("idle");
-  const [progress, setProgress] = useState(100);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
 
-  const [startMainAnimations, setStartMainAnimations] = useState(true);
   const [isMobileDevice, setIsMobileDevice] = useState(false);
   const [isHeroAnimating, setIsHeroAnimating] = useState(true);
 
@@ -1844,21 +1841,19 @@ export default function App() {
   const isAnyModalOpenRef = useRef(false);
 
   useEffect(() => {
-    // Only preload assets after the initial loader completes, keeping the opening experience silky smooth
-    if (isAppLoading) return;
     const cancelPreload = startSequentialPreload();
     return () => cancelPreload();
-  }, [isAppLoading]);
+  }, []);
 
   useEffect(() => {
     // Check local storage for consent
     const consent = localStorage.getItem("cookieConsent");
-    if (!consent && !isAppLoading) {
-      // Delay slightly after loading so it doesn't appear immediately
+    if (!consent) {
+      // Delay slightly after mount so it doesn't appear immediately
       const timer = setTimeout(() => setShowCookieConsent(true), 1500);
       return () => clearTimeout(timer);
     }
-  }, [isAppLoading]);
+  }, []);
 
   useEffect(() => {
     const handleResize = () => {
@@ -1869,18 +1864,10 @@ export default function App() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  useEffect(() => {
-    // Only trigger main animations if loader is done or skipped
-    if (!isAppLoading && !startMainAnimations) {
-      setStartMainAnimations(true);
-    }
-  }, [isAppLoading, startMainAnimations]);
-
   const lastRoutedPathRef = useRef("");
   const isScrollingToTopRef = useRef(false);
 
   useEffect(() => {
-    if (progress < 100) return;
 
     // Resolve clean section from current path
     const section = getSectionFromPath(currentPath);
@@ -1934,11 +1921,7 @@ export default function App() {
     }, 120);
 
     return () => clearTimeout(timer);
-  }, [currentPath, progress, getSectionFromPath]);
-
-
-
-  // Loader progress is driven reactively by Tiles loader now
+  }, [currentPath, getSectionFromPath]);
 
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
   const [isContactSubmitting, setIsContactSubmitting] = useState(false);
@@ -1948,11 +1931,11 @@ export default function App() {
   const [contactFormShake, setContactFormShake] = useState(false);
 
   isAnyModalOpenRef.current =
-    isProjectModalActive || isResumeOpen || isContactModalOpen || isGameOverOpen || isAppLoading;
+    isProjectModalActive || isResumeOpen || isContactModalOpen || isGameOverOpen;
 
   // Extended inactivity monitor (90s with zero pointer, touch, scroll, or key activity)
   useEffect(() => {
-    if (isAppLoading || isHeroAnimating || isGameOverOpen || isAudit) return;
+    if (isHeroAnimating || isGameOverOpen || isAudit) return;
 
     let idleTimer: number | null = null;
 
@@ -1999,7 +1982,7 @@ export default function App() {
       events.forEach((ev) => window.removeEventListener(ev, handleActivity));
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [isAppLoading, isHeroAnimating, isGameOverOpen, isAudit]);
+  }, [isHeroAnimating, isGameOverOpen, isAudit]);
 
   const handleGameOverContinue = useCallback(() => {
     setIsGameOverOpen(false);
@@ -2971,10 +2954,10 @@ export default function App() {
 
     const isAnyModalOpen =
       !!selectedProject || isResumeOpen || isContactModalOpen || isGameOverOpen;
-    const shouldLockScroll = isAnyModalOpen || isAppLoading || isHeroAnimating;
+    const shouldLockScroll = isAnyModalOpen || isHeroAnimating;
 
     if (shouldLockScroll) {
-      if (document.body.style.position !== "fixed" && !isAppLoading && !isHeroAnimating) {
+      if (document.body.style.position !== "fixed" && !isHeroAnimating) {
         const currentScrollY = window.scrollY;
         scrollPositionRef.current = currentScrollY;
         document.body.style.overflow = "hidden";
@@ -2982,7 +2965,7 @@ export default function App() {
         document.body.style.top = `-${currentScrollY}px`;
         document.body.style.width = "100%";
         document.documentElement.style.overflow = "hidden";
-      } else if (isAppLoading || isHeroAnimating) {
+      } else if (isHeroAnimating) {
         document.body.style.overflow = "hidden";
       }
       lenisRef.current?.stop();
@@ -3024,8 +3007,8 @@ export default function App() {
       }
     };
 
-    if (isAppLoading || isHeroAnimating) {
-      // Force page back to top immediately during preloading or hero assembly
+    if (isHeroAnimating) {
+      // Force page back to top immediately while hero assembly is animating
       if (window.scrollY > 0) {
         window.scrollTo(0, 0);
         lenisRef.current?.scrollTo(0, { immediate: true });
@@ -3060,7 +3043,7 @@ export default function App() {
       window.removeEventListener("touchmove", preventDefault);
       window.removeEventListener("keydown", preventScrollKeys);
     };
-  }, [selectedProject, isResumeOpen, isContactModalOpen, isGameOverOpen, isAppLoading, isHeroAnimating]);
+  }, [selectedProject, isResumeOpen, isContactModalOpen, isGameOverOpen, isHeroAnimating]);
 
   useEffect(() => {
     if (selectedProject) {
@@ -3233,7 +3216,7 @@ export default function App() {
 
 
       {/* Desktop Vertical Scroll Progress Bar (aligned to left, similar to photo) */}
-      {!isAppLoading && !isCurvedMenuOpen && (
+      {!isCurvedMenuOpen && (
         <Suspense fallback={null}>
           <VerticalScrollProgress
             activeSection={activeSection}
@@ -3373,7 +3356,7 @@ export default function App() {
               className="absolute inset-0 z-[36] md:z-[33] w-full h-screen pointer-events-none"
             >
               <HeroNewJeansSprites
-                visible={!isHeroAnimating && !isAppLoading}
+                visible={!isHeroAnimating}
                 isDarkMode={isDarkMode}
                 isDancing={false}
                 paused={!isHeroInteractiveVisible || isCurvedMenuOpen || isGameOverOpen}
