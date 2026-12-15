@@ -322,6 +322,7 @@ type EncounterKind =
     | "sovereign_domain_expansion"
     | "sovereign_astral_orrery"
     | "sovereign_runic_cataclysm"
+    | "sovereign_orb_detonation"
 
 const ENCOUNTER_KINDS: ReadonlyArray<EncounterKind> = [
     "tentacle_snare",
@@ -351,6 +352,7 @@ const ENCOUNTER_KINDS: ReadonlyArray<EncounterKind> = [
     "sovereign_domain_expansion",
     "sovereign_astral_orrery",
     "sovereign_runic_cataclysm",
+    "sovereign_orb_detonation",
 ]
 
 function buildEncounterBag(excludeLast?: EncounterKind | null): EncounterKind[] {
@@ -367,6 +369,195 @@ function buildEncounterBag(excludeLast?: EncounterKind | null): EncounterKind[] 
 
 function buildFeaturedEncounterBag(): EncounterKind[] {
     return buildEncounterBag()
+}
+
+type OrbAudioNodes = {
+    ctx: AudioContext
+    master: GainNode
+    humOscA: OscillatorNode
+    humOscB: OscillatorNode
+    subOsc: OscillatorNode
+    pulseGain: GainNode
+    chargeGain: GainNode
+    filter: BiquadFilterNode
+    noiseBuf: AudioBuffer
+}
+
+let orbAudioNodes: OrbAudioNodes | null = null
+
+function ensureOrbAudio(fromGesture: boolean): OrbAudioNodes | null {
+    if (typeof window === "undefined") return null
+    if (!orbAudioNodes) {
+        if (!fromGesture) return null
+        const AudioCtxCtor =
+            window.AudioContext ||
+            (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+        if (!AudioCtxCtor) return null
+        try {
+            const ctx = new AudioCtxCtor()
+            const master = ctx.createGain()
+            master.gain.value = 0.28
+            master.connect(ctx.destination)
+
+            const filter = ctx.createBiquadFilter()
+            filter.type = "lowpass"
+            filter.frequency.value = 340
+            filter.Q.value = 2.8
+
+            const pulseGain = ctx.createGain()
+            pulseGain.gain.value = 1
+
+            const chargeGain = ctx.createGain()
+            chargeGain.gain.value = 0
+
+            const humOscA = ctx.createOscillator()
+            humOscA.type = "triangle"
+            humOscA.frequency.value = 108
+
+            const humOscB = ctx.createOscillator()
+            humOscB.type = "sawtooth"
+            humOscB.frequency.value = 162
+
+            const subOsc = ctx.createOscillator()
+            subOsc.type = "sine"
+            subOsc.frequency.value = 54
+
+            const gA = ctx.createGain()
+            gA.gain.value = 0.55
+            const gB = ctx.createGain()
+            gB.gain.value = 0.22
+            const gSub = ctx.createGain()
+            gSub.gain.value = 0.50
+
+            humOscA.connect(gA)
+            humOscB.connect(gB)
+            subOsc.connect(gSub)
+            gA.connect(filter)
+            gB.connect(filter)
+            gSub.connect(filter)
+            filter.connect(pulseGain)
+            pulseGain.connect(chargeGain)
+            chargeGain.connect(master)
+
+            const len = Math.floor(ctx.sampleRate * 1.1)
+            const noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate)
+            const ch = noiseBuf.getChannelData(0)
+            for (let i = 0; i < len; i++) {
+                ch[i] = Math.random() * 2 - 1
+            }
+
+            humOscA.start()
+            humOscB.start()
+            subOsc.start()
+
+            orbAudioNodes = {
+                ctx,
+                master,
+                humOscA,
+                humOscB,
+                subOsc,
+                pulseGain,
+                chargeGain,
+                filter,
+                noiseBuf,
+            }
+        } catch {
+            return null
+        }
+    }
+    if (fromGesture && orbAudioNodes.ctx.state === "suspended") {
+        void orbAudioNodes.ctx.resume().catch(() => {})
+    }
+    return orbAudioNodes
+}
+
+function unlockOrbAudio() {
+    ensureOrbAudio(true)
+}
+
+function updateOrbChargeAudio(chargeFrac: number, isEnveloping: boolean, pulseWave: number) {
+    const nodes = orbAudioNodes
+    if (!nodes || nodes.ctx.state !== "running") return
+    const now = nodes.ctx.currentTime
+    const f = Math.max(0, Math.min(1, chargeFrac))
+    const baseFreq = 106 + f * f * 295
+    const throb = isEnveloping ? 0.55 + 0.45 * pulseWave : 0.92 + 0.08 * pulseWave
+    const envGain = f < 0.08 ? f / 0.08 : 1
+    nodes.humOscA.frequency.setTargetAtTime(baseFreq, now, 0.03)
+    nodes.humOscB.frequency.setTargetAtTime(baseFreq * 1.498, now, 0.03)
+    nodes.subOsc.frequency.setTargetAtTime(baseFreq * 0.5, now, 0.03)
+    nodes.filter.frequency.setTargetAtTime(280 + f * 1550 + (isEnveloping ? pulseWave * 420 : 0), now, 0.025)
+    nodes.pulseGain.gain.setTargetAtTime(throb, now, 0.018)
+    nodes.chargeGain.gain.setTargetAtTime((0.12 + f * 0.24) * envGain, now, 0.03)
+}
+
+function stopOrbAudio() {
+    const nodes = orbAudioNodes
+    if (!nodes || nodes.ctx.state !== "running") return
+    const now = nodes.ctx.currentTime
+    nodes.chargeGain.gain.setTargetAtTime(0, now, 0.025)
+    nodes.pulseGain.gain.setTargetAtTime(1, now, 0.025)
+}
+
+function triggerOrbDetonationAudio() {
+    const nodes = orbAudioNodes
+    if (!nodes || nodes.ctx.state !== "running") return
+    const ctx = nodes.ctx
+    const now = ctx.currentTime
+    nodes.chargeGain.gain.setTargetAtTime(0, now, 0.01)
+    try {
+        const boomSub = ctx.createOscillator()
+        const boomGain = ctx.createGain()
+        boomSub.type = "sine"
+        boomSub.frequency.setValueAtTime(145, now)
+        boomSub.frequency.exponentialRampToValueAtTime(28, now + 0.85)
+        boomGain.gain.setValueAtTime(0.65, now)
+        boomGain.gain.exponentialRampToValueAtTime(0.001, now + 0.95)
+        boomSub.connect(boomGain)
+        boomGain.connect(nodes.master)
+        boomSub.start(now)
+        boomSub.stop(now + 0.98)
+
+        const noiseSrc = ctx.createBufferSource()
+        noiseSrc.buffer = nodes.noiseBuf
+        const noiseFilter = ctx.createBiquadFilter()
+        noiseFilter.type = "lowpass"
+        noiseFilter.frequency.setValueAtTime(2100, now)
+        noiseFilter.frequency.exponentialRampToValueAtTime(110, now + 0.88)
+        const noiseGain = ctx.createGain()
+        noiseGain.gain.setValueAtTime(0.55, now)
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.95)
+        noiseSrc.connect(noiseFilter)
+        noiseFilter.connect(noiseGain)
+        noiseGain.connect(nodes.master)
+        noiseSrc.start(now)
+        noiseSrc.stop(now + 0.98)
+
+        const chime = ctx.createOscillator()
+        const chimeGain = ctx.createGain()
+        chime.type = "sine"
+        chime.frequency.setValueAtTime(587, now)
+        chime.frequency.exponentialRampToValueAtTime(293, now + 0.72)
+        chimeGain.gain.setValueAtTime(0.18, now)
+        chimeGain.gain.exponentialRampToValueAtTime(0.001, now + 0.75)
+        chime.connect(chimeGain)
+        chimeGain.connect(nodes.master)
+        chime.start(now)
+        chime.stop(now + 0.78)
+    } catch {
+        // Ignore transient audio scheduling error
+    }
+}
+
+function destroyOrbAudio() {
+    if (!orbAudioNodes) return
+    const ctx = orbAudioNodes.ctx
+    orbAudioNodes = null
+    try {
+        void ctx.close()
+    } catch {
+        // Ignore close error
+    }
 }
 
 type KrakenPose = {
@@ -4753,7 +4944,8 @@ function startKrakenFigureEncounter(life: SkyLifeState, scene: Scene, forcedKind
               : kind === "kraken_multicast_armageddon" ||
                   kind === "kraken_combo_strings" ||
                   kind === "kraken_necrotic_prism_cataclysm" ||
-                  kind === "kraken_eldritch_armory_rain"
+                  kind === "kraken_eldritch_armory_rain" ||
+                  kind === "sovereign_orb_detonation"
                 ? 11.4
                 : kind === "abyssal_cataclysm" ||
                     kind === "scythe_triple_combo" ||
@@ -4814,6 +5006,7 @@ function startKrakenFigureEncounter(life: SkyLifeState, scene: Scene, forcedKind
         kind === "sovereign_domain_expansion" ||
         kind === "sovereign_astral_orrery" ||
         kind === "sovereign_runic_cataclysm" ||
+        kind === "sovereign_orb_detonation" ||
         kind === "kraken_multicast_armageddon" ||
         kind === "kraken_blood_monolith_eruption" ||
         kind === "kraken_sigil_guillotine_snare" ||
@@ -4823,7 +5016,9 @@ function startKrakenFigureEncounter(life: SkyLifeState, scene: Scene, forcedKind
         kind === "kraken_necrotic_prism_cataclysm" ||
         kind === "scythe_triple_combo" ||
         kind === "kraken_combo_strings"
-            ? 32
+            ? kind === "sovereign_orb_detonation"
+                ? 34
+                : 32
             : kind === "abyssal_scythe"
               ? 28
               : 26
@@ -4835,6 +5030,7 @@ function startKrakenFigureEncounter(life: SkyLifeState, scene: Scene, forcedKind
         kind === "sovereign_domain_expansion" ||
         kind === "sovereign_astral_orrery" ||
         kind === "sovereign_runic_cataclysm" ||
+        kind === "sovereign_orb_detonation" ||
         kind === "kraken_multicast_armageddon" ||
         kind === "kraken_blood_monolith_eruption" ||
         kind === "kraken_sigil_guillotine_snare" ||
@@ -4844,7 +5040,7 @@ function startKrakenFigureEncounter(life: SkyLifeState, scene: Scene, forcedKind
         kind === "kraken_necrotic_prism_cataclysm" ||
         kind === "scythe_triple_combo" ||
         kind === "kraken_combo_strings"
-            ? Math.max(24, Math.min(scene.hzTop - 22, life.flyerY))
+            ? Math.max(24, Math.min(scene.hzTop - 24, life.flyerY))
             : kind === "abyssal_scythe"
               ? Math.max(20, Math.min(scene.hzTop - 20, life.flyerY))
               : Math.max(18, Math.min(scene.hzTop - 20, life.flyerY))
@@ -5259,6 +5455,39 @@ function stepKrakenPose(life: SkyLifeState, dt: number, t: number) {
             targetCArmH = rise * Math.max(0, swatWall * 26 - snapCrush * 25)
             targetJawArmH = rise * (11 * (1 - snapCrush * 0.75))
             targetShadow = eu >= 0.84 ? smoothstep01((eu - 0.84) / 0.16) * 0.95 : 0
+        } else if (kind === "sovereign_orb_detonation") {
+            // ORB DETONATION: Kraken emerges & bombards Sovereign's gathering orb -> realizes overload & raises X-Guard -> blasted & stunned by Detonation!
+            const rise = eu < 0.13 ? easeOutCubic(eu / 0.13) : eu > 0.86 ? Math.max(0, 1 - smoothstep01((eu - 0.86) / 0.14)) : 1
+            const xGuard = eu >= 0.50 && eu < 0.64 ? smoothstep01((eu - 0.50) / 0.10) : 0
+            const nukeHit = eu >= 0.64 && eu < 0.90 ? smoothstep01(Math.min(1, (eu - 0.64) / 0.06)) : 0
+            const recover = eu >= 0.78 && eu < 0.90 ? smoothstep01((eu - 0.78) / 0.12) * 0.22 : 0
+            targetHead = rise * Math.max(0.24, 0.96 - xGuard * 0.16 - nukeHit * 0.68 + recover)
+            targetOffX =
+                eu >= 0.64 && eu < 0.86
+                    ? Math.sin(t * 64) * (1 - (eu - 0.64) / 0.22) * 4.4
+                    : eu >= 0.36 && eu < 0.54
+                      ? Math.sin(t * 24) * 1.1
+                      : 0
+            targetRoar =
+                eu >= 0.07 && eu < 0.20
+                    ? Math.sin(((eu - 0.07) / 0.13) * Math.PI) * 0.88
+                    : eu >= 0.38 && eu < 0.52
+                      ? 0.52 + Math.sin(t * 16) * 0.14
+                      : 0
+            const counterReach = eu >= 0.22 && eu < 0.54 ? smoothstep01(Math.min(1, (eu - 0.22) / 0.10)) : 0
+            targetLOuterH = rise * Math.max(3, 28 + counterReach * 12 + xGuard * 10 - nukeHit * 32)
+            targetLOuterDx = -24 + xGuard * 6
+            targetROuterH = rise * Math.max(3, 28 + counterReach * 12 + xGuard * 10 - nukeHit * 32)
+            targetROuterDx = 24 - xGuard * 6
+            targetLMidH = rise * Math.max(3, 19 + counterReach * 13 + xGuard * 16 - nukeHit * 24)
+            targetLMidDx = -18 + xGuard * 8
+            targetLMidThick = 1.85
+            targetRMidH = rise * Math.max(3, 19 + counterReach * 13 + xGuard * 16 - nukeHit * 24)
+            targetRMidDx = 18 - xGuard * 8
+            targetRMidThick = 1.85
+            targetCArmH = rise * Math.max(0, counterReach * 22 + xGuard * 12 - nukeHit * 28)
+            targetJawArmH = rise * (11 * (1 - nukeHit * 0.82))
+            targetShadow = eu >= 0.84 ? smoothstep01((eu - 0.84) / 0.16) * 0.96 : 0
         } else if (kind === "abyssal_scythe") {
             // Kraken fires counter Crystal Spires & Void Orbs during setup -> Cross-Arm Guard clash-stop on Plunge -> cleaved & shattered!
             const rise = eu < 0.15 ? easeOutCubic(eu / 0.15) : eu > 0.85 ? Math.max(0, 1 - smoothstep01((eu - 0.85) / 0.15)) : 1
@@ -7343,6 +7572,13 @@ function getFigureCombatPoseState(life: SkyLifeState, _t: number): FigureCombatP
         if (eu >= 0.66 && eu < 0.86) return makeCombatPoseState("gate_decree")
         return makeCombatPoseState("idle")
     }
+    if (ek === "sovereign_orb_detonation") {
+        if (eu >= 0.06 && eu < 0.21) return makeCombatPoseState("domain_mudra")
+        if (eu >= 0.21 && eu < 0.50) return makeCombatPoseState("gate_open")
+        if (eu >= 0.50 && eu < 0.64) return makeCombatPoseState("gate_raise")
+        if (eu >= 0.64 && eu < 0.88) return makeCombatPoseState("gate_decree")
+        return makeCombatPoseState("idle")
+    }
     if (ek === "abyssal_scythe") {
         if (eu >= 0.08 && eu < 0.31) return makeCombatPoseState("cast")
         if (eu >= 0.31 && eu < 0.39) return makeCombatPoseState("guard")
@@ -7525,6 +7761,7 @@ function stepCloakPhysics(life: SkyLifeState, dt: number, t: number) {
                 (ek === "sovereign_domain_expansion" && eu >= 0.04 && eu < 0.95) ||
                 (ek === "sovereign_astral_orrery" && eu >= 0.08 && eu < 0.88) ||
                 (ek === "sovereign_runic_cataclysm" && eu >= 0.08 && eu < 0.88) ||
+                (ek === "sovereign_orb_detonation" && eu >= 0.06 && eu < 0.90) ||
                 (ek === "abyssal_scythe" && eu >= 0.08 && eu < 0.86) ||
                 (ek === "boomerang_orbit" && eu >= 0.14 && eu < 0.84) ||
                 (ek === "abyssal_blink_flurry" && eu >= 0.12 && eu < 0.86) ||
@@ -7637,6 +7874,8 @@ function stepCloakPhysics(life: SkyLifeState, dt: number, t: number) {
             encounterYawBias = eu < 0.20 ? 0 : eu < 0.34 ? ad * 0.54 : eu < 0.49 ? -ad * 0.54 : 0
         } else if (ek === "sovereign_runic_cataclysm" && eu >= 0.06 && eu < 0.90) {
             encounterYawBias = eu < 0.28 ? ad * 0.54 : eu < 0.44 ? -ad * 0.56 : eu < 0.66 ? ad * 0.56 : ad * 0.44
+        } else if (ek === "sovereign_orb_detonation" && eu >= 0.05 && eu < 0.92) {
+            encounterYawBias = 0
         } else if (ek === "sovereign_scythe_judgement" && eu >= 0.08 && eu < 0.90) {
             encounterYawBias =
                 eu < 0.30
@@ -8563,7 +8802,8 @@ function stepCompanionScythe(
             ek === "sovereign_apocalypse" ||
             ek === "sovereign_domain_expansion" ||
             ek === "sovereign_astral_orrery" ||
-            ek === "sovereign_runic_cataclysm"
+            ek === "sovereign_runic_cataclysm" ||
+            ek === "sovereign_orb_detonation"
         ) {
             const hideEnd = ek === "sovereign_domain_expansion" ? 0.095 : 0.14
             const hideStop = ek === "sovereign_domain_expansion" ? 0.080 : 0.12
@@ -11785,7 +12025,9 @@ function drawBloodSkyCreature(
     const euVoidCheck = life.encounterActive ? Math.max(0, Math.min(1, life.encounterAge / Math.max(0.5, life.encounterDur))) : -1
     const isVoidUltimateAura =
         life.encounterActive &&
-        (life.encounterKind === "sovereign_apocalypse" || life.encounterKind === "sovereign_scythe_judgement") &&
+        (life.encounterKind === "sovereign_apocalypse" ||
+            life.encounterKind === "sovereign_scythe_judgement" ||
+            life.encounterKind === "sovereign_orb_detonation") &&
         euVoidCheck >= 0.05 &&
         euVoidCheck < 0.92
     const isDivineUltimateAura =
@@ -11869,6 +12111,7 @@ function drawBloodSkyCreature(
                     (ekRender === "sovereign_domain_expansion" && euRender >= 0.04 && euRender < 0.94) ||
                     (ekRender === "sovereign_astral_orrery" && euRender >= 0.08 && euRender < 0.88) ||
                     (ekRender === "sovereign_runic_cataclysm" && euRender >= 0.08 && euRender < 0.88) ||
+                    (ekRender === "sovereign_orb_detonation" && euRender >= 0.06 && euRender < 0.88) ||
                     (ekRender === "abyssal_scythe" && euRender >= 0.08 && euRender < 0.86) ||
                     (ekRender === "boomerang_orbit" && euRender >= 0.12 && euRender < 0.84) ||
                     (ekRender === "abyssal_blink_flurry" && euRender >= 0.10 && euRender < 0.86) ||
@@ -11900,6 +12143,7 @@ function drawBloodSkyCreature(
                     (ekRender === "sovereign_domain_expansion" && euRender >= 0.04 && euRender < 0.94) ||
                     (ekRender === "sovereign_astral_orrery" && euRender >= 0.08 && euRender < 0.88) ||
                     (ekRender === "sovereign_runic_cataclysm" && euRender >= 0.08 && euRender < 0.88) ||
+                    (ekRender === "sovereign_orb_detonation" && euRender >= 0.06 && euRender < 0.90) ||
                     (ekRender === "abyssal_scythe" && euRender >= 0.08 && euRender < 0.86) ||
                     (ekRender === "boomerang_orbit" && euRender >= 0.14 && euRender < 0.84) ||
                     (ekRender === "abyssal_blink_flurry" && euRender >= 0.12 && euRender < 0.86) ||
@@ -12643,6 +12887,7 @@ function drawBloodSkyCreature(
                 (ekAura === "sovereign_domain_expansion" && euAura >= 0.04 && euAura < 0.95) ||
                 (ekAura === "sovereign_astral_orrery" && euAura >= 0.08 && euAura < 0.88) ||
                 (ekAura === "sovereign_runic_cataclysm" && euAura >= 0.08 && euAura < 0.88) ||
+                (ekAura === "sovereign_orb_detonation" && euAura >= 0.06 && euAura < 0.90) ||
                 (ekAura === "abyssal_scythe" && euAura >= 0.08 && euAura < 0.86) ||
                 (ekAura === "boomerang_orbit" && euAura >= 0.14 && euAura < 0.84) ||
                 (ekAura === "abyssal_blink_flurry" && euAura >= 0.12 && euAura < 0.86) ||
@@ -12680,9 +12925,9 @@ function drawBloodSkyCreature(
                 : euAura > 0.87
                   ? Math.max(0, 1 - easeOutCubic((euAura - 0.87) / 0.08)) * 0.88
                   : 0.94
-            : ekAura === "sovereign_apocalypse" || ekAura === "sovereign_scythe_judgement"
+            : ekAura === "sovereign_apocalypse" || ekAura === "sovereign_scythe_judgement" || ekAura === "sovereign_orb_detonation"
             ? euAura < 0.18
-                ? easeOutCubic((euAura - 0.08) / 0.10) * 1.15
+                ? easeOutCubic((euAura - 0.06) / 0.12) * 1.12
                 : euAura > 0.78
                   ? Math.max(0, 1 - easeOutCubic((euAura - 0.78) / 0.12)) * 1.15
                   : 1.22
@@ -12746,6 +12991,10 @@ function drawBloodSkyCreature(
                       ? Math.sin(((euAura - 0.54) / 0.30) * Math.PI) * 0.42
                       : hasFlameAura && ekAura === "sovereign_runic_cataclysm" && euAura >= 0.60 && euAura < 0.84
                         ? Math.sin(((euAura - 0.60) / 0.24) * Math.PI) * 0.40
+                        : hasFlameAura && ekAura === "sovereign_orb_detonation" && euAura >= 0.35 && euAura < 0.78
+                          ? euAura < 0.64
+                              ? Math.pow((euAura - 0.35) / 0.29, 1.3) * 0.46
+                              : (1 - (euAura - 0.64) / 0.14) * 0.52
                         : hasFlameAura && ekAura === "sovereign_apocalypse" && euAura >= 0.50 && euAura < 0.80
                       ? Math.sin(((euAura - 0.50) / 0.30) * Math.PI) * 0.46
                       : hasFlameAura && ekAura === "sovereign_scythe_judgement" && euAura >= 0.52 && euAura < 0.84
@@ -14165,6 +14414,86 @@ function drawBloodSkyCreature(
                 }
             }
         }
+    } else if (life.encounterActive && ekAura === "sovereign_orb_detonation" && euAura >= 0.06 && euAura < 0.66 && !figureHiddenInRift) {
+        // Phase 1 Charge-up & Phase 2 Rear Orb Layer (behind Sovereign's body)
+        const cVoid = SKY_CREATURE_VOID_PALETTE
+        const cxO = figBx
+        const cyO = figBy - 3
+        const chargeNorm = euAura < 0.64 ? Math.max(0, Math.min(1, (euAura - 0.06) / 0.58)) : Math.max(0, 1 - (euAura - 0.64) / 0.02)
+        const chargeEnv = euAura < 0.14 ? easeOutCubic((euAura - 0.06) / 0.08) : euAura >= 0.64 ? Math.max(0, 1 - (euAura - 0.64) / 0.02) : 1
+
+        // A. Subtle dark violet shroud condensing around Sovereign during Charge-up
+        const shroudR = Math.round(7 + chargeNorm * 9)
+        for (let oy = -shroudR - 3; oy <= shroudR + 3; oy++) {
+            for (let ox = -shroudR; ox <= shroudR; ox++) {
+                const dN = Math.hypot(ox * 1.08, oy * 0.85) / Math.max(1, shroudR)
+                if (dN > 1.0) continue
+                const dither = ((ox + oy + Math.floor(t * 14)) & 1) === 0
+                if (dN > 0.66 && !dither) continue
+                const sCol = dN < 0.42 ? cVoid.auraAbyss : dN < 0.74 ? cVoid.auraShadow : cVoid.auraDark
+                blendSkyPx(cxO + ox, cyO + oy, sCol, chargeEnv * (1 - dN) * (0.34 + chargeNorm * 0.28))
+            }
+        }
+
+        // B. Vertical Violet-White Resonance Pillar rising through Sovereign's crown & boots (0.14..0.64)
+        if (euAura >= 0.14 && euAura < 0.64) {
+            const pU = Math.min(1, (euAura - 0.14) / 0.50)
+            const pillarHalfH = Math.round(10 + easeOutCubic(pU) * 14)
+            const halfW = pU > 0.45 ? 2 : 1
+            for (let py = -pillarHalfH; py <= pillarHalfH; py++) {
+                const yf = Math.abs(py) / Math.max(1, pillarHalfH)
+                const colCenter = yf < 0.38 ? cVoid.eyeBlaze : yf < 0.72 ? cVoid.goldBright : cVoid.goldTrim
+                blendSkyPx(cxO, cyO + py, colCenter, (1 - yf * 0.85) * (0.42 + pU * 0.45))
+                if (halfW >= 2 && yf < 0.78) {
+                    const edgeCol = yf < 0.42 ? cVoid.haloRune : cVoid.auraMid
+                    blendSkyPx(cxO - 1, cyO + py, edgeCol, (1 - yf) * (0.28 + pU * 0.30))
+                    blendSkyPx(cxO + 1, cyO + py, edgeCol, (1 - yf) * (0.28 + pU * 0.30))
+                }
+            }
+        }
+
+        // C. Inward-Drawing Energy Particles & Pixel '+' Sparkles converging smoothly into Sovereign (0.08..0.54)
+        if (euAura >= 0.08 && euAura < 0.56) {
+            const gatherAlpha = euAura < 0.14 ? (euAura - 0.08) / 0.06 : euAura > 0.48 ? Math.max(0, 1 - (euAura - 0.48) / 0.08) : 1
+            for (let m = 0; m < 16; m++) {
+                const period = 0.85 - chargeNorm * 0.35
+                const loopU = ((t * 1.45) / period + m * 0.173) % 1
+                const rDist = (1 - loopU * loopU) * (15 + (m % 4) * 3.5)
+                const ang = m * 2.39996 + t * (1.6 + (m % 3) * 0.45) - loopU * 1.4
+                const px = Math.round(cxO + Math.cos(ang) * rDist)
+                const py = Math.round(cyO + Math.sin(ang) * rDist * 0.92)
+                const mCol = m % 4 === 0 ? cVoid.eyeBlaze : m % 3 === 0 ? cVoid.haloRune : m % 2 === 0 ? cVoid.goldBright : cVoid.goldTrim
+                const pA = gatherAlpha * Math.sin(loopU * Math.PI) * 0.92
+                blendSkyPx(px, py, mCol, pA)
+                if (m % 3 === 0 && rDist > 5) {
+                    blendSkyPx(px - 1, py, cVoid.goldTrim, pA * 0.65)
+                    blendSkyPx(px + 1, py, cVoid.goldTrim, pA * 0.65)
+                    blendSkyPx(px, py - 1, cVoid.goldTrim, pA * 0.65)
+                    blendSkyPx(px, py + 1, cVoid.goldTrim, pA * 0.65)
+                }
+            }
+        }
+
+        // D. Rising Swirling Wind-up Rings Behind Sovereign (0.12..0.37)
+        if (euAura >= 0.12 && euAura < 0.38) {
+            const ringPhase = (euAura - 0.12) / 0.26
+            const ringEnv = ringPhase < 0.2 ? ringPhase / 0.2 : ringPhase > 0.82 ? Math.max(0, (1 - ringPhase) / 0.18) : 1
+            for (let ringIdx = 0; ringIdx < 2; ringIdx++) {
+                const climb = ((ringPhase * 1.8 + ringIdx * 0.5) % 1)
+                const ryOff = Math.round(7 - climb * 11)
+                const rxRad = Math.round(8.5 + Math.sin(climb * Math.PI) * 3.5)
+                const tilt = ringIdx === 0 ? -0.22 : 0.24
+                for (let k = 0; k < 22; k++) {
+                    const a = (k / 22) * Math.PI * 2 + t * (ringIdx === 0 ? 4.2 : -4.8)
+                    if (Math.sin(a) >= 0) continue // back arc only; front arc drawn in foreground VFX!
+                    const lx = Math.cos(a) * rxRad
+                    const ly = Math.sin(a) * rxRad * 0.34
+                    const rx = Math.round(cxO + lx * Math.cos(tilt) - ly * Math.sin(tilt))
+                    const ry = Math.round(cyO + ryOff + lx * Math.sin(tilt) + ly * Math.cos(tilt))
+                    blendSkyPx(rx, ry, (k & 1) === 0 ? cVoid.goldBright : cVoid.haloRune, ringEnv * 0.72)
+                }
+            }
+        }
     }
 
     // 1B3. IDLE POWER-UP ASCENSION: Stage-Evolving Spectral Wings, Void Singularity Halo & Supreme Divine Mandala
@@ -14765,6 +15094,7 @@ function drawBloodSkyCreature(
             ekAura === "gate_barrage" ||
             ekAura === "sovereign_astral_orrery" ||
             ekAura === "sovereign_runic_cataclysm" ||
+            ekAura === "sovereign_orb_detonation" ||
             (hasFlameAura && burstSpike > 0.18) ||
             (puTimeline.active && fuAura >= 0.04 && fuAura < 0.94)
         if (showGauntletMagic && (puTimeline.active || (euAura >= 0.14 && euAura < 0.84))) {
@@ -16767,6 +17097,8 @@ function drawBloodKraken(
                             : Math.sin(eu * 96) > 0.15
                               ? 2.1
                               : 0.8
+                        : isEncounter && ek === "sovereign_orb_detonation" && eu >= 0.64 && eu < 0.88
+                          ? 5.2 * (1 - (eu - 0.64) / 0.24)
                         : isEncounter && ek === "sovereign_apocalypse" && eu >= 0.36 && eu < 0.88
                       ? eu >= 0.58
                           ? (eu < 0.65 ? 5.2 : 4.4 * (1 - (eu - 0.58) / 0.30))
@@ -17656,6 +17988,18 @@ function drawBloodKraken(
                 } else if (eu >= 0.35 && eu < 0.64 && Math.sin(eu * 96) > 0.25) {
                     headHitFlash = 0.65
                 }
+            } else if (ek === "sovereign_orb_detonation") {
+                flareEyes = eu >= 0.06 && eu < 0.64
+                lookDir = eu < 0.78 ? grabSide : 0
+                isBlink = eu >= 0.64 && eu < 0.78
+                if (eu >= 0.64 && eu < 0.88) {
+                    headHitFlash = eu < 0.73 ? 1.0 : Math.max(0, 1 - (eu - 0.73) / 0.15)
+                } else if (eu >= 0.56 && eu < 0.64) {
+                    headHitFlash = ((eu - 0.56) / 0.08) * 0.42
+                }
+                if (eu >= 0.68 && eu < 0.89) {
+                    dizzyLevel = Math.min(1, (0.89 - eu) / 0.18)
+                }
             } else if (ek === "sovereign_apocalypse") {
                 flareEyes = eu >= 0.06 && eu < 0.635
                 lookDir = eu < 0.74 ? grabSide : 0
@@ -17897,7 +18241,11 @@ function drawBloodKraken(
                               ? eu >= 0.42
                                   ? (eu - 0.44) / 0.19
                                   : (eu - 0.08) / 0.15
-                              : ek === "sovereign_apocalypse"
+                              : ek === "sovereign_orb_detonation"
+                                ? eu >= 0.36
+                                    ? (eu - 0.38) / 0.14
+                                    : (eu - 0.07) / 0.13
+                                : ek === "sovereign_apocalypse"
                             ? eu >= 0.38
                                 ? (eu - 0.40) / 0.16
                                 : (eu - 0.08) / 0.15
@@ -18475,6 +18823,20 @@ function drawBloodKraken(
                 const s3 = eu < 0.575 ? easeOutCubic((eu - 0.48) / 0.095) : Math.max(0, 1 - smoothstep01((eu - 0.575) / 0.065))
                 drawTargetedTentacle(kx - Math.round(15 * scale), waterY, Math.round(runPos.p3End.x), Math.round(runPos.p3End.y + 4), s3, recoilTremor, -1, -1, 3.4, 1.28, 1.04)
             }
+        } else if (ek === "sovereign_orb_detonation" && eu >= 0.20 && eu < 0.86) {
+            // Probing tendrils toward the gathering orb -> X-Guard defense wall at peak charge -> blown back by detonation!
+            const reachEnv =
+                eu < 0.30 ? easeOutCubic((eu - 0.20) / 0.10) : eu >= 0.64 ? Math.max(0, 1 - smoothstep01((eu - 0.64) / 0.20)) : 1
+            const xGuard = eu >= 0.50 && eu < 0.64 ? smoothstep01((eu - 0.50) / 0.10) : 0
+            const blowDrop = eu >= 0.64 ? smoothstep01(Math.min(1, (eu - 0.64) / 0.08)) * 20 : 0
+            if (eu < 0.52) {
+                const whipEnv = eu < 0.42 ? reachEnv : Math.max(0, 1 - (eu - 0.42) / 0.10)
+                drawTargetedTentacle(kx - Math.round(19 * scale), waterY, fx - Math.round(16 * scale), Math.min(waterY - 8, fy + 6), whipEnv, recoilTremor, -1, -1, 1.1, 1.25, 1.0)
+                drawTargetedTentacle(kx + Math.round(19 * scale), waterY, fx + Math.round(16 * scale), Math.min(waterY - 8, fy + 6), whipEnv, recoilTremor, 1, -1, 2.4, 1.25, 1.0)
+            }
+            const gTopY = Math.min(waterY - 6, Math.max(12, waterY - Math.round((22 + xGuard * 4) * scale) + blowDrop))
+            drawTargetedTentacle(kx - Math.round(15 * scale), waterY, headX + Math.round((xGuard * 6 - 4) * scale), gTopY, reachEnv, recoilTremor, 1, -1, 0.7, 1.15, 1.04)
+            drawTargetedTentacle(kx + Math.round(15 * scale), waterY, headX - Math.round((xGuard * 6 - 4) * scale), gTopY, reachEnv, recoilTremor, -1, -1, 2.1, 1.15, 1.04)
         } else if (ek === "abyssal_scythe" && eu >= 0.18 && eu < 0.88) {
             // 4 Towering Guard Tentacles: inner guard arms hold blade clash-stop until eu=0.552 -> severed cleanly!
             // Outer whips lunge toward Sovereign's aerial guard during Kraken's 0.26..0.40 counter-cast!
@@ -18861,6 +19223,22 @@ function drawBloodKraken(
                 drawSplash(headX + Math.round(17 * scale), waterY, sp, Math.round(11 * scale))
                 drawSplash(headX - Math.round(30 * scale), waterY, Math.min(0.99, sp * 1.18), Math.round(8 * scale))
                 drawSplash(headX + Math.round(30 * scale), waterY, Math.min(0.99, sp * 1.18), Math.round(8 * scale))
+            }
+        } else if (ek === "sovereign_orb_detonation") {
+            if (eu < 0.18) {
+                drawSplash(kx, waterY, eu / 0.18, Math.round(8 * scale))
+            } else if (eu >= 0.36 && eu < 0.54) {
+                const sp1 = ((eu - 0.36) * 4.5) % 1
+                drawSplash(headX + Math.round(Math.sin(eu * 44) * 14 * scale), waterY, sp1, Math.round(7 * scale))
+            } else if (eu >= 0.64 && eu < 0.96) {
+                const sp = (eu - 0.64) / 0.32
+                const blastX = Math.max(24, Math.min(artW - 24, fx))
+                drawSplash(blastX, waterY, Math.min(0.99, sp * 1.12), Math.round(17 * scale))
+                drawSplash(headX, waterY, Math.min(0.99, sp * 1.06), Math.round(15 * scale))
+                drawSplash(blastX - Math.round(20 * scale), waterY, sp, Math.round(11 * scale))
+                drawSplash(blastX + Math.round(20 * scale), waterY, sp, Math.round(11 * scale))
+                drawSplash(blastX - Math.round(34 * scale), waterY, Math.min(0.99, sp * 1.2), Math.round(8 * scale))
+                drawSplash(blastX + Math.round(34 * scale), waterY, Math.min(0.99, sp * 1.2), Math.round(8 * scale))
             }
         } else if (ek === "abyssal_scythe") {
             if (eu < 0.20) {
@@ -25843,6 +26221,298 @@ function drawBloodKraken(
                     }
                 }
             }
+        } else if (ek === "sovereign_orb_detonation") {
+            // ORB DETONATION (Pure Sorcery — 3 Phases matching violet pixel-art sprite sheet):
+            // Phase 1 (0.08..0.35): Stationary Charge-up (front orbital rings + subtle glow + inward sparkles)
+            // Phase 2 (0.35..0.64): Enveloping Cocoon (growing violet-magenta orb + accelerating pulse + deflected Kraken counter-bolts + star core)
+            // Phase 3 (0.64..0.92): Supernova Detonation (spiky blast + sky/water shockwaves + billowing purple clouds + square debris/+ sparkles + crater)
+            const cOrb = SKY_CREATURE_VOID_PALETTE
+            const orbWhite = pack("#FFFFFF")
+            const orbCx = fx
+            const orbCy = Math.round(fy - 3)
+
+            // Phase 1 Front Orbital Rings crossing in front of Sovereign (0.12..0.38)
+            if (eu >= 0.12 && eu < 0.38) {
+                const ringPhase = (eu - 0.12) / 0.26
+                const ringEnv = ringPhase < 0.2 ? ringPhase / 0.2 : ringPhase > 0.82 ? Math.max(0, (1 - ringPhase) / 0.18) : 1
+                for (let ringIdx = 0; ringIdx < 2; ringIdx++) {
+                    const climb = ((ringPhase * 1.8 + ringIdx * 0.5) % 1)
+                    const ryOff = Math.round(7 - climb * 11)
+                    const rxRad = Math.round(8.5 + Math.sin(climb * Math.PI) * 3.5)
+                    const tilt = ringIdx === 0 ? -0.22 : 0.24
+                    for (let k = 0; k < 22; k++) {
+                        const a = (k / 22) * Math.PI * 2 + t * (ringIdx === 0 ? 4.2 : -4.8)
+                        if (Math.sin(a) < 0) continue // front arc over Sovereign!
+                        const lx = Math.cos(a) * rxRad
+                        const ly = Math.sin(a) * rxRad * 0.34
+                        const rx = Math.round(orbCx + lx * Math.cos(tilt) - ly * Math.sin(tilt))
+                        const ry = Math.round(orbCy + ryOff + lx * Math.sin(tilt) + ly * Math.cos(tilt))
+                        blendGlobalPx(rx, ry, k % 4 === 0 ? orbWhite : (k & 1) === 0 ? cOrb.goldBright : cOrb.haloRune, ringEnv * 0.90)
+                    }
+                }
+            }
+
+            // Kraken Desperate Counter-Barrage vs Gathering Orb Shield (0.30..0.54)
+            if (eu >= 0.30 && eu < 0.54) {
+                const kU = (eu - 0.30) / 0.24
+                const kEnv = Math.sin(kU * Math.PI)
+                const castX = headX
+                const castY = waterY - Math.round(13 * scale)
+                drawKrakenMagicCircle(
+                    castX,
+                    castY,
+                    10 * scale,
+                    orbCx - castX,
+                    orbCy - castY,
+                    0.42,
+                    kU < 0.25 ? kU / 0.25 : 1,
+                    t * 2.2,
+                    kEnv * 0.88,
+                    2.7,
+                    true
+                )
+                for (let b = 0; b < 3; b++) {
+                    const cycle = (kU * 2.8 + b * 0.33) % 1
+                    const boltEndX = orbCx + (b - 1) * Math.round(5 * scale)
+                    const boltEndY = orbCy + Math.round(4 * scale)
+                    if (cycle < 0.52) {
+                        const fly = cycle / 0.52
+                        const curX = Math.round(castX + (boltEndX - castX) * fly)
+                        const curY = Math.round(castY + (boltEndY - castY) * fly)
+                        drawClashLightning(castX, castY, curX, curY, b * 3.1 + Math.floor(t * 20), P_GATE_SHARED.crimsonBright, cOrb.auraBright, kEnv * 0.88, 2.0)
+                    } else {
+                        const parryProg = (cycle - 0.52) / 0.48
+                        const impFade = Math.max(0, 1 - parryProg)
+                        drawHitStar(boltEndX, boltEndY, Math.round(4.5 * scale * impFade), orbWhite, cOrb.haloRune, impFade * kEnv)
+                        drawParryGuardVfx(boltEndX, boltEndY, orbCx < castX ? 1 : -1, parryProg, kEnv * 0.95, b * 1.9 + 3.2)
+                    }
+                }
+            }
+
+            // Phase 2: Enveloping Translucent Energy Orb (0.35..0.64) — grows & pulses faster as charge peaks!
+            if (eu >= 0.35 && eu < 0.645) {
+                const envU = Math.min(1, (eu - 0.35) / 0.29)
+                // Smoothly accelerating frequency ramp from 3 Hz up to ~20 Hz (integrated phase = zero discontinuity)
+                const phaseArg = 2 * Math.PI * (3.0 * envU + 8.5 * envU * envU) * 3.3
+                const pulse = 0.5 + 0.5 * Math.sin(phaseArg)
+                const expand = easeOutCubic(Math.min(1, envU * 1.15))
+                const orbR = Math.round((8.5 + expand * 9.0 + pulse * (0.7 + envU * 1.1)) * scale)
+                const rimWhiteBoost = envU > 0.72 ? (envU - 0.72) / 0.28 : 0
+
+                // Translucent swirling energy interior + glowing outer rim
+                for (let oy = -orbR - 2; oy <= orbR + 2; oy++) {
+                    for (let ox = -orbR - 2; ox <= orbR + 2; ox++) {
+                        const dist = Math.hypot(ox, oy)
+                        if (dist > orbR + 1.4) continue
+                        const px = orbCx + ox
+                        const py = orbCy + oy
+                        if (px < 0 || px >= artW || py < 0 || py >= artH) continue
+                        const dn = dist / Math.max(1, orbR)
+                        if (dn > 0.94 && dn <= 1.08) {
+                            const rimCol = pulse > 0.62 || rimWhiteBoost > 0.45 ? orbWhite : cOrb.goldBright
+                            blendGlobalPx(px, py, rimCol, 0.76 + pulse * 0.22)
+                        } else if (dn > 0.80 && dn <= 0.94) {
+                            blendGlobalPx(px, py, (Math.abs(ox + oy) & 1) === 0 ? cOrb.haloRune : cOrb.auraBright, 0.48 + pulse * 0.26)
+                        } else if (dn <= 0.80) {
+                            const swirl = Math.sin(Math.atan2(oy, ox) * 3 - t * (5 + envU * 8) + dn * 6)
+                            const innerAlpha = (0.14 + envU * 0.26 + pulse * 0.16) * (0.55 + 0.45 * dn)
+                            const fillCol =
+                                swirl > 0.45 && dn < 0.62
+                                    ? cOrb.haloRune
+                                    : dn < 0.42
+                                      ? cOrb.auraCrimson
+                                      : cOrb.auraMid
+                            blendGlobalPx(px, py, fillCol, innerAlpha)
+                        }
+                    }
+                }
+
+                // Twin Crisscrossing Tilted Orbital Rings around the Orb Cocoon
+                const ringRotBase = t * (3.2 + envU * 7.5)
+                for (let rIdx = 0; rIdx < 2; rIdx++) {
+                    const tilt = rIdx === 0 ? 0.46 : -0.48
+                    const rot = rIdx === 0 ? ringRotBase : -ringRotBase * 1.15
+                    const orbitRx = orbR * 1.24
+                    const orbitRy = orbR * 0.36
+                    const segs = Math.max(26, Math.round(orbR * 2.2))
+                    for (let k = 0; k < segs; k++) {
+                        const a = (k / segs) * Math.PI * 2 + rot
+                        const isFront = Math.sin(a) >= 0
+                        if (!isFront && (k & 1) === 1) continue
+                        const lx = Math.cos(a) * orbitRx
+                        const ly = Math.sin(a) * orbitRy
+                        const rx = Math.round(orbCx + lx * Math.cos(tilt) - ly * Math.sin(tilt))
+                        const ry = Math.round(orbCy + lx * Math.sin(tilt) + ly * Math.cos(tilt))
+                        const rCol = k % 5 === 0 ? orbWhite : (k & 1) === 0 ? cOrb.goldBright : cOrb.haloRune
+                        blendGlobalPx(rx, ry, rCol, (isFront ? 0.92 : 0.46) * (0.72 + pulse * 0.28))
+                    }
+                }
+
+                // Swirling Floating '+' Sparkles & Pixel Motes orbiting the Orb
+                const numOrbMotes = 8
+                for (let sm = 0; sm < numOrbMotes; sm++) {
+                    const sa = (sm / numOrbMotes) * Math.PI * 2 + t * (2.6 + envU * 4.5)
+                    const sr = orbR * (1.16 + 0.14 * Math.sin(t * 5 + sm))
+                    const sx = Math.round(orbCx + Math.cos(sa) * sr)
+                    const sy = Math.round(orbCy + Math.sin(sa) * sr * 0.88)
+                    const sCol = sm % 2 === 0 ? orbWhite : cOrb.goldBright
+                    blendGlobalPx(sx, sy, sCol, 0.88)
+                    if (sm % 2 === 0) {
+                        blendGlobalPx(sx - 1, sy, cOrb.haloRune, 0.72)
+                        blendGlobalPx(sx + 1, sy, cOrb.haloRune, 0.72)
+                        blendGlobalPx(sx, sy - 1, cOrb.haloRune, 0.72)
+                        blendGlobalPx(sx, sy + 1, cOrb.haloRune, 0.72)
+                    }
+                }
+
+                // Inner Chest Singularity Star intensifying right before Detonation (0.45..0.64)
+                if (envU >= 0.34) {
+                    const starU = (envU - 0.34) / 0.66
+                    const starR = Math.round((4 + starU * 11 + pulse * (2 + starU * 3)) * scale)
+                    drawHitStar(orbCx, orbCy, starR, orbWhite, cOrb.haloRune, 0.62 + starU * 0.38, 0.72)
+                }
+            }
+
+            // Phase 3: Supernova Detonation, Shockwaves, Purple Plasma Clouds, Square Debris & Lingering Crater (0.64..0.92)
+            if (eu >= 0.64 && eu < 0.92) {
+                const detU = Math.min(1, (eu - 0.64) / 0.28)
+                const fadeAll = detU > 0.76 ? Math.max(0, 1 - (detU - 0.76) / 0.24) : 1
+
+                // 3A. Multi-Ray Spiky Supernova Star Blast (first ~0.34 of detU)
+                if (detU < 0.36) {
+                    const bU = detU / 0.36
+                    const bEnv = bU < 0.20 ? easeOutCubic(bU / 0.20) : Math.max(0, 1 - (bU - 0.20) / 0.80)
+                    const blastMaxR = (18 + easeOutCubic(Math.min(1, bU * 1.5)) * 28) * scale
+                    // Bright expanding core sphere
+                    const coreR = Math.round(blastMaxR * (0.34 - bU * 0.16))
+                    for (let oy = -coreR; oy <= coreR; oy++) {
+                        for (let ox = -coreR; ox <= coreR; ox++) {
+                            const d = Math.hypot(ox, oy) / Math.max(1, coreR)
+                            if (d > 1) continue
+                            const cCol = d < 0.48 ? orbWhite : d < 0.78 ? cOrb.goldBright : cOrb.haloRune
+                            blendGlobalPx(orbCx + ox, orbCy + oy, cCol, bEnv * (1 - d * 0.35))
+                        }
+                    }
+                    // 12 Spiky Supernova Rays (4 cardinal long rays + 8 jagged secondary rays)
+                    const rayCount = 12
+                    for (let r = 0; r < rayCount; r++) {
+                        const baseAng = (r / rayCount) * Math.PI * 2 + (r % 3 === 0 ? 0 : 0.11 * Math.sin(r * 4.7))
+                        const lenMul = r % 3 === 0 ? 1.0 : r % 2 === 0 ? 0.78 : 0.60
+                        const rayLen = Math.round(blastMaxR * lenMul)
+                        const cosA = Math.cos(baseAng)
+                        const sinA = Math.sin(baseAng)
+                        const nx = -sinA
+                        const ny = cosA
+                        for (let step = 2; step <= rayLen; step++) {
+                            const f = step / Math.max(1, rayLen)
+                            const halfThick = Math.max(0, Math.round((1 - f) * (r % 3 === 0 ? 2.4 : 1.6)))
+                            for (let tW = -halfThick; tW <= halfThick; tW++) {
+                                const px = Math.round(orbCx + cosA * step + nx * tW)
+                                const py = Math.round(orbCy + sinA * step + ny * tW)
+                                const rCol =
+                                    f < 0.36 && Math.abs(tW) === 0
+                                        ? orbWhite
+                                        : f < 0.65
+                                          ? cOrb.goldBright
+                                          : Math.abs(tW) === halfThick
+                                            ? cOrb.auraDark
+                                            : cOrb.haloRune
+                                blendGlobalPx(px, py, rCol, bEnv * (1 - f * 0.55) * 0.96)
+                            }
+                        }
+                    }
+                }
+
+                // 3B. Expanding Sky Shockwave Ring + Kraken Lightning Impact
+                if (detU < 0.52) {
+                    const swU = detU / 0.52
+                    const swR = Math.round((10 + easeOutCubic(swU) * 44) * scale)
+                    const swA = (1 - swU) * 0.92
+                    const swSteps = Math.max(28, swR * 2)
+                    for (let k = 0; k < swSteps; k++) {
+                        const a = (k / swSteps) * Math.PI * 2
+                        const px = Math.round(orbCx + Math.cos(a) * swR)
+                        const py = Math.round(orbCy + Math.sin(a) * swR)
+                        if (px < 0 || px >= artW || py < 0 || py >= artH) continue
+                        blendGlobalPx(px, py, (k & 1) === 0 ? orbWhite : cOrb.goldBright, swA)
+                        if (swU < 0.45 && (k & 1) === 0) {
+                            const pxIn = Math.round(orbCx + Math.cos(a) * (swR - 1.5))
+                            const pyIn = Math.round(orbCy + Math.sin(a) * (swR - 1.5))
+                            blendGlobalPx(pxIn, pyIn, cOrb.haloRune, swA * 0.72)
+                        }
+                    }
+                    if (detU < 0.38) {
+                        const zA = (1 - detU / 0.38) * 0.95
+                        drawClashLightning(orbCx, orbCy, headX, waterY - Math.round(8 * scale), Math.floor(t * 24) + 1.5, orbWhite, cOrb.haloRune, zA, 3.0)
+                        drawHitStar(headX, waterY - Math.round(8 * scale), Math.round(12 * scale * (1 - detU / 0.38)), orbWhite, cOrb.auraBright, zA)
+                    }
+                }
+
+                // 3C. Billowing Violet Plasma Clouds & Tumbling Pixel Square Embers + '+' Sparkles (0.08..0.84)
+                if (detU >= 0.06 && detU < 0.88) {
+                    const cU = (detU - 0.06) / 0.82
+                    const cloudA = cU < 0.16 ? cU / 0.16 : Math.max(0, 1 - (cU - 0.16) / 0.84)
+                    for (let p = 0; p < 14; p++) {
+                        const ang = (p / 14) * Math.PI * 2 + p * 0.47
+                        const spread = easeOutCubic(Math.min(1, cU * 1.35)) * (11 + (p % 4) * 5.5) * scale
+                        const px = Math.round(orbCx + Math.cos(ang) * spread)
+                        const py = Math.round(orbCy + Math.sin(ang) * spread * 0.76 - cU * 4 * scale)
+                        const puffR = Math.max(1, Math.round((4.2 - cU * 2.2) * scale))
+                        for (let yy = -puffR; yy <= puffR; yy++) {
+                            for (let xx = -puffR; xx <= puffR; xx++) {
+                                if (Math.hypot(xx, yy) > puffR + 0.3) continue
+                                const pCol = Math.abs(xx) + Math.abs(yy) < puffR * 0.7 ? cOrb.auraCrimson : cOrb.auraDark
+                                blendGlobalPx(px + xx, py + yy, pCol, cloudA * 0.72)
+                            }
+                        }
+                    }
+                    // Square Ember Blocks & '+' Sparkles floating outward (matching sprite sheet Details)
+                    for (let deb = 0; deb < 18; deb++) {
+                        const angD = (deb / 18) * Math.PI * 2 + 0.35 * Math.sin(deb * 3.1)
+                        const spd = (15 + (deb % 5) * 6) * scale
+                        const dxD = Math.round(orbCx + Math.cos(angD) * spd * Math.pow(cU, 0.65))
+                        const dyD = Math.round(orbCy + Math.sin(angD) * spd * 0.78 * Math.pow(cU, 0.65) + cU * cU * 6 * scale)
+                        if (dxD < 2 || dxD >= artW - 2 || dyD < 2 || dyD >= artH - 2) continue
+                        const dFade = cloudA * 0.94
+                        if (deb % 3 === 0) {
+                            // Hollow 3x3 pixel square ember
+                            for (let sy = -1; sy <= 1; sy++) {
+                                for (let sx = -1; sx <= 1; sx++) {
+                                    if (sx === 0 && sy === 0) continue
+                                    blendGlobalPx(dxD + sx, dyD + sy, deb % 2 === 0 ? cOrb.goldBright : cOrb.haloRune, dFade)
+                                }
+                            }
+                        } else if (deb % 3 === 1) {
+                            // Crisp '+' sparkle
+                            blendGlobalPx(dxD, dyD, orbWhite, dFade)
+                            blendGlobalPx(dxD - 1, dyD, cOrb.haloRune, dFade * 0.85)
+                            blendGlobalPx(dxD + 1, dyD, cOrb.haloRune, dFade * 0.85)
+                            blendGlobalPx(dxD, dyD - 1, cOrb.haloRune, dFade * 0.85)
+                            blendGlobalPx(dxD, dyD + 1, cOrb.haloRune, dFade * 0.85)
+                        } else {
+                            // 2x2 bright mote
+                            blendGlobalPx(dxD, dyD, cOrb.goldBright, dFade)
+                            blendGlobalPx(dxD + 1, dyD, cOrb.haloRune, dFade * 0.85)
+                        }
+                    }
+                }
+
+                // 3D. Surface Water Shock-Crater Ring & Lingering Rising Motes (0.14..1.0)
+                if (detU >= 0.14) {
+                    const crU = (detU - 0.14) / 0.86
+                    const crRx = Math.round((10 + easeOutCubic(Math.min(1, crU * 1.2)) * 28) * scale)
+                    const crRy = Math.max(2, Math.round(crRx * 0.26))
+                    const crA = (1 - crU) * fadeAll * 0.90
+                    const crSteps = Math.max(26, crRx * 2)
+                    for (let k = 0; k < crSteps; k++) {
+                        const a = (k / crSteps) * Math.PI * 2 + t * 1.6
+                        const cxR = Math.round(orbCx + Math.cos(a) * crRx)
+                        const cyR = Math.round(waterY - 1 + Math.sin(a) * crRy)
+                        if (cxR < 1 || cxR >= artW - 1 || cyR < waterTop - 3 || cyR >= artH - 1) continue
+                        blendGlobalPx(cxR, cyR, (k & 1) === 0 ? orbWhite : cOrb.haloRune, crA)
+                    }
+                }
+            }
         } else if (ek === "abyssal_scythe") {
             // ABYSSAL REAPER SCYTHE: Overdrive Rift Amplification -> Plunge -> Cataclysmic Ocean Split -> Recall Seal Flash!
             const P_GATE = PORTAL_PALETTE
@@ -29138,6 +29808,7 @@ export default function PixelArtNight(props: any) {
             ptr.downT = 0
         }
         const onDown = (e: PointerEvent) => {
+            unlockOrbAudio()
             onMove(e)
             ptr.downT = 1
             if (!scene) return
@@ -29149,6 +29820,7 @@ export default function PixelArtNight(props: any) {
             if (!scene.isDay) {
                 if (scene.isBlood && skyLife.bloodTransDone && cy >= scene.waterTop) {
                     if (skyLife.encounterActive) {
+                        stopOrbAudio()
                         skyLife.encounterActive = false
                         skyLife.domainMix = 0
                         skyLife.krakenDisintegrateProg = 0
@@ -29338,6 +30010,7 @@ export default function PixelArtNight(props: any) {
                             return
                         }
                         if (skyLife.encounterActive) {
+                            stopOrbAudio()
                             skyLife.encounterActive = false
                             skyLife.domainMix = 0
                             skyLife.krakenDisintegrateProg = 0
@@ -29417,6 +30090,7 @@ export default function PixelArtNight(props: any) {
         let isPageVisible = typeof document !== "undefined" ? !document.hidden : true
 
         const stopLoop = () => {
+            stopOrbAudio()
             if (raf) {
                 cancelAnimationFrame(raf)
                 raf = 0
@@ -29505,6 +30179,7 @@ export default function PixelArtNight(props: any) {
                 skyLife.nextCatchIn = 5.0
                 skyLife.catchAge = -1
                 skyLife.encounterActive = false
+                stopOrbAudio()
                 skyLife.encounterKind = "boomerang_orbit"
                 skyLife.lastEncounterKind = null
                 skyLife.encounterBag = buildFeaturedEncounterBag()
@@ -30952,6 +31627,64 @@ export default function PixelArtNight(props: any) {
                             skyLife.flyerX = runPos.x
                             skyLife.flyerY = runPos.y
                             skyLife.flyerDir = runPos.dir
+                        } else if (ek === "sovereign_orb_detonation") {
+                            // Pure Sorcery Orb Detonation: Stationary Charge-up -> Accelerating Pulse Enveloping Orb -> Supernova Detonation!
+                            const chargeHumShake = eu >= 0.08 && eu < 0.35 ? ((eu - 0.08) / 0.27) * 0.85 : 0
+                            const envShake = eu >= 0.35 && eu < 0.64 ? 0.9 + ((eu - 0.35) / 0.29) * 1.95 : 0
+                            const detShake = eu >= 0.64 && eu < 0.91 ? (eu < 0.72 ? 5.8 : 4.5 * (1 - (eu - 0.64) / 0.27)) : 0
+                            skyLife.screenShakeAmp = Math.max(
+                                chargeHumShake,
+                                envShake,
+                                detShake,
+                                Math.max(0, skyLife.screenShakeAmp - realDt * 4.6)
+                            )
+
+                            // Stationary centering settle on launch (0.00..0.08), then Sovereign stops completely still inside the Orb!
+                            if (eu < 0.08) {
+                                const moveU = easeOutCubic(eu / 0.08)
+                                skyLife.flyerX = skyLife.flyerStartX + (skyLife.encounterOriginX - skyLife.flyerStartX) * moveU
+                                skyLife.flyerY = skyLife.flyerStartY + (skyLife.encounterOriginY - skyLife.flyerStartY) * moveU
+                            } else {
+                                skyLife.flyerX = skyLife.encounterOriginX
+                                skyLife.flyerY = skyLife.encounterOriginY
+                                skyLife.flyerPrevX = skyLife.encounterOriginX
+                                skyLife.flyerPrevY = skyLife.encounterOriginY
+                                skyLife.flyerVx = 0
+                            }
+                            skyLife.flyerDir = 1
+
+                            const anchorNorm = Math.max(0.16, Math.min(0.84, skyLife.encounterOriginX / Math.max(1, scene.artW)))
+                            if (eu < 0.82) {
+                                skyLife.krakenTargetX = anchorNorm
+                                skyLife.krakenTargetY = 0.06
+                            } else {
+                                skyLife.krakenTargetX = anchorNorm >= 0.5 ? 0.18 : 0.82
+                                skyLife.krakenTargetY = 0.65
+                            }
+
+                            if (prevEu < 0.09 && eu >= 0.09) {
+                                spawnKrakenBubbleBurst(skyLife, scene.artW, scene.artH, scene.waterTop, 11, true)
+                            }
+                            if (eu >= 0.07 && eu < 0.64) {
+                                const chargeFrac = (eu - 0.07) / 0.57
+                                const isEnveloping = eu >= 0.35
+                                const envU = isEnveloping ? (eu - 0.35) / 0.29 : 0
+                                const phaseArg = 2 * Math.PI * (3.0 * envU + 8.5 * envU * envU) * 3.3
+                                const pulseWave = isEnveloping ? 0.5 + 0.5 * Math.sin(phaseArg) : 0.5 + 0.5 * Math.sin(t * 6.0)
+                                updateOrbChargeAudio(chargeFrac, isEnveloping, pulseWave)
+                            }
+                            if (prevEu < 0.64 && eu >= 0.64) {
+                                triggerOrbDetonationAudio()
+                                spawnKrakenSmokeBurst(skyLife, scene.artW, scene.artH, scene.waterTop, 34, 34, true)
+                                spawnKrakenBubbleBurst(skyLife, scene.artW, scene.artH, scene.waterTop, 30, true)
+                            }
+                            if (eu >= 0.65 && eu < 0.90) {
+                                skyLife.encounterSmokeAcc += realDt
+                                while (skyLife.encounterSmokeAcc >= 0.06) {
+                                    skyLife.encounterSmokeAcc -= 0.06
+                                    spawnKrakenSmokeBurst(skyLife, scene.artW, scene.artH, scene.waterTop, 5, 22, eu < 0.82)
+                                }
+                            }
                         } else if (ek === "abyssal_scythe") {
                             // Scythe summoning -> Kraken counter-orbs vs Sovereign Warp-Dodge -> Scythe Clash-Stop -> Water-Splitting Cleave!
                             const roarShake = eu >= 0.08 && eu < 0.24 ? 1.15 * Math.sin(((eu - 0.08) / 0.16) * Math.PI) : 0
@@ -32305,6 +33038,7 @@ export default function PixelArtNight(props: any) {
                                 ek === "sovereign_scythe_judgement" ||
                                 ek === "sovereign_astral_orrery" ||
                                 ek === "sovereign_runic_cataclysm" ||
+                                ek === "sovereign_orb_detonation" ||
                                 ek === "abyssal_scythe" ||
                                 ek === "boomerang_orbit" ||
                                 ek === "abyssal_blink_flurry" ||
@@ -32333,6 +33067,7 @@ export default function PixelArtNight(props: any) {
 
                         if (skyLife.encounterAge >= skyLife.encounterDur) {
                             const wasDomainExpansion = skyLife.encounterKind === "sovereign_domain_expansion"
+                            stopOrbAudio()
                             skyLife.encounterActive = false
                             skyLife.domainMix = 0
                             skyLife.krakenDisintegrateProg = 0
@@ -33577,6 +34312,20 @@ export default function PixelArtNight(props: any) {
                 skyLife.encounterDur > 0
                     ? Math.max(0, Math.min(1, skyLife.encounterAge / skyLife.encounterDur))
                     : 0
+            const orbDetU =
+                !scene.isDay &&
+                scene.isBlood &&
+                skyLife.encounterActive &&
+                skyLife.encounterKind === "sovereign_orb_detonation" &&
+                skyLife.encounterDur > 0 &&
+                skyLife.encounterAge / skyLife.encounterDur >= 0.64 &&
+                skyLife.encounterAge / skyLife.encounterDur < 0.92
+                    ? (skyLife.encounterAge / skyLife.encounterDur - 0.64) / 0.28
+                    : 0
+            const orbSplitU =
+                orbDetU > 0.001 && orbDetU < 0.34
+                    ? Math.pow(1 - orbDetU / 0.34, 1.15) * (0.95 + 0.22 * Math.sin(t * 48))
+                    : 0
             const screenDetU = voidDetU
             const scytheSeverSnap =
                 scytheUltDetU >= 0.55 && scytheUltDetU < 0.70
@@ -33640,6 +34389,7 @@ export default function PixelArtNight(props: any) {
             const apocSplitPulse = Math.max(
                 domSplitPulse,
                 scytheSplitU,
+                orbSplitU,
                 puBreakSplit,
                 screenDetU > 0.001 && screenDetU < 0.34
                     ? Math.pow(1 - screenDetU / 0.34, 1.15) * (0.95 + 0.25 * Math.sin(t * 48))
@@ -33660,6 +34410,10 @@ export default function PixelArtNight(props: any) {
             const coolBloomEnv =
                 isExitFx && exitU >= 0.12 && exitU < 0.80
                     ? Math.sin(((exitU - 0.12) / 0.68) * Math.PI)
+                    : 0
+            const orbBloomEnv =
+                orbDetU > 0.001 && orbDetU < 0.64
+                    ? Math.pow(1 - orbDetU / 0.64, 1.25)
                     : 0
             const apocBloomEnv =
                 screenDetU > 0.001 && screenDetU < 0.62
@@ -33862,14 +34616,36 @@ export default function PixelArtNight(props: any) {
                 ctx.restore()
             }
 
-            const vigAlpha = Math.min(0.88, (adv.vignette > 0 ? (adv.vignette / 100) * 0.85 : 0) + bloomEnv * 0.24 + coolBloomEnv * 0.14 + apocBloomEnv * 0.34 + skyLife.domainMix * 0.22)
+            // Orb Detonation Radial Lavender-Violet Screen Bloom & Brief Detonation Flash
+            if (orbBloomEnv > 0.02) {
+                const orbScrX = drawX + (skyLife.flyerX / Math.max(1, artW)) * drawW
+                const orbScrY = drawY + ((skyLife.flyerY - 3) / Math.max(1, artH)) * drawH
+                const maxOrbR = Math.hypot(cw, ch) * (0.36 + 0.50 * (1 - orbBloomEnv))
+                ctx.save()
+                ctx.globalCompositeOperation = "screen"
+                const oGrad = ctx.createRadialGradient(orbScrX, orbScrY, 0, orbScrX, orbScrY, maxOrbR)
+                oGrad.addColorStop(0, `rgba(255, 255, 255, ${(0.56 * orbBloomEnv).toFixed(3)})`)
+                oGrad.addColorStop(0.22, `rgba(232, 121, 249, ${(0.40 * orbBloomEnv).toFixed(3)})`)
+                oGrad.addColorStop(0.56, `rgba(147, 51, 234, ${(0.24 * orbBloomEnv).toFixed(3)})`)
+                oGrad.addColorStop(1, "rgba(0, 0, 0, 0)")
+                ctx.fillStyle = oGrad
+                ctx.fillRect(0, 0, cw, ch)
+                if (orbDetU < 0.095) {
+                    const oFlashA = Math.pow(1 - orbDetU / 0.095, 1.45) * 0.46
+                    ctx.fillStyle = `rgba(250, 232, 255, ${oFlashA.toFixed(3)})`
+                    ctx.fillRect(0, 0, cw, ch)
+                }
+                ctx.restore()
+            }
+
+            const vigAlpha = Math.min(0.88, (adv.vignette > 0 ? (adv.vignette / 100) * 0.85 : 0) + bloomEnv * 0.24 + coolBloomEnv * 0.14 + Math.max(apocBloomEnv, orbBloomEnv) * 0.34 + skyLife.domainMix * 0.22)
             if (vigAlpha > 0.01) {
                 const r = Math.sqrt(cw * cw + ch * ch) / 2
                 const g = ctx.createRadialGradient(cw / 2, ch / 2, r * 0.35, cw / 2, ch / 2, r)
                 g.addColorStop(0, "rgba(0,0,0,0)")
                 g.addColorStop(
                     1,
-                    (apocBloomEnv > 0.05 || skyLife.domainMix > 0.2) && adv.vignette <= 0
+                    (apocBloomEnv > 0.05 || orbBloomEnv > 0.05 || skyLife.domainMix > 0.2) && adv.vignette <= 0
                         ? `rgba(22,2,36,${vigAlpha})`
                         : bloomEnv > 0.05 && adv.vignette <= 0
                           ? `rgba(72,4,14,${vigAlpha})`
@@ -33905,6 +34681,7 @@ export default function PixelArtNight(props: any) {
 
         return () => {
             stopLoop()
+            destroyOrbAudio()
             io.disconnect()
             document.removeEventListener("visibilitychange", onVisibility)
             ro.disconnect()
