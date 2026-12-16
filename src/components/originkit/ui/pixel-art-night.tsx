@@ -371,195 +371,6 @@ function buildFeaturedEncounterBag(): EncounterKind[] {
     return buildEncounterBag()
 }
 
-type OrbAudioNodes = {
-    ctx: AudioContext
-    master: GainNode
-    humOscA: OscillatorNode
-    humOscB: OscillatorNode
-    subOsc: OscillatorNode
-    pulseGain: GainNode
-    chargeGain: GainNode
-    filter: BiquadFilterNode
-    noiseBuf: AudioBuffer
-}
-
-let orbAudioNodes: OrbAudioNodes | null = null
-
-function ensureOrbAudio(fromGesture: boolean): OrbAudioNodes | null {
-    if (typeof window === "undefined") return null
-    if (!orbAudioNodes) {
-        if (!fromGesture) return null
-        const AudioCtxCtor =
-            window.AudioContext ||
-            (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
-        if (!AudioCtxCtor) return null
-        try {
-            const ctx = new AudioCtxCtor()
-            const master = ctx.createGain()
-            master.gain.value = 0.28
-            master.connect(ctx.destination)
-
-            const filter = ctx.createBiquadFilter()
-            filter.type = "lowpass"
-            filter.frequency.value = 340
-            filter.Q.value = 2.8
-
-            const pulseGain = ctx.createGain()
-            pulseGain.gain.value = 1
-
-            const chargeGain = ctx.createGain()
-            chargeGain.gain.value = 0
-
-            const humOscA = ctx.createOscillator()
-            humOscA.type = "triangle"
-            humOscA.frequency.value = 108
-
-            const humOscB = ctx.createOscillator()
-            humOscB.type = "sawtooth"
-            humOscB.frequency.value = 162
-
-            const subOsc = ctx.createOscillator()
-            subOsc.type = "sine"
-            subOsc.frequency.value = 54
-
-            const gA = ctx.createGain()
-            gA.gain.value = 0.55
-            const gB = ctx.createGain()
-            gB.gain.value = 0.22
-            const gSub = ctx.createGain()
-            gSub.gain.value = 0.50
-
-            humOscA.connect(gA)
-            humOscB.connect(gB)
-            subOsc.connect(gSub)
-            gA.connect(filter)
-            gB.connect(filter)
-            gSub.connect(filter)
-            filter.connect(pulseGain)
-            pulseGain.connect(chargeGain)
-            chargeGain.connect(master)
-
-            const len = Math.floor(ctx.sampleRate * 1.1)
-            const noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate)
-            const ch = noiseBuf.getChannelData(0)
-            for (let i = 0; i < len; i++) {
-                ch[i] = Math.random() * 2 - 1
-            }
-
-            humOscA.start()
-            humOscB.start()
-            subOsc.start()
-
-            orbAudioNodes = {
-                ctx,
-                master,
-                humOscA,
-                humOscB,
-                subOsc,
-                pulseGain,
-                chargeGain,
-                filter,
-                noiseBuf,
-            }
-        } catch {
-            return null
-        }
-    }
-    if (fromGesture && orbAudioNodes.ctx.state === "suspended") {
-        void orbAudioNodes.ctx.resume().catch(() => {})
-    }
-    return orbAudioNodes
-}
-
-function unlockOrbAudio() {
-    ensureOrbAudio(true)
-}
-
-function updateOrbChargeAudio(chargeFrac: number, isEnveloping: boolean, pulseWave: number) {
-    const nodes = orbAudioNodes
-    if (!nodes || nodes.ctx.state !== "running") return
-    const now = nodes.ctx.currentTime
-    const f = Math.max(0, Math.min(1, chargeFrac))
-    const baseFreq = 106 + f * f * 295
-    const throb = isEnveloping ? 0.55 + 0.45 * pulseWave : 0.92 + 0.08 * pulseWave
-    const envGain = f < 0.08 ? f / 0.08 : 1
-    nodes.humOscA.frequency.setTargetAtTime(baseFreq, now, 0.03)
-    nodes.humOscB.frequency.setTargetAtTime(baseFreq * 1.498, now, 0.03)
-    nodes.subOsc.frequency.setTargetAtTime(baseFreq * 0.5, now, 0.03)
-    nodes.filter.frequency.setTargetAtTime(280 + f * 1550 + (isEnveloping ? pulseWave * 420 : 0), now, 0.025)
-    nodes.pulseGain.gain.setTargetAtTime(throb, now, 0.018)
-    nodes.chargeGain.gain.setTargetAtTime((0.12 + f * 0.24) * envGain, now, 0.03)
-}
-
-function stopOrbAudio() {
-    const nodes = orbAudioNodes
-    if (!nodes || nodes.ctx.state !== "running") return
-    const now = nodes.ctx.currentTime
-    nodes.chargeGain.gain.setTargetAtTime(0, now, 0.025)
-    nodes.pulseGain.gain.setTargetAtTime(1, now, 0.025)
-}
-
-function triggerOrbDetonationAudio() {
-    const nodes = orbAudioNodes
-    if (!nodes || nodes.ctx.state !== "running") return
-    const ctx = nodes.ctx
-    const now = ctx.currentTime
-    nodes.chargeGain.gain.setTargetAtTime(0, now, 0.01)
-    try {
-        const boomSub = ctx.createOscillator()
-        const boomGain = ctx.createGain()
-        boomSub.type = "sine"
-        boomSub.frequency.setValueAtTime(145, now)
-        boomSub.frequency.exponentialRampToValueAtTime(28, now + 0.85)
-        boomGain.gain.setValueAtTime(0.65, now)
-        boomGain.gain.exponentialRampToValueAtTime(0.001, now + 0.95)
-        boomSub.connect(boomGain)
-        boomGain.connect(nodes.master)
-        boomSub.start(now)
-        boomSub.stop(now + 0.98)
-
-        const noiseSrc = ctx.createBufferSource()
-        noiseSrc.buffer = nodes.noiseBuf
-        const noiseFilter = ctx.createBiquadFilter()
-        noiseFilter.type = "lowpass"
-        noiseFilter.frequency.setValueAtTime(2100, now)
-        noiseFilter.frequency.exponentialRampToValueAtTime(110, now + 0.88)
-        const noiseGain = ctx.createGain()
-        noiseGain.gain.setValueAtTime(0.55, now)
-        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.95)
-        noiseSrc.connect(noiseFilter)
-        noiseFilter.connect(noiseGain)
-        noiseGain.connect(nodes.master)
-        noiseSrc.start(now)
-        noiseSrc.stop(now + 0.98)
-
-        const chime = ctx.createOscillator()
-        const chimeGain = ctx.createGain()
-        chime.type = "sine"
-        chime.frequency.setValueAtTime(587, now)
-        chime.frequency.exponentialRampToValueAtTime(293, now + 0.72)
-        chimeGain.gain.setValueAtTime(0.18, now)
-        chimeGain.gain.exponentialRampToValueAtTime(0.001, now + 0.75)
-        chime.connect(chimeGain)
-        chimeGain.connect(nodes.master)
-        chime.start(now)
-        chime.stop(now + 0.78)
-    } catch {
-        // Ignore transient audio scheduling error
-    }
-}
-
-function destroyOrbAudio() {
-    if (!orbAudioNodes) return
-    const ctx = orbAudioNodes.ctx
-    orbAudioNodes = null
-    try {
-        void ctx.close()
-    } catch {
-        // Ignore close error
-    }
-}
-
 type KrakenPose = {
     headVis: number
     headOffX: number
@@ -1536,12 +1347,12 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
         life.bloodExitScene.artW === artW &&
         life.bloodExitScene.hzTop === hzTop
     const exitU = isExitingBlood ? Math.max(0, Math.min(1, life.bloodExitAge / Math.max(0.5, life.bloodExitDur))) : 1
-    const phaseTick = isBlood || isExitingBlood ? Math.round(life.moonPhase * 120) : 0
-    const transTick = isTransitioning ? Math.floor(transU * 180) : isExitingBlood ? 1000 + Math.floor(exitU * 180) : -1
+    const phaseTick = isBlood || isExitingBlood ? Math.round(life.moonPhase * 180) : 0
+    const transTick = isTransitioning ? Math.floor(transU * 240) : isExitingBlood ? 1000 + Math.floor(exitU * 180) : -1
 
     const shift = ((Math.floor(t * 4.5) % tileW) + tileW) % tileW
     const starTick = isDay ? 0 : Math.floor(t * 4)
-    const motionTick = isDay || isBlood || isExitingBlood || life.meteors.length > 0 ? Math.floor(t * 16) : starTick
+    const motionTick = isDay || isBlood || isExitingBlood || life.meteors.length > 0 ? Math.floor(t * (isTransitioning ? 28 : 16)) : starTick
     if (
         shift === scene.lastCloudShift &&
         starTick === scene.lastStarTick &&
@@ -1602,6 +1413,36 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
         isTransitioning && transU >= 0.24 && transU < 0.86
             ? moonR + easeOutCubic(Math.min(1, (transU - 0.24) / 0.62)) * maxTransDist * 0.72
             : -10
+    const morphSweep = isBlood ? Math.max(0, Math.min(1, phaseAngle / BLOOD_CRESCENT_PHASE)) : 1
+    const morphActiveEnv = isTransitioning && morphSweep > 0.01 && morphSweep < 0.99 ? Math.sin(morphSweep * Math.PI) : 0
+    const biteGatherEnv = isTransitioning && transU >= 0.03 && transU < 0.25 ? Math.sin(((transU - 0.03) / 0.22) * Math.PI) : 0
+    const implodeShadowR =
+        isTransitioning && transU >= 0.03 && transU < 0.24
+            ? moonR * (2.35 - 1.42 * easeOutCubic((transU - 0.03) / 0.21))
+            : -10
+    const lockSnapEnv =
+        isTransitioning && transU >= 0.75 && transU < 0.98
+            ? Math.sin(((transU - 0.75) / 0.23) * Math.PI)
+            : 0
+    const crescentLockRingR =
+        isTransitioning && transU >= 0.77 && transU < 0.99
+            ? moonR + easeOutCubic(Math.min(1, (transU - 0.77) / 0.22)) * (moonR * 2.5 + 18)
+            : -10
+    const shShift = 2.05 - 1.59 * morphSweep
+    const shR = 0.86
+    const biteAng = auraAngle0 + Math.PI
+    const hasMovingCusps = isTransitioning && shShift > 1 - shR + 0.02 && shShift < 1 + shR - 0.02
+    const cuspHalfSpan = hasMovingCusps
+        ? Math.acos(Math.max(-1, Math.min(1, (1 + shShift * shShift - shR * shR) / (2 * shShift))))
+        : 0
+    const cuspAngA = biteAng + cuspHalfSpan
+    const cuspAngB = biteAng - cuspHalfSpan
+    const angWrapDiff = (a: number, b: number) => {
+        let dAng = (a - b) % (Math.PI * 2)
+        if (dAng > Math.PI) dAng -= Math.PI * 2
+        if (dAng < -Math.PI) dAng += Math.PI * 2
+        return Math.abs(dAng)
+    }
 
     // Staged Blood Moon -> Night Pixel un-veil metrics
     const cCoolFlare = pack("#E0F2FE")
@@ -1665,51 +1506,77 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
         const sweepFrac = Math.max(0, Math.min(1, exitPhaseAng / BLOOD_CRESCENT_PHASE))
         const shadowShift = 2.05 - 1.59 * sweepFrac
         const shadowR = 0.86
-        const dShadow = Math.hypot(nx + cresDirX * shadowShift, ny + cresDirY * shadowShift)
+        const sdx = nx + cresDirX * shadowShift
+        const sdy = ny + cresDirY * shadowShift
+        const dShadow = Math.hypot(sdx, sdy)
         const rawClear = dShadow - shadowR
         const litDist = rawClear + terrain * 0.022
         const sphAlign = nx * cresDirX + ny * cresDirY + nz * 0.35
 
+        // Animated eclipse-plasma serrations along the sweeping terminator during transition
+        const carveActive = isTransitioning && sweepFrac > 0.01 && sweepFrac < 0.99 ? Math.sin(sweepFrac * Math.PI) : 0
+        const shadowAng = carveActive > 0.01 ? Math.atan2(sdy, sdx) : 0
+        const carveWave =
+            carveActive > 0.01
+                ? ((Math.sin(shadowAng * 9 - t * 12) * 0.55 + Math.sin(shadowAng * 17 + t * 16) * 0.45) * 0.034 +
+                      terrain * 0.028) *
+                  carveActive
+                : 0
+        const carvedClear = rawClear + carveWave
+        const carvedLit = litDist + carveWave * 0.85
+
         if (ct === 1 || ct === 2 || ct === 3) {
             const cCol = ct === 1 ? mCloud1 : ct === 2 ? mCloud2 : mCloud3
-            if (ct === 1 && litDist > 0.06) {
-                return mixPacked(cCol, cCrescRed, Math.min(0.42, litDist * 0.85))
+            if (ct === 1 && carvedLit > 0.06) {
+                return mixPacked(cCol, cCrescRed, Math.min(0.42, carvedLit * 0.85))
             }
             return cCol
         }
 
         if (maskVal === 3) {
+            const rimAng = Math.atan2(dy, dx)
+            // Twin diamond-ring cusp hotspots riding the moving shadow intersection points
+            if (hasMovingCusps || lockSnapEnv > 0.06) {
+                const cuspNear = hasMovingCusps
+                    ? Math.min(angWrapDiff(rimAng, cuspAngA), angWrapDiff(rimAng, cuspAngB))
+                    : Math.min(angWrapDiff(rimAng, auraAngle0 - 2.08), angWrapDiff(rimAng, auraAngle0 + 2.08))
+                const cuspFocus = Math.max(morphActiveEnv, lockSnapEnv * 1.15)
+                if (cuspNear < 0.30 && cuspFocus > 0.08) {
+                    const cGlow = (1 - cuspNear / 0.30) * Math.min(1, cuspFocus)
+                    if (cGlow > 0.62) return cCrescRim
+                    if (cGlow > 0.34) return cTransFlare
+                    return cCrescCoral
+                }
+            }
             // Dynamic outer limb rim: blazing scarlet/diamond-rose flare on eclipse totality during transition
             if (totalityEnv > 0.15) {
-                const rimAng = Math.atan2(dy, dx)
                 const flareWave = 0.5 + 0.5 * Math.sin(t * 14 + rimAng * 4)
                 return totalityEnv > 0.68 && flareWave > 0.55 ? cTransFlare : totalityEnv > 0.42 ? mRing : mRingIn
             }
             if (coolEclipseEnv > 0.15) {
-                const rimAng = Math.atan2(dy, dx)
                 const flareWave = 0.5 + 0.5 * Math.sin(t * 12 + rimAng * 4)
                 return coolEclipseEnv > 0.56 && flareWave > 0.5 ? cCoolFlare : mRing
             }
-            if (litDist > 0.36) return ((x ^ y) & 1) === 0 ? cCrescRim : cCrescCoral
-            if (litDist > 0.12) return ((x ^ y) & 1) === 0 || litDist > 0.24 ? cCrescCoral : cCrescRed
-            if (litDist > 0.0) return mRingIn
+            if (carvedLit > 0.36) return ((x ^ y) & 1) === 0 ? cCrescRim : cCrescCoral
+            if (carvedLit > 0.12) return ((x ^ y) & 1) === 0 || carvedLit > 0.24 ? cCrescCoral : cCrescRed
+            if (carvedLit > 0.0) return mRingIn
             // Shadowed side preserves a crisp subtle dark lunar limb silhouette against the blood sky
             return terrain > 0.18 ? cUmbra2 : cUmbra1
         }
 
         if (ct === 4 && (x & 1) === 0) {
-            return litDist > 0.02 ? cCrescRed : cUmbra1
+            return carvedLit > 0.02 ? cCrescRed : cUmbra1
         }
 
         const bayerVal = BAYER[(x & 1) + ((y & 1) << 1)]
         let baseMoonCol: number
-        if (litDist > 0.0) {
+        if (carvedLit > 0.0) {
             // Luminous curvy Blood Crescent with recessed inner shadow terminator rim, textured craters & breathing rim glow
-            const innerCurveStep = Math.min(1, litDist / 0.12)
-            const innerGlowPulse = litDist < 0.12 ? auraShimmer * 0.24 : 0
-            const outerSwell = d > rSafe * 0.76 && litDist > 0.12 ? 0.55 + auraBreath * 0.22 : 0
-            const craterRim = terrain > 0.34 && litDist > 0.14 ? 0.42 : terrain < -0.28 ? -0.38 : 0
-            const hornDim = Math.max(0, Math.min(1, (litDist + 0.02) / 0.20))
+            const innerCurveStep = Math.min(1, carvedLit / 0.12)
+            const innerGlowPulse = carvedLit < 0.12 ? auraShimmer * 0.24 : 0
+            const outerSwell = d > rSafe * 0.76 && carvedLit > 0.12 ? 0.55 + auraBreath * 0.22 : 0
+            const craterRim = terrain > 0.34 && carvedLit > 0.14 ? 0.42 : terrain < -0.28 ? -0.38 : 0
+            const hornDim = Math.max(0, Math.min(1, (carvedLit + 0.02) / 0.20))
             const shade =
                 1.05 +
                 innerCurveStep * 1.45 +
@@ -1721,38 +1588,76 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
             const minIdx = hornDim < 0.45 ? 1 : 2
             const idx = Math.max(minIdx, Math.min(5, Math.floor(shade + bayerVal)))
             baseMoonCol =
-                litDist > 0.36 && terrain > 0.40 && d < rSafe * 0.90 && ((x + y) & 3) === 0
+                carvedLit > 0.36 && terrain > 0.40 && d < rSafe * 0.90 && ((x + y) & 3) === 0
                     ? cCrescRim
                     : crescentMoonPal[idx]
-        } else if (litDist > -0.055) {
+        } else if (carvedLit > -0.055) {
             // Subtle concave dark-crimson lunar terminator band with gently flickering aura rim
-            const term = (litDist + 0.055) / 0.055
+            const term = (carvedLit + 0.055) / 0.055
             const termPulse = 0.5 + 0.5 * Math.sin(Math.atan2(dy, dx) * 5 - t * 2.8)
             const tShade = term * 1.4 + terrain * 0.35 + bayerVal * 0.75 + termPulse * 0.22
             baseMoonCol = tShade > 1.38 ? cCrescShadow : tShade > 1.05 ? cCrescUmbra : cUmbra2
         } else {
             // Full spherical moon covered by deep eclipse shadow, keeping subtle textured craters & earthshine visible
-            const nearLit = Math.max(0, 1 - Math.abs(litDist) / 0.45) * (0.35 + auraBreath * 0.08)
+            const nearLit = Math.max(0, 1 - Math.abs(carvedLit) / 0.45) * (0.35 + auraBreath * 0.08)
             const earthShade = 0.75 + nearLit + terrain * 0.55 - (1 - nz) * 0.35
             const uIdx = Math.max(0, Math.min(2, Math.floor(earthShade + bayerVal * 0.85)))
             baseMoonCol = umbraMoonPal[uIdx]
         }
 
-        // Single phase-change sweep highlight & early umbral eclipse shadow during transition into Crescent
-        if (isTransitioning && transU < 0.30) {
-            const umbProg = Math.min(1, transU / 0.28)
-            const umbCenter = (umbProg - 0.52) * 2.15
-            const umbDist = Math.hypot(nx - umbCenter * 0.85, ny + umbCenter * 0.45)
-            const umbShade = Math.max(0, Math.min(1, (0.98 - umbDist) / 0.22))
-            if (umbShade > 0.08) {
-                baseMoonCol = mixPacked(baseMoonCol, mMoonPal[0], umbShade * (1 - umbProg * 0.32) * 0.72)
+        // Act 1: Shadow bite anticipation gathering on the dark-side limb before carve sweep accelerates
+        if (isTransitioning && transU < 0.26) {
+            const biteBias = Math.max(0, -(nx * cresDirX + ny * cresDirY))
+            const umbProg = Math.min(1, transU / 0.24)
+            if (biteBias > 0.25) {
+                const gatherAmt = Math.min(1, (biteBias - 0.25) / 0.65) * umbProg
+                baseMoonCol = mixPacked(baseMoonCol, mMoonPal[0], gatherAmt * 0.65)
+                if (biteBias > 0.68 && d > rSafe * 0.82 && umbProg > 0.35) {
+                    const edgeSpark = (biteBias - 0.68) / 0.32
+                    baseMoonCol = mixPacked(baseMoonCol, ((x ^ y) & 1) === 0 ? cTransFlare : cCrescCoral, edgeSpark * umbProg * 0.85)
+                }
             }
-        } else if (isTransitioning && transU >= 0.16 && transU < 0.88 && Math.abs(rawClear) < 0.07) {
-            const sweepEnv = Math.sin(((transU - 0.16) / 0.72) * Math.PI)
-            const rimStrength = (1 - Math.abs(rawClear) / 0.07) * sweepEnv * 0.82
-            if (rimStrength > 0.08) {
-                baseMoonCol = mixPacked(baseMoonCol, ((x ^ y) & 1) === 0 ? cCrescCore : cCrescRed, rimStrength)
+        }
+
+        // Act 2: Multi-tier molten terminator fire rim & smoldering crimson magma veins inside newly carved umbra
+        if (isTransitioning && sweepFrac > 0.02 && transU < 0.94) {
+            const termEnv =
+                transU < 0.80
+                    ? Math.min(1, 0.28 + Math.sin(Math.min(1, sweepFrac) * Math.PI) * 0.92)
+                    : Math.max(0, 1 - (transU - 0.80) / 0.14)
+            if (termEnv > 0.05) {
+                if (Math.abs(carvedClear) < 0.026) {
+                    const coreMix = (1 - Math.abs(carvedClear) / 0.026) * termEnv
+                    baseMoonCol = mixPacked(baseMoonCol, ((x ^ y) & 1) === 0 ? cCrescRim : cTransFlare, Math.min(0.96, 0.52 + coreMix * 0.48))
+                } else if (carvedClear >= 0.026 && carvedClear < 0.105) {
+                    const fNorm = 1 - (carvedClear - 0.026) / 0.079
+                    const fCol = fNorm > 0.62 ? cCrescCore : fNorm > 0.30 ? cCrescCoral : cCrescRed
+                    baseMoonCol = mixPacked(baseMoonCol, fCol, fNorm * termEnv * 0.90)
+                } else if (carvedClear <= -0.026 && carvedClear > -0.10) {
+                    const sNorm = 1 - (Math.abs(carvedClear) - 0.026) / 0.074
+                    const sCol = ((x + y + motionTick) & 1) === 0 && sNorm > 0.48 ? cCrescRed : cCrescMid
+                    baseMoonCol = mixPacked(baseMoonCol, sCol, sNorm * termEnv * 0.78)
+                }
+
+                // Cooling crimson-rose ember cracks shimmering briefly behind the encroaching umbral front
+                if (carvedClear <= -0.035 && carvedClear > -0.58) {
+                    const trailHeat =
+                        (1 - (Math.abs(carvedClear) - 0.035) / 0.545) *
+                        (transU < 0.82 ? 1 : Math.max(0, 1 - (transU - 0.82) / 0.12))
+                    const fracture = Math.sin(nx * 15 + ny * 11 + Math.cos(nx * 9 - ny * 13) * 1.55 + t * 0.8)
+                    if ((fracture > 0.62 || terrain > 0.26) && trailHeat > 0.10) {
+                        const veinCol = fracture > 0.84 ? cCrescCoral : terrain > 0.34 ? cCrescRed : cCrescMid
+                        const veinAlpha = trailHeat * (fracture > 0.84 ? 0.78 : 0.48)
+                        baseMoonCol = mixPacked(baseMoonCol, veinCol, veinAlpha)
+                    }
+                }
             }
+        }
+
+        // Act 3: Crisp Crescent-Lock rim flash as the shadow settles into the final Blood Crescent
+        if (lockSnapEnv > 0.05 && carvedLit > 0 && carvedLit < 0.18) {
+            const snapRim = (1 - carvedLit / 0.18) * lockSnapEnv
+            baseMoonCol = mixPacked(baseMoonCol, ((x ^ y) & 1) === 0 ? cCrescRim : cCrescCore, snapRim * 0.78)
         }
         return baseMoonCol
     }
@@ -1875,16 +1780,25 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
                     col = mixPacked(col, ((x ^ y) & 1) === 0 ? cTransFlare : cRing, 0.82)
                 } else if (wake && m !== 0) {
                     col = mixPacked(col, cRingIn, 0.56)
-                } else if (eclipseRingR > 0 && m !== 0) {
+                } else if (m !== 0 && (eclipseRingR > 0 || implodeShadowR > 0 || crescentLockRingR > 0)) {
                     const distFromMoon = Math.hypot(x + 0.5 - mx, y + 0.5 - my)
-                    const ringDist = Math.abs(distFromMoon - eclipseRingR)
+                    const ringDist = eclipseRingR > 0 ? Math.abs(distFromMoon - eclipseRingR) : 99
                     const ring2Dist = eclipseRing2R > 0 ? Math.abs(distFromMoon - eclipseRing2R) : 99
+                    const impDist = implodeShadowR > 0 ? Math.abs(distFromMoon - implodeShadowR) : 99
+                    const lockDist = crescentLockRingR > 0 ? Math.abs(distFromMoon - crescentLockRingR) : 99
                     if (ringDist <= 1.35) {
                         const ringStrength = ct === 0 ? 0.42 : 0.85
                         const ringCol = ringDist < 0.55 ? cTransFlare : cRing
                         col = mixPacked(col, ringCol, ringStrength * (1 - ringDist / 1.5))
                     } else if (ring2Dist <= 1.05 && ct !== 0) {
                         col = mixPacked(col, cRingIn, 0.62 * (1 - ring2Dist / 1.2))
+                    } else if (impDist <= 1.25 && biteGatherEnv > 0.04) {
+                        const impStr = (1 - impDist / 1.25) * biteGatherEnv * (ct === 0 ? 0.52 : 0.82)
+                        col = mixPacked(col, impDist < 0.48 ? cCrescCoral : cUmbra2, impStr)
+                    } else if (lockDist <= 1.35 && lockSnapEnv > 0.03) {
+                        const lDirBias = Math.max(0.28, ((x + 0.5 - mx) / Math.max(1, distFromMoon)) * cresDirX + ((y + 0.5 - my) / Math.max(1, distFromMoon)) * cresDirY + 0.68)
+                        const lStr = (1 - lockDist / 1.35) * Math.min(1, lockSnapEnv * 1.15) * Math.min(1, lDirBias) * (ct === 0 ? 0.58 : 0.90)
+                        col = mixPacked(col, lockDist < 0.50 ? cCrescRim : cCrescCoral, lStr)
                     }
                 }
 
@@ -1995,15 +1909,28 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
         skyOut[p] = col
     }
 
-    // Eclipse totality cross-flare starburst + glowing crimson embers during Night -> Blood Moon transition
+    // Eclipse totality cross-flare starburst + 8-point corona spurs & crescent-carving VFX during Night -> Blood Moon transition
     if (isTransitioning) {
+        const plotTransPx = (pxX: number, pxY: number, col: number, alpha: number, allowOrb: boolean) => {
+            if (pxX < 0 || pxY < 0 || pxX >= artW || pxY >= hzTop) return
+            const p = pxY * artW + pxX
+            const m = skyMask[p]
+            if (m === 0 || (!allowOrb && m !== 1)) return
+            const sx = pxX >= shift ? pxX - shift : pxX - shift + tileW
+            const ct = cloudTile[pxY * tileW + sx]
+            const a = ct >= 2 ? alpha * 0.48 : alpha
+            if (a <= 0.04) return
+            skyOut[p] = mixPacked(skyOut[p], col, Math.min(1, a))
+        }
+
         if (totalityEnv > 0.04) {
-            const flareLen = Math.round((moonR * 1.4 + 14) * totalityEnv)
-            const flareVert = Math.round((moonR * 0.95 + 9) * totalityEnv)
+            const flareLen = Math.round((moonR * 1.45 + 15) * totalityEnv)
+            const flareVert = Math.round((moonR * 1.0 + 10) * totalityEnv)
+            const flareDiag = Math.round((moonR * 0.72 + 7) * totalityEnv)
             for (let step = Math.max(1, Math.round(moonR * 0.88)); step <= flareLen; step++) {
                 const fNorm = 1 - (step - moonR * 0.88) / Math.max(1, flareLen - moonR * 0.88)
                 const flareCol = fNorm > 0.62 ? cTransFlare : fNorm > 0.3 ? cRing : cRingIn
-                const a = fNorm * totalityEnv * 0.82
+                const a = fNorm * totalityEnv * 0.84
                 for (const sgn of [-1, 1] as const) {
                     const hx = Math.round(mx + sgn * step)
                     const hy = Math.round(my)
@@ -2019,7 +1946,7 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
             for (let step = Math.max(1, Math.round(moonR * 0.88)); step <= flareVert; step++) {
                 const fNorm = 1 - (step - moonR * 0.88) / Math.max(1, flareVert - moonR * 0.88)
                 const flareCol = fNorm > 0.55 ? cTransFlare : cRing
-                const a = fNorm * totalityEnv * 0.72
+                const a = fNorm * totalityEnv * 0.74
                 for (const sgn of [-1, 1] as const) {
                     const vx = Math.round(mx)
                     const vy = Math.round(my + sgn * step)
@@ -2027,6 +1954,111 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
                         skyOut[vy * artW + vx] = mixPacked(skyOut[vy * artW + vx], flareCol, a)
                     }
                 }
+            }
+            for (let step = Math.max(1, Math.round(moonR * 0.90)); step <= flareDiag; step++) {
+                const fNorm = 1 - (step - moonR * 0.90) / Math.max(1, flareDiag - moonR * 0.90)
+                const dStep = step * 0.7071
+                const a = fNorm * totalityEnv * 0.60
+                const dCol = fNorm > 0.55 ? cCrescCore : cCrescCoral
+                for (const sxgn of [-1, 1] as const) {
+                    for (const sygn of [-1, 1] as const) {
+                        plotTransPx(Math.round(mx + sxgn * dStep), Math.round(my + sygn * dStep), dCol, a, false)
+                    }
+                }
+            }
+        }
+
+        // Act 1: Inward-converging shadow-ember sparks drawn into the right lunar limb before the carve sweep
+        if (biteGatherEnv > 0.05) {
+            const pProg = Math.max(0, Math.min(1, (transU - 0.02) / 0.22))
+            for (let s = 0; s < 14; s++) {
+                const ang = biteAng + (hash(s, 17, 31) - 0.5) * 1.45
+                const startR = moonR * (1.85 + hash(s, 23, 41) * 0.95)
+                const curR = startR - (startR - moonR * 0.92) * easeOutCubic(pProg)
+                const pxX = Math.round(mx + Math.cos(ang) * curR)
+                const pxY = Math.round(my + Math.sin(ang) * curR)
+                const col = s % 3 === 0 ? cTransFlare : s % 2 === 0 ? cCrescCoral : cCrescRed
+                plotTransPx(pxX, pxY, col, biteGatherEnv * 0.85, false)
+            }
+        }
+
+        // Act 2: Twin moving Diamond-Ring Cusp Flares, tangential plasma trails & Baily's bead sparks along terminator
+        if (hasMovingCusps && (morphActiveEnv > 0.04 || lockSnapEnv > 0.04)) {
+            const cuspEnv = Math.min(1, morphActiveEnv * 1.15 + lockSnapEnv * 0.95)
+            const cuspAngles = [cuspAngA, cuspAngB]
+            for (let c = 0; c < cuspAngles.length; c++) {
+                const cAng = cuspAngles[c]
+                const cx = Math.round(mx + Math.cos(cAng) * moonR)
+                const cy = Math.round(my + Math.sin(cAng) * moonR)
+                const armMax = Math.max(2, Math.round((3.4 + moonR * 0.28) * cuspEnv))
+                plotTransPx(cx, cy, cCrescRim, cuspEnv, true)
+                for (let step = 1; step <= armMax; step++) {
+                    const f = 1 - step / (armMax + 0.5)
+                    const aCol = step === 1 ? cTransFlare : f > 0.45 ? cCrescCoral : cCrescRed
+                    const armA = cuspEnv * f * 0.92
+                    plotTransPx(cx + step, cy, aCol, armA, true)
+                    plotTransPx(cx - step, cy, aCol, armA, true)
+                    plotTransPx(cx, cy + step, aCol, armA, true)
+                    plotTransPx(cx, cy - step, aCol, armA, true)
+                }
+                // Trailing plasma ribbon peeling off each moving cusp into the shadowed wake
+                const wakeSign = c === 0 ? -1 : 1
+                for (let w = 1; w <= 5; w++) {
+                    const wAng = cAng + wakeSign * w * 0.085
+                    const wR = moonR + w * 0.72 + Math.sin(t * 14 + w + c * 2) * 0.4
+                    const wx = Math.round(mx + Math.cos(wAng) * wR)
+                    const wy = Math.round(my + Math.sin(wAng) * wR)
+                    plotTransPx(wx, wy, w <= 2 ? cCrescCore : cCrescRed, cuspEnv * (1 - w / 6) * 0.80, false)
+                }
+            }
+
+            // Baily's bead sparks erupting off the sweeping shadow terminator arc
+            const shCx = mx - cresDirX * shShift * moonR
+            const shCy = my - cresDirY * shShift * moonR
+            const shRadPx = shR * moonR
+            const beadCount = 14
+            for (let bIdx = 0; bIdx < beadCount; bIdx++) {
+                const bSeed = hash(bIdx, 59, 97)
+                const spanAng = Math.max(0.25, Math.min(2.1, cuspHalfSpan * 0.95 + 0.35))
+                const bAng = auraAngle0 + (bSeed - 0.5) * spanAng * 2
+                const lifePh = (t * (0.9 + bSeed * 0.7) + bSeed * 3.1) % 1
+                const bx = shCx + Math.cos(bAng) * (shRadPx + lifePh * 3.2)
+                const by = shCy + Math.sin(bAng) * (shRadPx + lifePh * 3.2)
+                if (Math.hypot(bx - mx, by - my) <= moonR + 4.5) {
+                    const bFade = Math.sin(lifePh * Math.PI) * cuspEnv
+                    const bCol = bIdx % 4 === 0 ? cCrescRim : bIdx % 2 === 0 ? cCrescCoral : cCrescRed
+                    plotTransPx(Math.round(bx), Math.round(by), bCol, bFade * 0.88, true)
+                }
+            }
+        }
+
+        // Act 3: Crescent Lock Double-Horn Starburst & Crimson Shear Arc when the C-Crescent snaps sharp
+        if (lockSnapEnv > 0.04) {
+            const hornAngs = [auraAngle0 - 2.08, auraAngle0 + 2.08, auraAngle0]
+            for (let h = 0; h < hornAngs.length; h++) {
+                const hAng = hornAngs[h]
+                const hx = Math.round(mx + Math.cos(hAng) * (moonR + 0.3))
+                const hy = Math.round(my + Math.sin(hAng) * (moonR + 0.3))
+                const hReach = Math.max(2, Math.round((h < 2 ? 4.2 + moonR * 0.28 : 3.2 + moonR * 0.20) * lockSnapEnv))
+                plotTransPx(hx, hy, cCrescRim, lockSnapEnv, true)
+                for (let step = 1; step <= hReach; step++) {
+                    const f = 1 - step / (hReach + 0.5)
+                    const hCol = step === 1 ? cCrescRim : f > 0.45 ? cCrescCoral : cCrescRed
+                    const hAlpha = lockSnapEnv * f * 0.94
+                    plotTransPx(hx + step, hy, hCol, hAlpha, true)
+                    plotTransPx(hx - step, hy, hCol, hAlpha, true)
+                    plotTransPx(hx, hy + step, hCol, hAlpha, true)
+                    plotTransPx(hx, hy - step, hCol, hAlpha, true)
+                }
+            }
+            // Sweeping crimson-rose corona trails hugging the newly locked crescent rim
+            for (let sIdx = -12; sIdx <= 12; sIdx++) {
+                const u = sIdx / 12
+                const sAng = auraAngle0 + u * 2.02
+                const sR = moonR + 1.3 + (1 - Math.abs(u)) * 1.4
+                const sxP = Math.round(mx + Math.cos(sAng) * sR)
+                const syP = Math.round(my + Math.sin(sAng) * sR)
+                plotTransPx(sxP, syP, Math.abs(u) > 0.72 ? cCrescCore : cCrescCoral, lockSnapEnv * (0.55 + 0.45 * (1 - Math.abs(u))) * 0.78, false)
             }
         }
 
@@ -2109,7 +2141,7 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
     if (isBlood || (isExitingBlood && exitU < 0.60)) {
         const bloodAuraEnv = isBlood
             ? isTransitioning
-                ? Math.max(0, Math.min(1, (transU - 0.38) / 0.45))
+                ? Math.max(0, Math.min(1, (transU - 0.26) / 0.48))
                 : 1
             : Math.max(0, 1 - exitU / 0.60)
         if (bloodAuraEnv > 0.05) {
@@ -4939,14 +4971,15 @@ function startKrakenFigureEncounter(life: SkyLifeState, scene: Scene, forcedKind
     life.encounterDur =
         kind === "sovereign_domain_expansion"
             ? 19.5
-            : kind === "sovereign_apocalypse" || kind === "sovereign_scythe_judgement"
-              ? 11.8
-              : kind === "kraken_multicast_armageddon" ||
-                  kind === "kraken_combo_strings" ||
-                  kind === "kraken_necrotic_prism_cataclysm" ||
-                  kind === "kraken_eldritch_armory_rain" ||
-                  kind === "sovereign_orb_detonation"
-                ? 11.4
+            : kind === "sovereign_orb_detonation"
+              ? 13.8
+              : kind === "sovereign_apocalypse" || kind === "sovereign_scythe_judgement"
+                ? 11.8
+                : kind === "kraken_multicast_armageddon" ||
+                    kind === "kraken_combo_strings" ||
+                    kind === "kraken_necrotic_prism_cataclysm" ||
+                    kind === "kraken_eldritch_armory_rain"
+                  ? 11.4
                 : kind === "abyssal_cataclysm" ||
                     kind === "scythe_triple_combo" ||
                     kind === "kraken_blood_monolith_eruption" ||
@@ -5456,38 +5489,38 @@ function stepKrakenPose(life: SkyLifeState, dt: number, t: number) {
             targetJawArmH = rise * (11 * (1 - snapCrush * 0.75))
             targetShadow = eu >= 0.84 ? smoothstep01((eu - 0.84) / 0.16) * 0.95 : 0
         } else if (kind === "sovereign_orb_detonation") {
-            // ORB DETONATION: Kraken emerges & bombards Sovereign's gathering orb -> realizes overload & raises X-Guard -> blasted & stunned by Detonation!
-            const rise = eu < 0.13 ? easeOutCubic(eu / 0.13) : eu > 0.86 ? Math.max(0, 1 - smoothstep01((eu - 0.86) / 0.14)) : 1
-            const xGuard = eu >= 0.50 && eu < 0.64 ? smoothstep01((eu - 0.50) / 0.10) : 0
-            const nukeHit = eu >= 0.64 && eu < 0.90 ? smoothstep01(Math.min(1, (eu - 0.64) / 0.06)) : 0
-            const recover = eu >= 0.78 && eu < 0.90 ? smoothstep01((eu - 0.78) / 0.12) * 0.22 : 0
-            targetHead = rise * Math.max(0.24, 0.96 - xGuard * 0.16 - nukeHit * 0.68 + recover)
+            // ORB DETONATION: Extended Charge & Giant Orb Swell -> Kraken raises X-Guard -> Blasted & Recoiled by Supernova Detonation!
+            const rise = eu < 0.11 ? easeOutCubic(eu / 0.11) : eu > 0.89 ? Math.max(0, 1 - smoothstep01((eu - 0.89) / 0.11)) : 1
+            const xGuard = eu >= 0.54 && eu < 0.70 ? smoothstep01((eu - 0.54) / 0.11) : 0
+            const nukeHit = eu >= 0.70 && eu < 0.96 ? smoothstep01(Math.min(1, (eu - 0.70) / 0.055)) : 0
+            const recover = eu >= 0.84 && eu < 0.96 ? smoothstep01((eu - 0.84) / 0.12) * 0.24 : 0
+            targetHead = rise * Math.max(0.18, 0.96 - xGuard * 0.18 - nukeHit * 0.74 + recover)
             targetOffX =
-                eu >= 0.64 && eu < 0.86
-                    ? Math.sin(t * 64) * (1 - (eu - 0.64) / 0.22) * 4.4
-                    : eu >= 0.36 && eu < 0.54
-                      ? Math.sin(t * 24) * 1.1
+                eu >= 0.70 && eu < 0.92
+                    ? Math.sin(t * 72) * (1 - (eu - 0.70) / 0.22) * 5.8
+                    : eu >= 0.40 && eu < 0.58
+                      ? Math.sin(t * 24) * 1.2
                       : 0
             targetRoar =
-                eu >= 0.07 && eu < 0.20
-                    ? Math.sin(((eu - 0.07) / 0.13) * Math.PI) * 0.88
-                    : eu >= 0.38 && eu < 0.52
-                      ? 0.52 + Math.sin(t * 16) * 0.14
+                eu >= 0.06 && eu < 0.19
+                    ? Math.sin(((eu - 0.06) / 0.13) * Math.PI) * 0.88
+                    : eu >= 0.40 && eu < 0.56
+                      ? 0.56 + Math.sin(t * 18) * 0.16
                       : 0
-            const counterReach = eu >= 0.22 && eu < 0.54 ? smoothstep01(Math.min(1, (eu - 0.22) / 0.10)) : 0
-            targetLOuterH = rise * Math.max(3, 28 + counterReach * 12 + xGuard * 10 - nukeHit * 32)
-            targetLOuterDx = -24 + xGuard * 6
-            targetROuterH = rise * Math.max(3, 28 + counterReach * 12 + xGuard * 10 - nukeHit * 32)
-            targetROuterDx = 24 - xGuard * 6
-            targetLMidH = rise * Math.max(3, 19 + counterReach * 13 + xGuard * 16 - nukeHit * 24)
-            targetLMidDx = -18 + xGuard * 8
+            const counterReach = eu >= 0.22 && eu < 0.58 ? smoothstep01(Math.min(1, (eu - 0.22) / 0.10)) : 0
+            targetLOuterH = rise * Math.max(3, 28 + counterReach * 12 + xGuard * 11 - nukeHit * 34)
+            targetLOuterDx = -24 + xGuard * 6 - nukeHit * 8
+            targetROuterH = rise * Math.max(3, 28 + counterReach * 12 + xGuard * 11 - nukeHit * 34)
+            targetROuterDx = 24 - xGuard * 6 + nukeHit * 8
+            targetLMidH = rise * Math.max(3, 19 + counterReach * 13 + xGuard * 16 - nukeHit * 26)
+            targetLMidDx = -18 + xGuard * 8 - nukeHit * 5
             targetLMidThick = 1.85
-            targetRMidH = rise * Math.max(3, 19 + counterReach * 13 + xGuard * 16 - nukeHit * 24)
-            targetRMidDx = 18 - xGuard * 8
+            targetRMidH = rise * Math.max(3, 19 + counterReach * 13 + xGuard * 16 - nukeHit * 26)
+            targetRMidDx = 18 - xGuard * 8 + nukeHit * 5
             targetRMidThick = 1.85
-            targetCArmH = rise * Math.max(0, counterReach * 22 + xGuard * 12 - nukeHit * 28)
-            targetJawArmH = rise * (11 * (1 - nukeHit * 0.82))
-            targetShadow = eu >= 0.84 ? smoothstep01((eu - 0.84) / 0.16) * 0.96 : 0
+            targetCArmH = rise * Math.max(0, counterReach * 22 + xGuard * 12 - nukeHit * 30)
+            targetJawArmH = rise * (11 * (1 - nukeHit * 0.86))
+            targetShadow = eu >= 0.88 ? smoothstep01((eu - 0.88) / 0.12) * 0.96 : 0
         } else if (kind === "abyssal_scythe") {
             // Kraken fires counter Crystal Spires & Void Orbs during setup -> Cross-Arm Guard clash-stop on Plunge -> cleaved & shattered!
             const rise = eu < 0.15 ? easeOutCubic(eu / 0.15) : eu > 0.85 ? Math.max(0, 1 - smoothstep01((eu - 0.85) / 0.15)) : 1
@@ -7030,33 +7063,43 @@ function spawnKrakenBubbleBurst(
     ) {
         return
     }
-    if (life.krakenBubbles.length >= 64) return
+    const isOrbBlastBurst =
+        forceSlamSpray &&
+        life.encounterActive &&
+        life.encounterKind === "sovereign_orb_detonation" &&
+        life.encounterDur > 0 &&
+        life.encounterAge / life.encounterDur >= 0.68
+    const maxCap = isOrbBlastBurst ? 112 : 64
+    if (life.krakenBubbles.length >= maxCap) return
     const { kx, baseWaterY, scale } = getKrakenMetrics(artW, artH, waterTop, life.krakenNormX, life.krakenNormY)
     const anchors = getKrakenTentacleAnchorsFromPose(life.krakenPose, scale)
-    const room = 64 - life.krakenBubbles.length
+    const room = maxCap - life.krakenBubbles.length
     const n = Math.min(count, room)
+    const deepSpan = Math.max(8, artH - baseWaterY - 4)
     for (let i = 0; i < n; i++) {
         const a = anchors[i % anchors.length]
         const riseRatio = Math.random()
         const fromShaft = riseRatio > 0.48 && !forceSlamSpray && life.krakenMode !== "idle"
+        const originX = isOrbBlastBurst && life.flyerX > 0 ? life.flyerX : kx + a.dx
         const spawnX =
-            kx +
-            a.dx +
-            (Math.random() - 0.5) * (forceSlamSpray ? 14 * scale : 6 * scale)
-        const spawnY = fromShaft
-            ? baseWaterY - Math.random() * Math.max(6, a.maxH * 0.55)
-            : baseWaterY + 1 + Math.random() * 5
+            originX +
+            (Math.random() - 0.5) * (isOrbBlastBurst ? 56 * scale : forceSlamSpray ? 14 * scale : 6 * scale)
+        const spawnY = isOrbBlastBurst
+            ? baseWaterY + 2 + Math.random() * deepSpan * 0.85
+            : fromShaft
+              ? baseWaterY - Math.random() * Math.max(6, a.maxH * 0.55)
+              : baseWaterY + 1 + Math.random() * 5
         const sizeRoll = Math.random()
-        const size: 1 | 2 | 3 = sizeRoll < 0.42 ? 1 : sizeRoll < 0.82 ? 2 : 3
+        const size: 1 | 2 | 3 = sizeRoll < 0.36 ? 1 : sizeRoll < 0.78 ? 2 : 3
         life.krakenBubbles.push({
             x: spawnX,
-            y: spawnY,
-            vy: (10 + Math.random() * 14) * (0.8 + scale * 0.25),
+            y: Math.min(artH - 2, spawnY),
+            vy: (isOrbBlastBurst ? 14 + Math.random() * 18 : 10 + Math.random() * 14) * (0.8 + scale * 0.25),
             wobblePhase: Math.random() * Math.PI * 2,
-            wobbleFreq: 3.2 + Math.random() * 3.0,
-            wobbleAmp: 2.2 + Math.random() * 3.8,
+            wobbleFreq: isOrbBlastBurst ? 4.5 + Math.random() * 4.0 : 3.2 + Math.random() * 3.0,
+            wobbleAmp: isOrbBlastBurst ? 2.8 + Math.random() * 4.2 : 2.2 + Math.random() * 3.8,
             age: 0,
-            life: 1.2 + Math.random() * 1.4,
+            life: isOrbBlastBurst ? 1.4 + Math.random() * 1.6 : 1.2 + Math.random() * 1.4,
             size,
         })
     }
@@ -7573,10 +7616,10 @@ function getFigureCombatPoseState(life: SkyLifeState, _t: number): FigureCombatP
         return makeCombatPoseState("idle")
     }
     if (ek === "sovereign_orb_detonation") {
-        if (eu >= 0.06 && eu < 0.21) return makeCombatPoseState("domain_mudra")
-        if (eu >= 0.21 && eu < 0.50) return makeCombatPoseState("gate_open")
-        if (eu >= 0.50 && eu < 0.64) return makeCombatPoseState("gate_raise")
-        if (eu >= 0.64 && eu < 0.88) return makeCombatPoseState("gate_decree")
+        if (eu >= 0.05 && eu < 0.22) return makeCombatPoseState("domain_mudra")
+        if (eu >= 0.22 && eu < 0.54) return makeCombatPoseState("gate_open")
+        if (eu >= 0.54 && eu < 0.70) return makeCombatPoseState("gate_raise")
+        if (eu >= 0.70 && eu < 0.94) return makeCombatPoseState("gate_decree")
         return makeCombatPoseState("idle")
     }
     if (ek === "abyssal_scythe") {
@@ -7761,7 +7804,7 @@ function stepCloakPhysics(life: SkyLifeState, dt: number, t: number) {
                 (ek === "sovereign_domain_expansion" && eu >= 0.04 && eu < 0.95) ||
                 (ek === "sovereign_astral_orrery" && eu >= 0.08 && eu < 0.88) ||
                 (ek === "sovereign_runic_cataclysm" && eu >= 0.08 && eu < 0.88) ||
-                (ek === "sovereign_orb_detonation" && eu >= 0.06 && eu < 0.90) ||
+                (ek === "sovereign_orb_detonation" && eu >= 0.05 && eu < 0.94) ||
                 (ek === "abyssal_scythe" && eu >= 0.08 && eu < 0.86) ||
                 (ek === "boomerang_orbit" && eu >= 0.14 && eu < 0.84) ||
                 (ek === "abyssal_blink_flurry" && eu >= 0.12 && eu < 0.86) ||
@@ -7874,7 +7917,7 @@ function stepCloakPhysics(life: SkyLifeState, dt: number, t: number) {
             encounterYawBias = eu < 0.20 ? 0 : eu < 0.34 ? ad * 0.54 : eu < 0.49 ? -ad * 0.54 : 0
         } else if (ek === "sovereign_runic_cataclysm" && eu >= 0.06 && eu < 0.90) {
             encounterYawBias = eu < 0.28 ? ad * 0.54 : eu < 0.44 ? -ad * 0.56 : eu < 0.66 ? ad * 0.56 : ad * 0.44
-        } else if (ek === "sovereign_orb_detonation" && eu >= 0.05 && eu < 0.92) {
+        } else if (ek === "sovereign_orb_detonation" && eu >= 0.05 && eu < 0.95) {
             encounterYawBias = 0
         } else if (ek === "sovereign_scythe_judgement" && eu >= 0.08 && eu < 0.90) {
             encounterYawBias =
@@ -8807,8 +8850,8 @@ function stepCompanionScythe(
         ) {
             const hideEnd = ek === "sovereign_domain_expansion" ? 0.095 : 0.14
             const hideStop = ek === "sovereign_domain_expansion" ? 0.080 : 0.12
-            const recallStart = ek === "sovereign_domain_expansion" ? 0.925 : 0.85
-            const recallSpan = ek === "sovereign_domain_expansion" ? 0.072 : 0.14
+            const recallStart = ek === "sovereign_domain_expansion" ? 0.925 : ek === "sovereign_orb_detonation" ? 0.91 : 0.85
+            const recallSpan = ek === "sovereign_domain_expansion" ? 0.072 : ek === "sovereign_orb_detonation" ? 0.085 : 0.14
             if (eu < hideEnd) {
                 if (hadScytheAlready && eu < hideStop) {
                     const rx = guardX
@@ -11797,6 +11840,868 @@ function drawHdAbyssalScytheOverlay(
     }
 }
 
+function drawHdOrbDetonationOverlay(
+    ctx: CanvasRenderingContext2D,
+    life: SkyLifeState,
+    scene: Scene,
+    adv: Adv,
+    t: number,
+    drawX: number,
+    drawY: number,
+    drawW: number,
+    drawH: number,
+    cw: number,
+    ch: number,
+    texPx: number
+) {
+    if (scene.isDay || !scene.isBlood || !life.bloodTransDone) return
+    if (!life.encounterActive || life.encounterKind !== "sovereign_orb_detonation") return
+    const eu = Math.max(0, Math.min(1, life.encounterAge / Math.max(0.5, life.encounterDur)))
+    if (eu < 0.05 || eu >= 0.98) return
+
+    const toScreenX = (ax: number) => drawX + (ax / Math.max(1, scene.artW)) * drawW
+    const toScreenY = (ay: number) => drawY + (ay / Math.max(1, scene.artH)) * drawH
+    const pose = getFigureCombatPoseState(life, t)
+    const figX = life.flyerX
+    const figY = life.flyerY + (pose.dashDive ? 0 : pose.bodyOffY) - 3
+    const cx = toScreenX(figX)
+    const cy = toScreenY(figY)
+
+    const { baseWaterY, scale } = getKrakenMetrics(scene.artW, scene.artH, scene.waterTop, life.krakenNormX, life.krakenNormY)
+    const omega = (2 * Math.PI) / Math.max(0.1, adv.periodMs / 1000)
+    const waterY = baseWaterY + Math.round(Math.sin(omega * t * 0.45) * 0.7)
+    const waterScrY = toScreenY(waterY)
+
+    // Crisp sub-pixel grid matching sprite-sheet pixel density while preserving authentic pixel steps
+    const px = Math.max(2, Math.round(texPx * 0.36))
+    const scaleG = Math.max(0.85, Math.min(1.45, scale * 1.0))
+
+    const plotG = (gx: number, gy: number, col: string, a: number) => {
+        if (a <= 0.02) return
+        ctx.globalAlpha = Math.min(1, a)
+        ctx.fillStyle = col
+        ctx.fillRect(Math.round(cx + gx * px), Math.round(cy + gy * px), px, px)
+    }
+
+    const plotScreenG = (sx: number, sy: number, col: string, a: number, sz = 1) => {
+        if (a <= 0.02) return
+        ctx.globalAlpha = Math.min(1, a)
+        ctx.fillStyle = col
+        const sPx = px * sz
+        ctx.fillRect(Math.round(sx), Math.round(sy), sPx, sPx)
+    }
+
+    const drawPlusG = (gx: number, gy: number, arm: number, coreCol: string, rimCol: string, a: number) => {
+        if (a <= 0.03) return
+        plotG(gx, gy, coreCol, a)
+        for (let i = 1; i <= arm; i++) {
+            const f = 1 - (i - 1) / (arm + 0.6)
+            const c = i === 1 ? coreCol : rimCol
+            plotG(gx - i, gy, c, a * f)
+            plotG(gx + i, gy, c, a * f)
+            plotG(gx, gy - i, c, a * f)
+            plotG(gx, gy + i, c, a * f)
+        }
+    }
+
+    const drawSparkStarG = (gx: number, gy: number, arm: number, diag: number, alpha: number) => {
+        if (alpha <= 0.03 || arm < 2) return
+        const rArm = Math.round(arm)
+        const rDiag = Math.round(diag)
+        // Core diamond block
+        for (let dy = -2; dy <= 2; dy++) {
+            for (let dx = -2; dx <= 2; dx++) {
+                const md = Math.abs(dx) + Math.abs(dy)
+                if (md > 3) continue
+                plotG(gx + dx, gy + dy, md <= 1 ? "#FFFFFF" : md === 2 ? "#FAF5FF" : "#E879F9", alpha)
+            }
+        }
+        // Tapered cardinal rays
+        for (let k = 1; k <= rArm; k++) {
+            const f = k / rArm
+            const col = f < 0.42 ? "#FFFFFF" : f < 0.72 ? "#F5D0FE" : f < 0.90 ? "#C084FC" : "#9333EA"
+            const fade = alpha * (1 - f * 0.42)
+            plotG(gx + k, gy, col, fade)
+            plotG(gx - k, gy, col, fade)
+            plotG(gx, gy + k, col, fade)
+            plotG(gx, gy - k, col, fade)
+            if (f < 0.36) {
+                plotG(gx + k, gy - 1, "#E9D5FF", fade * 0.55)
+                plotG(gx + k, gy + 1, "#E9D5FF", fade * 0.55)
+                plotG(gx - k, gy - 1, "#E9D5FF", fade * 0.55)
+                plotG(gx - k, gy + 1, "#E9D5FF", fade * 0.55)
+                plotG(gx - 1, gy + k, "#E9D5FF", fade * 0.55)
+                plotG(gx + 1, gy + k, "#E9D5FF", fade * 0.55)
+                plotG(gx - 1, gy - k, "#E9D5FF", fade * 0.55)
+                plotG(gx + 1, gy - k, "#E9D5FF", fade * 0.55)
+            }
+        }
+        // Diagonal spurs
+        for (let k = 1; k <= rDiag; k++) {
+            const f = k / Math.max(1, rDiag)
+            const col = f < 0.45 ? "#FAF5FF" : "#C084FC"
+            const fade = alpha * (1 - f * 0.5) * 0.85
+            plotG(gx + k, gy + k, col, fade)
+            plotG(gx + k, gy - k, col, fade)
+            plotG(gx - k, gy + k, col, fade)
+            plotG(gx - k, gy - k, col, fade)
+        }
+    }
+
+    ctx.save()
+
+    // =========================================================================
+    // PHASE 1 & PHASE 2 AMBIENT DARK-VOID SMOKE SHROUD + CORONA HALO (0.05..0.71)
+    // =========================================================================
+    if (eu >= 0.05 && eu < 0.71) {
+        const chargeFrac = Math.max(0, Math.min(1, (eu - 0.05) / 0.65))
+        const mistR = (28 + Math.pow(chargeFrac, 1.08) * 74) * px * scaleG
+        ctx.globalCompositeOperation = "source-over"
+        const darkHalo = ctx.createRadialGradient(cx, cy, mistR * 0.12, cx, cy, mistR)
+        darkHalo.addColorStop(0, `rgba(14, 4, 30, ${(0.22 + chargeFrac * 0.48).toFixed(3)})`)
+        darkHalo.addColorStop(0.52, `rgba(34, 10, 68, ${(0.18 + chargeFrac * 0.34).toFixed(3)})`)
+        darkHalo.addColorStop(0.82, `rgba(59, 7, 100, ${(0.08 + chargeFrac * 0.14).toFixed(3)})`)
+        darkHalo.addColorStop(1, "rgba(0, 0, 0, 0)")
+        ctx.fillStyle = darkHalo
+        ctx.fillRect(cx - mistR, cy - mistR, mistR * 2, mistR * 2)
+
+        // Billowing dark-violet smoky shadow tufts curling around the outer aura perimeter
+        const numPlumes = 16
+        const basePlumeG = (12 + Math.pow(chargeFrac, 0.94) * 38) * scaleG
+        for (let pl = 0; pl < numPlumes; pl++) {
+            const pAng = (pl / numPlumes) * Math.PI * 2 + t * (pl % 2 === 0 ? 0.55 : -0.42) + Math.sin(t * 2.1 + pl) * 0.14
+            const pDist = basePlumeG * (1.06 + 0.16 * Math.sin(t * 3.4 + pl * 1.9)) * px
+            const rise = -((t * 1.4 + pl * 0.19) % 1) * (5 + chargeFrac * 10) * px
+            const sx = cx + Math.cos(pAng) * pDist
+            const sy = cy + Math.sin(pAng) * pDist * 0.92 + rise
+            const puffR = (5.5 + chargeFrac * 9.5 + (pl % 3) * 2.2) * px * scaleG
+            const pg = ctx.createRadialGradient(sx, sy, 0, sx, sy, puffR)
+            pg.addColorStop(0, `rgba(22, 7, 46, ${(0.26 + chargeFrac * 0.28).toFixed(3)})`)
+            pg.addColorStop(0.60, `rgba(59, 16, 104, ${(0.14 + chargeFrac * 0.18).toFixed(3)})`)
+            pg.addColorStop(1, "rgba(0, 0, 0, 0)")
+            ctx.fillStyle = pg
+            ctx.fillRect(sx - puffR, sy - puffR, puffR * 2, puffR * 2)
+
+            // Crisp dark-plum & glowing orchid pixel smoke flecks clinging to the shadow tufts
+            const gx = Math.round((sx - cx) / px)
+            const gy = Math.round((sy - cy) / px)
+            plotG(gx, gy, pl % 3 === 0 ? "#581C87" : "#2E1065", 0.55 + chargeFrac * 0.30)
+            plotG(gx + (pl % 2 === 0 ? 1 : -1), gy - 1, pl % 4 === 0 ? "#9333EA" : "#3B0764", 0.42 + chargeFrac * 0.25)
+        }
+    }
+
+    // =========================================================================
+    // PHASE 1: EXTENDED CHARGE-UP / WIND-UP AURA (0.05..0.35)
+    // =========================================================================
+    if (eu >= 0.05 && eu < 0.36) {
+        const cU = Math.max(0, Math.min(1, (eu - 0.05) / 0.30))
+        const envA = eu < 0.10 ? (eu - 0.05) / 0.05 : eu > 0.33 ? Math.max(0, (0.36 - eu) / 0.03) : 1
+
+        ctx.globalCompositeOperation = "screen"
+        const cGlowR = (18 + cU * 30) * px * scaleG
+        const cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, cGlowR)
+        cg.addColorStop(0, `rgba(250, 232, 255, ${(0.22 + cU * 0.38) * envA})`)
+        cg.addColorStop(0.45, `rgba(168, 85, 247, ${(0.16 + cU * 0.26) * envA})`)
+        cg.addColorStop(1, "rgba(0, 0, 0, 0)")
+        ctx.fillStyle = cg
+        ctx.fillRect(cx - cGlowR, cy - cGlowR, cGlowR * 2, cGlowR * 2)
+
+        ctx.globalCompositeOperation = "source-over"
+        // Rising flame-like aura wisps peeling around Sovereign's silhouette
+        for (let wf = 0; wf < 10; wf++) {
+            const side = wf % 2 === 0 ? -1 : 1
+            const lane = Math.floor(wf / 2)
+            const loopU = (t * (1.25 + lane * 0.18) + wf * 0.23) % 1
+            const baseX = side * (4 + lane * 2.2 + Math.sin(t * 6.5 + wf * 1.4) * 1.4) * scaleG
+            const baseY = (11 - loopU * (22 + cU * 14)) * scaleG
+            const wLen = Math.round((4 + cU * 5) * (1 - loopU * 0.4))
+            for (let k = 0; k < wLen; k++) {
+                const kf = k / Math.max(1, wLen - 1)
+                const driftX = Math.round(baseX + Math.sin(t * 9 + k * 0.8 + wf) * 1.1)
+                const driftY = Math.round(baseY - k)
+                const wCol = kf < 0.35 ? "#FAF5FF" : kf < 0.72 ? "#C084FC" : "#7E22CE"
+                plotG(driftX, driftY, wCol, envA * Math.sin(loopU * Math.PI) * (1 - kf * 0.45) * (0.45 + cU * 0.45))
+            }
+        }
+
+        // Crisp vertical energy streaks drawing upward & downward through Sovereign
+        if (cU > 0.14) {
+            const vU = (cU - 0.14) / 0.86
+            for (let s = 0; s < 10; s++) {
+                const oxG = Math.round(((s - 4.5) * 3.5 + Math.sin(t * 7 + s * 2.1) * 1.5) * scaleG)
+                const halfLen = Math.round((12 + vU * 28 + (s % 2) * 8) * scaleG)
+                const speedY = ((t * (1.9 + (s % 3) * 0.5) + s * 0.27) % 1) * 12 - 6
+                for (let py = -halfLen; py <= halfLen; py++) {
+                    const fy = Math.abs(py) / Math.max(1, halfLen)
+                    if (fy > 0.72 && ((py + s + Math.floor(t * 16)) & 1) === 0) continue
+                    const col = fy < 0.24 && Math.abs(oxG) <= 4 ? "#FFFFFF" : fy < 0.48 ? "#F5D0FE" : fy < 0.75 ? "#C084FC" : "#7E22CE"
+                    plotG(oxG, Math.round(py + speedY), col, envA * (1 - fy) * (0.34 + vU * 0.48))
+                }
+            }
+        }
+
+        // Inward spiraling energy ribbons, '+' sparkles, and mini star glints
+        const numIn = 34
+        for (let m = 0; m < numIn; m++) {
+            const period = 0.92 - cU * 0.40
+            const loopU = ((t * 1.38) / period + m * 0.137) % 1
+            const rMax = (32 + (m % 5) * 7.5) * scaleG
+            const rCur = (1 - Math.pow(loopU, 1.32)) * rMax
+            const ang = m * 2.39996 + t * (1.7 + (m % 3) * 0.45) - loopU * 2.35
+            const gx = Math.round(Math.cos(ang) * rCur)
+            const gy = Math.round(Math.sin(ang) * rCur * 0.94)
+            const mA = envA * Math.sin(loopU * Math.PI) * 0.95
+            if (m % 6 === 0 && rCur > 8) {
+                drawSparkStarG(gx, gy, 3, 1, mA * 0.85)
+            } else if (m % 3 === 0 && rCur > 6) {
+                drawPlusG(gx, gy, m % 9 === 0 ? 2 : 1, "#FFFFFF", "#E879F9", mA)
+            } else {
+                plotG(gx, gy, m % 2 === 0 ? "#FAF5FF" : "#D8B4FE", mA)
+                for (let tl = 1; tl <= 2; tl++) {
+                    const tailX = Math.round(Math.cos(ang + tl * 0.12) * (rCur + tl * 1.6))
+                    const tailY = Math.round(Math.sin(ang + tl * 0.12) * (rCur + tl * 1.6) * 0.94)
+                    plotG(tailX, tailY, tl === 1 ? "#A855F7" : "#6D28D9", mA * (0.68 - tl * 0.22))
+                }
+            }
+        }
+
+        // Rising tilted orbital rings wrapping around Sovereign with comet crests
+        if (cU > 0.16) {
+            const rU = (cU - 0.16) / 0.84
+            const numRings = cU > 0.65 ? 4 : cU > 0.40 ? 3 : 2
+            for (let rIdx = 0; rIdx < numRings; rIdx++) {
+                const climb = (rU * 1.9 + rIdx / numRings) % 1
+                const yShift = Math.round((14 - climb * 25) * scaleG)
+                const rxR = (15 + Math.sin(climb * Math.PI) * 9) * scaleG
+                const ryR = rxR * 0.30
+                const tilt = rIdx % 2 === 0 ? -0.24 : 0.26
+                const rot = t * (rIdx % 2 === 0 ? 4.8 : -5.4) + rIdx * 1.7
+                const segs = 50
+                for (let k = 0; k < segs; k++) {
+                    const a = (k / segs) * Math.PI * 2 + rot
+                    const sinA = Math.sin(a)
+                    const isFront = sinA >= 0
+                    const comet = 0.5 + 0.5 * Math.cos(a - rot * 1.25)
+                    const lx = Math.cos(a) * rxR
+                    const ly = sinA * ryR
+                    const gx = Math.round(lx * Math.cos(tilt) - ly * Math.sin(tilt))
+                    const gy = Math.round(yShift + lx * Math.sin(tilt) + ly * Math.cos(tilt))
+                    const col = comet > 0.82 ? "#FFFFFF" : comet > 0.45 ? "#F5D0FE" : "#A855F7"
+                    const aRing = envA * (isFront ? 0.95 : 0.36) * (0.48 + comet * 0.52) * (0.55 + rU * 0.45)
+                    plotG(gx, gy, col, aRing)
+                    if (isFront && k % 16 === 0) {
+                        drawPlusG(gx, gy, 1, "#FFFFFF", "#E879F9", aRing)
+                    }
+                }
+            }
+        }
+    }
+
+    // =========================================================================
+    // PHASE 2: ENVELOPING ORB & LAYERED COSMIC AURA SWELLING TO MAX (0.34..0.702)
+    // =========================================================================
+    if (eu >= 0.34 && eu < 0.702) {
+        const eU = Math.max(0, Math.min(1, (eu - 0.34) / 0.36))
+        // Accelerating pulse frequency ramping from 2.6 Hz -> ~24 Hz right before overload detonation
+        const phaseArg = 2 * Math.PI * (2.6 * eU + 11.4 * eU * eU) * 3.8
+        const pulse = 0.5 + 0.5 * Math.sin(phaseArg)
+        // Orb steadily grows larger and larger from snug cocoon (14) up to huge critical maximum sphere (46)!
+        const growCurve = Math.pow(eU, 0.92)
+        const orbR = Math.round((14 + growCurve * 32 + pulse * (1.2 + eU * 2.4)) * scaleG)
+
+        // 2A. Dual-Tone Screen Bloom + Pulsing Outer Aura Wash
+        ctx.globalCompositeOperation = "screen"
+        const outerAuraR = orbR * px * (2.15 + pulse * 0.38)
+        const ogOuter = ctx.createRadialGradient(cx, cy, orbR * px * 0.55, cx, cy, outerAuraR)
+        ogOuter.addColorStop(0, `rgba(245, 208, 254, ${(0.22 + eU * 0.42 + pulse * 0.18).toFixed(3)})`)
+        ogOuter.addColorStop(0.36, `rgba(192, 132, 252, ${(0.24 + eU * 0.32 + pulse * 0.14).toFixed(3)})`)
+        ogOuter.addColorStop(0.68, `rgba(126, 34, 206, ${(0.14 + eU * 0.22).toFixed(3)})`)
+        ogOuter.addColorStop(1, "rgba(0, 0, 0, 0)")
+        ctx.fillStyle = ogOuter
+        ctx.fillRect(cx - outerAuraR, cy - outerAuraR, outerAuraR * 2, outerAuraR * 2)
+
+        const haloR = orbR * px * (1.42 + pulse * 0.22)
+        const og = ctx.createRadialGradient(cx, cy, orbR * px * 0.15, cx, cy, haloR)
+        og.addColorStop(0, `rgba(255, 245, 255, ${(0.26 + eU * 0.48 + pulse * 0.22).toFixed(3)})`)
+        og.addColorStop(0.58, `rgba(168, 85, 247, ${(0.22 + eU * 0.34 + pulse * 0.16).toFixed(3)})`)
+        og.addColorStop(1, "rgba(0, 0, 0, 0)")
+        ctx.fillStyle = og
+        ctx.fillRect(cx - haloR, cy - haloR, haloR * 2, haloR * 2)
+
+        ctx.globalCompositeOperation = "source-over"
+
+        // 2B. Outer Glowing Corona Mantle & 12 Swirling Plasma Flame Wisps Around the Orb Rim
+        const numWisps = 12
+        const wispSpin = t * (2.4 + eU * 5.2)
+        for (let w = 0; w < numWisps; w++) {
+            const baseA = (w / numWisps) * Math.PI * 2 + wispSpin
+            const wLenSteps = Math.round(12 + eU * 10)
+            const wReach = orbR * (0.28 + eU * 0.18 + pulse * 0.08)
+            for (let s = 0; s < wLenSteps; s++) {
+                const sf = s / Math.max(1, wLenSteps - 1)
+                const curlA = baseA + sf * 0.72 + Math.sin(sf * 5.2 - t * 9.5 + w * 1.7) * 0.09
+                const rCur = orbR * 0.99 + sf * wReach
+                const hw = sf < 0.35 ? 1 : 0
+                for (let o = -hw; o <= hw; o++) {
+                    const ra = curlA + o * 0.045
+                    const gx = Math.round(Math.cos(ra) * rCur)
+                    const gy = Math.round(Math.sin(ra) * rCur)
+                    const col =
+                        sf < 0.25 && o === 0
+                            ? "#FFFFFF"
+                            : sf < 0.55
+                              ? (w & 1) === 0
+                                  ? "#F5D0FE"
+                                  : "#E879F9"
+                              : sf < 0.82
+                                ? "#A855F7"
+                                : "#6D28D9"
+                    const wAlpha = (1 - sf * 0.65) * (0.68 + pulse * 0.28) * (o === 0 ? 1 : 0.62)
+                    plotG(gx, gy, col, wAlpha)
+                }
+            }
+        }
+
+        // 2C. Staggered Expanding Aura Pulse-Ripples Radiating Outward From the Orb Surface
+        const pulseSpeed = 1.4 + eU * 2.8
+        for (let pr = 0; pr < 2; pr++) {
+            const pLoop = (t * pulseSpeed + pr * 0.5) % 1
+            const pRad = orbR * (1.04 + easeOutCubic(pLoop) * (0.42 + eU * 0.18))
+            const pFade = (1 - pLoop) * (0.48 + eU * 0.32)
+            const pSegs = Math.max(44, Math.round(pRad * 2.2))
+            for (let k = 0; k < pSegs; k++) {
+                if ((k & 1) === 1 && pLoop > 0.45) continue
+                const a = (k / pSegs) * Math.PI * 2 + pr * 0.4
+                const gx = Math.round(Math.cos(a) * pRad)
+                const gy = Math.round(Math.sin(a) * pRad)
+                plotG(gx, gy, k % 6 === 0 ? "#FFFFFF" : "#D8B4FE", pFade)
+            }
+        }
+
+        // 2D. Rotating Arcane Runic Halo Track Hugging the Orb Aura
+        const runeR = orbR * 1.15
+        const runeSegs = 36
+        const runeRot = -t * (1.2 + eU * 2.6)
+        for (let k = 0; k < runeSegs; k++) {
+            if (k % 3 === 1) continue
+            const a = (k / runeSegs) * Math.PI * 2 + runeRot
+            const gx = Math.round(Math.cos(a) * runeR)
+            const gy = Math.round(Math.sin(a) * runeR)
+            const rCol = k % 6 === 0 ? "#FAF5FF" : "#C084FC"
+            plotG(gx, gy, rCol, (0.48 + pulse * 0.34) * (0.55 + eU * 0.45))
+        }
+
+        // 2E. Inward Energy Siphon Needles Feeding the Swelling Orb from the Outer Aura
+        const numStreams = 14
+        for (let st = 0; st < numStreams; st++) {
+            const sLoop = (t * (1.7 + eU * 2.1) + st * 0.21) % 1
+            const sAng = (st / numStreams) * Math.PI * 2 + t * 1.1 - sLoop * 0.65
+            const headR = orbR * (1.03 + (1 - Math.pow(sLoop, 1.25)) * 0.68)
+            const sFade = Math.sin(sLoop * Math.PI) * (0.62 + eU * 0.35)
+            for (let seg = 0; seg < 4; seg++) {
+                const rr = headR + seg * 1.9
+                const aa = sAng + seg * 0.05
+                const gx = Math.round(Math.cos(aa) * rr)
+                const gy = Math.round(Math.sin(aa) * rr)
+                plotG(gx, gy, seg === 0 ? "#FFFFFF" : seg === 1 ? "#F5D0FE" : "#9333EA", sFade * (1 - seg * 0.22))
+            }
+        }
+
+        // 2F. Translucent Pixel Sphere Shell & Swirling Galaxy Interior
+        const centerVeilBoost = eU > 0.68 ? Math.pow((eU - 0.68) / 0.32, 1.3) : 0
+        for (let oy = -orbR - 1; oy <= orbR + 1; oy++) {
+            for (let ox = -orbR - 1; ox <= orbR + 1; ox++) {
+                const dist = Math.hypot(ox, oy)
+                if (dist > orbR + 0.8) continue
+                const dn = dist / Math.max(1, orbR)
+                if (dn > 0.95) {
+                    // Crisp blazing outer spherical rim (thickens slightly at massive scale)
+                    const rimHot = pulse > 0.48 || eU > 0.60
+                    plotG(ox, oy, rimHot ? "#FFFFFF" : "#FAF5FF", 0.90 + pulse * 0.10)
+                } else if (dn > 0.855) {
+                    // Bright lavender/orchid inner rim band
+                    plotG(ox, oy, (Math.abs(ox + oy) & 1) === 0 ? "#E9D5FF" : "#C084FC", 0.68 + pulse * 0.28)
+                } else {
+                    // Swirling purple plasma interior (reveals Sovereign early, saturates near max charge)
+                    const ang = Math.atan2(oy, ox)
+                    const swirl = Math.sin(ang * 3.0 - t * (5.5 + eU * 10.5) + dn * 7.2)
+                    const sparkHash = Math.abs((ox * 73856093) ^ (oy * 19349663) ^ Math.floor(t * (12 + eU * 16))) % 89
+                    if (sparkHash < 2 + Math.floor(eU * 7)) {
+                        plotG(ox, oy, sparkHash === 0 ? "#FFFFFF" : "#F5D0FE", 0.58 + eU * 0.42)
+                    } else if (swirl > 0.52 && dn > 0.38) {
+                        plotG(ox, oy, "#C084FC", (0.22 + eU * 0.28 + pulse * 0.15) * dn)
+                    } else {
+                        const baseFillAlpha = 0.08 + dn * 0.22 + eU * 0.28 + centerVeilBoost * 0.38 + pulse * 0.10
+                        const col =
+                            centerVeilBoost > 0.42 && dn < 0.56
+                                ? "#E9D5FF"
+                                : dn > 0.62
+                                  ? "#9333EA"
+                                  : "#6D28D9"
+                        plotG(ox, oy, col, baseFillAlpha)
+                    }
+                }
+            }
+        }
+
+        // 2G. Crisscrossing Tilted Glowing Orbital Energy Ribbons with Comet Crests & Star Jewels
+        const baseSpin = t * (3.6 + eU * 9.8)
+        const numOrbRings = eU > 0.52 ? 3 : 2
+        for (let rIdx = 0; rIdx < numOrbRings; rIdx++) {
+            const tilt = rIdx === 0 ? 0.44 : rIdx === 1 ? -0.46 : 0.14
+            const spin = rIdx % 2 === 0 ? baseSpin : -baseSpin * 1.18
+            const oRx = orbR * (rIdx === 2 ? 1.48 : 1.34)
+            const oRy = orbR * (rIdx === 2 ? 0.28 : 0.34)
+            const segs = Math.max(68, Math.round(orbR * 2.5))
+            for (let k = 0; k < segs; k++) {
+                const a = (k / segs) * Math.PI * 2 + spin
+                const sinA = Math.sin(a)
+                const isFront = sinA >= 0
+                if (!isFront && (k & 1) === 1) continue
+                const comet = 0.5 + 0.5 * Math.cos(a - spin * 1.35)
+                const lx = Math.cos(a) * oRx
+                const ly = sinA * oRy
+                const gx = Math.round(lx * Math.cos(tilt) - ly * Math.sin(tilt))
+                const gy = Math.round(lx * Math.sin(tilt) + ly * Math.cos(tilt))
+                const rCol = comet > 0.80 ? "#FFFFFF" : comet > 0.45 ? "#F5D0FE" : "#A855F7"
+                const rA = (isFront ? 0.96 : 0.38) * (0.48 + comet * 0.52) * (0.74 + pulse * 0.26)
+                plotG(gx, gy, rCol, rA)
+                if (isFront && comet > 0.55) {
+                    plotG(gx, gy + 1, "#9333EA", rA * 0.58)
+                }
+                if (isFront && k % 22 === 0) {
+                    drawSparkStarG(gx, gy, comet > 0.65 ? 4 : 3, 1, rA)
+                } else if (isFront && k % 11 === 0) {
+                    drawPlusG(gx, gy, 1, "#FFFFFF", "#E879F9", rA)
+                }
+            }
+        }
+
+        // 2H. Flanking Vertical Ascension Streaks + Orbiting '+' Sparkles, Mini Stars & Hollow Pixel Squares
+        for (let vs = 0; vs < 6; vs++) {
+            const side = vs % 2 === 0 ? -1 : 1
+            const lane = Math.floor(vs / 2)
+            const oxG = Math.round(side * (orbR * (1.14 + lane * 0.14) + Math.sin(t * 5 + vs) * 1.5))
+            const vLen = Math.round(6 + eU * 9 + (vs % 2) * 3)
+            const vOff = Math.round(((t * (1.8 + lane * 0.4) + vs * 0.31) % 1) * 14 - 7)
+            for (let vy = -vLen; vy <= vLen; vy++) {
+                const vf = Math.abs(vy) / Math.max(1, vLen)
+                plotG(oxG, vy + vOff, vf < 0.32 ? "#FAF5FF" : vf < 0.72 ? "#C084FC" : "#7E22CE", (1 - vf) * (0.50 + eU * 0.42))
+            }
+        }
+
+        for (let sm = 0; sm < 20; sm++) {
+            const sa = (sm / 20) * Math.PI * 2 + t * (2.3 + eU * 4.8) * (sm % 3 === 0 ? -1 : 1)
+            const sr = orbR * (1.16 + 0.34 * Math.sin(t * 5.5 + sm * 1.7))
+            const gx = Math.round(Math.cos(sa) * sr)
+            const gy = Math.round(Math.sin(sa) * sr * 0.92)
+            if (sm % 5 === 0) {
+                drawSparkStarG(gx, gy, 3, 1, 0.85 + pulse * 0.15)
+            } else if (sm % 5 === 1) {
+                // Hollow 3x3 pixel square (matching sprite sheet Additional Details)
+                for (let sy = -1; sy <= 1; sy++) {
+                    for (let sx = -1; sx <= 1; sx++) {
+                        if (sx === 0 && sy === 0) continue
+                        plotG(gx + sx, gy + sy, sm % 2 === 0 ? "#F5D0FE" : "#C084FC", 0.78)
+                    }
+                }
+            } else if (sm % 2 === 0) {
+                drawPlusG(gx, gy, sm % 4 === 0 ? 2 : 1, "#FFFFFF", "#D8B4FE", 0.90)
+            } else {
+                plotG(gx, gy, "#F5D0FE", 0.88)
+            }
+        }
+
+        // 2I. High-Voltage Electric Rim Arcs & Water-Surface Suction Mist (intensifying from eU > 0.44 to Max Charge)
+        if (eU > 0.44) {
+            const arcU = (eU - 0.44) / 0.56
+            const numArcs = Math.round(5 + arcU * 6)
+            for (let arc = 0; arc < numArcs; arc++) {
+                const aBase = (arc / numArcs) * Math.PI * 2 + Math.floor(t * (14 + arcU * 14)) * 0.7 + arc * 1.1
+                const arcSpread = 0.20 + arcU * 0.22
+                const steps = 6
+                for (let s = 0; s < steps; s++) {
+                    const aa = aBase + (s / steps - 0.5) * arcSpread
+                    const rad = orbR + 1.5 + Math.sin(s * 2.4 + t * 44 + arc) * (1.6 + arcU * 3.4)
+                    const gx = Math.round(Math.cos(aa) * rad)
+                    const gy = Math.round(Math.sin(aa) * rad)
+                    plotG(gx, gy, s % 2 === 0 ? "#FFFFFF" : "#E879F9", (0.45 + arcU * 0.55) * (0.8 + pulse * 0.2))
+                }
+            }
+            // Gravitational suction mist lifting off the water directly below the swelling Orb
+            const sucSteps = Math.round(14 + arcU * 18)
+            const sucRx = orbR * 0.96 * px
+            for (let k = 0; k < sucSteps; k++) {
+                const liftU = (t * 1.9 + k * 0.17) % 1
+                const ang = (k / sucSteps) * Math.PI * 2 + t * 2.5
+                const sx = cx + Math.cos(ang) * sucRx * (1 - liftU * 0.35)
+                const sy = waterScrY + Math.sin(ang) * sucRx * 0.18 - liftU * orbR * 0.48 * px
+                plotScreenG(sx, sy, k % 3 === 0 ? "#FAF5FF" : "#C084FC", arcU * Math.sin(liftU * Math.PI) * 0.82)
+            }
+        }
+
+        // 2J. Growing Inner 4-Point Singularity Star saturating the core toward Max Charge (0.28..1.0 of Phase 2)
+        if (eU >= 0.28) {
+            const starU = (eU - 0.28) / 0.72
+            const starArm = Math.round((8 + starU * 38 + pulse * (4 + starU * 10)) * scaleG)
+            const starDiag = Math.round((4 + starU * 16 + pulse * 4) * scaleG)
+            drawSparkStarG(0, 0, starArm, starDiag, 0.55 + starU * 0.45)
+        }
+    }
+
+    // =========================================================================
+    // PHASE 3: COLOSSAL SUPERNOVA DETONATION & WATER/SURROUNDINGS RECOIL (0.70..0.98)
+    // =========================================================================
+    if (eu >= 0.70 && eu < 0.98) {
+        const dU = Math.max(0, Math.min(1, (eu - 0.70) / 0.28))
+
+        // 3A. Incandescent Blast Wave Screen Flash + Horizontal Reality-Cut Halo (0.00..0.52)
+        if (dU < 0.52) {
+            const gU = dU / 0.52
+            const gEnv = gU < 0.10 ? easeOutCubic(gU / 0.10) : Math.pow(1 - (gU - 0.10) / 0.90, 1.3)
+            const blastGlowR = (68 + easeOutCubic(Math.min(1, gU * 1.45)) * 165) * px * scaleG
+            ctx.globalCompositeOperation = "screen"
+            const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, blastGlowR)
+            bg.addColorStop(0, `rgba(255, 255, 255, ${(0.96 * gEnv).toFixed(3)})`)
+            bg.addColorStop(0.24, `rgba(245, 208, 254, ${(0.76 * gEnv).toFixed(3)})`)
+            bg.addColorStop(0.56, `rgba(147, 51, 234, ${(0.48 * gEnv).toFixed(3)})`)
+            bg.addColorStop(1, "rgba(0, 0, 0, 0)")
+            ctx.fillStyle = bg
+            ctx.fillRect(0, 0, cw, ch)
+        }
+
+        // 3B. Dark Shadow Smoke Backdrop Contrast Circle behind Clouds (0.14..0.82)
+        if (dU >= 0.14 && dU < 0.84) {
+            const sU = (dU - 0.14) / 0.70
+            const sFade = sU < 0.2 ? sU / 0.2 : Math.max(0, 1 - (sU - 0.2) / 0.8)
+            const darkCloudR = (50 + easeOutCubic(sU) * 40) * px * scaleG
+            ctx.globalCompositeOperation = "source-over"
+            const dg = ctx.createRadialGradient(cx, cy, darkCloudR * 0.1, cx, cy, darkCloudR)
+            dg.addColorStop(0, `rgba(24, 6, 48, ${(0.52 * sFade).toFixed(3)})`)
+            dg.addColorStop(0.65, `rgba(46, 16, 101, ${(0.28 * sFade).toFixed(3)})`)
+            dg.addColorStop(1, "rgba(0, 0, 0, 0)")
+            ctx.fillStyle = dg
+            ctx.fillRect(cx - darkCloudR, cy - darkCloudR, darkCloudR * 2, darkCloudR * 2)
+        }
+
+        ctx.globalCompositeOperation = "source-over"
+
+        // 3B-2. Sky-Spanning Radial Fracture Lines tearing into surroundings right on detonation (0.00..0.24)
+        if (dU < 0.24) {
+            const fU = dU / 0.24
+            const fFade = 1 - Math.pow(fU, 1.35)
+            const fracReach = (64 + easeOutCubic(fU) * 145) * scaleG
+            for (let fl = 0; fl < 28; fl++) {
+                const ang = (fl / 28) * Math.PI * 2 + Math.sin(fl * 5.7) * 0.08
+                const cosA = Math.cos(ang)
+                const sinA = Math.sin(ang)
+                const startSt = Math.round((14 + fU * 38) * scaleG)
+                const endSt = Math.round(fracReach * (0.72 + (fl % 3) * 0.16))
+                for (let st = startSt; st <= endSt; st += 2) {
+                    const sf = (st - startSt) / Math.max(1, endSt - startSt)
+                    const col = sf < 0.35 ? "#FFFFFF" : fl % 2 === 0 ? "#E879F9" : "#9333EA"
+                    plotG(Math.round(cosA * st), Math.round(sinA * st), col, fFade * (1 - sf * 0.55) * 0.90)
+                }
+            }
+        }
+
+        // 3C. Frames 1-4: Colossal Multi-Ray Spiky Starburst Explosion (0.00..0.46)
+        if (dU < 0.46) {
+            const bU = dU / 0.46
+            // Double-surge curve matching sprite sheet Frames 1->2->3(peak jagged expansion)->4
+            const surge =
+                bU < 0.20
+                    ? 0.62 + 0.38 * easeOutCubic(bU / 0.20)
+                    : bU < 0.46
+                      ? 1.0 + Math.sin(((bU - 0.20) / 0.26) * Math.PI) * 0.36
+                      : Math.max(0, 1 - (bU - 0.46) / 0.54)
+            const bFade = bU < 0.68 ? 1 : Math.max(0, 1 - (bU - 0.68) / 0.32)
+            const maxRayReach = (74 + easeOutCubic(Math.min(1, bU * 1.4)) * 56) * surge * scaleG
+
+            // Blinding expanding core sphere
+            const coreR = Math.max(4, Math.round(maxRayReach * (0.28 - bU * 0.13)))
+            for (let oy = -coreR; oy <= coreR; oy++) {
+                for (let ox = -coreR; ox <= coreR; ox++) {
+                    const dn = Math.hypot(ox, oy) / Math.max(1, coreR)
+                    if (dn > 1.0) continue
+                    const cCol = dn < 0.60 ? "#FFFFFF" : dn < 0.84 ? "#FAF5FF" : dn < 0.95 ? "#E879F9" : "#9333EA"
+                    plotG(ox, oy, cCol, bFade * (1 - dn * 0.20))
+                }
+            }
+
+            // 24 Jagged Pixel Explosion Spikes (4 colossal cardinal hyper-beams + 20 explosive jagged spikes)
+            const numRays = 24
+            for (let r = 0; r < numRays; r++) {
+                const isCardinal = r % 6 === 0
+                const isDiag = r % 6 === 3
+                const ang = (r / numRays) * Math.PI * 2 + (isCardinal ? 0 : 0.07 * Math.sin(r * 7.3))
+                const lenRatio = isCardinal ? 1.38 : isDiag ? 0.90 + (r % 2) * 0.12 : 0.56 + (r % 3) * 0.14
+                const rayLen = Math.round(maxRayReach * lenRatio)
+                const cosA = Math.cos(ang)
+                const sinA = Math.sin(ang)
+                const nx = -sinA
+                const ny = cosA
+                const baseHalfW = isCardinal ? 5.6 : isDiag ? 3.5 : 2.4
+
+                for (let st = 2; st <= rayLen; st++) {
+                    const f = st / Math.max(1, rayLen)
+                    const jag = f > 0.30 && f < 0.90 ? Math.sin(st * 0.85 + r * 2.1) * 0.56 : 0
+                    const hw = Math.max(0, Math.round((1 - Math.pow(f, 0.78)) * baseHalfW + jag))
+                    for (let w = -hw; w <= hw; w++) {
+                        const gx = Math.round(cosA * st + nx * w)
+                        const gy = Math.round(sinA * st + ny * w)
+                        const edgeDist = Math.abs(w) / Math.max(1, hw)
+                        const col =
+                            f < 0.38 && edgeDist < 0.60
+                                ? "#FFFFFF"
+                                : f < 0.64 && edgeDist < 0.76
+                                  ? "#FAF5FF"
+                                  : edgeDist >= 0.86 || f > 0.85
+                                    ? (st & 1) === 0
+                                        ? "#6D28D9"
+                                        : "#A855F7"
+                                    : "#D8B4FE"
+                        plotG(gx, gy, col, bFade * (1 - f * 0.25))
+                    }
+                }
+            }
+
+            // 4 Concentric Expanding Shockwave Rings sweeping across Sky & Surroundings
+            for (let ringIdx = 0; ringIdx < 4; ringIdx++) {
+                const delay = ringIdx * 0.10
+                if (bU < delay) continue
+                const rwU = Math.min(1, (bU - delay) / (1 - delay))
+                const swR = Math.round((24 + easeOutCubic(rwU) * (ringIdx === 0 ? 124 : ringIdx === 1 ? 98 : ringIdx === 2 ? 74 : 52)) * scaleG)
+                const swA = (1 - rwU) * bFade * (ringIdx === 0 ? 0.98 : ringIdx === 1 ? 0.86 : 0.70)
+                const swSegs = Math.max(56, swR * 3)
+                for (let k = 0; k < swSegs; k++) {
+                    const a = (k / swSegs) * Math.PI * 2
+                    const gx = Math.round(Math.cos(a) * swR)
+                    const gy = Math.round(Math.sin(a) * swR)
+                    plotG(gx, gy, (k & 1) === 0 ? "#FFFFFF" : "#D8B4FE", swA)
+                    if (rwU < 0.62) {
+                        plotG(Math.round(Math.cos(a) * (swR - 1)), Math.round(Math.sin(a) * (swR - 1)), "#A855F7", swA * 0.78)
+                    }
+                }
+            }
+        }
+
+        // 3D. Frames 5-7: Billowing Violet Plasma & Dark Purple Smoke Clouds (0.22..0.86)
+        if (dU >= 0.20 && dU < 0.86) {
+            const cU = (dU - 0.20) / 0.66
+            const cloudFade = cU < 0.16 ? cU / 0.16 : Math.max(0, 1 - (cU - 0.16) / 0.84)
+            const numClouds = 28
+            for (let p = 0; p < numClouds; p++) {
+                const ang = (p / numClouds) * Math.PI * 2 + p * 0.61
+                const radialSpread = easeOutCubic(Math.min(1, cU * 1.25)) * (14 + (p % 6) * 9.5) * scaleG
+                const driftY = -cU * (12 + (p % 3) * 4.5) * scaleG
+                const pcx = Math.round(Math.cos(ang) * radialSpread)
+                const pcy = Math.round(Math.sin(ang) * radialSpread * 0.78 + driftY)
+                const puffR = Math.max(2, Math.round(((p % 3 === 0 ? 10.0 : 7.0) - cU * 3.4) * scaleG))
+
+                for (let oy = -puffR; oy <= puffR; oy++) {
+                    for (let ox = -puffR; ox <= puffR; ox++) {
+                        const dn = Math.hypot(ox, oy) / Math.max(1, puffR)
+                        if (dn > 1.0) continue
+                        const isRim = dn > 0.72
+                        const col =
+                            cU < 0.42 && p < 10
+                                ? dn < 0.45
+                                    ? "#E9D5FF"
+                                    : isRim
+                                      ? "#581C87"
+                                      : "#9333EA"
+                                : dn < 0.42
+                                  ? "#6D28D9"
+                                  : isRim
+                                    ? "#2E1065"
+                                    : "#4C1D95"
+                        plotG(pcx + ox, pcy + oy, col, cloudFade * (isRim ? 0.58 : 0.80))
+                    }
+                }
+            }
+            // Inner lingering flash star inside early smoke cloud (Frame 5 of Row 3!)
+            if (cU < 0.38) {
+                const innerU = 1 - cU / 0.38
+                drawSparkStarG(0, 0, Math.round(28 * innerU * scaleG), Math.round(12 * innerU * scaleG), innerU)
+            }
+        }
+
+        // 3E. Tumbling Square Pixel Embers, Vertical Energy Streaks & '+' Sparkles (0.08..1.0)
+        if (dU >= 0.08) {
+            const eU = (dU - 0.08) / 0.92
+            const debFade = eU < 0.14 ? eU / 0.14 : Math.max(0, 1 - (eU - 0.14) / 0.86)
+            for (let dIdx = 0; dIdx < 56; dIdx++) {
+                const ang = (dIdx / 56) * Math.PI * 2 + 0.31 * Math.sin(dIdx * 4.7)
+                const spd = (30 + (dIdx % 7) * 11) * scaleG
+                const travel = Math.pow(eU, 0.56) * spd
+                const gx = Math.round(Math.cos(ang) * travel)
+                const gy = Math.round(Math.sin(ang) * travel * 0.82 - eU * (7 + (dIdx % 4) * 3.5) * scaleG)
+                const mode = dIdx % 4
+                if (mode === 0) {
+                    // Hollow 3x3 pixel square ember (matching Additional Details)
+                    for (let sy = -1; sy <= 1; sy++) {
+                        for (let sx = -1; sx <= 1; sx++) {
+                            if (sx === 0 && sy === 0) continue
+                            plotG(gx + sx, gy + sy, dIdx % 8 === 0 ? "#FFFFFF" : "#D8B4FE", debFade * 0.92)
+                        }
+                    }
+                } else if (mode === 1) {
+                    // Crisp '+' sparkle
+                    drawPlusG(gx, gy, dIdx % 5 === 0 ? 2 : 1, "#FFFFFF", "#C084FC", debFade * 0.95)
+                } else if (mode === 2) {
+                    // Vertical speed-line wisp
+                    for (let vy = -2; vy <= 2; vy++) {
+                        plotG(gx, gy + vy, Math.abs(vy) <= 1 ? "#FAF5FF" : "#9333EA", debFade * (1 - Math.abs(vy) * 0.25) * 0.85)
+                    }
+                } else {
+                    // Crisp 2x2 bright square ember
+                    plotG(gx, gy, "#FAF5FF", debFade * 0.90)
+                    plotG(gx + 1, gy, "#C084FC", debFade * 0.78)
+                    plotG(gx, gy + 1, "#C084FC", debFade * 0.78)
+                }
+            }
+        }
+
+        // 3F. Intense Water Surface & Deep Underwater Shockwave Intensity + Pixel Particle Burst (0.04..1.0)
+        if (dU >= 0.04) {
+            const crU = (dU - 0.04) / 0.96
+            const crFade = crU < 0.10 ? crU / 0.10 : Math.max(0, 1 - (crU - 0.10) / 0.90)
+
+            // Underwater luminous pressure dome illuminating the deep sea below ground zero
+            if (crU < 0.62) {
+                const uwGlowU = crU / 0.62
+                const uwGlowEnv = uwGlowU < 0.12 ? uwGlowU / 0.12 : Math.pow(1 - (uwGlowU - 0.12) / 0.88, 1.25)
+                const uwR = (42 + easeOutCubic(uwGlowU) * 124) * scaleG * px
+                ctx.save()
+                ctx.beginPath()
+                ctx.rect(0, waterScrY, cw, Math.max(1, ch - waterScrY))
+                ctx.clip()
+                ctx.globalCompositeOperation = "screen"
+                const uwG = ctx.createRadialGradient(cx, waterScrY, 0, cx, waterScrY, uwR)
+                uwG.addColorStop(0, `rgba(255, 245, 255, ${(0.88 * uwGlowEnv).toFixed(3)})`)
+                uwG.addColorStop(0.28, `rgba(232, 121, 249, ${(0.58 * uwGlowEnv).toFixed(3)})`)
+                uwG.addColorStop(0.65, `rgba(126, 34, 206, ${(0.34 * uwGlowEnv).toFixed(3)})`)
+                uwG.addColorStop(1, "rgba(0, 0, 0, 0)")
+                ctx.fillStyle = uwG
+                ctx.fillRect(0, waterScrY, cw, Math.max(1, ch - waterScrY))
+                ctx.restore()
+            }
+
+            // 3 High-speed outward-sweeping elliptical shockwave rings across ocean surface
+            for (let tier = 0; tier < 3; tier++) {
+                const tDelay = tier * 0.10
+                if (crU < tDelay) continue
+                const trU = Math.min(1, (crU - tDelay) / (1 - tDelay))
+                const tierScale = tier === 0 ? 1.0 : tier === 1 ? 0.76 : 0.54
+                const rxPx = (24 + easeOutCubic(Math.min(1, trU * 1.18)) * 116) * tierScale * scaleG * px
+                const ryPx = rxPx * 0.24
+                const steps = Math.max(72, Math.round(108 * tierScale))
+                for (let k = 0; k < steps; k++) {
+                    const a = (k / steps) * Math.PI * 2 + t * (tier === 0 ? 1.4 : -2.0)
+                    const sx = cx + Math.cos(a) * rxPx
+                    const sy = waterScrY + Math.sin(a) * ryPx
+                    const col = k % 4 === 0 ? "#FFFFFF" : (k & 1) === 0 ? "#E9D5FF" : "#A855F7"
+                    const tA = crFade * (1 - trU * 0.22) * (tier === 0 ? 0.98 : tier === 1 ? 0.84 : 0.68)
+                    plotScreenG(sx, sy, col, tA, 1)
+                    if (tier === 0 && k % 12 === 0) {
+                        plotScreenG(sx - px, sy, "#FAF5FF", tA * 0.88)
+                        plotScreenG(sx + px, sy, "#FAF5FF", tA * 0.88)
+                        plotScreenG(sx, sy - px, "#FAF5FF", tA * 0.88)
+                        plotScreenG(sx, sy + px, "#FAF5FF", tA * 0.88)
+                    }
+                }
+            }
+
+            // 3 Deep Underwater Hemispherical Shockwave Arcs plunging across [waterScrY .. ch]
+            const deepMaxH = Math.max(18, ch - waterScrY)
+            for (let tier = 0; tier < 3; tier++) {
+                const tDelay = tier * 0.09
+                if (crU < tDelay) continue
+                const trU = Math.min(1, (crU - tDelay) / (1 - tDelay))
+                const tierScale = tier === 0 ? 1.0 : tier === 1 ? 0.78 : 0.56
+                const prog = easeOutCubic(Math.min(1, trU * 1.24))
+                const rxPx = (16 + prog * 136) * tierScale * scaleG * px
+                const ryPx = Math.min(deepMaxH * 0.96, (10 + prog * 68) * tierScale * scaleG * px)
+                const swA = crFade * (1 - trU * 0.28) * (tier === 0 ? 0.98 : tier === 1 ? 0.85 : 0.70)
+                const segs = Math.max(48, Math.round(84 * tierScale))
+                for (let k = 0; k <= segs; k++) {
+                    const a = (k / segs) * Math.PI
+                    const sx = cx + Math.cos(a) * rxPx
+                    const sy = waterScrY + Math.sin(a) * ryPx
+                    if (sy < waterScrY || sy >= ch) continue
+                    const rimCol = k % 3 === 0 ? "#FFFFFF" : (k & 1) === 0 ? "#F5D0FE" : "#C084FC"
+                    plotScreenG(sx, sy, rimCol, swA, 1)
+                    if (trU < 0.72) {
+                        plotScreenG(sx, sy - px, "#9333EA", swA * 0.65, 1)
+                    }
+                    if (tier === 0 && k % 9 === 0) {
+                        plotScreenG(sx - px, sy, "#FFFFFF", swA * 0.85, 1)
+                        plotScreenG(sx + px, sy, "#E879F9", swA * 0.78, 1)
+                    }
+                }
+            }
+
+            // 52 High-Detail Underwater Pixel Burst Particles (bubbles, cavitation sparks, hollow 3x3 rings, plasma darts)
+            for (let up = 0; up < 52; up++) {
+                const ang = 0.08 + ((up + 0.5) / 52) * (Math.PI - 0.16)
+                const speed = (28 + (up % 7) * 14) * scaleG * px
+                const drag = Math.pow(crU, 0.54)
+                const buoy = Math.pow(crU, 1.45) * (14 + (up % 5) * 4.5) * scaleG * px
+                const wobble = Math.sin(t * (7 + (up % 4) * 2) + up * 1.7) * (1.2 + crU * 2.5) * px
+                const sx = cx + Math.cos(ang) * speed * drag + wobble
+                const sy = waterScrY + 2 * px + Math.sin(ang) * speed * 0.56 * drag - buoy
+                if (sy < waterScrY + px || sy >= ch - px) continue
+                const pFade = crFade * (1 - crU * 0.25)
+                const mode = up % 4
+                if (mode === 0) {
+                    // Hollow 3x3 glowing cavitation bubble
+                    const bCol = up % 8 === 0 ? "#FFFFFF" : "#E9D5FF"
+                    plotScreenG(sx - px, sy, bCol, pFade * 0.90, 1)
+                    plotScreenG(sx + px, sy, "#C084FC", pFade * 0.82, 1)
+                    plotScreenG(sx, sy - px, "#FFFFFF", pFade * 0.95, 1)
+                    plotScreenG(sx, sy + px, "#9333EA", pFade * 0.78, 1)
+                } else if (mode === 1) {
+                    // '+' underwater acoustic shock sparkle
+                    plotScreenG(sx, sy, "#FFFFFF", pFade * 0.96, 1)
+                    plotScreenG(sx - px, sy, "#F5D0FE", pFade * 0.75, 1)
+                    plotScreenG(sx + px, sy, "#F5D0FE", pFade * 0.75, 1)
+                    plotScreenG(sx, sy - px, "#E879F9", pFade * 0.75, 1)
+                    plotScreenG(sx, sy + px, "#E879F9", pFade * 0.75, 1)
+                } else if (mode === 2) {
+                    // 2-pixel directional cavitation plasma streak
+                    const dirX = Math.cos(ang) >= 0 ? -px : px
+                    plotScreenG(sx, sy, "#FAF5FF", pFade * 0.92, 1)
+                    plotScreenG(sx + dirX, sy - px * 0.5, "#A855F7", pFade * 0.70, 1)
+                } else {
+                    // Crisp 2x2 luminous underwater bubble cluster
+                    plotScreenG(sx, sy, "#FFFFFF", pFade * 0.92, 1)
+                    plotScreenG(sx + px, sy + px, "#C084FC", pFade * 0.72, 1)
+                }
+            }
+
+            // Outward-rebounding backlit lavender spray mist & splashing droplets kicked up by the shock front
+            if (crU < 0.78) {
+                const sprayU = crU / 0.78
+                const spraySpread = (16 + easeOutCubic(sprayU) * 92) * scaleG * px
+                const sprayArc = Math.sin(Math.pow(sprayU, 0.55) * Math.PI)
+                const sprayFade = (1 - Math.pow(sprayU, 1.3)) * 0.94
+                for (const sgn of [-1, 1] as const) {
+                    for (let sp = 0; sp < 16; sp++) {
+                        const spFrac = sp / 15
+                        const sx = cx + sgn * (spraySpread * (0.42 + spFrac * 0.58) + sp * 2 * px)
+                        const dropH = (3 + Math.abs(Math.sin(sp * 2.3 + sprayU * 4)) * 13) * sprayArc * scaleG * px
+                        const sy = waterScrY - dropH
+                        plotScreenG(sx, sy, sp % 3 === 0 ? "#FFFFFF" : sp % 2 === 0 ? "#E9D5FF" : "#C084FC", sprayFade * (1 - spFrac * 0.25), 1)
+                    }
+                }
+            }
+        }
+    }
+
+    ctx.restore()
+}
+
 type LegendaryWeaponKind = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
 
 function getLegendaryWeaponAccent(kind: LegendaryWeaponKind, isGrand: boolean): {
@@ -12029,7 +12934,7 @@ function drawBloodSkyCreature(
             life.encounterKind === "sovereign_scythe_judgement" ||
             life.encounterKind === "sovereign_orb_detonation") &&
         euVoidCheck >= 0.05 &&
-        euVoidCheck < 0.92
+        euVoidCheck < 0.95
     const isDivineUltimateAura =
         life.encounterActive &&
         life.encounterKind === "sovereign_domain_expansion" &&
@@ -12111,7 +13016,7 @@ function drawBloodSkyCreature(
                     (ekRender === "sovereign_domain_expansion" && euRender >= 0.04 && euRender < 0.94) ||
                     (ekRender === "sovereign_astral_orrery" && euRender >= 0.08 && euRender < 0.88) ||
                     (ekRender === "sovereign_runic_cataclysm" && euRender >= 0.08 && euRender < 0.88) ||
-                    (ekRender === "sovereign_orb_detonation" && euRender >= 0.06 && euRender < 0.88) ||
+                    (ekRender === "sovereign_orb_detonation" && euRender >= 0.05 && euRender < 0.93) ||
                     (ekRender === "abyssal_scythe" && euRender >= 0.08 && euRender < 0.86) ||
                     (ekRender === "boomerang_orbit" && euRender >= 0.12 && euRender < 0.84) ||
                     (ekRender === "abyssal_blink_flurry" && euRender >= 0.10 && euRender < 0.86) ||
@@ -12143,7 +13048,7 @@ function drawBloodSkyCreature(
                     (ekRender === "sovereign_domain_expansion" && euRender >= 0.04 && euRender < 0.94) ||
                     (ekRender === "sovereign_astral_orrery" && euRender >= 0.08 && euRender < 0.88) ||
                     (ekRender === "sovereign_runic_cataclysm" && euRender >= 0.08 && euRender < 0.88) ||
-                    (ekRender === "sovereign_orb_detonation" && euRender >= 0.06 && euRender < 0.90) ||
+                    (ekRender === "sovereign_orb_detonation" && euRender >= 0.05 && euRender < 0.94) ||
                     (ekRender === "abyssal_scythe" && euRender >= 0.08 && euRender < 0.86) ||
                     (ekRender === "boomerang_orbit" && euRender >= 0.14 && euRender < 0.84) ||
                     (ekRender === "abyssal_blink_flurry" && euRender >= 0.12 && euRender < 0.86) ||
@@ -12887,7 +13792,7 @@ function drawBloodSkyCreature(
                 (ekAura === "sovereign_domain_expansion" && euAura >= 0.04 && euAura < 0.95) ||
                 (ekAura === "sovereign_astral_orrery" && euAura >= 0.08 && euAura < 0.88) ||
                 (ekAura === "sovereign_runic_cataclysm" && euAura >= 0.08 && euAura < 0.88) ||
-                (ekAura === "sovereign_orb_detonation" && euAura >= 0.06 && euAura < 0.90) ||
+                (ekAura === "sovereign_orb_detonation" && euAura >= 0.05 && euAura < 0.94) ||
                 (ekAura === "abyssal_scythe" && euAura >= 0.08 && euAura < 0.86) ||
                 (ekAura === "boomerang_orbit" && euAura >= 0.14 && euAura < 0.84) ||
                 (ekAura === "abyssal_blink_flurry" && euAura >= 0.12 && euAura < 0.86) ||
@@ -12991,10 +13896,10 @@ function drawBloodSkyCreature(
                       ? Math.sin(((euAura - 0.54) / 0.30) * Math.PI) * 0.42
                       : hasFlameAura && ekAura === "sovereign_runic_cataclysm" && euAura >= 0.60 && euAura < 0.84
                         ? Math.sin(((euAura - 0.60) / 0.24) * Math.PI) * 0.40
-                        : hasFlameAura && ekAura === "sovereign_orb_detonation" && euAura >= 0.35 && euAura < 0.78
-                          ? euAura < 0.64
-                              ? Math.pow((euAura - 0.35) / 0.29, 1.3) * 0.46
-                              : (1 - (euAura - 0.64) / 0.14) * 0.52
+                        : hasFlameAura && ekAura === "sovereign_orb_detonation" && euAura >= 0.34 && euAura < 0.86
+                          ? euAura < 0.70
+                              ? Math.pow((euAura - 0.34) / 0.36, 1.25) * 0.56
+                              : (1 - (euAura - 0.70) / 0.16) * 0.62
                         : hasFlameAura && ekAura === "sovereign_apocalypse" && euAura >= 0.50 && euAura < 0.80
                       ? Math.sin(((euAura - 0.50) / 0.30) * Math.PI) * 0.46
                       : hasFlameAura && ekAura === "sovereign_scythe_judgement" && euAura >= 0.52 && euAura < 0.84
@@ -14414,16 +15319,16 @@ function drawBloodSkyCreature(
                 }
             }
         }
-    } else if (life.encounterActive && ekAura === "sovereign_orb_detonation" && euAura >= 0.06 && euAura < 0.66 && !figureHiddenInRift) {
+    } else if (life.encounterActive && ekAura === "sovereign_orb_detonation" && euAura >= 0.05 && euAura < 0.72 && !figureHiddenInRift) {
         // Phase 1 Charge-up & Phase 2 Rear Orb Layer (behind Sovereign's body)
         const cVoid = SKY_CREATURE_VOID_PALETTE
         const cxO = figBx
         const cyO = figBy - 3
-        const chargeNorm = euAura < 0.64 ? Math.max(0, Math.min(1, (euAura - 0.06) / 0.58)) : Math.max(0, 1 - (euAura - 0.64) / 0.02)
-        const chargeEnv = euAura < 0.14 ? easeOutCubic((euAura - 0.06) / 0.08) : euAura >= 0.64 ? Math.max(0, 1 - (euAura - 0.64) / 0.02) : 1
+        const chargeNorm = euAura < 0.70 ? Math.max(0, Math.min(1, (euAura - 0.05) / 0.65)) : Math.max(0, 1 - (euAura - 0.70) / 0.02)
+        const chargeEnv = euAura < 0.12 ? easeOutCubic((euAura - 0.05) / 0.07) : euAura >= 0.70 ? Math.max(0, 1 - (euAura - 0.70) / 0.02) : 1
 
-        // A. Subtle dark violet shroud condensing around Sovereign during Charge-up
-        const shroudR = Math.round(7 + chargeNorm * 9)
+        // Soft dark violet shroud condensing behind Sovereign (main crisp rings/sparkles rendered cleanly in drawHdOrbDetonationOverlay)
+        const shroudR = Math.round(7 + chargeNorm * 13)
         for (let oy = -shroudR - 3; oy <= shroudR + 3; oy++) {
             for (let ox = -shroudR; ox <= shroudR; ox++) {
                 const dN = Math.hypot(ox * 1.08, oy * 0.85) / Math.max(1, shroudR)
@@ -14431,67 +15336,7 @@ function drawBloodSkyCreature(
                 const dither = ((ox + oy + Math.floor(t * 14)) & 1) === 0
                 if (dN > 0.66 && !dither) continue
                 const sCol = dN < 0.42 ? cVoid.auraAbyss : dN < 0.74 ? cVoid.auraShadow : cVoid.auraDark
-                blendSkyPx(cxO + ox, cyO + oy, sCol, chargeEnv * (1 - dN) * (0.34 + chargeNorm * 0.28))
-            }
-        }
-
-        // B. Vertical Violet-White Resonance Pillar rising through Sovereign's crown & boots (0.14..0.64)
-        if (euAura >= 0.14 && euAura < 0.64) {
-            const pU = Math.min(1, (euAura - 0.14) / 0.50)
-            const pillarHalfH = Math.round(10 + easeOutCubic(pU) * 14)
-            const halfW = pU > 0.45 ? 2 : 1
-            for (let py = -pillarHalfH; py <= pillarHalfH; py++) {
-                const yf = Math.abs(py) / Math.max(1, pillarHalfH)
-                const colCenter = yf < 0.38 ? cVoid.eyeBlaze : yf < 0.72 ? cVoid.goldBright : cVoid.goldTrim
-                blendSkyPx(cxO, cyO + py, colCenter, (1 - yf * 0.85) * (0.42 + pU * 0.45))
-                if (halfW >= 2 && yf < 0.78) {
-                    const edgeCol = yf < 0.42 ? cVoid.haloRune : cVoid.auraMid
-                    blendSkyPx(cxO - 1, cyO + py, edgeCol, (1 - yf) * (0.28 + pU * 0.30))
-                    blendSkyPx(cxO + 1, cyO + py, edgeCol, (1 - yf) * (0.28 + pU * 0.30))
-                }
-            }
-        }
-
-        // C. Inward-Drawing Energy Particles & Pixel '+' Sparkles converging smoothly into Sovereign (0.08..0.54)
-        if (euAura >= 0.08 && euAura < 0.56) {
-            const gatherAlpha = euAura < 0.14 ? (euAura - 0.08) / 0.06 : euAura > 0.48 ? Math.max(0, 1 - (euAura - 0.48) / 0.08) : 1
-            for (let m = 0; m < 16; m++) {
-                const period = 0.85 - chargeNorm * 0.35
-                const loopU = ((t * 1.45) / period + m * 0.173) % 1
-                const rDist = (1 - loopU * loopU) * (15 + (m % 4) * 3.5)
-                const ang = m * 2.39996 + t * (1.6 + (m % 3) * 0.45) - loopU * 1.4
-                const px = Math.round(cxO + Math.cos(ang) * rDist)
-                const py = Math.round(cyO + Math.sin(ang) * rDist * 0.92)
-                const mCol = m % 4 === 0 ? cVoid.eyeBlaze : m % 3 === 0 ? cVoid.haloRune : m % 2 === 0 ? cVoid.goldBright : cVoid.goldTrim
-                const pA = gatherAlpha * Math.sin(loopU * Math.PI) * 0.92
-                blendSkyPx(px, py, mCol, pA)
-                if (m % 3 === 0 && rDist > 5) {
-                    blendSkyPx(px - 1, py, cVoid.goldTrim, pA * 0.65)
-                    blendSkyPx(px + 1, py, cVoid.goldTrim, pA * 0.65)
-                    blendSkyPx(px, py - 1, cVoid.goldTrim, pA * 0.65)
-                    blendSkyPx(px, py + 1, cVoid.goldTrim, pA * 0.65)
-                }
-            }
-        }
-
-        // D. Rising Swirling Wind-up Rings Behind Sovereign (0.12..0.37)
-        if (euAura >= 0.12 && euAura < 0.38) {
-            const ringPhase = (euAura - 0.12) / 0.26
-            const ringEnv = ringPhase < 0.2 ? ringPhase / 0.2 : ringPhase > 0.82 ? Math.max(0, (1 - ringPhase) / 0.18) : 1
-            for (let ringIdx = 0; ringIdx < 2; ringIdx++) {
-                const climb = ((ringPhase * 1.8 + ringIdx * 0.5) % 1)
-                const ryOff = Math.round(7 - climb * 11)
-                const rxRad = Math.round(8.5 + Math.sin(climb * Math.PI) * 3.5)
-                const tilt = ringIdx === 0 ? -0.22 : 0.24
-                for (let k = 0; k < 22; k++) {
-                    const a = (k / 22) * Math.PI * 2 + t * (ringIdx === 0 ? 4.2 : -4.8)
-                    if (Math.sin(a) >= 0) continue // back arc only; front arc drawn in foreground VFX!
-                    const lx = Math.cos(a) * rxRad
-                    const ly = Math.sin(a) * rxRad * 0.34
-                    const rx = Math.round(cxO + lx * Math.cos(tilt) - ly * Math.sin(tilt))
-                    const ry = Math.round(cyO + ryOff + lx * Math.sin(tilt) + ly * Math.cos(tilt))
-                    blendSkyPx(rx, ry, (k & 1) === 0 ? cVoid.goldBright : cVoid.haloRune, ringEnv * 0.72)
-                }
+                blendSkyPx(cxO + ox, cyO + oy, sCol, chargeEnv * (1 - dN) * (0.30 + chargeNorm * 0.26))
             }
         }
     }
@@ -17989,13 +18834,13 @@ function drawBloodKraken(
                     headHitFlash = 0.65
                 }
             } else if (ek === "sovereign_orb_detonation") {
-                flareEyes = eu >= 0.06 && eu < 0.64
-                lookDir = eu < 0.78 ? grabSide : 0
-                isBlink = eu >= 0.64 && eu < 0.78
-                if (eu >= 0.64 && eu < 0.88) {
-                    headHitFlash = eu < 0.73 ? 1.0 : Math.max(0, 1 - (eu - 0.73) / 0.15)
-                } else if (eu >= 0.56 && eu < 0.64) {
-                    headHitFlash = ((eu - 0.56) / 0.08) * 0.42
+                flareEyes = eu >= 0.05 && eu < 0.70
+                lookDir = eu < 0.84 ? grabSide : 0
+                isBlink = eu >= 0.70 && eu < 0.84
+                if (eu >= 0.70 && eu < 0.94) {
+                    headHitFlash = eu < 0.79 ? 1.0 : Math.max(0, 1 - (eu - 0.79) / 0.15)
+                } else if (eu >= 0.62 && eu < 0.70) {
+                    headHitFlash = ((eu - 0.62) / 0.08) * 0.46
                 }
                 if (eu >= 0.68 && eu < 0.89) {
                     dizzyLevel = Math.min(1, (0.89 - eu) / 0.18)
@@ -18241,10 +19086,10 @@ function drawBloodKraken(
                               ? eu >= 0.42
                                   ? (eu - 0.44) / 0.19
                                   : (eu - 0.08) / 0.15
-                              : ek === "sovereign_orb_detonation"
-                                ? eu >= 0.36
-                                    ? (eu - 0.38) / 0.14
-                                    : (eu - 0.07) / 0.13
+                                  : ek === "sovereign_orb_detonation"
+                                    ? eu >= 0.38
+                                        ? (eu - 0.40) / 0.16
+                                        : (eu - 0.06) / 0.13
                                 : ek === "sovereign_apocalypse"
                             ? eu >= 0.38
                                 ? (eu - 0.40) / 0.16
@@ -18823,20 +19668,18 @@ function drawBloodKraken(
                 const s3 = eu < 0.575 ? easeOutCubic((eu - 0.48) / 0.095) : Math.max(0, 1 - smoothstep01((eu - 0.575) / 0.065))
                 drawTargetedTentacle(kx - Math.round(15 * scale), waterY, Math.round(runPos.p3End.x), Math.round(runPos.p3End.y + 4), s3, recoilTremor, -1, -1, 3.4, 1.28, 1.04)
             }
-        } else if (ek === "sovereign_orb_detonation" && eu >= 0.20 && eu < 0.86) {
-            // Probing tendrils toward the gathering orb -> X-Guard defense wall at peak charge -> blown back by detonation!
+        } else if (ek === "sovereign_orb_detonation" && eu >= 0.20 && eu < 0.92) {
+            // Kraken stays in defensive X-guard & roaring stance (no tether connecting to Sovereign/Orb!) -> blasted down on detonation!
             const reachEnv =
-                eu < 0.30 ? easeOutCubic((eu - 0.20) / 0.10) : eu >= 0.64 ? Math.max(0, 1 - smoothstep01((eu - 0.64) / 0.20)) : 1
-            const xGuard = eu >= 0.50 && eu < 0.64 ? smoothstep01((eu - 0.50) / 0.10) : 0
-            const blowDrop = eu >= 0.64 ? smoothstep01(Math.min(1, (eu - 0.64) / 0.08)) * 20 : 0
-            if (eu < 0.52) {
-                const whipEnv = eu < 0.42 ? reachEnv : Math.max(0, 1 - (eu - 0.42) / 0.10)
-                drawTargetedTentacle(kx - Math.round(19 * scale), waterY, fx - Math.round(16 * scale), Math.min(waterY - 8, fy + 6), whipEnv, recoilTremor, -1, -1, 1.1, 1.25, 1.0)
-                drawTargetedTentacle(kx + Math.round(19 * scale), waterY, fx + Math.round(16 * scale), Math.min(waterY - 8, fy + 6), whipEnv, recoilTremor, 1, -1, 2.4, 1.25, 1.0)
-            }
-            const gTopY = Math.min(waterY - 6, Math.max(12, waterY - Math.round((22 + xGuard * 4) * scale) + blowDrop))
-            drawTargetedTentacle(kx - Math.round(15 * scale), waterY, headX + Math.round((xGuard * 6 - 4) * scale), gTopY, reachEnv, recoilTremor, 1, -1, 0.7, 1.15, 1.04)
-            drawTargetedTentacle(kx + Math.round(15 * scale), waterY, headX - Math.round((xGuard * 6 - 4) * scale), gTopY, reachEnv, recoilTremor, -1, -1, 2.1, 1.15, 1.04)
+                eu < 0.30 ? easeOutCubic((eu - 0.20) / 0.10) : eu >= 0.70 ? Math.max(0, 1 - smoothstep01((eu - 0.70) / 0.20)) : 1
+            const xGuard = eu >= 0.50 && eu < 0.70 ? smoothstep01((eu - 0.50) / 0.14) : 0
+            const blowDrop = eu >= 0.70 ? smoothstep01(Math.min(1, (eu - 0.70) / 0.075)) * 24 : 0
+            const flareTopY = Math.min(waterY - 8, Math.max(14, waterY - Math.round((20 - xGuard * 4) * scale) + blowDrop))
+            drawTargetedTentacle(kx - Math.round(23 * scale), waterY, headX - Math.round(18 * scale), flareTopY, reachEnv, recoilTremor, -1, -1, 1.1, 1.25, 1.0)
+            drawTargetedTentacle(kx + Math.round(23 * scale), waterY, headX + Math.round(18 * scale), flareTopY, reachEnv, recoilTremor, 1, -1, 2.4, 1.25, 1.0)
+            const gTopY = Math.min(waterY - 6, Math.max(12, waterY - Math.round((21 + xGuard * 4) * scale) + blowDrop))
+            drawTargetedTentacle(kx - Math.round(15 * scale), waterY, headX + Math.round((xGuard * 6 - 3) * scale), gTopY, reachEnv, recoilTremor, 1, -1, 0.7, 1.15, 1.04)
+            drawTargetedTentacle(kx + Math.round(15 * scale), waterY, headX - Math.round((xGuard * 6 - 3) * scale), gTopY, reachEnv, recoilTremor, -1, -1, 2.1, 1.15, 1.04)
         } else if (ek === "abyssal_scythe" && eu >= 0.18 && eu < 0.88) {
             // 4 Towering Guard Tentacles: inner guard arms hold blade clash-stop until eu=0.552 -> severed cleanly!
             // Outer whips lunge toward Sovereign's aerial guard during Kraken's 0.26..0.40 counter-cast!
@@ -19227,18 +20070,23 @@ function drawBloodKraken(
         } else if (ek === "sovereign_orb_detonation") {
             if (eu < 0.18) {
                 drawSplash(kx, waterY, eu / 0.18, Math.round(8 * scale))
-            } else if (eu >= 0.36 && eu < 0.54) {
-                const sp1 = ((eu - 0.36) * 4.5) % 1
-                drawSplash(headX + Math.round(Math.sin(eu * 44) * 14 * scale), waterY, sp1, Math.round(7 * scale))
-            } else if (eu >= 0.64 && eu < 0.96) {
-                const sp = (eu - 0.64) / 0.32
+            } else if (eu >= 0.46 && eu < 0.70) {
+                // Rising pre-detonation ocean turbulence underneath the growing max-charge orb
+                const gravU = (eu - 0.46) / 0.24
+                const sp1 = ((eu - 0.46) * 5.2) % 1
                 const blastX = Math.max(24, Math.min(artW - 24, fx))
-                drawSplash(blastX, waterY, Math.min(0.99, sp * 1.12), Math.round(17 * scale))
-                drawSplash(headX, waterY, Math.min(0.99, sp * 1.06), Math.round(15 * scale))
-                drawSplash(blastX - Math.round(20 * scale), waterY, sp, Math.round(11 * scale))
-                drawSplash(blastX + Math.round(20 * scale), waterY, sp, Math.round(11 * scale))
-                drawSplash(blastX - Math.round(34 * scale), waterY, Math.min(0.99, sp * 1.2), Math.round(8 * scale))
-                drawSplash(blastX + Math.round(34 * scale), waterY, Math.min(0.99, sp * 1.2), Math.round(8 * scale))
+                drawSplash(blastX + Math.round(Math.sin(t * 19) * 10 * scale), waterY, sp1, Math.round((5 + gravU * 5) * scale))
+            } else if (eu >= 0.70 && eu < 0.98) {
+                // Multi-stage colossal explosion water impact + sweeping outward recoil splashes across the entire sea!
+                const sp = (eu - 0.70) / 0.28
+                const blastX = Math.max(24, Math.min(artW - 24, fx))
+                drawSplash(blastX, waterY, Math.min(0.99, sp * 1.15), Math.round(22 * scale))
+                drawSplash(headX, waterY, Math.min(0.99, sp * 1.08), Math.round(17 * scale))
+                const pushOut = easeOutCubic(Math.min(1, sp * 1.32))
+                drawSplash(blastX - Math.round((14 + pushOut * 26) * scale), waterY, sp, Math.round(14 * scale))
+                drawSplash(blastX + Math.round((14 + pushOut * 26) * scale), waterY, sp, Math.round(14 * scale))
+                drawSplash(blastX - Math.round((28 + pushOut * 42) * scale), waterY, Math.min(0.99, sp * 1.18), Math.round(11 * scale))
+                drawSplash(blastX + Math.round((28 + pushOut * 42) * scale), waterY, Math.min(0.99, sp * 1.18), Math.round(11 * scale))
             }
         } else if (ek === "abyssal_scythe") {
             if (eu < 0.20) {
@@ -26222,294 +27070,186 @@ function drawBloodKraken(
                 }
             }
         } else if (ek === "sovereign_orb_detonation") {
-            // ORB DETONATION (Pure Sorcery — 3 Phases matching violet pixel-art sprite sheet):
-            // Phase 1 (0.08..0.35): Stationary Charge-up (front orbital rings + subtle glow + inward sparkles)
-            // Phase 2 (0.35..0.64): Enveloping Cocoon (growing violet-magenta orb + accelerating pulse + deflected Kraken counter-bolts + star core)
-            // Phase 3 (0.64..0.92): Supernova Detonation (spiky blast + sky/water shockwaves + billowing purple clouds + square debris/+ sparkles + crater)
+            // Intense Water & Surroundings Recoil on Detonation:
+            // Kraken shock hit + Deep parted ocean crater + Twin curling tidal recoil sea-walls + Supersonic surface blast cones + Ballistic spray!
             const cOrb = SKY_CREATURE_VOID_PALETTE
             const orbWhite = pack("#FFFFFF")
-            const orbCx = fx
-            const orbCy = Math.round(fy - 3)
+            const blastX = Math.max(24, Math.min(artW - 24, fx))
+            if (eu >= 0.70 && eu < 0.96) {
+                const detU = (eu - 0.70) / 0.26
+                const detFade = Math.max(0, 1 - detU)
 
-            // Phase 1 Front Orbital Rings crossing in front of Sovereign (0.12..0.38)
-            if (eu >= 0.12 && eu < 0.38) {
-                const ringPhase = (eu - 0.12) / 0.26
-                const ringEnv = ringPhase < 0.2 ? ringPhase / 0.2 : ringPhase > 0.82 ? Math.max(0, (1 - ringPhase) / 0.18) : 1
-                for (let ringIdx = 0; ringIdx < 2; ringIdx++) {
-                    const climb = ((ringPhase * 1.8 + ringIdx * 0.5) % 1)
-                    const ryOff = Math.round(7 - climb * 11)
-                    const rxRad = Math.round(8.5 + Math.sin(climb * Math.PI) * 3.5)
-                    const tilt = ringIdx === 0 ? -0.22 : 0.24
-                    for (let k = 0; k < 22; k++) {
-                        const a = (k / 22) * Math.PI * 2 + t * (ringIdx === 0 ? 4.2 : -4.8)
-                        if (Math.sin(a) < 0) continue // front arc over Sovereign!
-                        const lx = Math.cos(a) * rxRad
-                        const ly = Math.sin(a) * rxRad * 0.34
-                        const rx = Math.round(orbCx + lx * Math.cos(tilt) - ly * Math.sin(tilt))
-                        const ry = Math.round(orbCy + ryOff + lx * Math.sin(tilt) + ly * Math.cos(tilt))
-                        blendGlobalPx(rx, ry, k % 4 === 0 ? orbWhite : (k & 1) === 0 ? cOrb.goldBright : cOrb.haloRune, ringEnv * 0.90)
+                // 1. Kraken shockwave burst & recoil flash
+                if (detU < 0.75) {
+                    const shockU = detU / 0.75
+                    const shockFade = Math.max(0, 1 - shockU)
+                    drawClashBurst(headX, waterY - Math.round(7 * scale), Math.min(0.99, shockU * 1.15), 34 * scale, 4.2, shockFade * 0.92)
+                    if (shockU < 0.45) {
+                        drawHitStar(headX, waterY - Math.round(8 * scale), Math.round(15 * scale * (1 - shockU / 0.45)), orbWhite, cOrb.haloRune, (1 - shockU / 0.45) * 0.95)
                     }
                 }
-            }
 
-            // Kraken Desperate Counter-Barrage vs Gathering Orb Shield (0.30..0.54)
-            if (eu >= 0.30 && eu < 0.54) {
-                const kU = (eu - 0.30) / 0.24
-                const kEnv = Math.sin(kU * Math.PI)
-                const castX = headX
-                const castY = waterY - Math.round(13 * scale)
-                drawKrakenMagicCircle(
-                    castX,
-                    castY,
-                    10 * scale,
-                    orbCx - castX,
-                    orbCy - castY,
-                    0.42,
-                    kU < 0.25 ? kU / 0.25 : 1,
-                    t * 2.2,
-                    kEnv * 0.88,
-                    2.7,
-                    true
-                )
-                for (let b = 0; b < 3; b++) {
-                    const cycle = (kU * 2.8 + b * 0.33) % 1
-                    const boltEndX = orbCx + (b - 1) * Math.round(5 * scale)
-                    const boltEndY = orbCy + Math.round(4 * scale)
-                    if (cycle < 0.52) {
-                        const fly = cycle / 0.52
-                        const curX = Math.round(castX + (boltEndX - castX) * fly)
-                        const curY = Math.round(castY + (boltEndY - castY) * fly)
-                        drawClashLightning(castX, castY, curX, curY, b * 3.1 + Math.floor(t * 20), P_GATE_SHARED.crimsonBright, cOrb.auraBright, kEnv * 0.88, 2.0)
-                    } else {
-                        const parryProg = (cycle - 0.52) / 0.48
-                        const impFade = Math.max(0, 1 - parryProg)
-                        drawHitStar(boltEndX, boltEndY, Math.round(4.5 * scale * impFade), orbWhite, cOrb.haloRune, impFade * kEnv)
-                        drawParryGuardVfx(boltEndX, boltEndY, orbCx < castX ? 1 : -1, parryProg, kEnv * 0.95, b * 1.9 + 3.2)
-                    }
-                }
-            }
-
-            // Phase 2: Enveloping Translucent Energy Orb (0.35..0.64) — grows & pulses faster as charge peaks!
-            if (eu >= 0.35 && eu < 0.645) {
-                const envU = Math.min(1, (eu - 0.35) / 0.29)
-                // Smoothly accelerating frequency ramp from 3 Hz up to ~20 Hz (integrated phase = zero discontinuity)
-                const phaseArg = 2 * Math.PI * (3.0 * envU + 8.5 * envU * envU) * 3.3
-                const pulse = 0.5 + 0.5 * Math.sin(phaseArg)
-                const expand = easeOutCubic(Math.min(1, envU * 1.15))
-                const orbR = Math.round((8.5 + expand * 9.0 + pulse * (0.7 + envU * 1.1)) * scale)
-                const rimWhiteBoost = envU > 0.72 ? (envU - 0.72) / 0.28 : 0
-
-                // Translucent swirling energy interior + glowing outer rim
-                for (let oy = -orbR - 2; oy <= orbR + 2; oy++) {
-                    for (let ox = -orbR - 2; ox <= orbR + 2; ox++) {
-                        const dist = Math.hypot(ox, oy)
-                        if (dist > orbR + 1.4) continue
-                        const px = orbCx + ox
-                        const py = orbCy + oy
-                        if (px < 0 || px >= artW || py < 0 || py >= artH) continue
-                        const dn = dist / Math.max(1, orbR)
-                        if (dn > 0.94 && dn <= 1.08) {
-                            const rimCol = pulse > 0.62 || rimWhiteBoost > 0.45 ? orbWhite : cOrb.goldBright
-                            blendGlobalPx(px, py, rimCol, 0.76 + pulse * 0.22)
-                        } else if (dn > 0.80 && dn <= 0.94) {
-                            blendGlobalPx(px, py, (Math.abs(ox + oy) & 1) === 0 ? cOrb.haloRune : cOrb.auraBright, 0.48 + pulse * 0.26)
-                        } else if (dn <= 0.80) {
-                            const swirl = Math.sin(Math.atan2(oy, ox) * 3 - t * (5 + envU * 8) + dn * 6)
-                            const innerAlpha = (0.14 + envU * 0.26 + pulse * 0.16) * (0.55 + 0.45 * dn)
-                            const fillCol =
-                                swirl > 0.45 && dn < 0.62
-                                    ? cOrb.haloRune
-                                    : dn < 0.42
-                                      ? cOrb.auraCrimson
-                                      : cOrb.auraMid
-                            blendGlobalPx(px, py, fillCol, innerAlpha)
+                // 2. Twin Horizontal Supersonic Sea-Surface Blast Cones tearing across the water surroundings
+                if (detU < 0.62) {
+                    const coneU = detU / 0.62
+                    const coneDist = Math.round(easeOutCubic(coneU) * Math.max(artW * 0.65, 104 * scale))
+                    const coneA = (1 - coneU) * 0.96
+                    const coneH = Math.max(2, Math.round((1 - coneU * 0.52) * 14 * scale))
+                    for (const sgn of [-1, 1] as const) {
+                        for (let cxC = 4; cxC <= coneDist; cxC++) {
+                            const cf = cxC / Math.max(1, coneDist)
+                            const colH = Math.max(1, Math.round(coneH * Math.pow(cf, 0.72)))
+                            const wx = Math.max(1, Math.min(artW - 2, blastX + sgn * cxC))
+                            for (let cyC = 0; cyC <= colH; cyC++) {
+                                const topEdge = cyC >= colH - 1
+                                blendGlobalPx(
+                                    wx,
+                                    waterY - cyC,
+                                    topEdge ? orbWhite : cyC > colH * 0.45 ? cOrb.haloRune : cOrb.auraDark,
+                                    coneA * (cf > 0.78 ? 0.96 : 0.66)
+                                )
+                            }
                         }
                     }
                 }
 
-                // Twin Crisscrossing Tilted Orbital Rings around the Orb Cocoon
-                const ringRotBase = t * (3.2 + envU * 7.5)
-                for (let rIdx = 0; rIdx < 2; rIdx++) {
-                    const tilt = rIdx === 0 ? 0.46 : -0.48
-                    const rot = rIdx === 0 ? ringRotBase : -ringRotBase * 1.15
-                    const orbitRx = orbR * 1.24
-                    const orbitRy = orbR * 0.36
-                    const segs = Math.max(26, Math.round(orbR * 2.2))
-                    for (let k = 0; k < segs; k++) {
-                        const a = (k / segs) * Math.PI * 2 + rot
-                        const isFront = Math.sin(a) >= 0
-                        if (!isFront && (k & 1) === 1) continue
-                        const lx = Math.cos(a) * orbitRx
-                        const ly = Math.sin(a) * orbitRy
-                        const rx = Math.round(orbCx + lx * Math.cos(tilt) - ly * Math.sin(tilt))
-                        const ry = Math.round(orbCy + lx * Math.sin(tilt) + ly * Math.cos(tilt))
-                        const rCol = k % 5 === 0 ? orbWhite : (k & 1) === 0 ? cOrb.goldBright : cOrb.haloRune
-                        blendGlobalPx(rx, ry, rCol, (isFront ? 0.92 : 0.46) * (0.72 + pulse * 0.28))
-                    }
-                }
-
-                // Swirling Floating '+' Sparkles & Pixel Motes orbiting the Orb
-                const numOrbMotes = 8
-                for (let sm = 0; sm < numOrbMotes; sm++) {
-                    const sa = (sm / numOrbMotes) * Math.PI * 2 + t * (2.6 + envU * 4.5)
-                    const sr = orbR * (1.16 + 0.14 * Math.sin(t * 5 + sm))
-                    const sx = Math.round(orbCx + Math.cos(sa) * sr)
-                    const sy = Math.round(orbCy + Math.sin(sa) * sr * 0.88)
-                    const sCol = sm % 2 === 0 ? orbWhite : cOrb.goldBright
-                    blendGlobalPx(sx, sy, sCol, 0.88)
-                    if (sm % 2 === 0) {
-                        blendGlobalPx(sx - 1, sy, cOrb.haloRune, 0.72)
-                        blendGlobalPx(sx + 1, sy, cOrb.haloRune, 0.72)
-                        blendGlobalPx(sx, sy - 1, cOrb.haloRune, 0.72)
-                        blendGlobalPx(sx, sy + 1, cOrb.haloRune, 0.72)
-                    }
-                }
-
-                // Inner Chest Singularity Star intensifying right before Detonation (0.45..0.64)
-                if (envU >= 0.34) {
-                    const starU = (envU - 0.34) / 0.66
-                    const starR = Math.round((4 + starU * 11 + pulse * (2 + starU * 3)) * scale)
-                    drawHitStar(orbCx, orbCy, starR, orbWhite, cOrb.haloRune, 0.62 + starU * 0.38, 0.72)
-                }
-            }
-
-            // Phase 3: Supernova Detonation, Shockwaves, Purple Plasma Clouds, Square Debris & Lingering Crater (0.64..0.92)
-            if (eu >= 0.64 && eu < 0.92) {
-                const detU = Math.min(1, (eu - 0.64) / 0.28)
-                const fadeAll = detU > 0.76 ? Math.max(0, 1 - (detU - 0.76) / 0.24) : 1
-
-                // 3A. Multi-Ray Spiky Supernova Star Blast (first ~0.34 of detU)
-                if (detU < 0.36) {
-                    const bU = detU / 0.36
-                    const bEnv = bU < 0.20 ? easeOutCubic(bU / 0.20) : Math.max(0, 1 - (bU - 0.20) / 0.80)
-                    const blastMaxR = (18 + easeOutCubic(Math.min(1, bU * 1.5)) * 28) * scale
-                    // Bright expanding core sphere
-                    const coreR = Math.round(blastMaxR * (0.34 - bU * 0.16))
-                    for (let oy = -coreR; oy <= coreR; oy++) {
-                        for (let ox = -coreR; ox <= coreR; ox++) {
-                            const d = Math.hypot(ox, oy) / Math.max(1, coreR)
-                            if (d > 1) continue
-                            const cCol = d < 0.48 ? orbWhite : d < 0.78 ? cOrb.goldBright : cOrb.haloRune
-                            blendGlobalPx(orbCx + ox, orbCy + oy, cCol, bEnv * (1 - d * 0.35))
+                // 3. Deep Parted V-Shaped Sea Crater Cavity directly under the explosion
+                if (detU < 0.78) {
+                    const cPhase = detU / 0.78
+                    const cHalf = Math.max(6, Math.round((8 + Math.sin(Math.min(1, cPhase * 1.25) * Math.PI) * 28) * scale))
+                    const cDepth = Math.max(1, Math.round((1 - cPhase) * 7.5 * scale))
+                    const cAlpha = (1 - Math.pow(cPhase, 1.3)) * 0.96
+                    for (let dx = -cHalf; dx <= cHalf; dx++) {
+                        const wallF = 1 - Math.abs(dx) / Math.max(1, cHalf)
+                        const dip = Math.round(wallF * cDepth)
+                        const px = blastX + dx
+                        if (px < 1 || px >= artW - 1) continue
+                        for (let dy = 0; dy <= dip; dy++) {
+                            const py = waterY + dy
+                            if (dy === dip) {
+                                blendGlobalPx(px, py, wallF < 0.38 ? orbWhite : cOrb.goldBright, cAlpha)
+                            } else {
+                                blendGlobalPx(px, py, P.outline, cAlpha * 0.88)
+                            }
                         }
                     }
-                    // 12 Spiky Supernova Rays (4 cardinal long rays + 8 jagged secondary rays)
-                    const rayCount = 12
-                    for (let r = 0; r < rayCount; r++) {
-                        const baseAng = (r / rayCount) * Math.PI * 2 + (r % 3 === 0 ? 0 : 0.11 * Math.sin(r * 4.7))
-                        const lenMul = r % 3 === 0 ? 1.0 : r % 2 === 0 ? 0.78 : 0.60
-                        const rayLen = Math.round(blastMaxR * lenMul)
-                        const cosA = Math.cos(baseAng)
-                        const sinA = Math.sin(baseAng)
-                        const nx = -sinA
-                        const ny = cosA
-                        for (let step = 2; step <= rayLen; step++) {
-                            const f = step / Math.max(1, rayLen)
-                            const halfThick = Math.max(0, Math.round((1 - f) * (r % 3 === 0 ? 2.4 : 1.6)))
-                            for (let tW = -halfThick; tW <= halfThick; tW++) {
-                                const px = Math.round(orbCx + cosA * step + nx * tW)
-                                const py = Math.round(orbCy + sinA * step + ny * tW)
-                                const rCol =
-                                    f < 0.36 && Math.abs(tW) === 0
+                }
+
+                // 4. Twin Curling Tidal Recoil Sea-Walls erupting left & right away from Ground Zero
+                if (detU < 0.90) {
+                    const wPhase = detU / 0.90
+                    const plumeArc = Math.sin(Math.pow(wPhase, 0.48) * Math.PI)
+                    const plumeAlpha = (wPhase < 0.10 ? wPhase / 0.10 : 1 - Math.pow((wPhase - 0.10) / 0.90, 1.22)) * 0.96
+                    const peakH = Math.max(3, Math.round(plumeArc * 24 * scale))
+                    const baseSplit = (6.0 + easeOutCubic(wPhase) * 34.0) * scale
+                    for (const sgn of [-1, 1] as const) {
+                        for (let k = 0; k < 11; k++) {
+                            const kf = k / 10
+                            const colH = Math.max(2, Math.round(peakH * (1 - kf * 0.56) * (0.86 + 0.14 * Math.sin(k * 2.1 + t * 18))))
+                            const baseColX = blastX + sgn * (baseSplit + k * 1.6 * scale)
+                            for (let cyW = 0; cyW <= colH; cyW++) {
+                                const yf = cyW / Math.max(1, colH)
+                                const curlOut = sgn * Math.pow(yf, 1.48) * 8.5 * scale
+                                const px = Math.round(baseColX + curlOut)
+                                const py = waterY - cyW
+                                if (px < 1 || px >= artW - 1) continue
+                                const isCrest = cyW >= colH - 1 || (yf > 0.72 && k <= 3)
+                                const col = isCrest
+                                    ? wPhase < 0.25 && k <= 2
                                         ? orbWhite
-                                        : f < 0.65
-                                          ? cOrb.goldBright
-                                          : Math.abs(tW) === halfThick
-                                            ? cOrb.auraDark
-                                            : cOrb.haloRune
-                                blendGlobalPx(px, py, rCol, bEnv * (1 - f * 0.55) * 0.96)
+                                        : P.bubbleShine
+                                    : k <= 3 || (cyW & 1) === 0
+                                      ? yf > 0.48
+                                          ? P.foamLight
+                                          : P.foamMid
+                                      : P.foamDark
+                                blendGlobalPx(px, py, col, plumeAlpha * (1 - kf * 0.22) * (1 - yf * 0.12))
                             }
                         }
                     }
                 }
 
-                // 3B. Expanding Sky Shockwave Ring + Kraken Lightning Impact
-                if (detU < 0.52) {
-                    const swU = detU / 0.52
-                    const swR = Math.round((10 + easeOutCubic(swU) * 44) * scale)
-                    const swA = (1 - swU) * 0.92
-                    const swSteps = Math.max(28, swR * 2)
-                    for (let k = 0; k < swSteps; k++) {
-                        const a = (k / swSteps) * Math.PI * 2
-                        const px = Math.round(orbCx + Math.cos(a) * swR)
-                        const py = Math.round(orbCy + Math.sin(a) * swR)
-                        if (px < 0 || px >= artW || py < 0 || py >= artH) continue
-                        blendGlobalPx(px, py, (k & 1) === 0 ? orbWhite : cOrb.goldBright, swA)
-                        if (swU < 0.45 && (k & 1) === 0) {
-                            const pxIn = Math.round(orbCx + Math.cos(a) * (swR - 1.5))
-                            const pyIn = Math.round(orbCy + Math.sin(a) * (swR - 1.5))
-                            blendGlobalPx(pxIn, pyIn, cOrb.haloRune, swA * 0.72)
-                        }
-                    }
-                    if (detU < 0.38) {
-                        const zA = (1 - detU / 0.38) * 0.95
-                        drawClashLightning(orbCx, orbCy, headX, waterY - Math.round(8 * scale), Math.floor(t * 24) + 1.5, orbWhite, cOrb.haloRune, zA, 3.0)
-                        drawHitStar(headX, waterY - Math.round(8 * scale), Math.round(12 * scale * (1 - detU / 0.38)), orbWhite, cOrb.auraBright, zA)
+                // 5. Ballistic Sea Spray & Violet Plasma Shards blasting off the ocean surface
+                for (let sh = 0; sh < 32; sh++) {
+                    const sDir = sh % 2 === 0 ? 1 : -1
+                    const vxS = sDir * (14 + (sh % 7) * 10.2) * scale
+                    const vy0 = -(21 + (sh % 5) * 7.8) * scale
+                    const sx = Math.round(blastX + vxS * detU)
+                    const sy = Math.round(waterY + vy0 * detU + 28 * scale * detU * detU)
+                    if (sy <= waterY + 1 && sx >= 2 && sx < artW - 2) {
+                        const shCol = sh % 4 === 0 ? orbWhite : sh % 3 === 0 ? cOrb.haloRune : P.bubbleShine
+                        blendGlobalPx(sx, sy, shCol, detFade * 0.94)
                     }
                 }
 
-                // 3C. Billowing Violet Plasma Clouds & Tumbling Pixel Square Embers + '+' Sparkles (0.08..0.84)
-                if (detU >= 0.06 && detU < 0.88) {
-                    const cU = (detU - 0.06) / 0.82
-                    const cloudA = cU < 0.16 ? cU / 0.16 : Math.max(0, 1 - (cU - 0.16) / 0.84)
-                    for (let p = 0; p < 14; p++) {
-                        const ang = (p / 14) * Math.PI * 2 + p * 0.47
-                        const spread = easeOutCubic(Math.min(1, cU * 1.35)) * (11 + (p % 4) * 5.5) * scale
-                        const px = Math.round(orbCx + Math.cos(ang) * spread)
-                        const py = Math.round(orbCy + Math.sin(ang) * spread * 0.76 - cU * 4 * scale)
-                        const puffR = Math.max(1, Math.round((4.2 - cU * 2.2) * scale))
-                        for (let yy = -puffR; yy <= puffR; yy++) {
-                            for (let xx = -puffR; xx <= puffR; xx++) {
-                                if (Math.hypot(xx, yy) > puffR + 0.3) continue
-                                const pCol = Math.abs(xx) + Math.abs(yy) < puffR * 0.7 ? cOrb.auraCrimson : cOrb.auraDark
-                                blendGlobalPx(px + xx, py + yy, pCol, cloudA * 0.72)
-                            }
-                        }
-                    }
-                    // Square Ember Blocks & '+' Sparkles floating outward (matching sprite sheet Details)
-                    for (let deb = 0; deb < 18; deb++) {
-                        const angD = (deb / 18) * Math.PI * 2 + 0.35 * Math.sin(deb * 3.1)
-                        const spd = (15 + (deb % 5) * 6) * scale
-                        const dxD = Math.round(orbCx + Math.cos(angD) * spd * Math.pow(cU, 0.65))
-                        const dyD = Math.round(orbCy + Math.sin(angD) * spd * 0.78 * Math.pow(cU, 0.65) + cU * cU * 6 * scale)
-                        if (dxD < 2 || dxD >= artW - 2 || dyD < 2 || dyD >= artH - 2) continue
-                        const dFade = cloudA * 0.94
-                        if (deb % 3 === 0) {
-                            // Hollow 3x3 pixel square ember
-                            for (let sy = -1; sy <= 1; sy++) {
-                                for (let sx = -1; sx <= 1; sx++) {
-                                    if (sx === 0 && sy === 0) continue
-                                    blendGlobalPx(dxD + sx, dyD + sy, deb % 2 === 0 ? cOrb.goldBright : cOrb.haloRune, dFade)
-                                }
-                            }
-                        } else if (deb % 3 === 1) {
-                            // Crisp '+' sparkle
-                            blendGlobalPx(dxD, dyD, orbWhite, dFade)
-                            blendGlobalPx(dxD - 1, dyD, cOrb.haloRune, dFade * 0.85)
-                            blendGlobalPx(dxD + 1, dyD, cOrb.haloRune, dFade * 0.85)
-                            blendGlobalPx(dxD, dyD - 1, cOrb.haloRune, dFade * 0.85)
-                            blendGlobalPx(dxD, dyD + 1, cOrb.haloRune, dFade * 0.85)
-                        } else {
-                            // 2x2 bright mote
-                            blendGlobalPx(dxD, dyD, cOrb.goldBright, dFade)
-                            blendGlobalPx(dxD + 1, dyD, cOrb.haloRune, dFade * 0.85)
+                // 6. Downward Underwater Pressure Plunge Column lighting up the deep sea floor (detU < 0.48)
+                const deepSeaMax = Math.max(8, artH - waterY - 2)
+                if (detU < 0.48) {
+                    const plU = detU / 0.48
+                    const plFade = (1 - Math.pow(plU, 1.25)) * 0.92
+                    const plDepth = Math.min(deepSeaMax, Math.round((6 + easeOutCubic(Math.min(1, plU * 1.5)) * 28) * scale))
+                    for (let dy = 1; dy <= plDepth; dy++) {
+                        const df = dy / Math.max(1, plDepth)
+                        const halfW = Math.max(1, Math.round((7 - df * 4.5 + Math.sin(dy * 0.8 + t * 24) * 1.2) * scale))
+                        const py = waterY + dy
+                        if (py >= artH - 1) break
+                        for (let dx = -halfW; dx <= halfW; dx++) {
+                            const px = blastX + dx
+                            if (px < 1 || px >= artW - 1) continue
+                            const edge = Math.abs(dx) / Math.max(1, halfW)
+                            if (edge > 0.75 && ((px + py + Math.floor(t * 20)) & 1) === 0) continue
+                            const pCol = edge < 0.35 && df < 0.55 ? orbWhite : edge < 0.70 ? cOrb.goldBright : cOrb.haloRune
+                            blendGlobalPx(px, py, pCol, plFade * (1 - df * 0.45) * (1 - edge * 0.35))
                         }
                     }
                 }
 
-                // 3D. Surface Water Shock-Crater Ring & Lingering Rising Motes (0.14..1.0)
-                if (detU >= 0.14) {
-                    const crU = (detU - 0.14) / 0.86
-                    const crRx = Math.round((10 + easeOutCubic(Math.min(1, crU * 1.2)) * 28) * scale)
-                    const crRy = Math.max(2, Math.round(crRx * 0.26))
-                    const crA = (1 - crU) * fadeAll * 0.90
-                    const crSteps = Math.max(26, crRx * 2)
-                    for (let k = 0; k < crSteps; k++) {
-                        const a = (k / crSteps) * Math.PI * 2 + t * 1.6
-                        const cxR = Math.round(orbCx + Math.cos(a) * crRx)
-                        const cyR = Math.round(waterY - 1 + Math.sin(a) * crRy)
-                        if (cxR < 1 || cxR >= artW - 1 || cyR < waterTop - 3 || cyR >= artH - 1) continue
-                        blendGlobalPx(cxR, cyR, (k & 1) === 0 ? orbWhite : cOrb.haloRune, crA)
+                // 7. Three Concentric Underwater Hemispherical Shockwave Arcs plunging deep across the ocean
+                for (let ring = 0; ring < 3; ring++) {
+                    const delay = ring * 0.11
+                    if (detU < delay) continue
+                    const rU = Math.min(1, (detU - delay) / (1 - delay))
+                    const rFade = (1 - rU) * (ring === 0 ? 0.96 : ring === 1 ? 0.82 : 0.66)
+                    const rx = (8 + easeOutCubic(rU) * (ring === 0 ? 78 : ring === 1 ? 58 : 42)) * scale
+                    const ry = Math.min(deepSeaMax, (5 + easeOutCubic(rU) * (ring === 0 ? 28 : ring === 1 ? 22 : 16)) * scale)
+                    const segs = Math.max(36, Math.round(rx * 1.5))
+                    for (let k = 0; k <= segs; k++) {
+                        const a = (k / segs) * Math.PI
+                        const px = Math.round(blastX + Math.cos(a) * rx)
+                        const py = Math.round(waterY + 1 + Math.sin(a) * ry)
+                        if (px < 1 || px >= artW - 1 || py <= waterY || py >= artH - 1) continue
+                        const rCol = k % 4 === 0 ? orbWhite : (k & 1) === 0 ? cOrb.goldBright : cOrb.haloRune
+                        blendGlobalPx(px, py, rCol, rFade)
+                        if (rU < 0.68 && py - 1 > waterY) {
+                            blendGlobalPx(px, py - 1, cOrb.auraMid, rFade * 0.68)
+                        }
+                    }
+                }
+
+                // 8. 64-Particle Deep-Sea Underwater Pixel Burst (cavitation plasma darts + rising pixel bubbles)
+                for (let ub = 0; ub < 64; ub++) {
+                    const ang = 0.09 + ((ub + 0.5) / 64) * (Math.PI - 0.18)
+                    const spd = (18 + (ub % 9) * 7.8) * scale
+                    const drag = Math.pow(detU, 0.52)
+                    const buoy = Math.pow(detU, 1.42) * (10 + (ub % 4) * 3.8) * scale
+                    const wob = Math.sin(t * (6.5 + (ub % 5) * 1.4) + ub * 1.9) * (0.9 + detU * 1.8)
+                    const px = Math.round(blastX + Math.cos(ang) * spd * drag + wob)
+                    const py = Math.round(waterY + 2 + Math.sin(ang) * spd * 0.44 * drag - buoy)
+                    if (px < 2 || px >= artW - 2 || py <= waterY || py >= artH - 2) continue
+                    const pA = detFade * (1 - detU * 0.18)
+                    if (ub % 3 === 0) {
+                        // Cavitation plasma dart with trailing deep-violet wake
+                        const tailDx = Math.cos(ang) >= 0 ? -1 : 1
+                        blendGlobalPx(px, py, ub % 6 === 0 ? orbWhite : cOrb.goldBright, pA * 0.96)
+                        blendGlobalPx(px + tailDx, py, cOrb.haloRune, pA * 0.72)
+                    } else if (ub % 5 === 0) {
+                        // Crisp 2x2 pixel bubble with bright specular shine
+                        blendGlobalPx(px, py, P.bubbleShine, pA * 0.94)
+                        blendGlobalPx(px + 1, py, cOrb.haloRune, pA * 0.76)
+                        blendGlobalPx(px, py + 1, P.foamMid, pA * 0.72)
+                    } else {
+                        // 1x1 shimmering cavitation micro-bubble
+                        blendGlobalPx(px, py, ub % 2 === 0 ? orbWhite : P.bubbleShine, pA * 0.88)
                     }
                 }
             }
@@ -29455,6 +30195,27 @@ function drawWater(
     const cCoolPeak = pack("#E0F2FE")
     const cCoolFoam = pack("#7DD3FC")
 
+    // Orb Detonation water surface shockwave displacement & lavender foam recoil crests
+    const isOrbEncounter =
+        !scene.isDay &&
+        scene.isBlood &&
+        life.encounterActive &&
+        life.encounterKind === "sovereign_orb_detonation" &&
+        life.encounterDur > 0
+    const orbEu = isOrbEncounter ? Math.max(0, Math.min(1, life.encounterAge / life.encounterDur)) : 0
+    const isOrbTension = isOrbEncounter && orbEu >= 0.50 && orbEu < 0.70
+    const isOrbRecoil = isOrbEncounter && orbEu >= 0.70 && orbEu < 0.98
+    const orbBx = life.flyerX || artW * 0.5
+    const orbDet = isOrbRecoil ? (orbEu - 0.70) / 0.28 : 0
+    const orbEnv = isOrbRecoil ? (orbDet < 0.08 ? orbDet / 0.08 : Math.pow(1 - (orbDet - 0.08) / 0.92, 1.05)) : 0
+    const orbSw1 = isOrbRecoil ? 4 + easeOutCubic(Math.min(1, orbDet * 1.55)) * artW * 1.08 : -99
+    const orbSw2 = isOrbRecoil && orbDet > 0.07 ? 3 + easeOutCubic(Math.min(1, (orbDet - 0.07) * 1.42)) * artW * 0.94 : -99
+    const orbSw3 = isOrbRecoil && orbDet > 0.16 ? 2 + easeOutCubic(Math.min(1, (orbDet - 0.16) * 1.32)) * artW * 0.78 : -99
+    const cOrbFoamPeak = pack("#FFFFFF")
+    const cOrbFoamLav = pack("#FAF5FF")
+    const cOrbFoamViolet = pack("#E879F9")
+    const cOrbFoamDeep = pack("#9333EA")
+
     for (let r = 0; r < rows; r++) {
         const y = waterTop + r
         const depth = r / Math.max(1, rows - 1)
@@ -29473,6 +30234,60 @@ function drawWater(
             const diff = isTransitioning ? waveFront - nd : isExitingBlood ? coolWave - nd : 1
             if ((isTransitioning || isExitingBlood) && Math.abs(diff) < 0.095) {
                 s += Math.sin((diff / 0.095) * Math.PI) * 2.1 * (0.45 + 0.55 * depth)
+            }
+            let orbCrestTint = 0
+            if (isOrbTension) {
+                const dxO = x - orbBx
+                const distW = Math.hypot(dxO, r * 2.05)
+                if (distW < 34) {
+                    const pullU = (orbEu - 0.50) / 0.20
+                    s += Math.sin(distW * 0.9 - t * 24) * (1 - distW / 34) * 2.1 * pullU
+                    if (distW < 18 && hash(x, y, Math.floor(t * 24) + 3) < 0.22 * pullU) {
+                        orbCrestTint = Math.max(orbCrestTint, 0.45 * pullU)
+                    }
+                }
+            } else if (isOrbRecoil) {
+                const dxO = x - orbBx
+                const distW = Math.hypot(dxO, r * 2.05)
+                const dirO = dxO >= 0 ? 1 : -1
+                const dSw1 = Math.abs(distW - orbSw1)
+                if (dSw1 < 11.5) {
+                    const p1 = Math.cos((dSw1 / 11.5) * Math.PI * 0.5)
+                    s += dirO * p1 * 8.8 * orbEnv
+                    if (dSw1 < 3.6) orbCrestTint = Math.max(orbCrestTint, (1 - dSw1 / 3.6) * orbEnv * 1.05)
+                }
+                if (orbSw2 > 0) {
+                    const dSw2 = Math.abs(distW - orbSw2)
+                    if (dSw2 < 8.4) {
+                        const p2 = Math.cos((dSw2 / 8.4) * Math.PI * 0.5)
+                        s += dirO * p2 * 5.8 * orbEnv
+                        if (dSw2 < 2.8) orbCrestTint = Math.max(orbCrestTint, (1 - dSw2 / 2.8) * orbEnv * 0.85)
+                    }
+                }
+                if (orbSw3 > 0) {
+                    const dSw3 = Math.abs(distW - orbSw3)
+                    if (dSw3 < 6.4) {
+                        const p3 = Math.cos((dSw3 / 6.4) * Math.PI * 0.5)
+                        s += dirO * p3 * 3.8 * orbEnv
+                        if (dSw3 < 2.2) orbCrestTint = Math.max(orbCrestTint, (1 - dSw3 / 2.2) * orbEnv * 0.65)
+                    }
+                }
+                // Blinding underwater pressure dome beneath ground zero + trailing cavitation sparkles behind shockwaves
+                if (orbDet < 0.36 && distW < 42) {
+                    const flashF = (1 - distW / 42) * (1 - orbDet / 0.36)
+                    if (hash(x, y, Math.floor(t * 28) + 11) < 0.65 || distW < 18) {
+                        orbCrestTint = Math.max(orbCrestTint, flashF * 0.82)
+                    }
+                }
+                if (distW < 34 * (1 - orbDet * 0.35) && orbDet < 0.78) {
+                    s += Math.sin(distW * 0.85 - t * 32) * 4.2 * orbEnv * (1 - orbDet)
+                    if (hash(x, y, Math.floor(t * 30) + 19) < 0.24 * (1 - orbDet)) {
+                        orbCrestTint = Math.max(orbCrestTint, 0.74 * orbEnv)
+                    }
+                }
+                if (distW < orbSw1 && orbSw1 - distW < 10.5 && hash(x, y, Math.floor(t * 26) + 41) < 0.30 * orbEnv) {
+                    orbCrestTint = Math.max(orbCrestTint, 0.68 * orbEnv)
+                }
             }
             let sx = x - Math.round(s)
             if (sx < 0) sx = 0
@@ -29512,7 +30327,19 @@ function drawWater(
                 }
                 out[ro + x] = col
             } else {
-                out[ro + x] = src[ro + sx]
+                let col = src[ro + sx]
+                if (orbCrestTint > 0.04) {
+                    const foamCol =
+                        orbCrestTint > 0.78
+                            ? cOrbFoamPeak
+                            : orbCrestTint > 0.52
+                              ? cOrbFoamLav
+                              : orbCrestTint > 0.28
+                                ? cOrbFoamViolet
+                                : cOrbFoamDeep
+                    col = mixPacked(col, foamCol, Math.min(0.94, orbCrestTint))
+                }
+                out[ro + x] = col
             }
         }
     }
@@ -29706,7 +30533,7 @@ export default function PixelArtNight(props: any) {
             moonPhase: 0,
             moonPhaseTarget: 0,
             bloodTransAge: 0,
-            bloodTransDur: 4.2,
+            bloodTransDur: 4.6,
             bloodTransDone: !initIsBlood || initSkipBlood,
             bloodTransBubbleAt55: false,
             bloodTransAwakened: initIsBlood && initSkipBlood,
@@ -29808,7 +30635,6 @@ export default function PixelArtNight(props: any) {
             ptr.downT = 0
         }
         const onDown = (e: PointerEvent) => {
-            unlockOrbAudio()
             onMove(e)
             ptr.downT = 1
             if (!scene) return
@@ -29820,7 +30646,6 @@ export default function PixelArtNight(props: any) {
             if (!scene.isDay) {
                 if (scene.isBlood && skyLife.bloodTransDone && cy >= scene.waterTop) {
                     if (skyLife.encounterActive) {
-                        stopOrbAudio()
                         skyLife.encounterActive = false
                         skyLife.domainMix = 0
                         skyLife.krakenDisintegrateProg = 0
@@ -30010,7 +30835,6 @@ export default function PixelArtNight(props: any) {
                             return
                         }
                         if (skyLife.encounterActive) {
-                            stopOrbAudio()
                             skyLife.encounterActive = false
                             skyLife.domainMix = 0
                             skyLife.krakenDisintegrateProg = 0
@@ -30090,7 +30914,6 @@ export default function PixelArtNight(props: any) {
         let isPageVisible = typeof document !== "undefined" ? !document.hidden : true
 
         const stopLoop = () => {
-            stopOrbAudio()
             if (raf) {
                 cancelAnimationFrame(raf)
                 raf = 0
@@ -30179,7 +31002,6 @@ export default function PixelArtNight(props: any) {
                 skyLife.nextCatchIn = 5.0
                 skyLife.catchAge = -1
                 skyLife.encounterActive = false
-                stopOrbAudio()
                 skyLife.encounterKind = "boomerang_orbit"
                 skyLife.lastEncounterKind = null
                 skyLife.encounterBag = buildFeaturedEncounterBag()
@@ -30259,7 +31081,7 @@ export default function PixelArtNight(props: any) {
 
                 const shouldSkipBlood = Boolean(live.skipBloodTransition)
                 skyLife.bloodTransAge = 0
-                skyLife.bloodTransDur = 4.2
+                skyLife.bloodTransDur = 4.6
                 skyLife.bloodTransDone = !scene.isBlood || shouldSkipBlood
                 skyLife.bloodTransBubbleAt55 = false
                 skyLife.bloodTransAwakened = scene.isBlood && shouldSkipBlood
@@ -30383,7 +31205,8 @@ export default function PixelArtNight(props: any) {
                     // Single transition phase-change sweep from Full Eclipse -> Blood Crescent, then hold Crescent for entire Blood Moon
                     if (!skyLife.bloodTransDone) {
                         const tuMoon = Math.max(0, Math.min(1, skyLife.bloodTransAge / Math.max(0.5, skyLife.bloodTransDur)))
-                        const sweepU = tuMoon <= 0.16 ? 0 : tuMoon >= 0.86 ? 1 : smoothstep01((tuMoon - 0.16) / 0.70)
+                        const rawSw = tuMoon <= 0.14 ? 0 : tuMoon >= 0.80 ? 1 : (tuMoon - 0.14) / 0.66
+                        const sweepU = rawSw <= 0 ? 0 : rawSw >= 1 ? 1 : Math.pow(smoothstep01(rawSw), 0.92)
                         skyLife.moonPhase = BLOOD_CRESCENT_PHASE * sweepU
                         skyLife.moonPhaseTarget = skyLife.moonPhase
                     } else {
@@ -30397,21 +31220,25 @@ export default function PixelArtNight(props: any) {
                         skyLife.bloodTransAge += realDt
                         const tu = Math.max(0, Math.min(1, skyLife.bloodTransAge / Math.max(0.5, skyLife.bloodTransDur)))
 
-                        // Dual-pulse tremor on eclipse totality & crimson shockwave horizon impact
-                        const totalityShake = tu >= 0.22 && tu < 0.42 ? 0.95 * Math.sin(((tu - 0.22) / 0.20) * Math.PI) : 0
-                        const waveShake = tu >= 0.44 && tu < 0.64 ? 0.65 * Math.sin(((tu - 0.44) / 0.20) * Math.PI) : 0
+                        // Tri-pulse tremor on eclipse totality, crimson shockwave horizon impact, & crescent horn snap-lock
+                        const totalityShake = tu >= 0.20 && tu < 0.40 ? 0.95 * Math.sin(((tu - 0.20) / 0.20) * Math.PI) : 0
+                        const waveShake = tu >= 0.42 && tu < 0.62 ? 0.65 * Math.sin(((tu - 0.42) / 0.20) * Math.PI) : 0
+                        const lockShake = tu >= 0.77 && tu < 0.91 ? 0.78 * Math.sin(((tu - 0.77) / 0.14) * Math.PI) : 0
                         skyLife.screenShakeAmp = Math.max(
-                            Math.max(totalityShake, waveShake),
+                            Math.max(totalityShake, Math.max(waveShake, lockShake)),
                             Math.max(0, skyLife.screenShakeAmp - realDt * 4)
                         )
 
-                        // Crimson meteor streaks burst out across the sky on eclipse ignition & shockwave crest
+                        // Crimson meteor streaks burst out across the sky on eclipse ignition, shockwave crest & crescent lock
                         if (prevTu < 0.24 && tu >= 0.24) {
                             spawnMeteor(scene.mx - scene.moonR * 1.1, Math.max(4, scene.my - scene.moonR * 0.4), true)
                             spawnMeteor(scene.mx + scene.moonR * 1.1, Math.max(4, scene.my + scene.moonR * 0.2), true)
                         }
                         if (prevTu < 0.48 && tu >= 0.48) {
                             spawnMeteor(scene.artW * 0.28, scene.hzTop * 0.16, true)
+                        }
+                        if (prevTu < 0.78 && tu >= 0.78) {
+                            spawnMeteor(scene.mx - scene.moonR * 0.95, Math.max(4, scene.my - scene.moonR * 0.7), true)
                         }
 
                         // Boiling abyssal Kraken warning bubbles surge before emergence completes
@@ -31628,20 +32455,20 @@ export default function PixelArtNight(props: any) {
                             skyLife.flyerY = runPos.y
                             skyLife.flyerDir = runPos.dir
                         } else if (ek === "sovereign_orb_detonation") {
-                            // Pure Sorcery Orb Detonation: Stationary Charge-up -> Accelerating Pulse Enveloping Orb -> Supernova Detonation!
-                            const chargeHumShake = eu >= 0.08 && eu < 0.35 ? ((eu - 0.08) / 0.27) * 0.85 : 0
-                            const envShake = eu >= 0.35 && eu < 0.64 ? 0.9 + ((eu - 0.35) / 0.29) * 1.95 : 0
-                            const detShake = eu >= 0.64 && eu < 0.91 ? (eu < 0.72 ? 5.8 : 4.5 * (1 - (eu - 0.64) / 0.27)) : 0
+                            // Pure Sorcery Orb Detonation: Extended Charge-up -> Giant Maxed-Out Orb -> Cataclysmic Supernova & Water/Surroundings Recoil!
+                            const chargeHumShake = eu >= 0.06 && eu < 0.34 ? ((eu - 0.06) / 0.28) * 0.95 : 0
+                            const envShake = eu >= 0.34 && eu < 0.70 ? 0.95 + Math.pow((eu - 0.34) / 0.36, 1.15) * 2.55 : 0
+                            const detShake = eu >= 0.70 && eu < 0.96 ? (eu < 0.77 ? 8.8 : 6.4 * (1 - (eu - 0.70) / 0.26)) : 0
                             skyLife.screenShakeAmp = Math.max(
                                 chargeHumShake,
                                 envShake,
                                 detShake,
-                                Math.max(0, skyLife.screenShakeAmp - realDt * 4.6)
+                                Math.max(0, skyLife.screenShakeAmp - realDt * 4.4)
                             )
 
-                            // Stationary centering settle on launch (0.00..0.08), then Sovereign stops completely still inside the Orb!
-                            if (eu < 0.08) {
-                                const moveU = easeOutCubic(eu / 0.08)
+                            // Stationary centering settle on launch (0.00..0.06), then Sovereign stops completely still inside the swelling Orb!
+                            if (eu < 0.06) {
+                                const moveU = easeOutCubic(eu / 0.06)
                                 skyLife.flyerX = skyLife.flyerStartX + (skyLife.encounterOriginX - skyLife.flyerStartX) * moveU
                                 skyLife.flyerY = skyLife.flyerStartY + (skyLife.encounterOriginY - skyLife.flyerStartY) * moveU
                             } else {
@@ -31654,7 +32481,7 @@ export default function PixelArtNight(props: any) {
                             skyLife.flyerDir = 1
 
                             const anchorNorm = Math.max(0.16, Math.min(0.84, skyLife.encounterOriginX / Math.max(1, scene.artW)))
-                            if (eu < 0.82) {
+                            if (eu < 0.86) {
                                 skyLife.krakenTargetX = anchorNorm
                                 skyLife.krakenTargetY = 0.06
                             } else {
@@ -31662,27 +32489,26 @@ export default function PixelArtNight(props: any) {
                                 skyLife.krakenTargetY = 0.65
                             }
 
-                            if (prevEu < 0.09 && eu >= 0.09) {
+                            if (prevEu < 0.08 && eu >= 0.08) {
                                 spawnKrakenBubbleBurst(skyLife, scene.artW, scene.artH, scene.waterTop, 11, true)
                             }
-                            if (eu >= 0.07 && eu < 0.64) {
-                                const chargeFrac = (eu - 0.07) / 0.57
-                                const isEnveloping = eu >= 0.35
-                                const envU = isEnveloping ? (eu - 0.35) / 0.29 : 0
-                                const phaseArg = 2 * Math.PI * (3.0 * envU + 8.5 * envU * envU) * 3.3
-                                const pulseWave = isEnveloping ? 0.5 + 0.5 * Math.sin(phaseArg) : 0.5 + 0.5 * Math.sin(t * 6.0)
-                                updateOrbChargeAudio(chargeFrac, isEnveloping, pulseWave)
+                            if (prevEu < 0.70 && eu >= 0.70) {
+                                spawnKrakenSmokeBurst(skyLife, scene.artW, scene.artH, scene.waterTop, 46, 46, true)
+                                spawnKrakenBubbleBurst(skyLife, scene.artW, scene.artH, scene.waterTop, 56, true)
+                                skyLife.cloakLiftVel -= 14.5
+                                skyLife.cloakLift = -4.4
                             }
-                            if (prevEu < 0.64 && eu >= 0.64) {
-                                triggerOrbDetonationAudio()
-                                spawnKrakenSmokeBurst(skyLife, scene.artW, scene.artH, scene.waterTop, 34, 34, true)
-                                spawnKrakenBubbleBurst(skyLife, scene.artW, scene.artH, scene.waterTop, 30, true)
+                            if (prevEu < 0.73 && eu >= 0.73) {
+                                spawnKrakenBubbleBurst(skyLife, scene.artW, scene.artH, scene.waterTop, 36, true)
                             }
-                            if (eu >= 0.65 && eu < 0.90) {
+                            if (prevEu < 0.77 && eu >= 0.77) {
+                                spawnKrakenBubbleBurst(skyLife, scene.artW, scene.artH, scene.waterTop, 26, true)
+                            }
+                            if (eu >= 0.71 && eu < 0.95) {
                                 skyLife.encounterSmokeAcc += realDt
-                                while (skyLife.encounterSmokeAcc >= 0.06) {
-                                    skyLife.encounterSmokeAcc -= 0.06
-                                    spawnKrakenSmokeBurst(skyLife, scene.artW, scene.artH, scene.waterTop, 5, 22, eu < 0.82)
+                                while (skyLife.encounterSmokeAcc >= 0.05) {
+                                    skyLife.encounterSmokeAcc -= 0.05
+                                    spawnKrakenSmokeBurst(skyLife, scene.artW, scene.artH, scene.waterTop, 6, 26, eu < 0.86)
                                 }
                             }
                         } else if (ek === "abyssal_scythe") {
@@ -33067,7 +33893,6 @@ export default function PixelArtNight(props: any) {
 
                         if (skyLife.encounterAge >= skyLife.encounterDur) {
                             const wasDomainExpansion = skyLife.encounterKind === "sovereign_domain_expansion"
-                            stopOrbAudio()
                             skyLife.encounterActive = false
                             skyLife.domainMix = 0
                             skyLife.krakenDisintegrateProg = 0
@@ -34318,13 +35143,13 @@ export default function PixelArtNight(props: any) {
                 skyLife.encounterActive &&
                 skyLife.encounterKind === "sovereign_orb_detonation" &&
                 skyLife.encounterDur > 0 &&
-                skyLife.encounterAge / skyLife.encounterDur >= 0.64 &&
-                skyLife.encounterAge / skyLife.encounterDur < 0.92
-                    ? (skyLife.encounterAge / skyLife.encounterDur - 0.64) / 0.28
+                skyLife.encounterAge / skyLife.encounterDur >= 0.70 &&
+                skyLife.encounterAge / skyLife.encounterDur < 0.97
+                    ? (skyLife.encounterAge / skyLife.encounterDur - 0.70) / 0.27
                     : 0
             const orbSplitU =
-                orbDetU > 0.001 && orbDetU < 0.34
-                    ? Math.pow(1 - orbDetU / 0.34, 1.15) * (0.95 + 0.22 * Math.sin(t * 48))
+                orbDetU > 0.001 && orbDetU < 0.38
+                    ? Math.pow(1 - orbDetU / 0.38, 1.15) * (1.10 + 0.24 * Math.sin(t * 52))
                     : 0
             const screenDetU = voidDetU
             const scytheSeverSnap =
@@ -34395,18 +35220,29 @@ export default function PixelArtNight(props: any) {
                     ? Math.pow(1 - screenDetU / 0.34, 1.15) * (0.95 + 0.25 * Math.sin(t * 48))
                     : 0
             )
+            const cresLockPulse =
+                isTransFx && transU >= 0.76 && transU < 0.89
+                    ? Math.sin(((transU - 0.76) / 0.13) * Math.PI) * 0.56
+                    : 0
             const splitPulse = Math.max(
                 apocSplitPulse,
+                cresLockPulse,
                 isTransFx && transU >= 0.18 && transU < 0.58
                     ? Math.sin(((transU - 0.18) / 0.40) * Math.PI) * (0.85 + 0.15 * Math.sin(t * 26))
                     : isExitFx && exitU >= 0.14 && exitU < 0.54
                       ? Math.sin(((exitU - 0.14) / 0.40) * Math.PI) * (0.68 + 0.12 * Math.sin(t * 22))
                       : 0
             )
-            const bloomEnv =
+            const cresLockBloom =
+                isTransFx && transU >= 0.74 && transU < 0.98
+                    ? Math.sin(((transU - 0.74) / 0.24) * Math.PI)
+                    : 0
+            const bloomEnv = Math.max(
                 isTransFx && transU >= 0.14 && transU < 0.78
                     ? Math.sin(((transU - 0.14) / 0.64) * Math.PI)
-                    : 0
+                    : 0,
+                cresLockBloom * 0.88
+            )
             const coolBloomEnv =
                 isExitFx && exitU >= 0.12 && exitU < 0.80
                     ? Math.sin(((exitU - 0.12) / 0.68) * Math.PI)
@@ -34484,6 +35320,21 @@ export default function PixelArtNight(props: any) {
                 drawW,
                 drawH,
                 cw,
+                texPx
+            )
+
+            drawHdOrbDetonationOverlay(
+                ctx,
+                skyLife,
+                scene,
+                adv,
+                t,
+                drawX,
+                drawY,
+                drawW,
+                drawH,
+                cw,
+                ch,
                 texPx
             )
 
@@ -34613,6 +35464,43 @@ export default function PixelArtNight(props: any) {
                 }
                 ctx.fillStyle = bg
                 ctx.fillRect(0, 0, cw, ch)
+                if (isTransFx && coolBloomEnv <= bloomEnv) {
+                    const moonScrR = (scene.moonR / Math.max(1, artW)) * drawW
+                    const cAng0 = Math.atan2(0.292, -0.956)
+                    const mSweep = Math.max(0, Math.min(1, skyLife.moonPhase / BLOOD_CRESCENT_PHASE))
+                    const shS = 2.05 - 1.59 * mSweep
+                    const shRad = 0.86
+                    if (mSweep > 0.02 && mSweep < 0.99 && shS > 1 - shRad + 0.02 && shS < 1 + shRad - 0.02) {
+                        const cEnv = Math.sin(mSweep * Math.PI)
+                        const hSpan = Math.acos(Math.max(-1, Math.min(1, (1 + shS * shS - shRad * shRad) / (2 * shS))))
+                        const bAng = cAng0 + Math.PI
+                        const cAngs = [bAng + hSpan, bAng - hSpan]
+                        for (let ci = 0; ci < cAngs.length; ci++) {
+                            const cxS = Math.round((moonCx + Math.cos(cAngs[ci]) * moonScrR) / texPx) * texPx
+                            const cyS = Math.round((moonCy + Math.sin(cAngs[ci]) * moonScrR) / texPx) * texPx
+                            const gRad = moonScrR * (0.42 + 0.35 * cEnv)
+                            const cg = ctx.createRadialGradient(cxS, cyS, 0, cxS, cyS, gRad)
+                            cg.addColorStop(0, `rgba(255, 241, 242, ${(0.55 * cEnv).toFixed(3)})`)
+                            cg.addColorStop(0.42, `rgba(251, 113, 133, ${(0.28 * cEnv).toFixed(3)})`)
+                            cg.addColorStop(1, "rgba(0, 0, 0, 0)")
+                            ctx.fillStyle = cg
+                            ctx.fillRect(cxS - gRad, cyS - gRad, gRad * 2, gRad * 2)
+                        }
+                    }
+                    if (cresLockBloom > 0.06) {
+                        const horns = [cAng0 - 2.08, cAng0 + 2.08]
+                        for (let hi = 0; hi < horns.length; hi++) {
+                            const hx = Math.round((moonCx + Math.cos(horns[hi]) * moonScrR) / texPx) * texPx
+                            const hy = Math.round((moonCy + Math.sin(horns[hi]) * moonScrR) / texPx) * texPx
+                            const arm = Math.max(texPx * 3, Math.round((moonScrR * 0.65 * cresLockBloom) / texPx) * texPx)
+                            ctx.fillStyle = `rgba(255, 228, 230, ${(0.72 * cresLockBloom).toFixed(3)})`
+                            ctx.fillRect(hx - arm, hy, arm * 2 + texPx, texPx)
+                            ctx.fillRect(hx, hy - arm, texPx, arm * 2 + texPx)
+                            ctx.fillStyle = `rgba(251, 113, 133, ${(0.42 * cresLockBloom).toFixed(3)})`
+                            ctx.fillRect(hx - texPx, hy - texPx, texPx * 3, texPx * 3)
+                        }
+                    }
+                }
                 ctx.restore()
             }
 
@@ -34620,18 +35508,18 @@ export default function PixelArtNight(props: any) {
             if (orbBloomEnv > 0.02) {
                 const orbScrX = drawX + (skyLife.flyerX / Math.max(1, artW)) * drawW
                 const orbScrY = drawY + ((skyLife.flyerY - 3) / Math.max(1, artH)) * drawH
-                const maxOrbR = Math.hypot(cw, ch) * (0.36 + 0.50 * (1 - orbBloomEnv))
+                const maxOrbR = Math.hypot(cw, ch) * (0.42 + 0.54 * (1 - orbBloomEnv))
                 ctx.save()
                 ctx.globalCompositeOperation = "screen"
                 const oGrad = ctx.createRadialGradient(orbScrX, orbScrY, 0, orbScrX, orbScrY, maxOrbR)
-                oGrad.addColorStop(0, `rgba(255, 255, 255, ${(0.56 * orbBloomEnv).toFixed(3)})`)
-                oGrad.addColorStop(0.22, `rgba(232, 121, 249, ${(0.40 * orbBloomEnv).toFixed(3)})`)
-                oGrad.addColorStop(0.56, `rgba(147, 51, 234, ${(0.24 * orbBloomEnv).toFixed(3)})`)
+                oGrad.addColorStop(0, `rgba(255, 255, 255, ${(0.64 * orbBloomEnv).toFixed(3)})`)
+                oGrad.addColorStop(0.24, `rgba(232, 121, 249, ${(0.44 * orbBloomEnv).toFixed(3)})`)
+                oGrad.addColorStop(0.58, `rgba(147, 51, 234, ${(0.28 * orbBloomEnv).toFixed(3)})`)
                 oGrad.addColorStop(1, "rgba(0, 0, 0, 0)")
                 ctx.fillStyle = oGrad
                 ctx.fillRect(0, 0, cw, ch)
-                if (orbDetU < 0.095) {
-                    const oFlashA = Math.pow(1 - orbDetU / 0.095, 1.45) * 0.46
+                if (orbDetU < 0.11) {
+                    const oFlashA = Math.pow(1 - orbDetU / 0.11, 1.35) * 0.56
                     ctx.fillStyle = `rgba(250, 232, 255, ${oFlashA.toFixed(3)})`
                     ctx.fillRect(0, 0, cw, ch)
                 }
@@ -34681,7 +35569,6 @@ export default function PixelArtNight(props: any) {
 
         return () => {
             stopLoop()
-            destroyOrbAudio()
             io.disconnect()
             document.removeEventListener("visibilitychange", onVisibility)
             ro.disconnect()
