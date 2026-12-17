@@ -3566,7 +3566,7 @@ export default function App() {
           className="relative z-20 px-0 pt-4 md:pt-8 pb-0 pointer-events-auto w-full"
         >
           <motion.div
-            className={`w-full flex flex-col rounded-none pt-6 sm:pt-8 md:pt-12 pb-8 sm:pb-12 border-t-2 ${
+            className={`w-full flex flex-col rounded-none pt-6 sm:pt-8 md:pt-12 pb-16 sm:pb-24 md:pb-36 lg:pb-48 border-t-2 ${
               isDarkMode 
                 ? "bg-[#09090b] border-zinc-800 text-zinc-100" 
                 : "bg-[#fafafa] border-zinc-300 text-zinc-900"
