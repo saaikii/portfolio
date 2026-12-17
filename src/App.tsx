@@ -1110,8 +1110,8 @@ const ABOUT_INTRO_TRANSLATIONS: Record<string, {
   en: {
     aboutHeadline1: "Crafting delightful digital spaces with ",
     aboutHeadlineItalic1: "beautiful designs",
-    aboutHeadline2: " and playful code. I build interfaces that feel effortless to ",
-    aboutHeadlineItalic2: "experience.",
+    aboutHeadline2: " and playful code. I build interfaces that feel ",
+    aboutHeadlineItalic2: "effortless to experience.",
     aboutHeadline3: " ",
     aboutBio: "I'm Rafael Abad, a fresh graduate exploring the sweet spot between frontend design and interactive development. While I don't quite consider myself a full-stack developer just yet, my passion lies in creating visual layouts, polished typography, and smooth transitions that make digital spaces a pleasure to explore."
   }
@@ -1126,7 +1126,7 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     letsTalk: "Contact",
     heroLine1: "I build digital experiences that combine",
     heroLine2: "aesthetic purity",
-    heroLine3: "with rigorous functional engineering.",
+    heroLine3: "with rigorous functional\u00A0engineering.",
     heroDesc: "Focused on the intersections of motion design, typographic systems, and advanced interaction models to craft products that do more than just solve problems—they leave a lasting impression. I am passionate about creating interfaces that bring joy to the end-users.",
     testimonialsTitle: "Testimonials",
     status: "Status",
@@ -3598,9 +3598,7 @@ export default function App() {
                     isDarkMode ? "text-zinc-100" : "text-zinc-900"
                   }`}
                 >
-                  {TRANSLATIONS[currentLang].selected || "Selected"}{" "}
-                  <br className="hidden md:block" />
-                  <em className="font-display italic">{TRANSLATIONS[currentLang].worksTitle || "Works"}</em>
+                  {TRANSLATIONS[currentLang].selected || "Selected"} <em className="font-display italic">{TRANSLATIONS[currentLang].worksTitle || "Works"}</em>
                 </h2>
               </ViewportCollabDrag>
 
