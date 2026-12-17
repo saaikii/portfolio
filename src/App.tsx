@@ -1374,6 +1374,25 @@ export default function App() {
   const [themeCurtainPhase, setThemeCurtainPhase] = useState<"idle" | "incoming" | "revealing">("idle");
   const [themeCurtainColorMode, setThemeCurtainColorMode] = useState<"dark" | "light">("dark");
   const [themeRippleOrigin, setThemeRippleOrigin] = useState<{ x: number; y: number }>({ x: window.innerWidth - 80, y: 80 });
+  const pendingThemeNextDarkRef = useRef<boolean | null>(null);
+  const themeSafetyTimerRef = useRef<number | null>(null);
+
+  const handleThemeIncomingComplete = useCallback(() => {
+    const nextIsDark = pendingThemeNextDarkRef.current;
+    if (nextIsDark === null) return;
+    pendingThemeNextDarkRef.current = null;
+    setIsDarkMode(nextIsDark);
+    setIsRareBloodMoon(nextIsDark ? Math.random() < BLOOD_MOON_RARE_CHANCE : false);
+    setThemeCurtainPhase("revealing");
+  }, []);
+
+  const handleThemeRevealingComplete = useCallback(() => {
+    if (themeSafetyTimerRef.current !== null) {
+      window.clearTimeout(themeSafetyTimerRef.current);
+      themeSafetyTimerRef.current = null;
+    }
+    setThemeCurtainPhase("idle");
+  }, []);
 
   const toggleTheme = (e?: React.MouseEvent) => {
     if (themeCurtainPhase !== "idle" || scrollCurtainPhase !== "idle" || contactCurtainPhase !== "idle") return;
@@ -1384,20 +1403,21 @@ export default function App() {
       setThemeRippleOrigin({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
     }
 
-    const targetTheme = isDarkMode ? "light" : "dark";
-    setThemeCurtainColorMode(targetTheme);
+    const nextIsDark = !isDarkMode;
+    pendingThemeNextDarkRef.current = nextIsDark;
+    setThemeCurtainColorMode(nextIsDark ? "dark" : "light");
     setThemeCurtainPhase("incoming");
 
-    setTimeout(() => {
-      const nextIsDark = !isDarkMode;
-      setIsDarkMode(nextIsDark);
-      setIsRareBloodMoon(nextIsDark ? Math.random() < BLOOD_MOON_RARE_CHANCE : false);
-      setThemeCurtainPhase("revealing");
-
-      setTimeout(() => {
-        setThemeCurtainPhase("idle");
-      }, 900);
-    }, 450);
+    if (themeSafetyTimerRef.current !== null) {
+      window.clearTimeout(themeSafetyTimerRef.current);
+    }
+    themeSafetyTimerRef.current = window.setTimeout(() => {
+      if (pendingThemeNextDarkRef.current !== null) {
+        handleThemeIncomingComplete();
+      }
+      setThemeCurtainPhase("idle");
+      themeSafetyTimerRef.current = null;
+    }, 3400);
   };
 
   const renderThemeSwatches = (isMobile: boolean) => {
@@ -2177,18 +2197,41 @@ export default function App() {
     setContactSubmitError("");
 
     const targetMode = isDarkMode ? "dark" : "light";
+    pendingContactOpenRef.current = true;
     setContactCurtainColorMode(targetMode);
     setContactCurtainPhase("incoming");
 
-    setTimeout(() => {
-      setIsContactModalOpen(true);
-      setContactCurtainPhase("revealing");
-
-      setTimeout(() => {
-        setContactCurtainPhase("idle");
-      }, 1250);
-    }, 650);
+    if (contactSafetyTimerRef.current !== null) {
+      window.clearTimeout(contactSafetyTimerRef.current);
+    }
+    contactSafetyTimerRef.current = window.setTimeout(() => {
+      if (pendingContactOpenRef.current !== null) {
+        setIsContactModalOpen(pendingContactOpenRef.current);
+        pendingContactOpenRef.current = null;
+      }
+      setContactCurtainPhase("idle");
+      contactSafetyTimerRef.current = null;
+    }, 3400);
   };
+
+  const pendingContactOpenRef = useRef<boolean | null>(null);
+  const contactSafetyTimerRef = useRef<number | null>(null);
+
+  const handleContactIncomingComplete = useCallback(() => {
+    const nextOpen = pendingContactOpenRef.current;
+    if (nextOpen === null) return;
+    pendingContactOpenRef.current = null;
+    setIsContactModalOpen(nextOpen);
+    setContactCurtainPhase("revealing");
+  }, []);
+
+  const handleContactRevealingComplete = useCallback(() => {
+    if (contactSafetyTimerRef.current !== null) {
+      window.clearTimeout(contactSafetyTimerRef.current);
+      contactSafetyTimerRef.current = null;
+    }
+    setContactCurtainPhase("idle");
+  }, []);
 
   const handleContactClose = () => {
     if (contactCurtainPhase !== "idle" || themeCurtainPhase !== "idle" || scrollCurtainPhase !== "idle") return;
@@ -2198,17 +2241,21 @@ export default function App() {
     resetFailedStreak();
 
     const targetMode = isDarkMode ? "dark" : "light";
+    pendingContactOpenRef.current = false;
     setContactCurtainColorMode(targetMode);
     setContactCurtainPhase("incoming");
 
-    setTimeout(() => {
-      setIsContactModalOpen(false);
-      setContactCurtainPhase("revealing");
-
-      setTimeout(() => {
-        setContactCurtainPhase("idle");
-      }, 1250);
-    }, 650);
+    if (contactSafetyTimerRef.current !== null) {
+      window.clearTimeout(contactSafetyTimerRef.current);
+    }
+    contactSafetyTimerRef.current = window.setTimeout(() => {
+      if (pendingContactOpenRef.current !== null) {
+        setIsContactModalOpen(pendingContactOpenRef.current);
+        pendingContactOpenRef.current = null;
+      }
+      setContactCurtainPhase("idle");
+      contactSafetyTimerRef.current = null;
+    }, 3400);
   };
 
   const validateField = (name: string, value: string) => {
@@ -3075,9 +3122,36 @@ export default function App() {
     }
   };
 
+  const pendingScrollYRef = useRef<number | null>(null);
+  const scrollSafetyTimerRef = useRef<number | null>(null);
+
+  const handleScrollIncomingComplete = useCallback(() => {
+    const targetY = pendingScrollYRef.current;
+    if (targetY === null) return;
+    pendingScrollYRef.current = null;
+    try {
+      window.scrollTo({ top: targetY, left: 0, behavior: "instant" as ScrollBehavior });
+      lenisRef.current?.scrollTo(targetY, { immediate: true });
+      setIsMobileNavOpen(false);
+    } catch (err) {
+      console.error("Error during transition scroll:", err);
+    } finally {
+      setScrollCurtainPhase("revealing");
+    }
+  }, []);
+
+  const handleScrollRevealingComplete = useCallback(() => {
+    if (scrollSafetyTimerRef.current !== null) {
+      window.clearTimeout(scrollSafetyTimerRef.current);
+      scrollSafetyTimerRef.current = null;
+    }
+    setScrollCurtainPhase("idle");
+    isScrollingToTopRef.current = false;
+  }, []);
+
   const performScroll = (id: string, instant = false) => {
     // Only block if we are in the middle of a curtain phase transition or contact animation
-    if (contactCurtainPhase !== "idle" || scrollCurtainPhase !== "idle") return;
+    if (contactCurtainPhase !== "idle" || scrollCurtainPhase !== "idle" || themeCurtainPhase !== "idle") return;
 
     // 1. Calculate target scroll Y
     let targetScrollY = 0;
@@ -3098,30 +3172,20 @@ export default function App() {
     if (instant) {
       if (scrollCurtainPhase !== "idle") return;
       isScrollingToTopRef.current = true;
+      pendingScrollYRef.current = targetScrollY;
       setScrollCurtainPhase("incoming");
 
-      // The incoming curtain animation takes: duration (0.6s) + max delay (4 * 0.05 = 0.2s) = 0.8s
-      setTimeout(() => {
-        try {
-          // Perform the instant jump (covered cleanly by curtains)
-          window.scrollTo({ top: targetScrollY, left: 0, behavior: "instant" as ScrollBehavior });
-          lenisRef.current?.scrollTo(targetScrollY, { immediate: true });
-
-          // Clear mobile nav if open
-          setIsMobileNavOpen(false);
-        } catch (err) {
-          console.error("Error during transition scroll:", err);
-        } finally {
-          // Trigger revealing phase (which starts sliding up the columns)
-          setScrollCurtainPhase("revealing");
-
-          // Revealing animation takes: duration (0.85s) + max delay (4 * 0.08 = 0.32s) = 1.17s
-          setTimeout(() => {
-            setScrollCurtainPhase("idle");
-            isScrollingToTopRef.current = false;
-          }, 1250);
+      if (scrollSafetyTimerRef.current !== null) {
+        window.clearTimeout(scrollSafetyTimerRef.current);
+      }
+      scrollSafetyTimerRef.current = window.setTimeout(() => {
+        if (pendingScrollYRef.current !== null) {
+          handleScrollIncomingComplete();
         }
-      }, 800);
+        setScrollCurtainPhase("idle");
+        isScrollingToTopRef.current = false;
+        scrollSafetyTimerRef.current = null;
+      }, 3400);
     } else {
       // Lenis Smooth Scroll Mode
       isScrollingToTopRef.current = true;
@@ -3179,39 +3243,45 @@ export default function App() {
 
   return (
     <div
-      className={`relative min-h-screen font-sans transition-colors duration-200 overflow-x-clip ${isDarkMode ? "bg-zinc-950 text-zinc-100" : "bg-zinc-50 text-zinc-900"}`}
+      className={`relative min-h-screen font-sans ${themeCurtainPhase === "idle" ? "transition-colors duration-200" : ""} overflow-x-clip ${isDarkMode ? "bg-zinc-950 text-zinc-100" : "bg-zinc-50 text-zinc-900"}`}
     >
       <Analytics />
       <PixelCursor accentHex={activeTheme.hex} />
-      {/* Pixelated Scroll-to-Home Curtain Overlay */}
+      {/* Pixelated Bleach Garganta Scroll-to-Home Overlay */}
       <PixelTransitionOverlay
         phase={scrollCurtainPhase}
-        variant="curtain"
+        variant="garganta"
         mode={isDarkMode ? "dark" : "light"}
         accentHex={activeTheme.hex}
-        incomingDurationMs={720}
-        revealingDurationMs={1100}
+        incomingDurationMs={880}
+        revealingDurationMs={1680}
+        onIncomingComplete={handleScrollIncomingComplete}
+        onRevealingComplete={handleScrollRevealingComplete}
       />
 
-      {/* Pixelated Contact Curtain Overlay */}
+      {/* Pixelated Bleach Garganta Contact Form Overlay */}
       <PixelTransitionOverlay
         phase={contactCurtainPhase}
-        variant="curtain"
+        variant="garganta"
         mode={contactCurtainColorMode}
         accentHex={activeTheme.hex}
-        incomingDurationMs={600}
-        revealingDurationMs={1100}
+        incomingDurationMs={880}
+        revealingDurationMs={1680}
+        onIncomingComplete={handleContactIncomingComplete}
+        onRevealingComplete={handleContactRevealingComplete}
       />
 
-      {/* Pixelated Dark / Light Mode Radial Dither Transition Overlay */}
+      {/* Pixelated Bleach Garganta Dark / Light Mode Overlay */}
       <PixelTransitionOverlay
         phase={themeCurtainPhase}
-        variant="ripple"
+        variant="garganta"
         mode={themeCurtainColorMode}
         accentHex={activeTheme.hex}
         origin={themeRippleOrigin}
-        incomingDurationMs={410}
-        revealingDurationMs={800}
+        incomingDurationMs={880}
+        revealingDurationMs={1680}
+        onIncomingComplete={handleThemeIncomingComplete}
+        onRevealingComplete={handleThemeRevealingComplete}
       />
 
 
@@ -4650,18 +4720,18 @@ export default function App() {
         {isContactModalOpen && (
           <motion.div
             key="contact-modal"
-            initial={{ clipPath: "inset(100% 0% 0% 0%)", opacity: 0 }}
+            initial={{ clipPath: "inset(0% 0% 0% 0%)", opacity: 1 }}
             animate={{ clipPath: "inset(0% 0% 0% 0%)", opacity: 1 }}
-            exit={{ clipPath: "inset(100% 0% 0% 0%)", opacity: 0 }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            exit={{ clipPath: "inset(0% 0% 0% 0%)", opacity: 0 }}
+            transition={{ duration: 0.14 }}
             data-lenis-prevent
             className={`fixed inset-0 z-[100] flex flex-col p-5 xs:p-6 sm:p-12 lg:p-16 overflow-y-auto overscroll-contain ${isDarkMode ? "bg-zinc-950 text-white" : "bg-zinc-50 text-zinc-900"}`}
           >
             {/* Header / Close */}
             <motion.div
-              initial={{ opacity: 0, y: -20 }}
+              initial={{ opacity: 0, y: -12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3, duration: 0.6 }}
+              transition={{ delay: 0.08, duration: 0.45 }}
               className="relative z-10 flex justify-end items-center mb-8 sm:mb-16 shrink-0 w-full max-w-[1200px] mx-auto"
             >
               <button

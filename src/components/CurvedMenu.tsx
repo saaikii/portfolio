@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { motion } from "motion/react";
-import { PixelCornerBrackets } from "./PixelCornerBrackets";
 import {
   PixelFacebookIcon,
   PixelLinkedInIcon,
@@ -218,15 +217,8 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
         variants={menuVariants}
         style={{
           willChange: "transform",
-          boxShadow: isBloodMoonActive
-            ? undefined
-            : isMenuDark
-              ? "-6px 0 0 0 rgba(0, 0, 0, 0.55)"
-              : "-6px 0 0 0 rgba(24, 24, 27, 0.22)",
         }}
         className={`absolute top-0 right-0 h-full w-full sm:w-[500px] md:w-[540px] rounded-none flex flex-col justify-between pt-6 pr-6 pb-12 pl-8 sm:pl-12 md:pt-8 md:pr-8 md:pb-16 md:pl-20 pointer-events-auto transition-colors duration-300 ${
-          isBloodMoonActive ? "blood-moon-pulse-menu" : ""
-        } ${
           isMenuDark
             ? "bg-zinc-950 text-zinc-100"
             : "bg-white text-zinc-900"
@@ -296,24 +288,6 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
             </motion.g>
           ))}
         </svg>
-
-        {/* Retro Stepped Pixel Corner Brackets */}
-        <PixelCornerBrackets
-          isDarkMode={isMenuDark}
-          size="md"
-          insetClass="inset-3 sm:inset-4"
-          interactive={false}
-        />
-
-        {/* Subtle 8-bit CRT Scanline Texture */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage:
-              "repeating-linear-gradient(0deg, currentColor 0px, currentColor 1px, transparent 1px, transparent 4px)",
-          }}
-        />
 
         {/* --- HEADER --- */}
         <div className="relative z-10 flex items-center justify-between pointer-events-auto">

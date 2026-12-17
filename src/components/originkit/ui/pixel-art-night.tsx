@@ -186,11 +186,11 @@ const bump = (v: number, c: number, w: number) => Math.exp(-((v - c) / w) * ((v 
 
 function cloudBias(vs: number): number {
     return (
-        -0.12 +
-        0.2 * bump(vs, 0.41, 0.05) +
-        0.12 * bump(vs, 0.145, 0.015) +
-        0.1 * bump(vs, 0.49, 0.012) +
-        0.08 * bump(vs, 0.06, 0.02)
+        -0.135 +
+        0.18 * bump(vs, 0.43, 0.038) +
+        0.095 * bump(vs, 0.145, 0.014) +
+        0.08 * bump(vs, 0.50, 0.011) +
+        0.065 * bump(vs, 0.065, 0.016)
     )
 }
 
@@ -725,6 +725,7 @@ type Scene = {
     skyClean: Uint32Array | null
     hzImg: ImageData | null
     hzOut: Uint32Array | null
+    hzClean: Uint32Array | null
     lastCloudShift: number
     lastStarTick: number
     lastMotionTick: number
@@ -784,27 +785,71 @@ function bakeScene(
         pack("#8A121E"),
         pack("#C8232E"),
     ]
+    // 6-shade default Night lunar surface palette (indigo earthshine -> lunar maria -> sunlit silver highlands)
+    const nightLunarPal = [
+        mixPacked(nVoid, pack("#17153B"), 0.58),
+        pack("#1E1B4B"),
+        mixPacked(nMid, pack("#3730A3"), 0.45),
+        mixPacked(nRingIn, pack("#6366F1"), 0.42),
+        pack("#C7D2FE"),
+        pack("#F8FAFC"),
+    ]
+    // Muted water-reflection palettes for rippled Night Moon & Blood Crescent reflections
+    const nightReflPal = [
+        mixPacked(nVoid, pack("#141236"), 0.65),
+        mixPacked(nVoid, pack("#1E1B4B"), 0.78),
+        mixPacked(nDeep, pack("#312E81"), 0.72),
+        mixPacked(nMid, pack("#6366F1"), 0.58),
+        mixPacked(nLight, pack("#A5B4FC"), 0.62),
+        mixPacked(nRingIn, pack("#E0E7FF"), 0.68),
+    ]
+    const bloodReflPal = [
+        pack("#120104"),
+        pack("#1E0308"),
+        pack("#45050D"),
+        pack("#7F1D1D"),
+        pack("#B91C1C"),
+        pack("#EF4444"),
+    ]
+    // 6-shade radiant Day Sun photosphere palette (warm amber limb -> blinding white core)
+    const daySunPal = [
+        pack("#F59E0B"),
+        pack("#FBBF24"),
+        pack("#FDE047"),
+        pack("#FEF08A"),
+        pack("#FEF9C3"),
+        pack("#FFFFFF"),
+    ]
+    // 6-shade ocean sun-reflection palette (sunlit turquoise ripple -> white-gold specular wave crest)
+    const dayReflPal = [
+        pack("#38BDF8"),
+        pack("#7DD3FC"),
+        pack("#BAE6FD"),
+        pack("#FEF9C3"),
+        pack("#FEF08A"),
+        pack("#FFFFFF"),
+    ]
     const cMoonFlare = pack("#FF3B4E")
 
-    const cCloud1 = isDay ? pack("#FFFFFF") : cMid
-    const cCloud2 = isDay ? pack("#F8FAFC") : cDeep
-    const cCloud3 = isDay ? pack("#CBD5E1") : cVoid
-    const cOrbFill = isDay ? pack("#FEF08A") : isBlood ? pack("#540810") : cVoid
-    const cOrbWisp = isDay ? pack("#FFFFFF") : isBlood ? pack("#3E050B") : cMid
+    const cCloud1 = isDay ? pack("#FFFFFF") : isBlood ? mixPacked(cMid, cLight, 0.44) : mixPacked(cMid, cLight, 0.32)
+    const cCloud2 = isDay ? pack("#E2E8F0") : isBlood ? mixPacked(cDeep, cMid, 0.54) : mixPacked(cDeep, cMid, 0.60)
+    const cCloud3 = isDay ? pack("#94A3B8") : isBlood ? mixPacked(cVoid, cDeep, 0.72) : mixPacked(cVoid, cDeep, 0.62)
+    const cOrbFill = isDay ? daySunPal[3] : isBlood ? pack("#540810") : nightLunarPal[2]
+    const cOrbWisp = isDay ? pack("#FFFBEB") : isBlood ? pack("#3E050B") : mixPacked(nLight, nightLunarPal[4], 0.45)
     const cHill = isDay ? pack("#0C4A6E") : cVoid
     const cBirdDark = isDay ? pack("#0F172A") : cRing
     const cBirdMid = isDay ? pack("#334155") : cLight
     const cBirdLight = isDay ? pack("#FFFFFF") : cRingIn
-    const cWaterRefl = isDay ? pack("#7DD3FC") : isBlood ? pack("#240308") : cVoid
-    const cGlitter = isDay ? pack("#FFFFFF") : cRing
-    const cGlitterIn = isDay ? pack("#FEF08A") : cRingIn
+    const cWaterRefl = isDay ? dayReflPal[2] : isBlood ? pack("#180205") : nightReflPal[0]
+    const cGlitter = isDay ? pack("#FFFFFF") : isBlood ? pack("#FB7185") : cRing
+    const cGlitterIn = isDay ? pack("#FDE047") : isBlood ? pack("#FECDD3") : cRingIn
 
-    const nCloud1 = nMid
-    const nCloud2 = nDeep
-    const nCloud3 = nVoid
-    const nOrbFill = nVoid
-    const nOrbWisp = nMid
-    const nWaterRefl = nVoid
+    const nCloud1 = mixPacked(nMid, nLight, 0.32)
+    const nCloud2 = mixPacked(nDeep, nMid, 0.60)
+    const nCloud3 = mixPacked(nVoid, nDeep, 0.62)
+    const nOrbFill = nightLunarPal[2]
+    const nOrbWisp = mixPacked(nLight, nightLunarPal[4], 0.45)
+    const nWaterRefl = nightReflPal[0]
     const nGlitter = nRing
     const nGlitterIn = nRingIn
 
@@ -828,31 +873,50 @@ function bakeScene(
     const sheen = (adv.sheen / 50) * 0.6
     const ringExtra = Math.max(0, adv.ringTop - 0.5)
 
-    // Precompute bounding box + static lunar surface relief for dynamic Blood Moon phase shading
+    // Precompute bounding box + static lunar surface relief for Night & Blood Moon phase shading
     const moonBoxX0 = Math.max(0, Math.floor(mx - R - 2))
     const moonBoxY0 = Math.max(0, Math.floor(my - R - 2))
     const moonBoxX1 = Math.min(artW - 1, Math.ceil(mx + R + 2))
     const moonBoxY1 = Math.min(Math.max(0, hzTop - 1), Math.ceil(my + R + 2))
     const moonBoxW = Math.max(1, moonBoxX1 - moonBoxX0 + 1)
     const moonBoxH = Math.max(1, moonBoxY1 - moonBoxY0 + 1)
-    const moonTerrain = isBlood ? new Float32Array(moonBoxW * moonBoxH) : null
+    const moonTerrain = !isDay ? new Float32Array(moonBoxW * moonBoxH) : null
 
-    // Seamless horizontally tileable cloud field
+    // Seamless horizontally tileable clean stratified pixel clouds (sparse, calm silhouettes)
     const periodX = 18
     const tileW = Math.max(artW, Math.round(periodX / (k * 0.03)))
     const uScale = periodX / tileW
     const cloudAt = (x: number, y: number) =>
-        fbmP(x * uScale, y * k * 0.16, seed + 3, periodX) + cloudBias((y / artH) * skyScale) - cloudTh
+        fbmP(x * uScale, y * k * 0.115, seed + 3, periodX) + cloudBias((y / artH) * skyScale) - (cloudTh + 0.042)
+
+    const cloudVal = new Float32Array(Math.max(1, hzTop * tileW))
+    for (let y = 0; y < hzTop; y++) {
+        const ro = y * tileW
+        for (let x = 0; x < tileW; x++) {
+            cloudVal[ro + x] = cloudAt(x, y)
+        }
+    }
 
     const cloudTile = new Uint8Array(Math.max(1, hzTop * tileW))
     for (let y = 0; y < hzTop; y++) {
         const ro = y * tileW
+        const roUp1 = y > 0 ? (y - 1) * tileW : ro
+        const roUp2 = y > 1 ? (y - 2) * tileW : roUp1
+        const roDn1 = y + 1 < hzTop ? (y + 1) * tileW : ro
         for (let x = 0; x < tileW; x++) {
-            const cn = cloudAt(x, y)
+            const cn = cloudVal[ro + x]
             const cloud = cn > 0
-            const cloudAbove = y > 0 ? cloudAt(x, y - 1) > 0 : false
+            const cloudAbove = y > 0 ? cloudVal[roUp1 + x] > 0 : false
+            const cloudAbove2 = y > 1 ? cloudVal[roUp2 + x] > 0 : false
+            const cloudBelow = y + 1 < hzTop ? cloudVal[roDn1 + x] > 0 : false
             if (cloud) {
-                cloudTile[ro + x] = !cloudAbove ? 1 : cn > 0.07 ? 3 : 2
+                if (!cloudAbove || (!cloudAbove2 && cn > 0.014 && ((x + y) & 1) === 0)) {
+                    cloudTile[ro + x] = 1
+                } else if (!cloudBelow && cn > 0.012) {
+                    cloudTile[ro + x] = 3
+                } else {
+                    cloudTile[ro + x] = 2
+                }
             } else {
                 cloudTile[ro + x] = cloudAbove ? 4 : 0
             }
@@ -956,21 +1020,40 @@ function bakeScene(
                 const d = Math.sqrt(dx * dx + dy * dy)
                 if (d <= R) {
                     const phi = Math.atan2(dy, dx)
-                    const deg = (phi * 180) / Math.PI
-                    const thick = 1 + ringExtra * Math.max(0, Math.cos(phi + 1.745))
-                    const inGap = (deg > 4 && deg < 50) || (deg > 140 && deg < 158)
-                    if (d > R - thick && !inGap) {
-                        const s = dy / Math.max(0.001, d)
-                        if (thick > 1.6 && d < R - thick + 1) nCol = nRingIn
-                        else if (s > 0.5 && hash(x, y, seed + 21) < 0.4) nCol = nRingIn
-                        else nCol = nRing
+                    if (isDay) {
+                        const rSafe = Math.max(1, R)
+                        const nx = dx / rSafe
+                        const ny = dy / rSafe
+                        const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny))
+                        const solarTurb = fbm((x - mx) * 0.22, (y - my) * 0.22, seed + 55)
+                        const granule = vnoise((x - mx) * 0.44, (y - my) * 0.44, seed + 88)
+                        const bvSun = BAYER[(x & 1) + ((y & 1) << 1)]
+                        const sunRimBias = Math.max(0, -nx * 0.45 - ny * 0.55)
+                        const isSunRim = d > R - (1.0 + 0.36 * sunRimBias)
+                        if (isSunRim) {
+                            if (sunRimBias > 0.32 || ((x ^ y) & 1) === 0) {
+                                col = ny < 0.2 ? daySunPal[5] : daySunPal[4]
+                            } else {
+                                col = ny < 0.15 ? daySunPal[3] : daySunPal[1]
+                            }
+                            mask = 3
+                        } else {
+                            // Astrophysical limb darkening + subtle convective solar granulation
+                            const shade = 0.85 + nz * 3.85 + (solarTurb - 0.5) * 1.10 + (granule - 0.5) * 0.65
+                            const sIdx = Math.max(0, Math.min(5, Math.floor(shade + bvSun)))
+                            col =
+                                nz > 0.86 && granule > 0.62 && ((x + y) & 3) === 0
+                                    ? daySunPal[5]
+                                    : daySunPal[sIdx]
+                            mask = 2
+                        }
+                        nCol = col
                     } else {
-                        nCol = nOrbFill
-                    }
-
-                    if (isBlood) {
-                        const rimGlow = Math.max(0, Math.cos(phi - 2.845))
-                        const radial = d / Math.max(1, R)
+                        const rSafe = Math.max(1, R)
+                        const radial = d / rSafe
+                        const nx = dx / rSafe
+                        const ny = dy / rSafe
+                        const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny))
                         const mariaNoise = fbm((x - mx) * 0.16, (y - my) * 0.16, seed + 44)
                         const craterNoise = vnoise((x - mx) * 0.32, (y - my) * 0.32, seed + 77)
                         const terrain = (mariaNoise - 0.48) * 3.1 + (craterNoise - 0.5) * 1.15 - radial * 0.55
@@ -983,17 +1066,49 @@ function bakeScene(
                         ) {
                             moonTerrain[(y - moonBoxY0) * moonBoxW + (x - moonBoxX0)] = terrain
                         }
-                        if (d > R - (1.0 + 0.45 * rimGlow)) {
-                            col = rimGlow > 0.35 || hash(x, y, seed + 21) < 0.55 ? cRing : cRingIn
-                            mask = 3
+
+                        // Sculpted Full Silver-Indigo Night Moon lit gently from upper-left with crater relief & earthshine
+                        const dotL = nx * -0.58 + ny * -0.48 + nz * 0.65
+                        const nightRimGlow = Math.max(0, -nx * 0.58 - ny * 0.48)
+                        const isNightRim = d > R - (1.0 + 0.42 * nightRimGlow)
+                        const bvMoon = BAYER[(x & 1) + ((y & 1) << 1)]
+                        if (isNightRim) {
+                            if (dotL > 0.25) {
+                                nCol = ((x ^ y) & 1) === 0 ? nightLunarPal[5] : nRing
+                            } else if (dotL > -0.15) {
+                                nCol = terrain > 0.1 || ((x + y) & 1) === 0 ? nRingIn : nightLunarPal[3]
+                            } else {
+                                nCol = terrain > 0.18 ? nightLunarPal[2] : nightLunarPal[1]
+                            }
                         } else {
-                            const shade = 1.65 + terrain
-                            col = bloodLunarPal[Math.min(5, quant(shade, x, y) + 2)]
-                            mask = 2
+                            const craterBump =
+                                craterNoise > 0.68 && dotL > 0.0
+                                    ? 0.55
+                                    : craterNoise < 0.28
+                                      ? -0.36
+                                      : 0
+                            const nShade = 1.85 + dotL * 2.55 + terrain * 0.72 + craterBump
+                            const nIdx = Math.max(0, Math.min(5, Math.floor(nShade + bvMoon)))
+                            nCol =
+                                dotL > 0.32 && craterNoise > 0.74 && d < R * 0.88 && ((x + y) & 3) === 0
+                                    ? nightLunarPal[5]
+                                    : nightLunarPal[nIdx]
                         }
-                    } else {
-                        col = nCol
-                        mask = d > R - thick && !inGap ? 0 : 2
+
+                        if (isBlood) {
+                            const rimGlow = Math.max(0, Math.cos(phi - 2.531))
+                            if (d > R - (1.0 + 0.45 * rimGlow)) {
+                                col = rimGlow > 0.35 || hash(x, y, seed + 21) < 0.55 ? cRing : cRingIn
+                                mask = 3
+                            } else {
+                                const shade = 1.65 + terrain
+                                col = bloodLunarPal[Math.min(5, quant(shade, x, y) + 2)]
+                                mask = 2
+                            }
+                        } else {
+                            col = nCol
+                            mask = isNightRim ? 3 : 2
+                        }
                     }
                 }
             }
@@ -1169,25 +1284,128 @@ function bakeScene(
             if (rx * rx + ry * ry < 1) {
                 col = cHill
                 nCol = nVoid
-            }
-            if (e < 1.02) {
-                col = cWaterRefl
-                nCol = nWaterRefl
-                const s = ey / Math.max(0.001, e)
-                const c = ex / Math.max(0.001, e)
-                let p = s >= 0 ? pSide + (pBottom - pSide) * s : pSide + (pTop - pSide) * -s
-                if (c > 0) p *= 0.75
-                const bandHere = s < 0 ? band * (1 - 0.75 * -s) : band * (1 + 0.6 * s)
-                const inside = 1.02 - e
-                if (inside < bandHere) {
-                    p *= 1 - (0.6 * inside) / bandHere
-                    const dlHere = Math.max(1, Math.round(dl * (s >= 0 ? 1 : 1 + 0.75 * s)))
-                    const seg = Math.floor((x + rowOff) / dlHere)
-                    if (hash(seg, y, seed + 9) < p) {
-                        const isIn = hash(seg, y, seed + 11) < 0.25
-                        col = isIn ? cGlitterIn : cGlitter
-                        nCol = isIn ? nGlitterIn : nGlitter
+            } else if (e < 1.02) {
+                if (isDay) {
+                    // Mirrored radiant Day Sun reflection in sparkling ocean ripples
+                    const nxRef = Math.max(-1, Math.min(1, ex))
+                    const nyRef = Math.max(-1, Math.min(1, -ey))
+                    const nzRef = Math.sqrt(Math.max(0, 1 - nxRef * nxRef - nyRef * nyRef))
+                    const turbRef = fbm(nxRef * R * 0.22, nyRef * R * 0.22, seed + 55)
+                    const granRef = vnoise(nxRef * R * 0.44, nyRef * R * 0.44, seed + 88)
+                    const bvRef = BAYER[(x & 1) + ((y & 1) << 1)]
+                    const isCrest = (r & 1) === 0
+                    const depthFade = 0.94 - 0.14 * ey
+
+                    const sunRefShade =
+                        (0.95 + nzRef * 3.75 + (turbRef - 0.5) * 1.05 + (granRef - 0.5) * 0.55) * depthFade -
+                        (isCrest ? 0.0 : 1.15)
+                    const sRefIdx = Math.max(0, Math.min(5, Math.floor(sunRefShade + bvRef)))
+                    col = mixPacked(waterPal[qw], dayReflPal[sRefIdx], isCrest ? 0.92 : 0.62)
+
+                    const s = ey / Math.max(0.001, e)
+                    const inside = 1.02 - e
+                    const bandHere = s < 0 ? band * (1 - 0.65 * -s) : band * (1 + 0.55 * s)
+                    if (inside < bandHere || (isCrest && nzRef > 0.35)) {
+                        const seg = Math.floor((x + rowOff) / Math.max(1, dl))
+                        const pSun =
+                            inside < bandHere
+                                ? pBottom * (1 - (0.45 * inside) / bandHere)
+                                : (nzRef - 0.35) * 0.72 * density
+                        if (hash(seg, y, seed + 9) < pSun) {
+                            const isGold = hash(seg, y, seed + 11) < 0.34
+                            col = mixPacked(col, isGold ? cGlitterIn : cGlitter, isCrest ? 0.94 : 0.68)
+                        }
                     }
+                    nCol = col
+                } else {
+                    // Mirrored lunar reflection (nyRef = -ey so sky bottom maps to water top)
+                    const nxRef = Math.max(-1, Math.min(1, ex))
+                    const nyRef = Math.max(-1, Math.min(1, -ey))
+                    const nzRef = Math.sqrt(Math.max(0, 1 - nxRef * nxRef - nyRef * nyRef))
+                    const mNoiseRef = fbm(nxRef * R * 0.16, nyRef * R * 0.16, seed + 44)
+                    const cNoiseRef = vnoise(nxRef * R * 0.32, nyRef * R * 0.32, seed + 77)
+                    const refTerrain = (mNoiseRef - 0.48) * 3.1 + (cNoiseRef - 0.5) * 1.15 - e * 0.55
+                    const bvRef = BAYER[(x & 1) + ((y & 1) << 1)]
+                    const rippleDim = (r & 1) === 1 ? 0.38 : 0.0
+                    const depthFade = 0.88 - 0.16 * ey
+
+                    // 1. Default Night Moon sculpted mirrored water reflection
+                    const dotLRef = nxRef * -0.58 + nyRef * -0.48 + nzRef * 0.65
+                    const craterRef = cNoiseRef > 0.68 && dotLRef > 0 ? 0.45 : cNoiseRef < 0.28 ? -0.32 : 0
+                    const nRefShade = (1.65 + dotLRef * 2.40 + refTerrain * 0.68 + craterRef) * depthFade - rippleDim
+                    const nRefIdx = Math.max(0, Math.min(5, Math.floor(nRefShade + bvRef)))
+                    nCol = mixPacked(nSkyPal[qw], nightReflPal[nRefIdx], (r & 1) === 1 ? 0.68 : 0.86)
+
+                    const s = ey / Math.max(0.001, e)
+                    const inside = 1.02 - e
+                    const bandHere = s < 0 ? band * (1 - 0.72 * -s) : band * (1 + 0.55 * s)
+                    let pNight = dotLRef > 0.05 ? pSide * (0.48 + 0.75 * dotLRef) : pSide * 0.22
+                    if (inside < bandHere) {
+                        pNight *= 1 - (0.58 * inside) / bandHere
+                        const dlHere = Math.max(1, Math.round(dl * (s >= 0 ? 1 : 1 + 0.75 * s)))
+                        const seg = Math.floor((x + rowOff) / dlHere)
+                        if (hash(seg, y, seed + 9) < pNight) {
+                            const isIn = hash(seg, y, seed + 11) < 0.35
+                            nCol = mixPacked(nCol, isIn ? nGlitterIn : nGlitter, dotLRef > 0.18 ? 0.88 : 0.52)
+                        }
+                    } else if (dotLRef > 0.42 && (r & 1) === 0) {
+                        const seg = Math.floor((x + rowOff) / Math.max(1, dl))
+                        if (hash(seg, y, seed + 15) < (dotLRef - 0.42) * 0.42 * density) {
+                            nCol = mixPacked(nCol, nGlitterIn, 0.75)
+                        }
+                    }
+
+                    if (isBlood) {
+                        // 2. Blood Crescent Moon mirrored crimson reflection (cresDirX = -0.8192, cresDirY = 0.5736)
+                        const csdx = nxRef + -0.8192 * 0.27
+                        const csdy = nyRef + 0.5736 * 0.27
+                        const carvedRef = Math.hypot(csdx, csdy) - 0.76 + refTerrain * 0.016
+                        const sphRef = nxRef * -0.8192 + nyRef * 0.5736 + nzRef * 0.35
+                        if (carvedRef > 0.0) {
+                            const cCurve = Math.min(1, carvedRef / 0.12)
+                            const cShade = (1.65 + cCurve * 1.45 + Math.max(0, sphRef) * 0.85 + refTerrain * 0.45) * depthFade - rippleDim
+                            const cIdx = Math.max(2, Math.min(5, Math.floor(cShade + bvRef)))
+                            col = mixPacked(waterPal[qw], bloodReflPal[cIdx], (r & 1) === 1 ? 0.74 : 0.90)
+                            if (carvedRef < 0.08 || inside < bandHere * 1.15) {
+                                const seg = Math.floor((x + rowOff) / Math.max(1, dl))
+                                const pBlood = (inside < bandHere ? pBottom : pSide * 0.78) * (0.65 + 0.55 * cCurve)
+                                if (hash(seg, y, seed + 9) < pBlood) {
+                                    const isBright = hash(seg, y, seed + 11) < 0.38
+                                    col = mixPacked(col, isBright ? cGlitterIn : cGlitter, 0.88)
+                                }
+                            }
+                        } else {
+                            // Eclipsed umbra hollow reflection in dark crimson
+                            const uShade = Math.max(0, Math.min(1, Math.floor(0.75 + refTerrain * 0.35 + bvRef * 0.7 - rippleDim)))
+                            col = mixPacked(waterPal[qw], bloodReflPal[uShade], 0.84)
+                            if (carvedRef > -0.05 && (r & 1) === 0) {
+                                const seg = Math.floor((x + rowOff) / Math.max(1, dl))
+                                if (hash(seg, y, seed + 23) < 0.24 * density) {
+                                    col = mixPacked(col, bloodReflPal[3], 0.65)
+                                }
+                            }
+                        }
+                    } else {
+                        col = nCol
+                    }
+                }
+            } else if (isDay && e >= 1.02 && e < 1.82 && ey > 0.0 && Math.abs(ex) < 0.86) {
+                // Shimmering ocean "sun path" glitter dashes rippling beneath the daytime sun reflection
+                const seg = Math.floor((x + rowOff) / Math.max(1, dl))
+                const colSpread = Math.exp(-ex * ex * 3.6)
+                const pathFade = 1 - (e - 1.02) / 0.80
+                const sunWakeP = pathFade * colSpread * 0.46 * density
+                if ((r & 1) === 0 && hash(seg, y, seed + 41) < sunWakeP) {
+                    const isGold = hash(seg, y, seed + 43) < 0.42
+                    col = mixPacked(col, isGold ? cGlitterIn : cGlitter, 0.82 * pathFade)
+                }
+            } else if (!isDay && e >= 1.02 && e < 1.36 && ey > 0.15 && Math.abs(ex) < 0.74) {
+                // Subtle shimmer wake ripples beneath the moon's water reflection
+                const seg = Math.floor((x + rowOff) / Math.max(1, dl))
+                const wakeP = (1 - (e - 1.02) / 0.34) * (1 - Math.abs(ex) / 0.74) * 0.26 * density
+                if ((r & 1) === 0 && hash(seg, y, seed + 37) < wakeP) {
+                    nCol = mixPacked(nCol, nGlitterIn, 0.42)
+                    col = isBlood ? mixPacked(col, bloodReflPal[4], 0.46) : nCol
                 }
             }
             src[r * artW + x] = col
@@ -1203,6 +1421,7 @@ function bakeScene(
     const hzRows = Math.max(0, waterTop - hzTop)
     const hzImg = hzRows > 0 ? actx.createImageData(artW, hzRows) : null
     const hzOut = hzImg ? new Uint32Array(hzImg.data.buffer) : null
+    const hzClean = hzOut ? new Uint32Array(hzOut.length) : null
     const wimg = rows > 0 ? actx.createImageData(artW, rows) : null
     return {
         sig,
@@ -1260,6 +1479,7 @@ function bakeScene(
         skyClean,
         hzImg,
         hzOut,
+        hzClean,
         lastCloudShift: -1,
         lastStarTick: -1,
         lastMotionTick: -1,
@@ -1296,6 +1516,8 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
         isBlood,
         artW,
         hzTop,
+        waterTop,
+        hzRows,
         tileW,
         mx,
         my,
@@ -1336,6 +1558,9 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
         constellationLinks,
         skyImg,
         skyOut,
+        hzImg,
+        hzOut,
+        hzClean,
     } = scene
     if (!skyImg || !skyOut || hzTop <= 0 || tileW <= 0) return
 
@@ -1354,7 +1579,7 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
 
     const shift = ((Math.floor(t * 4.5) % tileW) + tileW) % tileW
     const starTick = isDay ? 0 : Math.floor(t * 4)
-    const motionTick = isDay || isBlood || isExitingBlood || life.meteors.length > 0 ? Math.floor(t * (isTransitioning ? 28 : 16)) : starTick
+    const motionTick = isDay ? Math.floor(t * 10) : isBlood || isExitingBlood || life.meteors.length > 0 ? Math.floor(t * (isTransitioning ? 28 : 16)) : Math.floor(t * 8)
     if (
         shift === scene.lastCloudShift &&
         starTick === scene.lastStarTick &&
@@ -1372,10 +1597,10 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
     scene.lastTransTick = transTick
     scene.lastHideSprites = hideSprites
 
-    // Upward-tilted left-facing curvy Blood Crescent illumination angle (sweeps once during scene transitions)
+    // Upward-tilted left-facing curvy Blood Crescent illumination angle (~35 deg upward cradle)
     const phaseAngle = isBlood || isExitingBlood ? Math.max(0, life.moonPhase) : 0
-    const cresDirX = -0.956
-    const cresDirY = 0.292
+    const cresDirX = -0.8192
+    const cresDirY = 0.5736
     const auraAngle0 = Math.atan2(cresDirY, cresDirX)
     const auraBreath = 0.5 + 0.5 * Math.sin(t * 1.9)
     const auraShimmer = 0.5 + 0.5 * Math.sin(t * 3.6)
@@ -1419,21 +1644,29 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
             : -10
     const morphSweep = isBlood ? Math.max(0, Math.min(1, phaseAngle / BLOOD_CRESCENT_PHASE)) : 1
     const morphActiveEnv = isTransitioning && morphSweep > 0.01 && morphSweep < 0.99 ? Math.sin(morphSweep * Math.PI) : 0
-    const biteGatherEnv = isTransitioning && transU >= 0.03 && transU < 0.25 ? Math.sin(((transU - 0.03) / 0.22) * Math.PI) : 0
+    const biteGatherEnv = isTransitioning && transU >= 0.02 && transU < 0.25 ? Math.sin(((transU - 0.02) / 0.23) * Math.PI) : 0
     const implodeShadowR =
-        isTransitioning && transU >= 0.03 && transU < 0.24
-            ? moonR * (2.35 - 1.42 * easeOutCubic((transU - 0.03) / 0.21))
+        isTransitioning && transU >= 0.02 && transU < 0.24
+            ? moonR * (2.42 - 1.48 * easeOutCubic((transU - 0.02) / 0.22))
             : -10
     const lockSnapEnv =
-        isTransitioning && transU >= 0.75 && transU < 0.98
-            ? Math.sin(((transU - 0.75) / 0.23) * Math.PI)
+        isTransitioning && transU >= 0.74 && transU < 0.99
+            ? Math.sin(((transU - 0.74) / 0.25) * Math.PI)
             : 0
+    const hornWaveU =
+        isTransitioning && transU >= 0.74 && transU < 0.96
+            ? (transU - 0.74) / 0.22
+            : -1
     const crescentLockRingR =
-        isTransitioning && transU >= 0.77 && transU < 0.99
-            ? moonR + easeOutCubic(Math.min(1, (transU - 0.77) / 0.22)) * (moonR * 2.5 + 18)
+        isTransitioning && transU >= 0.75 && transU < 0.99
+            ? moonR + easeOutCubic(Math.min(1, (transU - 0.75) / 0.24)) * (moonR * 2.6 + 20)
             : -10
-    const shShift = 2.05 - 1.59 * morphSweep
-    const shR = 0.86
+    const crescentLockRing2R =
+        isTransitioning && transU >= 0.80 && transU < 0.995
+            ? moonR + easeOutCubic(Math.min(1, (transU - 0.80) / 0.195)) * (moonR * 3.1 + 24)
+            : -10
+    const shShift = 2.05 - 1.78 * morphSweep
+    const shR = 0.76
     const biteAng = auraAngle0 + Math.PI
     const hasMovingCusps = isTransitioning && shShift > 1 - shR + 0.02 && shShift < 1 + shR - 0.02
     const cuspHalfSpan = hasMovingCusps
@@ -1505,34 +1738,29 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
             terrain = mTerrain[(y - mBoxY0) * mBoxW + (x - mBoxX0)]
         }
 
-        // Deeply curved umbral shadow disc sweeps across the full moon (0 = Full Blood Moon -> 1 = ~242 deg curvy C-Crescent)
+        // Deeply curved umbral shadow disc sweeps smoothly across the full moon (0 = Full Blood Moon -> 1 = ~313 deg nearly-closed C-Crescent)
         const exitPhaseAng = Math.max(0, isExitingBlood ? life.moonPhase : phaseAngle)
         const sweepFrac = Math.max(0, Math.min(1, exitPhaseAng / BLOOD_CRESCENT_PHASE))
-        const shadowShift = 2.05 - 1.59 * sweepFrac
-        const shadowR = 0.86
+        const shadowShift = 2.05 - 1.78 * sweepFrac
+        const shadowR = 0.76
         const sdx = nx + cresDirX * shadowShift
         const sdy = ny + cresDirY * shadowShift
         const dShadow = Math.hypot(sdx, sdy)
         const rawClear = dShadow - shadowR
-        const litDist = rawClear + terrain * 0.022
+        const tipKeep = Math.min(1, Math.max(0, rawClear / 0.16))
+        const litDist = rawClear + terrain * 0.016 * tipKeep
         const sphAlign = nx * cresDirX + ny * cresDirY + nz * 0.35
 
-        // Animated eclipse-plasma serrations along the sweeping terminator during transition
-        const carveActive = isTransitioning && sweepFrac > 0.01 && sweepFrac < 0.99 ? Math.sin(sweepFrac * Math.PI) : 0
-        const shadowAng = carveActive > 0.01 ? Math.atan2(sdy, sdx) : 0
-        const carveWave =
-            carveActive > 0.01
-                ? ((Math.sin(shadowAng * 9 - t * 12) * 0.55 + Math.sin(shadowAng * 17 + t * 16) * 0.45) * 0.034 +
-                      terrain * 0.028) *
-                  carveActive
-                : 0
-        const carvedClear = rawClear + carveWave
-        const carvedLit = litDist + carveWave * 0.85
+        // Clean geometric eclipse carve with zero jagged wavy trails
+        const carvedClear = rawClear
+        const carvedLit = litDist
 
         if (ct === 1 || ct === 2 || ct === 3) {
             const cCol = ct === 1 ? mCloud1 : ct === 2 ? mCloud2 : mCloud3
-            if (ct === 1 && carvedLit > 0.06) {
-                return mixPacked(cCol, cCrescRed, Math.min(0.42, carvedLit * 0.85))
+            if (carvedLit > 0.05) {
+                const tintAmt = ct === 1 ? 0.52 : ct === 2 ? 0.22 : 0.08
+                const tintCol = ct === 1 && carvedLit > 0.24 ? cCrescCoral : cCrescRed
+                return mixPacked(cCol, tintCol, Math.min(tintAmt, carvedLit * 0.95))
             }
             return cCol
         }
@@ -1543,10 +1771,10 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
             if (hasMovingCusps || lockSnapEnv > 0.06) {
                 const cuspNear = hasMovingCusps
                     ? Math.min(angWrapDiff(rimAng, cuspAngA), angWrapDiff(rimAng, cuspAngB))
-                    : Math.min(angWrapDiff(rimAng, auraAngle0 - 2.08), angWrapDiff(rimAng, auraAngle0 + 2.08))
+                    : Math.min(angWrapDiff(rimAng, auraAngle0 - 2.70), angWrapDiff(rimAng, auraAngle0 + 2.70))
                 const cuspFocus = Math.max(morphActiveEnv, lockSnapEnv * 1.15)
-                if (cuspNear < 0.30 && cuspFocus > 0.08) {
-                    const cGlow = (1 - cuspNear / 0.30) * Math.min(1, cuspFocus)
+                if (cuspNear < 0.28 && cuspFocus > 0.08) {
+                    const cGlow = (1 - cuspNear / 0.28) * Math.min(1, cuspFocus)
                     if (cGlow > 0.62) return cCrescRim
                     if (cGlow > 0.34) return cTransFlare
                     return cCrescCoral
@@ -1561,116 +1789,151 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
                 const flareWave = 0.5 + 0.5 * Math.sin(t * 12 + rimAng * 4)
                 return coolEclipseEnv > 0.56 && flareWave > 0.5 ? cCoolFlare : mRing
             }
-            if (carvedLit > 0.36) return ((x ^ y) & 1) === 0 ? cCrescRim : cCrescCoral
-            if (carvedLit > 0.12) return ((x ^ y) & 1) === 0 || carvedLit > 0.24 ? cCrescCoral : cCrescRed
-            if (carvedLit > 0.0) return mRingIn
+            if (carvedLit > 0.28) return ((x ^ y) & 1) === 0 ? cCrescRim : cCrescCore
+            if (carvedLit > 0.06) return ((x ^ y) & 1) === 0 || carvedLit > 0.16 ? cCrescCoral : cCrescRed
+            if (carvedLit > 0.0) return cCrescRed
             // Shadowed side preserves a crisp subtle dark lunar limb silhouette against the blood sky
             return terrain > 0.18 ? cUmbra2 : cUmbra1
         }
 
-        if (ct === 4 && (x & 1) === 0) {
-            return carvedLit > 0.02 ? cCrescRed : cUmbra1
+        if (ct === 4 && ((x ^ y) & 1) === 0) {
+            return carvedLit > 0.22 ? cCrescCoral : carvedLit > 0.02 ? cCrescRed : mCloud3
         }
 
         const bayerVal = BAYER[(x & 1) + ((y & 1) << 1)]
         let baseMoonCol: number
         if (carvedLit > 0.0) {
-            // Luminous curvy Blood Crescent with recessed inner shadow terminator rim, textured craters & breathing rim glow
-            const innerCurveStep = Math.min(1, carvedLit / 0.12)
-            const innerGlowPulse = carvedLit < 0.12 ? auraShimmer * 0.24 : 0
-            const outerSwell = d > rSafe * 0.76 && carvedLit > 0.12 ? 0.55 + auraBreath * 0.22 : 0
-            const craterRim = terrain > 0.34 && carvedLit > 0.14 ? 0.42 : terrain < -0.28 ? -0.38 : 0
-            const hornDim = Math.max(0, Math.min(1, (carvedLit + 0.02) / 0.20))
+            // Luminous almost-closed C-Crescent with crisp concave edge, luminous central ridge & curling glowing horns
+            const innerCurveStep = Math.min(1, carvedLit / 0.11)
+            const innerGlowPulse = carvedLit < 0.10 ? auraShimmer * 0.20 : 0
+            const outerSwell = d > rSafe * 0.72 && carvedLit > 0.08 ? 0.68 + auraBreath * 0.24 : 0
+            const craterRim = terrain > 0.34 && carvedLit > 0.16 ? 0.36 : terrain < -0.28 && carvedLit > 0.14 ? -0.30 : 0
             const shade =
-                1.05 +
-                innerCurveStep * 1.45 +
-                Math.max(0, sphAlign) * 0.55 +
+                1.45 +
+                innerCurveStep * 1.40 +
+                Math.max(0, sphAlign) * 0.58 +
                 outerSwell +
                 innerGlowPulse +
                 craterRim +
-                terrain * 0.68
-            const minIdx = hornDim < 0.45 ? 1 : 2
+                terrain * 0.45 * tipKeep
+            const minIdx = carvedLit < 0.06 ? 2 : 3
             const idx = Math.max(minIdx, Math.min(5, Math.floor(shade + bayerVal)))
             baseMoonCol =
-                carvedLit > 0.36 && terrain > 0.40 && d < rSafe * 0.90 && ((x + y) & 3) === 0
+                carvedLit > 0.32 && terrain > 0.36 && d < rSafe * 0.90 && ((x + y) & 3) === 0
                     ? cCrescRim
                     : crescentMoonPal[idx]
-        } else if (carvedLit > -0.055) {
-            // Subtle concave dark-crimson lunar terminator band with gently flickering aura rim
-            const term = (carvedLit + 0.055) / 0.055
-            const termPulse = 0.5 + 0.5 * Math.sin(Math.atan2(dy, dx) * 5 - t * 2.8)
-            const tShade = term * 1.4 + terrain * 0.35 + bayerVal * 0.75 + termPulse * 0.22
-            baseMoonCol = tShade > 1.38 ? cCrescShadow : tShade > 1.05 ? cCrescUmbra : cUmbra2
+        } else if (carvedLit > -0.042) {
+            // Crisp dark-crimson concave inner rim bordering the umbra
+            const term = (carvedLit + 0.042) / 0.042
+            const tShade = term * 1.35 + terrain * 0.24 + bayerVal * 0.65
+            baseMoonCol = tShade > 1.35 ? cCrescShadow : tShade > 1.02 ? cCrescUmbra : cUmbra2
         } else {
-            // Full spherical moon covered by deep eclipse shadow, keeping subtle textured craters & earthshine visible
-            const nearLit = Math.max(0, 1 - Math.abs(carvedLit) / 0.45) * (0.35 + auraBreath * 0.08)
-            const earthShade = 0.75 + nearLit + terrain * 0.55 - (1 - nz) * 0.35
+            // Deep eclipse shadow hollow with subtle textured craters & earthshine
+            const nearLit = Math.max(0, 1 - Math.abs(carvedLit) / 0.40) * (0.28 + auraBreath * 0.06)
+            const earthShade = 0.68 + nearLit + terrain * 0.45 - (1 - nz) * 0.30
             const uIdx = Math.max(0, Math.min(2, Math.floor(earthShade + bayerVal * 0.85)))
             baseMoonCol = umbraMoonPal[uIdx]
         }
 
-        // Act 1: Shadow bite anticipation gathering on the dark-side limb before carve sweep accelerates
+        // Act 1: Shadow-bite darkening & scarlet ignition seam on the dark-side limb before the carve sweep
         if (isTransitioning && transU < 0.26) {
             const biteBias = Math.max(0, -(nx * cresDirX + ny * cresDirY))
             const umbProg = Math.min(1, transU / 0.24)
-            if (biteBias > 0.25) {
-                const gatherAmt = Math.min(1, (biteBias - 0.25) / 0.65) * umbProg
-                baseMoonCol = mixPacked(baseMoonCol, mMoonPal[0], gatherAmt * 0.65)
-                if (biteBias > 0.68 && d > rSafe * 0.82 && umbProg > 0.35) {
-                    const edgeSpark = (biteBias - 0.68) / 0.32
-                    baseMoonCol = mixPacked(baseMoonCol, ((x ^ y) & 1) === 0 ? cTransFlare : cCrescCoral, edgeSpark * umbProg * 0.85)
+            if (biteBias > 0.22) {
+                const gatherAmt = Math.min(1, (biteBias - 0.22) / 0.68) * umbProg
+                baseMoonCol = mixPacked(baseMoonCol, mMoonPal[0], gatherAmt * 0.72)
+                if (biteBias > 0.64 && d > rSafe * 0.78 && umbProg > 0.28) {
+                    const edgeSpark = (biteBias - 0.64) / 0.36
+                    baseMoonCol = mixPacked(baseMoonCol, ((x ^ y) & 1) === 0 ? cTransFlare : cCrescCoral, edgeSpark * umbProg * 0.92)
                 }
             }
         }
 
-        // Act 2: Multi-tier molten terminator fire rim & smoldering crimson magma veins inside newly carved umbra
+        // Act 2: Molten-crimson eclipse terminator blade & inner ember lip (clean geometric curve, zero wavy trails)
         if (isTransitioning && sweepFrac > 0.02 && transU < 0.94) {
             const termEnv =
-                transU < 0.80
-                    ? Math.min(1, 0.28 + Math.sin(Math.min(1, sweepFrac) * Math.PI) * 0.92)
-                    : Math.max(0, 1 - (transU - 0.80) / 0.14)
+                transU < 0.78
+                    ? Math.min(1, 0.28 + Math.sin(Math.min(1, sweepFrac) * Math.PI) * 0.85)
+                    : Math.max(0, 1 - (transU - 0.78) / 0.16)
             if (termEnv > 0.05) {
-                if (Math.abs(carvedClear) < 0.026) {
-                    const coreMix = (1 - Math.abs(carvedClear) / 0.026) * termEnv
-                    baseMoonCol = mixPacked(baseMoonCol, ((x ^ y) & 1) === 0 ? cCrescRim : cTransFlare, Math.min(0.96, 0.52 + coreMix * 0.48))
-                } else if (carvedClear >= 0.026 && carvedClear < 0.105) {
-                    const fNorm = 1 - (carvedClear - 0.026) / 0.079
-                    const fCol = fNorm > 0.62 ? cCrescCore : fNorm > 0.30 ? cCrescCoral : cCrescRed
-                    baseMoonCol = mixPacked(baseMoonCol, fCol, fNorm * termEnv * 0.90)
-                } else if (carvedClear <= -0.026 && carvedClear > -0.10) {
-                    const sNorm = 1 - (Math.abs(carvedClear) - 0.026) / 0.074
-                    const sCol = ((x + y + motionTick) & 1) === 0 && sNorm > 0.48 ? cCrescRed : cCrescMid
-                    baseMoonCol = mixPacked(baseMoonCol, sCol, sNorm * termEnv * 0.78)
-                }
-
-                // Cooling crimson-rose ember cracks shimmering briefly behind the encroaching umbral front
-                if (carvedClear <= -0.035 && carvedClear > -0.58) {
-                    const trailHeat =
-                        (1 - (Math.abs(carvedClear) - 0.035) / 0.545) *
-                        (transU < 0.82 ? 1 : Math.max(0, 1 - (transU - 0.82) / 0.12))
-                    const fracture = Math.sin(nx * 15 + ny * 11 + Math.cos(nx * 9 - ny * 13) * 1.55 + t * 0.8)
-                    if ((fracture > 0.62 || terrain > 0.26) && trailHeat > 0.10) {
-                        const veinCol = fracture > 0.84 ? cCrescCoral : terrain > 0.34 ? cCrescRed : cCrescMid
-                        const veinAlpha = trailHeat * (fracture > 0.84 ? 0.78 : 0.48)
-                        baseMoonCol = mixPacked(baseMoonCol, veinCol, veinAlpha)
-                    }
+                if (carvedClear > -0.026 && carvedClear < 0.0) {
+                    const innerEmber = (1 - Math.abs(carvedClear) / 0.026) * termEnv
+                    baseMoonCol = mixPacked(baseMoonCol, ((x + y) & 1) === 0 ? cCrescMid : cCrescShadow, innerEmber * 0.72)
+                } else if (carvedClear >= 0.0 && carvedClear < 0.022) {
+                    const coreMix = (1 - carvedClear / 0.022) * termEnv
+                    baseMoonCol = mixPacked(baseMoonCol, ((x ^ y) & 1) === 0 ? cCrescRim : cTransFlare, Math.min(0.95, 0.52 + coreMix * 0.45))
+                } else if (carvedClear >= 0.022 && carvedClear < 0.076) {
+                    const fNorm = 1 - (carvedClear - 0.022) / 0.054
+                    const fCol = fNorm > 0.62 ? cCrescCore : fNorm > 0.28 ? cCrescCoral : cCrescRed
+                    baseMoonCol = mixPacked(baseMoonCol, fCol, fNorm * termEnv * 0.82)
                 }
             }
         }
 
-        // Act 3: Crisp Crescent-Lock rim flash as the shadow settles into the final Blood Crescent
-        if (lockSnapEnv > 0.05 && carvedLit > 0 && carvedLit < 0.18) {
-            const snapRim = (1 - carvedLit / 0.18) * lockSnapEnv
-            baseMoonCol = mixPacked(baseMoonCol, ((x ^ y) & 1) === 0 ? cCrescRim : cCrescCore, snapRim * 0.78)
+        // Act 3: Traveling Horn Ignition Pulse racing from crescent spine out to both curved tips as shape locks
+        if (lockSnapEnv > 0.05 && carvedLit > 0) {
+            if (carvedLit < 0.18) {
+                const snapRim = (1 - carvedLit / 0.18) * lockSnapEnv
+                baseMoonCol = mixPacked(baseMoonCol, ((x ^ y) & 1) === 0 ? cCrescRim : cCrescCore, snapRim * 0.82)
+            }
+            if (hornWaveU >= 0) {
+                const uArc = Math.min(1, angWrapDiff(Math.atan2(dy, dx), auraAngle0) / 2.66)
+                const waveDist = Math.abs(uArc - hornWaveU)
+                if (waveDist < 0.24) {
+                    const wPulse = (1 - waveDist / 0.24) * lockSnapEnv
+                    baseMoonCol = mixPacked(baseMoonCol, waveDist < 0.10 ? cCrescRim : cTransFlare, wPulse * 0.90)
+                }
+            }
         }
         return baseMoonCol
     }
 
+    const cNightHaloDeep = pack("#312E81")
+    const cNightHaloMid = pack("#4F46E5")
+    const cNightHaloCyan = pack("#818CF8")
+    const cNightHaloSilver = pack("#C7D2FE")
+    const cNightRimWhite = pack("#F8FAFC")
+
     const sampleNightPx = (x: number, y: number, p: number, ct: number, m: number): number => {
         if (!nightSkyBase) return skyBase[p]
         if (m === 0) return nightSkyBase[p]
-        if (m === 1) return ct === 1 ? nCloud1 : ct === 2 ? nCloud2 : ct === 3 ? nCloud3 : nightSkyBase[p]
-        return (ct === 1 || ct === 4) && (x & 1) === 0 ? nOrbWisp : nightSkyBase[p]
+        if (m === 1) {
+            const baseSkyC = ct === 1 ? nCloud1 : ct === 2 ? nCloud2 : ct === 3 ? nCloud3 : nightSkyBase[p]
+            const adx = x + 0.5 - mx
+            const ady = y + 0.5 - my
+            const maxAuraBox = moonR + 15
+            if (Math.abs(adx) <= maxAuraBox && Math.abs(ady) <= maxAuraBox) {
+                const dOrb = Math.hypot(adx, ady)
+                if (dOrb > moonR - 0.5 && dOrb <= moonR + 14.5) {
+                    const rimAlign = (adx / dOrb) * -0.58 + (ady / dOrb) * -0.48
+                    const faceBias = Math.max(0.25, Math.min(1, (rimAlign + 0.72) / 1.45))
+                    const localReach = 5.5 + 6.5 * faceBias + auraBreath * 1.4
+                    const distFall = Math.max(0, 1 - (dOrb - moonR) / localReach)
+                    const bDith = BAYER[(x & 1) + ((y & 1) << 1)]
+                    const cloudMul = ct === 0 ? 0.52 : ct === 1 ? 0.76 : ct === 4 ? 0.58 : ct === 2 ? 0.32 : 0.16
+                    const glowStr = distFall * (0.28 + 0.72 * faceBias) * cloudMul
+                    if (glowStr > 0.05 && glowStr + (0.5 - bDith) * 0.20 > 0.10) {
+                        const auraCol =
+                            ct === 1
+                                ? distFall > 0.45 ? cNightHaloSilver : cNightHaloCyan
+                                : distFall > 0.58
+                                  ? cNightHaloCyan
+                                  : distFall > 0.30
+                                    ? cNightHaloMid
+                                    : cNightHaloDeep
+                        return mixPacked(baseSkyC, auraCol, Math.min(0.68, glowStr))
+                    }
+                }
+            }
+            return baseSkyC
+        }
+        if (ct === 1 || ct === 2 || ct === 3) {
+            const cCol = ct === 1 ? nCloud1 : ct === 2 ? nCloud2 : nCloud3
+            const tintAmt = ct === 1 ? 0.58 : ct === 2 ? 0.26 : 0.10
+            return mixPacked(cCol, ct === 1 ? cNightHaloSilver : cNightHaloCyan, tintAmt)
+        }
+        if (ct === 4 && ((x ^ y) & 1) === 0) return nOrbWisp
+        return nightSkyBase[p]
     }
 
     const computeBloodMixAt = (x: number, y: number, m: number): { alpha: number; spark: boolean; wake: boolean } => {
@@ -1736,7 +1999,7 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
                             const distFromOrb = dOrb - moonR
                             const distFall = Math.max(0, 1 - distFromOrb / Math.max(3.5, localReach))
                             const bDith = BAYER[(x & 1) + ((y & 1) << 1)]
-                            const cloudMul = ct === 0 ? 0.60 : ct === 1 ? 0.68 : ct === 4 ? 0.64 : 0.16
+                            const cloudMul = ct === 0 ? 0.60 : ct === 1 ? 0.78 : ct === 4 ? 0.64 : ct === 2 ? 0.34 : 0.16
                             let glowStr = distFall * (0.16 + 0.84 * phaseBias) * cloudMul
 
                             const pulseBand = Math.abs(dOrb - auraPulseR)
@@ -1745,21 +2008,25 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
                                     (1 - pulseBand / 1.5) *
                                     auraPulseEnv *
                                     phaseBias *
-                                    (ct === 0 || ct === 1 ? 0.38 : 0.12)
+                                    (ct === 0 || ct === 1 ? 0.38 : 0.14)
                                 glowStr = Math.max(glowStr, ringAmt)
                             }
 
                             if (glowStr > 0.05 && glowStr + (0.5 - bDith) * 0.20 > 0.10) {
                                 const auraTone = distFall * (0.35 + 0.65 * phaseBias) + (0.5 - bDith) * 0.14
                                 const auraCol =
-                                    ct >= 2 && ct <= 3
-                                        ? cCrescMid
-                                        : auraTone > 0.72
-                                          ? cCrescRed
-                                          : auraTone > 0.42
-                                            ? cCrescMid
-                                            : cAuraDeep
-                                skyLitCol = mixPacked(baseSkyC, auraCol, Math.min(0.68, glowStr))
+                                    ct === 1
+                                        ? auraTone > 0.56
+                                            ? cCrescCoral
+                                            : cCrescRed
+                                        : ct >= 2 && ct <= 3
+                                          ? cCrescMid
+                                          : auraTone > 0.72
+                                            ? cCrescRed
+                                            : auraTone > 0.42
+                                              ? cCrescMid
+                                              : cAuraDeep
+                                skyLitCol = mixPacked(baseSkyC, auraCol, Math.min(0.72, glowStr))
                             }
                         }
                     }
@@ -1780,29 +2047,33 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
                 const nightCol = sampleNightPx(x, y, p, ct, m)
                 let col = alpha >= 0.99 ? bloodCol : alpha <= 0.01 ? nightCol : mixPacked(nightCol, bloodCol, alpha)
 
-                if (spark && m !== 0) {
-                    col = mixPacked(col, ((x ^ y) & 1) === 0 ? cTransFlare : cRing, 0.82)
-                } else if (wake && m !== 0) {
-                    col = mixPacked(col, cRingIn, 0.56)
-                } else if (m !== 0 && (eclipseRingR > 0 || implodeShadowR > 0 || crescentLockRingR > 0)) {
+                if (spark) {
+                    col = mixPacked(col, ((x ^ y) & 1) === 0 ? cTransFlare : cRing, 0.85)
+                } else if (wake) {
+                    col = mixPacked(col, cRingIn, 0.62)
+                } else if (eclipseRingR > 0 || implodeShadowR > 0 || crescentLockRingR > 0 || crescentLockRing2R > 0) {
                     const distFromMoon = Math.hypot(x + 0.5 - mx, y + 0.5 - my)
                     const ringDist = eclipseRingR > 0 ? Math.abs(distFromMoon - eclipseRingR) : 99
                     const ring2Dist = eclipseRing2R > 0 ? Math.abs(distFromMoon - eclipseRing2R) : 99
                     const impDist = implodeShadowR > 0 ? Math.abs(distFromMoon - implodeShadowR) : 99
                     const lockDist = crescentLockRingR > 0 ? Math.abs(distFromMoon - crescentLockRingR) : 99
+                    const lock2Dist = crescentLockRing2R > 0 ? Math.abs(distFromMoon - crescentLockRing2R) : 99
                     if (ringDist <= 1.35) {
-                        const ringStrength = ct === 0 ? 0.42 : 0.85
+                        const ringStrength = 0.88
                         const ringCol = ringDist < 0.55 ? cTransFlare : cRing
                         col = mixPacked(col, ringCol, ringStrength * (1 - ringDist / 1.5))
-                    } else if (ring2Dist <= 1.05 && ct !== 0) {
-                        col = mixPacked(col, cRingIn, 0.62 * (1 - ring2Dist / 1.2))
+                    } else if (ring2Dist <= 1.10) {
+                        col = mixPacked(col, cRingIn, 0.72 * (1 - ring2Dist / 1.2))
                     } else if (impDist <= 1.25 && biteGatherEnv > 0.04) {
-                        const impStr = (1 - impDist / 1.25) * biteGatherEnv * (ct === 0 ? 0.52 : 0.82)
+                        const impStr = (1 - impDist / 1.25) * biteGatherEnv * 0.86
                         col = mixPacked(col, impDist < 0.48 ? cCrescCoral : cUmbra2, impStr)
-                    } else if (lockDist <= 1.35 && lockSnapEnv > 0.03) {
-                        const lDirBias = Math.max(0.28, ((x + 0.5 - mx) / Math.max(1, distFromMoon)) * cresDirX + ((y + 0.5 - my) / Math.max(1, distFromMoon)) * cresDirY + 0.68)
-                        const lStr = (1 - lockDist / 1.35) * Math.min(1, lockSnapEnv * 1.15) * Math.min(1, lDirBias) * (ct === 0 ? 0.58 : 0.90)
-                        col = mixPacked(col, lockDist < 0.50 ? cCrescRim : cCrescCoral, lStr)
+                    } else if (lockDist <= 1.40 && lockSnapEnv > 0.03) {
+                        const lDirBias = Math.max(0.30, ((x + 0.5 - mx) / Math.max(1, distFromMoon)) * cresDirX + ((y + 0.5 - my) / Math.max(1, distFromMoon)) * cresDirY + 0.70)
+                        const lStr = (1 - lockDist / 1.40) * Math.min(1, lockSnapEnv * 1.18) * Math.min(1, lDirBias) * 0.92
+                        col = mixPacked(col, lockDist < 0.52 ? cCrescRim : cCrescCoral, lStr)
+                    } else if (lock2Dist <= 1.10 && lockSnapEnv > 0.03) {
+                        const l2Str = (1 - lock2Dist / 1.10) * Math.min(1, lockSnapEnv) * 0.65
+                        col = mixPacked(col, cCrescRed, l2Str)
                     }
                 }
 
@@ -1815,20 +2086,112 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
                 }
                 skyOut[p] = col
             } else {
-                const nightCol =
-                    m === 0
-                        ? skyBase[p]
-                        : m === 1
-                          ? ct === 1
-                              ? cCloud1
-                              : ct === 2
-                                ? cCloud2
-                                : ct === 3
-                                  ? cCloud3
-                                  : skyBase[p]
-                          : (ct === 1 || ct === 4) && (x & 1) === 0
-                            ? cOrbWisp
-                            : skyBase[p]
+                let nightCol: number
+                if (m === 0) {
+                    nightCol = skyBase[p]
+                } else if (m === 1) {
+                    const baseSkyC =
+                        ct === 1 ? cCloud1 : ct === 2 ? cCloud2 : ct === 3 ? cCloud3 : skyBase[p]
+                    nightCol = baseSkyC
+                    if (isDay) {
+                        const adx = x + 0.5 - mx
+                        const ady = y + 0.5 - my
+                        const maxAuraBox = moonR + 18
+                        if (Math.abs(adx) <= maxAuraBox && Math.abs(ady) <= maxAuraBox) {
+                            const dOrb = Math.hypot(adx, ady)
+                            if (dOrb > moonR - 0.5 && dOrb <= moonR + 17.5) {
+                                const ang = Math.atan2(ady, adx)
+                                const rayWave =
+                                    0.5 +
+                                    0.32 * Math.sin(ang * 8 + t * 0.55) +
+                                    0.18 * Math.sin(ang * 12 - t * 0.38)
+                                const localReach = 6.2 + rayWave * 6.5 + auraBreath * 1.8
+                                const distFall = Math.max(0, 1 - (dOrb - moonR) / Math.max(3.5, localReach))
+                                const bDith = BAYER[(x & 1) + ((y & 1) << 1)]
+                                const cloudMul = ct === 0 ? 0.56 : ct === 1 ? 0.84 : ct === 4 ? 0.62 : ct === 2 ? 0.42 : 0.24
+                                const glowStr = distFall * (0.45 + 0.55 * rayWave) * cloudMul
+                                if (glowStr > 0.05 && glowStr + (0.5 - bDith) * 0.20 > 0.10) {
+                                    const coronaCol =
+                                        ct === 1
+                                            ? distFall > 0.45 ? pack("#FFFFFF") : pack("#FEF9C3")
+                                            : ct >= 2 && ct <= 3
+                                              ? pack("#FEF9C3")
+                                              : distFall > 0.66
+                                                ? pack("#FEF9C3")
+                                                : distFall > 0.36
+                                                  ? pack("#FDE68A")
+                                                  : pack("#BAE6FD")
+                                    nightCol = mixPacked(baseSkyC, coronaCol, Math.min(0.74, glowStr))
+                                }
+                            }
+                        }
+                    } else {
+                        const adx = x + 0.5 - mx
+                        const ady = y + 0.5 - my
+                        const maxAuraBox = moonR + 15
+                        if (Math.abs(adx) <= maxAuraBox && Math.abs(ady) <= maxAuraBox) {
+                            const dOrb = Math.hypot(adx, ady)
+                            if (dOrb > moonR - 0.5 && dOrb <= moonR + 14.5) {
+                                const ang = Math.atan2(ady, adx)
+                                const rimAlign = (adx / dOrb) * -0.58 + (ady / dOrb) * -0.48
+                                const faceBias = Math.max(0.24, Math.min(1, (rimAlign + 0.72) / 1.45))
+                                const wispWave =
+                                    Math.sin(ang * 4 - t * 1.4 + dOrb * 0.28) * 0.55 +
+                                    Math.sin(ang * 7 + t * 2.1 - dOrb * 0.35) * 0.45
+                                const localReach =
+                                    5.2 +
+                                    6.8 * faceBias +
+                                    auraBreath * (1.0 + 1.4 * faceBias) +
+                                    wispWave * 0.9
+                                const distFall = Math.max(0, 1 - (dOrb - moonR) / Math.max(3.5, localReach))
+                                const bDith = BAYER[(x & 1) + ((y & 1) << 1)]
+                                const cloudMul = ct === 0 ? 0.52 : ct === 1 ? 0.78 : ct === 4 ? 0.58 : ct === 2 ? 0.34 : 0.16
+                                let glowStr = distFall * (0.28 + 0.72 * faceBias) * cloudMul
+                                const pulseBand = Math.abs(dOrb - auraPulseR)
+                                if (pulseBand < 1.35 && faceBias > 0.35) {
+                                    glowStr = Math.max(
+                                        glowStr,
+                                        (1 - pulseBand / 1.35) * auraPulseEnv * faceBias * (ct <= 1 ? 0.28 : 0.12)
+                                    )
+                                }
+                                if (glowStr > 0.05 && glowStr + (0.5 - bDith) * 0.20 > 0.10) {
+                                    const auraTone = distFall * (0.35 + 0.65 * faceBias) + (0.5 - bDith) * 0.14
+                                    const auraCol =
+                                        ct === 1
+                                            ? auraTone > 0.48 ? cNightHaloSilver : cNightHaloCyan
+                                            : ct >= 2 && ct <= 3
+                                              ? cNightHaloMid
+                                              : auraTone > 0.68
+                                                ? cNightHaloSilver
+                                                : auraTone > 0.38
+                                                  ? cNightHaloCyan
+                                                  : cNightHaloDeep
+                                    nightCol = mixPacked(baseSkyC, auraCol, Math.min(0.68, glowStr))
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    if (isDay) {
+                        if (ct === 1 || ct === 2 || ct === 3) {
+                            const cCol = ct === 1 ? cCloud1 : ct === 2 ? cCloud2 : cCloud3
+                            const tintAmt = ct === 1 ? 0.42 : ct === 2 ? 0.28 : 0.14
+                            nightCol = mixPacked(cCol, ct === 1 ? pack("#FFFFFF") : pack("#FEF9C3"), tintAmt)
+                        } else if (ct === 4 && ((x ^ y) & 1) === 0) {
+                            nightCol = mixPacked(skyBase[p], cOrbWisp, 0.45)
+                        } else {
+                            nightCol = skyBase[p]
+                        }
+                    } else if (ct === 1 || ct === 2 || ct === 3) {
+                        const cCol = ct === 1 ? cCloud1 : ct === 2 ? cCloud2 : cCloud3
+                        const tintAmt = ct === 1 ? 0.56 : ct === 2 ? 0.24 : 0.08
+                        nightCol = mixPacked(cCol, ct === 1 ? cNightHaloSilver : cNightHaloCyan, tintAmt)
+                    } else if (ct === 4 && ((x ^ y) & 1) === 0) {
+                        nightCol = cOrbWisp
+                    } else {
+                        nightCol = skyBase[p]
+                    }
+                }
 
                 if (!isExitingBlood || !exitBloodScene) {
                     skyOut[p] = nightCol
@@ -1853,7 +2216,7 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
                 let nightAlpha = 1
                 let coolSpark = false
                 let coolWake = false
-                if (m === 2 || bm === 2 || bm === 3) {
+                if (m === 2 || m === 3 || bm === 2 || bm === 3) {
                     const dx = x + 0.5 - mx
                     const dy = y + 0.5 - my
                     const radialOut = Math.hypot(dx, dy) / Math.max(1, moonR)
@@ -1877,20 +2240,20 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
                 }
 
                 let col = nightAlpha >= 0.99 ? nightCol : nightAlpha <= 0.01 ? bloodCol : mixPacked(bloodCol, nightCol, nightAlpha)
-                if (coolSpark && m !== 0) {
-                    col = mixPacked(col, ((x ^ y) & 1) === 0 ? cCoolFlare : cCoolCyan, 0.84)
-                } else if (coolWake && m !== 0) {
-                    col = mixPacked(col, cRingIn, 0.58)
-                } else if (coolRingR > 0 && m !== 0) {
+                if (coolSpark) {
+                    col = mixPacked(col, ((x ^ y) & 1) === 0 ? cCoolFlare : cCoolCyan, 0.86)
+                } else if (coolWake) {
+                    col = mixPacked(col, cRingIn, 0.62)
+                } else if (coolRingR > 0) {
                     const distFromMoon = Math.hypot(x + 0.5 - mx, y + 0.5 - my)
                     const ringDist = Math.abs(distFromMoon - coolRingR)
                     const ring2Dist = coolRing2R > 0 ? Math.abs(distFromMoon - coolRing2R) : 99
                     if (ringDist <= 1.35) {
-                        const ringStrength = ct === 0 ? 0.46 : 0.88
+                        const ringStrength = 0.88
                         const ringCol = ringDist < 0.55 ? cCoolFlare : cCoolCyan
                         col = mixPacked(col, ringCol, ringStrength * (1 - ringDist / 1.5))
-                    } else if (ring2Dist <= 1.05 && ct !== 0) {
-                        col = mixPacked(col, cRingIn, 0.62 * (1 - ring2Dist / 1.2))
+                    } else if (ring2Dist <= 1.10) {
+                        col = mixPacked(col, cRingIn, 0.68 * (1 - ring2Dist / 1.2))
                     }
                 }
                 if (m === 0 && y >= hzTop - 2 && nightAlpha > 0.35 && exitU < 0.90) {
@@ -1972,97 +2335,121 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
             }
         }
 
-        // Act 1: Inward-converging shadow-ember sparks drawn into the right lunar limb before the carve sweep
+        // Act 1: Inward-spiraling shadow-ember sparks drawn into the dark-side lunar limb before the carve sweep
         if (biteGatherEnv > 0.05) {
             const pProg = Math.max(0, Math.min(1, (transU - 0.02) / 0.22))
-            for (let s = 0; s < 14; s++) {
-                const ang = biteAng + (hash(s, 17, 31) - 0.5) * 1.45
-                const startR = moonR * (1.85 + hash(s, 23, 41) * 0.95)
+            for (let s = 0; s < 20; s++) {
+                const spinDir = s % 2 === 0 ? 1 : -1
+                const ang = biteAng + (hash(s, 17, 31) - 0.5) * 1.55 + spinDir * (1 - pProg) * 0.42
+                const startR = moonR * (1.92 + hash(s, 23, 41) * 1.05)
                 const curR = startR - (startR - moonR * 0.92) * easeOutCubic(pProg)
                 const pxX = Math.round(mx + Math.cos(ang) * curR)
                 const pxY = Math.round(my + Math.sin(ang) * curR)
                 const col = s % 3 === 0 ? cTransFlare : s % 2 === 0 ? cCrescCoral : cCrescRed
-                plotTransPx(pxX, pxY, col, biteGatherEnv * 0.85, false)
+                plotTransPx(pxX, pxY, col, biteGatherEnv * 0.88, false)
             }
         }
 
-        // Act 2: Twin moving Diamond-Ring Cusp Flares, tangential plasma trails & Baily's bead sparks along terminator
+        // Act 2: Twin moving Diamond-Ring Cusp Flares, orbiting cusp sparks & Baily's bead rim glints
         if (hasMovingCusps && (morphActiveEnv > 0.04 || lockSnapEnv > 0.04)) {
-            const cuspEnv = Math.min(1, morphActiveEnv * 1.15 + lockSnapEnv * 0.95)
+            const cuspEnv = Math.min(1, morphActiveEnv * 1.2 + lockSnapEnv * 0.95)
             const cuspAngles = [cuspAngA, cuspAngB]
             for (let c = 0; c < cuspAngles.length; c++) {
                 const cAng = cuspAngles[c]
                 const cx = Math.round(mx + Math.cos(cAng) * moonR)
                 const cy = Math.round(my + Math.sin(cAng) * moonR)
-                const armMax = Math.max(2, Math.round((3.4 + moonR * 0.28) * cuspEnv))
+                const armMax = Math.max(2, Math.round((3.8 + moonR * 0.30) * cuspEnv))
                 plotTransPx(cx, cy, cCrescRim, cuspEnv, true)
                 for (let step = 1; step <= armMax; step++) {
                     const f = 1 - step / (armMax + 0.5)
                     const aCol = step === 1 ? cTransFlare : f > 0.45 ? cCrescCoral : cCrescRed
-                    const armA = cuspEnv * f * 0.92
+                    const armA = cuspEnv * f * 0.94
                     plotTransPx(cx + step, cy, aCol, armA, true)
                     plotTransPx(cx - step, cy, aCol, armA, true)
                     plotTransPx(cx, cy + step, aCol, armA, true)
                     plotTransPx(cx, cy - step, aCol, armA, true)
                 }
-                // Trailing plasma ribbon peeling off each moving cusp into the shadowed wake
-                const wakeSign = c === 0 ? -1 : 1
-                for (let w = 1; w <= 5; w++) {
-                    const wAng = cAng + wakeSign * w * 0.085
-                    const wR = moonR + w * 0.72 + Math.sin(t * 14 + w + c * 2) * 0.4
-                    const wx = Math.round(mx + Math.cos(wAng) * wR)
-                    const wy = Math.round(my + Math.sin(wAng) * wR)
-                    plotTransPx(wx, wy, w <= 2 ? cCrescCore : cCrescRed, cuspEnv * (1 - w / 6) * 0.80, false)
+                // Crisp diagonal glint spurs around each diamond cusp
+                const diagMax = Math.max(1, Math.floor(armMax * 0.48))
+                for (let dStep = 1; dStep <= diagMax; dStep++) {
+                    const dA = cuspEnv * (1 - dStep / (diagMax + 0.6)) * 0.68
+                    plotTransPx(cx + dStep, cy + dStep, cCrescCoral, dA, true)
+                    plotTransPx(cx - dStep, cy - dStep, cCrescCoral, dA, true)
+                    plotTransPx(cx + dStep, cy - dStep, cCrescCoral, dA, true)
+                    plotTransPx(cx - dStep, cy + dStep, cCrescCoral, dA, true)
+                }
+                // Shed corona sparks drifting outward from each carved cusp vertex
+                for (let sp = 0; sp < 4; sp++) {
+                    const spLife = (t * (0.9 + sp * 0.22) + sp * 0.27 + c * 0.45) % 1
+                    const tangDir = c === 0 ? 1 : -1
+                    const spAng = cAng + tangDir * spLife * 0.48
+                    const spR = moonR + 1.2 + spLife * (4.5 + moonR * 0.25)
+                    const spAlpha = Math.sin(spLife * Math.PI) * cuspEnv * 0.85
+                    if (spAlpha > 0.08) {
+                        plotTransPx(
+                            Math.round(mx + Math.cos(spAng) * spR),
+                            Math.round(my + Math.sin(spAng) * spR),
+                            sp === 0 ? cCrescRim : sp % 2 === 0 ? cCrescCoral : cCrescRed,
+                            spAlpha,
+                            false
+                        )
+                    }
                 }
             }
 
-            // Baily's bead sparks erupting off the sweeping shadow terminator arc
+            // Crisp pinpoint Baily's bead glints seated cleanly along the terminator arc
             const shCx = mx - cresDirX * shShift * moonR
             const shCy = my - cresDirY * shShift * moonR
             const shRadPx = shR * moonR
-            const beadCount = 14
+            const beadCount = 10
             for (let bIdx = 0; bIdx < beadCount; bIdx++) {
                 const bSeed = hash(bIdx, 59, 97)
-                const spanAng = Math.max(0.25, Math.min(2.1, cuspHalfSpan * 0.95 + 0.35))
+                const spanAng = Math.max(0.25, Math.min(2.5, cuspHalfSpan * 0.92 + 0.25))
                 const bAng = auraAngle0 + (bSeed - 0.5) * spanAng * 2
-                const lifePh = (t * (0.9 + bSeed * 0.7) + bSeed * 3.1) % 1
-                const bx = shCx + Math.cos(bAng) * (shRadPx + lifePh * 3.2)
-                const by = shCy + Math.sin(bAng) * (shRadPx + lifePh * 3.2)
-                if (Math.hypot(bx - mx, by - my) <= moonR + 4.5) {
+                const lifePh = (t * (0.85 + bSeed * 0.6) + bSeed * 3.1) % 1
+                const bx = shCx + Math.cos(bAng) * (shRadPx + 0.2)
+                const by = shCy + Math.sin(bAng) * (shRadPx + 0.2)
+                if (Math.hypot(bx - mx, by - my) <= moonR + 1.2) {
                     const bFade = Math.sin(lifePh * Math.PI) * cuspEnv
-                    const bCol = bIdx % 4 === 0 ? cCrescRim : bIdx % 2 === 0 ? cCrescCoral : cCrescRed
-                    plotTransPx(Math.round(bx), Math.round(by), bCol, bFade * 0.88, true)
+                    const bCol = bIdx % 3 === 0 ? cCrescRim : bIdx % 2 === 0 ? cCrescCoral : cCrescRed
+                    plotTransPx(Math.round(bx), Math.round(by), bCol, bFade * 0.85, true)
                 }
             }
         }
 
-        // Act 3: Crescent Lock Double-Horn Starburst & Crimson Shear Arc when the C-Crescent snaps sharp
+        // Act 3: Crescent Horn Ignition Wave & Double-Horn Starburst when the C-Crescent snaps sharp
         if (lockSnapEnv > 0.04) {
-            const hornAngs = [auraAngle0 - 2.08, auraAngle0 + 2.08, auraAngle0]
+            const hornAngs = [auraAngle0 - 2.66, auraAngle0 + 2.66, auraAngle0]
             for (let h = 0; h < hornAngs.length; h++) {
                 const hAng = hornAngs[h]
                 const hx = Math.round(mx + Math.cos(hAng) * (moonR + 0.3))
                 const hy = Math.round(my + Math.sin(hAng) * (moonR + 0.3))
-                const hReach = Math.max(2, Math.round((h < 2 ? 4.2 + moonR * 0.28 : 3.2 + moonR * 0.20) * lockSnapEnv))
+                const hReach = Math.max(2, Math.round((h < 2 ? 4.8 + moonR * 0.32 : 3.4 + moonR * 0.22) * lockSnapEnv))
                 plotTransPx(hx, hy, cCrescRim, lockSnapEnv, true)
                 for (let step = 1; step <= hReach; step++) {
                     const f = 1 - step / (hReach + 0.5)
                     const hCol = step === 1 ? cCrescRim : f > 0.45 ? cCrescCoral : cCrescRed
-                    const hAlpha = lockSnapEnv * f * 0.94
+                    const hAlpha = lockSnapEnv * f * 0.95
                     plotTransPx(hx + step, hy, hCol, hAlpha, true)
                     plotTransPx(hx - step, hy, hCol, hAlpha, true)
                     plotTransPx(hx, hy + step, hCol, hAlpha, true)
                     plotTransPx(hx, hy - step, hCol, hAlpha, true)
                 }
             }
-            // Sweeping crimson-rose corona trails hugging the newly locked crescent rim
-            for (let sIdx = -12; sIdx <= 12; sIdx++) {
-                const u = sIdx / 12
-                const sAng = auraAngle0 + u * 2.02
-                const sR = moonR + 1.3 + (1 - Math.abs(u)) * 1.4
+            // Traveling luminous wave racing from crescent belly to both sharp horns along outer rim
+            for (let sIdx = -16; sIdx <= 16; sIdx++) {
+                const u = sIdx / 16
+                const sAng = auraAngle0 + u * 2.64
+                const sR = moonR + 1.2 + (1 - Math.abs(u)) * 1.2
                 const sxP = Math.round(mx + Math.cos(sAng) * sR)
                 const syP = Math.round(my + Math.sin(sAng) * sR)
-                plotTransPx(sxP, syP, Math.abs(u) > 0.72 ? cCrescCore : cCrescCoral, lockSnapEnv * (0.55 + 0.45 * (1 - Math.abs(u))) * 0.78, false)
+                const waveBoost =
+                    hornWaveU >= 0 && Math.abs(Math.abs(u) - hornWaveU) < 0.26
+                        ? 1 - Math.abs(Math.abs(u) - hornWaveU) / 0.26
+                        : 0
+                const arcCol = waveBoost > 0.45 ? cCrescRim : Math.abs(u) > 0.72 ? cCrescCore : cCrescCoral
+                const arcAlpha = Math.min(1, lockSnapEnv * (0.48 + 0.38 * (1 - Math.abs(u)) + waveBoost * 0.45))
+                plotTransPx(sxP, syP, arcCol, arcAlpha, false)
             }
         }
 
@@ -2162,13 +2549,13 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
                 skyOut[p] = mixPacked(skyOut[p], col, Math.min(1, a))
             }
 
-            // 1. Delicate orbiting crimson plasma wisps hugging the ~242 deg crescent arc
+            // 1. Delicate orbiting crimson plasma wisps hugging the ~313 deg crescent arc
             for (let wIdx = 0; wIdx < 4; wIdx++) {
                 const wProg = (t * 0.28 + wIdx * 0.25) % 1
                 const wFade = Math.sin(wProg * Math.PI) * bloodAuraEnv
                 if (wFade <= 0.10) continue
                 const dirSign = wIdx % 2 === 0 ? 1 : -1
-                const baseArc = auraAngle0 + dirSign * (-1.35 + wProg * 2.7)
+                const baseArc = auraAngle0 + dirSign * (-2.05 + wProg * 4.1)
                 const arcR = moonR + 2.4 + Math.sin(wProg * Math.PI) * 3.8 + (wIdx % 2) * 1.4
                 for (let seg = -2; seg <= 2; seg++) {
                     const segAng = baseArc + seg * 0.085
@@ -2187,11 +2574,11 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
                 const phase = (t * speed + hash(i, 29, 11)) % 1
                 const fade = Math.sin(phase * Math.PI) * bloodAuraEnv
                 if (fade <= 0.12) continue
-                // Bias spawn angles across the ~242 deg crescent curve & horn tips
+                // Bias spawn angles across the ~313 deg crescent curve & horn tips
                 const angOffset =
                     i < 4
-                        ? (i % 2 === 0 ? 1 : -1) * (1.96 + (hash(i, 41, 7) - 0.5) * 0.34)
-                        : (hash(i, 53, 19) - 0.5) * 3.85
+                        ? (i % 2 === 0 ? 1 : -1) * (2.62 + (hash(i, 41, 7) - 0.5) * 0.30)
+                        : (hash(i, 53, 19) - 0.5) * 5.25
                 const mAng = auraAngle0 + angOffset + Math.sin(phase * 3.1 + i) * 0.16
                 const rad = moonR - 0.4 + phase * (7.5 + hash(i, 61, 23) * 7.5)
                 const driftUp = phase * 2.2
@@ -2213,7 +2600,7 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
             }
 
             // 3. Subtle breathing glints on the two crescent horn tips and outer crescent apex
-            const glintAngles = [auraAngle0 - 2.08, auraAngle0 + 2.08, auraAngle0]
+            const glintAngles = [auraAngle0 - 2.70, auraAngle0 + 2.70, auraAngle0]
             for (let g = 0; g < glintAngles.length; g++) {
                 const gPulse = 0.5 + 0.5 * Math.sin(t * 2.7 + g * 2.09)
                 if (gPulse <= 0.35) continue
@@ -2229,6 +2616,246 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
                     plotAuraPx(gx, gy - 1, cCrescCoral, armA, true)
                     plotAuraPx(gx, gy + 1, cCrescCoral, armA, true)
                 }
+            }
+
+            // 4. Viscous drooping & dripping crimson blood clinging to the crescent moon's lower curve and horns
+            const dripEnv = isBlood
+                ? isTransitioning
+                    ? Math.max(0, Math.min(1, (transU - 0.62) / 0.34))
+                    : 1
+                : Math.max(0, 1 - exitU / 0.42)
+            if (dripEnv > 0.04) {
+                const plotBloodDripPx = (pxX: number, pxY: number, col: number, alpha: number) => {
+                    if (pxX < 0 || pxY < 0 || pxX >= artW || pxY >= hzTop) return
+                    const p = pxY * artW + pxX
+                    const m = skyMask[p]
+                    if (m === 0) return
+                    const sx = pxX >= shift ? pxX - shift : pxX - shift + tileW
+                    const ct = cloudTile[pxY * tileW + sx]
+                    const a = (ct >= 2 ? alpha * 0.70 : alpha) * dripEnv
+                    if (a <= 0.05) return
+                    skyOut[p] = mixPacked(skyOut[p], col, Math.min(1, a))
+                }
+
+                // Subtle persistent clinging blood icicles hanging off the lowest underside of the crescent
+                const staticDrips = [
+                    { ang: 1.88, len: 2, phase: 0.2 },
+                    { ang: 1.56, len: 3, phase: 1.7 },
+                    { ang: 1.24, len: 2, phase: 3.1 },
+                    { ang: 0.44, len: 2, phase: 4.5 },
+                ]
+                for (let sIdx = 0; sIdx < staticDrips.length; sIdx++) {
+                    const sd = staticDrips[sIdx]
+                    const sx = Math.round(mx + Math.cos(sd.ang) * (moonR - 0.1))
+                    const sy = Math.round(my + Math.sin(sd.ang) * (moonR - 0.1))
+                    const breath = 0.75 + 0.25 * Math.sin(t * 1.4 + sd.phase)
+                    plotBloodDripPx(sx, sy, cCrescMid, 0.90)
+                    for (let dy = 1; dy <= sd.len; dy++) {
+                        const isTip = dy === sd.len
+                        const dCol = isTip ? (breath > 0.88 ? cCrescRed : cCrescMid) : cCrescShadow
+                        plotBloodDripPx(sx, sy + dy, dCol, (isTip ? 0.92 : 0.82) * breath)
+                    }
+                }
+
+                // Active cyclic heavy blood droplets pooling, stretching, pinching off, and falling
+                const dripAnchors = [2.28, 1.98, 1.66, 1.42, 1.12, 0.72, 0.30]
+                for (let dIdx = 0; dIdx < dripAnchors.length; dIdx++) {
+                    const dAng = dripAnchors[dIdx]
+                    const ax = Math.round(mx + Math.cos(dAng) * (moonR - 0.15))
+                    const ay = Math.round(my + Math.sin(dAng) * (moonR - 0.15))
+                    const cycleSpd = 0.16 + hash(dIdx, 31, 7) * 0.08
+                    const prog = (t * cycleSpd + hash(dIdx, 47, 19)) % 1
+                    const maxHang = 3 + (dIdx % 3) // 3..5 px viscous droop before snap
+
+                    // Meniscus base clinging to crescent rim
+                    plotBloodDripPx(ax, ay, cCrescMid, 0.94)
+
+                    if (prog < 0.42) {
+                        // Stage A: Blood slowly pools & swells into a heavy bead on the rim
+                        const swellU = prog / 0.42
+                        const hang = swellU > 0.55 ? 2 : 1
+                        for (let hy = 1; hy <= hang; hy++) {
+                            const isTip = hy === hang
+                            plotBloodDripPx(
+                                ax,
+                                ay + hy,
+                                isTip && swellU > 0.7 ? cCrescRed : cCrescMid,
+                                0.75 + 0.22 * swellU
+                            )
+                        }
+                        if (swellU > 0.72) {
+                            plotBloodDripPx(ax - 1, ay + 1, cCrescShadow, 0.55 * swellU)
+                            plotBloodDripPx(ax, ay + hang, cCrescCoral, 0.42 * swellU)
+                        }
+                    } else if (prog < 0.74) {
+                        // Stage B: Viscous blood stretches downward along a thin crimson filament
+                        const stretchU = (prog - 0.42) / 0.32
+                        const curLen = 2 + Math.round(stretchU * (maxHang - 2))
+                        for (let hy = 1; hy < curLen; hy++) {
+                            plotBloodDripPx(ax, ay + hy, hy === 1 ? cCrescMid : cCrescShadow, 0.85 - stretchU * 0.15)
+                        }
+                        const tipY = ay + curLen
+                        plotBloodDripPx(ax, tipY, stretchU > 0.65 ? cCrescCoral : cCrescRed, 0.96)
+                        if (stretchU > 0.5) {
+                            plotBloodDripPx(ax, tipY - 1, cCrescRed, 0.82)
+                        }
+                    } else {
+                        // Stage C: Filament snaps — residual bead recoils while droplet accelerates downward
+                        const fallU = (prog - 0.74) / 0.26
+                        const recoilHang = fallU < 0.28 ? 2 : 1
+                        for (let ry = 1; ry <= recoilHang; ry++) {
+                            plotBloodDripPx(ax, ay + ry, cCrescShadow, (1 - fallU * 0.6) * 0.85)
+                        }
+                        const fallDist = maxHang + fallU * fallU * (11 + moonR * 0.52)
+                        const dropY = Math.round(ay + fallDist)
+                        const fadeOut = fallU < 0.68 ? 1 : Math.max(0, 1 - (fallU - 0.68) / 0.32)
+                        if (fadeOut > 0.08) {
+                            plotBloodDripPx(ax, dropY - 1, cCrescMid, 0.78 * fadeOut)
+                            plotBloodDripPx(ax, dropY, fallU < 0.35 ? cCrescCoral : cCrescRed, 0.95 * fadeOut)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Default Night Moon: Calm silver-indigo moonlight wisps, stardust motes & rim glints
+    if (!isDay && (!isBlood || (isExitingBlood && exitU > 0.42))) {
+        const nightAuraEnv = !isBlood
+            ? isExitingBlood
+                ? Math.max(0, Math.min(1, (exitU - 0.42) / 0.58))
+                : 1
+            : 0
+        if (nightAuraEnv > 0.05) {
+            const plotNightAuraPx = (pxX: number, pxY: number, col: number, alpha: number, allowOrb: boolean) => {
+                if (pxX < 0 || pxY < 0 || pxX >= artW || pxY >= hzTop) return
+                const p = pxY * artW + pxX
+                const m = skyMask[p]
+                if (m === 0) return
+                if (!allowOrb && m !== 1) return
+                const sx = pxX >= shift ? pxX - shift : pxX - shift + tileW
+                const ct = cloudTile[pxY * tileW + sx]
+                const a = (ct >= 2 ? alpha * 0.42 : alpha) * nightAuraEnv
+                if (a <= 0.04) return
+                skyOut[p] = mixPacked(skyOut[p], col, Math.min(1, a))
+            }
+
+            const nightLitAng0 = Math.atan2(-0.48, -0.58)
+            // 1. Two serene silver-cyan orbital wisps gliding gently around the lit lunar hemisphere
+            for (let wIdx = 0; wIdx < 2; wIdx++) {
+                const wProg = (t * 0.19 + wIdx * 0.5) % 1
+                const wFade = Math.sin(wProg * Math.PI)
+                if (wFade <= 0.12) continue
+                const dirSign = wIdx === 0 ? 1 : -1
+                const baseArc = nightLitAng0 + dirSign * (-1.35 + wProg * 2.7)
+                const arcR = moonR + 2.2 + Math.sin(wProg * Math.PI) * 2.8
+                for (let seg = -2; seg <= 2; seg++) {
+                    const segAng = baseArc + seg * 0.08
+                    const wx = Math.round(mx + Math.cos(segAng) * arcR)
+                    const wy = Math.round(my + Math.sin(segAng) * arcR)
+                    const segAlpha = wFade * (1 - Math.abs(seg) / 3.2) * 0.58
+                    plotNightAuraPx(wx, wy, Math.abs(seg) <= 1 ? cNightHaloSilver : cNightHaloCyan, segAlpha, false)
+                }
+            }
+
+            // 2. Ten drifting moonlight motes rising gently from the lunar aura
+            for (let i = 0; i < 10; i++) {
+                const speed = 0.18 + hash(i, 17, 9) * 0.16
+                const phase = (t * speed + hash(i, 37, 13)) % 1
+                const fade = Math.sin(phase * Math.PI)
+                if (fade <= 0.12) continue
+                const mAng = nightLitAng0 + (hash(i, 59, 23) - 0.5) * 4.4 + Math.sin(phase * 2.4 + i) * 0.14
+                const rad = moonR + 0.5 + phase * (6.2 + hash(i, 71, 29) * 5.8)
+                const ex = Math.round(mx + Math.cos(mAng) * rad)
+                const ey = Math.round(my + Math.sin(mAng) * rad - phase * 1.6)
+                const mCol = phase < 0.35 ? cNightRimWhite : phase < 0.7 ? cNightHaloSilver : cNightHaloCyan
+                plotNightAuraPx(ex, ey, mCol, fade * 0.82, false)
+            }
+
+            // 3. Subtle breathing pinpoint glints along the sunlit upper-left/top/left lunar rim
+            const nightGlintAngles = [nightLitAng0 - 1.15, nightLitAng0, nightLitAng0 + 1.15]
+            for (let g = 0; g < nightGlintAngles.length; g++) {
+                const gPulse = 0.5 + 0.5 * Math.sin(t * 2.1 + g * 2.1)
+                if (gPulse <= 0.42) continue
+                const gAng = nightGlintAngles[g]
+                const gx = Math.round(mx + Math.cos(gAng) * (moonR + 0.25))
+                const gy = Math.round(my + Math.sin(gAng) * (moonR + 0.25))
+                const gAlpha = ((gPulse - 0.42) / 0.58) * 0.90
+                plotNightAuraPx(gx, gy, cNightRimWhite, gAlpha, true)
+                if (gPulse > 0.74) {
+                    const armA = gAlpha * 0.52
+                    plotNightAuraPx(gx - 1, gy, cNightHaloSilver, armA, true)
+                    plotNightAuraPx(gx + 1, gy, cNightHaloSilver, armA, true)
+                    plotNightAuraPx(gx, gy - 1, cNightHaloSilver, armA, true)
+                    plotNightAuraPx(gx, gy + 1, cNightHaloSilver, armA, true)
+                }
+            }
+        }
+    }
+
+    // Light Mode Day Sun: Gentle rotating solar rays, drifting sun-gold motes & rim glints
+    if (isDay) {
+        const cSunRayCore = pack("#FFFFFF")
+        const cSunRayGold = pack("#FEF08A")
+        const cSunRayAmber = pack("#FDE047")
+        const plotSunAuraPx = (pxX: number, pxY: number, col: number, alpha: number, allowOrb: boolean) => {
+            if (pxX < 0 || pxY < 0 || pxX >= artW || pxY >= hzTop) return
+            const p = pxY * artW + pxX
+            const m = skyMask[p]
+            if (m === 0) return
+            if (!allowOrb && m !== 1) return
+            const sx = pxX >= shift ? pxX - shift : pxX - shift + tileW
+            const ct = cloudTile[pxY * tileW + sx]
+            const a = ct >= 2 ? alpha * 0.48 : alpha
+            if (a <= 0.04) return
+            skyOut[p] = mixPacked(skyOut[p], col, Math.min(1, a))
+        }
+
+        // 1. Slowly rotating golden sunbeam rays around the perimeter
+        for (let rIdx = 0; rIdx < 8; rIdx++) {
+            const rayAng = (rIdx * Math.PI * 2) / 8 + t * 0.08
+            const rayBreath = 0.5 + 0.5 * Math.sin(t * 1.6 + rIdx * 1.55)
+            const rayLen = 2 + Math.round(rayBreath * 3) + (rIdx % 2 === 0 ? 1 : 0)
+            for (let step = 1; step <= rayLen; step++) {
+                const rr = moonR + 0.4 + step
+                const rx = Math.round(mx + Math.cos(rayAng) * rr)
+                const ry = Math.round(my + Math.sin(rayAng) * rr)
+                const fade = (1 - step / (rayLen + 1.2)) * (0.55 + 0.45 * rayBreath)
+                const rCol = step === 1 ? cSunRayCore : step <= 3 ? cSunRayGold : cSunRayAmber
+                plotSunAuraPx(rx, ry, rCol, fade * 0.85, false)
+            }
+        }
+
+        // 2. Soft sunlit sparkles drifting gently around the solar corona
+        for (let i = 0; i < 10; i++) {
+            const speed = 0.16 + hash(i, 19, 3) * 0.14
+            const phase = (t * speed + hash(i, 41, 17)) % 1
+            const fade = Math.sin(phase * Math.PI)
+            if (fade <= 0.14) continue
+            const mAng = hash(i, 61, 29) * Math.PI * 2 + Math.sin(phase * 2.5 + i) * 0.16
+            const rad = moonR + 0.8 + phase * (5.5 + hash(i, 73, 31) * 5.2)
+            const ex = Math.round(mx + Math.cos(mAng) * rad)
+            const ey = Math.round(my + Math.sin(mAng) * rad - phase * 1.2)
+            const mCol = phase < 0.4 ? cSunRayCore : cSunRayGold
+            plotSunAuraPx(ex, ey, mCol, fade * 0.80, false)
+        }
+
+        // 3. Breathing 4-point solar lens glints on cardinal/upper highlights
+        const sunGlintAngles = [-Math.PI * 0.75, -Math.PI * 0.25, Math.PI * 0.25, Math.PI * 0.75]
+        for (let g = 0; g < sunGlintAngles.length; g++) {
+            const gPulse = 0.5 + 0.5 * Math.sin(t * 2.0 + g * 1.57)
+            if (gPulse <= 0.44) continue
+            const gAng = sunGlintAngles[g]
+            const gx = Math.round(mx + Math.cos(gAng) * (moonR + 0.2))
+            const gy = Math.round(my + Math.sin(gAng) * (moonR + 0.2))
+            const gAlpha = ((gPulse - 0.44) / 0.56) * 0.92
+            plotSunAuraPx(gx, gy, cSunRayCore, gAlpha, true)
+            if (gPulse > 0.74) {
+                const armA = gAlpha * 0.58
+                plotSunAuraPx(gx - 1, gy, cSunRayGold, armA, true)
+                plotSunAuraPx(gx + 1, gy, cSunRayGold, armA, true)
+                plotSunAuraPx(gx, gy - 1, cSunRayGold, armA, true)
+                plotSunAuraPx(gx, gy + 1, cSunRayGold, armA, true)
             }
         }
     }
@@ -2461,6 +3088,86 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
         scene.skyClean.set(skyOut)
     }
     actx.putImageData(skyImg, 0, 0)
+
+    // Keep the horizon strip (hzTop..waterTop) synchronized with transition wavefronts and expanding rings
+    if (hzClean && hzRows > 0 && waterTop > hzTop) {
+        for (let r = 0; r < hzRows; r++) {
+            const y = hzTop + r
+            const rowSky = y * artW
+            const rowHz = r * artW
+            for (let x = 0; x < artW; x++) {
+                const p = rowSky + x
+                if (isBlood) {
+                    const bloodCol = skyBase[p]
+                    if (!isTransitioning || !nightSkyBase) {
+                        hzClean[rowHz + x] = bloodCol
+                        continue
+                    }
+                    const { alpha, spark, wake } = computeBloodMixAt(x, y, 0)
+                    const nightCol = nightSkyBase[p]
+                    let col = alpha >= 0.99 ? bloodCol : alpha <= 0.01 ? nightCol : mixPacked(nightCol, bloodCol, alpha)
+                    if (spark) {
+                        col = mixPacked(col, ((x ^ y) & 1) === 0 ? cTransFlare : cRing, 0.85)
+                    } else if (wake) {
+                        col = mixPacked(col, cRingIn, 0.62)
+                    } else if (eclipseRingR > 0 || eclipseRing2R > 0 || crescentLockRingR > 0 || crescentLockRing2R > 0) {
+                        const distFromMoon = Math.hypot(x + 0.5 - mx, y + 0.5 - my)
+                        const ringDist = eclipseRingR > 0 ? Math.abs(distFromMoon - eclipseRingR) : 99
+                        const ring2Dist = eclipseRing2R > 0 ? Math.abs(distFromMoon - eclipseRing2R) : 99
+                        const lockDist = crescentLockRingR > 0 ? Math.abs(distFromMoon - crescentLockRingR) : 99
+                        const lock2Dist = crescentLockRing2R > 0 ? Math.abs(distFromMoon - crescentLockRing2R) : 99
+                        if (ringDist <= 1.35) {
+                            col = mixPacked(col, ringDist < 0.55 ? cTransFlare : cRing, 0.88 * (1 - ringDist / 1.5))
+                        } else if (ring2Dist <= 1.10) {
+                            col = mixPacked(col, cRingIn, 0.72 * (1 - ring2Dist / 1.2))
+                        } else if (lockDist <= 1.35 && lockSnapEnv > 0.03) {
+                            col = mixPacked(col, lockDist < 0.50 ? cCrescRim : cCrescCoral, (1 - lockDist / 1.35) * Math.min(1, lockSnapEnv) * 0.75)
+                        } else if (lock2Dist <= 1.10 && lockSnapEnv > 0.03) {
+                            col = mixPacked(col, cCrescRed, (1 - lock2Dist / 1.10) * Math.min(1, lockSnapEnv) * 0.52)
+                        }
+                    }
+                    hzClean[rowHz + x] = col
+                } else {
+                    const nightCol = skyBase[p]
+                    if (!isExitingBlood || !exitBloodScene) {
+                        hzClean[rowHz + x] = nightCol
+                        continue
+                    }
+                    const bloodCol = exitBloodScene.skyBase[p]
+                    const b = BAYER[(x & 1) + ((y & 1) << 1)]
+                    const nd = Math.hypot(x - mx, (y - my) * 1.12) / maxTransDist
+                    const diff = coolWave - nd
+                    const diff2 = coolWave2 - nd
+                    const band = Math.max(0, Math.min(1, (diff + 0.14) / 0.28))
+                    const smoothBand = band * band * (3 - 2 * band)
+                    const dithered = band <= 0 ? 0 : band >= 1 ? 1 : Math.max(0, Math.min(1, smoothBand * 0.85 + (0.5 - b) * 0.20))
+                    const nightAlpha = Math.max(coolGlobalFade * 0.44, dithered)
+                    const coolSpark = Math.abs(diff) < 0.018 && hash(x, y, motionTick + 19) < 0.52
+                    const coolWake = Math.abs(diff2) < 0.014 && hash(x, y, motionTick + 61) < 0.38
+                    let col = nightAlpha >= 0.99 ? nightCol : nightAlpha <= 0.01 ? bloodCol : mixPacked(bloodCol, nightCol, nightAlpha)
+                    if (coolSpark) {
+                        col = mixPacked(col, ((x ^ y) & 1) === 0 ? cCoolFlare : cCoolCyan, 0.86)
+                    } else if (coolWake) {
+                        col = mixPacked(col, cRingIn, 0.62)
+                    } else if (coolRingR > 0) {
+                        const distFromMoon = Math.hypot(x + 0.5 - mx, y + 0.5 - my)
+                        const ringDist = Math.abs(distFromMoon - coolRingR)
+                        const ring2Dist = coolRing2R > 0 ? Math.abs(distFromMoon - coolRing2R) : 99
+                        if (ringDist <= 1.35) {
+                            col = mixPacked(col, ringDist < 0.55 ? cCoolFlare : cCoolCyan, 0.88 * (1 - ringDist / 1.5))
+                        } else if (ring2Dist <= 1.10) {
+                            col = mixPacked(col, cRingIn, 0.68 * (1 - ring2Dist / 1.2))
+                        }
+                    }
+                    hzClean[rowHz + x] = col
+                }
+            }
+        }
+        if (hzOut && hzImg) {
+            hzOut.set(hzClean)
+            actx.putImageData(hzImg, 0, hzTop)
+        }
+    }
 }
 
 const NIGHT_LIFE_PALETTE = {
@@ -2663,7 +3370,7 @@ function drawNightOceanLife(
         skyOut.set(skyClean)
     }
     if (hzOut && hzRows > 0) {
-        hzOut.set(skyBase.subarray(hzTop * artW, waterTop * artW))
+        hzOut.set(scene.hzClean || skyBase.subarray(hzTop * artW, waterTop * artW))
     }
 
     const plot = (pxX: number, pxY: number, col: number) => {
@@ -18394,7 +19101,7 @@ function drawBloodKraken(
         skyOut.set(skyClean)
     }
     if (hzOut && hzRows > 0) {
-        hzOut.set(skyBase.subarray(hzTop * artW, waterTop * artW))
+        hzOut.set(scene.hzClean || skyBase.subarray(hzTop * artW, waterTop * artW))
     }
 
     const P = BLOOD_KRAKEN_PALETTE
@@ -30823,7 +31530,7 @@ function drawWater(
     life: SkyLifeState,
     hideSprites = false
 ) {
-    const { artW, waterTop, rows, src, nightSrc, mx, my, maxTransDist, cRing, cRingIn, img, out } = scene
+    const { artW, waterTop, rows, src, nightSrc, mx, my, moonR, maxTransDist, cRing, cRingIn, img, out } = scene
     if (!img || !out) return
     const omega = (2 * Math.PI) / Math.max(0.1, adv.periodMs / 1000)
     const a0 = (Math.max(0, ripple) / 50) * 2
@@ -30850,9 +31557,25 @@ function drawWater(
     const waveFront = isTransitioning ? ((transU - 0.14) / 0.72) * 1.24 : 2.0
     const waveFront2 = isTransitioning ? ((transU - 0.28) / 0.64) * 1.18 : 2.0
     const globalFade = isTransitioning ? transU * transU * (3 - 2 * transU) * 0.72 : 1.0
+    const eclipseRingR =
+        isTransitioning && transU >= 0.12 && transU < 0.74
+            ? moonR + easeOutCubic(Math.min(1, (transU - 0.12) / 0.62)) * maxTransDist * 0.82
+            : -10
+    const eclipseRing2R =
+        isTransitioning && transU >= 0.24 && transU < 0.86
+            ? moonR + easeOutCubic(Math.min(1, (transU - 0.24) / 0.62)) * maxTransDist * 0.72
+            : -10
     const coolWave = isExitingBlood ? ((exitU - 0.14) / 0.72) * 1.24 : 2.0
     const coolWave2 = isExitingBlood ? ((exitU - 0.28) / 0.64) * 1.18 : 2.0
     const coolGlobalFade = isExitingBlood ? exitU * exitU * (3 - 2 * exitU) * 0.78 : 1.0
+    const coolRingR =
+        isExitingBlood && exitU >= 0.12 && exitU < 0.76
+            ? moonR + easeOutCubic(Math.min(1, (exitU - 0.12) / 0.64)) * maxTransDist * 0.85
+            : -10
+    const coolRing2R =
+        isExitingBlood && exitU >= 0.24 && exitU < 0.88
+            ? moonR + easeOutCubic(Math.min(1, (exitU - 0.24) / 0.64)) * maxTransDist * 0.74
+            : -10
     const cTidePeak = pack("#FFE4E6")
     const cCoolPeak = pack("#E0F2FE")
     const cCoolFoam = pack("#7DD3FC")
@@ -30967,9 +31690,18 @@ function drawWater(
                 let col = alpha >= 0.99 ? bPx : alpha <= 0.01 ? nPx : mixPacked(nPx, bPx, alpha)
                 if (Math.abs(diff) < 0.018 && hash(x, y, Math.floor(t * 20) + 7) < 0.55) {
                     const edgeCol = Math.abs(diff) < 0.007 ? cTidePeak : ((x ^ r) & 1) === 0 ? cRing : cRingIn
-                    col = mixPacked(col, edgeCol, 0.84)
+                    col = mixPacked(col, edgeCol, 0.85)
                 } else if (Math.abs(diff2) < 0.014 && hash(x, y, Math.floor(t * 16) + 29) < 0.40) {
                     col = mixPacked(col, cRingIn, 0.62)
+                } else if (eclipseRingR > 0 || eclipseRing2R > 0) {
+                    const distFromMoon = Math.hypot(x + 0.5 - mx, y + 0.5 - my)
+                    const ringDist = eclipseRingR > 0 ? Math.abs(distFromMoon - eclipseRingR) : 99
+                    const ring2Dist = eclipseRing2R > 0 ? Math.abs(distFromMoon - eclipseRing2R) : 99
+                    if (ringDist <= 1.35) {
+                        col = mixPacked(col, ringDist < 0.55 ? cTidePeak : cRing, 0.84 * (1 - ringDist / 1.5))
+                    } else if (ring2Dist <= 1.10) {
+                        col = mixPacked(col, cRingIn, 0.68 * (1 - ring2Dist / 1.2))
+                    }
                 }
                 out[ro + x] = col
             } else if (isExitingBlood && life.bloodExitScene) {
@@ -30987,6 +31719,15 @@ function drawWater(
                     col = mixPacked(col, edgeCol, 0.85)
                 } else if (Math.abs(diff2) < 0.014 && hash(x, y, Math.floor(t * 16) + 37) < 0.42) {
                     col = mixPacked(col, cRingIn, 0.62)
+                } else if (coolRingR > 0) {
+                    const distFromMoon = Math.hypot(x + 0.5 - mx, y + 0.5 - my)
+                    const ringDist = Math.abs(distFromMoon - coolRingR)
+                    const ring2Dist = coolRing2R > 0 ? Math.abs(distFromMoon - coolRing2R) : 99
+                    if (ringDist <= 1.35) {
+                        col = mixPacked(col, ringDist < 0.55 ? cCoolPeak : cCoolFoam, 0.84 * (1 - ringDist / 1.5))
+                    } else if (ring2Dist <= 1.10) {
+                        col = mixPacked(col, cRingIn, 0.64 * (1 - ring2Dist / 1.2))
+                    }
                 }
                 out[ro + x] = col
             } else {
@@ -31021,7 +31762,7 @@ function drawWater(
             scene.skyOut.set(scene.skyClean)
         }
         if (scene.hzOut && scene.hzRows > 0) {
-            scene.hzOut.set(scene.skyBase.subarray(scene.hzTop * scene.artW, scene.waterTop * scene.artW))
+            scene.hzOut.set(scene.hzClean || scene.skyBase.subarray(scene.hzTop * scene.artW, scene.waterTop * scene.artW))
         }
         if (scene.skyImg) actx.putImageData(scene.skyImg, 0, 0)
         if (scene.hzImg) actx.putImageData(scene.hzImg, 0, scene.hzTop)
@@ -31900,8 +32641,13 @@ export default function PixelArtNight(props: any) {
                     // Single transition phase-change sweep from Full Eclipse -> Blood Crescent, then hold Crescent for entire Blood Moon
                     if (!skyLife.bloodTransDone) {
                         const tuMoon = Math.max(0, Math.min(1, skyLife.bloodTransAge / Math.max(0.5, skyLife.bloodTransDur)))
-                        const rawSw = tuMoon <= 0.14 ? 0 : tuMoon >= 0.80 ? 1 : (tuMoon - 0.14) / 0.66
-                        const sweepU = rawSw <= 0 ? 0 : rawSw >= 1 ? 1 : Math.pow(smoothstep01(rawSw), 0.92)
+                        const rawSw = tuMoon <= 0.14 ? 0 : tuMoon >= 0.78 ? 1 : (tuMoon - 0.14) / 0.64
+                        const sweepU =
+                            rawSw <= 0
+                                ? 0
+                                : rawSw >= 1
+                                  ? 1
+                                  : smoothstep01(rawSw) * 0.72 + Math.pow(rawSw, 1.35) * 0.28
                         skyLife.moonPhase = BLOOD_CRESCENT_PHASE * sweepU
                         skyLife.moonPhaseTarget = skyLife.moonPhase
                     } else {
@@ -36246,10 +36992,10 @@ export default function PixelArtNight(props: any) {
                 ctx.fillRect(0, 0, cw, ch)
                 if (isTransFx && coolBloomEnv <= bloomEnv) {
                     const moonScrR = (scene.moonR / Math.max(1, artW)) * drawW
-                    const cAng0 = Math.atan2(0.292, -0.956)
+                    const cAng0 = Math.atan2(0.5736, -0.8192)
                     const mSweep = Math.max(0, Math.min(1, skyLife.moonPhase / BLOOD_CRESCENT_PHASE))
-                    const shS = 2.05 - 1.59 * mSweep
-                    const shRad = 0.86
+                    const shS = 2.05 - 1.78 * mSweep
+                    const shRad = 0.76
                     if (mSweep > 0.02 && mSweep < 0.99 && shS > 1 - shRad + 0.02 && shS < 1 + shRad - 0.02) {
                         const cEnv = Math.sin(mSweep * Math.PI)
                         const hSpan = Math.acos(Math.max(-1, Math.min(1, (1 + shS * shS - shRad * shRad) / (2 * shS))))
@@ -36258,25 +37004,25 @@ export default function PixelArtNight(props: any) {
                         for (let ci = 0; ci < cAngs.length; ci++) {
                             const cxS = Math.round((moonCx + Math.cos(cAngs[ci]) * moonScrR) / texPx) * texPx
                             const cyS = Math.round((moonCy + Math.sin(cAngs[ci]) * moonScrR) / texPx) * texPx
-                            const gRad = moonScrR * (0.42 + 0.35 * cEnv)
+                            const gRad = moonScrR * (0.45 + 0.36 * cEnv)
                             const cg = ctx.createRadialGradient(cxS, cyS, 0, cxS, cyS, gRad)
-                            cg.addColorStop(0, `rgba(255, 241, 242, ${(0.55 * cEnv).toFixed(3)})`)
-                            cg.addColorStop(0.42, `rgba(251, 113, 133, ${(0.28 * cEnv).toFixed(3)})`)
+                            cg.addColorStop(0, `rgba(255, 241, 242, ${(0.58 * cEnv).toFixed(3)})`)
+                            cg.addColorStop(0.42, `rgba(251, 113, 133, ${(0.30 * cEnv).toFixed(3)})`)
                             cg.addColorStop(1, "rgba(0, 0, 0, 0)")
                             ctx.fillStyle = cg
                             ctx.fillRect(cxS - gRad, cyS - gRad, gRad * 2, gRad * 2)
                         }
                     }
                     if (cresLockBloom > 0.06) {
-                        const horns = [cAng0 - 2.08, cAng0 + 2.08]
+                        const horns = [cAng0 - 2.66, cAng0 + 2.66]
                         for (let hi = 0; hi < horns.length; hi++) {
                             const hx = Math.round((moonCx + Math.cos(horns[hi]) * moonScrR) / texPx) * texPx
                             const hy = Math.round((moonCy + Math.sin(horns[hi]) * moonScrR) / texPx) * texPx
-                            const arm = Math.max(texPx * 3, Math.round((moonScrR * 0.65 * cresLockBloom) / texPx) * texPx)
-                            ctx.fillStyle = `rgba(255, 228, 230, ${(0.72 * cresLockBloom).toFixed(3)})`
+                            const arm = Math.max(texPx * 3, Math.round((moonScrR * 0.72 * cresLockBloom) / texPx) * texPx)
+                            ctx.fillStyle = `rgba(255, 228, 230, ${(0.76 * cresLockBloom).toFixed(3)})`
                             ctx.fillRect(hx - arm, hy, arm * 2 + texPx, texPx)
                             ctx.fillRect(hx, hy - arm, texPx, arm * 2 + texPx)
-                            ctx.fillStyle = `rgba(251, 113, 133, ${(0.42 * cresLockBloom).toFixed(3)})`
+                            ctx.fillStyle = `rgba(251, 113, 133, ${(0.45 * cresLockBloom).toFixed(3)})`
                             ctx.fillRect(hx - texPx, hy - texPx, texPx * 3, texPx * 3)
                         }
                     }
