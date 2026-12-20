@@ -551,6 +551,10 @@ type SkyLifeState = {
     cloakTrailVel: number
     cloakLift: number
     cloakLiftVel: number
+    flameDragX: number
+    flameDragVx: number
+    flameDragY: number
+    flameDragVy: number
     flyerTrail: FlyerTrailSample[]
     flyerTrailAcc: number
     encounterActive: boolean
@@ -8272,22 +8276,28 @@ function spawnVoidWaterFlames(
 }
 
 const SKY_CREATURE_PALETTE = {
-    core: pack("#050001"),
-    capeDeep: pack("#0E0104"),
-    fold: pack("#180207"),
-    armorPlate: pack("#25050E"),
-    trim: pack("#3A0612"),
-    lining: pack("#520819"),
-    rim: pack("#6E0D22"),
-    hairTip: pack("#881337"),
-    armorHighlight: pack("#9F1239"),
-    capeFiligree: pack("#BE123C"),
-    hornBone: pack("#C82848"),
-    boneTip: pack("#FBCFE8"),
-    goldTrim: pack("#D97706"),
-    goldBright: pack("#FEF08A"),
-    buckle: pack("#EF4444"),
-    eye: pack("#F43F5E"),
+    core: pack("#06070A"),
+    visorVoid: pack("#020204"),
+    capeDeep: pack("#181B22"),
+    cloakInner: pack("#0D0F14"),
+    fold: pack("#212630"),
+    obsidianMetal: pack("#2B3240"),
+    armorPlate: pack("#475569"),
+    trim: pack("#320812"),
+    lining: pack("#690E22"),
+    rim: pack("#B91C3C"),
+    hairTip: pack("#64748B"),
+    armorHighlight: pack("#94A3B8"),
+    armorBevel: pack("#CBD5E1"),
+    capeFiligree: pack("#EF233C"),
+    boneShade: pack("#64748B"),
+    hornBone: pack("#CBD5E1"),
+    boneTip: pack("#F8FAFC"),
+    goldTrim: pack("#94A3B8"),
+    goldBright: pack("#F1F5F9"),
+    buckle: pack("#FF2A42"),
+    sigilCore: pack("#FF3B5C"),
+    eye: pack("#FF1E38"),
     eyeBlaze: pack("#FFF1F2"),
     haloRune: pack("#FB7185"),
     auraVoid: pack("#090002"),
@@ -8299,56 +8309,86 @@ const SKY_CREATURE_PALETTE = {
     auraBright: pack("#EF233C"),
     auraCore: pack("#FF9EAB"),
     auraBlaze: pack("#FFF1F2"),
-    trailCore: pack("#120105"),
+    trailCore: pack("#0E1016"),
     trailRim: pack("#5B0A1B"),
-    trailGlow: pack("#991B1B"),
+    trailGlow: pack("#B91C3C"),
     trailSpark: pack("#FB7185"),
 }
 
 const SKY_CREATURE_VOID_PALETTE = {
     ...SKY_CREATURE_PALETTE,
-    goldTrim: pack("#A855F7"),
-    goldBright: pack("#F5D0FE"),
-    eyeBlaze: pack("#FAF5FF"),
-    haloRune: pack("#E879F9"),
-    auraVoid: pack("#030002"),
-    auraShadow: pack("#13011E"),
-    auraAbyss: pack("#280647"),
-    auraDark: pack("#4C1D95"),
-    auraMid: pack("#7E22CE"),
-    auraCrimson: pack("#9333EA"),
-    auraBright: pack("#C026D3"),
-    auraCore: pack("#E879F9"),
+    core: pack("#06070A"),
+    capeDeep: pack("#14171D"),
+    cloakInner: pack("#0B0D12"),
+    obsidianMetal: pack("#20242D"),
+    armorPlate: pack("#3A414E"),
+    visorVoid: pack("#020204"),
+    lining: pack("#4A0816"),
+    rim: pack("#BE123C"),
+    armorHighlight: pack("#94A3B8"),
+    armorBevel: pack("#E2E8F0"),
+    capeFiligree: pack("#EF233C"),
+    boneShade: pack("#9F1239"),
+    hornBone: pack("#E2E8F0"),
+    boneTip: pack("#F8FAFC"),
+    goldTrim: pack("#CBD5E1"),
+    goldBright: pack("#F8FAFC"),
+    buckle: pack("#FF2A42"),
+    sigilCore: pack("#FF4D6D"),
+    eye: pack("#FF2A42"),
+    eyeBlaze: pack("#FFF1F2"),
+    haloRune: pack("#FF4D6D"),
+    auraVoid: pack("#070204"),
+    auraShadow: pack("#190307"),
+    auraAbyss: pack("#2D040A"),
+    auraDark: pack("#580814"),
+    auraMid: pack("#9F1239"),
+    auraCrimson: pack("#EF233C"),
+    auraBright: pack("#FF3B5C"),
+    auraCore: pack("#FDA4AF"),
     auraBlaze: pack("#FFF1F2"),
-    trailCore: pack("#10011A"),
-    trailRim: pack("#4C1D95"),
-    trailGlow: pack("#9333EA"),
-    trailSpark: pack("#E879F9"),
+    trailCore: pack("#0D090C"),
+    trailRim: pack("#580814"),
+    trailGlow: pack("#BE123C"),
+    trailSpark: pack("#FF4D6D"),
 }
 
 const SKY_CREATURE_DIVINE_PALETTE = {
     ...SKY_CREATURE_PALETTE,
-    goldTrim: pack("#F59E0B"),
-    goldBright: pack("#FEF08A"),
-    buckle: pack("#FDE047"),
-    eye: pack("#FEF9C3"),
-    eyeBlaze: pack("#FFFFFF"),
-    haloRune: pack("#FFFBEB"),
-    hornBone: pack("#FDE68A"),
+    core: pack("#080A10"),
+    capeDeep: pack("#161B26"),
+    cloakInner: pack("#0E121A"),
+    obsidianMetal: pack("#283142"),
+    armorPlate: pack("#475569"),
+    visorVoid: pack("#030407"),
+    lining: pack("#4A0B1B"),
+    rim: pack("#BE123C"),
+    armorHighlight: pack("#CBD5E1"),
+    armorBevel: pack("#F8FAFC"),
+    capeFiligree: pack("#FF2A42"),
+    boneShade: pack("#94A3B8"),
+    hornBone: pack("#F1F5F9"),
     boneTip: pack("#FFFFFF"),
-    auraVoid: pack("#451A03"),
-    auraShadow: pack("#78350F"),
-    auraAbyss: pack("#92400E"),
-    auraDark: pack("#B45309"),
-    auraMid: pack("#D97706"),
-    auraCrimson: pack("#F59E0B"),
-    auraBright: pack("#FDE047"),
-    auraCore: pack("#FEF9C3"),
+    goldTrim: pack("#CBD5E1"),
+    goldBright: pack("#FFFFFF"),
+    buckle: pack("#FF3B5C"),
+    sigilCore: pack("#FFF1F2"),
+    eye: pack("#FF4D6D"),
+    eyeBlaze: pack("#FFFFFF"),
+    haloRune: pack("#F1F5F9"),
+    auraVoid: pack("#090C14"),
+    auraShadow: pack("#1B2230"),
+    auraAbyss: pack("#334155"),
+    auraDark: pack("#64748B"),
+    auraMid: pack("#94A3B8"),
+    auraCrimson: pack("#EF233C"),
+    auraBright: pack("#E2E8F0"),
+    auraCore: pack("#FFF1F2"),
     auraBlaze: pack("#FFFFFF"),
-    trailCore: pack("#78350F"),
-    trailRim: pack("#D97706"),
-    trailGlow: pack("#FDE047"),
-    trailSpark: pack("#FFFBEB"),
+    trailCore: pack("#141926"),
+    trailRim: pack("#475569"),
+    trailGlow: pack("#CBD5E1"),
+    trailSpark: pack("#FFFFFF"),
 }
 
 type CreaturePalette = typeof SKY_CREATURE_PALETTE
@@ -8358,20 +8398,26 @@ function mixCreaturePalettes(pA: CreaturePalette, pB: CreaturePalette, u: number
     if (u >= 0.995) return pB
     return {
         core: mixPacked(pA.core, pB.core, u),
+        visorVoid: mixPacked(pA.visorVoid, pB.visorVoid, u),
         capeDeep: mixPacked(pA.capeDeep, pB.capeDeep, u),
+        cloakInner: mixPacked(pA.cloakInner, pB.cloakInner, u),
         fold: mixPacked(pA.fold, pB.fold, u),
+        obsidianMetal: mixPacked(pA.obsidianMetal, pB.obsidianMetal, u),
         armorPlate: mixPacked(pA.armorPlate, pB.armorPlate, u),
         trim: mixPacked(pA.trim, pB.trim, u),
         lining: mixPacked(pA.lining, pB.lining, u),
         rim: mixPacked(pA.rim, pB.rim, u),
         hairTip: mixPacked(pA.hairTip, pB.hairTip, u),
         armorHighlight: mixPacked(pA.armorHighlight, pB.armorHighlight, u),
+        armorBevel: mixPacked(pA.armorBevel, pB.armorBevel, u),
         capeFiligree: mixPacked(pA.capeFiligree, pB.capeFiligree, u),
+        boneShade: mixPacked(pA.boneShade, pB.boneShade, u),
         hornBone: mixPacked(pA.hornBone, pB.hornBone, u),
         boneTip: mixPacked(pA.boneTip, pB.boneTip, u),
         goldTrim: mixPacked(pA.goldTrim, pB.goldTrim, u),
         goldBright: mixPacked(pA.goldBright, pB.goldBright, u),
         buckle: mixPacked(pA.buckle, pB.buckle, u),
+        sigilCore: mixPacked(pA.sigilCore, pB.sigilCore, u),
         eye: mixPacked(pA.eye, pB.eye, u),
         eyeBlaze: mixPacked(pA.eyeBlaze, pB.eyeBlaze, u),
         haloRune: mixPacked(pA.haloRune, pB.haloRune, u),
@@ -8462,22 +8508,22 @@ function getPowerUpTimeline(life: SkyLifeState): PowerUpTimeline {
 }
 
 const RIFT_PALETTE = {
-    voidDeep: pack("#030002"),
-    abyssCore: pack("#05010B"),
-    abyssViolet: pack("#240836"),
-    abyssPlum: pack("#4C0B33"),
-    abyssMagenta: pack("#BE185D"),
-    roseSpark: pack("#FB7185"),
-    crackShadow: pack("#0D0006"),
-    rippleOuter: pack("#1D0210"),
-    rippleMid: pack("#3B051F"),
-    magDark: pack("#5E0721"),
+    voidDeep: pack("#050609"),
+    abyssCore: pack("#0A0C12"),
+    abyssViolet: pack("#1E2433"),
+    abyssPlum: pack("#460B1A"),
+    abyssMagenta: pack("#BE123C"),
+    roseSpark: pack("#FF4D6D"),
+    crackShadow: pack("#0B0C12"),
+    rippleOuter: pack("#161A24"),
+    rippleMid: pack("#320B17"),
+    magDark: pack("#5A0A1D"),
     magMid: pack("#9F1239"),
-    magBright: pack("#E11D48"),
-    rimDark: pack("#7F0A23"),
-    rimMain: pack("#EF233C"),
-    rimHot: pack("#FDA4AF"),
-    whiteHot: pack("#FFF1F2"),
+    magBright: pack("#EF233C"),
+    rimDark: pack("#690E22"),
+    rimMain: pack("#FF2A42"),
+    rimHot: pack("#CBD5E1"),
+    whiteHot: pack("#F8FAFC"),
 }
 
 const DIM_CRACK_HALF_H = 27
@@ -8660,6 +8706,16 @@ const auraBlobHeat = new Float32Array(AURA_MASK_W * AURA_MASK_H)
 const auraRowMinX = new Int16Array(AURA_MASK_H)
 const auraRowMaxX = new Int16Array(AURA_MASK_H)
 
+const BACK_FLAME_W = 68
+const BACK_FLAME_H = 62
+const BACK_FLAME_CX = 34
+const BACK_FLAME_CY = 40
+const backFlameBase = new Float32Array(BACK_FLAME_W * BACK_FLAME_H)
+const backFlameGlow = new Float32Array(BACK_FLAME_W * BACK_FLAME_H)
+const backFlameMask = new Uint8Array(BACK_FLAME_W * BACK_FLAME_H)
+const backFlameCol = new Uint32Array(BACK_FLAME_W * BACK_FLAME_H)
+const backFlameAlpha = new Float32Array(BACK_FLAME_W * BACK_FLAME_H)
+
 function makeCombatPoseState(
     stance: FigureCombatStance,
     dashDive = false,
@@ -8767,6 +8823,34 @@ function makeCombatPoseState(
                 backHand: [-5, -1],
                 headOff: [1, -10],
             }
+    }
+}
+
+function getIdleFloatMotion(t: number, active: boolean) {
+    if (!active) {
+        return {
+            headDx: 0,
+            pauldronDy: 0,
+            leftArmDy: 0,
+            fireHandDx: 0,
+            fireHandDy: 0,
+            leftLegDy: 0,
+            rightLegDy: 0,
+            breathGlow: 0.5,
+        }
+    }
+    // Single calm, stately levitation-breathing cycle so shoulders, arms, and chest glow move in poised harmony
+    const breathWave = Math.sin(t * 1.85)
+    const followWave = Math.sin(t * 1.85 - 0.55)
+    return {
+        headDx: 0,
+        pauldronDy: breathWave > 0.58 ? -1 : 0,
+        leftArmDy: followWave > 0.65 ? -1 : 0,
+        fireHandDx: 0,
+        fireHandDy: followWave > 0.55 ? -1 : 0,
+        leftLegDy: 0,
+        rightLegDy: 0,
+        breathGlow: 0.42 + 0.58 * (0.5 + 0.5 * breathWave),
     }
 }
 
@@ -9040,6 +9124,10 @@ function resetFlyerCloak(life: SkyLifeState) {
     life.cloakTrailVel = 0
     life.cloakLift = 0
     life.cloakLiftVel = 0
+    life.flameDragX = 0
+    life.flameDragVx = 0
+    life.flameDragY = 0
+    life.flameDragVy = 0
     life.flyerTrail = []
     life.flyerTrailAcc = 0
 }
@@ -9309,32 +9397,46 @@ function stepCloakPhysics(life: SkyLifeState, dt: number, t: number) {
         }
     }
 
-    // Critically damped spring integration for yaw rotation + cloak trail & lift
+    // Critically damped spring integration for crisp yaw snaps + silky cloak trail & lift
     const substeps = Math.max(1, Math.ceil(safeDt / (1 / 60)))
     const h = safeDt / substeps
-    const kYaw = 30
-    const cYaw = 10.6
-    const kTrail = 25
-    const cTrail = 8.6
-    const kLift = 21
-    const cLift = 7.6
+    const kYaw = 38
+    const cYaw = 12.4
+    const kTrail = 30
+    const cTrail = 10.0
+    const kLift = 26
+    const cLift = 9.0
     const attackDir = life.encounterActive ? ad : d
     const stanceTrailBias =
         combatPose.stance === "lunge"
-            ? -attackDir * 4.4
+            ? -attackDir * 5.2
             : combatPose.stance === "windup"
-              ? attackDir * 2.1
+              ? attackDir * 2.8
               : combatPose.stance === "recoil"
-                ? attackDir * 2.8
-                : 0
+                ? attackDir * 3.6
+                : combatPose.stance === "gate_decree"
+                  ? -attackDir * 3.2
+                  : combatPose.stance === "gate_raise"
+                    ? -attackDir * 1.4
+                    : combatPose.stance === "gate_open"
+                      ? -attackDir * 1.8
+                      : 0
     const stanceLiftBias =
         combatPose.stance === "cast"
-            ? -1.6
+            ? -1.8
             : combatPose.stance === "lunge"
-              ? -1.8
-              : combatPose.stance === "guard"
-                ? 0.65
-                : 0
+              ? -2.2
+              : combatPose.stance === "windup"
+                ? 0.9
+                : combatPose.stance === "gate_raise"
+                  ? -2.4
+                  : combatPose.stance === "gate_decree"
+                    ? -1.5
+                    : combatPose.stance === "recoil"
+                      ? 1.15
+                      : combatPose.stance === "guard"
+                        ? 0.6
+                        : 0
 
     for (let s = 0; s < substeps; s++) {
         const aYaw = (targetYaw - life.flyerYaw) * kYaw - life.flyerYawVel * cYaw
@@ -9350,20 +9452,23 @@ function stepCloakPhysics(life: SkyLifeState, dt: number, t: number) {
 
         const absYaw = Math.min(1, Math.abs(life.flyerYaw))
         const sYaw = absYaw * absYaw * (3 - 2 * absYaw)
-        const gust = Math.sin(t * 1.9) * 1.15 + Math.cos(t * 3.1) * 0.65
-        const frontTrail = (isAuraBurst ? Math.sin(t * 8.2) * 2.2 : gust * 1.45 - vx * 0.16) + stanceTrailBias * 0.55
-        const sideTrail = -vx * 0.20 - d * (3.6 + Math.min(4.8, horizSpeed * 0.11) + gust) + stanceTrailBias
-        const diveCloakFactor = isDive ? Math.max(0, Math.min(1, (absYaw - 0.30) / 0.25)) : 0
+        const gust =
+            Math.sin(t * 2.15) * 1.25 +
+            Math.cos(t * 3.7 + life.flyerX * 0.04) * 0.65 +
+            Math.sin(t * 6.4) * (isAuraBurst ? 0.45 : 0.14)
+        const frontTrail = (isAuraBurst ? Math.sin(t * 8.6) * 2.6 : gust * 1.35 - vx * 0.21) + stanceTrailBias * 0.62
+        const sideTrail = -vx * 0.24 - d * (3.9 + Math.min(5.6, horizSpeed * 0.13) + gust) + stanceTrailBias
+        const diveCloakFactor = isDive ? Math.max(0, Math.min(1, (absYaw - 0.28) / 0.24)) : 0
         const cruiseTrail = frontTrail + (sideTrail - frontTrail) * sYaw
-        const baseTrail = cruiseTrail + (-d * 11.0 - cruiseTrail) * diveCloakFactor
-        const targetTrail = Math.max(-13.0, Math.min(13.0, baseTrail))
+        const baseTrail = cruiseTrail + (-d * 11.8 - cruiseTrail) * diveCloakFactor
+        const targetTrail = Math.max(-13.5, Math.min(13.5, baseTrail))
 
         const cruiseLift =
             (isAuraBurst
-                ? -2.8 + Math.sin(t * 7.5) * 0.65
-                : -vy * 0.22 - Math.min(1.8, horizSpeed * 0.05) + Math.sin(t * 2.4) * 0.6) + stanceLiftBias
-        const baseLift = cruiseLift + (-3.4 + Math.sin(t * 5.2) * 0.45 - cruiseLift) * diveCloakFactor
-        const targetLift = Math.max(-4.5, Math.min(2.4, baseLift))
+                ? -3.0 + Math.sin(t * 7.8) * 0.72
+                : -vy * 0.26 - Math.min(2.1, horizSpeed * 0.058) + Math.sin(t * 2.55) * 0.65) + stanceLiftBias
+        const baseLift = cruiseLift + (-3.8 + Math.sin(t * 5.6) * 0.48 - cruiseLift) * diveCloakFactor
+        const targetLift = Math.max(-4.8, Math.min(2.4, baseLift))
 
         const aTrail = (targetTrail - life.cloakTrail) * kTrail - life.cloakTrailVel * cTrail
         life.cloakTrailVel += aTrail * h
@@ -9372,9 +9477,26 @@ function stepCloakPhysics(life: SkyLifeState, dt: number, t: number) {
         const aLift = (targetLift - life.cloakLift) * kLift - life.cloakLiftVel * cLift
         life.cloakLiftVel += aLift * h
         life.cloakLift += life.cloakLiftVel * h
+
+        // Critically-damped wind/inertia drag spring for the back flame source (ignores sudden blink teleports)
+        const stepJump = Math.hypot(life.flyerX - life.flyerPrevX, life.flyerY - life.flyerPrevY)
+        const effVx = stepJump > 18 ? 0 : Math.max(-55, Math.min(55, vx))
+        const effVy = stepJump > 18 ? 0 : Math.max(-45, Math.min(45, vy))
+        const turnSignYaw = Math.abs(life.flyerYaw) < 0.008 ? d : life.flyerYaw >= 0 ? 1 : -1
+        const diveDragExtra = isDive ? -d * 7.5 * diveCloakFactor : 0
+        const targetFlameDragX = Math.max(-22, Math.min(22, -effVx * 0.42 - turnSignYaw * sYaw * 6.5 + diveDragExtra))
+        const targetFlameDragY = Math.max(-12, Math.min(12, -effVy * 0.30 + (isDive ? -1.5 * diveCloakFactor : 0)))
+        const kFlame = 32
+        const cFlame = 11.8
+        const aFlameX = (targetFlameDragX - life.flameDragX) * kFlame - life.flameDragVx * cFlame
+        life.flameDragVx += aFlameX * h
+        life.flameDragX += life.flameDragVx * h
+        const aFlameY = (targetFlameDragY - life.flameDragY) * kFlame - life.flameDragVy * cFlame
+        life.flameDragVy += aFlameY * h
+        life.flameDragY += life.flameDragVy * h
     }
 
-    // Emit path-following spectral afterimage trail samples during fast combat lunges and sweeps
+    // Emit crisp path-following spectral afterimage trail samples during fast combat lunges and sweeps
     const frameStepDist = Math.hypot(life.flyerX - life.flyerPrevX, life.flyerY - life.flyerPrevY)
     if (frameStepDist > 18) {
         life.flyerTrail = []
@@ -9388,7 +9510,7 @@ function stepCloakPhysics(life: SkyLifeState, dt: number, t: number) {
                 life.flyerPhase !== "enter" &&
                 life.flyerPhase !== "exit" &&
                 life.flyerPhase !== "absent")) &&
-        speed > 7.8
+        speed > 6.8
     ) {
         life.flyerTrailAcc += safeDt
         const last = life.flyerTrail[life.flyerTrail.length - 1]
@@ -9396,9 +9518,9 @@ function stepCloakPhysics(life: SkyLifeState, dt: number, t: number) {
             ? (life.flyerX - last.x) * (life.flyerX - last.x) +
               (life.flyerY - last.y) * (life.flyerY - last.y)
             : 999
-        if (life.flyerTrailAcc >= 0.026 && distSq >= 2.1) {
+        if (life.flyerTrailAcc >= 0.022 && distSq >= 1.6) {
             life.flyerTrailAcc = 0
-            const trailLife = Math.min(0.40, 0.20 + Math.min(0.20, speed * 0.0038))
+            const trailLife = Math.min(0.38, 0.18 + Math.min(0.20, speed * 0.0036))
             life.flyerTrail.push({
                 x: life.flyerX,
                 y: life.flyerY,
@@ -9411,7 +9533,7 @@ function stepCloakPhysics(life: SkyLifeState, dt: number, t: number) {
                 age: 0,
                 life: trailLife,
             })
-            if (life.flyerTrail.length > 10) {
+            if (life.flyerTrail.length > 12) {
                 life.flyerTrail.shift()
             }
         }
@@ -9421,47 +9543,47 @@ function stepCloakPhysics(life: SkyLifeState, dt: number, t: number) {
 }
 
 const PORTAL_PALETTE = {
-    voidCore: pack("#060002"),
-    voidInner: pack("#2A020C"),
+    voidCore: pack("#06070A"),
+    voidInner: pack("#180A12"),
     ringCrimson: pack("#EF233C"),
-    crimsonBright: pack("#FF4D6D"),
-    crimsonDeep: pack("#881337"),
-    bloodLacquer: pack("#7F1D1D"),
+    crimsonBright: pack("#FF2A42"),
+    crimsonDeep: pack("#690E22"),
+    bloodLacquer: pack("#4A0816"),
     ringDark: pack("#9F1239"),
-    bronzeDark: pack("#78350F"),
-    goldShadow: pack("#92400E"),
-    goldDark: pack("#B45309"),
-    goldMid: pack("#F59E0B"),
-    goldBright: pack("#FDE047"),
-    goldWhite: pack("#FEF9C3"),
-    runeCyan: pack("#7DD3FC"),
-    runeCyanCore: pack("#E0F2FE"),
-    mithrilGlow: pack("#BAE6FD"),
-    emeraldCore: pack("#34D399"),
-    emeraldBright: pack("#A7F3D0"),
-    rubyCore: pack("#FB7185"),
+    bronzeDark: pack("#1E2532"),
+    goldShadow: pack("#2B3444"),
+    goldDark: pack("#475569"),
+    goldMid: pack("#94A3B8"),
+    goldBright: pack("#CBD5E1"),
+    goldWhite: pack("#F8FAFC"),
+    runeCyan: pack("#94A3B8"),
+    runeCyanCore: pack("#F1F5F9"),
+    mithrilGlow: pack("#E2E8F0"),
+    emeraldCore: pack("#EF233C"),
+    emeraldBright: pack("#FFE4E8"),
+    rubyCore: pack("#FF4D6D"),
     steelCore: pack("#E2E8F0"),
     steelEdge: pack("#FFFFFF"),
     steelDark: pack("#94A3B8"),
     steelShadow: pack("#475569"),
-    bladeOutline: pack("#1E293B"),
-    bladeVoid: pack("#0F172A"),
-    gripDark: pack("#451A03"),
-    divineIvory: pack("#FFFBEB"),
-    abyssViolet: pack("#9333EA"),
-    hellfireMagenta: pack("#E879F9"),
+    bladeOutline: pack("#0B0E14"),
+    bladeVoid: pack("#06070A"),
+    gripDark: pack("#181C26"),
+    divineIvory: pack("#F8FAFC"),
+    abyssViolet: pack("#690E22"),
+    hellfireMagenta: pack("#FF3B5C"),
 }
 
 const ABYSSAL_SCYTHE_SPRITE = (() => {
-    // Harmonized Blood-Moon Sovereign palette: obsidian void, deep blood-wine shadow,
-    // rose-tinted steel highlight ridge, vivid crimson fire, luminous blood-rose, pale-rose blaze
+    // Harmonized Dark Knight palette: obsidian void, cold gunmetal steel,
+    // crisp lunar silver highlight ridge, vivid blood-crimson, ember scarlet, pale-rose blaze
     const pal: Record<string, number> = {
-        E: pack("#0B0104"), // 1: abyssal void-obsidian shadow & outline
-        D: pack("#4A0819"), // 2: deep blood-wine dark metal
-        F: pack("#B8869C"), // 3: rose-steel metallic highlight ridge
-        C: pack("#E11D48"), // 4: vibrant sovereign blood-crimson
-        A: pack("#FB7185"), // 5: luminous blood-rose flame
-        B: pack("#FFE4E6"), // 6: incandescent pale-rose energy core
+        E: pack("#06070A"), // 1: abyssal void-obsidian shadow & outline
+        D: pack("#1E2532"), // 2: cold dark gunmetal steel
+        F: pack("#CBD5E1"), // 3: crisp lunar silver metallic highlight ridge
+        C: pack("#EF233C"), // 4: vivid sovereign blood-crimson
+        A: pack("#FF3B5C"), // 5: glowing ember-scarlet flame
+        B: pack("#FFF1F2"), // 6: incandescent pale-rose energy core
     }
     const charToCode: Record<string, number> = {
         ".": 0,
@@ -12656,6 +12778,599 @@ function drawHdKrakenModelOverlay(
     ctx.restore()
 }
 
+function drawHdFloatingFigureOverlay(
+    ctx: CanvasRenderingContext2D,
+    life: SkyLifeState,
+    scene: Scene,
+    t: number,
+    drawX: number,
+    drawY: number,
+    drawW: number,
+    drawH: number,
+    texPx: number
+) {
+    if (scene.isDay || (!scene.isBlood && !life.bloodExitActive) || !life.bloodTransDone) return
+    if (life.flyerPhase === "absent") return
+
+    const isExitFade = !scene.isBlood && life.bloodExitActive
+    const exitU = isExitFade ? Math.max(0, Math.min(1, life.bloodExitAge / Math.max(0.5, life.bloodExitDur))) : 0
+    if (isExitFade && exitU >= 0.56) return
+
+    const riftTl = getDimensionalRiftTimeline(life, t)
+    if (riftTl.figureHiddenInRift) return
+
+    const overallAlpha = isExitFade ? Math.max(0, 1 - exitU / 0.54) : 1.0
+    if (overallAlpha <= 0.03) return
+
+    const phase = life.flyerPhase
+    const d = life.flyerDir
+    const puTimeline = getPowerUpTimeline(life)
+    const euAura = life.encounterActive
+        ? Math.max(0, Math.min(1, life.encounterAge / Math.max(0.5, life.encounterDur)))
+        : -1
+    const ekAura = life.encounterKind
+    const fuAura = Math.max(0, Math.min(1, life.flyerAge / Math.max(0.2, life.flyerDur)))
+
+    const isVoidMode =
+        (puTimeline.active && puTimeline.voidShift >= 0.45 && puTimeline.divineShift < 0.45) ||
+        (life.encounterActive &&
+            (ekAura === "sovereign_apocalypse" ||
+                ekAura === "sovereign_scythe_judgement" ||
+                ekAura === "sovereign_orb_detonation") &&
+            euAura >= 0.05 &&
+            euAura < 0.95)
+    const isDivineMode =
+        (puTimeline.active && puTimeline.divineShift >= 0.45) ||
+        (life.encounterActive && ekAura === "sovereign_domain_expansion" && euAura >= 0.04 && euAura < 0.92)
+
+    const isRitualAura =
+        !life.encounterActive &&
+        ((phase === "scythe_play" && (!life.scytheSummoned || fuAura < 0.25)) ||
+            (phase === "exit" && fuAura >= 0.03 && fuAura < 0.65) ||
+            life.scytheRiftOpen > 0.10)
+    const hasFlameAura =
+        isRitualAura ||
+        (puTimeline.active && puTimeline.auraEnv > 0.02) ||
+        (euAura >= 0 &&
+            ((ekAura === "tentacle_snare" && euAura >= 0.24 && euAura < 0.82) ||
+                (ekAura === "abyssal_duel" && euAura >= 0.24 && euAura < 0.82) ||
+                (ekAura === "kraken_ambush" && euAura >= 0.46 && euAura < 0.86) ||
+                (ekAura === "tense_standoff" && euAura >= 0.24 && euAura < 0.78) ||
+                (ekAura === "abyssal_cataclysm" && euAura >= 0.14 && euAura < 0.86) ||
+                (ekAura === "gate_barrage" && euAura >= 0.10 && euAura < 0.88) ||
+                (ekAura === "sovereign_apocalypse" && euAura >= 0.08 && euAura < 0.90) ||
+                (ekAura === "sovereign_scythe_judgement" && euAura >= 0.08 && euAura < 0.90) ||
+                (ekAura === "sovereign_domain_expansion" && euAura >= 0.04 && euAura < 0.95) ||
+                (ekAura === "sovereign_astral_orrery" && euAura >= 0.08 && euAura < 0.88) ||
+                (ekAura === "sovereign_runic_cataclysm" && euAura >= 0.08 && euAura < 0.88) ||
+                (ekAura === "sovereign_orb_detonation" && euAura >= 0.05 && euAura < 0.94) ||
+                (ekAura === "abyssal_scythe" && euAura >= 0.08 && euAura < 0.86) ||
+                (ekAura === "boomerang_orbit" && euAura >= 0.14 && euAura < 0.84) ||
+                (ekAura === "abyssal_blink_flurry" && euAura >= 0.12 && euAura < 0.86) ||
+                (ekAura === "crimson_eclipse_tempest" && euAura >= 0.18 && euAura < 0.86) ||
+                (ekAura === "kraken_abyssal_grasp" && euAura >= 0.16 && euAura < 0.82) ||
+                (ekAura === "kraken_void_barrage" && euAura >= 0.14 && euAura < 0.84) ||
+                (ekAura === "kraken_maelstrom_sigil" && euAura >= 0.18 && euAura < 0.82) ||
+                (ekAura === "kraken_multicast_armageddon" && euAura >= 0.14 && euAura < 0.86) ||
+                (ekAura === "kraken_blood_monolith_eruption" && euAura >= 0.14 && euAura < 0.84) ||
+                (ekAura === "kraken_sigil_guillotine_snare" && euAura >= 0.14 && euAura < 0.84) ||
+                (ekAura === "kraken_abyssal_cyclone_phantasm" && euAura >= 0.14 && euAura < 0.84) ||
+                (ekAura === "kraken_eldritch_armory_rain" && euAura >= 0.14 && euAura < 0.86) ||
+                (ekAura === "kraken_eldritch_vortex_tempest" && euAura >= 0.14 && euAura < 0.84) ||
+                (ekAura === "kraken_necrotic_prism_cataclysm" && euAura >= 0.14 && euAura < 0.86) ||
+                (ekAura === "scythe_triple_combo" && euAura >= 0.12 && euAura < 0.86) ||
+                (ekAura === "kraken_combo_strings" && euAura >= 0.12 && euAura < 0.86)))
+
+    const blazeEyes =
+        isRitualAura ||
+        hasFlameAura ||
+        (puTimeline.active && fuAura >= 0.03 && fuAura < 0.96) ||
+        life.scytheRiftOpen > 0.08
+    const isStandoffGlow = life.encounterActive && ekAura === "tense_standoff" && euAura >= 0.18 && euAura < 0.80
+    const burstAmt = puTimeline.active ? puTimeline.burstSpike : 0
+
+    const poseDefault = getFigureCombatPoseState(life, t)
+    const yaw = life.flyerYaw
+    const absYaw = Math.min(1, Math.abs(yaw))
+    const sYaw = absYaw * absYaw * (3 - 2 * absYaw)
+    const turnDir: 1 | -1 = Math.abs(yaw) < 0.008 ? d : yaw >= 0 ? 1 : -1
+    const isDive = poseDefault.dashDive || (!life.encounterActive && phase === "dive" && fuAura < 0.78)
+    const diveBodyActive = isDive && absYaw >= 0.45
+
+    const hoverBreath = 0
+    const velLean = Math.max(-0.9, Math.min(0.9, life.flyerVx * 0.02))
+    const spdNorm = Math.min(1, Math.abs(life.flyerVx) / 36)
+    const bx = Math.round(life.flyerX)
+    const figBx = bx + (hasFlameAura && burstAmt > 0.10 ? Math.round(Math.sin(t * 48) * 0.55) : 0)
+    const by = Math.round(life.flyerY)
+    const figBy = by + (isDive ? 0 : poseDefault.bodyOffY)
+
+    const stanceVal = poseDefault.stance
+    const floatAnim = getIdleFloatMotion(t, !diveBodyActive && stanceVal === "idle")
+    const hx =
+        (stanceVal === "lunge" ? Math.max(1, poseDefault.leanX) : stanceVal === "windup" || stanceVal === "recoil" ? -1 : poseDefault.leanX) +
+        floatAnim.headDx
+    const cxShift = Math.round(hx * 0.5)
+    const movingFast = phase === "enter" || phase === "exit" || phase === "circle"
+    const profLean = hx !== 0 ? hx : movingFast ? 1 : 0
+    const pChest = Math.round(profLean * 0.5)
+
+    // Synchronized palette hex stops matching Dark Knight (Obsidian + Lunar Silver-Steel + Blood-Crimson) / Void / Platinum-Divine states
+    const eyeCoreHex = isDivineMode ? "#FFFFFF" : isVoidMode ? "#FFF1F2" : "#FFF1F2"
+    const eyeGlowHex = isDivineMode ? "#FF4D6D" : isVoidMode ? "#FF3B5C" : "#FF2A42"
+    const eyeTrailHex = isDivineMode ? "#EF233C" : isVoidMode ? "#9F1239" : "#B91C3C"
+    const steelBrightHex = isDivineMode ? "#FFFFFF" : isVoidMode ? "#F8FAFC" : "#F8FAFC"
+    const steelMidHex = isDivineMode ? "#E2E8F0" : isVoidMode ? "#CBD5E1" : "#CBD5E1"
+    const steelEdgeHex = isDivineMode ? "#94A3B8" : isVoidMode ? "#94A3B8" : "#94A3B8"
+    const sigilHex = isDivineMode ? "#FFF1F2" : isVoidMode ? "#FF4D6D" : "#FF3B5C"
+
+    const toScreenX = (ax: number) => drawX + (ax / Math.max(1, scene.artW)) * drawW
+    const toScreenY = (ay: number) => drawY + (ay / Math.max(1, scene.artH)) * drawH
+    const px = Math.max(2, Math.round(texPx * 0.36))
+    const snapScr = (v: number) => Math.round(v / px) * px
+    const travelDir = life.flyerDir
+    const exitRiftFade = riftTl.isRiftExit && riftTl.fuPhase >= 0.45 ? Math.max(0, 1 - (riftTl.fuPhase - 0.45) / 0.21) : 1
+    const effAlpha = overallAlpha * exitRiftFade
+    if (effAlpha <= 0.03) return
+
+    const canPlotArt = (ax: number, ay: number) => {
+        if (ax < 0 || ax >= scene.artW || ay < 0 || ay >= scene.hzTop) return false
+        if (riftTl.isRiftActive && !riftTl.figureSteppedFree) {
+            const dy = Math.max(-DIM_CRACK_HALF_H, Math.min(DIM_CRACK_HALF_H, ay - riftTl.riftY))
+            const [leftLip, rightLip] = getDimensionalRiftLips(dy, riftTl.riftOpenW)
+            const relX = ax - riftTl.riftX
+            if (riftTl.isRiftEnter) {
+                if (travelDir >= 0 ? relX < leftLip - 0.35 : relX > rightLip + 0.35) return false
+            } else if (riftTl.isRiftExit) {
+                const emergeProg = Math.max(0, Math.min(1, (riftTl.fuPhase - 0.28) / 0.38))
+                if (emergeProg > 0.12 && (travelDir >= 0 ? relX > rightLip + 0.35 : relX < leftLip - 0.35)) return false
+            }
+        }
+        return true
+    }
+
+    const plotArt = (ax: number, ay: number, col: string, a: number, sz = 1) => {
+        const finalA = a * effAlpha
+        if (finalA <= 0.025 || !canPlotArt(ax, ay)) return
+        ctx.globalAlpha = Math.min(1, finalA)
+        ctx.fillStyle = col
+        const s = px * sz
+        ctx.fillRect(snapScr(toScreenX(ax)), snapScr(toScreenY(ay)), s, s)
+    }
+
+    const plotLocal = (lx: number, ly: number, col: string, a: number, sz = 1) => {
+        const upperFrac = Math.max(0, Math.min(1, (4 - ly) / 18))
+        plotArt(figBx + lx * turnDir + velLean * upperFrac * 0.65, figBy + ly + hoverBreath * 0.45, col, a, sz)
+    }
+
+    const pulse = 0.5 + 0.5 * Math.sin(t * 5.8)
+    const energyMul = blazeEyes || isStandoffGlow ? 1.0 : 0.84
+
+    ctx.save()
+    ctx.imageSmoothingEnabled = false
+
+    // 1. Clean Subtle Wide Aura Ring Behind the Dullahan Flame Crown (only visible during active aura/combat bursts)
+    if (!diveBodyActive && hasFlameAura) {
+        const haloY = figBy - 18.5
+        const haloRx = 11.8 + (puTimeline.active ? puTimeline.divineShift * 1.8 : 0)
+        const haloRy = 2.6 + (puTimeline.active ? puTimeline.divineShift * 0.5 : 0)
+        const nodeN = 12
+        for (let n = 0; n < nodeN; n++) {
+            const ang = (n / nodeN) * Math.PI * 2 + t * 2.1
+            const sA = Math.sin(ang)
+            if (sA > 0.20) continue
+            const hX = figBx + Math.cos(ang) * haloRx
+            const hY = haloY + sA * haloRy
+            plotArt(hX, hY, n % 3 === 0 ? eyeCoreHex : eyeGlowHex, (n % 3 === 0 ? 0.72 : 0.44) * energyMul, 1)
+        }
+    }
+
+    // 2. Upturned Armored Silver-Obsidian V-Gorget Collar Basin (headless Dullahan neck opening)
+    const neckCollarAlpha = blazeEyes || isStandoffGlow ? 0.98 : 0.92
+    const neckTipDarkHex = isDivineMode ? "#94A3B8" : "#6E071B"
+    const neckHotMidHex = isDivineMode ? "#FECDD3" : "#FF6B8B"
+    if (diveBodyActive) {
+        plotLocal(1.0, -10.0, steelBrightHex, 0.94, 1)
+        plotLocal(4.0, -10.0, steelBrightHex, 0.94, 1)
+        plotLocal(1.1, -9.0, steelMidHex, 0.88, 1)
+        plotLocal(4.9, -9.0, steelBrightHex, 0.92, 1)
+        plotLocal(2.6, -8.3, eyeCoreHex, 0.88 * neckCollarAlpha, 1)
+    } else if (absYaw < 0.24) {
+        plotLocal(-3.0 + cxShift, -10.0, steelBrightHex, 0.96, 1)
+        plotLocal(-2.0 + cxShift, -9.9, steelMidHex, 0.88, 1)
+        plotLocal(2.0 + cxShift, -9.9, steelMidHex, 0.88, 1)
+        plotLocal(3.0 + cxShift, -10.0, steelBrightHex, 0.96, 1)
+        plotLocal(-2.8 + cxShift, -8.9, steelMidHex, 0.86, 1)
+        plotLocal(2.8 + cxShift, -8.9, steelMidHex, 0.86, 1)
+        plotLocal(cxShift, -8.3, eyeCoreHex, 0.90 * neckCollarAlpha, 1)
+    } else if (absYaw < 0.72) {
+        plotLocal(-2.0 + cxShift, -10.0, steelBrightHex, 0.94, 1)
+        plotLocal(-1.0 + cxShift, -9.9, steelMidHex, 0.86, 1)
+        plotLocal(2.0 + cxShift, -9.9, steelMidHex, 0.88, 1)
+        plotLocal(3.0 + cxShift, -10.0, steelBrightHex, 0.96, 1)
+        plotLocal(-2.0 + cxShift, -8.9, steelMidHex, 0.84, 1)
+        plotLocal(2.9 + cxShift, -8.9, steelBrightHex, 0.88, 1)
+        plotLocal(0.5 + cxShift, -8.3, eyeCoreHex, 0.90 * neckCollarAlpha, 1)
+    } else {
+        plotLocal(-1.0 + pChest, -10.0, steelBrightHex, 0.94, 1)
+        plotLocal(0.0 + pChest, -9.9, steelMidHex, 0.86, 1)
+        plotLocal(2.0 + pChest, -10.0, steelBrightHex, 0.94, 1)
+        plotLocal(2.8 + pChest, -8.9, steelBrightHex, 0.90, 1)
+        plotLocal(1.0 + pChest, -8.3, eyeCoreHex, 0.90 * neckCollarAlpha, 1)
+    }
+
+    // 3. Roaring Sculpted Crimson Dullahan Flame Head + Rising Embers Erupting from the Collar
+    const drawDullahanNeckFlame = (collarX: number, collarY: number, scale: number, intensity: number, isFlyTilt: boolean) => {
+        // Hot inner crimson reflection spilling over the front collar rim
+        plotLocal(collarX - 1.25 * scale, collarY + 0.25, sigilHex, 0.80 * intensity, 1)
+        plotLocal(collarX + 1.25 * scale, collarY + 0.25, eyeGlowHex, 0.78 * intensity, 1)
+
+        const step = 0.36
+        const windSkew = Math.max(-4.4, Math.min(4.4, life.flameDragX * turnDir * 0.16 + (isFlyTilt ? -1.8 : 0)))
+        for (let dy = 0.70; dy >= -11.2 * scale; dy -= step) {
+            const u = Math.max(0, Math.min(1.15, (0.70 - dy) / (11.2 * scale)))
+            const curl =
+                Math.sin(u * 4.6 - t * 9.2) * (0.38 + u * 1.35) +
+                Math.cos(u * 7.4 - t * 13.4) * (0.16 + u * 0.52) +
+                windSkew * Math.pow(u, 1.15)
+            const baseCrown = Math.exp(-Math.pow((u - 0.28) / 0.28, 2)) * 2.15
+            const crestTongue = Math.pow(Math.max(0, 1 - u), 0.92) * 1.15
+            const sideSplit = Math.sin(u * 6.0 - t * 10.4) * 0.34 * (u > 0.22 ? 1 : 0.25)
+            const halfW = (0.24 + baseCrown + crestTongue + Math.abs(sideSplit) * 0.42) * scale
+
+            for (let dx = -4.6 * scale; dx <= 4.6 * scale; dx += step) {
+                const lx = dx - curl
+                const fork = Math.cos(lx * 1.35 + Math.sin(u * 4.0 - t * 8.2) * 1.15) * (0.18 + u * 0.40)
+                const flick = Math.sin(u * 6.2 - t * 11.4 + dx * 0.85) * (0.16 + u * 0.28)
+                const baseCut = dy > 0.18 ? (dy - 0.18) * 1.25 : 0
+                const env = (1.0 - Math.abs(lx) / Math.max(0.32, halfW)) + fork * 0.46 + flick - baseCut
+                if (env < -0.14) continue
+
+                const pxX = collarX + dx
+                const pxY = collarY - 0.45 + dy
+                if (env < 0.08) {
+                    if (dy <= 0.18) {
+                        plotLocal(pxX, pxY, u > 0.44 ? neckTipDarkHex : eyeTrailHex, 0.48 * intensity, 1)
+                    }
+                    continue
+                }
+
+                const coreD = Math.hypot((dx - curl * 0.32) * 0.94, (dy + 1.45 * scale) * 0.66)
+                const vein = Math.sin(u * 7.2 - t * 11.8 + lx * 1.7) * (u > 0.18 ? 0.22 : 0.06)
+                const breathBoost = (stanceVal === "idle" ? floatAnim.breathGlow : pulse) * 0.14
+                const heat = Math.max(0, 1.16 - coreD / (2.55 * scale)) + env * 0.30 - u * 0.24 + vein + breathBoost
+
+                let col = eyeTrailHex
+                let a = 0.88
+                if (heat >= 0.96) {
+                    col = eyeCoreHex
+                    a = 0.99
+                } else if (heat >= 0.72) {
+                    col = neckHotMidHex
+                    a = 0.96
+                } else if (heat >= 0.46) {
+                    col = sigilHex
+                    a = 0.94
+                } else if (heat >= 0.24) {
+                    col = eyeGlowHex
+                    a = 0.88
+                } else {
+                    col = u > 0.50 ? neckTipDarkHex : eyeTrailHex
+                    a = 0.82
+                }
+                plotLocal(pxX, pxY, col, a * intensity, 1)
+            }
+        }
+
+        // Detached glowing embers rising smoothly above the tall Dullahan flame crown
+        for (let k = 0; k < 6; k++) {
+            const p = (t * (0.92 + k * 0.17) + k * 0.19) % 1
+            const spY = collarY - (7.8 + p * 8.4) * scale
+            const spX =
+                collarX +
+                windSkew * (0.60 + p * 0.95) +
+                Math.sin(p * 6.5 - t * 5.8 + k * 1.7) * (1.3 + p * 0.9) +
+                (k - 2.5) * 0.70
+            const spA = Math.sin(p * Math.PI) * 0.94 * intensity
+            if (spA <= 0.08) continue
+            const spCol = p < 0.32 ? eyeCoreHex : p < 0.68 ? neckHotMidHex : eyeTrailHex
+            plotLocal(spX, spY, spCol, spA, 1)
+        }
+    }
+
+    const neckCollarX = diveBodyActive ? 2.6 : absYaw < 0.24 ? cxShift : absYaw < 0.72 ? cxShift + 0.5 : pChest + 1.0
+    const neckCollarY = (diveBodyActive ? -9.0 : -9.1) + (diveBodyActive ? 0 : floatAnim.pauldronDy * 0.35)
+    const neckFlameScale = diveBodyActive ? 1.24 : absYaw < 0.72 ? 1.38 : 1.30
+    drawDullahanNeckFlame(neckCollarX, neckCollarY, neckFlameScale, Math.max(0.96, energyMul), diveBodyActive)
+
+    // 4. Swept Wing-Pauldrons, Molten Ribbed Chest Furnace & Sculpted Hip/Knee/Sabaton Armor Highlights
+    if (diveBodyActive) {
+        // Swept flying wing-pauldron blades, molten chest ribs, angled arms & bent armored legs + boots
+        plotLocal(-3.8, -10.8, steelBrightHex, 0.96, 1)
+        plotLocal(-3.8, -8.2, steelBrightHex, 0.92, 1)
+        plotLocal(2.8, -7.9, steelBrightHex, 0.90, 1)
+        plotLocal(3.6, -5.8, eyeCoreHex, 0.94 + 0.06 * pulse, 1)
+        plotLocal(2.4, -4.9, sigilHex, 0.84 + 0.14 * pulse, 1)
+        plotLocal(2.6, -4.0, eyeGlowHex, 0.76, 1)
+        plotLocal(-5.8, -2.2, steelBrightHex, 0.86, 1)
+        plotLocal(4.2, -2.2, steelBrightHex, 0.88, 1)
+        plotLocal(7.8, -5.1, steelBrightHex, 0.92, 1)
+        plotLocal(7.8, -6.1, eyeCoreHex, 0.88, 1)
+        plotLocal(2.2, 3.0, steelBrightHex, 0.92, 1)
+        plotLocal(2.2, 7.0, steelBrightHex, 0.92, 1)
+        plotLocal(-5.8, 3.0, steelBrightHex, 0.88, 1)
+        plotLocal(-7.4, 6.0, steelBrightHex, 0.90, 1)
+    } else {
+        const leftSp = absYaw < 0.24 ? -8.1 + cxShift : absYaw < 0.72 ? -7.1 + cxShift : -6.0 + pChest
+        const rightSp = absYaw < 0.24 ? 8.1 + cxShift : absYaw < 0.72 ? 7.1 + cxShift : 5.0 + pChest
+        const pDy = floatAnim.pauldronDy
+        // Continuous curved silver ridge catchlights on upper wing-pauldron blades (zero checkerboard dots)
+        plotLocal(leftSp, -11.0 + pDy, steelBrightHex, 0.96, 1)
+        plotLocal(leftSp - 0.8, -8.2 + pDy, steelBrightHex, 0.94, 1)
+        plotLocal(leftSp + 1.4, -8.1 + pDy, steelMidHex, 0.84, 1)
+        plotLocal(leftSp - 0.6, -6.2 + pDy, steelMidHex, 0.82, 1)
+        plotLocal(rightSp, -11.0 + pDy, steelBrightHex, 0.96, 1)
+        plotLocal(rightSp + (absYaw < 0.72 ? 0.8 : 0.2), -8.2 + pDy, steelBrightHex, 0.94, 1)
+        plotLocal(rightSp - 1.4, -8.1 + pDy, steelMidHex, 0.84, 1)
+        plotLocal(rightSp + (absYaw < 0.72 ? 0.6 : 0.1), -6.2 + pDy, steelMidHex, 0.82, 1)
+
+        // Glowing inverted-V molten sternum & ribbed crimson chest slits + pointed V-belt clasp
+        const chestCx = absYaw < 0.24 ? cxShift : absYaw < 0.72 ? cxShift : 1.3 + pChest
+        const chestGlow = stanceVal === "idle" ? floatAnim.breathGlow : pulse
+        plotLocal(chestCx, -7.0, eyeCoreHex, 0.92 + 0.08 * chestGlow, 1)
+        plotLocal(chestCx - 1.15, -6.65, sigilHex, 0.76 + 0.22 * chestGlow, 1)
+        plotLocal(chestCx + 1.15, -6.65, sigilHex, 0.76 + 0.22 * chestGlow, 1)
+        plotLocal(chestCx, -5.8, eyeCoreHex, 0.84 + 0.14 * chestGlow, 1)
+        plotLocal(chestCx - 1.35, -5.45, eyeGlowHex, 0.72 + 0.22 * chestGlow, 1)
+        plotLocal(chestCx + 1.35, -5.45, eyeGlowHex, 0.72 + 0.22 * chestGlow, 1)
+        plotLocal(chestCx, -4.4, eyeGlowHex, 0.78 + 0.18 * chestGlow, 1)
+        plotLocal(chestCx - 1.15, -4.25, eyeTrailHex, 0.66 + 0.22 * chestGlow, 1)
+        plotLocal(chestCx + 1.15, -4.25, eyeTrailHex, 0.66 + 0.22 * chestGlow, 1)
+        plotLocal(chestCx, -3.2, eyeGlowHex, 0.64 + 0.24 * chestGlow, 1)
+        plotLocal(chestCx, -1.9, steelBrightHex, 0.88, 1)
+        plotLocal(chestCx, -0.9, steelBrightHex, 0.92, 1)
+
+        const lLegDy = floatAnim.leftLegDy
+        const rLegDy = floatAnim.rightLegDy
+        if (absYaw < 0.24) {
+            // Tiered hip tasset steel bevels & elbow-spur / knee / greave / flared sabaton foot glints (y = 0..10)
+            plotLocal(-3.9, 0.0, steelBrightHex, 0.92, 1)
+            plotLocal(3.9, 0.0, steelBrightHex, 0.92, 1)
+            plotLocal(-3.9, 2.0, steelBrightHex, 0.90, 1)
+            plotLocal(3.9, 2.0, steelBrightHex, 0.90, 1)
+            // Elbow blade spurs (detached silhouette!)
+            plotLocal(-8.0, -3.0 + floatAnim.leftArmDy, steelBrightHex, 0.90, 1)
+            plotLocal(9.0, -3.0 + floatAnim.fireHandDy, steelBrightHex, 0.90, 1)
+            // Sculpted knee crests, subtle shin bevels, ankle spurs & outward-planted armored feet
+            plotLocal(-3.1, 5.0 + lLegDy, steelBrightHex, 0.94, 1)
+            plotLocal(3.1, 5.0 + rLegDy, steelBrightHex, 0.94, 1)
+            plotLocal(-3.2, 6.8 + lLegDy, steelMidHex, 0.84, 1)
+            plotLocal(3.2, 6.8 + rLegDy, steelMidHex, 0.84, 1)
+            plotLocal(-4.0, 9.0 + lLegDy, steelBrightHex, 0.90, 1)
+            plotLocal(4.0, 9.0 + rLegDy, steelBrightHex, 0.90, 1)
+            plotLocal(-4.6, 10.0 + lLegDy, steelBrightHex, 0.94, 1)
+            plotLocal(4.6, 10.0 + rLegDy, steelBrightHex, 0.94, 1)
+        } else if (absYaw < 0.72) {
+            plotLocal(-3.8, 0.0, steelBrightHex, 0.88, 1)
+            plotLocal(3.8, 0.0, steelBrightHex, 0.88, 1)
+            plotLocal(-3.8, 2.0, steelBrightHex, 0.88, 1)
+            plotLocal(3.8, 2.0, steelBrightHex, 0.88, 1)
+            plotLocal(-3.1, 5.0 + lLegDy, steelBrightHex, 0.92, 1)
+            plotLocal(3.1, 5.0 + rLegDy, steelBrightHex, 0.92, 1)
+            plotLocal(-4.0, 9.0 + lLegDy, steelBrightHex, 0.88, 1)
+            plotLocal(4.0, 9.0 + rLegDy, steelBrightHex, 0.88, 1)
+            plotLocal(-4.5, 10.0 + lLegDy, steelBrightHex, 0.92, 1)
+            plotLocal(4.5, 10.0 + rLegDy, steelBrightHex, 0.92, 1)
+        } else {
+            plotLocal(-2.2, 0.0, steelBrightHex, 0.86, 1)
+            plotLocal(2.2, 0.0, steelBrightHex, 0.86, 1)
+            plotLocal(1.8, 5.0, steelBrightHex, 0.90, 1)
+            plotLocal(1.4, 9.0, steelBrightHex, 0.88, 1)
+            plotLocal(2.6, 10.0, steelBrightHex, 0.92, 1)
+        }
+    }
+
+    // 5. Sculpted Crimson Palm Fireball Held in Raised Gauntlet (NO sword!)
+    const isChannelingPose =
+        stanceVal === "cast" ||
+        stanceVal === "gate_open" ||
+        stanceVal === "gate_raise" ||
+        stanceVal === "gate_decree" ||
+        stanceVal === "domain_mudra" ||
+        stanceVal === "windup" ||
+        stanceVal === "lunge" ||
+        life.scytheRiftOpen > 0.08
+    const handAlpha = isChannelingPose || hasFlameAura ? 0.94 : 0.88
+    const fireTipDarkHex = isDivineMode ? "#94A3B8" : "#6E071B"
+    const fireHotMidHex = isDivineMode ? "#FECDD3" : "#FF6B8B"
+
+    const drawHandFireball = (palmX: number, palmY: number, scale: number, intensity: number) => {
+        // Warm inner crimson light reflecting off the upturned armored gauntlet & claw fingertips
+        plotLocal(palmX - 0.9 * scale, palmY + 0.15, sigilHex, 0.78 * intensity, 1)
+        plotLocal(palmX + 0.9 * scale, palmY + 0.1, eyeGlowHex, 0.76 * intensity, 1)
+        plotLocal(palmX, palmY + 0.45, steelBrightHex, 0.84, 1)
+
+        const step = 0.40
+        const windSkew = Math.max(-1.6, Math.min(1.6, life.flameDragX * turnDir * 0.05))
+        for (let dy = 0.35; dy >= -6.6 * scale; dy -= step) {
+            const u = Math.max(0, Math.min(1.15, -dy / (5.8 * scale)))
+            const curl = Math.sin(u * 4.4 - t * 10.2) * (0.24 + u * 0.72) + windSkew * u
+            const baseOrb = Math.exp(-Math.pow((u - 0.19) / 0.22, 2)) * 0.92
+            const tongue = Math.pow(Math.max(0, 1 - u), 1.35) * 0.56
+            const halfW = (0.14 + baseOrb + tongue) * scale
+
+            for (let dx = -2.4 * scale; dx <= 2.4 * scale; dx += step) {
+                const lx = dx - curl
+                const flick = Math.sin(u * 5.8 - t * 11.4 + dx * 0.9) * (0.14 + u * 0.22)
+                const baseCut = dy > 0.1 ? (dy - 0.1) * 1.4 : 0
+                const env = (1.0 - Math.abs(lx) / Math.max(0.22, halfW)) + flick - baseCut
+                if (env < -0.16) continue
+
+                const pxX = palmX + dx
+                const pxY = palmY - 0.65 + dy
+                if (env < 0.08) {
+                    if (dy <= 0.05) {
+                        plotLocal(pxX, pxY, u > 0.5 ? fireTipDarkHex : eyeTrailHex, 0.36 * intensity, 1)
+                    }
+                    continue
+                }
+
+                const coreD = Math.hypot(dx * 0.92, (dy + 1.15 * scale) * 0.76)
+                const vein = Math.sin(u * 7.2 - t * 12.6 + lx * 2.2) * (u > 0.26 ? 0.14 : 0.04)
+                const heat = Math.max(0, 1.18 - coreD / (1.82 * scale)) + env * 0.24 - u * 0.40 + vein
+
+                let col = eyeTrailHex
+                let a = 0.80
+                if (heat >= 0.94) {
+                    col = eyeCoreHex
+                    a = 0.98
+                } else if (heat >= 0.72) {
+                    col = fireHotMidHex
+                    a = 0.95
+                } else if (heat >= 0.48) {
+                    col = sigilHex
+                    a = 0.90
+                } else if (heat >= 0.26) {
+                    col = eyeGlowHex
+                    a = 0.84
+                } else {
+                    col = u > 0.52 ? fireTipDarkHex : eyeTrailHex
+                    a = 0.76
+                }
+                plotLocal(pxX, pxY, col, a * intensity, 1)
+            }
+        }
+
+        // Delicate micro-embers rising smoothly off the swirling palm flame tip
+        for (let k = 0; k < 3; k++) {
+            const p = (t * (1.28 + k * 0.22) + k * 0.37) % 1
+            const spY = palmY - (3.6 + p * 4.4) * scale
+            const spX =
+                palmX +
+                windSkew * (0.4 + p * 0.8) +
+                Math.sin(p * 6.0 - t * 6.2 + k * 2.1) * (0.75 + p * 0.5) +
+                (k - 1) * 0.55
+            const spA = Math.sin(p * Math.PI) * 0.88 * intensity
+            if (spA <= 0.08) continue
+            const spCol = p < 0.35 ? eyeCoreHex : p < 0.72 ? fireHotMidHex : eyeTrailHex
+            plotLocal(spX, spY, spCol, spA, 1)
+        }
+    }
+
+    if (stanceVal === "idle" && !diveBodyActive) {
+        const flameHandX = (absYaw < 0.24 ? 10.0 : absYaw < 0.72 ? 9.0 : 7.0) + (absYaw < 0.72 ? floatAnim.fireHandDx : 0)
+        const flameHandY = (absYaw < 0.24 ? -6.0 : absYaw < 0.72 ? -6.0 : -5.0) + floatAnim.fireHandDy
+        drawHandFireball(flameHandX, flameHandY, absYaw < 0.72 ? 1.0 : 0.9, 1.0)
+        plotLocal(absYaw < 0.24 ? -8.0 : absYaw < 0.72 ? -7.0 : -5.0, (absYaw < 0.24 ? 0.0 : -1.0) + floatAnim.leftArmDy, steelBrightHex, 0.84, 1)
+    } else if (!diveBodyActive) {
+        const fHx = poseDefault.frontHand[0]
+        const fHy = poseDefault.frontHand[1]
+        const bHx = poseDefault.backHand[0]
+        const bHy = poseDefault.backHand[1]
+        plotLocal(fHx, fHy, isChannelingPose ? eyeCoreHex : steelBrightHex, handAlpha, 1)
+        plotLocal(bHx, bHy, isChannelingPose ? eyeGlowHex : steelEdgeHex, handAlpha * 0.84, 1)
+        if (stanceVal === "cast" || stanceVal === "gate_open" || stanceVal === "gate_raise") {
+            drawHandFireball(fHx, fHy, 1.05, Math.min(1.08, energyMul * 1.05))
+        } else if (isChannelingPose) {
+            plotLocal(fHx + Math.sin(t * 10.5) * 0.5, fHy - 1.2, eyeGlowHex, 0.72 * energyMul, 1)
+            plotLocal(fHx + Math.cos(t * 12.2) * 0.6, fHy - 2.4, eyeTrailHex, 0.54 * energyMul, 1)
+            if (stanceVal === "domain_mudra") {
+                plotLocal(0, -6.5, eyeCoreHex, 0.96, 1)
+                plotLocal(-0.8, -6.5, steelBrightHex, 0.80, 1)
+                plotLocal(0.8, -6.5, steelBrightHex, 0.80, 1)
+            }
+        }
+    }
+
+    // 6. Crisp HD Fold Sheen & Subtle Ember Tip Glints synced to the sculpted wide gothic cloak ribbons
+    if (!diveBodyActive) {
+        const capeSway = life.cloakTrail * 0.45
+        const sides: ReadonlyArray<-1 | 1> = sYaw > 0.72 ? [-turnDir as -1 | 1] : [-1, 1]
+        const hoverTailCurves: ReadonlyArray<[number, number, number, number, number, number, number, number, number, number, "ash" | "ashCrimson" | "mixed" | "crimson" | "ember"]> = [
+            // [x0, y0, cx, cy, x1, y1, waveAmp, waveFreq, phaseOff, curlY, tone]
+            [4.5, -2.0, 13.5, -3.4, 18.8, -7.2, 1.05, 3.6, 0.0, -1.2, "ash"],
+            [5.2, -0.4, 14.5, -1.0, 21.8, -3.2, 1.15, 3.4, 0.65, -0.9, "ashCrimson"],
+            [5.5, 1.2, 14.2, 2.2, 21.2, 1.4, 1.20, 3.3, 1.35, -0.8, "mixed"],
+            [5.0, 2.8, 12.2, 4.6, 17.6, 5.8, 1.05, 3.8, 2.15, 0.8, "crimson"],
+            [4.2, 4.2, 9.0, 6.4, 12.8, 9.2, 0.85, 4.0, 2.95, 0.6, "ember"],
+        ]
+        for (let si = 0; si < sides.length; si++) {
+            const side = sides[si]
+            const isTrailing = side === -turnDir
+            const sideScale = sYaw > 0.30 ? (isTrailing ? 1.18 : Math.max(0.32, 1 - sYaw * 0.78)) : 1.0
+            const wavePhase = side > 0 ? 0.85 : 0.0
+            for (let ti = 0; ti < hoverTailCurves.length; ti++) {
+                const [rx0, ry0, rcx, rcy, rx1, ry1, wAmp, wFreq, pOff, curlY, tone] = hoverTailCurves[ti]
+                const x0 = figBx + side * rx0 * sideScale
+                const cxCtrl = figBx + side * rcx * sideScale
+                const x1 = figBx + side * rx1 * sideScale
+                // Subtle ember/steel pinpoint glint at the outer tattered tip
+                const tipWave = Math.sin(t * wFreq - 2.6 + wavePhase + pOff) * wAmp
+                const tipX = x1 + capeSway * 0.52
+                const tipY = figBy + ry1 + tipWave + curlY + life.cloakLift * 0.26 + hoverBreath * 0.35
+                const isAshTip = tone === "ash"
+                plotArt(
+                    tipX,
+                    tipY,
+                    isAshTip ? steelMidHex : blazeEyes ? eyeGlowHex : eyeTrailHex,
+                    (isAshTip ? 0.48 : blazeEyes ? 0.52 : 0.36) + 0.12 * pulse,
+                    1,
+                )
+                // Smooth silver-ash moonlight fold highlight sweeping along the upper billowing cloak ridges
+                if (ti <= 2) {
+                    const kf = ti === 0 ? 0.52 : 0.46
+                    const inv = 1 - kf
+                    const ridgeWave = Math.sin(t * wFreq - kf * 2.6 + wavePhase + pOff) * wAmp * (kf * kf * 0.85 + kf * 0.15)
+                    const rx = inv * inv * x0 + 2 * inv * kf * cxCtrl + kf * kf * x1 + capeSway * 0.52 * kf
+                    const ry =
+                        figBy +
+                        inv * inv * ry0 +
+                        2 * inv * kf * rcy +
+                        kf * kf * ry1 +
+                        ridgeWave +
+                        life.cloakLift * 0.26 * kf +
+                        hoverBreath * 0.35
+                    plotArt(rx, ry - 0.5, ti === 0 ? steelBrightHex : steelMidHex, (ti === 0 ? 0.48 : 0.36) + 0.10 * pulse, 1)
+                }
+            }
+        }
+    }
+
+    // 7. Rising Pinpoint Blood-Crimson Embers drifting along back-flame drag physics (strictly behind/outside body silhouette)
+    {
+        const sparkCount = diveBodyActive ? 5 : 6
+        const fDirVx = life.flameDragX
+        const fDirVy = -21.0 + life.flameDragY * 0.85
+        const fDirLen = Math.max(8.0, Math.hypot(fDirVx, fDirVy))
+        const fAxX = fDirVx / fDirLen
+        const fAxY = fDirVy / fDirLen
+        const fPerpX = -fAxY
+        const fPerpY = fAxX
+        const fDragMag = Math.hypot(life.flameDragX, life.flameDragY)
+        const fFlameLen = 22.5 + Math.min(6.5, fDragMag * 0.30)
+        const moveFwdSign: 1 | -1 = Math.abs(life.flameDragX) > 3.0 ? (life.flameDragX < 0 ? 1 : -1) : turnDir
+        const fRearBias = Math.min(1, sYaw * 0.85 + Math.min(1, fDragMag / 14) * 0.75)
+
+        for (let i = 0; i < sparkCount; i++) {
+            const p = (t * (0.95 + (i % 3) * 0.24) + i * 0.173) % 1
+            const emberAlpha = Math.sin(p * Math.PI) * (blazeEyes ? 0.90 : 0.76)
+            if (emberAlpha <= 0.08) continue
+            const along = (0.68 + p * 0.56) * fFlameLen
+            const lane = ((i % 3) - 1) * 3.4 + (i >= 3 ? (i % 2 === 0 ? -1.6 : 1.6) : 0)
+            const sway = Math.sin(t * 6.8 + i * 2.1 + p * 4.4) * 1.3
+            const sx = figBx + fAxX * (3.0 + along) - turnDir * (sYaw * 2.8) + fPerpX * (lane + sway)
+            const sy = figBy - 7.5 + fAxY * along + fPerpY * (lane + sway) + (diveBodyActive ? 0 : hoverBreath * 0.35)
+            // Keep embers strictly out of the head/horns and off the forward face/chest side
+            if (sy > figBy - 22.0 && Math.abs(sx - figBx) < 5.2) continue
+            if (fRearBias > 0.25 && (sx - figBx) * moveFwdSign > 1.5) continue
+            const colHex = p < 0.34 ? eyeCoreHex : p < 0.70 ? sigilHex : eyeGlowHex
+            plotArt(sx, sy, colHex, emberAlpha, 1)
+        }
+    }
+
+    ctx.restore()
+}
+
 const HD_SCYTHE_BUF_SIZE = 80
 let hdScytheImgData: ImageData | null = null
 let hdScytheU32: Uint32Array | null = null
@@ -12735,20 +13450,20 @@ function drawHdAbyssalScytheOverlay(
     const isDivineScytheAura = divineShiftAmt > 0.45
 
     const VOID_SCYTHE_PAL = {
-        E: pack("#05010A"), // 1: abyssal black-hole outline & shadow
-        D: pack("#24074D"), // 2: deep Void-Amethyst dark cursed metal
-        F: pack("#A78BFA"), // 3: starlight-violet metallic highlight ridge
-        C: pack("#9333EA"), // 4: vivid abyssal Void-Purple edge & runes
-        A: pack("#E879F9"), // 5: electric hellfire-magenta plasma flare
-        B: pack("#FAF5FF"), // 6: incandescent white-violet singularity core
+        E: pack("#06070A"), // 1: abyssal obsidian-black outline & shadow
+        D: pack("#1C1F26"), // 2: cold dark gunmetal steel
+        F: pack("#CBD5E1"), // 3: crisp lunar-silver metallic highlight ridge
+        C: pack("#BE123C"), // 4: vivid blood-crimson edge & runes
+        A: pack("#FF3B5C"), // 5: glowing scarlet plasma flare
+        B: pack("#FFF1F2"), // 6: incandescent rose-white core
     }
     const DIVINE_SCYTHE_PAL = {
-        E: pack("#2A1503"), // 1: consecrated dark bronze outline
-        D: pack("#78350F"), // 2: gilded amber shadow metal
-        F: pack("#FEF08A"), // 3: sunlit ivory-gold highlight ridge
-        C: pack("#F59E0B"), // 4: radiant divine gold edge & runes
-        A: pack("#FEF9C3"), // 5: luminous celestial ivory flame flare
-        B: pack("#FFFFFF"), // 6: pure blinding divine core
+        E: pack("#090C14"), // 1: deep obsidian-steel outline
+        D: pack("#283142"), // 2: cold gunmetal shadow metal
+        F: pack("#F8FAFC"), // 3: gleaming lunar platinum highlight ridge
+        C: pack("#CBD5E1"), // 4: radiant silver-platinum edge & runes
+        A: pack("#FFE4E8"), // 5: pale rose-silver celestial flame flare
+        B: pack("#FFFFFF"), // 6: pure blinding platinum core
     }
 
     const renderRotatedHdScythe = (
@@ -13181,27 +13896,27 @@ function drawHdAbyssalScytheOverlay(
                         ctx.globalAlpha = trailAlpha * (isShadowMargin ? 0.58 : 0.72 + v * 0.24)
                         ctx.fillStyle = isDivineScytheAura
                             ? isShadowMargin
-                                ? "#78350F"
+                                ? "#1E2532"
                                 : v > 0.72 && segFrac > 0.55
                                   ? "#FFFFFF"
                                   : segFrac > 0.42 || v > 0.52
-                                    ? "#FEF08A"
-                                    : "#F59E0B"
+                                    ? "#E2E8F0"
+                                    : "#94A3B8"
                             : isVoidScytheUlt
                               ? isShadowMargin
-                                  ? "#1B0638"
+                                  ? "#1A050A"
                                   : v > 0.72 && segFrac > 0.55
-                                    ? "#FAE8FF"
+                                    ? "#FFF1F2"
                                     : segFrac > 0.42 || v > 0.52
-                                      ? "#E879F9"
-                                      : "#9333EA"
+                                      ? "#FF3B5C"
+                                      : "#BE123C"
                               : isShadowMargin
-                                ? "#4A0819"
+                                ? "#1C1F26"
                                 : v > 0.72 && segFrac > 0.55
-                                  ? "#FFE4E6"
+                                  ? "#FFF1F2"
                                   : segFrac > 0.42 || v > 0.52
-                                    ? "#FB7185"
-                                    : "#E11D48"
+                                    ? "#FF3B5C"
+                                    : "#EF233C"
                         ctx.fillRect(fx, fy, subPx, subPx)
                     }
                 }
@@ -13209,43 +13924,43 @@ function drawHdAbyssalScytheOverlay(
                 // Dark aura shadow casing on razor crest for crisp anime edge contrast
                 if (isSwift && segFrac > 0.22) {
                     ctx.globalAlpha = trailAlpha * 0.58
-                    ctx.fillStyle = isDivineScytheAura ? "#78350F" : isVoidScytheUlt ? "#1B0638" : "#4A0819"
+                    ctx.fillStyle = isDivineScytheAura ? "#090C14" : "#06070A"
                     ctx.fillRect(sx - subPx, sy, subPx * 3, subPx)
                     ctx.fillRect(sx, sy - subPx, subPx, subPx * 3)
                 }
 
-                // Core razor-tip crest (white-hot edge -> void-magenta/gold/rose -> vivid violet/amber/crimson tail)
+                // Core razor-tip crest (white-hot edge -> platinum/scarlet -> silver/crimson tail)
                 const ribbonThick = isSwift && segFrac > 0.44 ? Math.max(subPx, Math.round(subPx * (isVoidScytheUlt || isDivineScytheAura ? 2.0 : 1.75))) : subPx
                 ctx.globalAlpha = trailAlpha * (isSwift ? 0.99 : 0.68)
                 ctx.fillStyle = isDivineScytheAura
                     ? isSwift && segFrac > 0.74
                         ? "#FFFFFF"
                         : isSwift && segFrac > 0.56
-                          ? "#FEF9C3"
+                          ? "#F8FAFC"
                           : segFrac > 0.38
-                            ? "#FEF08A"
+                            ? "#CBD5E1"
                             : segFrac > 0.18
-                              ? "#F59E0B"
-                              : "#B45309"
+                              ? "#94A3B8"
+                              : "#475569"
                     : isVoidScytheUlt
                       ? isSwift && segFrac > 0.74
                           ? "#FFFFFF"
                           : isSwift && segFrac > 0.56
-                            ? "#FAE8FF"
+                            ? "#FFF1F2"
                             : segFrac > 0.38
-                              ? "#E879F9"
+                              ? "#FF3B5C"
                               : segFrac > 0.18
-                                ? "#9333EA"
-                                : "#3B0764"
+                                ? "#BE123C"
+                                : "#4A0816"
                       : isSwift && segFrac > 0.74
                         ? "#FFFFFF"
                         : isSwift && segFrac > 0.56
-                          ? "#FFE4E6"
+                          ? "#CBD5E1"
                           : segFrac > 0.38
-                            ? "#FB7185"
+                            ? "#FF3B5C"
                             : segFrac > 0.18
-                              ? "#E11D48"
-                              : "#881337"
+                              ? "#EF233C"
+                              : "#690E22"
                 ctx.fillRect(sx, sy, ribbonThick, ribbonThick)
 
                 // Shedding razor-tip ember sparks flying off high-velocity swing segments
@@ -13254,10 +13969,10 @@ function drawHdAbyssalScytheOverlay(
                     const sparkOffY = Math.round(Math.cos(t * 22 + i * 1.7) * 3.6 * subPx)
                     ctx.globalAlpha = trailAlpha * 0.90
                     ctx.fillStyle = isDivineScytheAura
-                        ? segFrac > 0.70 ? "#FFFFFF" : "#FEF08A"
+                        ? segFrac > 0.70 ? "#FFFFFF" : "#CBD5E1"
                         : isVoidScytheUlt
-                          ? segFrac > 0.70 ? "#FFFFFF" : "#E879F9"
-                          : segFrac > 0.70 ? "#FFFFFF" : "#FB7185"
+                          ? segFrac > 0.70 ? "#FFFFFF" : "#FF3B5C"
+                          : segFrac > 0.70 ? "#F8FAFC" : "#FF3B5C"
                     ctx.fillRect(sx + sparkOffX, sy + sparkOffY, subPx, subPx)
                 }
             }
@@ -13274,10 +13989,10 @@ function drawHdAbyssalScytheOverlay(
                 const py = snapPx(p0y + (p1y - p0y) * f)
                 ctx.globalAlpha = trailAlpha * (isSwift ? 0.80 : 0.48)
                 ctx.fillStyle = isDivineScytheAura
-                    ? segFrac > 0.66 ? "#FEF9C3" : segFrac > 0.30 ? "#F59E0B" : "#78350F"
+                    ? segFrac > 0.66 ? "#FFFFFF" : segFrac > 0.30 ? "#CBD5E1" : "#283142"
                     : isVoidScytheUlt
-                      ? segFrac > 0.66 ? "#E879F9" : segFrac > 0.30 ? "#9333EA" : "#1B0638"
-                      : segFrac > 0.66 ? "#FB7185" : segFrac > 0.30 ? "#E11D48" : "#4A0819"
+                      ? segFrac > 0.66 ? "#FF3B5C" : segFrac > 0.30 ? "#BE123C" : "#1A050A"
+                      : segFrac > 0.66 ? "#FF3B5C" : segFrac > 0.30 ? "#EF233C" : "#1C1F26"
                 ctx.fillRect(px, py, subPx, subPx)
             }
         }
@@ -13343,10 +14058,10 @@ function drawHdAbyssalScytheOverlay(
             if (clipWaterY !== null && fyS > toScreenY(clipWaterY)) continue
             ctx.globalAlpha = (1 - fp) * scytheAlpha * 0.94
             ctx.fillStyle = isDivineScytheAura
-                ? fp < 0.24 ? "#FFFFFF" : fp < 0.55 ? "#FEF08A" : fp < 0.82 ? "#F59E0B" : "#78350F"
+                ? fp < 0.24 ? "#FFFFFF" : fp < 0.55 ? "#E2E8F0" : fp < 0.82 ? "#94A3B8" : "#283142"
                 : isVoidScytheUlt
-                  ? fp < 0.24 ? "#FAE8FF" : fp < 0.55 ? "#E879F9" : fp < 0.82 ? "#9333EA" : "#1B0638"
-                  : fp < 0.24 ? "#FFE4E6" : fp < 0.55 ? "#FB7185" : fp < 0.82 ? "#E11D48" : "#4A0819"
+                  ? fp < 0.24 ? "#FFF1F2" : fp < 0.55 ? "#FF3B5C" : fp < 0.82 ? "#BE123C" : "#1A050A"
+                  : fp < 0.24 ? "#FFF1F2" : fp < 0.55 ? "#FF3B5C" : fp < 0.82 ? "#EF233C" : "#1C1F26"
             const pSz = fp < 0.42 ? Math.max(subPx, Math.round(subPx * 1.25)) : subPx
             ctx.fillRect(fxS, fyS, pSz, pSz)
         }
@@ -13368,10 +14083,10 @@ function drawHdAbyssalScytheOverlay(
             if (clipWaterY !== null && ry > toScreenY(clipWaterY)) continue
             ctx.globalAlpha = scytheAlpha * (0.45 + chargeNorm * 0.48) * (c % 3 === 0 ? 1.0 : 0.75)
             ctx.fillStyle = isDivineScytheAura
-                ? c % 3 === 0 ? "#FFFFFF" : c % 2 === 0 ? "#7DD3FC" : "#FDE047"
+                ? c % 3 === 0 ? "#FFFFFF" : c % 2 === 0 ? "#CBD5E1" : "#FF4D6D"
                 : isVoidScytheUlt
-                  ? c % 3 === 0 ? "#FAE8FF" : c % 2 === 0 ? "#E879F9" : "#9333EA"
-                  : c % 3 === 0 ? "#FFE4E6" : c % 2 === 0 ? "#FB7185" : "#E11D48"
+                  ? c % 3 === 0 ? "#FFF1F2" : c % 2 === 0 ? "#FF3B5C" : "#BE123C"
+                  : c % 3 === 0 ? "#F8FAFC" : c % 2 === 0 ? "#FF3B5C" : "#EF233C"
             ctx.fillRect(rx, ry, subPx, subPx)
         }
         if (chargeGlow >= 0.74) {
@@ -13383,10 +14098,10 @@ function drawHdAbyssalScytheOverlay(
                 if (clipWaterY !== null && ry > toScreenY(clipWaterY)) continue
                 ctx.globalAlpha = scytheAlpha * 0.86
                 ctx.fillStyle = isDivineScytheAura
-                    ? c % 2 === 0 ? "#FFFFFF" : "#F59E0B"
+                    ? c % 2 === 0 ? "#FFFFFF" : "#CBD5E1"
                     : isVoidScytheUlt
-                      ? c % 2 === 0 ? "#FFFFFF" : "#C026D3"
-                      : c % 2 === 0 ? "#FFFFFF" : "#FB7185"
+                      ? c % 2 === 0 ? "#FFFFFF" : "#EF233C"
+                      : c % 2 === 0 ? "#FFFFFF" : "#FF3B5C"
                 ctx.fillRect(rx, ry, subPx, subPx)
             }
         }
@@ -13394,14 +14109,14 @@ function drawHdAbyssalScytheOverlay(
         if (chargeGlow >= 0.66 && (clipWaterY === null || cyS <= toScreenY(clipWaterY))) {
             const arm = Math.max(2, Math.round((2 + chargeNorm * 3.5 + Math.sin(t * 28) * 0.8) * subPx))
             ctx.globalAlpha = scytheAlpha * (0.72 + chargeNorm * 0.24)
-            ctx.fillStyle = isDivineScytheAura ? "#FDE047" : isVoidScytheUlt ? "#E879F9" : "#FB7185"
+            ctx.fillStyle = isDivineScytheAura ? "#CBD5E1" : "#FF3B5C"
             ctx.fillRect(Math.round(cxS - arm), Math.round(cyS), arm * 2 + subPx, subPx)
             ctx.fillRect(Math.round(cxS), Math.round(cyS - arm), subPx, arm * 2 + subPx)
             ctx.fillStyle = "#FFFFFF"
             ctx.fillRect(Math.round(cxS - Math.max(1, Math.round(arm * 0.45))), Math.round(cyS), Math.max(2, Math.round(arm * 0.9)) + subPx, subPx)
             ctx.fillRect(Math.round(cxS), Math.round(cyS - Math.max(1, Math.round(arm * 0.45))), subPx, Math.max(2, Math.round(arm * 0.9)) + subPx)
             if (isVoidScytheUlt && !isDivineScytheAura) {
-                ctx.fillStyle = "#05010A"
+                ctx.fillStyle = "#06070A"
                 ctx.fillRect(Math.round(cxS), Math.round(cyS), subPx, subPx)
             }
         }
@@ -13410,14 +14125,14 @@ function drawHdAbyssalScytheOverlay(
         if (chargeGlow >= 0.56 && (clipWaterY === null || tyS <= toScreenY(clipWaterY))) {
             const tipArm = Math.max(subPx, Math.round((1.5 + chargeNorm * 2.2) * subPx))
             ctx.globalAlpha = scytheAlpha * (0.55 + chargeNorm * 0.40)
-            ctx.fillStyle = isDivineScytheAura ? "#FEF9C3" : isVoidScytheUlt ? "#FAE8FF" : "#FFE4E6"
+            ctx.fillStyle = isDivineScytheAura ? "#F8FAFC" : "#FFF1F2"
             ctx.fillRect(Math.round(txS - tipArm), Math.round(tyS), tipArm * 2 + subPx, subPx)
             ctx.fillRect(Math.round(txS), Math.round(tyS - tipArm), subPx, tipArm * 2 + subPx)
         }
         ctx.restore()
     }
 
-    // Drifting dark-crimson / void / sacred-divine ember sparks shedding off the blade collar
+    // Drifting dark-crimson / obsidian / lunar-silver ember sparks shedding off the blade collar
     if (summonProg > 0.40) {
         const cxS = toScreenX(collarX)
         const cyS = toScreenY(collarY)
@@ -13431,9 +14146,9 @@ function drawHdAbyssalScytheOverlay(
             if (clipWaterY !== null && ey > toScreenY(clipWaterY)) continue
             ctx.globalAlpha = scytheAlpha * (1 - Math.abs(mp - 0.5) * 1.55) * (0.70 + chargeGlow * 0.25)
             ctx.fillStyle = isDivineScytheAura
-                ? m % 4 === 0 ? "#7DD3FC" : m % 3 === 0 ? "#FFFFFF" : m % 2 === 0 ? "#FDE047" : "#F59E0B"
+                ? m % 4 === 0 ? "#E2E8F0" : m % 3 === 0 ? "#FFFFFF" : m % 2 === 0 ? "#CBD5E1" : "#FF3B5C"
                 : isVoidScytheUlt
-                  ? m % 3 === 0 ? "#FAE8FF" : m % 2 === 0 ? "#E879F9" : "#0B031A"
+                  ? m % 3 === 0 ? "#FFE4E6" : m % 2 === 0 ? "#FF3B5C" : "#1A050A"
                   : m % 3 === 0 ? "#FFE4E6" : m % 2 === 0 ? "#EF233C" : "#120105"
             ctx.fillRect(ex, ey, subPx, subPx)
         }
@@ -13466,7 +14181,7 @@ function drawHdAbyssalScytheOverlay(
                 const rise = (0.45 + 0.55 * Math.sin(t * 30 + k * 1.9)) * (ek === "sovereign_scythe_judgement" ? 4.8 : 3.6) * subPx
                 ctx.globalAlpha = foamFade * (k % 2 === 0 ? 0.94 : 0.70)
                 ctx.fillStyle = isVoidScytheUlt
-                    ? k % 4 === 0 ? "#FFFFFF" : k % 3 === 0 ? "#FAE8FF" : k % 2 === 0 ? "#E879F9" : "#9333EA"
+                    ? k % 4 === 0 ? "#FFFFFF" : k % 3 === 0 ? "#FFF1F2" : k % 2 === 0 ? "#FF3B5C" : "#9F1239"
                     : k % 3 === 0 ? "#FFFFFF" : "#FDA4AF"
                 ctx.fillRect(Math.round(ixS + spread), Math.round(wyS - rise), subPx, subPx)
             }
@@ -13548,33 +14263,33 @@ function drawHdOrbDetonationOverlay(
             for (let dx = -2; dx <= 2; dx++) {
                 const md = Math.abs(dx) + Math.abs(dy)
                 if (md > 3) continue
-                plotG(gx + dx, gy + dy, md <= 1 ? "#FFFFFF" : md === 2 ? "#FAF5FF" : "#E879F9", alpha)
+                plotG(gx + dx, gy + dy, md <= 1 ? "#FFFFFF" : md === 2 ? "#F8FAFC" : "#FF4D6D", alpha)
             }
         }
         // Tapered cardinal rays
         for (let k = 1; k <= rArm; k++) {
             const f = k / rArm
-            const col = f < 0.42 ? "#FFFFFF" : f < 0.72 ? "#F5D0FE" : f < 0.90 ? "#C084FC" : "#9333EA"
+            const col = f < 0.42 ? "#FFFFFF" : f < 0.72 ? "#FFE4E8" : f < 0.90 ? "#FF3B5C" : "#B91C3C"
             const fade = alpha * (1 - f * 0.42)
             plotG(gx + k, gy, col, fade)
             plotG(gx - k, gy, col, fade)
             plotG(gx, gy + k, col, fade)
             plotG(gx, gy - k, col, fade)
             if (f < 0.36) {
-                plotG(gx + k, gy - 1, "#E9D5FF", fade * 0.55)
-                plotG(gx + k, gy + 1, "#E9D5FF", fade * 0.55)
-                plotG(gx - k, gy - 1, "#E9D5FF", fade * 0.55)
-                plotG(gx - k, gy + 1, "#E9D5FF", fade * 0.55)
-                plotG(gx - 1, gy + k, "#E9D5FF", fade * 0.55)
-                plotG(gx + 1, gy + k, "#E9D5FF", fade * 0.55)
-                plotG(gx - 1, gy - k, "#E9D5FF", fade * 0.55)
-                plotG(gx + 1, gy - k, "#E9D5FF", fade * 0.55)
+                plotG(gx + k, gy - 1, "#E2E8F0", fade * 0.55)
+                plotG(gx + k, gy + 1, "#E2E8F0", fade * 0.55)
+                plotG(gx - k, gy - 1, "#E2E8F0", fade * 0.55)
+                plotG(gx - k, gy + 1, "#E2E8F0", fade * 0.55)
+                plotG(gx - 1, gy + k, "#E2E8F0", fade * 0.55)
+                plotG(gx + 1, gy + k, "#E2E8F0", fade * 0.55)
+                plotG(gx - 1, gy - k, "#E2E8F0", fade * 0.55)
+                plotG(gx + 1, gy - k, "#E2E8F0", fade * 0.55)
             }
         }
         // Diagonal spurs
         for (let k = 1; k <= rDiag; k++) {
             const f = k / Math.max(1, rDiag)
-            const col = f < 0.45 ? "#FAF5FF" : "#C084FC"
+            const col = f < 0.45 ? "#F8FAFC" : "#FF3B5C"
             const fade = alpha * (1 - f * 0.5) * 0.85
             plotG(gx + k, gy + k, col, fade)
             plotG(gx + k, gy - k, col, fade)
@@ -13620,8 +14335,8 @@ function drawHdOrbDetonationOverlay(
             // Crisp dark-plum & glowing orchid pixel smoke flecks clinging to the shadow tufts
             const gx = Math.round((sx - cx) / px)
             const gy = Math.round((sy - cy) / px)
-            plotG(gx, gy, pl % 3 === 0 ? "#581C87" : "#2E1065", 0.55 + chargeFrac * 0.30)
-            plotG(gx + (pl % 2 === 0 ? 1 : -1), gy - 1, pl % 4 === 0 ? "#9333EA" : "#3B0764", 0.42 + chargeFrac * 0.25)
+            plotG(gx, gy, pl % 3 === 0 ? "#3E0B1A" : "#0D1017", 0.55 + chargeFrac * 0.30)
+            plotG(gx + (pl % 2 === 0 ? 1 : -1), gy - 1, pl % 4 === 0 ? "#B91C3C" : "#181C26", 0.42 + chargeFrac * 0.25)
         }
     }
 
@@ -13654,7 +14369,7 @@ function drawHdOrbDetonationOverlay(
                 const kf = k / Math.max(1, wLen - 1)
                 const driftX = Math.round(baseX + Math.sin(t * 9 + k * 0.8 + wf) * 1.1)
                 const driftY = Math.round(baseY - k)
-                const wCol = kf < 0.35 ? "#FAF5FF" : kf < 0.72 ? "#C084FC" : "#7E22CE"
+                const wCol = kf < 0.35 ? "#F8FAFC" : kf < 0.72 ? "#FF3B5C" : "#88132B"
                 plotG(driftX, driftY, wCol, envA * Math.sin(loopU * Math.PI) * (1 - kf * 0.45) * (0.45 + cU * 0.45))
             }
         }
@@ -13669,7 +14384,7 @@ function drawHdOrbDetonationOverlay(
                 for (let py = -halfLen; py <= halfLen; py++) {
                     const fy = Math.abs(py) / Math.max(1, halfLen)
                     if (fy > 0.72 && ((py + s + Math.floor(t * 16)) & 1) === 0) continue
-                    const col = fy < 0.24 && Math.abs(oxG) <= 4 ? "#FFFFFF" : fy < 0.48 ? "#F5D0FE" : fy < 0.75 ? "#C084FC" : "#7E22CE"
+                    const col = fy < 0.24 && Math.abs(oxG) <= 4 ? "#FFFFFF" : fy < 0.48 ? "#FFE4E8" : fy < 0.75 ? "#FF3B5C" : "#88132B"
                     plotG(oxG, Math.round(py + speedY), col, envA * (1 - fy) * (0.34 + vU * 0.48))
                 }
             }
@@ -13689,13 +14404,13 @@ function drawHdOrbDetonationOverlay(
             if (m % 6 === 0 && rCur > 8) {
                 drawSparkStarG(gx, gy, 3, 1, mA * 0.85)
             } else if (m % 3 === 0 && rCur > 6) {
-                drawPlusG(gx, gy, m % 9 === 0 ? 2 : 1, "#FFFFFF", "#E879F9", mA)
+                drawPlusG(gx, gy, m % 9 === 0 ? 2 : 1, "#FFFFFF", "#FF4D6D", mA)
             } else {
-                plotG(gx, gy, m % 2 === 0 ? "#FAF5FF" : "#D8B4FE", mA)
+                plotG(gx, gy, m % 2 === 0 ? "#F8FAFC" : "#CBD5E1", mA)
                 for (let tl = 1; tl <= 2; tl++) {
                     const tailX = Math.round(Math.cos(ang + tl * 0.12) * (rCur + tl * 1.6))
                     const tailY = Math.round(Math.sin(ang + tl * 0.12) * (rCur + tl * 1.6) * 0.94)
-                    plotG(tailX, tailY, tl === 1 ? "#A855F7" : "#6D28D9", mA * (0.68 - tl * 0.22))
+                    plotG(tailX, tailY, tl === 1 ? "#EF233C" : "#690E22", mA * (0.68 - tl * 0.22))
                 }
             }
         }
@@ -13721,11 +14436,11 @@ function drawHdOrbDetonationOverlay(
                     const ly = sinA * ryR
                     const gx = Math.round(lx * Math.cos(tilt) - ly * Math.sin(tilt))
                     const gy = Math.round(yShift + lx * Math.sin(tilt) + ly * Math.cos(tilt))
-                    const col = comet > 0.82 ? "#FFFFFF" : comet > 0.45 ? "#F5D0FE" : "#A855F7"
+                    const col = comet > 0.82 ? "#FFFFFF" : comet > 0.45 ? "#FFE4E8" : "#EF233C"
                     const aRing = envA * (isFront ? 0.95 : 0.36) * (0.48 + comet * 0.52) * (0.55 + rU * 0.45)
                     plotG(gx, gy, col, aRing)
                     if (isFront && k % 16 === 0) {
-                        drawPlusG(gx, gy, 1, "#FFFFFF", "#E879F9", aRing)
+                        drawPlusG(gx, gy, 1, "#FFFFFF", "#FF4D6D", aRing)
                     }
                 }
             }
@@ -13786,11 +14501,11 @@ function drawHdOrbDetonationOverlay(
                             ? "#FFFFFF"
                             : sf < 0.55
                               ? (w & 1) === 0
-                                  ? "#F5D0FE"
-                                  : "#E879F9"
+                                  ? "#FFE4E8"
+                                  : "#FF4D6D"
                               : sf < 0.82
-                                ? "#A855F7"
-                                : "#6D28D9"
+                                ? "#EF233C"
+                                : "#690E22"
                     const wAlpha = (1 - sf * 0.65) * (0.68 + pulse * 0.28) * (o === 0 ? 1 : 0.62)
                     plotG(gx, gy, col, wAlpha)
                 }
@@ -13809,7 +14524,7 @@ function drawHdOrbDetonationOverlay(
                 const a = (k / pSegs) * Math.PI * 2 + pr * 0.4
                 const gx = Math.round(Math.cos(a) * pRad)
                 const gy = Math.round(Math.sin(a) * pRad)
-                plotG(gx, gy, k % 6 === 0 ? "#FFFFFF" : "#D8B4FE", pFade)
+                plotG(gx, gy, k % 6 === 0 ? "#FFFFFF" : "#CBD5E1", pFade)
             }
         }
 
@@ -13822,7 +14537,7 @@ function drawHdOrbDetonationOverlay(
             const a = (k / runeSegs) * Math.PI * 2 + runeRot
             const gx = Math.round(Math.cos(a) * runeR)
             const gy = Math.round(Math.sin(a) * runeR)
-            const rCol = k % 6 === 0 ? "#FAF5FF" : "#C084FC"
+            const rCol = k % 6 === 0 ? "#F8FAFC" : "#FF3B5C"
             plotG(gx, gy, rCol, (0.48 + pulse * 0.34) * (0.55 + eU * 0.45))
         }
 
@@ -13838,7 +14553,7 @@ function drawHdOrbDetonationOverlay(
                 const aa = sAng + seg * 0.05
                 const gx = Math.round(Math.cos(aa) * rr)
                 const gy = Math.round(Math.sin(aa) * rr)
-                plotG(gx, gy, seg === 0 ? "#FFFFFF" : seg === 1 ? "#F5D0FE" : "#9333EA", sFade * (1 - seg * 0.22))
+                plotG(gx, gy, seg === 0 ? "#FFFFFF" : seg === 1 ? "#FFE4E8" : "#B91C3C", sFade * (1 - seg * 0.22))
             }
         }
 
@@ -13852,27 +14567,27 @@ function drawHdOrbDetonationOverlay(
                 if (dn > 0.95) {
                     // Crisp blazing outer spherical rim (thickens slightly at massive scale)
                     const rimHot = pulse > 0.48 || eU > 0.60
-                    plotG(ox, oy, rimHot ? "#FFFFFF" : "#FAF5FF", 0.90 + pulse * 0.10)
+                    plotG(ox, oy, rimHot ? "#FFFFFF" : "#F8FAFC", 0.90 + pulse * 0.10)
                 } else if (dn > 0.855) {
                     // Bright lavender/orchid inner rim band
-                    plotG(ox, oy, (Math.abs(ox + oy) & 1) === 0 ? "#E9D5FF" : "#C084FC", 0.68 + pulse * 0.28)
+                    plotG(ox, oy, (Math.abs(ox + oy) & 1) === 0 ? "#E2E8F0" : "#FF3B5C", 0.68 + pulse * 0.28)
                 } else {
                     // Swirling purple plasma interior (reveals Sovereign early, saturates near max charge)
                     const ang = Math.atan2(oy, ox)
                     const swirl = Math.sin(ang * 3.0 - t * (5.5 + eU * 10.5) + dn * 7.2)
                     const sparkHash = Math.abs((ox * 73856093) ^ (oy * 19349663) ^ Math.floor(t * (12 + eU * 16))) % 89
                     if (sparkHash < 2 + Math.floor(eU * 7)) {
-                        plotG(ox, oy, sparkHash === 0 ? "#FFFFFF" : "#F5D0FE", 0.58 + eU * 0.42)
+                        plotG(ox, oy, sparkHash === 0 ? "#FFFFFF" : "#FFE4E8", 0.58 + eU * 0.42)
                     } else if (swirl > 0.52 && dn > 0.38) {
-                        plotG(ox, oy, "#C084FC", (0.22 + eU * 0.28 + pulse * 0.15) * dn)
+                        plotG(ox, oy, "#FF3B5C", (0.22 + eU * 0.28 + pulse * 0.15) * dn)
                     } else {
                         const baseFillAlpha = 0.08 + dn * 0.22 + eU * 0.28 + centerVeilBoost * 0.38 + pulse * 0.10
                         const col =
                             centerVeilBoost > 0.42 && dn < 0.56
-                                ? "#E9D5FF"
+                                ? "#E2E8F0"
                                 : dn > 0.62
-                                  ? "#9333EA"
-                                  : "#6D28D9"
+                                  ? "#B91C3C"
+                                  : "#690E22"
                         plotG(ox, oy, col, baseFillAlpha)
                     }
                 }
@@ -13898,16 +14613,16 @@ function drawHdOrbDetonationOverlay(
                 const ly = sinA * oRy
                 const gx = Math.round(lx * Math.cos(tilt) - ly * Math.sin(tilt))
                 const gy = Math.round(lx * Math.sin(tilt) + ly * Math.cos(tilt))
-                const rCol = comet > 0.80 ? "#FFFFFF" : comet > 0.45 ? "#F5D0FE" : "#A855F7"
+                const rCol = comet > 0.80 ? "#FFFFFF" : comet > 0.45 ? "#FFE4E8" : "#EF233C"
                 const rA = (isFront ? 0.96 : 0.38) * (0.48 + comet * 0.52) * (0.74 + pulse * 0.26)
                 plotG(gx, gy, rCol, rA)
                 if (isFront && comet > 0.55) {
-                    plotG(gx, gy + 1, "#9333EA", rA * 0.58)
+                    plotG(gx, gy + 1, "#B91C3C", rA * 0.58)
                 }
                 if (isFront && k % 22 === 0) {
                     drawSparkStarG(gx, gy, comet > 0.65 ? 4 : 3, 1, rA)
                 } else if (isFront && k % 11 === 0) {
-                    drawPlusG(gx, gy, 1, "#FFFFFF", "#E879F9", rA)
+                    drawPlusG(gx, gy, 1, "#FFFFFF", "#FF4D6D", rA)
                 }
             }
         }
@@ -13921,7 +14636,7 @@ function drawHdOrbDetonationOverlay(
             const vOff = Math.round(((t * (1.8 + lane * 0.4) + vs * 0.31) % 1) * 14 - 7)
             for (let vy = -vLen; vy <= vLen; vy++) {
                 const vf = Math.abs(vy) / Math.max(1, vLen)
-                plotG(oxG, vy + vOff, vf < 0.32 ? "#FAF5FF" : vf < 0.72 ? "#C084FC" : "#7E22CE", (1 - vf) * (0.50 + eU * 0.42))
+                plotG(oxG, vy + vOff, vf < 0.32 ? "#F8FAFC" : vf < 0.72 ? "#FF3B5C" : "#88132B", (1 - vf) * (0.50 + eU * 0.42))
             }
         }
 
@@ -13937,13 +14652,13 @@ function drawHdOrbDetonationOverlay(
                 for (let sy = -1; sy <= 1; sy++) {
                     for (let sx = -1; sx <= 1; sx++) {
                         if (sx === 0 && sy === 0) continue
-                        plotG(gx + sx, gy + sy, sm % 2 === 0 ? "#F5D0FE" : "#C084FC", 0.78)
+                        plotG(gx + sx, gy + sy, sm % 2 === 0 ? "#FFE4E8" : "#FF3B5C", 0.78)
                     }
                 }
             } else if (sm % 2 === 0) {
-                drawPlusG(gx, gy, sm % 4 === 0 ? 2 : 1, "#FFFFFF", "#D8B4FE", 0.90)
+                drawPlusG(gx, gy, sm % 4 === 0 ? 2 : 1, "#FFFFFF", "#CBD5E1", 0.90)
             } else {
-                plotG(gx, gy, "#F5D0FE", 0.88)
+                plotG(gx, gy, "#FFE4E8", 0.88)
             }
         }
 
@@ -13960,7 +14675,7 @@ function drawHdOrbDetonationOverlay(
                     const rad = orbR + 1.5 + Math.sin(s * 2.4 + t * 44 + arc) * (1.6 + arcU * 3.4)
                     const gx = Math.round(Math.cos(aa) * rad)
                     const gy = Math.round(Math.sin(aa) * rad)
-                    plotG(gx, gy, s % 2 === 0 ? "#FFFFFF" : "#E879F9", (0.45 + arcU * 0.55) * (0.8 + pulse * 0.2))
+                    plotG(gx, gy, s % 2 === 0 ? "#FFFFFF" : "#FF4D6D", (0.45 + arcU * 0.55) * (0.8 + pulse * 0.2))
                 }
             }
             // Gravitational suction mist lifting off the water directly below the swelling Orb
@@ -13971,7 +14686,7 @@ function drawHdOrbDetonationOverlay(
                 const ang = (k / sucSteps) * Math.PI * 2 + t * 2.5
                 const sx = cx + Math.cos(ang) * sucRx * (1 - liftU * 0.35)
                 const sy = waterScrY + Math.sin(ang) * sucRx * 0.18 - liftU * orbR * 0.48 * px
-                plotScreenG(sx, sy, k % 3 === 0 ? "#FAF5FF" : "#C084FC", arcU * Math.sin(liftU * Math.PI) * 0.82)
+                plotScreenG(sx, sy, k % 3 === 0 ? "#F8FAFC" : "#FF3B5C", arcU * Math.sin(liftU * Math.PI) * 0.82)
             }
         }
 
@@ -14034,7 +14749,7 @@ function drawHdOrbDetonationOverlay(
                 const endSt = Math.round(fracReach * (0.72 + (fl % 3) * 0.16))
                 for (let st = startSt; st <= endSt; st += 2) {
                     const sf = (st - startSt) / Math.max(1, endSt - startSt)
-                    const col = sf < 0.35 ? "#FFFFFF" : fl % 2 === 0 ? "#E879F9" : "#9333EA"
+                    const col = sf < 0.35 ? "#FFFFFF" : fl % 2 === 0 ? "#FF4D6D" : "#B91C3C"
                     plotG(Math.round(cosA * st), Math.round(sinA * st), col, fFade * (1 - sf * 0.55) * 0.90)
                 }
             }
@@ -14059,7 +14774,7 @@ function drawHdOrbDetonationOverlay(
                 for (let ox = -coreR; ox <= coreR; ox++) {
                     const dn = Math.hypot(ox, oy) / Math.max(1, coreR)
                     if (dn > 1.0) continue
-                    const cCol = dn < 0.60 ? "#FFFFFF" : dn < 0.84 ? "#FAF5FF" : dn < 0.95 ? "#E879F9" : "#9333EA"
+                    const cCol = dn < 0.60 ? "#FFFFFF" : dn < 0.84 ? "#F8FAFC" : dn < 0.95 ? "#FF4D6D" : "#B91C3C"
                     plotG(ox, oy, cCol, bFade * (1 - dn * 0.20))
                 }
             }
@@ -14090,12 +14805,12 @@ function drawHdOrbDetonationOverlay(
                             f < 0.38 && edgeDist < 0.60
                                 ? "#FFFFFF"
                                 : f < 0.64 && edgeDist < 0.76
-                                  ? "#FAF5FF"
+                                  ? "#F8FAFC"
                                   : edgeDist >= 0.86 || f > 0.85
                                     ? (st & 1) === 0
-                                        ? "#6D28D9"
-                                        : "#A855F7"
-                                    : "#D8B4FE"
+                                        ? "#690E22"
+                                        : "#EF233C"
+                                    : "#CBD5E1"
                         plotG(gx, gy, col, bFade * (1 - f * 0.25))
                     }
                 }
@@ -14113,9 +14828,9 @@ function drawHdOrbDetonationOverlay(
                     const a = (k / swSegs) * Math.PI * 2
                     const gx = Math.round(Math.cos(a) * swR)
                     const gy = Math.round(Math.sin(a) * swR)
-                    plotG(gx, gy, (k & 1) === 0 ? "#FFFFFF" : "#D8B4FE", swA)
+                    plotG(gx, gy, (k & 1) === 0 ? "#FFFFFF" : "#CBD5E1", swA)
                     if (rwU < 0.62) {
-                        plotG(Math.round(Math.cos(a) * (swR - 1)), Math.round(Math.sin(a) * (swR - 1)), "#A855F7", swA * 0.78)
+                        plotG(Math.round(Math.cos(a) * (swR - 1)), Math.round(Math.sin(a) * (swR - 1)), "#EF233C", swA * 0.78)
                     }
                 }
             }
@@ -14142,15 +14857,15 @@ function drawHdOrbDetonationOverlay(
                         const col =
                             cU < 0.42 && p < 10
                                 ? dn < 0.45
-                                    ? "#E9D5FF"
+                                    ? "#E2E8F0"
                                     : isRim
-                                      ? "#581C87"
-                                      : "#9333EA"
+                                      ? "#3E0B1A"
+                                      : "#B91C3C"
                                 : dn < 0.42
-                                  ? "#6D28D9"
+                                  ? "#690E22"
                                   : isRim
-                                    ? "#2E1065"
-                                    : "#4C1D95"
+                                    ? "#0D1017"
+                                    : "#2B1420"
                         plotG(pcx + ox, pcy + oy, col, cloudFade * (isRim ? 0.58 : 0.80))
                     }
                 }
@@ -14178,22 +14893,22 @@ function drawHdOrbDetonationOverlay(
                     for (let sy = -1; sy <= 1; sy++) {
                         for (let sx = -1; sx <= 1; sx++) {
                             if (sx === 0 && sy === 0) continue
-                            plotG(gx + sx, gy + sy, dIdx % 8 === 0 ? "#FFFFFF" : "#D8B4FE", debFade * 0.92)
+                            plotG(gx + sx, gy + sy, dIdx % 8 === 0 ? "#FFFFFF" : "#CBD5E1", debFade * 0.92)
                         }
                     }
                 } else if (mode === 1) {
                     // Crisp '+' sparkle
-                    drawPlusG(gx, gy, dIdx % 5 === 0 ? 2 : 1, "#FFFFFF", "#C084FC", debFade * 0.95)
+                    drawPlusG(gx, gy, dIdx % 5 === 0 ? 2 : 1, "#FFFFFF", "#FF3B5C", debFade * 0.95)
                 } else if (mode === 2) {
                     // Vertical speed-line wisp
                     for (let vy = -2; vy <= 2; vy++) {
-                        plotG(gx, gy + vy, Math.abs(vy) <= 1 ? "#FAF5FF" : "#9333EA", debFade * (1 - Math.abs(vy) * 0.25) * 0.85)
+                        plotG(gx, gy + vy, Math.abs(vy) <= 1 ? "#F8FAFC" : "#B91C3C", debFade * (1 - Math.abs(vy) * 0.25) * 0.85)
                     }
                 } else {
                     // Crisp 2x2 bright square ember
-                    plotG(gx, gy, "#FAF5FF", debFade * 0.90)
-                    plotG(gx + 1, gy, "#C084FC", debFade * 0.78)
-                    plotG(gx, gy + 1, "#C084FC", debFade * 0.78)
+                    plotG(gx, gy, "#F8FAFC", debFade * 0.90)
+                    plotG(gx + 1, gy, "#FF3B5C", debFade * 0.78)
+                    plotG(gx, gy + 1, "#FF3B5C", debFade * 0.78)
                 }
             }
         }
@@ -14236,14 +14951,14 @@ function drawHdOrbDetonationOverlay(
                     const a = (k / steps) * Math.PI * 2 + t * (tier === 0 ? 1.4 : -2.0)
                     const sx = cx + Math.cos(a) * rxPx
                     const sy = waterScrY + Math.sin(a) * ryPx
-                    const col = k % 4 === 0 ? "#FFFFFF" : (k & 1) === 0 ? "#E9D5FF" : "#A855F7"
+                    const col = k % 4 === 0 ? "#FFFFFF" : (k & 1) === 0 ? "#E2E8F0" : "#EF233C"
                     const tA = crFade * (1 - trU * 0.22) * (tier === 0 ? 0.98 : tier === 1 ? 0.84 : 0.68)
                     plotScreenG(sx, sy, col, tA, 1)
                     if (tier === 0 && k % 12 === 0) {
-                        plotScreenG(sx - px, sy, "#FAF5FF", tA * 0.88)
-                        plotScreenG(sx + px, sy, "#FAF5FF", tA * 0.88)
-                        plotScreenG(sx, sy - px, "#FAF5FF", tA * 0.88)
-                        plotScreenG(sx, sy + px, "#FAF5FF", tA * 0.88)
+                        plotScreenG(sx - px, sy, "#F8FAFC", tA * 0.88)
+                        plotScreenG(sx + px, sy, "#F8FAFC", tA * 0.88)
+                        plotScreenG(sx, sy - px, "#F8FAFC", tA * 0.88)
+                        plotScreenG(sx, sy + px, "#F8FAFC", tA * 0.88)
                     }
                 }
             }
@@ -14265,14 +14980,14 @@ function drawHdOrbDetonationOverlay(
                     const sx = cx + Math.cos(a) * rxPx
                     const sy = waterScrY + Math.sin(a) * ryPx
                     if (sy < waterScrY || sy >= ch) continue
-                    const rimCol = k % 3 === 0 ? "#FFFFFF" : (k & 1) === 0 ? "#F5D0FE" : "#C084FC"
+                    const rimCol = k % 3 === 0 ? "#FFFFFF" : (k & 1) === 0 ? "#FFE4E8" : "#FF3B5C"
                     plotScreenG(sx, sy, rimCol, swA, 1)
                     if (trU < 0.72) {
-                        plotScreenG(sx, sy - px, "#9333EA", swA * 0.65, 1)
+                        plotScreenG(sx, sy - px, "#B91C3C", swA * 0.65, 1)
                     }
                     if (tier === 0 && k % 9 === 0) {
                         plotScreenG(sx - px, sy, "#FFFFFF", swA * 0.85, 1)
-                        plotScreenG(sx + px, sy, "#E879F9", swA * 0.78, 1)
+                        plotScreenG(sx + px, sy, "#FF4D6D", swA * 0.78, 1)
                     }
                 }
             }
@@ -14291,27 +15006,27 @@ function drawHdOrbDetonationOverlay(
                 const mode = up % 4
                 if (mode === 0) {
                     // Hollow 3x3 glowing cavitation bubble
-                    const bCol = up % 8 === 0 ? "#FFFFFF" : "#E9D5FF"
+                    const bCol = up % 8 === 0 ? "#FFFFFF" : "#E2E8F0"
                     plotScreenG(sx - px, sy, bCol, pFade * 0.90, 1)
-                    plotScreenG(sx + px, sy, "#C084FC", pFade * 0.82, 1)
+                    plotScreenG(sx + px, sy, "#FF3B5C", pFade * 0.82, 1)
                     plotScreenG(sx, sy - px, "#FFFFFF", pFade * 0.95, 1)
-                    plotScreenG(sx, sy + px, "#9333EA", pFade * 0.78, 1)
+                    plotScreenG(sx, sy + px, "#B91C3C", pFade * 0.78, 1)
                 } else if (mode === 1) {
                     // '+' underwater acoustic shock sparkle
                     plotScreenG(sx, sy, "#FFFFFF", pFade * 0.96, 1)
-                    plotScreenG(sx - px, sy, "#F5D0FE", pFade * 0.75, 1)
-                    plotScreenG(sx + px, sy, "#F5D0FE", pFade * 0.75, 1)
-                    plotScreenG(sx, sy - px, "#E879F9", pFade * 0.75, 1)
-                    plotScreenG(sx, sy + px, "#E879F9", pFade * 0.75, 1)
+                    plotScreenG(sx - px, sy, "#FFE4E8", pFade * 0.75, 1)
+                    plotScreenG(sx + px, sy, "#FFE4E8", pFade * 0.75, 1)
+                    plotScreenG(sx, sy - px, "#FF4D6D", pFade * 0.75, 1)
+                    plotScreenG(sx, sy + px, "#FF4D6D", pFade * 0.75, 1)
                 } else if (mode === 2) {
                     // 2-pixel directional cavitation plasma streak
                     const dirX = Math.cos(ang) >= 0 ? -px : px
-                    plotScreenG(sx, sy, "#FAF5FF", pFade * 0.92, 1)
-                    plotScreenG(sx + dirX, sy - px * 0.5, "#A855F7", pFade * 0.70, 1)
+                    plotScreenG(sx, sy, "#F8FAFC", pFade * 0.92, 1)
+                    plotScreenG(sx + dirX, sy - px * 0.5, "#EF233C", pFade * 0.70, 1)
                 } else {
                     // Crisp 2x2 luminous underwater bubble cluster
                     plotScreenG(sx, sy, "#FFFFFF", pFade * 0.92, 1)
-                    plotScreenG(sx + px, sy + px, "#C084FC", pFade * 0.72, 1)
+                    plotScreenG(sx + px, sy + px, "#FF3B5C", pFade * 0.72, 1)
                 }
             }
 
@@ -14327,7 +15042,7 @@ function drawHdOrbDetonationOverlay(
                         const sx = cx + sgn * (spraySpread * (0.42 + spFrac * 0.58) + sp * 2 * px)
                         const dropH = (3 + Math.abs(Math.sin(sp * 2.3 + sprayU * 4)) * 13) * sprayArc * scaleG * px
                         const sy = waterScrY - dropH
-                        plotScreenG(sx, sy, sp % 3 === 0 ? "#FFFFFF" : sp % 2 === 0 ? "#E9D5FF" : "#C084FC", sprayFade * (1 - spFrac * 0.25), 1)
+                        plotScreenG(sx, sy, sp % 3 === 0 ? "#FFFFFF" : sp % 2 === 0 ? "#E2E8F0" : "#FF3B5C", sprayFade * (1 - spFrac * 0.25), 1)
                     }
                 }
             }
@@ -14692,21 +15407,21 @@ function drawHdDomainExpansionOverlay(
             const pMid = pt(ang - spin * 0.9, 0.76)
             const pOut2 = pt(ang, 1.14)
             if (s % notchStep === 0) {
-                plotS(pOut.x, pOut.y, "#E0F2FE", a)
-                plotS(pOut2.x, pOut2.y, "#FDE047", a * 0.92)
+                plotS(pOut.x, pOut.y, "#E2E8F0", a)
+                plotS(pOut2.x, pOut2.y, "#EF233C", a * 0.92)
                 if (isGrand) {
                     const pSpike = pt(ang, 1.24)
                     plotS(pSpike.x, pSpike.y, "#FFFFFF", a * 0.88)
                 }
             } else {
-                plotS(pOut.x, pOut.y, (s & 1) === 0 ? "#FDE047" : "#FFFFFF", a * 0.94)
+                plotS(pOut.x, pOut.y, (s & 1) === 0 ? "#EF233C" : "#FFFFFF", a * 0.94)
             }
             if ((s & 1) === 0 || isGrand) {
-                plotS(pMid.x, pMid.y, s % 3 === 0 ? "#7DD3FC" : "#FEF9C3", a * 0.84)
+                plotS(pMid.x, pMid.y, s % 3 === 0 ? "#94A3B8" : "#F8FAFC", a * 0.84)
             }
             if (isGrand && s % 3 === 0) {
                 const pInner = pt(ang + spin * 1.4, 0.48)
-                plotS(pInner.x, pInner.y, "#BAE6FD", a * 0.75)
+                plotS(pInner.x, pInner.y, "#CBD5E1", a * 0.75)
             }
         }
 
@@ -14719,17 +15434,17 @@ function drawHdDomainExpansionOverlay(
                 plotS(p0.x, p0.y, "#FFFFFF", a, 1.15)
             }
         }
-        drawPoly(6, 2, 0.92, spin, "#FDE047", "#E0F2FE", a * 0.86)
+        drawPoly(6, 2, 0.92, spin, "#EF233C", "#E2E8F0", a * 0.86)
         if (isGrand) {
-            drawPoly(8, 3, 0.82, -spin * 0.72, "#FFFFFF", "#7DD3FC", a * 0.78)
+            drawPoly(8, 3, 0.82, -spin * 0.72, "#FFFFFF", "#94A3B8", a * 0.78)
             for (let sp = 0; sp < 8; sp++) {
                 const ra = spin * 0.8 + (sp * Math.PI) / 4
                 const p0 = pt(ra, 0.48)
                 const p1 = pt(ra, 0.96)
-                drawSegS(p0.x, p0.y, p1.x, p1.y, "#FEF9C3", "#7DD3FC", a * 0.48, 0.7)
+                drawSegS(p0.x, p0.y, p1.x, p1.y, "#F8FAFC", "#94A3B8", a * 0.48, 0.7)
             }
         }
-        drawDiamondStarS(cxS, cyS, Math.max(px * 2, rad * (isGrand ? 0.20 : 0.16)), "#FFFFFF", "#7DD3FC", a * 0.92)
+        drawDiamondStarS(cxS, cyS, Math.max(px * 2, rad * (isGrand ? 0.20 : 0.16)), "#FFFFFF", "#94A3B8", a * 0.92)
     }
 
     const drawHexAegisS = (sx: number, sy: number, rPx: number, faceDir: number, spin: number, a: number) => {
@@ -14745,11 +15460,11 @@ function drawHdDomainExpansionOverlay(
         }
         for (let i = 0; i < 6; i++) {
             const n = (i + 1) % 6
-            drawSegS(pts[i].x, pts[i].y, pts[n].x, pts[n].y, "#FFFFFF", "#7DD3FC", a * 0.96)
-            drawSegS(inPts[i].x, inPts[i].y, inPts[n].x, inPts[n].y, "#FDE047", "#E0F2FE", a * 0.84)
-            drawSegS(pts[i].x, pts[i].y, inPts[i].x, inPts[i].y, "#E0F2FE", "#FDE047", a * 0.58)
+            drawSegS(pts[i].x, pts[i].y, pts[n].x, pts[n].y, "#FFFFFF", "#94A3B8", a * 0.96)
+            drawSegS(inPts[i].x, inPts[i].y, inPts[n].x, inPts[n].y, "#EF233C", "#E2E8F0", a * 0.84)
+            drawSegS(pts[i].x, pts[i].y, inPts[i].x, inPts[i].y, "#E2E8F0", "#EF233C", a * 0.58)
         }
-        drawDiamondStarS(sx + faceDir * rPx * 0.16, sy, rPx * 0.42, "#FFFFFF", "#7DD3FC", a)
+        drawDiamondStarS(sx + faceDir * rPx * 0.16, sy, rPx * 0.42, "#FFFFFF", "#94A3B8", a)
     }
 
     ctx.save()
@@ -14793,7 +15508,7 @@ function drawHdDomainExpansionOverlay(
                 const my0 = mudraSy + Math.sin(ma) * mr * 0.88
                 const mx1 = figSx + Math.cos(ma - 0.12) * (mr + 4.5 * pxPerArt)
                 const my1 = mudraSy + Math.sin(ma - 0.12) * (mr + 4.5 * pxPerArt) * 0.88
-                drawSegS(mx0, my0, mx1, my1, m % 2 === 0 ? "#E0F2FE" : "#FDE047", "#A855F7", sealFade * 0.82)
+                drawSegS(mx0, my0, mx1, my1, m % 2 === 0 ? "#E2E8F0" : "#EF233C", "#EF233C", sealFade * 0.82)
             }
         }
 
@@ -14808,7 +15523,7 @@ function drawHdDomainExpansionOverlay(
                 const facet = 1 + 0.025 * Math.cos(ang * 10 + t * 5)
                 const rx = figSx + Math.cos(ang) * domeR * facet
                 const ry = mudraSy + Math.sin(ang) * domeR * facet
-                plotS(rx, ry, s % 4 === 0 ? "#FFFFFF" : s % 2 === 0 ? "#E0F2FE" : "#FDE047", domeA, s % 6 === 0 ? 1.5 : 1)
+                plotS(rx, ry, s % 4 === 0 ? "#FFFFFF" : s % 2 === 0 ? "#E2E8F0" : "#EF233C", domeA, s % 6 === 0 ? 1.5 : 1)
             }
             for (let r = 0; r < 10; r++) {
                 const rAng = (r / 10) * Math.PI * 2 + domeU * 0.65
@@ -14819,8 +15534,8 @@ function drawHdDomainExpansionOverlay(
                     mudraSy + Math.sin(rAng) * r0,
                     figSx + Math.cos(rAng + 0.10) * r1,
                     mudraSy + Math.sin(rAng + 0.10) * r1,
-                    "#FDE047",
-                    "#7DD3FC",
+                    "#EF233C",
+                    "#94A3B8",
                     domeA * 0.80,
                     0.55
                 )
@@ -14858,7 +15573,7 @@ function drawHdDomainExpansionOverlay(
             for (let sp = 0; sp < 8; sp++) {
                 const sAng = (sp / 8) * Math.PI * 2 + b * 0.4 + (threatDir < 0 ? Math.PI : 0)
                 const sr = (5 + pu * 14) * pxPerArt
-                plotS(txS + Math.cos(sAng) * sr, tyS + Math.sin(sAng) * sr, sp % 2 === 0 ? "#FFFFFF" : "#FDE047", (1 - pu) * 0.92)
+                plotS(txS + Math.cos(sAng) * sr, tyS + Math.sin(sAng) * sr, sp % 2 === 0 ? "#FFFFFF" : "#EF233C", (1 - pu) * 0.92)
             }
         }
     }
@@ -14911,7 +15626,7 @@ function drawHdDomainExpansionOverlay(
                 const sSteps = 24
                 for (let k = 0; k < sSteps; k++) {
                     const ka = (k / sSteps) * Math.PI * 2
-                    plotS(axS + Math.cos(ka) * shockR, ayS + Math.sin(ka) * shockR * 0.76, k % 2 === 0 ? "#FFFFFF" : "#7DD3FC", shockA)
+                    plotS(axS + Math.cos(ka) * shockR, ayS + Math.sin(ka) * shockR * 0.76, k % 2 === 0 ? "#FFFFFF" : "#94A3B8", shockA)
                 }
             }
         }
@@ -14939,16 +15654,16 @@ function drawHdDomainExpansionOverlay(
                     const lx = u1 * u1 * handSx + 2 * u1 * f * ctrlX + f * f * dkSx
                     const ly = u1 * u1 * handSy + 2 * u1 * f * ctrlY + f * f * zenY
                     const wave = Math.sin(f * 14 - t * 24) * 2.5 * px
-                    plotS(lx, ly + wave * 0.35, s % 3 === 0 ? "#FFFFFF" : s % 2 === 0 ? "#FDE047" : "#7DD3FC", leyA * (0.65 + 0.35 * Math.sin(f * Math.PI)))
+                    plotS(lx, ly + wave * 0.35, s % 3 === 0 ? "#FFFFFF" : s % 2 === 0 ? "#EF233C" : "#94A3B8", leyA * (0.65 + 0.35 * Math.sin(f * Math.PI)))
                     if (s % 4 === 0) {
                         const beadF = (f + t * 1.4) % 1
                         const b1 = 1 - beadF
                         const bxP = b1 * b1 * handSx + 2 * b1 * beadF * ctrlX + beadF * beadF * dkSx
                         const byP = b1 * b1 * handSy + 2 * b1 * beadF * ctrlY + beadF * beadF * zenY
-                        drawDiamondStarS(bxP, byP, px * 2.2, "#FFFFFF", "#7DD3FC", leyA * Math.sin(beadF * Math.PI))
+                        drawDiamondStarS(bxP, byP, px * 2.2, "#FFFFFF", "#94A3B8", leyA * Math.sin(beadF * Math.PI))
                     }
                 }
-                drawDiamondStarS(handSx, handSy, px * 3.5, "#FFFFFF", "#FDE047", leyA * 0.92)
+                drawDiamondStarS(handSx, handSy, px * 3.5, "#FFFFFF", "#EF233C", leyA * 0.92)
             }
         }
 
@@ -14957,12 +15672,12 @@ function drawHdDomainExpansionOverlay(
             const pylonCx = dkSx + wDir * (gateRx * 1.18)
             const pylonCy = zenY - Math.sin(t * 2.4 + wDir) * 2.5 * pxPerArt
             const pLen = 18 * scale * pxPerArt * (0.55 + 0.45 * gateOpen)
-            drawSegS(pylonCx, pylonCy - pLen * 0.45, pylonCx + wDir * 7 * pxPerArt, pylonCy - pLen * 0.72, "#FFFFFF", "#7DD3FC", gateOpen * 0.92)
-            drawSegS(pylonCx, pylonCy + pLen * 0.65, pylonCx + wDir * 7 * pxPerArt, pylonCy - pLen * 0.72, "#FDE047", "#E0F2FE", gateOpen * 0.84)
-            drawSegS(pylonCx, pylonCy - pLen * 0.45, pylonCx, pylonCy + pLen * 0.75, "#FFFFFF", "#FDE047", gateOpen * 0.94)
-            drawDiamondStarS(pylonCx, pylonCy, px * 3.2, "#FFFFFF", "#7DD3FC", gateOpen * 0.95)
+            drawSegS(pylonCx, pylonCy - pLen * 0.45, pylonCx + wDir * 7 * pxPerArt, pylonCy - pLen * 0.72, "#FFFFFF", "#94A3B8", gateOpen * 0.92)
+            drawSegS(pylonCx, pylonCy + pLen * 0.65, pylonCx + wDir * 7 * pxPerArt, pylonCy - pLen * 0.72, "#EF233C", "#E2E8F0", gateOpen * 0.84)
+            drawSegS(pylonCx, pylonCy - pLen * 0.45, pylonCx, pylonCy + pLen * 0.75, "#FFFFFF", "#EF233C", gateOpen * 0.94)
+            drawDiamondStarS(pylonCx, pylonCy, px * 3.2, "#FFFFFF", "#94A3B8", gateOpen * 0.95)
             // Subtle descending tether into Kraken focus column
-            drawSegS(pylonCx, pylonCy + pLen * 0.68, dkSx + wDir * gateRx * 0.35, crownY, "#7DD3FC", "#FDE047", gateOpen * 0.42, 0.45)
+            drawSegS(pylonCx, pylonCy + pLen * 0.68, dkSx + wDir * gateRx * 0.35, crownY, "#94A3B8", "#EF233C", gateOpen * 0.42, 0.45)
         }
 
         // 3-Tier Concentric HD Sacred Geometry Magic Circles
@@ -14986,7 +15701,7 @@ function drawHdDomainExpansionOverlay(
             const aimU = (eu - 0.435) / 0.025
             const dropY = zenY + easeOutCubic(Math.min(1, aimU * 1.25)) * (impBaseY - zenY)
             const aimA = aimU < 0.82 ? 0.95 : (1 - (aimU - 0.82) / 0.18) * 0.95
-            drawSegS(dkSx, zenY, dkSx, dropY, "#FFFFFF", "#E0F2FE", aimA)
+            drawSegS(dkSx, zenY, dkSx, dropY, "#FFFFFF", "#E2E8F0", aimA)
             const cSteps = Math.max(12, Math.round((dropY - zenY) / (px * 2)))
             for (let s = 0; s <= cSteps; s++) {
                 const f = s / cSteps
@@ -14994,10 +15709,10 @@ function drawHdDomainExpansionOverlay(
                 const amp = (7.0 * (1 - aimU * 0.6) * scale) * pxPerArt
                 const x1 = dkSx + Math.sin(f * 18 - t * 34) * amp
                 const x2 = dkSx - Math.sin(f * 18 - t * 34) * amp
-                plotS(x1, yS, "#FDE047", aimA * 0.88)
-                plotS(x2, yS, "#7DD3FC", aimA * 0.88)
+                plotS(x1, yS, "#EF233C", aimA * 0.88)
+                plotS(x2, yS, "#94A3B8", aimA * 0.88)
             }
-            drawDiamondStarS(dkSx, dropY, px * 4.5, "#FFFFFF", "#FDE047", aimA)
+            drawDiamondStarS(dkSx, dropY, px * 4.5, "#FFFFFF", "#EF233C", aimA)
         }
 
         // Colossal Cathedral Judgement Beam VFX (0.455..0.725)
@@ -15046,12 +15761,12 @@ function drawHdDomainExpansionOverlay(
                     if (Math.cos(ph + hOff) >= -0.1) {
                         const hxC = dkSx + Math.sin(ph + hOff) * curHW * 1.18
                         plotS(hxC, pyS, "#FFFFFF", beamFade * 0.94, 1.2)
-                        plotS(hxC + px, pyS, "#E0F2FE", beamFade * 0.84)
+                        plotS(hxC + px, pyS, "#E2E8F0", beamFade * 0.84)
                     }
                     if (Math.cos(-ph * 0.85 + hOff + 1.1) >= -0.1) {
                         const hxG = dkSx + Math.sin(-ph * 0.85 + hOff + 1.1) * curHW * 1.08
-                        plotS(hxG, pyS, "#FEF9C3", beamFade * 0.94, 1.2)
-                        plotS(hxG - px, pyS, "#FDE047", beamFade * 0.82)
+                        plotS(hxG, pyS, "#F8FAFC", beamFade * 0.94, 1.2)
+                        plotS(hxG - px, pyS, "#EF233C", beamFade * 0.82)
                     }
                 }
             }
@@ -15066,7 +15781,7 @@ function drawHdDomainExpansionOverlay(
                 for (let rs = 0; rs < rSteps; rs++) {
                     const ra = (rs / rSteps) * Math.PI * 2 + t * 4.4
                     const sinA = Math.sin(ra)
-                    const col = sinA >= 0 ? (rs % 4 === 0 ? "#FFFFFF" : rs % 2 === 0 ? "#FDE047" : "#E0F2FE") : "#BAE6FD"
+                    const col = sinA >= 0 ? (rs % 4 === 0 ? "#FFFFFF" : rs % 2 === 0 ? "#EF233C" : "#E2E8F0") : "#CBD5E1"
                     plotS(dkSx + Math.cos(ra) * rRx, ry + sinA * rRy, col, beamFade * (sinA >= 0 ? 0.94 : 0.42))
                 }
             }
@@ -15081,16 +15796,16 @@ function drawHdDomainExpansionOverlay(
                 const spx = dkSx + side * spDist + Math.sin(t * 5 + sp) * 1.6 * pxPerArt
                 const spA = beamFade * (0.72 + 0.28 * Math.sin(t * 14 + sp))
                 if (sp % 5 === 0) {
-                    drawDiamondStarS(spx, spy, px * 2.6, "#FFFFFF", sp % 2 === 0 ? "#7DD3FC" : "#FDE047", spA)
+                    drawDiamondStarS(spx, spy, px * 2.6, "#FFFFFF", sp % 2 === 0 ? "#94A3B8" : "#EF233C", spA)
                 } else {
-                    plotS(spx, spy, sp % 3 === 0 ? "#FDE047" : "#E0F2FE", spA, sp % 2 === 0 ? 1.2 : 1)
+                    plotS(spx, spy, sp % 3 === 0 ? "#EF233C" : "#E2E8F0", spA, sp % 2 === 0 ? 1.2 : 1)
                 }
             }
 
             // High-Voltage Judgement Bolts crackling across the Cathedral Beam
             if (Math.sin(t * 26) > -0.55) {
-                drawBoltS(dkSx - coreHW * 0.85, beamTopY + px * 2, dkSx + coreHW * 0.78, dkSy + 36 * scale * pxPerArt, 11.4, "#FFFFFF", "#7DD3FC", beamFade * 0.92, 3.8)
-                drawBoltS(dkSx + coreHW * 0.85, beamTopY + px * 2, dkSx - coreHW * 0.78, dkSy + 40 * scale * pxPerArt, 15.8, "#FFFBEB", "#FDE047", beamFade * 0.88, 3.6)
+                drawBoltS(dkSx - coreHW * 0.85, beamTopY + px * 2, dkSx + coreHW * 0.78, dkSy + 36 * scale * pxPerArt, 11.4, "#FFFFFF", "#94A3B8", beamFade * 0.92, 3.8)
+                drawBoltS(dkSx + coreHW * 0.85, beamTopY + px * 2, dkSx - coreHW * 0.78, dkSy + 40 * scale * pxPerArt, 15.8, "#FFF1F2", "#EF233C", beamFade * 0.88, 3.6)
             }
 
             // Triple Ground Consecration Shockwaves & Arcing Plasma Plumes
@@ -15100,11 +15815,11 @@ function drawHdDomainExpansionOverlay(
                 const wSteps = 44
                 for (let k = 0; k < wSteps; k++) {
                     const wa = (k / wSteps) * Math.PI * 2
-                    plotS(dkSx + Math.cos(wa) * wRx, impBaseY - 2 * pxPerArt + Math.sin(wa) * 5.6 * scale * pxPerArt, k % 2 === 0 ? "#FFFFFF" : k % 3 === 0 ? "#E0F2FE" : "#FDE047", beamFade * (1 - wU) * 0.90)
+                    plotS(dkSx + Math.cos(wa) * wRx, impBaseY - 2 * pxPerArt + Math.sin(wa) * 5.6 * scale * pxPerArt, k % 2 === 0 ? "#FFFFFF" : k % 3 === 0 ? "#E2E8F0" : "#EF233C", beamFade * (1 - wU) * 0.90)
                 }
             }
-            drawDiamondStarS(dkSx, dkSy + 2 * scale * pxPerArt, coreHW * 1.35, "#FFFFFF", "#7DD3FC", beamFade * 0.72)
-            drawDiamondStarS(dkSx, impBaseY - px * 2, coreHW * 1.25, "#FFFFFF", "#FDE047", beamFade * 0.82)
+            drawDiamondStarS(dkSx, dkSy + 2 * scale * pxPerArt, coreHW * 1.35, "#FFFFFF", "#94A3B8", beamFade * 0.72)
+            drawDiamondStarS(dkSx, impBaseY - px * 2, coreHW * 1.25, "#FFFFFF", "#EF233C", beamFade * 0.82)
         }
     }
 
@@ -15125,9 +15840,9 @@ function drawHdDomainExpansionOverlay(
             const ayS = dkSy + seedY - lifeP * (40 + (a % 4) * 8) * scale * pxPerArt
             const alphaA = Math.sin(lifeP * Math.PI) * ashWindow * (isPause ? 0.68 : 0.90)
             if (a % 7 === 0) {
-                drawDiamondStarS(axS, ayS, px * 2, "#FFFFFF", a % 2 === 0 ? "#7DD3FC" : "#FDE047", alphaA * 0.82)
+                drawDiamondStarS(axS, ayS, px * 2, "#FFFFFF", a % 2 === 0 ? "#94A3B8" : "#EF233C", alphaA * 0.82)
             } else {
-                plotS(axS, ayS, a % 4 === 0 ? "#7DD3FC" : a % 2 === 0 ? "#FDE047" : "#FB7185", alphaA)
+                plotS(axS, ayS, a % 4 === 0 ? "#94A3B8" : a % 2 === 0 ? "#EF233C" : "#FF2A42", alphaA)
             }
         }
     }
@@ -15153,13 +15868,13 @@ function drawHdDomainExpansionOverlay(
                     cCx + Math.cos(ang) * crackLen,
                     cCy + Math.sin(ang) * crackLen * 0.86,
                     fc * 3.7 + 1.1,
-                    fc % 3 === 0 ? "#FFFFFF" : "#FDE047",
-                    "#7DD3FC",
+                    fc % 3 === 0 ? "#FFFFFF" : "#EF233C",
+                    "#94A3B8",
                     crackA * 0.92,
                     3.6
                 )
             }
-            drawDiamondStarS(cCx, cCy, px * (4 + crackU * 6), "#FFFFFF", "#7DD3FC", crackA)
+            drawDiamondStarS(cCx, cCy, px * (4 + crackU * 6), "#FFFFFF", "#94A3B8", crackA)
         }
 
         // Stage B (0.885..0.948): Imploding Celestial Octagon + 30 Multi-Faceted Tumbling Mirror Shards + Singularity
@@ -15180,7 +15895,7 @@ function drawHdDomainExpansionOverlay(
                     cCx + Math.cos(a1) * impR,
                     cCy + Math.sin(a1) * impR * 0.86,
                     "#FFFFFF",
-                    "#7DD3FC",
+                    "#94A3B8",
                     cFade * 0.94
                 )
                 drawSegS(
@@ -15188,8 +15903,8 @@ function drawHdDomainExpansionOverlay(
                     cCy + Math.sin(a0 - colU * 1.4) * impR * 0.56 * 0.86,
                     cCx + Math.cos(a1 - colU * 1.4) * impR * 0.56,
                     cCy + Math.sin(a1 - colU * 1.4) * impR * 0.56 * 0.86,
-                    "#FDE047",
-                    "#E0F2FE",
+                    "#EF233C",
+                    "#E2E8F0",
                     cFade * 0.84
                 )
             }
@@ -15206,22 +15921,22 @@ function drawHdDomainExpansionOverlay(
                 const v1 = { x: sx + Math.cos(rot + 2.15) * sRad * 0.85, y: sy + Math.sin(rot + 2.15) * sRad * 0.85 }
                 const v2 = { x: sx + Math.cos(rot - 2.05) * sRad * 0.95, y: sy + Math.sin(rot - 2.05) * sRad * 0.95 }
                 ctx.globalAlpha = cFade * 0.84
-                ctx.fillStyle = sh % 3 === 0 ? "#1E1B4B" : "#3B0764"
+                ctx.fillStyle = sh % 3 === 0 ? "#0D111A" : "#240812"
                 ctx.beginPath()
                 ctx.moveTo(snap(v0.x), snap(v0.y))
                 ctx.lineTo(snap(v1.x), snap(v1.y))
                 ctx.lineTo(snap(v2.x), snap(v2.y))
                 ctx.closePath()
                 ctx.fill()
-                const edgeCol = sh % 3 === 0 ? "#E0F2FE" : sh % 2 === 0 ? "#FDE047" : "#FFFFFF"
-                drawSegS(v0.x, v0.y, v1.x, v1.y, edgeCol, "#7DD3FC", cFade * 0.96, 0.9)
-                drawSegS(v1.x, v1.y, v2.x, v2.y, "#7DD3FC", edgeCol, cFade * 0.86, 0.9)
+                const edgeCol = sh % 3 === 0 ? "#E2E8F0" : sh % 2 === 0 ? "#EF233C" : "#FFFFFF"
+                drawSegS(v0.x, v0.y, v1.x, v1.y, edgeCol, "#94A3B8", cFade * 0.96, 0.9)
+                drawSegS(v1.x, v1.y, v2.x, v2.y, "#94A3B8", edgeCol, cFade * 0.86, 0.9)
                 drawSegS(v2.x, v2.y, v0.x, v0.y, "#FFFFFF", edgeCol, cFade * 0.96, 0.9)
             }
 
             if (colU > 0.52) {
                 const popU = (colU - 0.52) / 0.48
-                drawDiamondStarS(cCx, cCy, (8 + popU * 24) * scale * pxPerArt, "#FFFFFF", "#FDE047", popU * 0.98)
+                drawDiamondStarS(cCx, cCy, (8 + popU * 24) * scale * pxPerArt, "#FFFFFF", "#EF233C", popU * 0.98)
             }
         }
 
@@ -15237,7 +15952,7 @@ function drawHdDomainExpansionOverlay(
                 const wSteps = Math.max(48, Math.round((snapR * 3.2) / px))
                 for (let k = 0; k < wSteps; k++) {
                     const ang = (k / wSteps) * Math.PI * 2
-                    plotS(cCx + Math.cos(ang) * snapR, cCy + Math.sin(ang) * snapR * 0.82, k % 3 === 0 ? "#FFFFFF" : k % 2 === 0 ? "#FDE047" : "#E0F2FE", wA)
+                    plotS(cCx + Math.cos(ang) * snapR, cCy + Math.sin(ang) * snapR * 0.82, k % 3 === 0 ? "#FFFFFF" : k % 2 === 0 ? "#EF233C" : "#E2E8F0", wA)
                 }
             }
             const kWaterSx = toScreenX(kx)
@@ -15248,10 +15963,10 @@ function drawHdDomainExpansionOverlay(
                 const pA = (1 - prU) * (pr === 0 ? 0.78 : 0.56)
                 for (let k = 0; k < 40; k++) {
                     const a = (k / 40) * Math.PI * 2
-                    plotS(kWaterSx + Math.cos(a) * purRx, kWaterSy + Math.sin(a) * 4.2 * scale * pxPerArt, k % 2 === 0 ? "#E0F2FE" : "#FEF9C3", pA)
+                    plotS(kWaterSx + Math.cos(a) * purRx, kWaterSy + Math.sin(a) * 4.2 * scale * pxPerArt, k % 2 === 0 ? "#E2E8F0" : "#F8FAFC", pA)
                 }
             }
-            drawDiamondStarS(cCx, cCy, (20 - snapU * 17) * scale * pxPerArt, "#FFFFFF", "#FDE047", (1 - snapU) * 0.96)
+            drawDiamondStarS(cCx, cCy, (20 - snapU * 17) * scale * pxPerArt, "#FFFFFF", "#EF233C", (1 - snapU) * 0.96)
         }
     }
 
@@ -15390,7 +16105,7 @@ function drawHdDimensionalRiftOverlay(
             const hA = rt.crackAlpha * 0.86
             drawSegS(x0, y0, x0 + (xm - x0) * p1, y0 + (ym - y0) * p1, "#FFF1F2", "#FB7185", hA, 0.9)
             if (p2 > 0.05) {
-                drawSegS(xm, ym, xm + (x2 - xm) * p2, ym + (y2 - ym) * p2, "#FB7185", "#7C3AED", hA * 0.72, 0.85)
+                drawSegS(xm, ym, xm + (x2 - xm) * p2, ym + (y2 - ym) * p2, "#FB7185", "#9F1239", hA * 0.72, 0.85)
             }
         }
     }
@@ -15414,7 +16129,7 @@ function drawHdDimensionalRiftOverlay(
                 const sx = riftSx + Math.cos(ang) * rx
                 const sy = riftSy + Math.sin(ang) * ry
                 if (inExposedFigureBox(sx, sy)) continue
-                const col = k % 4 === 0 ? "#FFF1F2" : k % 2 === 0 ? "#FB7185" : "#7C3AED"
+                const col = k % 4 === 0 ? "#FFF1F2" : k % 2 === 0 ? "#FB7185" : "#BE123C"
                 plotS(sx, sy, col, ringA)
             }
         }
@@ -15443,7 +16158,7 @@ function drawHdDimensionalRiftOverlay(
             if (st % 6 === 0) {
                 drawDiamondStarS(sx, sy, px * 2.1, "#FFF1F2", "#FDA4AF", twinkle * envAlpha * 0.85)
             } else {
-                plotS(sx, sy, st % 2 === 0 ? "#FDA4AF" : "#C084FC", twinkle * envAlpha * 0.88)
+                plotS(sx, sy, st % 2 === 0 ? "#FDA4AF" : "#CBD5E1", twinkle * envAlpha * 0.88)
             }
         }
 
@@ -15479,7 +16194,7 @@ function drawHdDimensionalRiftOverlay(
                 const sy = toScreenY(rt.riftY + dy)
                 const rA = Math.sin(rpU * Math.PI) * envAlpha * 0.86
                 plotS(sx, sy, rp % 2 === 0 ? "#FFF1F2" : "#FDA4AF", rA)
-                plotS(sx + clipSide * px, sy + px, "#C026D3", rA * 0.58)
+                plotS(sx + clipSide * px, sy + px, "#BE123C", rA * 0.58)
             }
         }
 
@@ -15507,7 +16222,7 @@ function drawHdDimensionalRiftOverlay(
             const v2y = cy + Math.sin(rot - 2.1) * sRad * 0.95
 
             ctx.globalAlpha = shAlpha * 0.86
-            ctx.fillStyle = sh % 3 === 0 ? "#090112" : "#22062E"
+            ctx.fillStyle = sh % 3 === 0 ? "#06070A" : "#181C22"
             ctx.beginPath()
             ctx.moveTo(snap(v0x), snap(v0y))
             ctx.lineTo(snap(v1x), snap(v1y))
@@ -15516,8 +16231,8 @@ function drawHdDimensionalRiftOverlay(
             ctx.fill()
 
             const edgeCol = sh % 3 === 0 ? "#FFF1F2" : "#FB7185"
-            drawSegS(v0x, v0y, v1x, v1y, edgeCol, "#BE185D", shAlpha, 0.95)
-            drawSegS(v1x, v1y, v2x, v2y, "#C026D3", edgeCol, shAlpha * 0.75, 0.9)
+            drawSegS(v0x, v0y, v1x, v1y, edgeCol, "#9F1239", shAlpha, 0.95)
+            drawSegS(v1x, v1y, v2x, v2y, "#BE123C", edgeCol, shAlpha * 0.75, 0.9)
             drawSegS(v2x, v2y, v0x, v0y, "#FFF1F2", edgeCol, shAlpha, 0.95)
         }
     }
@@ -15535,7 +16250,7 @@ function drawHdDimensionalRiftOverlay(
                 plotS(
                     handSx + Math.cos(ang) * ringR,
                     handSy + Math.sin(ang) * ringR,
-                    k % 4 === 0 ? "#FFF1F2" : k % 2 === 0 ? "#FB7185" : "#9333EA",
+                    k % 4 === 0 ? "#FFF1F2" : k % 2 === 0 ? "#FB7185" : "#BE123C",
                     sumA * 0.85
                 )
             }
@@ -15555,7 +16270,7 @@ function drawHdDimensionalRiftOverlay(
                 const tx = riftSx + Math.cos(a0 - 0.16) * tailRad * 0.86
                 const ty = riftSy + Math.sin(a0 - 0.16) * tailRad * 1.15
                 const mA = Math.sin(pp * Math.PI) * vacA
-                drawSegS(tx, ty, sx, sy, p % 3 === 0 ? "#FFF1F2" : "#FB7185", "#7C3AED", mA * 0.88, 0.9)
+                drawSegS(tx, ty, sx, sy, p % 3 === 0 ? "#FFF1F2" : "#FB7185", "#9F1239", mA * 0.88, 0.9)
             }
         }
     }
@@ -15574,7 +16289,7 @@ function drawHdDimensionalRiftOverlay(
                 plotS(
                     riftSx + Math.cos(ang) * collapseR * 0.88,
                     riftSy + Math.sin(ang) * collapseR * 1.15,
-                    k % 3 === 0 ? "#FFF1F2" : k % 2 === 0 ? "#FDA4AF" : "#9333EA",
+                    k % 3 === 0 ? "#FFF1F2" : k % 2 === 0 ? "#FDA4AF" : "#BE123C",
                     cA * 0.86
                 )
             }
@@ -15664,32 +16379,32 @@ function drawHdGateBarrageOverlay(
     const u32 = hdGateU32!
 
     const GATE_PAL_GOLD = {
-        outline: pack("#1C0A04"),
+        outline: pack("#06070A"),
         blaze: pack("#FFFFFF"),
-        core: pack("#FEF08A"),
-        mid: pack("#F59E0B"),
-        deep: pack("#9F1239"),
+        core: pack("#E2E8F0"),
+        mid: pack("#94A3B8"),
+        deep: pack("#690E22"),
     }
     const GATE_PAL_CRIMSON = {
-        outline: pack("#0B0104"),
-        blaze: pack("#FFE4E6"),
-        core: pack("#FB7185"),
-        mid: pack("#E11D48"),
-        deep: pack("#4A0819"),
+        outline: pack("#06070A"),
+        blaze: pack("#FFF1F2"),
+        core: pack("#FF3B5C"),
+        mid: pack("#EF233C"),
+        deep: pack("#1E2532"),
     }
     const GATE_PAL_CYAN = {
-        outline: pack("#060D1A"),
+        outline: pack("#06070A"),
         blaze: pack("#FFFFFF"),
-        core: pack("#E0F2FE"),
-        mid: pack("#38BDF8"),
-        deep: pack("#1E3A8A"),
+        core: pack("#F1F5F9"),
+        mid: pack("#94A3B8"),
+        deep: pack("#334155"),
     }
     const GATE_PAL_VOID = {
-        outline: pack("#07010E"),
-        blaze: pack("#FAF5FF"),
-        core: pack("#E879F9"),
-        mid: pack("#9333EA"),
-        deep: pack("#2E1065"),
+        outline: pack("#06070A"),
+        blaze: pack("#FFE4E8"),
+        core: pack("#FF2A42"),
+        mid: pack("#88132B"),
+        deep: pack("#181C26"),
     }
 
     const getRelicAuraPal = (kind: LegendaryWeaponKind, isGrand: boolean) => {
@@ -17265,21 +17980,21 @@ function drawHdCycloneTempestOverlay(
     const u32 = hdCycloneU32!
 
     const CYC_PAL = {
-        outline: pack("#090105"),
-        voidDeep: pack("#140209"),
-        abyss: pack("#2D0411"),
-        shadow: pack("#580920"),
+        outline: pack("#06070A"),
+        voidDeep: pack("#0E111A"),
+        abyss: pack("#1E2532"),
+        shadow: pack("#4A0B1B"),
         mid: pack("#9F1239"),
-        crimson: pack("#E11D48"),
-        lit: pack("#FB7185"),
-        crest: pack("#FFE4E6"),
+        crimson: pack("#EF233C"),
+        lit: pack("#FF3B5C"),
+        crest: pack("#FFF1F2"),
         whiteHot: pack("#FFFFFF"),
-        goldCore: pack("#FEF08A"),
-        goldMid: pack("#F59E0B"),
-        cyanArc: pack("#67E8F9"),
-        cyanDeep: pack("#0EA5E9"),
-        violetArc: pack("#E879F9"),
-        violetDeep: pack("#7E22CE"),
+        goldCore: pack("#CBD5E1"),
+        goldMid: pack("#94A3B8"),
+        cyanArc: pack("#E2E8F0"),
+        cyanDeep: pack("#475569"),
+        violetArc: pack("#FF4D6D"),
+        violetDeep: pack("#690E22"),
         foam: pack("#F8FAFC"),
     }
 
@@ -17984,21 +18699,21 @@ function drawHdCombatDuelOverlay(
     const colToCss = (c: number) => `rgb(${c & 0xff},${(c >>> 8) & 0xff},${(c >>> 16) & 0xff})`
 
     const CSS = {
-        voidDeep: "#0B0107",
-        voidPlum: "#1C0318",
-        obsidian: "#07020D",
+        voidDeep: "#06070A",
+        voidPlum: "#161B24",
+        obsidian: "#0A0C12",
         white: "#FFFFFF",
-        goldWhite: "#FFFBEB",
-        goldBright: "#FDE047",
-        goldDeep: "#F59E0B",
-        crimsonBright: "#FB7185",
-        crimsonMid: "#E11D48",
-        crimsonDark: "#9F1239",
-        magenta: "#E879F9",
-        violet: "#A855F7",
-        violetDeep: "#6B21A8",
-        cyanCore: "#67E8F9",
-        cyanDeep: "#0EA5E9",
+        goldWhite: "#F8FAFC",
+        goldBright: "#CBD5E1",
+        goldDeep: "#94A3B8",
+        crimsonBright: "#FF3B5C",
+        crimsonMid: "#EF233C",
+        crimsonDark: "#690E22",
+        magenta: "#FF2A42",
+        violet: "#B91C3C",
+        violetDeep: "#4A0816",
+        cyanCore: "#E2E8F0",
+        cyanDeep: "#64748B",
         foam: "#F8FAFC",
     }
 
@@ -18865,23 +19580,23 @@ function drawHdSorceryEncounterOverlay(
     const snapScr = (v: number) => Math.round(v / px) * px
 
     const CSS = {
-        voidDeep: "#0B0107",
-        voidPlum: "#1C0318",
-        obsidian: "#07020D",
+        voidDeep: "#06070A",
+        voidPlum: "#1C1F26",
+        obsidian: "#0A0B0E",
         white: "#FFFFFF",
-        ivWhite: "#FFFBEB",
-        goldWhite: "#FFFBEB",
-        goldBright: "#FDE047",
-        goldMid: "#F59E0B",
-        crimsonBright: "#FB7185",
-        crimsonMid: "#E11D48",
-        crimsonDark: "#9F1239",
-        magenta: "#E879F9",
-        violet: "#A855F7",
-        violetDeep: "#6B21A8",
-        cyanCore: "#67E8F9",
-        cyanDeep: "#0EA5E9",
-        steelEdge: "#F1F5F9",
+        ivWhite: "#F8FAFC",
+        goldWhite: "#F8FAFC",
+        goldBright: "#CBD5E1",
+        goldMid: "#94A3B8",
+        crimsonBright: "#FF3B5C",
+        crimsonMid: "#EF233C",
+        crimsonDark: "#690E22",
+        magenta: "#FF2A42",
+        violet: "#BE123C",
+        violetDeep: "#4A0816",
+        cyanCore: "#E2E8F0",
+        cyanDeep: "#64748B",
+        steelEdge: "#F8FAFC",
         steelMid: "#94A3B8",
     }
 
@@ -19301,6 +20016,15 @@ function drawHdSorceryEncounterOverlay(
         const cageX = Math.round(life.encounterOriginX)
         const cageY = Math.max(14, Math.min(hzTop - 14, Math.round(life.encounterOriginY)))
 
+        const SOV_CSS = {
+            voidDeep: "#06070A",
+            white: "#FFFFFF",
+            goldBright: "#CBD5E1",
+            crimsonBright: "#FF3B5C",
+            magenta: "#FF2A42",
+            violet: "#B91C3C",
+            cyanCore: "#E2E8F0",
+        }
         if (ek === "sovereign_apocalypse") {
             const zenX = Math.round(Math.max(46, Math.min(artW - 46, headX)))
             const zenY = Math.round(Math.max(20, Math.min(hzTop - 16, waterY - 37 * scale)))
@@ -19326,29 +20050,29 @@ function drawHdSorceryEncounterOverlay(
                     const nRing = 20
                     for (let k = 0; k < nRing; k++) {
                         const a = (k / nRing) * Math.PI * 2 + t * 4.2
-                        plotPx(scx + Math.cos(a) * orbR * scaleArtToScr, scy + Math.sin(a) * orbR * scaleArtToScr, k % 2 === 0 ? CSS.white : CSS.magenta, sFade * 0.94)
+                        plotPx(scx + Math.cos(a) * orbR * scaleArtToScr, scy + Math.sin(a) * orbR * scaleArtToScr, k % 2 === 0 ? SOV_CSS.white : SOV_CSS.magenta, sFade * 0.94)
                     }
-                    drawHdStar(dp.x, dp.y, orbR * 0.9, orbR * 0.45, CSS.white, CSS.magenta, CSS.violet, sFade * 0.88)
+                    drawHdStar(dp.x, dp.y, orbR * 0.9, orbR * 0.45, SOV_CSS.white, SOV_CSS.magenta, SOV_CSS.violet, sFade * 0.88)
                     if (eu >= 0.34 && eu < 0.585) {
                         const chgU = (eu - 0.34) / 0.245
-                        drawHdHyperBeam(dp.x, dp.y, zenX, zenY, (0.9 + chgU * 0.8) * scale * dp.s, sFade * 0.88, i * 1.4, CSS.white, CSS.magenta, CSS.violet)
+                        drawHdHyperBeam(dp.x, dp.y, zenX, zenY, (0.9 + chgU * 0.8) * scale * dp.s, sFade * 0.88, i * 1.4, SOV_CSS.white, SOV_CSS.magenta, SOV_CSS.violet)
                     }
                 }
                 if (eu >= 0.16 && eu < 0.585) {
                     const riftFade = Math.min(1, (eu - 0.16) / 0.08)
-                    drawHdStar(zenX, zenY, 16 * scale * riftFade, 9 * scale * riftFade, CSS.white, CSS.magenta, CSS.violet, 0.92 * sFade)
+                    drawHdStar(zenX, zenY, 16 * scale * riftFade, 9 * scale * riftFade, SOV_CSS.white, SOV_CSS.magenta, SOV_CSS.violet, 0.92 * sFade)
                 }
             }
             if (eu >= 0.58 && eu < 0.625) {
                 const cU = (eu - 0.58) / 0.045
-                drawHdParryHex(zenX, waterY - 14 * scale, -1, Math.min(0.95, cU), 1.0, CSS.white, CSS.crimsonBright)
-                drawHdParryHex(zenX, waterY - 14 * scale, 1, Math.min(0.95, cU), 1.0, CSS.white, CSS.crimsonBright)
+                drawHdParryHex(zenX, waterY - 14 * scale, -1, Math.min(0.95, cU), 1.0, SOV_CSS.white, SOV_CSS.crimsonBright)
+                drawHdParryHex(zenX, waterY - 14 * scale, 1, Math.min(0.95, cU), 1.0, SOV_CSS.white, SOV_CSS.crimsonBright)
             }
             if (eu >= 0.58 && eu < 0.88) {
                 const detU = (eu - 0.58) / 0.30
                 const pilEnv = detU < 0.07 ? easeOutCubic(detU / 0.07) : detU > 0.64 ? Math.max(0, 1 - (detU - 0.64) / 0.36) : 1
                 const reach = detU < 0.06 ? easeOutCubic(detU / 0.06) : 1
-                drawHdHyperBeam(zenX, 4 * scale, zenX, (waterY + 2) * reach, 9.5 * scale * pilEnv, pilEnv * 0.96, 3.7, CSS.voidDeep, CSS.white, CSS.magenta)
+                drawHdHyperBeam(zenX, 4 * scale, zenX, (waterY + 2) * reach, 9.5 * scale * pilEnv, pilEnv * 0.96, 3.7, SOV_CSS.voidDeep, SOV_CSS.white, SOV_CSS.magenta)
                 for (let sr = 0; sr < 6; sr++) {
                     const srP = (detU * 2.8 + sr * 0.166) % 1
                     const srY = srP * waterY * reach
@@ -19358,11 +20082,11 @@ function drawHdSorceryEncounterOverlay(
                     const scX = toScreenX(zenX)
                     for (let k = 0; k < 28; k++) {
                         const a = (k / 28) * Math.PI * 2 + t * 5
-                        plotPx(scX + Math.cos(a) * rx, scY + Math.sin(a) * ry, k % 2 === 0 ? CSS.white : CSS.magenta, pilEnv * 0.90)
+                        plotPx(scX + Math.cos(a) * rx, scY + Math.sin(a) * ry, k % 2 === 0 ? SOV_CSS.white : SOV_CSS.magenta, pilEnv * 0.90)
                     }
                 }
                 if (detU < 0.60) {
-                    drawHdBurst(zenX, waterY - 6 * scale, detU / 0.60, 62 * scale, 7.1, 1.0, CSS.magenta, CSS.crimsonBright)
+                    drawHdBurst(zenX, waterY - 6 * scale, detU / 0.60, 62 * scale, 7.1, 1.0, SOV_CSS.magenta, SOV_CSS.crimsonBright)
                 }
             }
         } else if (ek === "sovereign_astral_orrery") {
@@ -19391,8 +20115,8 @@ function drawHdSorceryEncounterOverlay(
                         const pA = satPts[i]
                         const pStar = satPts[(i + 2) % 5]
                         const pRing = satPts[(i + 1) % 5]
-                        drawHdLightning(pA.x, pA.y, pStar.x, pStar.y, i * 1.9, CSS.white, CSS.goldBright, webA * 0.88, 0.7)
-                        drawHdLightning(pA.x, pA.y, pRing.x, pRing.y, i * 2.5, CSS.cyanCore, CSS.crimsonBright, webA * 0.76, 0.5)
+                        drawHdLightning(pA.x, pA.y, pStar.x, pStar.y, i * 1.9, SOV_CSS.white, SOV_CSS.goldBright, webA * 0.88, 0.7)
+                        drawHdLightning(pA.x, pA.y, pRing.x, pRing.y, i * 2.5, SOV_CSS.cyanCore, SOV_CSS.crimsonBright, webA * 0.76, 0.5)
                     }
                 }
                 for (let i = 0; i < 5; i++) {
@@ -19405,10 +20129,10 @@ function drawHdSorceryEncounterOverlay(
                         const pt = satPts[i]
                         const overX = stageCx + (stageCx - pt.x) * 0.45
                         const overY = coreY + (coreY - pt.y) * 0.45
-                        drawHdHyperBeam(pt.x, pt.y, overX, overY, 2.2 * scale * fireEnv, fireEnv * 0.94, i * 1.9, CSS.white, CSS.goldBright, CSS.cyanCore)
+                        drawHdHyperBeam(pt.x, pt.y, overX, overY, 2.2 * scale * fireEnv, fireEnv * 0.94, i * 1.9, SOV_CSS.white, SOV_CSS.goldBright, SOV_CSS.cyanCore)
                     }
-                    drawHdBurst(stageCx, coreY, Math.min(0.99, fireU * 1.2), 40 * scale, 11.4, fireEnv, CSS.goldBright, CSS.cyanCore)
-                    if (fireU < 0.45) drawHdStar(stageCx, coreY, 24 * scale * (1 - fireU / 0.45), 14 * scale * (1 - fireU / 0.45), CSS.white, CSS.goldBright, CSS.cyanCore, 1 - fireU / 0.45)
+                    drawHdBurst(stageCx, coreY, Math.min(0.99, fireU * 1.2), 40 * scale, 11.4, fireEnv, SOV_CSS.goldBright, SOV_CSS.cyanCore)
+                    if (fireU < 0.45) drawHdStar(stageCx, coreY, 24 * scale * (1 - fireU / 0.45), 14 * scale * (1 - fireU / 0.45), SOV_CSS.white, SOV_CSS.goldBright, SOV_CSS.cyanCore, 1 - fireU / 0.45)
                 }
             }
         } else if (ek === "sovereign_runic_cataclysm") {
@@ -19444,16 +20168,16 @@ function drawHdSorceryEncounterOverlay(
                     drawHdVoidComet(cur.x, cur.y, (cur.x - prev.x) / dl, (cur.y - prev.y) / dl, 2.8 * scale, 16 * scale, 0.98, c * 1.3)
                 } else if (eu >= arrAt && eu < arrAt + 0.095) {
                     const impU = (eu - arrAt) / 0.095
-                    drawHdBurst(txC, tyC, impU, 18 * scale, c * 2.3 + 1.1, 0.98, c % 2 === 0 ? CSS.crimsonBright : CSS.cyanCore, CSS.goldBright)
-                    if (impU < 0.5) drawHdStar(txC, tyC, 11 * scale * (1 - impU), 5.5 * scale, CSS.white, CSS.goldBright, c % 2 === 0 ? CSS.crimsonBright : CSS.cyanCore, 1 - impU * 2)
+                    drawHdBurst(txC, tyC, impU, 18 * scale, c * 2.3 + 1.1, 0.98, c % 2 === 0 ? SOV_CSS.crimsonBright : SOV_CSS.cyanCore, SOV_CSS.goldBright)
+                    if (impU < 0.5) drawHdStar(txC, tyC, 11 * scale * (1 - impU), 5.5 * scale, SOV_CSS.white, SOV_CSS.goldBright, c % 2 === 0 ? SOV_CSS.crimsonBright : SOV_CSS.cyanCore, 1 - impU * 2)
                 }
             }
             if (eu >= 0.66 && eu < 0.88) {
                 const detU = (eu - 0.66) / 0.22
                 const detEnv = detU < 0.14 ? easeOutCubic(detU / 0.14) : Math.max(0, 1 - (detU - 0.14) / 0.86)
-                drawHdHyperBeam(targetCx, 4 * scale, targetCx, waterY + 1, 7.5 * scale * detEnv, detEnv * 0.92, 4.9, CSS.white, CSS.crimsonBright, CSS.goldBright)
-                drawHdBurst(targetCx, targetCy, Math.min(0.99, detU * 1.2), 46 * scale, 5.4, detEnv, CSS.goldBright, CSS.crimsonBright)
-                if (detU < 0.45) drawHdStar(targetCx, targetCy, 26 * scale * (1 - detU / 0.45), 14 * scale * (1 - detU / 0.45), CSS.white, CSS.goldBright, CSS.crimsonBright, 1 - detU / 0.45)
+                drawHdHyperBeam(targetCx, 4 * scale, targetCx, waterY + 1, 7.5 * scale * detEnv, detEnv * 0.92, 4.9, SOV_CSS.white, SOV_CSS.crimsonBright, SOV_CSS.goldBright)
+                drawHdBurst(targetCx, targetCy, Math.min(0.99, detU * 1.2), 46 * scale, 5.4, detEnv, SOV_CSS.goldBright, SOV_CSS.crimsonBright)
+                if (detU < 0.45) drawHdStar(targetCx, targetCy, 26 * scale * (1 - detU / 0.45), 14 * scale * (1 - detU / 0.45), SOV_CSS.white, SOV_CSS.goldBright, SOV_CSS.crimsonBright, 1 - detU / 0.45)
             }
         } else if (ek === "kraken_abyssal_grasp") {
             const oppDir = (-attackDir) as 1 | -1
@@ -20269,11 +20993,12 @@ function drawBloodSkyCreature(
         const pickCol = (col: number) => {
             if (!isGhost) {
                 if (blazeEyes && col === C.eye) return C.eyeBlaze
-                if (blazeEyes && col === C.buckle) return C.goldBright
-                if (blazeEyes && col === C.goldTrim) return C.goldBright
+                if (blazeEyes && col === C.sigilCore) return C.eyeBlaze
+                if (blazeEyes && col === C.buckle) return C.eyeBlaze
+                if (blazeEyes && col === C.capeFiligree) return C.eye
                 return col
             }
-            if (col === C.eye || col === C.buckle || col === C.goldBright) {
+            if (col === C.eye || col === C.sigilCore || col === C.buckle || col === C.capeFiligree) {
                 return ghostAge < 0.42 ? C.trailSpark : ghostAge < 0.75 ? C.trailGlow : C.trailRim
             }
             if (
@@ -20281,569 +21006,692 @@ function drawBloodSkyCreature(
                 col === C.trim ||
                 col === C.lining ||
                 col === C.hairTip ||
+                col === C.boneShade ||
                 col === C.hornBone ||
                 col === C.boneTip ||
-                col === C.capeFiligree ||
                 col === C.armorHighlight ||
-                col === C.goldTrim
+                col === C.armorBevel ||
+                col === C.goldTrim ||
+                col === C.goldBright
             ) {
                 return ghostAge < 0.38 ? C.trailGlow : C.trailRim
             }
             return ghostAge < 0.35 ? C.auraDark : C.trailCore
         }
 
-        // 0. Floating Sovereign Crown Halo Ring rotating behind the Demon Sovereign's horns
+        // 0. Subtle Wide Rear Rune Halo (only when flaring in aura/combat stance so the helm silhouette stays crisp)
         const diveBodyActive = isDivePose && absYaw >= 0.45
-        if (!isGhost && !diveBodyActive) {
-            const haloY = by - 13
-            const haloRx = isAuraStance ? 7.6 : 6.4
-            const haloRy = 2.1
-            const nodeCount = 8
+        if (!isGhost && !diveBodyActive && isAuraStance) {
+            const haloY = by - 18.5
+            const haloRx = 11.4
+            const haloRy = 2.5
+            const nodeCount = 10
             for (let n = 0; n < nodeCount; n++) {
-                const a = (n / nodeCount) * Math.PI * 2 + t * (isAuraStance ? 2.4 : 1.1)
+                const a = (n / nodeCount) * Math.PI * 2 + t * 2.1
                 const sA = Math.sin(a)
-                // Draw back half behind crown; front quarter dots faintly
-                if (sA > 0.35) continue
+                if (sA > 0.22) continue
                 const hx = Math.round(bx + Math.cos(a) * haloRx)
                 const hy = Math.round(haloY + sA * haloRy)
-                const isCard = (n & 1) === 0
-                const hCol = blazeEyes
-                    ? isCard
-                        ? C.eyeBlaze
-                        : C.goldBright
-                    : isCard
-                      ? C.haloRune
-                      : C.goldTrim
-                putPx(hx, hy, hCol)
+                putPx(hx, hy, n % 2 === 0 ? (blazeEyes ? C.eyeBlaze : C.haloRune) : C.rim)
             }
         }
 
-        // 1. Regal Gothic Demon Sovereign Cloak: Imperial Mantle Shroud, Velvet Lining & Multi-Pointed Scalloped Hem
-        const cloakLen = diveBodyActive ? 11.4 : 17.0
-        const startY = diveBodyActive ? by - 4.4 : by - 6.8
-        const steps = isGhost ? 18 : 46
-
-        for (let s = 0; s <= steps; s++) {
-            const u = s / steps
-            const waveL = Math.sin(t * 3.9 - u * 3.4) * (0.45 + u * 1.2)
-            const waveR = Math.cos(t * 3.6 - u * 3.2) * (0.45 + u * 1.2)
-            const waveFront = turnDir > 0 ? waveR : waveL
-            const waveBack = turnDir > 0 ? waveL : waveR
-            const waveSide = Math.sin(t * 4.2 - u * 3.8) * (0.85 + u * 2.15)
-
-            const hemRipple = u > 0.74 ? Math.sin(u * (22 + 2 * sYaw) + t * (3.1 + 0.4 * sYaw)) * (0.45 + 0.15 * sYaw) : 0
-            const yFloat = startY + u * cloakLen + cloakLiftVal * (0.65 + 0.35 * sYaw) * (u * u) + hemRipple
-            const u11 = Math.pow(u, 1.08)
-            const swayFront = cloakTrailVal * 0.46 * u11
-            // Upper imperial shoulder mantle flares slightly wider at u = 0.08..0.28 then drapes wide to the points
-            const shoulderFlare = u < 0.26 ? Math.sin((u / 0.26) * Math.PI) * 1.45 : 0
-
-            const frontEdgeFront =
-                bx + turnDir * (4.6 + shoulderFlare + u * 8.4) + swayFront + turnDir * Math.max(-0.25, waveFront * 1.3)
-            const frontEdgeSide = bx + turnDir * (diveBodyActive ? -0.3 - u * 4.3 : 1.0 - u * 0.25)
-            const frontEdge = frontEdgeFront + (frontEdgeSide - frontEdgeFront) * sYaw
-
-            const backEdgeFront =
-                bx - turnDir * (4.6 + shoulderFlare + u * 8.4) + swayFront - turnDir * Math.max(-0.25, waveBack * 1.3)
-            const desiredBackSide =
-                bx - turnDir * (4.8 + shoulderFlare * 0.7 + u * 7.5) + cloakTrailVal * Math.pow(u, 1.15) - turnDir * waveSide * 1.3
-            const desiredBack = backEdgeFront + (desiredBackSide - backEdgeFront) * sYaw
-
-            const minWidth = (4.6 + shoulderFlare + u * 8.4) * 2 * (1 - sYaw) + (4.5 + u * 6.9) * sYaw
-            const relBack = (frontEdge - desiredBack) * turnDir
-            const backEdge = relBack < minWidth ? frontEdge - turnDir * minWidth : desiredBack
-
-            const py = Math.round(yFloat)
-            const x0 = Math.round(Math.min(frontEdge, backEdge))
-            const x1 = Math.round(Math.max(frontEdge, backEdge))
-            const spanX = backEdge - frontEdge
-            const scallopV = u > 0.74 ? (u - 0.74) / 0.26 : -1
-
-            // Precompute vertical drapery fold columns along this scanline
-            const p1X = Math.round(frontEdge + spanX * (0.17 * (1 - sYaw) + (0.27 + Math.sin(t * 3.6 - u * 3.0) * 0.06) * sYaw))
-            const p2X = Math.round(frontEdge + spanX * (0.37 * (1 - sYaw) + 0.47 * sYaw))
-            const p3X = Math.round(frontEdge + spanX * (0.63 * (1 - sYaw) + 0.68 * sYaw))
-            const p4X = Math.round(frontEdge + spanX * (0.83 * (1 - sYaw) + 0.87 * sYaw))
-
-            for (let px = x0; px <= x1; px++) {
-                const wFrac = Math.abs(spanX) > 0.2 ? Math.max(0, Math.min(1, (px - frontEdge) / spanX)) : 0.5
-
-                // Carve scalloped pointed gothic bat-wing hem arches below u = 0.74
-                let isScallopEdge = false
-                if (scallopV >= 0) {
-                    const archCurve = Math.abs(Math.sin(wFrac * Math.PI * 3))
-                    const sideTaper = sYaw * (1 - wFrac) * 0.36
-                    const maxV = 1.0 - archCurve * 0.64 - sideTaper
-                    if (scallopV > maxV) continue
-                    if (scallopV > maxV - 0.16) isScallopEdge = true
-                }
-
-                if (isGhost) {
-                    const isEdgePx = px === x0 || px === x1 || isScallopEdge
-                    const ghostBody = ghostAge < 0.35 ? C.auraDark : C.trailCore
-                    const ghostEdge = ghostAge < 0.38 ? C.trailGlow : C.trailRim
-                    putPx(px, py, isEdgePx ? ghostEdge : ghostBody, isEdgePx && s % 2 === 0)
-                    if (sYaw > 0.45 && u > 0.28 && u <= 0.74 && Math.abs(cloakLiftVal) > 0.65) {
-                        putPx(px, py + 1, ghostBody)
+        // 1. Dark Knight Sculpted Gothic Cloak Skirt (high-contrast obsidian-to-silver folds, molten crimson inner glow, concave swept flame-horns)
+        const capeSway = cloakTrailVal * 0.45
+        const drawCloakTail = (
+            x0: number,
+            y0: number,
+            cx: number,
+            cy: number,
+            x1: number,
+            y1: number,
+            baseHalfW: number,
+            wAmp: number,
+            wFreq: number,
+            wPhase: number,
+            curlY: number,
+            tone: "ash" | "ashCrimson" | "mixed" | "crimson" | "ember",
+            swayScale: number,
+            liftScale: number,
+            ghostMode: boolean,
+        ) => {
+            const dx = x1 - x0
+            const dy = y1 - y0
+            const approxLen = Math.hypot(dx, dy)
+            const steps = Math.max(9, Math.ceil((ghostMode ? approxLen * 0.72 : approxLen) * 1.85))
+            const maxK = ghostMode ? 0.78 : 1.0
+            for (let s = 0; s <= steps; s++) {
+                const kf = (s / steps) * maxK
+                const inv = 1 - kf
+                const wave = Math.sin(t * wFreq - kf * 2.6 + wPhase) * wAmp * (kf * kf * 0.85 + kf * 0.15)
+                // Graceful final flame-hook curl so zero tails terminate as flat horizontal dashes
+                const curlT = Math.max(0, (kf - 0.64) / 0.36)
+                const curlOff = curlT * curlT * curlY
+                const rawX = inv * inv * x0 + 2 * inv * kf * cx + kf * kf * x1
+                const rawY = inv * inv * y0 + 2 * inv * kf * cy + kf * kf * y1
+                const centerX = rawX + capeSway * swayScale * kf
+                const centerY = rawY + wave + curlOff + cloakLiftVal * liftScale * kf
+                // Tangent normal for crisp perpendicular width tapering smoothly to 1px needle tips
+                const tx = 2 * inv * (cx - x0) + 2 * kf * (x1 - cx)
+                const ty = 2 * inv * (cy - y0) + 2 * kf * (y1 - cy)
+                const tLen = Math.max(0.001, Math.hypot(tx, ty))
+                const nx = -ty / tLen
+                const ny = tx / tLen
+                const halfW = baseHalfW * Math.pow(Math.max(0, 1 - kf), 1.08)
+                const reach = kf > 0.80 ? 0 : Math.ceil(halfW)
+                const isTipPixel = s === steps
+                for (let o = -reach; o <= reach; o++) {
+                    if (o !== 0 && Math.abs(o) > halfW + 0.12) continue
+                    const px = Math.round(centerX + nx * o)
+                    const py = Math.round(centerY + ny * o)
+                    if (ghostMode) {
+                        putPx(px, py, kf > 0.56 || o === -reach ? C.trailRim : C.auraDark, (px + py) % 2 === 0)
+                        continue
                     }
-                    continue
-                }
-
-                // Shaded multi-layer cloth interior: dark velvet base, concave crimson inner lining & crimson-gold filigree
-                const foldRipple = Math.sin(wFrac * Math.PI * 5 + t * 3.8 - u * 4.5)
-                const mantleArc = 0.14 + Math.sin(wFrac * Math.PI) * 0.08
-                const isMantleFiligree = u >= 0.09 && u <= 0.24 && Math.abs(u - mantleArc) < 0.028
-                const isHemBand = u >= 0.69 && u <= 0.74 && Math.sin(wFrac * Math.PI * 6) > -0.15
-                const nearOuterLining = u > 0.40 && (wFrac > 0.85 || (sYaw < 0.62 && wFrac < 0.15))
-                const onPleat =
-                    px === p1X ||
-                    (u > 0.14 && px === p2X) ||
-                    (u > 0.22 && px === p3X) ||
-                    ((sYaw < 0.78 || u > 0.20) && px === p4X)
-
-                let col = C.core
-                if (isScallopEdge || (scallopV >= 0 && (px === x0 || px === x1))) {
-                    const peakArch = Math.abs(Math.sin(wFrac * Math.PI * 3)) < 0.22
-                    col = peakArch ? (blazeEyes ? C.goldBright : C.capeFiligree) : Math.abs(Math.sin(wFrac * Math.PI * 3)) < 0.36 ? C.rim : C.lining
-                } else if (isMantleFiligree) {
-                    col = Math.abs(wFrac - 0.5) > 0.34 ? C.goldTrim : C.capeFiligree
-                } else if (isHemBand && Math.abs(px - p2X) > 1 && Math.abs(px - p3X) > 1) {
-                    col = foldRipple > 0.36 ? C.capeFiligree : foldRipple > 0.0 ? C.rim : C.trim
-                } else if (nearOuterLining && foldRipple > -0.25) {
-                    col = u > 0.62 && foldRipple > 0.32 ? C.capeFiligree : C.lining
-                } else if (onPleat) {
-                    col = u > 0.55 && foldRipple > 0.35 ? C.armorPlate : C.fold
-                } else if (u > 0.36 && foldRipple > 0.52) {
-                    col = C.capeDeep
-                }
-
-                putPx(px, py, col)
-                if (sYaw > 0.45 && u > 0.28 && u <= 0.74 && Math.abs(cloakLiftVal) > 0.65) {
-                    putPx(px, py + 1, C.core)
-                }
-            }
-
-            if (!isGhost && u > 0.06 && u <= 0.74) {
-                const backPx = Math.round(backEdge)
-                const frontPx = Math.round(frontEdge)
-                const backLit = waveBack * (1 - sYaw) + waveSide * sYaw > 0.14 && u > 0.14
-                putPx(backPx, py, backLit ? (u > 0.52 ? C.capeFiligree : C.rim) : C.trim)
-                if (sYaw < 0.55) {
-                    putPx(frontPx, py, waveFront > 0.14 && u > 0.14 ? (u > 0.52 ? C.capeFiligree : C.rim) : C.trim)
-                }
-            }
-        }
-
-        // 1B. Curved Gothic Point Pennants & Flowing Crimson Mantle Scarf
-        if (!isGhost) {
-            const hemY = startY + cloakLen + cloakLiftVal * (0.65 + 0.35 * sYaw)
-            const swayEnd = cloakTrailVal * 0.46
-            const outerSideHemX = bx - turnDir * 12.2 + cloakTrailVal - turnDir * Math.sin(t * 4.2 - 3.8) * 2.5
-            const midSideHemX = (bx - turnDir * 1.4 + outerSideHemX) * 0.5
-            const tipAX = (bx - turnDir * 13.0 + swayEnd) * (1 - sYaw) + outerSideHemX * sYaw
-            const tipBX = (bx + turnDir * 13.0 + swayEnd) * (1 - sYaw) + midSideHemX * sYaw
-            const tipCX = (bx - turnDir * 4.4 + swayEnd) * (1 - sYaw) + (outerSideHemX + turnDir * 3.8) * sYaw
-            const tipDX = (bx + turnDir * 4.4 + swayEnd) * (1 - sYaw) + (midSideHemX - turnDir * 2.4) * sYaw
-
-            const tipWaveL = Math.sin(t * 4.6) * 0.95
-            const tipWaveR = Math.cos(t * 4.3) * 0.95
-            const tipWaveA = (turnDir > 0 ? tipWaveL : tipWaveR) * (1 - sYaw) + Math.sin(t * 5.2) * 1.1 * sYaw
-            const tipWaveB = (turnDir > 0 ? tipWaveR : tipWaveL) * (1 - sYaw) + Math.cos(t * 4.5) * 1.0 * sYaw
-
-            // Outer billowing wing-tips curl gracefully outward into crimson-gold tipped points
-            for (let k = 1; k <= 6; k++) {
-                const kf = k / 6
-                const curlA = Math.sin(t * 5.2 - k * 0.7) * 0.58 * kf
-                const txA = Math.round(tipAX - turnDir * (k * (0.85 + 0.35 * sYaw)) + curlA)
-                const tyA = Math.round(hemY + k * 0.58 + tipWaveA * 0.38)
-                putPx(txA, tyA, k === 6 ? C.goldTrim : k === 5 ? C.capeFiligree : k === 4 ? C.rim : k === 3 ? C.lining : C.core)
-
-                if (sYaw < 0.65 || k <= 2) {
-                    const stepB = 0.82 * (1 - sYaw) - 0.42 * sYaw
-                    const txB = Math.round(tipBX + turnDir * (k * stepB) - curlA)
-                    const tyB = Math.round(hemY + k * (0.58 - 0.06 * sYaw) + tipWaveB * 0.38)
-                    putPx(txB, tyB, k === 6 ? C.goldTrim : k === 5 ? C.capeFiligree : k === 4 ? C.rim : k === 3 ? C.trim : C.core)
-                }
-            }
-            // Inner gothic arch needles aligned at the middle cape points (1/3 and 2/3 span)
-            for (let k = 1; k <= 3; k++) {
-                const tyMidFront = hemY - 0.4
-                const tyMidSideA = hemY - (0.36 * 0.33 * cloakLen * 0.25)
-                const txC = Math.round(tipCX - turnDir * k * 0.55)
-                const tyC = Math.round(tyMidFront * (1 - sYaw) + tyMidSideA * sYaw + k * 0.65)
-                putPx(txC, tyC, k === 3 ? C.capeFiligree : k === 2 ? C.rim : C.fold)
-
-                if (sYaw < 0.55) {
-                    const txD = Math.round(tipDX + turnDir * k * 0.55)
-                    const tyD = Math.round(tyMidFront + k * 0.65)
-                    putPx(txD, tyD, k === 3 ? C.capeFiligree : k === 2 ? C.rim : C.fold)
-                }
-            }
-
-            // Smooth continuous twin crimson scarf ribbons streaming off the neck/collar
-            const scarfLen = diveBodyActive ? 11 : 9
-            const frontScarfPull = Math.max(-1.25, Math.min(1.25, cloakTrailVal * 0.22))
-            const sideScarfPull = -turnDir * Math.min(1.45, Math.abs(cloakTrailVal) * 0.12 + 0.42)
-            const scarfDirStep = frontScarfPull + (sideScarfPull - frontScarfPull) * sYaw
-            for (let rIdx = 0; rIdx < 2; rIdx++) {
-                const startOff = rIdx === 0 ? -1 : 1
-                const frontSx = bx + startOff * 2
-                const sideSx = bx - turnDir * (1 + rIdx)
-                const baseSx = frontSx + (sideSx - frontSx) * sYaw
-                const baseSy = diveBodyActive ? by - 5 : by - 7
-                const spreadBias = (1 - sYaw) * startOff * 0.22
-                for (let k = 1; k <= scarfLen; k++) {
-                    const kf = k / scarfLen
-                    const ripple = Math.sin(t * 7.2 - k * 0.92 + rIdx * 1.9) * (0.65 + kf * 1.25)
-                    const rx = Math.round(baseSx + k * (scarfDirStep * (0.9 + rIdx * 0.18) + spreadBias) + ripple * 0.45)
-                    const ry = Math.round(baseSy + k * (diveBodyActive ? 0.15 : 0.40) + ripple * (0.68 - rIdx * 0.15) + cloakLiftVal * 0.2 * kf)
-                    putPx(rx, ry, k === scarfLen ? C.goldTrim : kf > 0.68 ? C.capeFiligree : kf > 0.42 ? C.lining : kf > 0.20 ? C.rim : C.trim)
+                    // True world-vertical edge bias: negative ny*o is ALWAYS upper/sky-facing, positive ny*o is ALWAYS lower/crimson-facing
+                    const edgeY = ny * o
+                    const isUpperEdge = reach > 0 && (edgeY < -0.18 || (Math.abs(ny) <= 0.18 && o === -reach))
+                    const isLowerEdge = reach > 0 && (edgeY > 0.18 || (Math.abs(ny) <= 0.18 && o === reach))
+                    const fold = Math.sin(kf * 9.0 + o * 1.5 - t * 3.8 + wPhase)
+                    let col = C.core
+                    if (isTipPixel) {
+                        col =
+                            tone === "ash"
+                                ? C.armorBevel
+                                : tone === "ashCrimson"
+                                  ? (blazeEyes ? C.sigilCore : C.rim)
+                                  : blazeEyes
+                                    ? C.eyeBlaze
+                                    : C.rim
+                    } else if (kf > 0.84) {
+                        if (tone === "ash") {
+                            col = C.armorHighlight
+                        } else if (tone === "ashCrimson") {
+                            col = kf > 0.92 ? (blazeEyes ? C.sigilCore : C.rim) : C.hairTip
+                        } else if (tone === "mixed") {
+                            col = kf > 0.92 ? C.rim : C.lining
+                        } else {
+                            col = kf > 0.91 ? C.rim : C.trim
+                        }
+                    } else if (kf > 0.58) {
+                        if (tone === "ash") {
+                            col = isUpperEdge || reach === 0 ? C.hairTip : isLowerEdge ? C.capeDeep : C.obsidianMetal
+                        } else if (tone === "ashCrimson") {
+                            col = isUpperEdge ? C.hairTip : isLowerEdge ? C.lining : C.fold
+                        } else if (tone === "mixed") {
+                            col = isUpperEdge ? C.fold : isLowerEdge ? C.trim : C.cloakInner
+                        } else if (tone === "crimson") {
+                            col = isUpperEdge ? C.capeDeep : isLowerEdge ? C.lining : C.trim
+                        } else {
+                            col = isUpperEdge ? C.cloakInner : isLowerEdge ? C.lining : C.trim
+                        }
+                    } else if (kf > 0.26) {
+                        // Sculpted 3D gothic cloth folds gleaming outward from the dark obsidian wing skirt
+                        if (tone === "ash") {
+                            col = isUpperEdge ? C.armorPlate : isLowerEdge ? C.cloakInner : fold > 0.12 ? C.obsidianMetal : C.capeDeep
+                        } else if (tone === "ashCrimson") {
+                            col = isUpperEdge ? C.obsidianMetal : isLowerEdge ? C.trim : fold > 0.16 ? C.fold : C.cloakInner
+                        } else if (tone === "mixed") {
+                            col = isUpperEdge ? C.obsidianMetal : isLowerEdge ? C.trim : fold > 0.22 ? C.capeDeep : C.cloakInner
+                        } else {
+                            col = isUpperEdge ? C.capeDeep : isLowerEdge ? C.trim : fold > 0.28 ? C.cloakInner : C.core
+                        }
+                    } else {
+                        // Rich layered cloth root attached solidly behind the armored torso & pauldrons
+                        if (isUpperEdge && (tone === "ash" || tone === "ashCrimson")) {
+                            col = C.obsidianMetal
+                        } else if (isLowerEdge && (tone === "crimson" || tone === "ember")) {
+                            col = C.trim
+                        } else if (fold > 0.25) {
+                            col = tone === "ash" || tone === "ashCrimson" ? C.fold : C.capeDeep
+                        } else if (fold < -0.35) {
+                            col = C.core
+                        } else {
+                            col = C.cloakInner
+                        }
+                    }
+                    putPx(px, py, col)
                 }
             }
         }
 
-        // 1C. Contiguous Barbed Spade-Tipped Demon Tail (consistently trails on -turnDir side across all yaw poses)
         if (diveBodyActive) {
-            const diveTailPts: ReadonlyArray<[number, number, number]> = [
-                [-6, 1, C.trim], [-7, 1, C.core], [-8, 2 + tailWag, C.core], [-9, 2 + tailWag, C.armorPlate], [-10, 2 + tailWag, C.lining],
-                [-11, 1 + tailWag, C.rim], [-12, 1 + tailWag, C.hornBone], [-12, 0 + tailWag, C.hornBone], [-12, 2 + tailWag, C.hornBone], [-13, 1 + tailWag, C.eye],
-            ]
-            for (let i = 0; i < diveTailPts.length; i++) {
-                putPx(bx + diveTailPts[i][0] * turnDir, by + diveTailPts[i][1], pickCol(diveTailPts[i][2]))
+            // Compact sculpted dark obsidian mantle behind flying shoulders/back with crisp ash top ridge & crimson lower shadow
+            const mantleLen = isGhost ? 7 : 11
+            for (let s = 0; s <= mantleLen; s++) {
+                const uf = s / mantleLen
+                const wave = Math.sin(t * 6.0 - uf * 2.8) * (0.35 + uf * 0.72)
+                const topY = -5.6 + uf * 0.5 + wave * 0.42 + cloakLiftVal * 0.14 * uf
+                const botY = 0.8 + uf * 2.2 + wave * 0.52 + cloakLiftVal * 0.18 * uf
+                const px = Math.round(bx - turnDir * (1.2 + s) + capeSway * uf * 0.24)
+                const y0 = Math.round(by + topY)
+                const y1 = Math.round(by + botY)
+                for (let py = y0; py <= y1; py++) {
+                    const vf = (py - y0) / Math.max(1, y1 - y0)
+                    if (isGhost) {
+                        putPx(px, py, vf < 0.18 || vf > 0.86 ? C.trailRim : C.auraDark, (px + py) % 2 === 0)
+                        continue
+                    }
+                    const fold = Math.sin(uf * 8.2 + vf * 4.8 - t * 5.2)
+                    let col = C.cloakInner
+                    if (vf < 0.14 && uf > 0.18) col = uf > 0.55 ? C.armorPlate : C.obsidianMetal
+                    else if (vf < 0.30 && fold > 0.18) col = C.fold
+                    else if (vf > 0.84) col = uf > 0.50 ? C.rim : C.lining
+                    else if (vf > 0.66 && fold > 0.12) col = C.trim
+                    else if (fold > 0.40) col = C.capeDeep
+                    else if (fold < -0.45) col = C.core
+                    putPx(px, py, col)
+                }
             }
-        } else if (absYaw < 0.24) {
-            const frontTailPts: ReadonlyArray<[number, number, number]> = [
-                [-8, 5, C.core], [-9, 6, C.core], [-10, 7, C.trim], [-11, 7, C.armorPlate], [-12, 6 + tailWag, C.lining],
-                [-13, 5 + tailWag, C.hornBone], [-13, 4 + tailWag, C.hornBone], [-14, 6 + tailWag, C.hornBone], [-14, 5 + tailWag, C.eye],
+            // 5 sweeping tattered flame-tails trailing behind the flying knight without stiff parallel lines
+            const bDir = -turnDir
+            const diveTails: ReadonlyArray<[number, number, number, number, number, number, number, number, number, number, number, "ash" | "ashCrimson" | "mixed" | "crimson" | "ember"]> = [
+                [2.4, -4.6, 10.6, -5.0, 18.2, -5.8, 1.75, 1.05, 5.6, 0.0, -0.9, "ash"],
+                [3.0, -2.6, 11.4, -2.2, 20.4, -1.6, 1.90, 1.15, 5.2, 0.9, -0.7, "ashCrimson"],
+                [3.2, -0.6, 11.8, 0.8, 20.6, 2.2, 1.95, 1.15, 5.0, 1.8, 0.5, "mixed"],
+                [2.8, 1.2, 10.4, 3.2, 18.0, 5.4, 1.75, 1.00, 5.4, 2.6, 0.7, "crimson"],
+                [2.0, 2.6, 8.4, 5.2, 14.4, 8.0, 1.50, 0.85, 5.8, 3.4, 0.6, "ember"],
             ]
-            for (let i = 0; i < frontTailPts.length; i++) {
-                putPx(bx + frontTailPts[i][0] * turnDir, by + frontTailPts[i][1], pickCol(frontTailPts[i][2]))
+            for (let ti = 0; ti < diveTails.length; ti++) {
+                const [rx0, ry0, rcx, rcy, rx1, ry1, bw, wa, wf, wp, curlY, tn] = diveTails[ti]
+                drawCloakTail(
+                    bx + bDir * rx0,
+                    by + ry0,
+                    bx + bDir * rcx,
+                    by + rcy,
+                    bx + bDir * rx1,
+                    by + ry1,
+                    bw,
+                    wa,
+                    wf,
+                    wp,
+                    curlY,
+                    tn,
+                    0.34,
+                    0.20,
+                    isGhost,
+                )
             }
         } else {
-            const sideTailPts: ReadonlyArray<[number, number, number]> = [
-                [-3, 3, C.core], [-4, 4, C.core], [-5, 4, C.trim], [-6, 5 + tailWag, C.armorPlate], [-7, 5 + tailWag, C.core],
-                [-8, 5 + tailWag, C.lining], [-9, 4 + tailWag, C.hornBone], [-9, 3 + tailWag, C.hornBone], [-9, 5 + tailWag, C.hornBone], [-10, 4 + tailWag, C.eye],
+            // Lush billowing gothic cloak body fanning out into arched winged folds & scalloped tattered hem
+            const coreStartY = by - 4
+            const coreEndY = by + 7
+            const coreSteps = isGhost ? 6 : coreEndY - coreStartY
+            for (let s = 0; s <= coreSteps; s++) {
+                const u = s / Math.max(1, coreSteps)
+                const py = Math.round(coreStartY + u * (coreEndY - coreStartY))
+                const wingCurve = u < 0.55 ? Math.sin((u / 0.55) * Math.PI * 0.5) * 6.8 : (1 - (u - 0.55) / 0.45) * 4.5 + 2.3
+                const halfBase = 4.2 + wingCurve
+                const drift = capeSway * (0.16 + u * 0.34)
+                const lEdge = Math.round(bx - halfBase * (1 + 0.14 * sYaw) + drift * (turnDir > 0 ? 1 : 0.6))
+                const rEdge = Math.round(bx + halfBase * (1 - 0.34 * sYaw) + drift * (turnDir > 0 ? 0.6 : 1))
+                for (let px = lEdge; px <= rEdge; px++) {
+                    if (isGhost) {
+                        putPx(px, py, px === lEdge || px === rEdge ? C.trailRim : C.trailCore, (px + py) % 2 === 0)
+                        continue
+                    }
+                    const dxC = Math.abs(px - bx)
+                    const rip = Math.sin(px * 1.15 + t * 3.4 + u * 2.8)
+                    const fanRidge = Math.sin((dxC - u * 2.6) * 1.45)
+                    const edgeCut = u > 0.72 && (dxC > halfBase - 1.6 && rip < 0.10)
+                    if (edgeCut || (u > 0.86 && rip < -0.10)) continue
+                    let col = C.cloakInner
+                    if (u > 0.82 && (rip > 0.22 || fanRidge > 0.40)) col = C.lining
+                    else if (u > 0.66 && fanRidge > 0.48) col = C.trim
+                    else if (u < 0.32 && dxC > 4.2 && fanRidge > 0.05) col = C.obsidianMetal
+                    else if (fanRidge > 0.38 && u < 0.68) col = C.fold
+                    else if (rip > 0.40) col = C.capeDeep
+                    else if (rip < -0.45) col = C.core
+                    putPx(px, py, col)
+                }
+            }
+
+            // 6 wide-rooted, sweeping S-curved gothic tattered cloak ribbons + inner shoulder flare (lush cloth, zero spiky sticks!)
+            const sides: ReadonlyArray<-1 | 1> = sYaw > 0.72 ? [-turnDir as -1 | 1] : [-1, 1]
+            const hoverTails: ReadonlyArray<[number, number, number, number, number, number, number, number, number, number, number, "ash" | "ashCrimson" | "mixed" | "crimson" | "ember"]> = [
+                // [x0, y0, cx, cy, x1, y1, baseHalfW, waveAmp, waveFreq, phaseOff, curlY, tone]
+                [4.5, -2.0, 13.5, -3.4, 18.8, -7.2, 2.05, 1.05, 3.6, 0.0, -1.2, "ash"],
+                [5.2, -0.4, 14.5, -1.0, 21.8, -3.2, 2.45, 1.15, 3.4, 0.65, -0.9, "ashCrimson"],
+                [5.5, 1.2, 14.2, 2.2, 21.2, 1.4, 2.40, 1.20, 3.3, 1.35, -0.8, "mixed"],
+                [5.0, 2.8, 12.2, 4.6, 17.6, 5.8, 2.15, 1.05, 3.8, 2.15, 0.8, "crimson"],
+                [4.2, 4.2, 9.0, 6.4, 12.8, 9.2, 1.85, 0.85, 4.0, 2.95, 0.6, "ember"],
+                // Inner sweeping shoulder wing-fold bridging smoothly behind the pauldrons
+                [6.8, -1.5, 10.8, -3.8, 13.2, -6.8, 1.55, 0.75, 4.1, 0.35, -0.8, "ash"],
             ]
-            for (let i = 0; i < sideTailPts.length; i++) {
-                putPx(bx + sideTailPts[i][0] * turnDir, by + sideTailPts[i][1], pickCol(sideTailPts[i][2]))
+            for (let si = 0; si < sides.length; si++) {
+                const side = sides[si]
+                const isTrailing = side === -turnDir
+                const sideScale = sYaw > 0.30 ? (isTrailing ? 1.18 : Math.max(0.32, 1 - sYaw * 0.78)) : 1.0
+                const wavePhase = side > 0 ? 0.85 : 0.0
+                for (let ti = 0; ti < hoverTails.length; ti++) {
+                    const [rx0, ry0, rcx, rcy, rx1, ry1, bw, wa, wf, pOff, curlY, tn] = hoverTails[ti]
+                    drawCloakTail(
+                        bx + side * rx0 * sideScale,
+                        by + ry0,
+                        bx + side * rcx * sideScale,
+                        by + rcy,
+                        bx + side * rx1 * sideScale,
+                        by + ry1,
+                        bw,
+                        wa,
+                        wf,
+                        wavePhase + pOff,
+                        curlY,
+                        tn,
+                        0.52,
+                        0.26,
+                        isGhost,
+                    )
+                }
             }
         }
 
-        // 2. Intricate Armored Demon Sovereign Body: Pose-Reactive Lean, Sculpted Pauldrons, Crown/Chest Sigils & Combat Limbs
-        const hx = stanceVal === "lunge" ? Math.max(1, leanVal) : stanceVal === "windup" || stanceVal === "recoil" ? -1 : leanVal
+        // 2. Dark Knight Body: Sleek Gunmetal-Silver Horned Helm, Flared Wing-Pauldrons, Glowing Ribbed Chest Furnace & Sharp Greaves
+        const floatAnim = getIdleFloatMotion(t, !diveBodyActive && stanceVal === "idle" && !isGhost)
+        const hx =
+            (stanceVal === "lunge" ? Math.max(1, leanVal) : stanceVal === "windup" || stanceVal === "recoil" ? -1 : leanVal) +
+            floatAnim.headDx
         const cxShift = Math.round(hx * 0.5)
+        const flameTick = Math.floor(t * 10)
+        const fWaveA = Math.sin(t * 11.5) > 0 ? 0 : 1
+        const fWaveB = Math.cos(t * 13.0) > 0 ? 0 : -1
+
+        // Compact radiant crimson palm core for the held fireball (fine curling flame sculpted in HD overlay)
+        const makeHandFlamePts = (fx: number, fy: number): ReadonlyArray<[number, number, number]> => [
+            [fx, fy - 1, C.eyeBlaze],
+            [fx - 1, fy - 1, C.rim],
+            [fx + 1, fy - 1, C.sigilCore],
+            [fx, fy - 2, C.sigilCore],
+            [fx + (fWaveA === 0 ? 0 : fWaveB), fy - 2, C.eye],
+            [fx, fy - 3, C.capeFiligree],
+        ]
+
+        // Base roaring Dullahan neck-flame crown (syncs ghost afterimages & aura outline mask to the larger headless flame head)
+        const windTilt = Math.max(-2, Math.min(2, Math.round(life.flameDragX * turnDir * 0.08)))
+        const makeNeckFlameCrownPts = (nx: number, ny: number, flyTilt = 0): ReadonlyArray<[number, number, number]> => {
+            const wMid = Math.round((windTilt + flyTilt) * 0.45)
+            const wTip = windTilt + flyTilt
+            return [
+                [nx - 1, ny, C.sigilCore], [nx, ny, C.eyeBlaze], [nx + 1, ny, C.sigilCore],
+                [nx - 2, ny - 1, C.rim], [nx - 1, ny - 1, C.eyeBlaze], [nx, ny - 1, C.eyeBlaze], [nx + 1, ny - 1, C.eyeBlaze], [nx + 2, ny - 1, C.rim],
+                [nx - 3, ny - 2, C.capeFiligree], [nx - 2, ny - 2, C.eye], [nx - 1, ny - 2, C.eyeBlaze], [nx, ny - 2, C.eyeBlaze], [nx + 1, ny - 2, C.eye], [nx + 2, ny - 2, C.rim], [nx + 3, ny - 2, C.capeFiligree],
+                [nx - 3 + wMid, ny - 3, C.capeFiligree], [nx - 2 + wMid, ny - 3, C.rim], [nx - 1 + wMid, ny - 3, C.sigilCore], [nx + wMid, ny - 3, C.eyeBlaze], [nx + 1 + wMid, ny - 3, C.sigilCore], [nx + 2 + wMid, ny - 3, C.eye], [nx + 3 + wMid, ny - 3, C.capeFiligree],
+                [nx - 3 + wMid, ny - 4, C.rim], [nx - 2 + wMid, ny - 4, C.eye], [nx - 1 + wMid, ny - 4, C.sigilCore], [nx + wMid, ny - 4, C.sigilCore], [nx + 1 + wMid, ny - 4, C.eye], [nx + 2 + wMid, ny - 4, C.rim], [nx + 3 + wMid, ny - 4, C.capeFiligree],
+                [nx - 2 + wMid, ny - 5, C.rim], [nx - 1 + wMid, ny - 5, C.eye], [nx + wMid, ny - 5, C.sigilCore], [nx + 1 + wMid, ny - 5, C.eye], [nx + 2 + wMid, ny - 5, C.rim],
+                [nx - 2 + wTip + fWaveA, ny - 6, C.capeFiligree], [nx - 1 + wTip, ny - 6, C.eye], [nx + wTip, ny - 6, C.sigilCore], [nx + 1 + wTip + fWaveB, ny - 6, C.eye], [nx + 2 + wTip, ny - 6, C.capeFiligree],
+                [nx - 1 + wTip + fWaveB, ny - 7, C.rim], [nx + wTip, ny - 7, C.eye], [nx + 1 + wTip + fWaveA, ny - 7, C.rim],
+                [nx - 1 + wTip, ny - 8, C.capeFiligree], [nx + wTip + fWaveB, ny - 8, C.eye], [nx + 1 + wTip, ny - 8, C.capeFiligree],
+                [nx + wTip + fWaveA, ny - 9, C.rim], [nx + wTip, ny - 10, C.capeFiligree],
+            ]
+        }
+
         const getCombatLimbPts = (view: "front" | "tq" | "prof"): ReadonlyArray<[number, number, number]> => {
             if (stanceVal === "cast") {
                 return view === "front"
                     ? [
-                          // High commanding right-side sorcery arc + low cloak-anchoring left arm
-                          [5, -6, C.trim], [6, -7, C.core], [7, -8, C.lining], [8, -9, C.rim], [9, -10, C.hornBone], [10, -10, C.goldBright], [10, -11, C.eye],
-                          [-5, -5, C.core], [-6, -4, C.trim], [-7, -4, C.armorPlate], [-8, -3, C.hornBone], [-8, -2, C.goldTrim],
+                          [5, -6, C.obsidianMetal], [6, -7, C.armorPlate], [7, -8, C.armorHighlight], [8, -9, C.armorBevel], [9, -10, C.hornBone], [10, -10, C.boneTip],
+                          ...makeHandFlamePts(10, -10),
+                          [-5, -5, C.obsidianMetal], [-6, -4, C.fold], [-7, -4, C.armorPlate], [-8, -3, C.armorBevel], [-8, -2, C.boneTip],
                       ]
                     : [
-                          [3, -6, C.trim], [4, -7, C.core], [5, -8, C.lining], [6, -9, C.rim], [7, -10, C.hornBone], [8, -10, C.goldBright], [9, -11, C.eye],
-                          [-4, -5, C.core], [-5, -4, C.trim], [-6, -4, C.lining], [-7, -3, C.hornBone], [-8, -3, C.goldTrim],
+                          [3, -6, C.obsidianMetal], [4, -7, C.armorPlate], [5, -8, C.armorHighlight], [6, -9, C.armorBevel], [7, -10, C.hornBone], [8, -10, C.boneTip],
+                          ...makeHandFlamePts(8, -10),
+                          [-4, -5, C.obsidianMetal], [-5, -4, C.fold], [-6, -4, C.armorPlate], [-7, -3, C.armorBevel], [-8, -3, C.boneTip],
                       ]
             }
             if (stanceVal === "windup") {
                 return view === "front"
                     ? [
-                          // Strike arm coiled high behind shoulder + off-hand sighting forward
-                          [-4, -6, C.trim], [-5, -7, C.core], [-5, -8, C.rim], [-6, -9, C.armorHighlight], [-6, -10, C.hornBone], [-6, -11, C.goldBright],
-                          [4, -5, C.core], [5, -4, C.trim], [6, -4, C.hornBone], [6, -3, C.boneTip],
+                          [-4, -6, C.obsidianMetal], [-5, -7, C.armorPlate], [-5, -8, C.armorBevel], [-6, -9, C.armorHighlight], [-6, -10, C.hornBone], [-6, -11, C.boneTip],
+                          [4, -5, C.obsidianMetal], [5, -4, C.armorPlate], [6, -4, C.armorBevel], [6, -3, C.boneTip],
                       ]
                     : [
-                          [-3, -6, C.trim], [-4, -7, C.core], [-5, -8, C.rim], [-5, -9, C.armorHighlight], [-6, -10, C.hornBone], [-6, -11, C.goldBright],
-                          [3, -5, C.core], [4, -4, C.trim], [5, -4, C.lining], [6, -4, C.hornBone],
+                          [-3, -6, C.obsidianMetal], [-4, -7, C.armorPlate], [-5, -8, C.armorBevel], [-5, -9, C.armorHighlight], [-6, -10, C.hornBone], [-6, -11, C.boneTip],
+                          [3, -5, C.obsidianMetal], [4, -4, C.armorPlate], [5, -4, C.armorHighlight], [6, -4, C.boneTip],
                       ]
             }
             if (stanceVal === "lunge") {
                 return view === "front"
                     ? [
-                          // Extended forward execution thrust + trailing swept-back sleeve
-                          [5, -5, C.trim], [6, -5, C.armorPlate], [7, -5, C.lining], [8, -6, C.rim], [9, -6, C.armorHighlight], [10, -6, C.hornBone], [11, -6, C.goldBright], [11, -7, C.eye],
-                          [-5, -4, C.core], [-6, -3, C.trim], [-7, -3, C.fold], [-8, -2, C.hornBone], [-8, -1, C.boneTip],
+                          [5, -5, C.obsidianMetal], [6, -5, C.armorPlate], [7, -5, C.armorHighlight], [8, -6, C.armorBevel], [9, -6, C.armorHighlight], [10, -6, C.hornBone], [11, -6, C.boneTip], [11, -7, C.eye],
+                          [-5, -4, C.core], [-6, -3, C.fold], [-7, -3, C.obsidianMetal], [-8, -2, C.armorBevel], [-8, -1, C.boneTip],
                       ]
                     : [
-                          [4, -5, C.trim], [5, -5, C.armorPlate], [6, -5, C.lining], [7, -6, C.rim], [8, -6, C.armorHighlight], [9, -6, C.hornBone], [10, -6, C.goldBright], [11, -6, C.eye],
-                          [-4, -4, C.core], [-5, -3, C.trim], [-6, -3, C.fold], [-7, -2, C.hornBone], [-8, -2, C.boneTip],
+                          [4, -5, C.obsidianMetal], [5, -5, C.armorPlate], [6, -5, C.armorHighlight], [7, -6, C.armorBevel], [8, -6, C.armorHighlight], [9, -6, C.hornBone], [10, -6, C.boneTip], [11, -6, C.eye],
+                          [-4, -4, C.core], [-5, -3, C.fold], [-6, -3, C.obsidianMetal], [-7, -2, C.armorBevel], [-8, -2, C.boneTip],
                       ]
             }
             if (stanceVal === "guard") {
                 return view === "front"
                     ? [
-                          // Raised cross-guard forearm ward in front of chest & chin
-                          [3, -5, C.armorPlate], [4, -6, C.armorHighlight], [4, -7, C.rim], [5, -7, C.hornBone], [5, -8, C.goldBright], [4, -9, C.eye],
-                          [-4, -5, C.core], [-4, -4, C.lining], [-4, -3, C.rim], [-3, -3, C.hornBone],
+                          [3, -5, C.armorPlate], [4, -6, C.armorBevel], [4, -7, C.armorHighlight], [5, -7, C.hornBone], [5, -8, C.boneTip], [4, -9, C.eye],
+                          [-4, -5, C.obsidianMetal], [-4, -4, C.armorPlate], [-4, -3, C.armorBevel], [-3, -3, C.boneTip],
                       ]
                     : [
-                          [3, -5, C.armorPlate], [4, -6, C.armorHighlight], [4, -7, C.rim], [5, -7, C.hornBone], [5, -8, C.goldBright], [4, -9, C.eye],
-                          [-3, -5, C.core], [-4, -4, C.lining], [-4, -3, C.rim], [-3, -3, C.hornBone],
+                          [3, -5, C.armorPlate], [4, -6, C.armorBevel], [4, -7, C.armorHighlight], [5, -7, C.hornBone], [5, -8, C.boneTip], [4, -9, C.eye],
+                          [-3, -5, C.obsidianMetal], [-4, -4, C.armorPlate], [-4, -3, C.armorBevel], [-3, -3, C.boneTip],
                       ]
             }
             if (stanceVal === "gate_open") {
                 return [
-                    // Symmetrical regal summoning stance: both gauntlets spread wide & uplifted beneath the pauldrons
-                    [5, -5, C.core], [6, -5, C.trim], [7, -6, C.armorPlate], [8, -6, C.rim], [9, -7, C.hornBone], [10, -7, C.goldBright],
-                    [-5, -5, C.core], [-6, -5, C.trim], [-7, -6, C.armorPlate], [-8, -6, C.rim], [-9, -7, C.hornBone], [-10, -7, C.goldBright],
+                    [5, -5, C.obsidianMetal], [6, -5, C.armorPlate], [7, -6, C.armorHighlight], [8, -6, C.armorBevel], [9, -7, C.hornBone], [10, -7, C.boneTip],
+                    ...makeHandFlamePts(10, -7),
+                    [-5, -5, C.obsidianMetal], [-6, -5, C.armorPlate], [-7, -6, C.armorHighlight], [-8, -6, C.armorBevel], [-9, -7, C.hornBone], [-10, -7, C.boneTip],
                 ]
             }
             if (stanceVal === "gate_raise") {
                 return [
-                    // Right gauntlet raised skyward invoking the Supreme Overhead Relic; left arm anchored by cloak
-                    [5, -6, C.trim], [6, -7, C.core], [7, -8, C.lining], [7, -9, C.rim], [8, -10, C.hornBone], [8, -11, C.goldBright],
-                    [-5, -5, C.core], [-6, -4, C.trim], [-7, -3, C.armorPlate], [-7, -2, C.hornBone],
+                    [5, -6, C.obsidianMetal], [6, -7, C.armorPlate], [7, -8, C.armorHighlight], [7, -9, C.armorBevel], [8, -10, C.hornBone], [8, -11, C.boneTip],
+                    ...makeHandFlamePts(8, -11),
+                    [-5, -5, C.obsidianMetal], [-6, -4, C.armorPlate], [-7, -3, C.armorBevel], [-7, -2, C.boneTip],
                 ]
             }
             if (stanceVal === "gate_decree") {
                 return [
-                    // Decisive downward-forward execution command pointing toward the Kraken below
-                    [5, -5, C.trim], [6, -4, C.armorPlate], [7, -3, C.lining], [8, -2, C.hornBone], [9, -1, C.goldBright], [9, 0, C.eye],
-                    [-5, -5, C.core], [-6, -4, C.trim], [-7, -4, C.armorPlate], [-8, -3, C.hornBone], [-8, -2, C.goldTrim],
+                    [5, -5, C.obsidianMetal], [6, -4, C.armorPlate], [7, -3, C.armorHighlight], [8, -2, C.armorBevel], [9, -1, C.boneTip], [9, 0, C.eye],
+                    [-5, -5, C.obsidianMetal], [-6, -4, C.fold], [-7, -4, C.armorPlate], [-8, -3, C.armorBevel], [-8, -2, C.boneTip],
                 ]
             }
             if (stanceVal === "domain_mudra") {
                 return [
-                    // Hands brought inward to chest center in a solemn Domain Expansion Mudra seal
-                    [-4, -5, C.core], [-3, -5, C.trim], [-2, -6, C.armorPlate], [-1, -6, C.hornBone],
-                    [4, -5, C.core], [3, -5, C.trim], [2, -6, C.armorPlate], [1, -6, C.hornBone],
-                    [0, -6, C.goldBright], [0, -7, C.eyeBlaze],
+                    [-4, -5, C.obsidianMetal], [-3, -5, C.armorPlate], [-2, -6, C.armorHighlight], [-1, -6, C.hornBone],
+                    [4, -5, C.obsidianMetal], [3, -5, C.armorPlate], [2, -6, C.armorHighlight], [1, -6, C.hornBone],
+                    [0, -6, C.eyeBlaze], [0, -7, C.sigilCore],
                 ]
             }
             if (stanceVal === "recoil") {
                 return [
-                    [4, -4, C.trim], [5, -4, C.lining], [6, -3, C.hornBone], [6, -2, C.boneTip],
-                    [-4, -5, C.core], [-5, -5, C.trim], [-6, -4, C.rim], [-7, -4, C.hornBone],
+                    [4, -4, C.obsidianMetal], [5, -4, C.armorPlate], [6, -3, C.armorBevel], [6, -2, C.boneTip],
+                    [-4, -5, C.core], [-5, -5, C.obsidianMetal], [-6, -4, C.armorHighlight], [-7, -4, C.boneTip],
                 ]
             }
-            // Idle draped regal sleeves
+            // Idle Dark Knight silhouette: lively floating gauntlets, articulated elbow sway & cradling palm fireball
+            const lDy = floatAnim.leftArmDy
+            const rDx = floatAnim.fireHandDx
+            const rDy = floatAnim.fireHandDy
+            const lBridge: ReadonlyArray<[number, number, number]> = lDy > 0 ? [[-6, -3, C.core]] : []
+            const rBridge: ReadonlyArray<[number, number, number]> = rDy < 0 || rDx > 0 ? [[8, -3, C.obsidianMetal]] : []
             return view === "front"
                 ? [
-                      [-4, -5, C.core], [-4, -4, C.trim], [4, -5, C.core], [4, -4, C.trim],
-                      [-5, -4, C.rim], [-5, -3, C.armorPlate], [-4, -3, C.lining], [5, -4, C.rim], [5, -3, C.armorPlate], [4, -3, C.lining],
-                      [-5, -2, C.trim], [-5, -1, C.rim], [5, -2, C.trim], [5, -1, C.rim],
-                      [-6, -1, C.hornBone], [-6, 0, C.boneTip], [-5, 0, C.trim], [6, -1, C.hornBone], [6, 0, C.boneTip], [5, 0, C.trim],
+                      // Left upper arm & articulated floating vambrace with elbow spur
+                      [-5, -5, C.armorPlate], [-5, -4, C.obsidianMetal], [-6, -4, C.armorBevel],
+                      ...lBridge,
+                      [-6, -3 + lDy, C.armorPlate], [-7, -3 + lDy, C.armorBevel], [-8, -3 + lDy, C.boneTip],
+                      [-6, -2 + lDy, C.core], [-7, -2 + lDy, C.obsidianMetal], [-8, -2 + lDy, C.armorHighlight],
+                      [-7, -1 + lDy, C.obsidianMetal], [-8, -1 + lDy, C.armorBevel],
+                      [-7, 0 + lDy, C.core], [-8, 0 + lDy, C.boneTip],
+                      // Right armored bicep, articulated elbow spike & upturned gauntleted palm cradling fireball
+                      [5, -5, C.armorPlate], [5, -4, C.obsidianMetal], [6, -4, C.armorBevel],
+                      [6, -3, C.obsidianMetal], [7, -3, C.armorPlate],
+                      ...rBridge,
+                      [8, -3 + rDy, C.armorBevel], [9 + rDx, -3 + rDy, C.boneTip], [8, -2 + rDy, C.boneTip],
+                      [8, -4 + rDy, C.obsidianMetal], [9 + rDx, -4 + rDy, C.armorHighlight], [10 + rDx, -4 + rDy, C.boneTip],
+                      [9 + rDx, -5 + rDy, C.obsidianMetal], [10 + rDx, -5 + rDy, C.armorBevel], [11 + rDx, -5 + rDy, C.boneTip],
+                      [9 + rDx, -6 + rDy, C.eye], [10 + rDx, -6 + rDy, C.eyeBlaze],
+                      ...makeHandFlamePts(10 + rDx, -6 + rDy),
                   ]
                 : view === "tq"
                   ? [
-                        [-4, -4, C.core], [-4, -3, C.lining], [-4, -2, C.trim], [-5, -1, C.hornBone], [-5, 0, C.boneTip],
-                        [4, -5, C.trim], [4, -4, C.core], [4, -3, C.hornBone], [4, -2, C.boneTip],
+                        [-5, -5, C.armorPlate], [-5, -4, C.obsidianMetal], [-6, -4, C.armorBevel],
+                        ...lBridge,
+                        [-6, -3 + lDy, C.armorPlate], [-7, -3 + lDy, C.boneTip],
+                        [-6, -2 + lDy, C.obsidianMetal], [-7, -2 + lDy, C.armorHighlight],
+                        [-6, -1 + lDy, C.obsidianMetal], [-7, -1 + lDy, C.boneTip],
+                        [4, -5, C.obsidianMetal], [5, -4, C.armorPlate], [6, -4, C.obsidianMetal],
+                        [6, -3, C.armorBevel], [7, -3, C.armorPlate],
+                        ...(rDy < 0 || rDx > 0 ? ([[7, -3, C.armorPlate]] as ReadonlyArray<[number, number, number]>) : []),
+                        [8, -3 + rDy, C.boneTip], [7, -2 + rDy, C.boneTip],
+                        [7, -4 + rDy, C.obsidianMetal], [8 + rDx, -4 + rDy, C.armorHighlight], [9 + rDx, -4 + rDy, C.obsidianMetal],
+                        [8 + rDx, -5 + rDy, C.armorBevel], [9 + rDx, -5 + rDy, C.boneTip],
+                        [8 + rDx, -6 + rDy, C.eye], [9 + rDx, -6 + rDy, C.eyeBlaze],
+                        ...makeHandFlamePts(9 + rDx, -6 + rDy),
                     ]
                   : [
-                        [-4, -3, C.lining], [-4, -2, C.hornBone], [-4, -1, C.boneTip],
-                        [3, -5, C.core], [3, -4, C.trim], [3, -3, C.hornBone],
+                        [-4, -4, C.obsidianMetal], [-4, -3 + lDy, C.armorPlate], [-5, -3 + lDy, C.boneTip], [-4, -2 + lDy, C.armorBevel], [-5, -2 + lDy, C.armorHighlight], [-4, -1 + lDy, C.boneTip],
+                        [3, -5, C.obsidianMetal], [4, -4, C.armorPlate], [5, -4, C.obsidianMetal], [5, -3, C.armorBevel], [6, -3 + rDy, C.boneTip],
+                        [6, -4 + rDy, C.armorHighlight], [7, -4 + rDy, C.boneTip], [6, -5 + rDy, C.eye], [7, -5 + rDy, C.eyeBlaze],
+                        ...makeHandFlamePts(7, -5 + rDy),
                     ]
         }
 
         const getDynamicLegPts = (view: "front" | "tq" | "prof"): ReadonlyArray<[number, number, number]> => {
             if (stanceVal === "lunge") {
                 return [
-                    [-2, 5, C.trim], [-1, 5, C.core], [0, 5, C.fold], [1, 5, C.trim],
-                    [-3, 6, C.rim], [-2, 6, C.armorPlate], [1, 6, C.armorPlate], [2, 6, C.rim],
-                    [-3, 7, C.core], [-2, 7, C.core], [1, 7, C.core], [2, 7, C.armorHighlight],
-                    [-4, 8, C.armorHighlight], [-3, 8, C.trim], [2, 8, C.trim], [3, 8, C.boneTip],
-                    [-4, 9, C.boneTip],
+                    [-4, 4, C.boneTip], [-3, 4, C.armorBevel], [-2, 4, C.obsidianMetal], [1, 4, C.obsidianMetal], [2, 4, C.armorBevel], [3, 4, C.boneTip],
+                    [-4, 5, C.armorHighlight], [-3, 5, C.armorPlate], [-2, 5, C.core], [1, 5, C.core], [2, 5, C.armorPlate], [3, 5, C.armorHighlight],
+                    [-4, 6, C.obsidianMetal], [-3, 6, C.armorPlate], [-2, 6, C.fold], [1, 6, C.fold], [2, 6, C.armorPlate], [3, 6, C.armorBevel],
+                    [-5, 7, C.armorBevel], [-4, 7, C.obsidianMetal], [-3, 7, C.core], [2, 7, C.obsidianMetal], [3, 7, C.armorPlate], [4, 7, C.armorHighlight],
+                    [-5, 8, C.boneTip], [-4, 8, C.armorHighlight], [-3, 8, C.obsidianMetal], [2, 8, C.armorHighlight], [3, 8, C.armorBevel], [4, 8, C.boneTip],
+                    [-5, 9, C.boneTip], [-4, 9, C.armorBevel], [3, 9, C.armorBevel], [4, 9, C.boneTip],
                 ]
             }
             if (stanceVal === "guard" || stanceVal === "windup") {
                 return [
-                    [-2, 5, C.trim], [-1, 5, C.core], [0, 5, C.fold], [1, 5, C.trim],
-                    [-2, 6, C.rim], [-1, 6, C.armorPlate], [1, 6, C.armorPlate], [2, 6, C.rim],
-                    [-2, 7, C.core], [-1, 7, C.core], [1, 7, C.core], [2, 7, C.core],
-                    [-3, 8, C.armorHighlight], [-2, 8, C.trim], [2, 8, C.boneTip],
+                    [-4, 4, C.armorBevel], [-3, 4, C.armorPlate], [-2, 4, C.obsidianMetal], [1, 4, C.obsidianMetal], [2, 4, C.armorPlate], [3, 4, C.armorBevel],
+                    [-3, 5, C.armorHighlight], [-2, 5, C.armorPlate], [-1, 5, C.core], [1, 5, C.core], [2, 5, C.armorPlate], [3, 5, C.armorHighlight],
+                    [-3, 6, C.obsidianMetal], [-2, 6, C.armorPlate], [-1, 6, C.core], [1, 6, C.core], [2, 6, C.armorPlate], [3, 6, C.obsidianMetal],
+                    [-4, 7, C.armorBevel], [-3, 7, C.obsidianMetal], [-2, 7, C.core], [2, 7, C.obsidianMetal], [3, 7, C.armorBevel],
+                    [-4, 8, C.boneTip], [-3, 8, C.armorHighlight], [-2, 8, C.obsidianMetal], [2, 8, C.armorHighlight], [3, 8, C.boneTip],
                 ]
             }
             if (stanceVal === "recoil") {
                 return [
-                    [-2, 5, C.trim], [0, 5, C.core], [1, 5, C.trim],
-                    [-2, 6, C.rim], [1, 6, C.armorPlate], [2, 6, C.rim],
-                    [-1, 7, C.armorHighlight], [2, 7, C.boneTip],
+                    [-3, 4, C.armorBevel], [-2, 4, C.obsidianMetal], [1, 4, C.obsidianMetal], [2, 4, C.armorBevel],
+                    [-3, 5, C.armorHighlight], [-2, 5, C.core], [1, 5, C.obsidianMetal], [2, 5, C.armorPlate], [3, 5, C.armorHighlight],
+                    [-2, 6, C.armorBevel], [-1, 6, C.obsidianMetal], [2, 6, C.armorPlate], [3, 6, C.armorBevel],
+                    [-2, 7, C.boneTip], [-1, 7, C.armorHighlight], [2, 7, C.armorHighlight], [3, 7, C.boneTip],
                 ]
             }
+            const lL = floatAnim.leftLegDy
+            const rL = floatAnim.rightLegDy
             if (view === "front") {
                 return [
-                    [-2, 5, C.trim], [-1, 5, C.core], [0, 5, C.trim], [1, 5, C.core], [2, 5, C.trim],
-                    [-2, 6, C.rim], [-1, 6, C.armorPlate], [1, 6, C.armorPlate], [2, 6, C.rim],
-                    [-2, 7, C.core], [-1, 7, C.core], [1, 7, C.core], [2, 7, C.core],
-                    [-2, 8, C.armorHighlight], [-1, 8, C.trim], [1, 8, C.trim], [2, 8, C.armorHighlight],
-                    [-1, 9, C.boneTip], [1, 9, C.boneTip],
+                    // Straight armored thighs & greaves (y = 4..7), dark ankle cuff (y = 8), bright ankle spur & outward-planted sabatons/feet (y = 9..10)
+                    [-4, 4 + lL, C.obsidianMetal], [-3, 4 + lL, C.armorPlate], [-2, 4 + lL, C.core], [2, 4 + rL, C.core], [3, 4 + rL, C.armorPlate], [4, 4 + rL, C.obsidianMetal],
+                    [-4, 5 + lL, C.armorHighlight], [-3, 5 + lL, C.boneTip], [-2, 5 + lL, C.obsidianMetal], [2, 5 + rL, C.obsidianMetal], [3, 5 + rL, C.boneTip], [4, 5 + rL, C.armorHighlight],
+                    [-4, 6 + lL, C.armorHighlight], [-3, 6 + lL, C.armorPlate], [-2, 6 + lL, C.core], [2, 6 + rL, C.core], [3, 6 + rL, C.armorPlate], [4, 6 + rL, C.armorHighlight],
+                    [-4, 7 + lL, C.armorPlate], [-3, 7 + lL, C.armorHighlight], [-2, 7 + lL, C.obsidianMetal], [2, 7 + rL, C.obsidianMetal], [3, 7 + rL, C.armorHighlight], [4, 7 + rL, C.armorPlate],
+                    [-4, 8 + lL, C.obsidianMetal], [-3, 8 + lL, C.core], [-2, 8 + lL, C.core], [2, 8 + rL, C.core], [3, 8 + rL, C.core], [4, 8 + rL, C.obsidianMetal],
+                    [-4, 9 + lL, C.boneTip], [-3, 9 + lL, C.armorHighlight], [-2, 9 + lL, C.obsidianMetal], [2, 9 + rL, C.obsidianMetal], [3, 9 + rL, C.armorHighlight], [4, 9 + rL, C.boneTip],
+                    [-5, 10 + lL, C.armorBevel], [-4, 10 + lL, C.boneTip], [-3, 10 + lL, C.armorHighlight], [3, 10 + rL, C.armorHighlight], [4, 10 + rL, C.boneTip], [5, 10 + rL, C.armorBevel],
                 ]
             }
             return view === "tq"
                 ? [
-                      [-1, 5, C.core], [0, 5, C.core], [1, 5, C.fold], [2, 5, C.trim],
-                      [-1, 6, C.core], [0, 6, C.fold], [1, 6, C.armorPlate], [2, 6, C.rim],
-                      [-1, 7, C.core], [1, 7, C.core],
-                      [-1, 8, C.armorHighlight], [1, 8, C.trim],
-                      [0, 9, C.boneTip],
+                      [-4, 4 + lL, C.obsidianMetal], [-3, 4 + lL, C.armorPlate], [-2, 4 + lL, C.core], [2, 4 + rL, C.core], [3, 4 + rL, C.armorPlate], [4, 4 + rL, C.obsidianMetal],
+                      [-4, 5 + lL, C.armorHighlight], [-3, 5 + lL, C.boneTip], [-2, 5 + lL, C.obsidianMetal], [2, 5 + rL, C.obsidianMetal], [3, 5 + rL, C.boneTip], [4, 5 + rL, C.armorHighlight],
+                      [-4, 6 + lL, C.armorHighlight], [-3, 6 + lL, C.armorPlate], [-2, 6 + lL, C.core], [2, 6 + rL, C.core], [3, 6 + rL, C.armorPlate], [4, 6 + rL, C.armorHighlight],
+                      [-4, 7 + lL, C.armorPlate], [-3, 7 + lL, C.armorHighlight], [-2, 7 + lL, C.obsidianMetal], [2, 7 + rL, C.obsidianMetal], [3, 7 + rL, C.armorHighlight], [4, 7 + rL, C.armorPlate],
+                      [-4, 8 + lL, C.obsidianMetal], [-3, 8 + lL, C.core], [-2, 8 + lL, C.core], [2, 8 + rL, C.core], [3, 8 + rL, C.core], [4, 8 + rL, C.obsidianMetal],
+                      [-4, 9 + lL, C.boneTip], [-3, 9 + lL, C.armorHighlight], [-2, 9 + lL, C.obsidianMetal], [2, 9 + rL, C.obsidianMetal], [3, 9 + rL, C.armorHighlight], [4, 9 + rL, C.boneTip],
+                      [-5, 10 + lL, C.armorBevel], [-4, 10 + lL, C.boneTip], [-3, 10 + lL, C.armorHighlight], [3, 10 + rL, C.armorHighlight], [4, 10 + rL, C.boneTip], [5, 10 + rL, C.armorBevel],
                   ]
                 : [
-                      [-1, 5, C.core], [0, 5, C.core], [1, 5, C.fold], [2, 5, C.trim],
-                      [-1, 6, C.core], [0, 6, C.fold], [1, 6, C.armorPlate],
-                      [-1, 7, C.armorHighlight], [0, 7, C.core], [1, 7, C.trim],
-                      [0, 8, C.rim], [1, 8, C.fold],
-                      [0, 9, C.boneTip],
+                      [-2, 4, C.armorBevel], [-1, 4, C.obsidianMetal], [0, 4, C.armorPlate], [1, 4, C.armorHighlight], [2, 4, C.armorBevel],
+                      [-2, 5, C.armorHighlight], [-1, 5, C.core], [0, 5, C.obsidianMetal], [1, 5, C.boneTip], [2, 5, C.armorHighlight],
+                      [-1, 6, C.armorBevel], [0, 6, C.obsidianMetal], [1, 6, C.armorPlate], [2, 6, C.armorHighlight],
+                      [-1, 7, C.armorHighlight], [0, 7, C.armorPlate], [1, 7, C.armorHighlight], [2, 7, C.obsidianMetal],
+                      [-1, 8, C.obsidianMetal], [0, 8, C.core], [1, 8, C.obsidianMetal],
+                      [-1, 9, C.armorHighlight], [0, 9, C.armorBevel], [1, 9, C.boneTip], [2, 9, C.armorHighlight],
+                      [-1, 10, C.obsidianMetal], [0, 10, C.armorHighlight], [1, 10, C.boneTip], [2, 10, C.boneTip], [3, 10, C.armorBevel],
                   ]
         }
 
         if (diveBodyActive) {
             const divePts: ReadonlyArray<[number, number, number]> = [
-                // Tall swept demon horns with crisp pale bone tips & flowing hair locks
-                [0, -12, C.boneTip], [1, -12, C.boneTip],
-                [0, -11, C.hornBone], [1, -11, C.hornBone], [2, -11, C.hornBone],
-                [1, -10, C.rim], [2, -10, C.hornBone], [3, -10, C.boneTip],
-                [2, -9, C.rim], [3, -9, C.rim], [4, -9, C.trim],
-                [1, -8, C.hairTip], [2, -8, C.rim], [3, -8, C.core], [4, -8, C.armorPlate], [5, -8, C.trim],
-                [-1 - hairTail, -8, C.hairTip], [0, -8, C.trim],
-                [-2 - hairFlutter, -7, C.hairTip], [-1, -7, C.trim], [0, -7, C.fold], [1, -7, C.trim],
-                [2, -7, C.core], [3, -7, C.armorPlate], [4, -7, C.core], [5, -7, C.core], [6, -7, C.trim],
-                // Sharp face + glowing demon eye & crimson-gold brow sigil
-                [2, -6, C.core], [3, -6, C.armorPlate], [4, -6, C.goldTrim], [5, -6, C.eye], [6, -6, C.core],
-                [1, -6, C.lining], [0, -6, C.trim],
-                // Upturned collar + glowing chest core + heavy spiked shoulder pauldron horn
-                [3, -5, C.core], [4, -5, C.armorPlate], [5, -5, C.trim],
-                [-1, -5, C.core], [0, -5, C.trim], [1, -5, C.core], [2, -5, C.goldTrim],
-                [-2, -6, C.core], [-2, -7, C.rim], [-3, -7, C.armorPlate], [-3, -8, C.rim], [-4, -8, C.core], [-4, -9, C.hornBone], [-5, -9, C.rim], [-5, -10, C.hornBone], [-6, -10, C.boneTip],
-                [-1, -4, C.rim], [0, -4, C.armorPlate], [1, -4, C.eye], [2, -4, C.core], [3, -4, C.lining],
-                [-2, -3, C.core], [-1, -3, C.armorPlate], [0, -3, C.fold], [1, -3, C.armorPlate], [2, -3, C.core], [3, -3, C.trim],
-                // Swept-back diving arm & forward thrusting claw option when lunging
-                [-4, -2, C.rim], [-3, -2, C.core], [-2, -2, C.armorPlate], [-1, -2, C.fold], [0, -2, C.core], [1, -2, C.core], [2, -2, C.trim],
-                [-5, -1, C.lining], [-4, -1, C.rim], [-3, -1, C.core], [-2, -1, C.core], [-1, -1, C.core], [0, -1, C.goldTrim], [1, -1, C.core],
-                [-6, 0, C.hornBone], [-5, 0, C.trim], [-4, 0, C.core], [-3, 0, C.core], [-2, 0, C.core], [-1, 0, C.fold], [0, 0, C.core],
+                // Flying Crimson Dullahan: swept roaring neck-flame crown & upturned open armored collar basin
+                ...makeNeckFlameCrownPts(3, -9, -2),
+                [1, -10, C.boneTip], [4, -10, C.boneTip],
+                [1, -9, C.armorHighlight], [2, -9, C.visorVoid], [3, -9, C.eyeBlaze], [4, -9, C.armorHighlight], [5, -9, C.boneTip],
+                [1, -8, C.obsidianMetal], [2, -8, C.armorBevel], [3, -8, C.core], [4, -8, C.armorHighlight],
+
+                // Swept multi-tiered wing-pauldron blades framing shoulder & upper back (zero crushed blob!)
+                [-4, -11, C.boneTip],
+                [-4, -10, C.armorHighlight], [-3, -10, C.boneTip],
+                [-4, -9, C.armorBevel], [-3, -9, C.obsidianMetal], [-2, -9, C.armorHighlight], [-1, -9, C.boneTip],
+                [-4, -8, C.boneTip], [-3, -8, C.armorHighlight], [-2, -8, C.obsidianMetal], [-1, -8, C.armorPlate], [0, -8, C.armorBevel], [1, -8, C.obsidianMetal], [2, -8, C.armorHighlight], [3, -8, C.boneTip],
+                [-3, -7, C.armorHighlight], [-2, -7, C.obsidianMetal], [-1, -7, C.armorPlate], [0, -7, C.armorBevel], [1, -7, C.obsidianMetal], [2, -7, C.armorPlate], [3, -7, C.armorHighlight], [4, -7, C.boneTip],
+
+                // Heroic V-taper chest furnace & armored obsidian-silver cuirass
+                [-1, -6, C.armorPlate], [0, -6, C.obsidianMetal], [1, -6, C.core], [2, -6, C.rim], [3, -6, C.eye], [4, -6, C.eyeBlaze], [5, -6, C.armorBevel],
+                [-1, -5, C.obsidianMetal], [0, -5, C.core], [1, -5, C.rim], [2, -5, C.sigilCore], [3, -5, C.eye], [4, -5, C.obsidianMetal],
+                [-1, -4, C.armorHighlight], [0, -4, C.obsidianMetal], [1, -4, C.core], [2, -4, C.capeFiligree], [3, -4, C.rim], [4, -4, C.armorHighlight],
+                [-2, -3, C.obsidianMetal], [-1, -3, C.core], [0, -3, C.obsidianMetal], [1, -3, C.armorPlate], [2, -3, C.armorBevel], [3, -3, C.obsidianMetal],
+                [-2, -2, C.armorHighlight], [-1, -2, C.obsidianMetal], [0, -2, C.core], [1, -2, C.armorPlate], [2, -2, C.armorHighlight],
+                [-3, -1, C.boneTip], [-2, -1, C.armorBevel], [-1, -1, C.obsidianMetal], [0, -1, C.armorPlate], [1, -1, C.armorHighlight], [2, -1, C.boneTip],
+
+                // Trailing back vambrace & elbow spur swept cleanly behind waist
+                [-2, -5, C.armorPlate], [-3, -5, C.armorHighlight],
+                [-4, -4, C.armorBevel], [-5, -4, C.boneTip],
+                [-4, -3, C.obsidianMetal], [-5, -3, C.armorHighlight],
+                [-6, -2, C.boneTip],
+
+                // Angled forward armored arm with elbow blade spur & upturned gauntleted palm (no 1px stick!)
+                [3, -4, C.obsidianMetal], [4, -3, C.armorPlate], [5, -3, C.armorHighlight], [4, -2, C.boneTip],
+                [5, -4, C.obsidianMetal], [6, -4, C.armorBevel], [7, -4, C.boneTip],
+                [6, -5, C.armorHighlight], [7, -5, C.hornBone], [8, -5, C.boneTip],
+                [7, -6, C.eye], [8, -6, C.eyeBlaze],
                 ...(stanceVal === "lunge"
                     ? ([
-                          [4, -4, C.rim], [5, -4, C.armorHighlight], [6, -4, C.hornBone], [7, -4, C.goldBright], [8, -4, C.eye],
+                          [8, -7, C.sigilCore], [9, -6, C.rim],
                       ] as ReadonlyArray<[number, number, number]>)
                     : []),
-                // Sash waist & trailing aerodynamic greaves
-                [-6, 1, C.rim], [-5, 1, C.core], [-4, 1, C.core], [-3, 1, C.fold], [-2, 1, C.core], [-1, 1, C.core],
-                [-7, 2, C.trim], [-6, 2, C.core], [-5, 2, C.armorPlate], [-4, 2, C.core], [-3, 2, C.rim],
-                [-8, 3, C.hairTip], [-7, 3, C.trim], [-6, 3, C.core], [-5, 3, C.core], [-4, 3, C.core],
-                [-8, 4, C.fold], [-7, 4, C.core], [-6, 4, C.boneTip],
+
+                // Sharp armored hip tassets
+                [-3, 0, C.armorHighlight], [-2, 0, C.armorPlate], [-1, 0, C.obsidianMetal], [0, 0, C.armorBevel], [1, 0, C.armorHighlight], [2, 0, C.boneTip],
+
+                // Lead bent armored leg (2-3px thick thigh, knee guard, dark ankle cuff & forward-pointed boot!)
+                [-1, 1, C.core], [0, 1, C.obsidianMetal], [1, 1, C.armorPlate], [2, 1, C.armorHighlight],
+                [0, 2, C.core], [1, 2, C.armorPlate], [2, 2, C.armorBevel],
+                [0, 3, C.obsidianMetal], [1, 3, C.armorHighlight], [2, 3, C.boneTip], [3, 3, C.armorBevel],
+                [0, 4, C.core], [1, 4, C.armorPlate], [2, 4, C.armorHighlight],
+                [0, 5, C.obsidianMetal], [1, 5, C.core],
+                [-1, 6, C.obsidianMetal], [0, 6, C.armorHighlight], [1, 6, C.boneTip], [2, 6, C.armorBevel],
+                [0, 7, C.armorHighlight], [1, 7, C.boneTip], [2, 7, C.boneTip], [3, 7, C.armorBevel],
+
+                // Trailing swept armored leg (thick thigh, knee crest, dark ankle & pointed boot!)
+                [-4, 1, C.armorHighlight], [-3, 1, C.obsidianMetal], [-2, 1, C.core],
+                [-5, 2, C.armorHighlight], [-4, 2, C.armorPlate], [-3, 2, C.core],
+                [-6, 3, C.boneTip], [-5, 3, C.armorHighlight], [-4, 3, C.obsidianMetal],
+                [-6, 4, C.armorHighlight], [-5, 4, C.core],
+                [-7, 5, C.boneTip], [-6, 5, C.armorBevel], [-5, 5, C.obsidianMetal],
+                [-8, 6, C.armorBevel], [-7, 6, C.boneTip], [-6, 6, C.armorHighlight],
             ]
             for (let i = 0; i < divePts.length; i++) {
                 putPx(bx + divePts[i][0] * turnDir, by + divePts[i][1], pickCol(divePts[i][2]))
             }
         } else if (absYaw < 0.24) {
             const frontPts: ReadonlyArray<[number, number, number]> = [
-                // Tall sculpted obsidian-crimson demon horns with pale bone tips + crown jewel crest (leans with combat stance)
-                [-4 + hx, -16, C.boneTip], [4 + hx, -16, C.boneTip],
-                [-4 + hx, -15, C.hornBone], [-3 + hx, -15, C.hornBone], [3 + hx, -15, C.hornBone], [4 + hx, -15, C.hornBone],
-                [-3 + hx, -14, C.rim], [-2 + hx, -14, C.hornBone], [2 + hx, -14, C.hornBone], [3 + hx, -14, C.rim],
-                [-2 + hx, -13, C.hornBone], [-1 + hx, -13, C.trim], [0 + hx, -13, C.goldBright], [1 + hx, -13, C.trim], [2 + hx, -13, C.hornBone],
-                [-2 + hx, -12, C.rim], [-1 + hx, -12, C.armorPlate], [0 + hx, -12, C.core], [1 + hx, -12, C.armorPlate], [2 + hx, -12, C.rim],
-                // Windswept flowing crown hair locks & piercing glowing eyes
-                [-4 + hx - hairTail, -11, C.hairTip], [-3 + hx, -11, C.capeFiligree], [-2 + hx, -11, C.trim], [-1 + hx, -11, C.core], [0 + hx, -11, C.buckle], [1 + hx, -11, C.core], [2 + hx, -11, C.trim], [3 + hx, -11, C.capeFiligree], [4 + hx + hairTail, -11, C.hairTip],
-                [-3 + hx - hairFlutter, -10, C.lining], [-2 + hx, -10, C.core], [-1 + hx, -10, C.eye], [0 + hx, -10, C.armorPlate], [1 + hx, -10, C.eye], [2 + hx, -10, C.core], [3 + hx + hairFlutter, -10, C.lining],
-                [-2 + hx, -9, C.trim], [-1 + hx, -9, C.core], [0 + hx, -9, C.fold], [1 + hx, -9, C.core], [2 + hx, -9, C.trim],
+                // Headless Crimson Dullahan: upturned V-gorget armored collar & roaring crimson neck-flame crown
+                ...makeNeckFlameCrownPts(cxShift, -9),
+                [-3 + cxShift, -10, C.boneTip], [-2 + cxShift, -10, C.armorHighlight], [2 + cxShift, -10, C.armorHighlight], [3 + cxShift, -10, C.boneTip],
+                [-3 + cxShift, -9, C.armorBevel], [-2 + cxShift, -9, C.obsidianMetal], [-1 + cxShift, -9, C.visorVoid], [0 + cxShift, -9, C.eyeBlaze], [1 + cxShift, -9, C.visorVoid], [2 + cxShift, -9, C.obsidianMetal], [3 + cxShift, -9, C.armorBevel],
 
-                // Flared gothic high collar horns flanking the chin & golden throat clasp
-                [-4 + cxShift, -9, C.boneTip], [4 + cxShift, -9, C.boneTip],
-                [-4 + cxShift, -8, C.rim], [-3 + cxShift, -8, C.lining], [-2 + cxShift, -8, C.trim], [-1 + cxShift, -8, C.armorPlate], [0 + cxShift, -8, C.goldTrim], [1 + cxShift, -8, C.armorPlate], [2 + cxShift, -8, C.trim], [3 + cxShift, -8, C.lining], [4 + cxShift, -8, C.rim],
+                // Swept multi-tiered overlapping wing-pauldrons (continuous metallic bevels over deep obsidian blade undersides)
+                [-8 + cxShift, -11, C.boneTip], [8 + cxShift, -11, C.boneTip],
+                [-8 + cxShift, -10, C.boneTip], [-7 + cxShift, -10, C.armorHighlight], [7 + cxShift, -10, C.armorHighlight], [8 + cxShift, -10, C.boneTip],
+                [-8 + cxShift, -9, C.armorHighlight], [-7 + cxShift, -9, C.armorBevel], [-6 + cxShift, -9, C.obsidianMetal], [6 + cxShift, -9, C.obsidianMetal], [7 + cxShift, -9, C.armorBevel], [8 + cxShift, -9, C.armorHighlight],
+                [-9 + cxShift, -8, C.boneTip], [-8 + cxShift, -8, C.armorBevel], [-7 + cxShift, -8, C.armorHighlight], [-6 + cxShift, -8, C.armorHighlight], [-5 + cxShift, -8, C.boneTip], [-4 + cxShift, -8, C.armorBevel], [-3 + cxShift, -8, C.obsidianMetal], [-2 + cxShift, -8, C.armorBevel], [-1 + cxShift, -8, C.armorHighlight], [0 + cxShift, -8, C.armorPlate], [1 + cxShift, -8, C.armorHighlight], [2 + cxShift, -8, C.armorBevel], [3 + cxShift, -8, C.obsidianMetal], [4 + cxShift, -8, C.armorBevel], [5 + cxShift, -8, C.boneTip], [6 + cxShift, -8, C.armorHighlight], [7 + cxShift, -8, C.armorHighlight], [8 + cxShift, -8, C.armorBevel], [9 + cxShift, -8, C.boneTip],
+                [-9 + cxShift, -7, C.armorBevel], [-8 + cxShift, -7, C.armorPlate], [-7 + cxShift, -7, C.obsidianMetal], [-6 + cxShift, -7, C.armorBevel], [-5 + cxShift, -7, C.armorPlate], [-4 + cxShift, -7, C.obsidianMetal], [-3 + cxShift, -7, C.armorPlate], [-2 + cxShift, -7, C.rim], [-1 + cxShift, -7, C.eye], [0 + cxShift, -7, C.eyeBlaze], [1 + cxShift, -7, C.eye], [2 + cxShift, -7, C.rim], [3 + cxShift, -7, C.armorPlate], [4 + cxShift, -7, C.obsidianMetal], [5 + cxShift, -7, C.armorPlate], [6 + cxShift, -7, C.armorBevel], [7 + cxShift, -7, C.obsidianMetal], [8 + cxShift, -7, C.armorPlate], [9 + cxShift, -7, C.armorBevel],
+                [-8 + cxShift, -6, C.armorHighlight], [-7 + cxShift, -6, C.obsidianMetal], [-6 + cxShift, -6, C.core], [-5 + cxShift, -6, C.armorHighlight], [-4 + cxShift, -6, C.obsidianMetal], [-3 + cxShift, -6, C.armorHighlight], [-2 + cxShift, -6, C.obsidianMetal], [-1 + cxShift, -6, C.sigilCore], [0 + cxShift, -6, C.eye], [1 + cxShift, -6, C.sigilCore], [2 + cxShift, -6, C.obsidianMetal], [3 + cxShift, -6, C.armorHighlight], [4 + cxShift, -6, C.obsidianMetal], [5 + cxShift, -6, C.armorHighlight], [6 + cxShift, -6, C.core], [7 + cxShift, -6, C.obsidianMetal], [8 + cxShift, -6, C.armorHighlight],
 
-                // Sculpted solid armored shoulder pauldrons with tall upward-curving bone spikes & metallic bevels
-                [-9 + cxShift, -11, C.boneTip], [9 + cxShift, -11, C.boneTip],
-                [-9 + cxShift, -10, C.hornBone], [-8 + cxShift, -10, C.hornBone], [-8 + cxShift, -9, C.armorHighlight], [-7 + cxShift, -9, C.core],
-                [7 + cxShift, -9, C.core], [8 + cxShift, -9, C.armorHighlight], [8 + cxShift, -10, C.hornBone], [9 + cxShift, -10, C.hornBone],
-                [-8 + cxShift, -8, C.core], [-7 + cxShift, -8, C.rim], [-6 + cxShift, -8, C.armorPlate], [6 + cxShift, -8, C.armorPlate], [7 + cxShift, -8, C.rim], [8 + cxShift, -8, C.core],
-                [-8 + cxShift, -7, C.rim], [-7 + cxShift, -7, C.armorHighlight], [-6 + cxShift, -7, C.rim], [-5 + cxShift, -7, C.armorPlate], [-4 + cxShift, -7, C.rim], [-3 + cxShift, -7, C.trim], [-2 + cxShift, -7, C.armorPlate], [-1 + cxShift, -7, C.core], [0 + cxShift, -7, C.trim], [1 + cxShift, -7, C.core], [2 + cxShift, -7, C.armorPlate], [3 + cxShift, -7, C.trim], [4 + cxShift, -7, C.rim], [5 + cxShift, -7, C.armorPlate], [6 + cxShift, -7, C.rim], [7 + cxShift, -7, C.armorHighlight], [8 + cxShift, -7, C.rim],
-                [-9 + cxShift, -6, C.hornBone], [-8 + cxShift, -6, C.trim], [-7 + cxShift, -6, C.rim], [-6 + cxShift, -6, C.core], [-5 + cxShift, -6, C.trim], [-4 + cxShift, -6, C.trim], [-3 + cxShift, -6, C.core], [-2 + cxShift, -6, C.armorHighlight], [-1 + cxShift, -6, C.core], [0 + cxShift, -6, C.eye], [1 + cxShift, -6, C.core], [2 + cxShift, -6, C.armorHighlight], [3 + cxShift, -6, C.core], [4 + cxShift, -6, C.trim], [5 + cxShift, -6, C.trim], [6 + cxShift, -6, C.core], [7 + cxShift, -6, C.rim], [8 + cxShift, -6, C.trim], [9 + cxShift, -6, C.hornBone],
-                [-3 + cxShift, -5, C.armorPlate], [-2 + cxShift, -5, C.hornBone], [-1 + cxShift, -5, C.core], [0 + cxShift, -5, C.rim], [1 + cxShift, -5, C.core], [2 + cxShift, -5, C.hornBone], [3 + cxShift, -5, C.armorPlate],
+                // Heroic V-taper ribbed chest furnace & dark-silver overlapping rib plates down to pointed V-belt clasp
+                [-4 + cxShift, -5, C.armorPlate], [-3 + cxShift, -5, C.armorBevel], [-2 + cxShift, -5, C.core], [-1 + cxShift, -5, C.rim], [0 + cxShift, -5, C.sigilCore], [1 + cxShift, -5, C.rim], [2 + cxShift, -5, C.core], [3 + cxShift, -5, C.armorBevel], [4 + cxShift, -5, C.armorPlate],
+                [-3, -4, C.armorHighlight], [-2, -4, C.obsidianMetal], [-1, -4, C.rim], [0, -4, C.eye], [1, -4, C.rim], [2, -4, C.obsidianMetal], [3, -4, C.armorHighlight],
+                [-3, -3, C.armorBevel], [-2, -3, C.core], [-1, -3, C.obsidianMetal], [0, -3, C.capeFiligree], [1, -3, C.obsidianMetal], [2, -3, C.core], [3, -3, C.armorBevel],
+                [-2, -2, C.armorHighlight], [-1, -2, C.obsidianMetal], [0, -2, C.armorBevel], [1, -2, C.obsidianMetal], [2, -2, C.armorHighlight],
+                [-3, -1, C.armorBevel], [-2, -1, C.armorPlate], [-1, -1, C.obsidianMetal], [0, -1, C.boneTip], [1, -1, C.obsidianMetal], [2, -1, C.armorPlate], [3, -1, C.armorBevel],
 
-                // Carved demonic ribcage plates & glowing crimson-gold core waist clasp
-                [-3, -4, C.trim], [-2, -4, C.armorPlate], [-1, -4, C.fold], [0, -4, C.armorHighlight], [1, -4, C.fold], [2, -4, C.armorPlate], [3, -4, C.trim],
-                [-2, -3, C.hornBone], [-1, -3, C.fold], [0, -3, C.trim], [1, -3, C.fold], [2, -3, C.hornBone],
-                [-2, -2, C.lining], [-1, -2, C.trim], [0, -2, C.goldBright], [1, -2, C.trim], [2, -2, C.lining],
-                [-2, -1, C.core], [-1, -1, C.fold], [0, -1, C.goldTrim], [1, -1, C.fold], [2, -1, C.core],
-                [-2, 0, C.armorPlate], [-1, 0, C.core], [0, 0, C.fold], [1, 0, C.core], [2, 0, C.armorPlate],
-
-                // Layered split armored coat-skirts & dynamic greaves/boots
-                [-3, 1, C.trim], [-2, 1, C.core], [-1, 1, C.fold], [0, 1, C.lining], [1, 1, C.fold], [2, 1, C.core], [3, 1, C.trim],
-                [-3, 2, C.armorPlate], [-2, 2, C.core], [-1, 2, C.core], [0, 2, C.fold], [1, 2, C.core], [2, 2, C.core], [3, 2, C.armorPlate],
-                [-3, 3, C.rim], [-2, 3, C.core], [-1, 3, C.fold], [0, 3, C.core], [1, 3, C.fold], [2, 3, C.core], [3, 3, C.rim],
-                [-2, 4, C.core], [-1, 4, C.core], [0, 4, C.fold], [1, 4, C.core], [2, 4, C.core],
-                ...getDynamicLegPts("front"),
-                ...getCombatLimbPts("front"),
+                // Cleanly layered hip tassets aligned smoothly into the straight greaves (zero thigh flare bulge)
+                [-4, 0, C.boneTip], [-3, 0, C.armorBevel], [-2, 0, C.armorPlate], [-1, 0, C.obsidianMetal], [0, 0, C.armorHighlight], [1, 0, C.obsidianMetal], [2, 0, C.armorPlate], [3, 0, C.armorBevel], [4, 0, C.boneTip],
+                [-4, 1, C.armorHighlight], [-3, 1, C.obsidianMetal], [-2, 1, C.core], [-1, 1, C.core], [1, 1, C.core], [2, 1, C.core], [3, 1, C.obsidianMetal], [4, 1, C.armorHighlight],
+                [-4, 2, C.boneTip], [-3, 2, C.armorBevel], [-2, 2, C.armorPlate], [-1, 2, C.fold], [1, 2, C.fold], [2, 2, C.armorPlate], [3, 2, C.armorBevel], [4, 2, C.boneTip],
+                [-4, 3, C.armorHighlight], [-3, 3, C.obsidianMetal], [-2, 3, C.core], [2, 3, C.core], [3, 3, C.obsidianMetal], [4, 3, C.armorHighlight],
             ]
             for (let i = 0; i < frontPts.length; i++) {
-                putPx(bx + frontPts[i][0] * turnDir, by + frontPts[i][1], pickCol(frontPts[i][2]))
+                const pxOff = frontPts[i][0]
+                const baseY = frontPts[i][1]
+                const pyOff = baseY + (Math.abs(pxOff - cxShift) >= 5 && baseY >= -11 && baseY <= -6 ? floatAnim.pauldronDy : 0)
+                putPx(bx + pxOff * turnDir, by + pyOff, pickCol(frontPts[i][2]))
+            }
+            const frontLimbs = [...getDynamicLegPts("front"), ...getCombatLimbPts("front")]
+            for (let i = 0; i < frontLimbs.length; i++) {
+                putPx(bx + frontLimbs[i][0] * turnDir, by + frontLimbs[i][1], pickCol(frontLimbs[i][2]))
             }
         } else if (absYaw < 0.72) {
             const threeQuarterPts: ReadonlyArray<[number, number, number]> = [
-                // Tall curved demon horns with pale bone tips in 3/4 view + crown mark (leans dynamically with stance)
-                [-3 + hx, -16, C.boneTip], [3 + hx, -16, C.boneTip],
-                [-2 + hx, -15, C.hornBone], [3 + hx, -15, C.hornBone],
-                [-2 + hx, -14, C.rim], [-1 + hx, -14, C.hornBone], [2 + hx, -14, C.hornBone], [3 + hx, -14, C.rim],
-                [-1 + hx, -13, C.hornBone], [0 + hx, -13, C.trim], [1 + hx, -13, C.goldBright], [2 + hx, -13, C.hornBone],
-                [-1 + hx, -12, C.rim], [0 + hx, -12, C.armorPlate], [1 + hx, -12, C.core], [2 + hx, -12, C.rim],
-                [-3 + hx - hairTail, -11, C.hairTip], [-2 + hx, -11, C.trim], [-1 + hx, -11, C.core], [0 + hx, -11, C.core], [1 + hx, -11, C.buckle], [2 + hx, -11, C.core], [3 + hx, -11, C.capeFiligree],
-                [-3 + hx - hairFlutter, -10, C.lining], [-2 + hx, -10, C.fold], [-1 + hx, -10, C.core], [0 + hx, -10, C.eye], [1 + hx, -10, C.core], [2 + hx, -10, C.eye], [3 + hx, -10, C.core],
-                [-2 + hx, -9, C.trim], [-1 + hx, -9, C.armorPlate], [0 + hx, -9, C.core], [1 + hx, -9, C.core], [2 + hx, -9, C.core],
+                // 3/4 Headless Crimson Dullahan: upturned V-gorget armored collar & roaring crimson neck-flame crown
+                ...makeNeckFlameCrownPts(cxShift + 1, -9),
+                [-2 + cxShift, -10, C.boneTip], [-1 + cxShift, -10, C.armorHighlight], [2 + cxShift, -10, C.armorHighlight], [3 + cxShift, -10, C.boneTip],
+                [-2 + cxShift, -9, C.armorBevel], [-1 + cxShift, -9, C.obsidianMetal], [0 + cxShift, -9, C.visorVoid], [1 + cxShift, -9, C.eyeBlaze], [2 + cxShift, -9, C.obsidianMetal], [3 + cxShift, -9, C.armorBevel],
 
-                // Gothic high collar + golden throat clasp + sculpted horned shoulder pauldrons
-                [-4 + cxShift, -9, C.boneTip], [3 + cxShift, -9, C.boneTip],
-                [-4 + cxShift, -8, C.rim], [-3 + cxShift, -8, C.lining], [-2 + cxShift, -8, C.core], [-1 + cxShift, -8, C.armorPlate], [0 + cxShift, -8, C.trim], [1 + cxShift, -8, C.goldTrim], [2 + cxShift, -8, C.trim], [3 + cxShift, -8, C.rim],
-                [-8 + cxShift, -11, C.boneTip], [7 + cxShift, -11, C.boneTip],
-                [-8 + cxShift, -10, C.hornBone], [-7 + cxShift, -10, C.hornBone], [-7 + cxShift, -9, C.armorHighlight], [-6 + cxShift, -9, C.core], [-7 + cxShift, -8, C.core], [-6 + cxShift, -8, C.rim], [-5 + cxShift, -8, C.core],
-                [7 + cxShift, -10, C.hornBone], [6 + cxShift, -10, C.hornBone], [6 + cxShift, -9, C.armorHighlight], [5 + cxShift, -9, C.core], [6 + cxShift, -8, C.core], [5 + cxShift, -8, C.rim], [4 + cxShift, -8, C.core],
-                [-7 + cxShift, -7, C.rim], [-6 + cxShift, -7, C.armorHighlight], [-5 + cxShift, -7, C.armorPlate], [-4 + cxShift, -7, C.trim], [-3 + cxShift, -7, C.core], [-2 + cxShift, -7, C.armorPlate], [-1 + cxShift, -7, C.core], [0 + cxShift, -7, C.fold], [1 + cxShift, -7, C.trim], [2 + cxShift, -7, C.core], [3 + cxShift, -7, C.trim], [4 + cxShift, -7, C.armorPlate], [5 + cxShift, -7, C.armorHighlight], [6 + cxShift, -7, C.rim],
-                [-7 + cxShift, -6, C.hornBone], [-6 + cxShift, -6, C.trim], [-5 + cxShift, -6, C.rim], [-4 + cxShift, -6, C.rim], [-3 + cxShift, -6, C.trim], [-2 + cxShift, -6, C.core], [-1 + cxShift, -6, C.armorPlate], [0 + cxShift, -6, C.eye], [1 + cxShift, -6, C.trim], [2 + cxShift, -6, C.core], [3 + cxShift, -6, C.rim], [4 + cxShift, -6, C.rim], [5 + cxShift, -6, C.trim], [6 + cxShift, -6, C.hornBone],
-                [-4 + cxShift, -5, C.core], [-3 + cxShift, -5, C.fold], [-2 + cxShift, -5, C.hornBone], [-1 + cxShift, -5, C.fold], [0 + cxShift, -5, C.rim], [1 + cxShift, -5, C.core], [2 + cxShift, -5, C.hornBone], [3 + cxShift, -5, C.armorPlate],
+                // Swept overlapping steel wing-pauldrons (3/4 perspective)
+                [-7 + cxShift, -11, C.boneTip], [7 + cxShift, -11, C.boneTip],
+                [-7 + cxShift, -10, C.boneTip], [-6 + cxShift, -10, C.armorHighlight], [6 + cxShift, -10, C.armorHighlight], [7 + cxShift, -10, C.boneTip],
+                [-7 + cxShift, -9, C.armorHighlight], [-6 + cxShift, -9, C.armorBevel], [-5 + cxShift, -9, C.obsidianMetal], [5 + cxShift, -9, C.obsidianMetal], [6 + cxShift, -9, C.armorBevel], [7 + cxShift, -9, C.armorHighlight],
+                [-8 + cxShift, -8, C.boneTip], [-7 + cxShift, -8, C.armorBevel], [-6 + cxShift, -8, C.armorHighlight], [-5 + cxShift, -8, C.armorHighlight], [-4 + cxShift, -8, C.boneTip], [-3 + cxShift, -8, C.armorBevel], [-2 + cxShift, -8, C.obsidianMetal], [-1 + cxShift, -8, C.armorBevel], [0 + cxShift, -8, C.armorHighlight], [1 + cxShift, -8, C.obsidianMetal], [2 + cxShift, -8, C.armorBevel], [3 + cxShift, -8, C.boneTip], [4 + cxShift, -8, C.armorHighlight], [5 + cxShift, -8, C.armorHighlight], [6 + cxShift, -8, C.armorBevel], [7 + cxShift, -8, C.boneTip],
+                [-8 + cxShift, -7, C.armorBevel], [-7 + cxShift, -7, C.armorPlate], [-6 + cxShift, -7, C.obsidianMetal], [-5 + cxShift, -7, C.armorBevel], [-4 + cxShift, -7, C.armorPlate], [-3 + cxShift, -7, C.armorBevel], [-2 + cxShift, -7, C.rim], [-1 + cxShift, -7, C.eye], [0 + cxShift, -7, C.eyeBlaze], [1 + cxShift, -7, C.eye], [2 + cxShift, -7, C.rim], [3 + cxShift, -7, C.armorPlate], [4 + cxShift, -7, C.obsidianMetal], [5 + cxShift, -7, C.armorBevel], [6 + cxShift, -7, C.armorPlate], [7 + cxShift, -7, C.armorBevel],
+                [-7 + cxShift, -6, C.armorHighlight], [-6 + cxShift, -6, C.obsidianMetal], [-5 + cxShift, -6, C.core], [-4 + cxShift, -6, C.armorHighlight], [-3 + cxShift, -6, C.obsidianMetal], [-2 + cxShift, -6, C.obsidianMetal], [-1 + cxShift, -6, C.sigilCore], [0 + cxShift, -6, C.eye], [1 + cxShift, -6, C.sigilCore], [2 + cxShift, -6, C.obsidianMetal], [3 + cxShift, -6, C.armorHighlight], [4 + cxShift, -6, C.obsidianMetal], [5 + cxShift, -6, C.core], [6 + cxShift, -6, C.armorHighlight],
 
-                [-3, -4, C.trim], [-2, -4, C.armorPlate], [-1, -4, C.core], [0, -4, C.fold], [1, -4, C.trim], [2, -4, C.armorPlate], [3, -4, C.trim],
-                [-2, -3, C.hornBone], [-1, -3, C.fold], [0, -3, C.core], [1, -3, C.fold], [2, -3, C.hornBone],
-                [-2, -2, C.lining], [-1, -2, C.trim], [0, -2, C.goldBright], [1, -2, C.trim], [2, -2, C.lining],
-                [-2, -1, C.core], [-1, -1, C.fold], [0, -1, C.goldTrim], [1, -1, C.fold], [2, -1, C.core],
-                [-2, 0, C.armorPlate], [-1, 0, C.core], [0, 0, C.fold], [1, 0, C.core], [2, 0, C.armorPlate],
+                [-4 + cxShift, -5, C.armorPlate], [-3 + cxShift, -5, C.armorBevel], [-2 + cxShift, -5, C.core], [-1 + cxShift, -5, C.rim], [0 + cxShift, -5, C.sigilCore], [1 + cxShift, -5, C.rim], [2 + cxShift, -5, C.core], [3 + cxShift, -5, C.armorBevel],
+                [-3, -4, C.armorHighlight], [-2, -4, C.obsidianMetal], [-1, -4, C.rim], [0, -4, C.eye], [1, -4, C.rim], [2, -4, C.obsidianMetal], [3, -4, C.armorHighlight],
+                [-3, -3, C.armorBevel], [-2, -3, C.core], [-1, -3, C.obsidianMetal], [0, -3, C.capeFiligree], [1, -3, C.obsidianMetal], [2, -3, C.core], [3, -3, C.armorBevel],
+                [-2, -2, C.armorHighlight], [-1, -2, C.obsidianMetal], [0, -2, C.armorBevel], [1, -2, C.obsidianMetal], [2, -2, C.armorHighlight],
+                [-3, -1, C.armorBevel], [-2, -1, C.armorPlate], [-1, -1, C.obsidianMetal], [0, -1, C.boneTip], [1, -1, C.obsidianMetal], [2, -1, C.armorPlate], [3, -1, C.armorBevel],
 
-                [-2, 1, C.core], [-1, 1, C.fold], [0, 1, C.core], [1, 1, C.fold], [2, 1, C.core],
-                [-2, 2, C.armorPlate], [-1, 2, C.core], [0, 2, C.fold], [1, 2, C.trim], [2, 2, C.core],
-                [-2, 3, C.rim], [-1, 3, C.fold], [0, 3, C.core], [1, 3, C.fold], [2, 3, C.armorPlate],
-                [-2, 4, C.core], [-1, 4, C.core], [0, 4, C.fold], [1, 4, C.core], [2, 4, C.core],
-                ...getDynamicLegPts("tq"),
-                ...getCombatLimbPts("tq"),
+                [-4, 0, C.boneTip], [-3, 0, C.armorBevel], [-2, 0, C.armorPlate], [-1, 0, C.obsidianMetal], [0, 0, C.armorHighlight], [1, 0, C.obsidianMetal], [2, 0, C.armorPlate], [3, 0, C.armorBevel], [4, 0, C.boneTip],
+                [-4, 1, C.armorHighlight], [-3, 1, C.obsidianMetal], [-2, 1, C.core], [-1, 1, C.core], [1, 1, C.core], [2, 1, C.obsidianMetal], [3, 1, C.armorHighlight], [4, 1, C.armorBevel],
+                [-4, 2, C.boneTip], [-3, 2, C.armorPlate], [-2, 2, C.core], [-1, 2, C.fold], [1, 2, C.fold], [2, 2, C.core], [3, 2, C.armorPlate], [4, 2, C.boneTip],
+                [-4, 3, C.armorHighlight], [-3, 3, C.obsidianMetal], [-2, 3, C.core], [2, 3, C.core], [3, 3, C.obsidianMetal], [4, 3, C.armorHighlight],
             ]
             for (let i = 0; i < threeQuarterPts.length; i++) {
-                putPx(bx + threeQuarterPts[i][0] * turnDir, by + threeQuarterPts[i][1], pickCol(threeQuarterPts[i][2]))
+                const pxOff = threeQuarterPts[i][0]
+                const baseY = threeQuarterPts[i][1]
+                const pyOff = baseY + (Math.abs(pxOff - cxShift) >= 5 && baseY >= -11 && baseY <= -6 ? floatAnim.pauldronDy : 0)
+                putPx(bx + pxOff * turnDir, by + pyOff, pickCol(threeQuarterPts[i][2]))
+            }
+            const tqLimbs = [...getDynamicLegPts("tq"), ...getCombatLimbPts("tq")]
+            for (let i = 0; i < tqLimbs.length; i++) {
+                putPx(bx + tqLimbs[i][0] * turnDir, by + tqLimbs[i][1], pickCol(tqLimbs[i][2]))
             }
         } else {
             const movingFast = phase === "enter" || phase === "exit" || phase === "circle"
             const lean = hx !== 0 ? hx : movingFast ? 1 : 0
             const pChest = Math.round(lean * 0.5)
             const uprightPts: ReadonlyArray<[number, number, number]> = [
-                // Swept-back curved demon horns with pale bone tips in profile (full attack lean)
-                [-2 + lean, -16, C.boneTip], [2 + lean, -16, C.boneTip],
-                [-1 + lean, -15, C.hornBone], [2 + lean, -15, C.hornBone],
-                [-1 + lean, -14, C.rim], [0 + lean, -14, C.hornBone], [2 + lean, -14, C.rim],
-                [0 + lean, -13, C.hornBone], [1 + lean, -13, C.rim],
-                [-1 + lean, -12, C.trim], [0 + lean, -12, C.armorPlate], [1 + lean, -12, C.rim],
-                [-3 + lean - hairTail, -11, C.hairTip], [-2 + lean, -11, C.capeFiligree], [-1 + lean, -11, C.core], [0 + lean, -11, C.core], [1 + lean, -11, C.core], [2 + lean, -11, C.trim],
-                [-3 + lean - hairFlutter, -10, C.lining], [-2 + lean, -10, C.fold], [-1 + lean, -10, C.core], [0 + lean, -10, C.armorPlate], [1 + lean, -10, C.core], [2 + lean, -10, C.eye], [3 + lean, -10, C.core],
-                [-2 + lean, -9, C.trim], [-1 + lean, -9, C.core], [0 + lean, -9, C.core], [1 + lean, -9, C.core], [2 + lean, -9, C.core],
+                // Profile Headless Crimson Dullahan: upturned armored gorget & roaring crimson neck-flame crown
+                ...makeNeckFlameCrownPts(pChest + 1, -9),
+                [-1 + pChest, -10, C.boneTip], [0 + pChest, -10, C.armorHighlight], [2 + pChest, -10, C.boneTip],
+                [-1 + pChest, -9, C.armorBevel], [0 + pChest, -9, C.obsidianMetal], [1 + pChest, -9, C.eyeBlaze], [2 + pChest, -9, C.armorHighlight], [3 + pChest, -9, C.boneTip],
 
-                // Continuous high gothic collar + neck fill + heavy protruding horned shoulder pauldrons
-                [-3 + pChest, -9, C.boneTip], [-2 + pChest, -8, C.rim], [-1 + pChest, -8, C.lining], [0 + pChest, -8, C.armorPlate], [1 + pChest, -8, C.core], [2 + pChest, -8, C.trim], [2 + lean, -8, C.goldTrim],
-                [-7 + pChest, -11, C.boneTip], [-7 + pChest, -10, C.hornBone], [-6 + pChest, -10, C.hornBone], [-6 + pChest, -9, C.armorHighlight], [-5 + pChest, -9, C.core], [-6 + pChest, -8, C.core], [-5 + pChest, -8, C.rim], [-4 + pChest, -8, C.core],
-                [6 + pChest, -11, C.boneTip], [5 + pChest, -10, C.hornBone], [5 + pChest, -9, C.armorHighlight], [4 + pChest, -9, C.rim], [4 + pChest, -8, C.rim], [3 + pChest, -8, C.core],
-                [-6 + pChest, -7, C.rim], [-5 + pChest, -7, C.armorHighlight], [-4 + pChest, -7, C.rim], [-3 + pChest, -7, C.trim], [-2 + pChest, -7, C.armorPlate], [-1 + pChest, -7, C.core], [0 + pChest, -7, C.fold], [1 + pChest, -7, C.core], [2 + pChest, -7, C.trim], [3 + pChest, -7, C.rim], [4 + pChest, -7, C.trim],
-                [-6 + pChest, -6, C.hornBone], [-5 + pChest, -6, C.trim], [-4 + pChest, -6, C.armorPlate], [-3 + pChest, -6, C.rim], [-2 + pChest, -6, C.trim], [-1 + pChest, -6, C.core], [0 + pChest, -6, C.armorPlate], [1 + pChest, -6, C.fold], [2 + pChest, -6, C.eye], [3 + pChest, -6, C.trim], [4 + pChest, -6, C.hornBone],
-                [-3 + pChest, -5, C.core], [-2 + pChest, -5, C.armorPlate], [-1 + pChest, -5, C.fold], [0 + pChest, -5, C.core], [1 + pChest, -5, C.hornBone], [2 + pChest, -5, C.core], [3 + pChest, -5, C.core],
+                // Profile swept overlapping steel wing-pauldron & molten ribbed chest furnace
+                [-6 + pChest, -11, C.boneTip], [-6 + pChest, -10, C.boneTip], [-5 + pChest, -10, C.armorHighlight],
+                [-6 + pChest, -9, C.armorHighlight], [-5 + pChest, -9, C.armorBevel], [-4 + pChest, -9, C.obsidianMetal],
+                [5 + pChest, -11, C.boneTip], [5 + pChest, -10, C.armorHighlight], [4 + pChest, -9, C.boneTip],
+                [-6 + pChest, -8, C.boneTip], [-5 + pChest, -8, C.armorBevel], [-4 + pChest, -8, C.armorHighlight], [-3 + pChest, -8, C.boneTip], [-2 + pChest, -8, C.armorBevel], [-1 + pChest, -8, C.obsidianMetal], [0 + pChest, -8, C.armorPlate], [1 + pChest, -8, C.obsidianMetal], [2 + pChest, -8, C.armorBevel], [3 + pChest, -8, C.boneTip], [4 + pChest, -8, C.obsidianMetal],
+                [-5 + pChest, -7, C.armorHighlight], [-4 + pChest, -7, C.obsidianMetal], [-3 + pChest, -7, C.armorBevel], [-2 + pChest, -7, C.obsidianMetal], [-1 + pChest, -7, C.core], [0 + pChest, -7, C.rim], [1 + pChest, -7, C.eye], [2 + pChest, -7, C.eyeBlaze], [3 + pChest, -7, C.armorBevel],
+                [-5 + pChest, -6, C.armorPlate], [-4 + pChest, -6, C.armorHighlight], [-3 + pChest, -6, C.core], [-2 + pChest, -6, C.obsidianMetal], [-1 + pChest, -6, C.core], [0 + pChest, -6, C.rim], [1 + pChest, -6, C.sigilCore], [2 + pChest, -6, C.eye], [3 + pChest, -6, C.armorHighlight],
+                [-4 + pChest, -5, C.armorBevel], [-3 + pChest, -5, C.armorPlate], [-2 + pChest, -5, C.obsidianMetal], [-1 + pChest, -5, C.armorHighlight], [0 + pChest, -5, C.rim], [1 + pChest, -5, C.sigilCore], [2 + pChest, -5, C.armorBevel],
 
-                [-3, -4, C.trim], [-2, -4, C.armorPlate], [-1, -4, C.core], [0, -4, C.fold], [1, -4, C.trim], [2, -4, C.core], [3, -4, C.trim],
-                [-3, -3, C.core], [-2, -3, C.core], [-1, -3, C.fold], [0, -3, C.core], [1, -3, C.fold], [2, -3, C.core], [3, -3, C.armorPlate],
-                [-3, -2, C.trim], [-2, -2, C.core], [-1, -2, C.core], [0, -2, C.fold], [1, -2, C.lining], [2, -2, C.goldBright],
-                [-2, -1, C.armorPlate], [-1, -1, C.fold], [0, -1, C.core], [1, -1, C.fold], [2, -1, C.core],
-                [-2, 0, C.core], [-1, 0, C.core], [0, 0, C.fold], [1, 0, C.core], [2, 0, C.core],
+                [-3, -4, C.armorPlate], [-2, -4, C.obsidianMetal], [-1, -4, C.armorPlate], [0, -4, C.armorHighlight], [1, -4, C.capeFiligree], [2, -4, C.armorBevel],
+                [-3, -3, C.armorHighlight], [-2, -3, C.core], [-1, -3, C.obsidianMetal], [0, -3, C.core], [1, -3, C.eye], [2, -3, C.obsidianMetal],
+                [-2, -2, C.armorBevel], [-1, -2, C.obsidianMetal], [0, -2, C.core], [1, -2, C.obsidianMetal], [2, -2, C.armorHighlight],
+                [-2, -1, C.armorBevel], [-1, -1, C.obsidianMetal], [0, -1, C.core], [1, -1, C.armorBevel], [2, -1, C.boneTip],
 
-                [-2, 1, C.core], [-1, 1, C.core], [0, 1, C.fold], [1, 1, C.core], [2, 1, C.core],
-                [-2, 2, C.armorPlate], [-1, 2, C.fold], [0, 2, C.core], [1, 2, C.trim], [2, 2, C.core],
-                [-1, 3, C.core], [0, 3, C.core], [1, 3, C.fold], [2, 3, C.core],
-                [-1, 4, C.core], [0, 4, C.fold], [1, 4, C.core], [2, 4, C.core],
-                ...getDynamicLegPts("prof"),
-                ...getCombatLimbPts("prof"),
+                [-3, 0, C.armorHighlight], [-2, 0, C.boneTip], [-1, 0, C.obsidianMetal], [0, 0, C.core], [1, 0, C.obsidianMetal], [2, 0, C.boneTip],
+                [-2, 1, C.armorHighlight], [-1, 1, C.core], [0, 1, C.armorPlate], [1, 1, C.obsidianMetal], [2, 1, C.armorHighlight],
+                [-3, 2, C.boneTip], [-2, 2, C.armorPlate], [-1, 2, C.core], [0, 2, C.core], [1, 2, C.obsidianMetal], [2, 2, C.boneTip],
+                [-2, 3, C.armorHighlight], [-1, 3, C.obsidianMetal], [0, 3, C.core], [1, 3, C.obsidianMetal], [2, 3, C.armorHighlight],
             ]
             for (let i = 0; i < uprightPts.length; i++) {
-                putPx(bx + uprightPts[i][0] * turnDir, by + uprightPts[i][1], pickCol(uprightPts[i][2]))
+                const pxOff = uprightPts[i][0]
+                const baseY = uprightPts[i][1]
+                const pyOff = baseY + (Math.abs(pxOff - pChest) >= 5 && baseY >= -11 && baseY <= -6 ? floatAnim.pauldronDy : 0)
+                putPx(bx + pxOff * turnDir, by + pyOff, pickCol(uprightPts[i][2]))
+            }
+            const profLimbs = [...getDynamicLegPts("prof"), ...getCombatLimbPts("prof")]
+            for (let i = 0; i < profLimbs.length; i++) {
+                putPx(bx + profLimbs[i][0] * turnDir, by + profLimbs[i][1], pickCol(profLimbs[i][2]))
             }
         }
     }
@@ -21434,19 +22282,273 @@ function drawBloodSkyCreature(
 
     drawDimensionalRiftBack()
 
-    // Piercing crimson-white eyes glinting out from deep inside the abyssal tear right before stepping through
+    // Roaring crimson neck-flame flare igniting inside the abyssal tear right before the headless Dullahan steps through
     if (isRiftEnter && fuPhase >= 0.16 && fuPhase < 0.28 && riftOpenW > 0.15) {
-        const eyeFlash = Math.sin(((fuPhase - 0.16) / 0.12) * Math.PI)
-        const eyeY = Math.round(riftY - 7)
-        const eyeShift = life.flyerDir
-        blendSkyPx(riftX - 1 + eyeShift, eyeY, C.eyeBlaze, eyeFlash)
-        blendSkyPx(riftX + 1 + eyeShift, eyeY, C.eyeBlaze, eyeFlash)
-        blendSkyPx(riftX - 2 + eyeShift, eyeY, C.eye, eyeFlash * 0.80)
-        blendSkyPx(riftX + 2 + eyeShift, eyeY, C.eye, eyeFlash * 0.80)
+        const flameFlash = Math.sin(((fuPhase - 0.16) / 0.12) * Math.PI)
+        const fBaseY = Math.round(riftY - 9)
+        const fShift = life.flyerDir
+        blendSkyPx(riftX + fShift, fBaseY, C.eyeBlaze, flameFlash)
+        blendSkyPx(riftX + fShift, fBaseY - 1, C.eyeBlaze, flameFlash * 0.94)
+        blendSkyPx(riftX - 1 + fShift, fBaseY - 1, C.eye, flameFlash * 0.78)
+        blendSkyPx(riftX + 1 + fShift, fBaseY - 1, C.eye, flameFlash * 0.78)
+        blendSkyPx(riftX + fShift, fBaseY - 2, C.sigilCore, flameFlash * 0.85)
+        blendSkyPx(riftX + fShift, fBaseY - 3, C.rim, flameFlash * 0.62)
     }
 
-    // 0B. Persistent Ambient Demonic Shroud, Hover Sigil & Swept Dual-Pinion Spectral Wings
-    // Smoothly yields when the blazing Silhouette-Contour Demon Aura ignites so dark mist never muddies the crisp rim
+    // 0B. Persistent Blood-Crimson Back Fire Source with Velocity & Drag Physics (sweeps behind back, never stays in front)
+    const backFirePresence = figureHiddenInRift
+        ? 0
+        : isRiftActive
+          ? isRiftEnter
+              ? Math.max(0, Math.min(1, (fuPhase - 0.30) / 0.24))
+              : Math.max(0, Math.min(1, (0.52 - fuPhase) / 0.24))
+          : 1
+    if (backFirePresence > 0.05) {
+        const fireSurge = hasFlameAura ? Math.min(1.26, 1 + auraEnv * 0.22) : life.scytheRiftOpen > 0.08 ? 1.12 : 1.0
+        const isFlyFlame = isDive && absYaw >= 0.45
+
+        // Continuous physical wind + upward buoyancy vector driven by damped flameDragX/Y spring
+        const dragMag = Math.hypot(life.flameDragX, life.flameDragY)
+        const dirVx = life.flameDragX
+        const dirVy = -21.0 + life.flameDragY * 0.85
+        const dirLen = Math.max(8.0, Math.hypot(dirVx, dirVy))
+        const axX = dirVx / dirLen
+        const axY = dirVy / dirLen
+        const perpX = -axY
+        const perpY = axX
+
+        // Determine forward facing/travel direction & how strongly the figure is turned/moving so fire never juts out in front
+        const forwardSign: 1 | -1 = Math.abs(life.flameDragX) > 3.0 ? (life.flameDragX < 0 ? 1 : -1) : turnDir
+        const rearBias = Math.min(1, sYaw * 0.85 + Math.min(1, dragMag / 13) * 0.78)
+        const forwardKeepMax = (1 - rearBias) * 9.5 + rearBias * 1.4
+
+        // Anchor rear mantle fire lower behind upper shoulder blades so it frames the Dullahan's roaring neck-flame head cleanly
+        const origX = Math.round(figBx + axX * 3.0 - turnDir * (sYaw * 2.8))
+        const origY = Math.round(figBy - 3.6 + axY * 0.8)
+
+        const canFirePx = (pxX: number, pxY: number) => {
+            if (isRiftActive && !figureSteppedFree) {
+                const dyR = Math.max(-CRACK_HALF_H, Math.min(CRACK_HALF_H, pxY - riftY))
+                const [leftLip, rightLip] = getRiftLips(dyR, riftOpenW)
+                const relX = pxX - riftX
+                if (isRiftEnter && (d >= 0 ? relX < leftLip - 0.35 : relX > rightLip + 0.35)) return false
+                if (isRiftExit && (d >= 0 ? relX > rightLip + 0.35 : relX < leftLip - 0.35)) return false
+            }
+            if (exitDissolve > 0.02) {
+                const b = ((pxX & 1) + ((pxY & 1) << 1)) * 0.24
+                if (b < exitDissolve * 1.08) return false
+            }
+            return isPixelVisible(pxX, pxY) >= 0
+        }
+
+        // Blood-crimson Rappenem flame ramp (dark blood tips -> blood crimson -> ruby-garnet folds -> scarlet -> molten rose -> white-rose core)
+        const F_DARK_TIP = pack("#5C0412")
+        const F_MID_BLOOD = pack("#B91230")
+        const F_GARNET_VAR = pack("#9D174D")
+        const F_RUBY_FOLD = pack("#E11D5A")
+        const F_GLOW_1 = pack("#EF233C")
+        const F_GLOW_2 = pack("#FF4D6D")
+        const F_GLOW_3 = pack("#FFF1F2")
+        const F_CORE_SPEC = pack("#FECDD3")
+        const F_SPARK_HOT = pack("#FF758F")
+
+        backFlameBase.fill(0)
+        backFlameGlow.fill(0)
+        backFlameMask.fill(0)
+        backFlameCol.fill(0)
+        backFlameAlpha.fill(0)
+
+        const flameLen = (22.5 + Math.min(6.5, dragMag * 0.30)) * fireSurge
+
+        const pocketA_u = 0.14 + ((t * 0.42) % 0.24)
+        const pocketA_v = -2.1 + Math.sin(t * 3.8) * 1.1
+        const pocketB_u = 0.18 + ((t * 0.36 + 0.52) % 0.26)
+        const pocketB_v = 2.1 + Math.cos(t * 4.1) * 1.1
+
+        // Steps 1-5: Advected Teardrop Hearth + Wind-Whipped Trailing Fire Tongues (clamped strictly behind front chest/face)
+        for (let ly = 1; ly < BACK_FLAME_H - 1; ly++) {
+            const relY = ly - BACK_FLAME_CY
+            const worldY = origY + relY
+            const rowOff = ly * BACK_FLAME_W
+            for (let lx = 1; lx < BACK_FLAME_W - 1; lx++) {
+                const relX = lx - BACK_FLAME_CX
+                const worldX = origX + relX
+                // Prevent back fire from sticking out in front of chest/visor during sideways turns or movement
+                const forwardDist = (worldX - figBx) * forwardSign
+                if (rearBias > 0.18 && forwardDist > forwardKeepMax + 1.2) continue
+
+                const along = relX * axX + relY * axY
+                const cross = relX * perpX + relY * perpY
+                const u = along / flameLen
+                if (u < -0.22 || u > 1.12) continue
+
+                // Smoothly taper off near forward boundary so it wraps the back cleanly without a hard vertical line
+                const fwdCutPenalty =
+                    rearBias > 0.18 && forwardDist > forwardKeepMax - 1.5
+                        ? Math.max(0, (forwardDist - (forwardKeepMax - 1.5)) / 2.7) * 0.72
+                        : 0
+
+                // Rising 2-octave curl advection along true velocity+buoyancy flow direction (constant time rate avoids phase jumps)
+                const adv1 = along * 0.34 - t * 6.8
+                const adv2 = along * 0.58 - t * 10.4
+                const curlCross =
+                    Math.sin(adv1 + Math.cos(cross * 0.32 + t * 2.1) * 1.1) * (0.75 + Math.max(0, u) * 2.35) +
+                    Math.cos(adv2 - Math.abs(cross) * 0.28) * (0.35 + Math.max(0, u) * 1.25)
+                const localCross = cross - curlCross
+
+                // Narrow bowl width sleekly under high horizontal speed so fire streams as a crisp comet plume instead of a wide wing blob
+                const speedNarrow = 1 - Math.min(0.42, dragMag * 0.017)
+                const uClamped = Math.max(0, Math.min(1.08, u))
+                const bowlSpread = (8.4 + Math.sin(Math.min(1, uClamped * 1.45) * Math.PI) * 1.8) * speedNarrow
+                const halfW = bowlSpread * (1 - Math.pow(uClamped, 1.32) * 0.86) * fireSurge
+                const vertFade = u < 0 ? 1 + u * 3.6 : 1 - Math.pow(uClamped, 1.72) * 0.84
+                const radialEnv = (1.28 - (Math.abs(localCross) / Math.max(0.75, halfW)) * 0.92) * vertFade
+
+                const pUpA = along * 0.44 - t * 8.4 + Math.sin(cross * 0.38 - t * 3.1) * 1.15
+                const pUpB = along * 0.72 - t * 12.2 - cross * 0.34
+                const forkWave =
+                    Math.cos(localCross * 0.54 + Math.sin(along * 0.30 - t * 6.2) * 0.95) *
+                    (0.12 + Math.max(0, u) * 0.25)
+                const lickRipple = (Math.sin(pUpA) * 0.62 + Math.cos(pUpB) * 0.38) * (0.11 + Math.max(0, u) * 0.31)
+                const baseF = radialEnv + forkWave + lickRipple - fwdCutPenalty
+
+                backFlameBase[rowOff + lx] = baseF
+                if (baseF < 0.48) continue
+                backFlameMask[rowOff + lx] = 1
+
+                const flyCoreShrink = isFlyFlame ? 0.56 : 0.72
+                const hearthDist = Math.hypot((along - flameLen * (isFlyFlame ? 0.12 : 0.15)) * 1.04, cross * (isFlyFlame ? 1.18 : 0.90))
+                const hearthGlow = Math.max(0, 1.16 - hearthDist / (7.0 * flyCoreShrink * fireSurge))
+                const tongueVein = Math.max(0, baseF * 0.62 - Math.max(0, u) * 0.28 + Math.max(0, lickRipple) * 0.55)
+                let glowF = Math.max(hearthGlow, tongueVein) - fwdCutPenalty * 0.6
+
+                const pckA = Math.hypot(along - flameLen * pocketA_u, cross - pocketA_v)
+                const pckB = Math.hypot(along - flameLen * pocketB_u, cross - pocketB_v)
+                glowF -= Math.exp(-(pckA * pckA) / 2.3) * 0.40
+                glowF -= Math.exp(-(pckB * pckB) / 2.1) * 0.36
+                backFlameGlow[rowOff + lx] = glowF
+            }
+        }
+
+        // STEPS 6, 7 & 9: Neighbor-aware Dark Tip Curls, Ruby Fold Variation, Core Speculars & Soft Pixel Bloom
+        for (let ly = 1; ly < BACK_FLAME_H - 1; ly++) {
+            const relY = ly - BACK_FLAME_CY
+            const rowOff = ly * BACK_FLAME_W
+            for (let lx = 1; lx < BACK_FLAME_W - 1; lx++) {
+                const idx = rowOff + lx
+                const relX = lx - BACK_FLAME_CX
+                const along = relX * axX + relY * axY
+                const cross = relX * perpX + relY * perpY
+                const u = along / flameLen
+
+                if (backFlameMask[idx] === 1) {
+                    const hasEmptyCard =
+                        backFlameMask[idx - 1] === 0 ||
+                        backFlameMask[idx + 1] === 0 ||
+                        backFlameMask[idx - BACK_FLAME_W] === 0 ||
+                        backFlameMask[idx + BACK_FLAME_W] === 0
+                    const g = backFlameGlow[idx]
+
+                    const coreWhiteThresh = isFlyFlame ? 0.94 : 1.04
+                    const nearWhiteCore =
+                        g < coreWhiteThresh &&
+                        (backFlameGlow[idx - 1] >= coreWhiteThresh ||
+                            backFlameGlow[idx + 1] >= coreWhiteThresh ||
+                            backFlameGlow[idx - BACK_FLAME_W] >= coreWhiteThresh ||
+                            backFlameGlow[idx + BACK_FLAME_W] >= coreWhiteThresh)
+
+                    let col = F_MID_BLOOD
+                    let alpha = 0.88
+
+                    if (g >= coreWhiteThresh) {
+                        col = F_GLOW_3
+                        alpha = 0.96
+                    } else if (nearWhiteCore && (lx + ly) % 2 === 0) {
+                        col = F_CORE_SPEC
+                        alpha = 0.90
+                    } else if (g >= 0.66) {
+                        col = F_GLOW_2
+                        alpha = 0.92
+                    } else if (g >= 0.44) {
+                        col = F_GLOW_1
+                        alpha = 0.90
+                    } else {
+                        const foldPhase = Math.sin(along * 0.46 - t * 8.2 + cross * 0.42)
+                        const isCurlTip = u > 0.46 && hasEmptyCard
+                        const isOuterUnderEdge = u < 0.22 && hasEmptyCard && Math.abs(cross) > 4.6
+                        const inRubyFold = u > 0.28 && foldPhase > 0.08
+
+                        if (isCurlTip || isOuterUnderEdge) {
+                            col = F_DARK_TIP
+                            alpha = 0.84
+                        } else if (inRubyFold) {
+                            col = g > 0.32 ? F_RUBY_FOLD : F_GARNET_VAR
+                            alpha = 0.86
+                        } else {
+                            col = F_MID_BLOOD
+                            alpha = 0.86
+                        }
+                    }
+                    backFlameCol[idx] = col
+                    backFlameAlpha[idx] = alpha
+                } else {
+                    const cardCount =
+                        backFlameMask[idx - 1] +
+                        backFlameMask[idx + 1] +
+                        backFlameMask[idx - BACK_FLAME_W] +
+                        backFlameMask[idx + BACK_FLAME_W]
+                    if (cardCount > 0) {
+                        const maxN = Math.max(
+                            backFlameGlow[idx - 1],
+                            backFlameGlow[idx + 1],
+                            backFlameGlow[idx - BACK_FLAME_W],
+                            backFlameGlow[idx + BACK_FLAME_W],
+                        )
+                        if (cardCount >= 2) {
+                            backFlameCol[idx] = maxN >= 0.52 ? F_GLOW_1 : F_MID_BLOOD
+                            backFlameAlpha[idx] = 0.42
+                        } else if (maxN >= 0.40) {
+                            backFlameCol[idx] = maxN >= 0.72 ? F_GLOW_1 : F_MID_BLOOD
+                            backFlameAlpha[idx] = 0.24
+                        }
+                    }
+                }
+            }
+        }
+
+        // Composite the Advected Pixel-Art Fire Buffer onto skyOut behind the Dark Knight
+        for (let ly = 1; ly < BACK_FLAME_H - 1; ly++) {
+            const py = origY + ly - BACK_FLAME_CY
+            const rowOff = ly * BACK_FLAME_W
+            for (let lx = 1; lx < BACK_FLAME_W - 1; lx++) {
+                const idx = rowOff + lx
+                const a = backFlameAlpha[idx]
+                if (a <= 0.03) continue
+                const px = origX + lx - BACK_FLAME_CX
+                if (!canFirePx(px, py)) continue
+                blendSkyPx(px, py, backFlameCol[idx], Math.min(1, a * backFirePresence))
+            }
+        }
+
+        // STEP 8: Crisp Detached Rising 1px Sparks & Micro-Embers streaming cleanly off the back wake
+        const sparkCount = dragMag > 8 ? 10 : 8
+        for (let i = 0; i < sparkCount; i++) {
+            const p = (t * (1.05 + (i % 3) * 0.26) + i * 0.137) % 1
+            const spU = 0.34 + p * 0.82
+            const laneBase = ((i % 5) - 2) * 2.9
+            const spAlong = spU * flameLen
+            const spCross = laneBase + Math.sin(p * 6.5 - t * 4.2 + i * 1.9) * 1.5
+            const spX = Math.round(origX + spAlong * axX + spCross * perpX)
+            const spY = Math.round(origY + spAlong * axY + spCross * perpY)
+            if (rearBias > 0.22 && (spX - figBx) * forwardSign > 1.5) continue
+            if (!canFirePx(spX, spY)) continue
+            const spAlpha = Math.sin(p * Math.PI) * (p < 0.45 ? 0.92 : 0.72) * backFirePresence
+            if (spAlpha <= 0.05) continue
+            const spCol = i % 3 === 0 ? F_SPARK_HOT : p < 0.55 ? F_GLOW_2 : F_MID_BLOOD
+            blendSkyPx(spX, spY, spCol, spAlpha)
+        }
+    }
+
     const ambientPresence = figureHiddenInRift
         ? 0
         : isRiftActive
@@ -21458,82 +22560,6 @@ function drawBloodSkyCreature(
             : 1
     if (ambientPresence > 0.08) {
         const isHoverStance = !isDive && absYaw < 0.58
-        const ambScroll = t * 13
-        const wingSpanBoost = poseDefault.stance === "cast" || poseDefault.stance === "windup" ? 1 : 0
-        const wingSweepX = poseDefault.stance === "lunge" ? -turnDir * 1.5 : poseDefault.stance === "windup" ? turnDir * 1.0 : 0
-        const wingPresence = hasFlameAura ? Math.max(0, 1 - auraEnv * 1.85) : 1
-
-        // Restrained spectral shadow-flame sheath + swept dual-tier shadow-crimson pinions anchored to figBy
-        const ambTop = isDive ? figBy - 14 : figBy - 22
-        const ambBot = isDive ? figBy + 12 : figBy + 15
-        const ambMaxX = (isHoverStance && wingPresence > 0.08 ? 17 : 12) + wingSpanBoost
-        for (let py = ambTop; py <= ambBot; py++) {
-            const dy = py - figBy
-            const vNorm = (py - ambTop) / Math.max(1, ambBot - ambTop)
-            const botArc = vNorm > 0.72 ? Math.sqrt(Math.max(0, 1 - Math.pow((vNorm - 0.72) / 0.28, 2))) : 1
-            const botFade = vNorm > 0.76 ? Math.max(0, 1 - (vNorm - 0.76) / 0.24) : 1
-            for (let dx = -ambMaxX; dx <= ambMaxX; dx++) {
-                const absDx = Math.abs(dx - wingSweepX)
-                const baseShroudW = isDive
-                    ? 6.2 - Math.abs(dy + 2) * 0.38
-                    : (absDx < 5 ? 5.8 : 7.8 + Math.min(0.72, vNorm) * 4.2) - (dy < -11 ? (-11 - dy) * 0.65 : 0)
-                const shroudW = baseShroudW * botArc
-                const flameFlicker =
-                    Math.sin(dx * 0.72 - dy * 0.42 - ambScroll * 0.78) * 1.35 +
-                    Math.cos(absDx * 0.55 + dy * 0.50 - ambScroll * 1.05) * 0.80
-                const driftX = isDive ? -turnDir * (1 - vNorm * 0.3) * 2.5 : life.cloakTrail * 0.24 * vNorm
-                const distFromCenter = Math.abs(dx - driftX)
-
-                // Swept upper & lower spectral wing pinions (smoothly recede when Demon Aura activates)
-                let inShadowWing = false
-                let isWingTopVein = false
-                let isWingTipEmber = false
-                if (isHoverStance && wingPresence > 0.08) {
-                    const wingSpan = Math.max(0, absDx - 5)
-                    const upperWingY = -7.5 - wingSpan * 0.74 + Math.sin(absDx * 0.42 - t * 4.0) * 0.85
-                    const upperHalfThick = Math.max(0.55, 2.35 - wingSpan * 0.14 + flameFlicker * 0.25)
-                    const upperDelta = Math.abs(dy - upperWingY)
-                    const inUpperWing = absDx >= 5 && absDx <= 16 + wingSpanBoost && upperDelta < upperHalfThick
-
-                    const lowerWingY = -3.0 - wingSpan * 0.36 + Math.cos(absDx * 0.5 - t * 3.6) * 0.75
-                    const lowerHalfThick = Math.max(0.45, 1.65 - wingSpan * 0.13)
-                    const inLowerWing = absDx >= 6 && absDx <= 14 + wingSpanBoost && Math.abs(dy - lowerWingY) < lowerHalfThick
-
-                    inShadowWing = inUpperWing || inLowerWing
-                    isWingTopVein = inUpperWing && dy <= upperWingY - upperHalfThick + 1.05
-                    isWingTipEmber = inUpperWing && absDx >= 13 && upperDelta < 1.1
-                }
-
-                const inShroud = shroudW > 0.5 && distFromCenter < shroudW + flameFlicker * 0.78 && distFromCenter > Math.max(1.2, shroudW - 2.8)
-                if (!inShroud && !inShadowWing) continue
-
-                const wispField = Math.sin(dx * 0.85 + dy * 0.45 - ambScroll * 0.92) + Math.cos(dy * 0.65 - ambScroll * 1.2) * 0.6
-                if (!isWingTopVein && !isWingTipEmber && wispField < -0.18 + (1 - botFade) * 0.95) continue
-
-                const col = isWingTipEmber
-                    ? C.goldTrim
-                    : isWingTopVein
-                      ? wispField > 0.32
-                          ? C.haloRune
-                          : C.auraCrimson
-                      : wispField > 1.02
-                        ? C.auraCrimson
-                        : wispField > 0.48
-                          ? C.auraDark
-                          : wispField > 0.12
-                            ? C.auraAbyss
-                            : C.auraVoid
-                const layerPresence = inShadowWing && !inShroud ? ambientPresence * wingPresence : ambientPresence
-                const alpha =
-                    (isWingTipEmber ? 0.74 : isWingTopVein ? 0.64 : inShadowWing ? 0.54 : 0.46) *
-                    layerPresence *
-                    (1 - vNorm * 0.18) *
-                    botFade
-                if (alpha > 0.03) {
-                    blendSkyPx(figBx + dx, py, col, alpha)
-                }
-            }
-        }
 
         // Subtle dark sorcerous levitation ring shimmer beneath hovered boots
         if (isHoverStance && ambientPresence > 0.35 && !hasFlameAura) {
@@ -21544,7 +22570,7 @@ function drawBloodSkyCreature(
                     const edgeFade = 1 - absSx / 6.2
                     blendSkyPx(
                         figBx + sxOff,
-                        figBy + 11,
+                        figBy + 12,
                         absSx === 5 ? C.goldTrim : absSx === 3 ? C.haloRune : C.auraCrimson,
                         sigilPulse * ambientPresence * edgeFade
                     )
@@ -21556,7 +22582,7 @@ function drawBloodSkyCreature(
     // Shared mask origin + ring geometry for the Reference-Style Pixel-Art Level-Up Silhouette Aura
     const auraMaskOriginX = figBx - Math.floor(AURA_MASK_W * 0.5)
     const auraMaskOriginY = figBy - 36
-    const auraRingCy = figBy + (isDive ? 6 : 10)
+    const auraRingCy = figBy + (isDive ? 6 : 11)
     const auraRingRx = 9.4 + auraPower * 1.15
     const auraRingRy = 2.6 + auraPower * 0.25
     const auraTravelDir = life.flyerDir
@@ -23195,13 +24221,13 @@ function drawBloodSkyCreature(
         const leanShift = poseDefault.stance === "lunge" ? Math.max(1, poseDefault.leanX) : poseDefault.stance === "windup" || poseDefault.stance === "recoil" ? -1 : poseDefault.leanX
         if (effEyeGlow > 0.05) {
             if (isDive) {
-                const eyeX = figBx + turnDir * 2
-                const eyeY = figBy - 5
+                const eyeX = figBx + turnDir * 4
+                const eyeY = figBy - 11
                 blendSkyPx(eyeX, eyeY, C.eyeBlaze, effEyeGlow * 0.92)
                 blendSkyPx(eyeX - turnDir, eyeY, C.eye, effEyeGlow * 0.72)
                 blendSkyPx(eyeX - turnDir * 2, eyeY - 1, C.auraBright, effEyeGlow * 0.44)
             } else if (absYaw < 0.72) {
-                const eyeY = figBy - 10
+                const eyeY = figBy - 11
                 const leftEx = absYaw < 0.24 ? figBx + (leanShift - 1) * turnDir : figBx + leanShift * turnDir
                 const rightEx = absYaw < 0.24 ? figBx + (leanShift + 1) * turnDir : figBx + (leanShift + 2) * turnDir
                 blendSkyPx(leftEx - turnDir, eyeY, C.eyeBlaze, effEyeGlow * 0.86)
@@ -23431,22 +24457,22 @@ function drawBloodKraken(
     // Celestial Abyssal Sanctuary Pocket Dimension Backdrop with Geodesic Dome Entrance, Floating Monoliths & Faceted Shatter Exit
     const dMix = life.domainMix
     if (dMix > 0.008) {
-        const voidAbyss = pack("#02010A")
-        const voidCosmos = pack("#060417")
-        const voidNebulaA = pack("#110B2E")
-        const voidNebulaB = pack("#1D1446")
-        const voidFloorDeep = pack("#03020C")
-        const voidFloorMid = pack("#09071C")
-        const voidHorizonLine = pack("#312E81")
-        const voidPillarEdge = pack("#271F4D")
-        const voidPillarBody = pack("#0A0717")
+        const voidAbyss = pack("#050608")
+        const voidCosmos = pack("#0B0C10")
+        const voidNebulaA = pack("#171920")
+        const voidNebulaB = pack("#2A0B14")
+        const voidFloorDeep = pack("#06070A")
+        const voidFloorMid = pack("#12141A")
+        const voidHorizonLine = pack("#9F1239")
+        const voidPillarEdge = pack("#475569")
+        const voidPillarBody = pack("#0E1016")
         const voidStarDim = pack("#64748B")
         const voidStarSoft = pack("#CBD5E1")
-        const voidStarViolet = pack("#8B5CF6")
+        const voidStarViolet = pack("#FF4D6D")
         const voidGold = PORTAL_PALETTE.goldBright
         const voidCyan = PORTAL_PALETTE.runeCyanCore
         const voidEdgeHot = PORTAL_PALETTE.steelEdge
-        const voidRimViolet = pack("#4C1D95")
+        const voidRimViolet = pack("#BE123C")
         const voidCollapseCrimson = pack("#9F1239")
         const domCollapseEu =
             life.encounterActive && life.encounterKind === "sovereign_domain_expansion" && life.encounterDur > 0
@@ -23686,11 +24712,11 @@ function drawBloodKraken(
             const v = mixPacked(c1, c2, puEnv.voidShift)
             return puEnv.divineShift > 0.005 ? mixPacked(v, c3, puEnv.divineShift) : v
         }
-        puColDeep = mix3(pack("#6B0F24"), pack("#4C1D95"), pack("#B45309"))
-        puColMid = mix3(pack("#E11D48"), pack("#9333EA"), pack("#F59E0B"))
-        puColBright = mix3(pack("#FB7185"), pack("#E879F9"), pack("#FEF08A"))
-        puColAccent = mix3(pack("#FDA4AF"), pack("#C084FC"), PORTAL_PALETTE.runeCyanCore)
-        puColCore = mix3(pack("#FFF1F2"), pack("#FAF5FF"), pack("#FFFBEB"))
+        puColDeep = mix3(pack("#690E22"), pack("#4A0816"), pack("#334155"))
+        puColMid = mix3(pack("#EF233C"), pack("#BE123C"), pack("#64748B"))
+        puColBright = mix3(pack("#FF3B5C"), pack("#FF4D6D"), pack("#CBD5E1"))
+        puColAccent = mix3(pack("#FF6B81"), pack("#FDA4AF"), pack("#E2E8F0"))
+        puColCore = mix3(pack("#FFF1F2"), pack("#FFF1F2"), pack("#FFFFFF"))
         puFx = Math.max(8, Math.min(artW - 8, Math.round(life.flyerX)))
         puFy = Math.max(8, Math.min(hzTop - 4, Math.round(life.flyerY)))
 
@@ -35522,9 +36548,9 @@ function drawWater(
     const orbSw2 = isOrbRecoil && orbDet > 0.07 ? 3 + easeOutCubic(Math.min(1, (orbDet - 0.07) * 1.42)) * artW * 0.94 : -99
     const orbSw3 = isOrbRecoil && orbDet > 0.16 ? 2 + easeOutCubic(Math.min(1, (orbDet - 0.16) * 1.32)) * artW * 0.78 : -99
     const cOrbFoamPeak = pack("#FFFFFF")
-    const cOrbFoamLav = pack("#FAF5FF")
-    const cOrbFoamViolet = pack("#E879F9")
-    const cOrbFoamDeep = pack("#9333EA")
+    const cOrbFoamLav = pack("#FFF1F2")
+    const cOrbFoamViolet = pack("#FF3B5C")
+    const cOrbFoamDeep = pack("#9F1239")
 
     for (let r = 0; r < rows; r++) {
         const y = waterTop + r
@@ -35830,6 +36856,10 @@ export default function PixelArtNight(props: any) {
             cloakTrailVel: 0,
             cloakLift: 0,
             cloakLiftVel: 0,
+            flameDragX: 0,
+            flameDragVx: 0,
+            flameDragY: 0,
+            flameDragVy: 0,
             flyerTrail: [],
             flyerTrailAcc: 0,
             encounterActive: false,
@@ -39589,8 +40619,8 @@ export default function PixelArtNight(props: any) {
                                     : 0
                             const evadeX = spellEvade * (skyLife.flyerX < scene.artW * 0.5 ? 6.8 : -6.8)
                             const evadeY = spellEvade * -3.8 - slamHop * 4.2
-                            const swayX = (Math.sin(fu * Math.PI * 2) * 2.3 + Math.sin(t * 1.35) * 0.55) * env
-                            const bobY = (Math.sin(fu * Math.PI * 3) * 1.8 + Math.sin(t * 1.8) * 0.5) * env
+                            const swayX = Math.sin(t * 0.95) * 1.35 * env
+                            const bobY = Math.sin(t * 1.85) * 1.65 * env
                             skyLife.flyerX = Math.max(20, Math.min(scene.artW - 20, skyLife.flyerTargetX + swayX + evadeX))
                             skyLife.flyerY = Math.max(14, skyLife.flyerTargetY + bobY + evadeY)
                         } else if (skyLife.flyerPhase === "scythe_play") {
@@ -40803,9 +41833,9 @@ export default function PixelArtNight(props: any) {
                 abRedCtx.globalCompositeOperation = "multiply"
                 abRedCtx.fillStyle =
                     domSplitPulse > 0.15 || (puScreen && puScreen.divineShift > 0.55)
-                        ? "#FDE047"
+                        ? "#E2E8F0"
                         : apocSplitPulse > 0.15
-                          ? "#E879F9"
+                          ? "#FF3B5C"
                           : "#FF2038"
                 abRedCtx.fillRect(0, 0, artW, artH)
 
@@ -40814,9 +41844,9 @@ export default function PixelArtNight(props: any) {
                 abCyanCtx.globalCompositeOperation = "multiply"
                 abCyanCtx.fillStyle =
                     domSplitPulse > 0.15 || (puScreen && puScreen.divineShift > 0.55)
-                        ? "#7DD3FC"
+                        ? "#94A3B8"
                         : apocSplitPulse > 0.15
-                          ? "#9333EA"
+                          ? "#9F1239"
                           : "#18C8FF"
                 abCyanCtx.fillRect(0, 0, artW, artH)
 
@@ -40840,6 +41870,18 @@ export default function PixelArtNight(props: any) {
                     skyLife,
                     scene,
                     adv,
+                    t,
+                    drawX,
+                    drawY,
+                    drawW,
+                    drawH,
+                    texPx
+                )
+
+                drawHdFloatingFigureOverlay(
+                    ctx,
+                    skyLife,
+                    scene,
                     t,
                     drawX,
                     drawY,
