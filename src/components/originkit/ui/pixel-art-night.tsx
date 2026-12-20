@@ -8441,6 +8441,7 @@ type PowerUpTimeline = {
     active: boolean
     u: number
     stage: 1 | 2 | 3
+    cooling: boolean
     auraEnv: number
     burstSpike: number
     voidShift: number
@@ -8457,6 +8458,7 @@ function getPowerUpTimeline(life: SkyLifeState): PowerUpTimeline {
             active: false,
             u: 0,
             stage: 1,
+            cooling: false,
             auraEnv: 0,
             burstSpike: 0,
             voidShift: 0,
@@ -8469,8 +8471,12 @@ function getPowerUpTimeline(life: SkyLifeState): PowerUpTimeline {
     }
     const u = Math.max(0, Math.min(1, life.flyerAge / Math.max(0.5, life.flyerDur)))
     const stage: 1 | 2 | 3 = u >= 0.56 ? 3 : u >= 0.29 ? 2 : 1
-    const voidShift = u < 0.27 ? 0 : u < 0.34 ? smoothstep01((u - 0.27) / 0.07) : 1
-    const divineShift = u < 0.54 ? 0 : u < 0.61 ? smoothstep01((u - 0.54) / 0.07) : 1
+    const cooling = u >= 0.88
+    const coolFade = cooling ? Math.max(0, 1 - smoothstep01((u - 0.88) / 0.12)) : 1
+    const baseVoidShift = u < 0.27 ? 0 : u < 0.34 ? smoothstep01((u - 0.27) / 0.07) : 1
+    const baseDivineShift = u < 0.54 ? 0 : u < 0.61 ? smoothstep01((u - 0.54) / 0.07) : 1
+    const voidShift = baseVoidShift * coolFade
+    const divineShift = baseDivineShift * coolFade
 
     const bt1 = u >= 0.04 && u < 0.13 ? Math.sin(((u - 0.04) / 0.09) * Math.PI) : 0
     const bt2 = u >= 0.285 && u < 0.38 ? Math.sin(((u - 0.285) / 0.095) * Math.PI) : 0
@@ -8483,10 +8489,10 @@ function getPowerUpTimeline(life: SkyLifeState): PowerUpTimeline {
         auraEnv = 0.86 + smoothstep01((u - 0.055) / 0.235) * 0.06
     } else if (u < 0.56) {
         auraEnv = 0.92 + smoothstep01((u - 0.29) / 0.27) * 0.18
-    } else if (u < 0.93) {
+    } else if (!cooling) {
         auraEnv = 1.10 + smoothstep01((u - 0.56) / 0.14) * 0.18
     } else {
-        auraEnv = Math.max(0, (1 - smoothstep01((u - 0.93) / 0.07)) * 1.28)
+        auraEnv = coolFade * 1.28
     }
 
     const burstSpike = Math.max(bt1 * 0.28, bt2 * 0.36, bt3 * 0.48)
@@ -8496,6 +8502,7 @@ function getPowerUpTimeline(life: SkyLifeState): PowerUpTimeline {
         active: true,
         u,
         stage,
+        cooling,
         auraEnv,
         burstSpike,
         voidShift,
@@ -9213,12 +9220,12 @@ function stepCloakPhysics(life: SkyLifeState, dt: number, t: number) {
             (ek === "kraken_combo_strings" && eu >= 0.29 && eu < 0.76))
     const isDive = combatPose.dashDive || (!life.encounterActive && life.flyerPhase === "dive" && diveAgeRatio < 0.78)
 
-    // Pull smoothly into a slight 3/4 turn while stepping out of or into a dimensional rift, else face front when poised
+    // Hold a crisp sideways profile while stepping out of or into a dimensional rift, then turn smoothly front
     const riftTurnBias =
-        !life.encounterActive && life.flyerPhase === "enter" && diveAgeRatio >= 0.18 && diveAgeRatio < 0.56
-            ? 0.54 * d
-            : !life.encounterActive && life.flyerPhase === "exit" && diveAgeRatio >= 0.10 && diveAgeRatio < 0.70
-              ? 0.60 * d
+        !life.encounterActive && life.flyerPhase === "enter" && diveAgeRatio < 0.72
+            ? 0.92 * d
+            : !life.encounterActive && life.flyerPhase === "exit" && diveAgeRatio < 0.86
+              ? 0.92 * d
               : null
 
     // Keep 3/4 combat yaws cleanly near +-0.56 and profile lunges near +-0.86 (never lingering on the 0.72 threshold)
@@ -9463,12 +9470,13 @@ function stepCloakPhysics(life: SkyLifeState, dt: number, t: number) {
         const baseTrail = cruiseTrail + (-d * 11.8 - cruiseTrail) * diveCloakFactor
         const targetTrail = Math.max(-13.5, Math.min(13.5, baseTrail))
 
+        const gravitySag = 1.15
         const cruiseLift =
             (isAuraBurst
-                ? -3.0 + Math.sin(t * 7.8) * 0.72
-                : -vy * 0.26 - Math.min(2.1, horizSpeed * 0.058) + Math.sin(t * 2.55) * 0.65) + stanceLiftBias
-        const baseLift = cruiseLift + (-3.8 + Math.sin(t * 5.6) * 0.48 - cruiseLift) * diveCloakFactor
-        const targetLift = Math.max(-4.8, Math.min(2.4, baseLift))
+                ? -1.2 + Math.sin(t * 7.2) * 0.55
+                : gravitySag - vy * 0.20 - Math.min(1.3, horizSpeed * 0.04) + Math.sin(t * 2.15) * 0.42) + stanceLiftBias
+        const baseLift = cruiseLift + (-2.4 + Math.sin(t * 5.2) * 0.40 - cruiseLift) * diveCloakFactor
+        const targetLift = Math.max(-3.2, Math.min(3.4, baseLift))
 
         const aTrail = (targetTrail - life.cloakTrail) * kTrail - life.cloakTrailVel * cTrail
         life.cloakTrailVel += aTrail * h
@@ -12812,7 +12820,7 @@ function drawHdFloatingFigureOverlay(
     const fuAura = Math.max(0, Math.min(1, life.flyerAge / Math.max(0.2, life.flyerDur)))
 
     const isVoidMode =
-        (puTimeline.active && puTimeline.voidShift >= 0.45 && puTimeline.divineShift < 0.45) ||
+        (puTimeline.active && !puTimeline.cooling && puTimeline.voidShift >= 0.45 && puTimeline.divineShift < 0.45) ||
         (life.encounterActive &&
             (ekAura === "sovereign_apocalypse" ||
                 ekAura === "sovereign_scythe_judgement" ||
@@ -13282,17 +13290,17 @@ function drawHdFloatingFigureOverlay(
         }
     }
 
-    // 6. Crisp HD Fold Sheen & Subtle Ember Tip Glints synced to the sculpted wide gothic cloak ribbons
+    // 6. Crisp HD Fold Sheen & Subtle Ember Tip Glints synced to the gravity-draped waist-level gothic cloak
     if (!diveBodyActive) {
         const capeSway = life.cloakTrail * 0.45
         const sides: ReadonlyArray<-1 | 1> = sYaw > 0.72 ? [-turnDir as -1 | 1] : [-1, 1]
         const hoverTailCurves: ReadonlyArray<[number, number, number, number, number, number, number, number, number, number, "ash" | "ashCrimson" | "mixed" | "crimson" | "ember"]> = [
             // [x0, y0, cx, cy, x1, y1, waveAmp, waveFreq, phaseOff, curlY, tone]
-            [4.5, -2.0, 13.5, -3.4, 18.8, -7.2, 1.05, 3.6, 0.0, -1.2, "ash"],
-            [5.2, -0.4, 14.5, -1.0, 21.8, -3.2, 1.15, 3.4, 0.65, -0.9, "ashCrimson"],
-            [5.5, 1.2, 14.2, 2.2, 21.2, 1.4, 1.20, 3.3, 1.35, -0.8, "mixed"],
-            [5.0, 2.8, 12.2, 4.6, 17.6, 5.8, 1.05, 3.8, 2.15, 0.8, "crimson"],
-            [4.2, 4.2, 9.0, 6.4, 12.8, 9.2, 0.85, 4.0, 2.95, 0.6, "ember"],
+            [4.4, -0.5, 10.4, 4.2, 15.4, 6.6, 0.72, 3.2, 0.0, -2.6, "ash"],
+            [4.4, 0.7, 10.0, 5.9, 14.0, 9.2, 0.78, 3.0, 0.7, -2.8, "ashCrimson"],
+            [4.2, 1.9, 8.8, 8.2, 11.8, 11.6, 0.72, 3.1, 1.4, -2.6, "mixed"],
+            [3.8, 3.1, 7.0, 9.6, 8.8, 12.6, 0.62, 3.4, 2.1, -2.4, "crimson"],
+            [3.0, 4.0, 4.9, 9.4, 5.9, 12.4, 0.50, 3.6, 2.8, -1.6, "ember"],
         ]
         for (let si = 0; si < sides.length; si++) {
             const side = sides[si]
@@ -13304,21 +13312,21 @@ function drawHdFloatingFigureOverlay(
                 const x0 = figBx + side * rx0 * sideScale
                 const cxCtrl = figBx + side * rcx * sideScale
                 const x1 = figBx + side * rx1 * sideScale
-                // Subtle ember/steel pinpoint glint at the outer tattered tip
+                // Subtle ember/steel pinpoint glint at the drooping outer hem tip
                 const tipWave = Math.sin(t * wFreq - 2.6 + wavePhase + pOff) * wAmp
                 const tipX = x1 + capeSway * 0.52
-                const tipY = figBy + ry1 + tipWave + curlY + life.cloakLift * 0.26 + hoverBreath * 0.35
+                const tipY = figBy + ry1 + tipWave + curlY + life.cloakLift * 0.24 + hoverBreath * 0.35
                 const isAshTip = tone === "ash"
                 plotArt(
                     tipX,
                     tipY,
                     isAshTip ? steelMidHex : blazeEyes ? eyeGlowHex : eyeTrailHex,
-                    (isAshTip ? 0.48 : blazeEyes ? 0.52 : 0.36) + 0.12 * pulse,
+                    (isAshTip ? 0.44 : blazeEyes ? 0.50 : 0.34) + 0.12 * pulse,
                     1,
                 )
-                // Smooth silver-ash moonlight fold highlight sweeping along the upper billowing cloak ridges
+                // Smooth silver-ash moonlight fold highlight along the upper draped waist cloak ridges
                 if (ti <= 2) {
-                    const kf = ti === 0 ? 0.52 : 0.46
+                    const kf = ti === 0 ? 0.50 : 0.44
                     const inv = 1 - kf
                     const ridgeWave = Math.sin(t * wFreq - kf * 2.6 + wavePhase + pOff) * wAmp * (kf * kf * 0.85 + kf * 0.15)
                     const rx = inv * inv * x0 + 2 * inv * kf * cxCtrl + kf * kf * x1 + capeSway * 0.52 * kf
@@ -13328,9 +13336,9 @@ function drawHdFloatingFigureOverlay(
                         2 * inv * kf * rcy +
                         kf * kf * ry1 +
                         ridgeWave +
-                        life.cloakLift * 0.26 * kf +
+                        life.cloakLift * 0.24 * kf +
                         hoverBreath * 0.35
-                    plotArt(rx, ry - 0.5, ti === 0 ? steelBrightHex : steelMidHex, (ti === 0 ? 0.48 : 0.36) + 0.10 * pulse, 1)
+                    plotArt(rx, ry - 0.5, ti === 0 ? steelBrightHex : steelMidHex, (ti === 0 ? 0.44 : 0.34) + 0.10 * pulse, 1)
                 }
             }
         }
@@ -13444,7 +13452,11 @@ function drawHdAbyssalScytheOverlay(
                   ? Math.max(0, 1 - smoothstep01((euScy - 0.85) / 0.09))
                   : 1
             : 0
-    const voidShiftAmt = puScy.active ? puScy.voidShift * (1 - puScy.divineShift) : ultVoidShiftAmt
+    const voidShiftAmt = puScy.active
+        ? puScy.cooling
+            ? 0
+            : puScy.voidShift * (1 - puScy.divineShift)
+        : ultVoidShiftAmt
     const divineShiftAmt = puScy.active ? puScy.divineShift : 0
     const isVoidScytheUlt = voidShiftAmt > 0.25 && divineShiftAmt < 0.5
     const isDivineScytheAura = divineShiftAmt > 0.45
@@ -13481,9 +13493,11 @@ function drawHdAbyssalScytheOverlay(
         if (alpha <= 0.03 || sProg <= 0.02) return
         const sp = ABYSSAL_SCYTHE_SPRITE
         const C = puScy.active
-            ? puScy.divineShift > 0.005
-                ? mixCreaturePalettes(SKY_CREATURE_VOID_PALETTE, SKY_CREATURE_DIVINE_PALETTE, puScy.divineShift)
-                : mixCreaturePalettes(SKY_CREATURE_PALETTE, SKY_CREATURE_VOID_PALETTE, puScy.voidShift)
+            ? puScy.cooling
+                ? mixCreaturePalettes(SKY_CREATURE_PALETTE, SKY_CREATURE_DIVINE_PALETTE, puScy.divineShift)
+                : puScy.divineShift > 0.005
+                  ? mixCreaturePalettes(SKY_CREATURE_VOID_PALETTE, SKY_CREATURE_DIVINE_PALETTE, puScy.divineShift)
+                  : mixCreaturePalettes(SKY_CREATURE_PALETTE, SKY_CREATURE_VOID_PALETTE, puScy.voidShift)
             : isVoidScytheUlt
               ? SKY_CREATURE_VOID_PALETTE
               : SKY_CREATURE_PALETTE
@@ -13663,7 +13677,7 @@ function drawHdAbyssalScytheOverlay(
                                   : code === 5
                                     ? DIVINE_SCYTHE_PAL.A
                                     : DIVINE_SCYTHE_PAL.B
-                    col = mixPacked(col, vCol, puScy.voidShift)
+                    col = puScy.cooling ? col : mixPacked(col, vCol, puScy.voidShift)
                     if (divineShiftAmt > 0.01) {
                         col = mixPacked(col, dCol, divineShiftAmt)
                     }
@@ -14308,14 +14322,14 @@ function drawHdOrbDetonationOverlay(
         const mistR = (28 + Math.pow(chargeFrac, 1.08) * 74) * px * scaleG
         ctx.globalCompositeOperation = "source-over"
         const darkHalo = ctx.createRadialGradient(cx, cy, mistR * 0.12, cx, cy, mistR)
-        darkHalo.addColorStop(0, `rgba(14, 4, 30, ${(0.22 + chargeFrac * 0.48).toFixed(3)})`)
-        darkHalo.addColorStop(0.52, `rgba(34, 10, 68, ${(0.18 + chargeFrac * 0.34).toFixed(3)})`)
-        darkHalo.addColorStop(0.82, `rgba(59, 7, 100, ${(0.08 + chargeFrac * 0.14).toFixed(3)})`)
+        darkHalo.addColorStop(0, `rgba(22, 4, 10, ${(0.22 + chargeFrac * 0.48).toFixed(3)})`)
+        darkHalo.addColorStop(0.52, `rgba(60, 8, 22, ${(0.18 + chargeFrac * 0.34).toFixed(3)})`)
+        darkHalo.addColorStop(0.82, `rgba(105, 14, 34, ${(0.08 + chargeFrac * 0.14).toFixed(3)})`)
         darkHalo.addColorStop(1, "rgba(0, 0, 0, 0)")
         ctx.fillStyle = darkHalo
         ctx.fillRect(cx - mistR, cy - mistR, mistR * 2, mistR * 2)
 
-        // Billowing dark-violet smoky shadow tufts curling around the outer aura perimeter
+        // Billowing dark-crimson smoky shadow tufts curling around the outer aura perimeter
         const numPlumes = 16
         const basePlumeG = (12 + Math.pow(chargeFrac, 0.94) * 38) * scaleG
         for (let pl = 0; pl < numPlumes; pl++) {
@@ -14326,13 +14340,13 @@ function drawHdOrbDetonationOverlay(
             const sy = cy + Math.sin(pAng) * pDist * 0.92 + rise
             const puffR = (5.5 + chargeFrac * 9.5 + (pl % 3) * 2.2) * px * scaleG
             const pg = ctx.createRadialGradient(sx, sy, 0, sx, sy, puffR)
-            pg.addColorStop(0, `rgba(22, 7, 46, ${(0.26 + chargeFrac * 0.28).toFixed(3)})`)
-            pg.addColorStop(0.60, `rgba(59, 16, 104, ${(0.14 + chargeFrac * 0.18).toFixed(3)})`)
+            pg.addColorStop(0, `rgba(28, 6, 12, ${(0.26 + chargeFrac * 0.28).toFixed(3)})`)
+            pg.addColorStop(0.60, `rgba(76, 10, 26, ${(0.14 + chargeFrac * 0.18).toFixed(3)})`)
             pg.addColorStop(1, "rgba(0, 0, 0, 0)")
             ctx.fillStyle = pg
             ctx.fillRect(sx - puffR, sy - puffR, puffR * 2, puffR * 2)
 
-            // Crisp dark-plum & glowing orchid pixel smoke flecks clinging to the shadow tufts
+            // Crisp dark-obsidian & glowing crimson pixel smoke flecks clinging to the shadow tufts
             const gx = Math.round((sx - cx) / px)
             const gy = Math.round((sy - cy) / px)
             plotG(gx, gy, pl % 3 === 0 ? "#3E0B1A" : "#0D1017", 0.55 + chargeFrac * 0.30)
@@ -14350,8 +14364,8 @@ function drawHdOrbDetonationOverlay(
         ctx.globalCompositeOperation = "screen"
         const cGlowR = (18 + cU * 30) * px * scaleG
         const cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, cGlowR)
-        cg.addColorStop(0, `rgba(250, 232, 255, ${(0.22 + cU * 0.38) * envA})`)
-        cg.addColorStop(0.45, `rgba(168, 85, 247, ${(0.16 + cU * 0.26) * envA})`)
+        cg.addColorStop(0, `rgba(255, 236, 240, ${(0.22 + cU * 0.38) * envA})`)
+        cg.addColorStop(0.45, `rgba(225, 29, 72, ${(0.16 + cU * 0.26) * envA})`)
         cg.addColorStop(1, "rgba(0, 0, 0, 0)")
         ctx.fillStyle = cg
         ctx.fillRect(cx - cGlowR, cy - cGlowR, cGlowR * 2, cGlowR * 2)
@@ -14463,17 +14477,17 @@ function drawHdOrbDetonationOverlay(
         ctx.globalCompositeOperation = "screen"
         const outerAuraR = orbR * px * (2.15 + pulse * 0.38)
         const ogOuter = ctx.createRadialGradient(cx, cy, orbR * px * 0.55, cx, cy, outerAuraR)
-        ogOuter.addColorStop(0, `rgba(245, 208, 254, ${(0.22 + eU * 0.42 + pulse * 0.18).toFixed(3)})`)
-        ogOuter.addColorStop(0.36, `rgba(192, 132, 252, ${(0.24 + eU * 0.32 + pulse * 0.14).toFixed(3)})`)
-        ogOuter.addColorStop(0.68, `rgba(126, 34, 206, ${(0.14 + eU * 0.22).toFixed(3)})`)
+        ogOuter.addColorStop(0, `rgba(255, 228, 234, ${(0.22 + eU * 0.42 + pulse * 0.18).toFixed(3)})`)
+        ogOuter.addColorStop(0.36, `rgba(255, 59, 92, ${(0.24 + eU * 0.32 + pulse * 0.14).toFixed(3)})`)
+        ogOuter.addColorStop(0.68, `rgba(159, 18, 57, ${(0.14 + eU * 0.22).toFixed(3)})`)
         ogOuter.addColorStop(1, "rgba(0, 0, 0, 0)")
         ctx.fillStyle = ogOuter
         ctx.fillRect(cx - outerAuraR, cy - outerAuraR, outerAuraR * 2, outerAuraR * 2)
 
         const haloR = orbR * px * (1.42 + pulse * 0.22)
         const og = ctx.createRadialGradient(cx, cy, orbR * px * 0.15, cx, cy, haloR)
-        og.addColorStop(0, `rgba(255, 245, 255, ${(0.26 + eU * 0.48 + pulse * 0.22).toFixed(3)})`)
-        og.addColorStop(0.58, `rgba(168, 85, 247, ${(0.22 + eU * 0.34 + pulse * 0.16).toFixed(3)})`)
+        og.addColorStop(0, `rgba(255, 245, 247, ${(0.26 + eU * 0.48 + pulse * 0.22).toFixed(3)})`)
+        og.addColorStop(0.58, `rgba(239, 35, 60, ${(0.22 + eU * 0.34 + pulse * 0.16).toFixed(3)})`)
         og.addColorStop(1, "rgba(0, 0, 0, 0)")
         ctx.fillStyle = og
         ctx.fillRect(cx - haloR, cy - haloR, haloR * 2, haloR * 2)
@@ -14569,10 +14583,10 @@ function drawHdOrbDetonationOverlay(
                     const rimHot = pulse > 0.48 || eU > 0.60
                     plotG(ox, oy, rimHot ? "#FFFFFF" : "#F8FAFC", 0.90 + pulse * 0.10)
                 } else if (dn > 0.855) {
-                    // Bright lavender/orchid inner rim band
+                    // Bright silver/crimson inner rim band
                     plotG(ox, oy, (Math.abs(ox + oy) & 1) === 0 ? "#E2E8F0" : "#FF3B5C", 0.68 + pulse * 0.28)
                 } else {
-                    // Swirling purple plasma interior (reveals Sovereign early, saturates near max charge)
+                    // Swirling crimson plasma interior (reveals Dullahan early, saturates near max charge)
                     const ang = Math.atan2(oy, ox)
                     const swirl = Math.sin(ang * 3.0 - t * (5.5 + eU * 10.5) + dn * 7.2)
                     const sparkHash = Math.abs((ox * 73856093) ^ (oy * 19349663) ^ Math.floor(t * (12 + eU * 16))) % 89
@@ -14713,8 +14727,8 @@ function drawHdOrbDetonationOverlay(
             ctx.globalCompositeOperation = "screen"
             const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, blastGlowR)
             bg.addColorStop(0, `rgba(255, 255, 255, ${(0.96 * gEnv).toFixed(3)})`)
-            bg.addColorStop(0.24, `rgba(245, 208, 254, ${(0.76 * gEnv).toFixed(3)})`)
-            bg.addColorStop(0.56, `rgba(147, 51, 234, ${(0.48 * gEnv).toFixed(3)})`)
+            bg.addColorStop(0.24, `rgba(255, 228, 234, ${(0.76 * gEnv).toFixed(3)})`)
+            bg.addColorStop(0.56, `rgba(190, 18, 60, ${(0.48 * gEnv).toFixed(3)})`)
             bg.addColorStop(1, "rgba(0, 0, 0, 0)")
             ctx.fillStyle = bg
             ctx.fillRect(0, 0, cw, ch)
@@ -14727,8 +14741,8 @@ function drawHdOrbDetonationOverlay(
             const darkCloudR = (50 + easeOutCubic(sU) * 40) * px * scaleG
             ctx.globalCompositeOperation = "source-over"
             const dg = ctx.createRadialGradient(cx, cy, darkCloudR * 0.1, cx, cy, darkCloudR)
-            dg.addColorStop(0, `rgba(24, 6, 48, ${(0.52 * sFade).toFixed(3)})`)
-            dg.addColorStop(0.65, `rgba(46, 16, 101, ${(0.28 * sFade).toFixed(3)})`)
+            dg.addColorStop(0, `rgba(28, 6, 12, ${(0.52 * sFade).toFixed(3)})`)
+            dg.addColorStop(0.65, `rgba(76, 10, 26, ${(0.28 * sFade).toFixed(3)})`)
             dg.addColorStop(1, "rgba(0, 0, 0, 0)")
             ctx.fillStyle = dg
             ctx.fillRect(cx - darkCloudR, cy - darkCloudR, darkCloudR * 2, darkCloudR * 2)
@@ -14836,7 +14850,7 @@ function drawHdOrbDetonationOverlay(
             }
         }
 
-        // 3D. Frames 5-7: Billowing Violet Plasma & Dark Purple Smoke Clouds (0.22..0.86)
+        // 3D. Frames 5-7: Billowing Crimson Plasma & Dark Obsidian-Red Smoke Clouds (0.22..0.86)
         if (dU >= 0.20 && dU < 0.86) {
             const cU = (dU - 0.20) / 0.66
             const cloudFade = cU < 0.16 ? cU / 0.16 : Math.max(0, 1 - (cU - 0.16) / 0.84)
@@ -14929,9 +14943,9 @@ function drawHdOrbDetonationOverlay(
                 ctx.clip()
                 ctx.globalCompositeOperation = "screen"
                 const uwG = ctx.createRadialGradient(cx, waterScrY, 0, cx, waterScrY, uwR)
-                uwG.addColorStop(0, `rgba(255, 245, 255, ${(0.88 * uwGlowEnv).toFixed(3)})`)
-                uwG.addColorStop(0.28, `rgba(232, 121, 249, ${(0.58 * uwGlowEnv).toFixed(3)})`)
-                uwG.addColorStop(0.65, `rgba(126, 34, 206, ${(0.34 * uwGlowEnv).toFixed(3)})`)
+                uwG.addColorStop(0, `rgba(255, 245, 247, ${(0.88 * uwGlowEnv).toFixed(3)})`)
+                uwG.addColorStop(0.28, `rgba(255, 59, 92, ${(0.58 * uwGlowEnv).toFixed(3)})`)
+                uwG.addColorStop(0.65, `rgba(159, 18, 57, ${(0.34 * uwGlowEnv).toFixed(3)})`)
                 uwG.addColorStop(1, "rgba(0, 0, 0, 0)")
                 ctx.fillStyle = uwG
                 ctx.fillRect(0, waterScrY, cw, Math.max(1, ch - waterScrY))
@@ -20866,9 +20880,11 @@ function drawBloodSkyCreature(
         euVoidCheck >= 0.04 &&
         euVoidCheck < 0.92
     const C = puTimeline.active
-        ? puTimeline.divineShift > 0.005
-            ? mixCreaturePalettes(SKY_CREATURE_VOID_PALETTE, SKY_CREATURE_DIVINE_PALETTE, puTimeline.divineShift)
-            : mixCreaturePalettes(SKY_CREATURE_PALETTE, SKY_CREATURE_VOID_PALETTE, puTimeline.voidShift)
+        ? puTimeline.cooling
+            ? mixCreaturePalettes(SKY_CREATURE_PALETTE, SKY_CREATURE_DIVINE_PALETTE, puTimeline.divineShift)
+            : puTimeline.divineShift > 0.005
+              ? mixCreaturePalettes(SKY_CREATURE_VOID_PALETTE, SKY_CREATURE_DIVINE_PALETTE, puTimeline.divineShift)
+              : mixCreaturePalettes(SKY_CREATURE_PALETTE, SKY_CREATURE_VOID_PALETTE, puTimeline.voidShift)
         : isDivineUltimateAura
           ? SKY_CREATURE_DIVINE_PALETTE
           : isVoidUltimateAura
@@ -21186,11 +21202,11 @@ function drawBloodSkyCreature(
             // 5 sweeping tattered flame-tails trailing behind the flying knight without stiff parallel lines
             const bDir = -turnDir
             const diveTails: ReadonlyArray<[number, number, number, number, number, number, number, number, number, number, number, "ash" | "ashCrimson" | "mixed" | "crimson" | "ember"]> = [
-                [2.4, -4.6, 10.6, -5.0, 18.2, -5.8, 1.75, 1.05, 5.6, 0.0, -0.9, "ash"],
-                [3.0, -2.6, 11.4, -2.2, 20.4, -1.6, 1.90, 1.15, 5.2, 0.9, -0.7, "ashCrimson"],
-                [3.2, -0.6, 11.8, 0.8, 20.6, 2.2, 1.95, 1.15, 5.0, 1.8, 0.5, "mixed"],
-                [2.8, 1.2, 10.4, 3.2, 18.0, 5.4, 1.75, 1.00, 5.4, 2.6, 0.7, "crimson"],
-                [2.0, 2.6, 8.4, 5.2, 14.4, 8.0, 1.50, 0.85, 5.8, 3.4, 0.6, "ember"],
+                [2.4, -3.2, 10.6, -2.6, 18.2, -1.6, 1.75, 0.90, 5.4, 0.0, 0.4, "ash"],
+                [3.0, -1.6, 11.4, -0.4, 20.4, 1.2, 1.90, 1.00, 5.1, 0.9, 0.6, "ashCrimson"],
+                [3.2, 0.0, 11.8, 2.0, 20.6, 4.0, 1.95, 1.00, 5.0, 1.8, 0.8, "mixed"],
+                [2.8, 1.4, 10.4, 4.0, 18.0, 6.6, 1.75, 0.90, 5.2, 2.6, 0.9, "crimson"],
+                [2.0, 2.8, 8.4, 5.8, 14.4, 8.8, 1.50, 0.78, 5.6, 3.4, 0.7, "ember"],
             ]
             for (let ti = 0; ti < diveTails.length; ti++) {
                 const [rx0, ry0, rcx, rcy, rx1, ry1, bw, wa, wf, wp, curlY, tn] = diveTails[ti]
@@ -21213,16 +21229,15 @@ function drawBloodSkyCreature(
                 )
             }
         } else {
-            // Lush billowing gothic cloak body fanning out into arched winged folds & scalloped tattered hem
-            const coreStartY = by - 4
-            const coreEndY = by + 7
+            // Heavy gravity-draped gothic cloak skirt starting at waist level and widening softly downward past the knees
+            const coreStartY = by - 1
+            const coreEndY = by + 10
             const coreSteps = isGhost ? 6 : coreEndY - coreStartY
             for (let s = 0; s <= coreSteps; s++) {
                 const u = s / Math.max(1, coreSteps)
                 const py = Math.round(coreStartY + u * (coreEndY - coreStartY))
-                const wingCurve = u < 0.55 ? Math.sin((u / 0.55) * Math.PI * 0.5) * 6.8 : (1 - (u - 0.55) / 0.45) * 4.5 + 2.3
-                const halfBase = 4.2 + wingCurve
-                const drift = capeSway * (0.16 + u * 0.34)
+                const halfBase = 4.2 + Math.pow(u, 0.88) * 5.8
+                const drift = capeSway * (0.12 + u * 0.42)
                 const lEdge = Math.round(bx - halfBase * (1 + 0.14 * sYaw) + drift * (turnDir > 0 ? 1 : 0.6))
                 const rEdge = Math.round(bx + halfBase * (1 - 0.34 * sYaw) + drift * (turnDir > 0 ? 0.6 : 1))
                 for (let px = lEdge; px <= rEdge; px++) {
@@ -21231,14 +21246,14 @@ function drawBloodSkyCreature(
                         continue
                     }
                     const dxC = Math.abs(px - bx)
-                    const rip = Math.sin(px * 1.15 + t * 3.4 + u * 2.8)
-                    const fanRidge = Math.sin((dxC - u * 2.6) * 1.45)
-                    const edgeCut = u > 0.72 && (dxC > halfBase - 1.6 && rip < 0.10)
-                    if (edgeCut || (u > 0.86 && rip < -0.10)) continue
+                    const rip = Math.sin(px * 1.15 + t * 3.1 + u * 2.6)
+                    const fanRidge = Math.sin((dxC - u * 2.2) * 1.55)
+                    const edgeCut = u > 0.72 && (dxC > halfBase - 1.8 && rip < 0.08)
+                    if (edgeCut || (u > 0.84 && rip < -0.05)) continue
                     let col = C.cloakInner
-                    if (u > 0.82 && (rip > 0.22 || fanRidge > 0.40)) col = C.lining
-                    else if (u > 0.66 && fanRidge > 0.48) col = C.trim
-                    else if (u < 0.32 && dxC > 4.2 && fanRidge > 0.05) col = C.obsidianMetal
+                    if (u > 0.80 && (rip > 0.22 || fanRidge > 0.40)) col = C.lining
+                    else if (u > 0.64 && fanRidge > 0.48) col = C.trim
+                    else if (u < 0.26 && dxC > 3.6 && fanRidge > 0.08) col = C.obsidianMetal
                     else if (fanRidge > 0.38 && u < 0.68) col = C.fold
                     else if (rip > 0.40) col = C.capeDeep
                     else if (rip < -0.45) col = C.core
@@ -21246,17 +21261,15 @@ function drawBloodSkyCreature(
                 }
             }
 
-            // 6 wide-rooted, sweeping S-curved gothic tattered cloak ribbons + inner shoulder flare (lush cloth, zero spiky sticks!)
+            // 5 waist-anchored gothic cloak ribbons drooping downward under gravity with a slight upward curl at the ends
             const sides: ReadonlyArray<-1 | 1> = sYaw > 0.72 ? [-turnDir as -1 | 1] : [-1, 1]
             const hoverTails: ReadonlyArray<[number, number, number, number, number, number, number, number, number, number, number, "ash" | "ashCrimson" | "mixed" | "crimson" | "ember"]> = [
                 // [x0, y0, cx, cy, x1, y1, baseHalfW, waveAmp, waveFreq, phaseOff, curlY, tone]
-                [4.5, -2.0, 13.5, -3.4, 18.8, -7.2, 2.05, 1.05, 3.6, 0.0, -1.2, "ash"],
-                [5.2, -0.4, 14.5, -1.0, 21.8, -3.2, 2.45, 1.15, 3.4, 0.65, -0.9, "ashCrimson"],
-                [5.5, 1.2, 14.2, 2.2, 21.2, 1.4, 2.40, 1.20, 3.3, 1.35, -0.8, "mixed"],
-                [5.0, 2.8, 12.2, 4.6, 17.6, 5.8, 2.15, 1.05, 3.8, 2.15, 0.8, "crimson"],
-                [4.2, 4.2, 9.0, 6.4, 12.8, 9.2, 1.85, 0.85, 4.0, 2.95, 0.6, "ember"],
-                // Inner sweeping shoulder wing-fold bridging smoothly behind the pauldrons
-                [6.8, -1.5, 10.8, -3.8, 13.2, -6.8, 1.55, 0.75, 4.1, 0.35, -0.8, "ash"],
+                [4.4, -0.5, 10.4, 4.2, 15.4, 6.6, 1.95, 0.72, 3.2, 0.0, -2.6, "ash"],
+                [4.4, 0.7, 10.0, 5.9, 14.0, 9.2, 2.25, 0.78, 3.0, 0.7, -2.8, "ashCrimson"],
+                [4.2, 1.9, 8.8, 8.2, 11.8, 11.6, 2.20, 0.72, 3.1, 1.4, -2.6, "mixed"],
+                [3.8, 3.1, 7.0, 9.6, 8.8, 12.6, 1.95, 0.62, 3.4, 2.1, -2.4, "crimson"],
+                [3.0, 4.0, 4.9, 9.4, 5.9, 12.4, 1.70, 0.50, 3.6, 2.8, -1.6, "ember"],
             ]
             for (let si = 0; si < sides.length; si++) {
                 const side = sides[si]
@@ -21279,7 +21292,7 @@ function drawBloodSkyCreature(
                         curlY,
                         tn,
                         0.52,
-                        0.26,
+                        0.24,
                         isGhost,
                     )
                 }
@@ -23723,7 +23736,7 @@ function drawBloodSkyCreature(
         }
 
         // B. Stage 2 Void Singularity Orbit Ring & Crackling Spatial Lightning (active during Void transition)
-        const voidArcVis = vMix * (1 - dMixPu * 0.92)
+        const voidArcVis = puTimeline.cooling ? 0 : vMix * (1 - dMixPu * 0.92)
         if (voidArcVis > 0.08) {
             const vRx = 16.5 + puTimeline.breakthrough2 * 3.5
             const vRy = 13.5 + puTimeline.breakthrough2 * 2.5
@@ -24709,7 +24722,7 @@ function drawBloodKraken(
     if (puEnv.active && puEnv.auraEnv > 0.03 && scene.isBlood && !life.bloodExitActive && dMix < 0.85) {
         puEnvStr = Math.min(1, puEnv.auraEnv) * (1 - dMix)
         const mix3 = (c1: number, c2: number, c3: number) => {
-            const v = mixPacked(c1, c2, puEnv.voidShift)
+            const v = puEnv.cooling ? c1 : mixPacked(c1, c2, puEnv.voidShift)
             return puEnv.divineShift > 0.005 ? mixPacked(v, c3, puEnv.divineShift) : v
         }
         puColDeep = mix3(pack("#690E22"), pack("#4A0816"), pack("#334155"))
@@ -40650,9 +40663,7 @@ export default function PixelArtNight(props: any) {
                             const ascendLift =
                                 fu < 0.055
                                     ? smoothstep01(fu / 0.055) * 0.45
-                                    : fu < 0.93
-                                      ? -pu.voidShift * 1.55 - pu.divineShift * 2.15
-                                      : (-3.70) * (1 - smoothstep01((fu - 0.93) / 0.07))
+                                    : -pu.voidShift * 1.55 - pu.divineShift * 2.15
                             const tremorX = pu.burstSpike > 0.10 ? Math.sin(t * 42) * 0.35 * pu.burstSpike : 0
                             skyLife.flyerX = skyLife.flyerTargetX + Math.sin(t * 1.6) * 0.45 * env + tremorX
                             skyLife.flyerY = Math.max(
@@ -42139,7 +42150,7 @@ export default function PixelArtNight(props: any) {
                 const vS = puScreen.voidShift
                 const dS = puScreen.divineShift
                 const lerpCh = (a: number, b: number, c: number) => {
-                    const ab = a + (b - a) * vS
+                    const ab = puScreen.cooling ? a : a + (b - a) * vS
                     return Math.round(ab + (c - ab) * dS)
                 }
                 const c0r = lerpCh(255, 250, 255)
@@ -42260,7 +42271,7 @@ export default function PixelArtNight(props: any) {
                 ctx.restore()
             }
 
-            // Orb Detonation Radial Lavender-Violet Screen Bloom & Brief Detonation Flash
+            // Orb Detonation Radial Blood-Crimson Screen Bloom & Brief Detonation Flash
             if (orbBloomEnv > 0.02) {
                 const orbScrX = drawX + (skyLife.flyerX / Math.max(1, artW)) * drawW
                 const orbScrY = drawY + ((skyLife.flyerY - 3) / Math.max(1, artH)) * drawH
@@ -42269,14 +42280,14 @@ export default function PixelArtNight(props: any) {
                 ctx.globalCompositeOperation = "screen"
                 const oGrad = ctx.createRadialGradient(orbScrX, orbScrY, 0, orbScrX, orbScrY, maxOrbR)
                 oGrad.addColorStop(0, `rgba(255, 255, 255, ${(0.64 * orbBloomEnv).toFixed(3)})`)
-                oGrad.addColorStop(0.24, `rgba(232, 121, 249, ${(0.44 * orbBloomEnv).toFixed(3)})`)
-                oGrad.addColorStop(0.58, `rgba(147, 51, 234, ${(0.28 * orbBloomEnv).toFixed(3)})`)
+                oGrad.addColorStop(0.24, `rgba(255, 59, 92, ${(0.44 * orbBloomEnv).toFixed(3)})`)
+                oGrad.addColorStop(0.58, `rgba(190, 18, 60, ${(0.28 * orbBloomEnv).toFixed(3)})`)
                 oGrad.addColorStop(1, "rgba(0, 0, 0, 0)")
                 ctx.fillStyle = oGrad
                 ctx.fillRect(0, 0, cw, ch)
                 if (orbDetU < 0.11) {
                     const oFlashA = Math.pow(1 - orbDetU / 0.11, 1.35) * 0.56
-                    ctx.fillStyle = `rgba(250, 232, 255, ${oFlashA.toFixed(3)})`
+                    ctx.fillStyle = `rgba(255, 236, 240, ${oFlashA.toFixed(3)})`
                     ctx.fillRect(0, 0, cw, ch)
                 }
                 ctx.restore()
