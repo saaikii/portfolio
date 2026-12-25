@@ -14192,6 +14192,17 @@ function drawHdKrakenModelOverlay(
                     if (isCreaseRow && uRad > -0.48 && uRad < 0.22 && texH < 64) {
                         col = uRad < -0.12 ? P.bodyMid : P.chitinDark
                     }
+                    // Overlapping curved chitin dorsal armor scales along outer-upper ridge
+                    if (pt.rad >= 2 && pt.frac > 0.08 && pt.frac < 0.87 && uRad <= 0.14 && uRad >= -0.96) {
+                        const scalePhase = ((pt.frac * 15.0 + Math.abs(uRad) * 0.24 + (phase * 0.17) % 1) % 1 + 1) % 1
+                        if (scalePhase < 0.16 && uRad < 0.06) {
+                            col = pt.rad >= 3 ? P.outline : P.chitinDark
+                        } else if (scalePhase < 0.34 && uRad < -0.18) {
+                            col = uRad < -0.56 ? P.wetHighlight : P.carapaceHi
+                        } else if (scalePhase > 0.72 && uRad > -0.54 && uRad < -0.02 && texH % 3 !== 0) {
+                            col = P.chitinRidge
+                        }
+                    }
                     // Organic dermal pores, wet freckles & tiny barnacle flecks
                     if (pt.rad >= 2 && pt.frac > 0.09 && pt.frac < 0.84) {
                         if (texH < 8 && uRad > -0.32 && uRad < 0.68) {
@@ -14220,11 +14231,39 @@ function drawHdKrakenModelOverlay(
             }
         }
 
-        // Pass 3: Clean rim-lit suction cups nestled strictly along the shadowed inner edge (no clunky spikes)
+        // Pass 3: Swept-back armored dorsal ridge spikes + clean rim-lit suction cups nestled on opposite edge
         const suckerSpacing = Math.max(5, Math.round(steps / (hasClub ? 12 : 10)))
+        const spikeSpacing = Math.max(6, Math.round(steps / 9))
         for (let i = 0; i < spine.length; i++) {
             const pt = spine[i]
             if (pt.rad < 2) continue
+            // Swept-back armored chitin/bone spike along sunlit outer ridge (staggered between suckers)
+            if (pt.sIdx % spikeSpacing === Math.floor(spikeSpacing * 0.65) && pt.frac > 0.12 && pt.frac < 0.82 && pt.py <= anchorYhd) {
+                const outNx = -pt.nx
+                const outNy = -pt.ny
+                // Back-swept tangent vector pointing gently back toward the tentacle base
+                const backTx = pt.ny * curlSign
+                const backTy = -pt.nx * curlSign
+                const spLen = Math.max(2 * R, Math.round(Math.min(3.6, pt.rad * 0.78) * R))
+                const bx = pt.px + outNx * (pt.rad * 0.82)
+                const by = pt.py + outNy * (pt.rad * 0.82)
+                for (let k = 0; k <= spLen; k++) {
+                    const kf = k / Math.max(1, spLen)
+                    const sx = Math.round(bx + outNx * k + backTx * (k * 0.48))
+                    const sy = Math.round(by + outNy * k + backTy * (k * 0.48))
+                    if (sy > anchorYhd || sy < 0) continue
+                    const sCol = kf >= 0.82 ? (castAmt > 0.35 ? P.runeCast : P.ivoryTip) : kf >= 0.42 ? P.boneLight : P.hornBase
+                    rawHdPlot(sx, sy, sCol)
+                    if (kf < 0.62) {
+                        const flankX = Math.round(sx + backTx)
+                        const flankY = Math.round(sy + backTy)
+                        if (flankY <= anchorYhd && flankY >= 0) rawHdPlot(flankX, flankY, P.outline)
+                    }
+                    const tipX = Math.round(sx + outNx * (kf >= 0.85 ? 1 : 0))
+                    const tipY = Math.round(sy + outNy * (kf >= 0.85 ? 1 : 0))
+                    if (kf >= 0.85 && tipY <= anchorYhd && tipY >= 0) rawHdPlot(tipX, tipY, P.outline)
+                }
+            }
             if (pt.sIdx % suckerSpacing === Math.floor(suckerSpacing * 0.25) && pt.frac > 0.10 && pt.frac < 0.90) {
                 const cupR = Math.max(0.55 * R, Math.min(1.02 * R, pt.rad * 0.34))
                 const sx = Math.round(pt.px + pt.nx * (pt.rad * 0.72))
@@ -14396,6 +14435,17 @@ function drawHdKrakenModelOverlay(
                         if (isCreaseRow && uRad > -0.48 && uRad < 0.22 && texH < 64) {
                             col = uRad < -0.12 ? P.bodyMid : P.chitinDark
                         }
+                        // Overlapping curved chitin dorsal armor scales along outer-upper ridge
+                        if (pt.rad >= 2 && pt.frac > 0.08 && pt.frac < 0.87 && uRad <= 0.14 && uRad >= -0.96) {
+                            const scalePhase = ((pt.frac * 15.0 + Math.abs(uRad) * 0.24 + (phase * 0.17) % 1) % 1 + 1) % 1
+                            if (scalePhase < 0.16 && uRad < 0.06) {
+                                col = pt.rad >= 3 ? P.outline : P.chitinDark
+                            } else if (scalePhase < 0.34 && uRad < -0.18) {
+                                col = uRad < -0.56 ? P.wetHighlight : P.carapaceHi
+                            } else if (scalePhase > 0.72 && uRad > -0.54 && uRad < -0.02 && texH % 3 !== 0) {
+                                col = P.chitinRidge
+                            }
+                        }
                         if (pt.rad >= 2 && pt.frac > 0.09 && pt.frac < 0.84) {
                             if (texH < 8 && uRad > -0.32 && uRad < 0.68) col = P.chitinDark
                             else if (texH === 94 && uRad < -0.18 && uRad > -0.72) col = P.wetHighlight
@@ -14415,10 +14465,33 @@ function drawHdKrakenModelOverlay(
                 }
             }
 
-            // Clean rim-lit suction cups nestled along shadowed inner edge (no clunky spikes)
+            // Swept-back armored dorsal ridge spikes + clean rim-lit suction cups nestled on opposite edge
+            const targetSpikeSpacing = Math.max(6, Math.round(pts.length / 9))
             for (let i = 0; i < pts.length; i++) {
                 const pt = pts[i]
                 if (pt.rad < 2) continue
+                if (pt.sIdx % targetSpikeSpacing === Math.floor(targetSpikeSpacing * 0.65) && pt.frac > 0.12 && pt.frac < 0.82 && (bleedStartCap || pt.py <= anchorYhd)) {
+                    const outNx = -pt.nx
+                    const outNy = -pt.ny
+                    const backTx = pt.ny * curlSign
+                    const backTy = -pt.nx * curlSign
+                    const spLen = Math.max(2 * R, Math.round(Math.min(3.5, pt.rad * 0.76) * R))
+                    const bx = pt.px + outNx * (pt.rad * 0.82)
+                    const by = pt.py + outNy * (pt.rad * 0.82)
+                    for (let k = 0; k <= spLen; k++) {
+                        const kf = k / Math.max(1, spLen)
+                        const sx = Math.round(bx + outNx * k + backTx * (k * 0.46))
+                        const sy = Math.round(by + outNy * k + backTy * (k * 0.46))
+                        if ((!bleedStartCap && sy > anchorYhd) || sy < 0 || sy >= hdH) continue
+                        const sCol = kf >= 0.82 ? (castAmt > 0.35 ? P.runeCast : P.ivoryTip) : kf >= 0.42 ? P.boneLight : P.hornBase
+                        rawHdPlot(sx, sy, sCol)
+                        if (kf < 0.62) {
+                            const flankX = Math.round(sx + backTx)
+                            const flankY = Math.round(sy + backTy)
+                            if ((bleedStartCap || flankY <= anchorYhd) && flankY >= 0 && flankY < hdH) rawHdPlot(flankX, flankY, P.outline)
+                        }
+                    }
+                }
                 if (pt.sIdx % suckerSpacing === Math.floor(suckerSpacing * 0.25) && pt.frac > 0.10 && pt.frac < 0.88) {
                     const cupR = Math.max(0.55 * R, Math.min(1.0 * R, pt.rad * 0.34))
                     const sx = Math.round(pt.px + pt.nx * (pt.rad * 0.72))
@@ -14522,6 +14595,22 @@ function drawHdKrakenModelOverlay(
         }
     }
 
+    let hdMiddleEyeInfo: {
+        cxArt: number
+        cyArt: number
+        halfWArt: number
+        halfHArt: number
+        clipYArt: number
+        flare: boolean
+        isBlink: boolean
+        dizzy: number
+        roar: number
+        castAmt: number
+        lookDir: number
+        dmgFlash: number
+        hScale: number
+    } | null = null
+
     const drawHdHead = (
         cxArt: number,
         hyArt: number,
@@ -14564,8 +14653,8 @@ function drawHdKrakenModelOverlay(
         const lowerEyeCenter = Math.max(3 * R, Math.round(headHalfMax * 0.36))
         const lowerEyeHalfW = Math.max(2 * R, Math.round(2.45 * hScale * R))
         const thirdEyeRowMid = Math.round(headH * (0.36 - roar * 0.015))
-        const thirdEyeHalfH = Math.max(3 * R, Math.round(4.1 * hScale * R))
-        const thirdEyeHalfW = Math.max(3 * R, Math.round(3.05 * hScale * R))
+        const thirdEyeHalfH = Math.max(4 * R, Math.round(4.6 * hScale * R))
+        const thirdEyeHalfW = Math.max(2 * R, Math.round(2.45 * hScale * R))
         const subEyeRow = Math.round(headH * (0.42 - roar * 0.02))
         const subEyeX = Math.max(4 * R, Math.round(headHalfMax * 0.72))
         const tertEyeRow = Math.round(headH * (0.30 - roar * 0.02))
@@ -14943,103 +15032,22 @@ function drawHdKrakenModelOverlay(
                 }
             }
 
-            // Forehead Apex Sovereign Third Eye (unique crowned gothic-diamond relic: ivory apex spire + wing spurs, obsidian moat, crimson outer iris, pale-gold sigil ring, diamond eclipse pupil & central spark)
-            const tRowPad = R >= 2 ? 2 : 1
-            const tTopEx = thirdEyeRowMid - thirdEyeHalfH - tRowPad
-            const tBotEx = thirdEyeRowMid + thirdEyeHalfH + tRowPad
-            if (row >= tTopEx - 1 && row <= tBotEx + 1 && vr >= thirdEyeRowMid + thirdEyeHalfH) {
-                const dyRow = row - thirdEyeRowMid
-                const tuy = dyRow / Math.max(1, thirdEyeHalfH)
-                const isCrownTip = row === tTopEx - 1
-                const isBottomFinial = row === tBotEx + 1
-                const isRimRow = Math.abs(dyRow) > thirdEyeHalfH
-                const maxScan = thirdEyeHalfW + tRowPad + 1
-                if (isCrownTip) {
-                    // Subtle carved bone-ivory apex spire crowning the third eye
-                    rawHdPlot(headCx, py, castAmt > 0.25 ? P.runeCastCore : P.ivoryTip)
-                    rawHdPlot(headCx - 1, py, P.outline)
-                    rawHdPlot(headCx + 1, py, P.outline)
-                } else if (isBottomFinial) {
-                    rawHdPlot(headCx, py, castAmt > 0.35 ? P.eyeGlow : P.boneDark)
-                } else if (isRimRow) {
-                    const topTip = dyRow < 0
-                    rawHdPlot(headCx, py, topTip ? P.boneLight : P.chitinEdge)
-                    rawHdPlot(headCx - 1, py, P.outline)
-                    rawHdPlot(headCx + 1, py, P.outline)
-                } else {
-                    for (let ex = -maxScan; ex <= maxScan; ex++) {
-                        const absEx = Math.abs(ex)
-                        const tux = ex / Math.max(1, thirdEyeHalfW)
-                        const diamondMetric = Math.abs(tux) * 1.05 + Math.abs(tuy) * 0.96
-                        // Carved horizontal wing-notches flanking the center axis (unique silhouette vs every other eye)
-                        if (absEx === thirdEyeHalfW + 1 && Math.abs(dyRow) <= (R >= 2 ? 1 : 0)) {
-                            rawHdPlot(headCx + ex, py, castAmt > 0.3 ? P.eyeIris : P.suckerHook)
-                            continue
-                        }
-                        if (absEx === thirdEyeHalfW + tRowPad && Math.abs(dyRow) <= (R >= 2 ? 1 : 0)) {
-                            rawHdPlot(headCx + ex, py, P.outline)
-                            continue
-                        }
-                        if (absEx === thirdEyeHalfW + 1 && Math.abs(dyRow) === 1 && R === 1) {
-                            rawHdPlot(headCx + ex, py, P.outline)
-                            continue
-                        }
-                        if (diamondMetric > 1.24) continue
-                        if (diamondMetric > 0.94) {
-                            const bevelCol =
-                                diamondMetric > 1.12
-                                    ? P.outline
-                                    : Math.abs(tux) > 0.72 && Math.abs(tuy) < 0.25
-                                      ? P.ivoryTip
-                                      : tuy < -0.18
-                                        ? P.boneLight
-                                        : P.crownObsidian
-                            rawHdPlot(headCx + ex, py, bevelCol)
-                        } else if (isBlinking) {
-                            rawHdPlot(
-                                headCx + ex,
-                                py,
-                                Math.abs(dyRow) === 0 ? P.suckerHook : Math.abs(tuy) < 0.26 ? P.outline : P.crownObsidian
-                            )
-                        } else if (dizzy > 0.22) {
-                            const rot = t * 9.0
-                            const rx = tux * Math.cos(rot) - tuy * Math.sin(rot)
-                            const ry = tux * Math.sin(rot) + tuy * Math.cos(rot)
-                            rawHdPlot(headCx + ex, py, Math.abs(rx) < 0.22 || Math.abs(ry) < 0.22 ? P.suckerHook : P.abyssVoid)
-                        } else {
-                            // Eclipsed astral-relic interior: deep moat -> crimson iris -> pale-gold sigil ring -> dark diamond eclipse pupil -> radiant center spark
-                            const coreDist = Math.abs(tux) * 1.12 + Math.abs(tuy) * 0.95
-                            const isCardinalTick = (absEx === 0 && Math.abs(dyRow) === thirdEyeHalfH - 1) || (Math.abs(dyRow) === 0 && absEx === thirdEyeHalfW - 1)
-                            let tCol = P.eyeGlow
-                            if (absEx === 0 && dyRow === 0) {
-                                tCol = castAmt > 0.20 ? P.runeCastCore : glowPulse || flareEyes || roar > 0.20 ? P.eyeBright : P.suckerHook
-                            } else if (coreDist <= 0.44 || (Math.abs(dyRow) <= 1 && absEx === 0 && coreDist <= 0.50)) {
-                                // Razor-sharp dark diamond eclipse core (never washes out white!)
-                                tCol = castAmt > 0.52 && (absEx === 0 || dyRow === 0) && coreDist <= 0.36 ? P.mawMolten : P.eyeSlit
-                            } else if (coreDist <= 0.64 || isCardinalTick) {
-                                // Unique pale-gold astral sigil ring + cardinal compass ticks
-                                tCol =
-                                    castAmt > 0.25
-                                        ? P.ivoryTip
-                                        : isCardinalTick
-                                          ? P.suckerHook
-                                          : Math.abs(tux) < 0.22 || Math.abs(tuy) < 0.22
-                                            ? P.suckerHook
-                                            : P.eyeIris
-                            } else if (diamondMetric > 0.86) {
-                                tCol = P.abyssVoid
-                            } else {
-                                // Rich layered crimson outer iris with subtle upper-left 1px wet glint
-                                tCol = castAmt > 0.28 ? P.mawMolten : tuy < -0.25 && tux < 0 ? P.eyeIris : P.bodySpot
-                                if (R === 1 && ex === -1 && dyRow === -2) {
-                                    tCol = P.bubbleShine
-                                } else if (R >= 2 && Math.hypot(tux + 0.36, tuy + 0.38) < 0.14) {
-                                    tCol = P.bubbleShine
-                                }
-                            }
-                            rawHdPlot(headCx + ex, py, tCol)
-                        }
-                    }
+            // Record middle eye anchor for crisp sub-pixel HD eye + flame aura overlay (avoids chunky 1x1 blocks)
+            if (row === thirdEyeRowMid && vr >= thirdEyeRowMid + thirdEyeHalfH) {
+                hdMiddleEyeInfo = {
+                    cxArt: (headCx - hdOff) / R,
+                    cyArt: (headTop + thirdEyeRowMid - hdOff) / R,
+                    halfWArt: thirdEyeHalfW / R,
+                    halfHArt: thirdEyeHalfH / R,
+                    clipYArt: (hy - hdOff) / R,
+                    flare: flareEyes,
+                    isBlink: isBlinking,
+                    dizzy,
+                    roar,
+                    castAmt,
+                    lookDir,
+                    dmgFlash,
+                    hScale,
                 }
             }
 
@@ -15453,6 +15461,17 @@ function drawHdKrakenModelOverlay(
                             if (isCreaseRow && uRad > -0.22 && uRad < 0.48 && texH < 64) {
                                 col = uRad > 0.12 ? P.bodyMid : P.chitinDark
                             }
+                            // Overlapping curved chitin dorsal armor scales along outer-upper ridge (Domain Kraken)
+                            if (pt.rad >= 2 && pt.frac > 0.10 && pt.frac < 0.87 && uRad >= -0.14 && uRad <= 0.96) {
+                                const scalePhase = ((pt.frac * 15.0 + Math.abs(uRad) * 0.24 + (phase * 0.17) % 1) % 1 + 1) % 1
+                                if (scalePhase < 0.16 && uRad > -0.06) {
+                                    col = pt.rad >= 3 ? P.outline : P.chitinDark
+                                } else if (scalePhase < 0.34 && uRad > 0.18) {
+                                    col = uRad > 0.56 ? P.wetHighlight : P.carapaceHi
+                                } else if (scalePhase > 0.72 && uRad < 0.54 && uRad > 0.02 && texH % 3 !== 0) {
+                                    col = P.chitinRidge
+                                }
+                            }
                             // Organic dermal pores, wet freckles & occasional pale barnacle specks
                             if (pt.rad >= 2 && pt.frac > 0.09 && pt.frac < 0.84) {
                                 if (texH < 8 && uRad > -0.68 && uRad < 0.32) {
@@ -15473,6 +15492,31 @@ function drawHdKrakenModelOverlay(
                                 else if (veinWave > -0.58) col = P.bodySpot
                             }
                             rawHdPlot(pt.px + ox, py, col)
+                        }
+                    }
+                }
+                // Swept-back armored chitin/bone dorsal spike along sunlit outer ridge (opposite suction cups)
+                const voidSpikeSpacing = Math.max(6, Math.round(steps / 11))
+                if (pt.rad >= 2 && pt.i % voidSpikeSpacing === Math.floor(voidSpikeSpacing * 0.65) && pt.frac > (pairIdx <= 1 ? 0.16 : 0.24) && pt.frac < 0.84 && pt.py <= clipMaxHdY) {
+                    const outNx = pt.nx
+                    const outNy = pt.ny
+                    // Back-swept tangent pointing gently upward/back toward shoulder
+                    const backTx = pt.ny * side
+                    const backTy = -pt.nx * side
+                    const spLen = Math.max(2 * R, Math.round(Math.min(3.4, pt.rad * 0.72) * R))
+                    const bx = pt.px + outNx * (pt.rad * 0.82)
+                    const by = pt.py + outNy * (pt.rad * 0.82)
+                    for (let k = 0; k <= spLen; k++) {
+                        const kf = k / Math.max(1, spLen)
+                        const sx = Math.round(bx + outNx * k + backTx * (k * 0.45))
+                        const sy = Math.round(by + outNy * k + backTy * (k * 0.45))
+                        if (sy > clipMaxHdY || sy < 0) continue
+                        const sCol = kf >= 0.82 ? (castLevelDom > 0.35 ? P.runeCast : P.ivoryTip) : kf >= 0.42 ? P.boneLight : P.hornBase
+                        rawHdPlot(sx, sy, sCol)
+                        if (kf < 0.62) {
+                            const flankX = Math.round(sx + backTx)
+                            const flankY = Math.round(sy + backTy)
+                            if (flankY <= clipMaxHdY && flankY >= 0) rawHdPlot(flankX, flankY, P.outline)
                         }
                     }
                 }
@@ -16180,6 +16224,190 @@ function drawHdKrakenModelOverlay(
         (curW / hdW) * drawW,
         (curH / hdH) * drawH
     )
+
+    // Render crisp sub-pixel HD Middle Eye + smooth vibrant crimson flame aura coating directly over the forehead
+    if (hdMiddleEyeInfo) {
+        const me = hdMiddleEyeInfo as {
+            cxArt: number
+            cyArt: number
+            halfWArt: number
+            halfHArt: number
+            clipYArt: number
+            flare: boolean
+            isBlink: boolean
+            dizzy: number
+            roar: number
+            castAmt: number
+            lookDir: number
+            dmgFlash: number
+            hScale: number
+        }
+        const texPx = drawW / Math.max(1, artW)
+        // Match Kraken's pixel-art style cleanly at half-pixel resolution (crisp rounded curve without looking overly high-res next to the other eyes)
+        const subPx = Math.max(1, Math.round(texPx * 0.5))
+        const cellArt = subPx / Math.max(0.001, texPx)
+        const snapSub = (v: number) => Math.round(v / subPx) * subPx
+        const cxScr = snapSub(drawX + (me.cxArt / Math.max(1, artW)) * drawW)
+        const cyScr = snapSub(drawY + (me.cyArt / Math.max(1, artH)) * drawH)
+        const clipYScr = drawY + (me.clipYArt / Math.max(1, artH)) * drawH
+
+        const hw = Math.max(4, Math.round((me.halfWArt * 1.02) / cellArt))
+        const hh = Math.max(8, Math.round((me.halfHArt * 1.02) / cellArt))
+        const vesicaSpan = (uAbs: number) => (uAbs >= 1 ? 0 : Math.pow(Math.max(0, 1 - Math.pow(uAbs, 1.55)), 1.05))
+        const flameBoost = me.isBlink ? 0.38 : 1.0 + me.castAmt * 0.48 + me.roar * 0.24 + (me.flare ? 0.14 : 0)
+        const glowPulse = 0.5 + 0.5 * Math.sin(t * 5.2)
+
+        const putSub = (gx: number, gy: number, col: string, a: number) => {
+            const sy = cyScr + gy * subPx
+            if (sy >= clipYScr || sy < drawY || a <= 0.03) return
+            const sx = cxScr + gx * subPx
+            ctx.globalAlpha = Math.min(1, a * overallAlpha)
+            ctx.fillStyle = col
+            ctx.fillRect(sx, sy, subPx, subPx)
+        }
+
+        // Layer 1: Thick, unified roaring crimson flame body carved by rising curl-advected flame arms (matches the figure's roaring flame style)
+        if (me.dizzy <= 0.22) {
+            const stretch = 0.96 + me.castAmt * 0.28 + me.roar * 0.14
+            const yBot = hh + 2
+            const yTop = -Math.round(hh * (2.05 * stretch))
+            const totalH = Math.max(1, yBot - yTop)
+            const scanX = Math.ceil(hw * 2.45 + 4)
+
+            for (let gy = yTop; gy <= yBot; gy++) {
+                // Normalized rise: 0 at bottom tip -> 1 at top crown tip
+                const u = Math.max(0, Math.min(1.05, (yBot - gy) / totalH))
+                const tipQuiet = Math.max(0, 1 - Math.max(0, u - 0.72) / 0.30)
+                const topCut = u > 0.70 ? Math.pow((u - 0.70) / 0.32, 1.4) * 1.35 : 0
+                const botCut = gy > hh ? (gy - hh) * 0.55 : 0
+
+                // Rising organic sway & curl (gentle near bottom eye rim, whipping wider near the flame crown)
+                const swayScale = u < 0.35 ? 0.18 : 0.35 + Math.pow((u - 0.35) / 0.65, 1.15) * 1.65
+                const curl =
+                    (Math.sin(u * 5.8 - t * 8.4) * 0.95 + Math.cos(u * 10.2 - t * 12.6) * 0.42) *
+                    swayScale *
+                    Math.max(0.25, hw * 0.26)
+
+                // Lush, thick base envelope wrapping fully around the eye flanks & roaring thickly above the apex
+                let baseHalfW: number
+                if (gy >= -hh * 0.15) {
+                    const uEye = Math.min(1, Math.abs(gy) / Math.max(1, hh))
+                    const eyeEdge = hw * vesicaSpan(uEye)
+                    const sidePad = 1.6 + Math.pow(u, 0.7) * 2.6
+                    baseHalfW = eyeEdge + sidePad
+                } else {
+                    const uCrown = Math.max(0, Math.min(1, (-hh * 0.15 - gy) / Math.max(1, -hh * 0.15 - yTop)))
+                    const shoulderW = hw * vesicaSpan(0.15) + 3.2
+                    const bellyBoost = Math.exp(-Math.pow((uCrown - 0.18) / 0.28, 2)) * (hw * 0.38 + 1.2)
+                    baseHalfW = Math.max(0.65, (shoulderW + bellyBoost) * Math.pow(1 - uCrown, 0.76) + 0.35)
+                }
+                baseHalfW *= me.isBlink ? 0.78 : Math.min(1.22, 0.96 + me.castAmt * 0.22 + me.roar * 0.12)
+
+                for (let gx = -scanX; gx <= scanX; gx++) {
+                    const lx = gx - curl
+                    const distNorm = Math.abs(lx) / Math.max(0.6, baseHalfW)
+                    if (distNorm > 1.48) continue
+
+                    // Sculpted thick flame-arm tongues carved organically right out of the unified body (no skinny detached legs!)
+                    const fork =
+                        Math.cos(lx * 0.72 + Math.sin(u * 4.8 - t * 7.8) * 1.15) * (0.20 + u * 0.34) * tipQuiet
+                    const lick =
+                        Math.sin(u * 9.2 - t * 11.4 + Math.abs(lx) * 0.52) * (0.16 + u * 0.28) * tipQuiet
+                    const env = 1.0 - distNorm + fork + lick - topCut - botCut
+                    if (env < 0.0) continue
+
+                    // Compute distance to nearest eye edge so the flame blazes hottest kissing the eye & deepens cleanly toward the outer rim
+                    const uEyeHere = Math.min(1.3, Math.abs(gy) / Math.max(1, hh))
+                    const eyeEdgeHere = uEyeHere >= 1 ? 0 : hw * vesicaSpan(uEyeHere)
+                    const outDist = Math.max(0, Math.abs(gx) - eyeEdgeHere)
+                    const rootGlow = Math.exp(-outDist / Math.max(1.2, hw * 0.52)) * (gy > -hh * 1.15 ? 0.62 : 0.22)
+                    const heat = env * 0.72 + rootGlow - Math.max(0, u - 0.58) * 0.42
+
+                    let col = "#6E071B"
+                    if (heat >= 0.92) {
+                        col = me.castAmt > 0.25 ? "#FFF1F2" : "#FFD6E0"
+                    } else if (heat >= 0.68) {
+                        col = me.castAmt > 0.25 ? "#FF8FA3" : "#FF6B8B"
+                    } else if (heat >= 0.42) {
+                        col = "#FF2147"
+                    } else if (heat >= 0.18) {
+                        col = "#C8102E"
+                    }
+                    putSub(gx, gy, col, me.isBlink ? 0.72 : 0.96)
+                }
+            }
+
+            // Tiny crisp floating ember sparks drifting gently off the roaring crown tips
+            if (!me.isBlink) {
+                const sparkCount = me.castAmt > 0.25 ? 4 : 3
+                for (let si = 0; si < sparkCount; si++) {
+                    const sp = (t * (1.22 + si * 0.28) + si * 0.35) % 1
+                    const sgx = Math.round(Math.sin(t * 6.8 + si * 2.4 + sp * 4.2) * (hw * 0.85 + sp * 1.6))
+                    const sgy = Math.round(-hh * (1.42 + sp * 0.85) * stretch)
+                    putSub(sgx, sgy, sp < 0.38 ? "#FF8FA3" : "#FF2147", (1 - sp) * 0.92)
+                }
+            }
+        }
+
+        // Layer 2: Balanced Pixel-Art Vertical Vesica Eye (smooth pointed tips, circular glowing iris ring, crisp dark pupil dot & 1px glint)
+        const rimPad = 0.95
+        for (let gy = -hh - 1; gy <= hh + 1; gy++) {
+            const tuy = gy / Math.max(1, hh)
+            const absTuy = Math.abs(tuy)
+            if (absTuy > 1.0) {
+                putSub(0, gy, "#16040A", 0.99)
+                continue
+            }
+            const span = hw * vesicaSpan(absTuy)
+            const maxX = Math.ceil(span + rimPad)
+            for (let gx = -maxX; gx <= maxX; gx++) {
+                const absX = Math.abs(gx)
+                const distFromRim = absX - span
+                if (distFromRim > rimPad) continue
+                if (distFromRim >= 0) {
+                    const isCorner = absTuy > 0.72
+                    putSub(gx, gy, isCorner || distFromRim > 0.45 ? "#16040A" : "#420615", 0.99)
+                    continue
+                }
+                if (me.isBlink) {
+                    putSub(gx, gy, absX <= 0.5 ? "#FF2A4F" : "#22060D", 0.98)
+                } else if (me.dizzy > 0.22) {
+                    const rot = t * 9.0
+                    const nx = gx / Math.max(1, hw)
+                    const rx = nx * Math.cos(rot) - tuy * Math.sin(rot)
+                    const ry = nx * Math.sin(rot) + tuy * Math.cos(rot)
+                    putSub(gx, gy, Math.abs(rx) < 0.24 || Math.abs(ry) < 0.24 ? "#FFF1F2" : "#3A0614", 0.98)
+                } else {
+                    const lookOff = me.lookDir * hw * 0.08
+                    const rIris = Math.hypot((gx - lookOff) / Math.max(1, hw * 0.76), gy / Math.max(1, hh * 0.42))
+                    const rPupilPx = Math.hypot(gx - lookOff, gy)
+                    const pupilRad = Math.max(0.85, hw * 0.22)
+                    let col = "#D91432"
+                    if (absTuy > 0.78) {
+                        col = "#420615"
+                    } else if (rPupilPx <= pupilRad) {
+                        col = me.castAmt > 0.52 && absX === 0 && gy === 0 ? "#FFF1F2" : "#120308"
+                    } else if (rIris < 0.58) {
+                        col =
+                            me.castAmt > 0.25
+                                ? "#FFFFFF"
+                                : glowPulse > 0.5 || me.flare
+                                  ? "#FFE4E6"
+                                  : "#FFB3C6"
+                    } else if (rIris < 0.96) {
+                        col = me.castAmt > 0.25 ? "#FF4D6D" : "#FF2147"
+                    } else {
+                        col = absX > span * 0.72 ? "#8F0A22" : "#C8102E"
+                    }
+                    // Single crisp upper-left highlight glint pixel
+                    if (absTuy <= 0.68 && Math.hypot(gx + hw * 0.30 - lookOff * 0.4, gy + hh * 0.16) < 0.95 && rPupilPx > pupilRad) {
+                        col = "#FFFFFF"
+                    }
+                    putSub(gx, gy, col, 0.99)
+                }
+            }
+        }
+    }
     ctx.restore()
 
     hdKrakenDirtyX0 = curMinHx
@@ -16187,6 +16415,9 @@ function drawHdKrakenModelOverlay(
     hdKrakenDirtyX1 = curMaxHx
     hdKrakenDirtyY1 = curMaxHy
 }
+
+const HD_FIG_AURA_SIZE = 180
+const hdFigSilMask = new Uint8Array(HD_FIG_AURA_SIZE * HD_FIG_AURA_SIZE)
 
 function drawHdFloatingFigureOverlay(
     ctx: CanvasRenderingContext2D,
@@ -16346,13 +16577,48 @@ function drawHdFloatingFigureOverlay(
         return true
     }
 
+    const auraEnvHd = hasFlameAura
+        ? Math.min(1.06, puTimeline.active ? puTimeline.auraEnv : isRitualAura ? 0.92 : 0.88)
+        : 0
+    const recordAuraSil = auraEnvHd > 0.03
+    const halfG = HD_FIG_AURA_SIZE >> 1
+    const cellOriginX = snapScr(toScreenX(figBx)) - halfG * px
+    const cellOriginY = snapScr(toScreenY(figBy - 4)) - halfG * px
+    let captureAuraSil = false
+    let auraMinGx = HD_FIG_AURA_SIZE
+    let auraMaxGx = -1
+    let auraMinGy = HD_FIG_AURA_SIZE
+    let auraMaxGy = -1
+    if (recordAuraSil) hdFigSilMask.fill(0)
+
     const plotArt = (ax: number, ay: number, col: string, a: number, sz = 1) => {
         const finalA = a * effAlpha
         if (finalA <= 0.025 || !canPlotArt(ax, ay)) return
+        const sx = snapScr(toScreenX(ax))
+        const sy = snapScr(toScreenY(ay))
         ctx.globalAlpha = Math.min(1, finalA)
         ctx.fillStyle = col
         const s = px * sz
-        ctx.fillRect(snapScr(toScreenX(ax)), snapScr(toScreenY(ay)), s, s)
+        ctx.fillRect(sx, sy, s, s)
+        if (captureAuraSil && a >= 0.42) {
+            const gx0 = Math.round((sx - cellOriginX) / px)
+            const gy0 = Math.round((sy - cellOriginY) / px)
+            const span = Math.max(1, Math.round(sz))
+            for (let oy = 0; oy < span; oy++) {
+                const gy = gy0 + oy
+                if (gy < 1 || gy >= HD_FIG_AURA_SIZE - 1) continue
+                const rowOff = gy * HD_FIG_AURA_SIZE
+                for (let ox = 0; ox < span; ox++) {
+                    const gx = gx0 + ox
+                    if (gx < 1 || gx >= HD_FIG_AURA_SIZE - 1) continue
+                    hdFigSilMask[rowOff + gx] = 1
+                    if (gx < auraMinGx) auraMinGx = gx
+                    if (gx > auraMaxGx) auraMaxGx = gx
+                    if (gy < auraMinGy) auraMinGy = gy
+                    if (gy > auraMaxGy) auraMaxGy = gy
+                }
+            }
+        }
     }
 
     const GLIDE_COS = 0.927
@@ -16391,6 +16657,8 @@ function drawHdFloatingFigureOverlay(
             plotArt(hX, hY, n % 3 === 0 ? eyeCoreHex : eyeGlowHex, (n % 3 === 0 ? 0.72 : 0.44) * energyMul, 1)
         }
     }
+
+    captureAuraSil = recordAuraSil
 
     // 1.5. Cohesive 0.36x HD Gothic Cloak Skirt, Tattered Crimsons & Tapered Flowing Ribbons (drawn BEHIND armor so limbs & legs layer crisply over it)
     {
@@ -16637,7 +16905,7 @@ function drawHdFloatingFigureOverlay(
 
     // 2. Upturned Armored Silver-Obsidian V-Gorget Collar Basin (headless Dullahan neck opening)
     const neckCollarAlpha = blazeEyes || isStandoffGlow ? 0.98 : 0.92
-    const neckTipDarkHex = isDivineMode ? "#94A3B8" : "#6E071B"
+    const neckTipDarkHex = isDivineMode ? "#881337" : "#6E071B"
     const neckHotMidHex = isDivineMode ? "#FECDD3" : "#FF6B8B"
     if (diveBodyActive) {
         plotLocal(-2.0, -10.0, steelBrightHex, 0.94, 1)
@@ -16679,8 +16947,10 @@ function drawHdFloatingFigureOverlay(
 
         const step = 0.36
         const windSkew = Math.max(-4.4, Math.min(4.4, life.flameDragX * turnDir * 0.16 + (isFlyTilt ? -1.8 : 0)))
-        for (let dy = 0.70; dy >= -11.2 * scale; dy -= step) {
-            const u = Math.max(0, Math.min(1.15, (0.70 - dy) / (11.2 * scale)))
+        for (let dy = 0.70; dy >= -12.4 * scale; dy -= step) {
+            const u = Math.max(0, Math.min(1.2, (0.70 - dy) / (11.6 * scale)))
+            const tipQuiet = Math.max(0, 1 - Math.max(0, u - 0.68) / 0.34)
+            const topCut = u > 0.68 ? Math.pow((u - 0.68) / 0.34, 1.35) * 1.45 : 0
             const curl =
                 Math.sin(u * 4.6 - t * 9.2) * (0.38 + u * 1.35) +
                 Math.cos(u * 7.4 - t * 13.4) * (0.16 + u * 0.52) +
@@ -16688,53 +16958,58 @@ function drawHdFloatingFigureOverlay(
             const baseCrown = Math.exp(-Math.pow((u - 0.28) / 0.28, 2)) * 2.15
             const crestTongue = Math.pow(Math.max(0, 1 - u), 0.92) * 1.15
             const sideSplit = Math.sin(u * 6.0 - t * 10.4) * 0.34 * (u > 0.22 ? 1 : 0.25)
-            const halfW = (0.24 + baseCrown + crestTongue + Math.abs(sideSplit) * 0.42) * scale
+            const halfW = Math.max(0.18, (0.20 + baseCrown + crestTongue + Math.abs(sideSplit) * 0.42 * tipQuiet) * scale)
 
             for (let dx = -4.6 * scale; dx <= 4.6 * scale; dx += step) {
                 const lx = dx - curl
-                const fork = Math.cos(lx * 1.35 + Math.sin(u * 4.0 - t * 8.2) * 1.15) * (0.18 + u * 0.40)
-                const flick = Math.sin(u * 6.2 - t * 11.4 + dx * 0.85) * (0.16 + u * 0.28)
+                const fork = Math.cos(lx * 1.35 + Math.sin(u * 4.0 - t * 8.2) * 1.15) * (0.18 + u * 0.40) * tipQuiet
+                const flick = Math.sin(u * 6.2 - t * 11.4 + dx * 0.85) * (0.16 + u * 0.28) * tipQuiet
                 const baseCut = dy > 0.18 ? (dy - 0.18) * 1.25 : 0
-                const env = (1.0 - Math.abs(lx) / Math.max(0.32, halfW)) + fork * 0.46 + flick - baseCut
+                const env = (1.0 - Math.abs(lx) / Math.max(0.32, halfW)) + fork * 0.46 + flick - baseCut - topCut
                 if (env < -0.14) continue
 
                 const pxX = collarX + dx
                 const pxY = collarY - 0.45 + dy
                 if (env < 0.08) {
-                    if (dy <= 0.18) {
-                        plotLocal(pxX, pxY, u > 0.44 ? neckTipDarkHex : eyeTrailHex, 0.48 * intensity, 1)
+                    if (dy <= 0.18 && u <= 0.98) {
+                        const prevCap = captureAuraSil
+                        captureAuraSil = false
+                        plotLocal(pxX, pxY, u > 0.56 ? neckTipDarkHex : eyeTrailHex, 0.78 * intensity, 1)
+                        captureAuraSil = prevCap
                     }
                     continue
                 }
 
                 const coreD = Math.hypot((dx - curl * 0.32) * 0.94, (dy + 1.45 * scale) * 0.66)
-                const vein = Math.sin(u * 7.2 - t * 11.8 + lx * 1.7) * (u > 0.18 ? 0.22 : 0.06)
+                const vein = Math.sin(u * 7.2 - t * 11.8 + lx * 1.7) * (u > 0.18 ? 0.22 : 0.06) * tipQuiet
                 const breathBoost = (stanceVal === "idle" ? floatAnim.breathGlow : pulse) * 0.14
                 const heat = Math.max(0, 1.16 - coreD / (2.55 * scale)) + env * 0.30 - u * 0.24 + vein + breathBoost
 
                 let col = eyeTrailHex
-                let a = 0.88
+                let a = 0.94
                 if (heat >= 0.96) {
                     col = eyeCoreHex
-                    a = 0.99
+                    a = 1.0
                 } else if (heat >= 0.72) {
                     col = neckHotMidHex
-                    a = 0.96
+                    a = 0.98
                 } else if (heat >= 0.46) {
                     col = sigilHex
-                    a = 0.94
+                    a = 0.96
                 } else if (heat >= 0.24) {
                     col = eyeGlowHex
-                    a = 0.88
+                    a = 0.94
                 } else {
-                    col = u > 0.50 ? neckTipDarkHex : eyeTrailHex
-                    a = 0.82
+                    col = u > 0.54 ? neckTipDarkHex : eyeTrailHex
+                    a = 0.92
                 }
                 plotLocal(pxX, pxY, col, a * intensity, 1)
             }
         }
 
-        // Detached glowing embers rising smoothly above the tall Dullahan flame crown
+        // Detached glowing embers rising smoothly above the tall Dullahan flame crown (excluded from aura outline mask so no stray cross halos form)
+        const prevCapEmber = captureAuraSil
+        captureAuraSil = false
         for (let k = 0; k < 6; k++) {
             const p = (t * (0.92 + k * 0.17) + k * 0.19) % 1
             const spY = collarY - (7.8 + p * 8.4) * scale
@@ -16748,6 +17023,7 @@ function drawHdFloatingFigureOverlay(
             const spCol = p < 0.32 ? eyeCoreHex : p < 0.68 ? neckHotMidHex : eyeTrailHex
             plotLocal(spX, spY, spCol, spA, 1)
         }
+        captureAuraSil = prevCapEmber
     }
 
     const neckCollarX = diveBodyActive ? 0.35 : absYaw < 0.24 ? cxShift : absYaw < 0.72 ? cxShift + 0.5 : pChest + 1.0
@@ -17644,7 +17920,7 @@ function drawHdFloatingFigureOverlay(
         stanceVal === "lunge" ||
         life.scytheRiftOpen > 0.08
     const handAlpha = isChannelingPose || hasFlameAura ? 0.94 : 0.88
-    const fireTipDarkHex = isDivineMode ? "#94A3B8" : "#6E071B"
+    const fireTipDarkHex = isDivineMode ? "#881337" : "#6E071B"
     const fireHotMidHex = isDivineMode ? "#FECDD3" : "#FF6B8B"
 
     const drawHandFireball = (palmX: number, palmY: number, scale: number, intensity: number) => {
@@ -17792,6 +18068,67 @@ function drawHdFloatingFigureOverlay(
     }
 
     // (HD 0.36x cloak skirt & tattered flowing ribbons are rendered in Step 1.5 behind the armor)
+
+    // 6. Exact 1-HD-px Glowing Silhouette Aura Outline hugging the ENTIRE new figure model (cloak wings, tattered hem, sabatons, pauldrons, palm fireball & flame crown)
+    captureAuraSil = false
+    if (recordAuraSil && auraMaxGx >= auraMinGx && auraMaxGy >= auraMinGy) {
+        const xStart = Math.max(1, auraMinGx - 1)
+        const xEnd = Math.min(HD_FIG_AURA_SIZE - 2, auraMaxGx + 1)
+        const yStart = Math.max(1, auraMinGy - 1)
+        const yEnd = Math.min(HD_FIG_AURA_SIZE - 2, auraMaxGy + 1)
+        const baseEnv = auraEnvHd * effAlpha
+        const silverRamp = isDivineMode || (puTimeline.active && puTimeline.divineShift >= 0.20)
+        for (let gy = yStart; gy <= yEnd; gy++) {
+            const rowOff = gy * HD_FIG_AURA_SIZE
+            const scrY = cellOriginY + gy * px
+            for (let gx = xStart; gx <= xEnd; gx++) {
+                const idx = rowOff + gx
+                if (hdFigSilMask[idx] !== 0) continue
+                const isEdge4 =
+                    hdFigSilMask[idx - 1] !== 0 ||
+                    hdFigSilMask[idx + 1] !== 0 ||
+                    hdFigSilMask[idx - HD_FIG_AURA_SIZE] !== 0 ||
+                    hdFigSilMask[idx + HD_FIG_AURA_SIZE] !== 0
+                const isEdgeDiag =
+                    !isEdge4 &&
+                    (hdFigSilMask[idx - HD_FIG_AURA_SIZE - 1] !== 0 ||
+                        hdFigSilMask[idx - HD_FIG_AURA_SIZE + 1] !== 0 ||
+                        hdFigSilMask[idx + HD_FIG_AURA_SIZE - 1] !== 0 ||
+                        hdFigSilMask[idx + HD_FIG_AURA_SIZE + 1] !== 0)
+                if (!isEdge4 && !isEdgeDiag) continue
+
+                const scrX = cellOriginX + gx * px
+                if (isEdge4) {
+                    const travelWave =
+                        Math.sin(gy * 0.22 + t * 9.6 + (gx - halfG) * 0.08) * 0.52 +
+                        Math.cos(gy * 0.14 - t * 6.0) * 0.48
+                    const contourPower = 0.52 + 0.34 * travelWave + burstAmt * 0.42
+                    const rimCol = silverRamp
+                        ? contourPower > 0.80
+                            ? "#FFFFFF"
+                            : contourPower > 0.54
+                              ? "#F1F5F9"
+                              : contourPower > 0.30
+                                ? "#FECDD3"
+                                : "#FF4D6D"
+                        : contourPower > 0.84
+                          ? "#FFFFFF"
+                          : contourPower > 0.56
+                            ? "#FFF1F2"
+                            : contourPower > 0.30
+                              ? "#FF3B5C"
+                              : "#D91432"
+                    ctx.globalAlpha = Math.min(1, 0.92 * baseEnv)
+                    ctx.fillStyle = rimCol
+                    ctx.fillRect(scrX, scrY, px, px)
+                } else {
+                    ctx.globalAlpha = Math.min(1, 0.38 * baseEnv)
+                    ctx.fillStyle = silverRamp ? "#CBD5E1" : "#FF3B5C"
+                    ctx.fillRect(scrX, scrY, px, px)
+                }
+            }
+        }
+    }
 
     // 7. Rising Pinpoint Shadow-Flame Soot & Ash Embers drifting along back-flame drag physics (strictly behind/outside body silhouette)
     {
@@ -37187,6 +37524,7 @@ function drawBloodSkyCreature(
         }
 
         // D. Composite Crisp 1px Silhouette Contour Outline + Outer Bloom + Fused Pixel Energy Orbs
+        const hdFigureSilActive = !scene.isDay && scene.isBlood && life.bloodTransDone
         const baseEnv = Math.min(1.12, auraEnv)
         for (let ly = 1; ly < AURA_MASK_H - 1; ly++) {
             const py = auraMaskOriginY + ly
@@ -37211,7 +37549,7 @@ function drawBloodSkyCreature(
                 const heat = auraBlobHeat[idx]
                 const px = auraMaskOriginX + lx
 
-                if (isEdge4) {
+                if (isEdge4 && !hdFigureSilActive) {
                     // Exact 1px glowing outline hugging every curve of horns, pauldrons, cloak, arms & boots!
                     const travelWave =
                         Math.sin(py * 0.46 + t * 9.8 + (px - figBx) * 0.14) * 0.52 +
@@ -37229,7 +37567,7 @@ function drawBloodSkyCreature(
                     blendSkyPx(px, py, rimCol, rimAlpha)
                 } else if (heat >= 0.14) {
                     // Quantized pixel-art energy orb cluster (white-rose core -> rose-pink -> scarlet -> crimson -> dark bloom)
-                    const boostHeat = heat + (isEdgeDiag ? 0.18 : 0)
+                    const boostHeat = heat + (isEdgeDiag && !hdFigureSilActive ? 0.18 : 0)
                     let bCol = C.auraMid
                     let bAlpha = 0.46 * baseEnv
                     if (boostHeat >= 0.92) {
@@ -37246,7 +37584,7 @@ function drawBloodSkyCreature(
                         bAlpha = 0.76 * baseEnv
                     }
                     blendSkyPx(px, py, bCol, Math.min(1, bAlpha))
-                } else if (isEdgeDiag) {
+                } else if (isEdgeDiag && !hdFigureSilActive) {
                     // Subtle 1px outer glow halo around diagonal silhouette corners
                     blendSkyPx(px, py, C.auraBright, Math.min(1, 0.40 * baseEnv))
                 }
@@ -41741,6 +42079,7 @@ function drawBloodKraken(
         fadeAlong = false
     ) => {
         if (alpha <= 0.04) return
+        if (!scene.isDay && scene.isBlood && life.bloodTransDone) return
         const dxB = x1 - x0
         const dyB = y1 - y0
         const bLen = Math.hypot(dxB, dyB) || 1
@@ -41857,6 +42196,7 @@ function drawBloodKraken(
         bevelSpread = 0.48
     ) => {
         if (alpha <= 0.04) return
+        if (!scene.isDay && scene.isBlood && life.bloodTransDone) return
         const inDx = hitX - srcX
         const inDy = hitY - srcY
         const inLen = Math.hypot(inDx, inDy) || 1
