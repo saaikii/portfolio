@@ -1593,8 +1593,7 @@ export default function App() {
   const [githubError, setGithubError] = useState<string | null>(null);
   const [isGitHubPlaceholder, setIsGitHubPlaceholder] = useState(false);
 
-  // Arcade Game Over Modal state (90s inactivity or 3 consecutive failed actions)
-  const INACTIVITY_GAME_OVER_MS = 90_000;
+  // Arcade Game Over Modal state (3 consecutive failed actions)
   const MAX_FAILED_STREAK = 3;
   const [isGameOverOpen, setIsGameOverOpen] = useState(false);
   const [gameOverReason, setGameOverReason] = useState<GameOverReason>("inactivity");
@@ -1952,57 +1951,6 @@ export default function App() {
 
   isAnyModalOpenRef.current =
     isProjectModalActive || isResumeOpen || isContactModalOpen || isGameOverOpen;
-
-  // Extended inactivity monitor (90s with zero pointer, touch, scroll, or key activity)
-  useEffect(() => {
-    if (isHeroAnimating || isGameOverOpen || isAudit) return;
-
-    let idleTimer: number | null = null;
-
-    const armTimer = () => {
-      if (idleTimer !== null) window.clearTimeout(idleTimer);
-      if (typeof document !== "undefined" && document.hidden) return;
-      idleTimer = window.setTimeout(() => {
-        setGameOverReason("inactivity");
-        setGameOverDetail("No player activity was detected for 90 seconds.");
-        setIsGameOverOpen(true);
-      }, INACTIVITY_GAME_OVER_MS);
-    };
-
-    const handleActivity = () => {
-      armTimer();
-    };
-
-    const handleVisibilityChange = () => {
-      if (document.hidden) {
-        if (idleTimer !== null) {
-          window.clearTimeout(idleTimer);
-          idleTimer = null;
-        }
-      } else {
-        armTimer();
-      }
-    };
-
-    armTimer();
-    const events: (keyof WindowEventMap)[] = [
-      "mousemove",
-      "mousedown",
-      "pointerdown",
-      "keydown",
-      "wheel",
-      "touchstart",
-      "scroll",
-    ];
-    events.forEach((ev) => window.addEventListener(ev, handleActivity, { passive: true }));
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-
-    return () => {
-      if (idleTimer !== null) window.clearTimeout(idleTimer);
-      events.forEach((ev) => window.removeEventListener(ev, handleActivity));
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-    };
-  }, [isHeroAnimating, isGameOverOpen, isAudit]);
 
   const handleGameOverContinue = useCallback(() => {
     setIsGameOverOpen(false);
@@ -5387,7 +5335,6 @@ export default function App() {
         reason={gameOverReason}
         detail={gameOverDetail}
         failedAttempts={Math.max(1, failedActionStreak)}
-        idleSeconds={Math.round(INACTIVITY_GAME_OVER_MS / 1000)}
         activeSection={activeSection}
         accentHex={activeTheme.hex}
         onContinue={handleGameOverContinue}

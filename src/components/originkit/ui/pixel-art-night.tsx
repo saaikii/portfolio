@@ -327,6 +327,7 @@ type EncounterKind =
     | "sovereign_runic_cataclysm"
     | "sovereign_orb_detonation"
     | "sovereign_inferno_sweep"
+    | "sovereign_fireball_throw"
 
 const ENCOUNTER_KINDS: ReadonlyArray<EncounterKind> = [
     "tentacle_snare",
@@ -361,6 +362,7 @@ const ENCOUNTER_KINDS: ReadonlyArray<EncounterKind> = [
     "sovereign_runic_cataclysm",
     "sovereign_orb_detonation",
     "sovereign_inferno_sweep",
+    "sovereign_fireball_throw",
 ]
 
 function buildEncounterBag(excludeLast?: EncounterKind | null): EncounterKind[] {
@@ -380,6 +382,7 @@ function buildFeaturedEncounterBag(): EncounterKind[] {
 }
 
 const FIGURE_ATTACK_ENCOUNTER_KINDS: ReadonlyArray<EncounterKind> = [
+    "sovereign_fireball_throw",
     "sovereign_inferno_sweep",
     "sovereign_orb_detonation",
     "sovereign_runic_cataclysm",
@@ -5669,43 +5672,43 @@ function drawDayFisherman(
 }
 
 const BLOOD_KRAKEN_PALETTE = {
-    outline: pack("#060002"),
-    abyssVoid: pack("#030001"),
-    abyssBlack: pack("#0B0106"),
-    chitinDark: pack("#140107"),
-    bodyDeep: pack("#1F0208"),
-    webbingDark: pack("#28030B"),
-    gulletDeep: pack("#2D040D"),
-    bodyDark: pack("#390510"),
-    webbingMid: pack("#480715"),
-    chitinRidge: pack("#4B0818"),
-    bodyMid: pack("#5C0B1B"),
-    chitinEdge: pack("#6F1025"),
-    gulletMid: pack("#7F1D1D"),
-    bodyLight: pack("#8A1329"),
-    chitinShine: pack("#9E1630"),
-    bodyRim: pack("#BE1E3E"),
-    bodySpot: pack("#DC2626"),
-    chromaSpot: pack("#E11D48"),
-    veinGlow: pack("#F43F5E"),
-    gillGlow: pack("#FB7185"),
-    wetHighlight: pack("#FB7185"),
-    sucker: pack("#FCA5A5"),
-    suckerDim: pack("#9F1239"),
-    suckerPit: pack("#2A030B"),
-    suckerHook: pack("#FDE68A"),
+    outline: pack("#04080C"),
+    abyssVoid: pack("#030608"),
+    abyssBlack: pack("#081016"),
+    chitinDark: pack("#0E1A22"),
+    bodyDeep: pack("#13222B"),
+    webbingDark: pack("#162630"),
+    gulletDeep: pack("#250D12"),
+    bodyDark: pack("#1B2E39"),
+    webbingMid: pack("#243C49"),
+    chitinRidge: pack("#253D4A"),
+    bodyMid: pack("#25404D"),
+    chitinEdge: pack("#365B6D"),
+    gulletMid: pack("#4C1D24"),
+    bodyLight: pack("#3B6273"),
+    chitinShine: pack("#4A788B"),
+    bodyRim: pack("#5B8D9E"),
+    bodySpot: pack("#7B2431"),
+    chromaSpot: pack("#B9283D"),
+    veinGlow: pack("#EF233C"),
+    gillGlow: pack("#FF3B5C"),
+    wetHighlight: pack("#94C3CB"),
+    sucker: pack("#B58E7A"),
+    suckerDim: pack("#6B4840"),
+    suckerPit: pack("#221012"),
+    suckerHook: pack("#E6C79C"),
     beakDark: pack("#0E0205"),
     fangShadow: pack("#C7B299"),
     beakEdge: pack("#D6C3AA"),
-    eyeSocket: pack("#0A0002"),
-    eyeSlit: pack("#030001"),
-    eyeGlow: pack("#EF4444"),
-    eyeIris: pack("#EF233C"),
-    eyeBright: pack("#FFE4E8"),
-    boneLight: pack("#EAD8BE"),
-    ivoryTip: pack("#FFF7EA"),
-    barnacleMid: pack("#BDA088"),
-    boneDark: pack("#8F6D59"),
+    eyeSocket: pack("#140407"),
+    eyeSlit: pack("#030102"),
+    eyeGlow: pack("#DC143C"),
+    eyeIris: pack("#FF2A42"),
+    eyeBright: pack("#FFF1F2"),
+    boneLight: pack("#C2B09B"),
+    ivoryTip: pack("#E8DDD0"),
+    barnacleMid: pack("#8D7765"),
+    boneDark: pack("#5F4C3F"),
     foamDark: pack("#881337"),
     foamMid: pack("#E11D48"),
     foamLight: pack("#FDA4AF"),
@@ -5714,15 +5717,15 @@ const BLOOD_KRAKEN_PALETTE = {
     reflMid: pack("#340610"),
     runeCast: pack("#FF2A42"),
     runeCastCore: pack("#FFF5F7"),
-    velumEdge: pack("#701A36"),
-    chitinFacet: pack("#B91C3B"),
-    scarShadow: pack("#180106"),
-    crownObsidian: pack("#12020B"),
-    carapaceMid: pack("#730E24"),
-    carapaceHi: pack("#D9264B"),
-    hornBase: pack("#2D1614"),
-    hornGroove: pack("#522E27"),
-    mawVelvet: pack("#450410"),
+    velumEdge: pack("#31505E"),
+    chitinFacet: pack("#446F80"),
+    scarShadow: pack("#0F1A22"),
+    crownObsidian: pack("#0D171F"),
+    carapaceMid: pack("#2C4B5A"),
+    carapaceHi: pack("#6FA2B2"),
+    hornBase: pack("#16262F"),
+    hornGroove: pack("#3C5967"),
+    mawVelvet: pack("#2A080F"),
     mawMolten: pack("#FF3B5C"),
 }
 
@@ -5858,7 +5861,7 @@ function startKrakenFigureEncounter(
     life.encounterAge = 0
     life.encounterDur =
         kind === "sovereign_domain_expansion"
-            ? 19.5
+            ? 26.0
             : kind === "sovereign_orb_detonation"
               ? 13.8
               : kind === "sovereign_apocalypse" || kind === "sovereign_scythe_judgement"
@@ -5874,6 +5877,8 @@ function startKrakenFigureEncounter(
                         kind === "kraken_ink_rune_cataclysm" ||
                         kind === "sovereign_inferno_sweep"
                       ? 11.4
+                : kind === "sovereign_fireball_throw"
+                  ? 10.4
                 : kind === "abyssal_cataclysm" ||
                     kind === "scythe_triple_combo" ||
                     kind === "kraken_blood_monolith_eruption" ||
@@ -5936,6 +5941,7 @@ function startKrakenFigureEncounter(
         kind === "sovereign_runic_cataclysm" ||
         kind === "sovereign_orb_detonation" ||
         kind === "sovereign_inferno_sweep" ||
+        kind === "sovereign_fireball_throw" ||
         kind === "kraken_multicast_armageddon" ||
         kind === "kraken_blood_monolith_eruption" ||
         kind === "kraken_sigil_guillotine_snare" ||
@@ -5964,6 +5970,7 @@ function startKrakenFigureEncounter(
         kind === "sovereign_runic_cataclysm" ||
         kind === "sovereign_orb_detonation" ||
         kind === "sovereign_inferno_sweep" ||
+        kind === "sovereign_fireball_throw" ||
         kind === "kraken_multicast_armageddon" ||
         kind === "kraken_blood_monolith_eruption" ||
         kind === "kraken_sigil_guillotine_snare" ||
@@ -6251,41 +6258,47 @@ function stepKrakenPose(life: SkyLifeState, dt: number, t: number) {
             targetJawArmH = rise * (11 * (1 - guillotineCrush * 0.82))
             targetShadow = eu >= 0.85 ? smoothstep01((eu - 0.85) / 0.15) * 0.96 : 0
         } else if (kind === "sovereign_domain_expansion") {
-            // DOMAIN EXPANSION: Emerge roaring -> defies void with furious counter-volley before chains lock -> celestial beam obliteration!
-            const rise = eu < 0.10 ? easeOutCubic(eu / 0.10) : eu >= 0.73 ? 0 : 1
+            // DOMAIN EXPANSION: Emerge roaring -> defies void before chains lock -> chains siphon Kraken's energy -> multi-layer magic circle judgment beam obliteration!
+            const rise = eu < 0.10 ? easeOutCubic(eu / 0.10) : eu >= 0.79 ? 0 : 1
             const struggle = eu >= 0.180 && eu < 0.360 ? Math.sin(((eu - 0.180) / 0.180) * Math.PI) : 0
-            const beamThrash = eu >= 0.455 && eu < 0.695 ? 1 - (eu - 0.455) / 0.240 : 0
+            const siphonThrash = eu >= 0.365 && eu < 0.525 ? Math.sin(((eu - 0.365) / 0.160) * Math.PI) : 0
+            const beamThrash = eu >= 0.580 && eu < 0.765 ? 1 - (eu - 0.580) / 0.185 : 0
             slamStrikeFast = eu >= 0.185 && eu < 0.305
-            targetHead = eu >= 0.695 ? 0 : rise * 1.0
+            targetHead = eu >= 0.765 ? 0 : rise * 1.0
             targetOffX =
                 beamThrash > 0.01
                     ? Math.sin(t * 58) * (1.2 + beamThrash * 3.8)
-                    : struggle > 0.05
-                      ? Math.sin(t * 42) * struggle * 3.6
-                      : 0
+                    : siphonThrash > 0.01
+                      ? Math.sin(t * 48) * (0.9 + siphonThrash * 2.6)
+                      : struggle > 0.05
+                        ? Math.sin(t * 42) * struggle * 3.6
+                        : 0
             targetRoar =
                 eu >= 0.065 && eu < 0.175
                     ? Math.sin(((eu - 0.065) / 0.110) * Math.PI) * 0.95
                     : eu >= 0.185 && eu < 0.360
                       ? Math.min(1, 0.56 + ((eu - 0.185) / 0.11) * 0.38 + Math.sin(t * 16) * 0.14)
-                      : eu >= 0.455 && eu < 0.655
-                        ? 0.92 + Math.sin(t * 26) * 0.08
-                        : 0.18
+                      : eu >= 0.365 && eu < 0.525
+                        ? Math.max(0.16, 0.78 * (1 - (eu - 0.365) / 0.18))
+                        : eu >= 0.580 && eu < 0.740
+                          ? 0.92 + Math.sin(t * 26) * 0.08
+                          : 0.18
             const pullTight = eu >= 0.305 ? Math.min(1, (eu - 0.305) / 0.085) : 0
-            const flail = struggle * Math.sin(t * 16) * 4.8
-            targetLOuterH = rise * (33 + flail - pullTight * 14)
+            const drainSag = eu >= 0.365 && eu < 0.580 ? Math.min(1, (eu - 0.365) / 0.15) * 4.5 : 0
+            const flail = struggle * Math.sin(t * 16) * 4.8 + siphonThrash * Math.sin(t * 28) * 1.8
+            targetLOuterH = rise * Math.max(8, 33 + flail - pullTight * 14 - drainSag)
             targetLOuterDx = -24 + pullTight * 6
-            targetROuterH = rise * (33 - flail - pullTight * 14)
+            targetROuterH = rise * Math.max(8, 33 - flail - pullTight * 14 - drainSag)
             targetROuterDx = 24 - pullTight * 6
-            targetLMidH = rise * (24 + struggle * 10 - pullTight * 8)
+            targetLMidH = rise * Math.max(8, 24 + struggle * 10 - pullTight * 8 - drainSag * 0.8)
             targetLMidDx = -18 + pullTight * 5
             targetLMidThick = 1.90
-            targetRMidH = rise * (24 + struggle * 10 - pullTight * 8)
+            targetRMidH = rise * Math.max(8, 24 + struggle * 10 - pullTight * 8 - drainSag * 0.8)
             targetRMidDx = 18 - pullTight * 5
             targetRMidThick = 1.90
-            targetCArmH = rise * (22 + struggle * 14 - pullTight * 10)
+            targetCArmH = rise * Math.max(6, 22 + struggle * 14 - pullTight * 10 - drainSag)
             targetJawArmH = rise * 12
-            targetShadow = eu >= 0.690 ? 1.0 : 0
+            targetShadow = eu >= 0.760 ? 1.0 : 0
         } else if (kind === "gate_barrage") {
             // Kraken weaves evading & parrying sequential Gatling relic storm while casting counter-bolts -> Grand Greatsword X-Shield Clash -> Crushed!
             const rise = eu < 0.15 ? easeOutCubic(eu / 0.15) : eu > 0.96 ? Math.max(0, 1 - smoothstep01((eu - 0.96) / 0.04)) : 1
@@ -6471,6 +6484,39 @@ function stepKrakenPose(life: SkyLifeState, dt: number, t: number) {
                 targetRMidH = peekEnv * 7
                 targetShadow = (1 - peekEnv) * 0.86
             }
+        } else if (kind === "sovereign_fireball_throw") {
+            // FIREBALL THROW: Kraken peeks low watching the giant fireball charge -> tenses defensively during aim lock & throw -> blasted back on impact (0.75) -> peeks near end
+            slamStrikeFast = eu >= 0.62 && eu < 0.80
+            const rise = eu < 0.14 ? easeOutCubic(eu / 0.14) : eu > 0.92 ? Math.max(0, 1 - smoothstep01((eu - 0.92) / 0.08)) : 1
+            const brace = eu >= 0.38 && eu < 0.75 ? smoothstep01(Math.min(1, (eu - 0.38) / 0.18)) : 0
+            const blastHit = eu >= 0.75 && eu < 0.92 ? smoothstep01(Math.min(1, (eu - 0.75) / 0.055)) : 0
+            const peekBack = eu >= 0.86 && eu < 0.97 ? smoothstep01((eu - 0.86) / 0.08) * (eu < 0.93 ? 1 : 1 - (eu - 0.93) / 0.04) : 0
+            targetHead = rise * Math.max(0.0, Math.min(0.60, 0.56 - brace * 0.06 - blastHit * 0.52 + peekBack * 0.42))
+            targetOffX =
+                eu >= 0.75 && eu < 0.90
+                    ? Math.sin(t * 68) * (1 - (eu - 0.75) / 0.15) * 4.8
+                    : eu >= 0.44 && eu < 0.75
+                      ? Math.sin(t * 22) * 0.9 * brace
+                      : 0
+            targetRoar =
+                eu >= 0.14 && eu < 0.28
+                    ? Math.sin(((eu - 0.14) / 0.14) * Math.PI) * 0.62
+                    : eu >= 0.50 && eu < 0.69
+                      ? Math.sin(((eu - 0.50) / 0.19) * Math.PI) * 0.48
+                      : 0
+            targetLOuterH = rise * Math.max(2, 24 + brace * 18 - blastHit * 28 + peekBack * 10)
+            targetLOuterDx = -22 + brace * 9 - blastHit * 9
+            targetROuterH = rise * Math.max(2, 24 + brace * 18 - blastHit * 28 + peekBack * 10)
+            targetROuterDx = 22 - brace * 9 + blastHit * 9
+            targetLMidH = rise * Math.max(2, 16 + brace * 17 - blastHit * 22 + peekBack * 7)
+            targetLMidDx = -16 + brace * 9 - blastHit * 6
+            targetLMidThick = 1.75
+            targetRMidH = rise * Math.max(2, 16 + brace * 17 - blastHit * 22 + peekBack * 7)
+            targetRMidDx = 16 - brace * 9 + blastHit * 6
+            targetRMidThick = 1.75
+            targetCArmH = rise * Math.max(0, brace * 24 - blastHit * 26)
+            targetJawArmH = rise * Math.max(0, 7 * (1 - blastHit * 0.85))
+            targetShadow = eu >= 0.72 && eu < 0.88 ? Math.sin(((eu - 0.72) / 0.16) * Math.PI) * 0.92 : eu >= 0.90 ? smoothstep01((eu - 0.90) / 0.10) * 0.85 : 0
         } else if (kind === "abyssal_scythe") {
             // Kraken fires counter Crystal Spires & Void Orbs during setup -> Cross-Arm Guard clash-stop on Plunge -> cleaved & shattered!
             const rise = eu < 0.15 ? easeOutCubic(eu / 0.15) : eu > 0.85 ? Math.max(0, 1 - smoothstep01((eu - 0.85) / 0.15)) : 1
@@ -7554,195 +7600,195 @@ function stepKrakenPose(life: SkyLifeState, dt: number, t: number) {
         if (mode === "peek") {
             const rise = easeOutCubic(Math.min(1, u / 0.34))
             const diveAlert = life.flyerPhase === "dive" && life.flyerY > life.hzTop * 0.50 ? 6 : 0
-            targetHead = rise * (0.58 + breath * 0.02)
-            targetLOuterH = rise * (7.5 + (1 - breath) * 3.2 + diveAlert * 0.8)
-            targetLOuterDx = -25
-            targetLMidH = rise * (11.5 + breath * 2.5 + diveAlert)
-            targetRMidH = rise * (10.5 + (1 - breath) * 2.5 + diveAlert)
-            targetROuterH = rise * (7.5 + breath * 3.2 + diveAlert * 0.8)
-            targetROuterDx = 25
-            targetJawArmH = rise * (4.5 + diveAlert * 0.4)
+            targetHead = rise * (0.83 + breath * 0.02)
+            targetLOuterH = rise * (8.5 + (1 - breath) * 3.2 + diveAlert * 0.8)
+            targetLOuterDx = -26
+            targetLMidH = rise * (12 + breath * 2.5 + diveAlert)
+            targetRMidH = rise * (11 + (1 - breath) * 2.5 + diveAlert)
+            targetROuterH = rise * (8.5 + breath * 3.2 + diveAlert * 0.8)
+            targetROuterDx = 26
+            targetJawArmH = rise * (3.0 + diveAlert * 0.25)
         } else if (mode === "idle") {
             const diveAlert = life.flyerPhase === "dive" && life.flyerY > life.hzTop * 0.50 ? 6.5 : 0
-            targetHead = 0.58 + breath * 0.02 + (diveAlert > 0 ? 0.02 : 0)
-            targetLOuterH = 7.5 + (1 - breath) * 3.0 + diveAlert * 0.85
-            targetLOuterDx = -25
-            targetLMidH = 11 + breath * 2.5 + diveAlert
-            targetRMidH = 10 + (1 - breath) * 2.5 + diveAlert
-            targetROuterH = 7.5 + breath * 3.0 + diveAlert * 0.85
-            targetROuterDx = 25
-            targetJawArmH = 4 + diveAlert * 0.45
+            targetHead = 0.83 + breath * 0.02 + (diveAlert > 0 ? 0.02 : 0)
+            targetLOuterH = 8.5 + (1 - breath) * 3.0 + diveAlert * 0.85
+            targetLOuterDx = -26
+            targetLMidH = 11.5 + breath * 2.5 + diveAlert
+            targetRMidH = 10.5 + (1 - breath) * 2.5 + diveAlert
+            targetROuterH = 8.5 + breath * 3.0 + diveAlert * 0.85
+            targetROuterDx = 26
+            targetJawArmH = 2.8 + diveAlert * 0.25
         } else if (mode === "tentacles") {
             const hunchEnv = u < 0.20 ? smoothstep01(u / 0.20) : u > 0.78 ? smoothstep01((1 - u) / 0.22) : 1
-            targetHead = 0.58 - hunchEnv * 0.06
+            targetHead = 0.83 - hunchEnv * 0.04
             const eLO = staggerEnv(0.06, 0.94)
             const eLM = staggerEnv(0.0, 0.96)
             const eC = staggerEnv(0.12, 0.90)
             const eRM = staggerEnv(0.04, 0.98)
             const eRO = staggerEnv(0.14, 0.92)
             targetLOuterH = eLO * 32
-            targetLOuterDx = -26
+            targetLOuterDx = -27
             targetLMidH = 11 + eLM * 28
-            targetLMidDx = -19 + eLM * 5
+            targetLMidDx = -20 + eLM * 1.5
             targetLMidThick = 1 + eLM
-            targetCArmH = eC * 37
+            targetCArmH = eC * 35
             targetRMidH = 11 + eRM * 30
-            targetRMidDx = 19 - eRM * 5
+            targetRMidDx = 20 - eRM * 1.5
             targetRMidThick = 1 + eRM
             targetROuterH = eRO * 31
-            targetROuterDx = 26
-            targetJawArmH = hunchEnv * 11.5
+            targetROuterDx = 27
+            targetJawArmH = hunchEnv * 7.2
         } else if (mode === "roar") {
             const calmSway = 0.5 + 0.5 * Math.sin(t * 2.1)
             targetRoar = 0
-            targetHead = 0.58
-            targetLOuterH = 6 + calmSway * 3
-            targetLOuterDx = -25
-            targetROuterH = 6 + (1 - calmSway) * 3
-            targetROuterDx = 25
-            targetLMidH = 10 + calmSway * 3
-            targetLMidDx = -19
-            targetRMidH = 10 + (1 - calmSway) * 3
-            targetRMidDx = 19
+            targetHead = 0.84
+            targetLOuterH = 7 + calmSway * 3
+            targetLOuterDx = -26
+            targetROuterH = 7 + (1 - calmSway) * 3
+            targetROuterDx = 26
+            targetLMidH = 10.5 + calmSway * 3
+            targetLMidDx = -20
+            targetRMidH = 10.5 + (1 - calmSway) * 3
+            targetRMidDx = 20
             targetCArmH = 0
             targetJawArmH = 0
         } else if (mode === "slam") {
             // Cascading 5-tentacle Crushing Wave Slam: left pair crashes first, center & right pair follow immediately!
             const windEnv = u < 0.24 ? smoothstep01(u / 0.24) : u > 0.78 ? smoothstep01((1 - u) / 0.22) : 1
-            targetHead = 0.58 + windEnv * 0.02
-            targetOffX = u < 0.50 ? windEnv * 4 : -windEnv * 4
-            targetJawArmH = windEnv * 9.5
+            targetHead = 0.72 + windEnv * 0.04
+            targetOffX = u < 0.50 ? windEnv * 3.5 : -windEnv * 3.5
+            targetJawArmH = windEnv * 8.5
 
             // Beat 1: Left Mid & Left Outer surge and slam (0.0..0.72)
             if (u < 0.36) {
                 const rearU = easeOutCubic(u / 0.36)
                 targetLOuterH = 8 + rearU * 35
-                targetLOuterDx = -25 + rearU * 4
-                targetLMidH = 11 + rearU * 33
-                targetLMidDx = -19 + rearU * 5
+                targetLOuterDx = -26 + rearU * 3
+                targetLMidH = 11 + rearU * 32
+                targetLMidDx = -20 + rearU * 2.5
                 targetLMidThick = 1 + rearU
             } else if (u < 0.43) {
                 targetLOuterH = 43
-                targetLOuterDx = -21
-                targetLMidH = 44
-                targetLMidDx = -14
+                targetLOuterDx = -23
+                targetLMidH = 43
+                targetLMidDx = -17.5
                 targetLMidThick = 2
             } else if (u < 0.53) {
                 slamStrikeFast = true
                 const whipU = (u - 0.43) / 0.10
                 targetLOuterH = Math.max(0, 43 * (1 - whipU * whipU))
-                targetLOuterDx = -21 - whipU * 6
-                targetLMidH = Math.max(0, 44 * (1 - whipU * whipU))
-                targetLMidDx = -14 - whipU * 6
+                targetLOuterDx = -23 - whipU * 5
+                targetLMidH = Math.max(0, 43 * (1 - whipU * whipU))
+                targetLMidDx = -17.5 - whipU * 3.5
                 targetLMidThick = 2
             } else if (u < 0.72) {
                 slamStrikeFast = true
                 targetLOuterH = 0
-                targetLOuterDx = -27
+                targetLOuterDx = -28
                 targetLMidH = 0
-                targetLMidDx = -20
+                targetLMidDx = -21
                 targetLMidThick = 1.4
             } else {
                 const recU = smoothstep01((u - 0.72) / 0.28)
-                targetLOuterH = recU * 7.5
-                targetLOuterDx = -27 + recU * 2
-                targetLMidH = recU * 11
-                targetLMidDx = -20 + recU * 1
+                targetLOuterH = recU * 8.5
+                targetLOuterDx = -28 + recU * 2
+                targetLMidH = recU * 11.5
+                targetLMidDx = -21 + recU * 1
                 targetLMidThick = 1.4 - recU * 0.4
             }
 
             // Beat 2: Center Arm, Right Mid & Right Outer surge and smash down cleanly (0.08..0.82)
             if (u < 0.08) {
                 targetCArmH = 0
-                targetRMidH = 11
-                targetRMidDx = 19
+                targetRMidH = 11.5
+                targetRMidDx = 20
                 targetRMidThick = 1
-                targetROuterH = 8
-                targetROuterDx = 25
+                targetROuterH = 8.5
+                targetROuterDx = 26
             } else if (u < 0.46) {
                 const rear2 = easeOutCubic((u - 0.08) / 0.38)
-                targetCArmH = rear2 * 39
-                targetRMidH = 11 + rear2 * 32
-                targetRMidDx = 19 - rear2 * 5
+                targetCArmH = rear2 * 37
+                targetRMidH = 11.5 + rear2 * 31
+                targetRMidDx = 20 - rear2 * 2.5
                 targetRMidThick = 1 + rear2
-                targetROuterH = 8 + rear2 * 35
-                targetROuterDx = 25 - rear2 * 4
+                targetROuterH = 8.5 + rear2 * 34.5
+                targetROuterDx = 26 - rear2 * 3
             } else if (u < 0.53) {
-                targetCArmH = 39
-                targetRMidH = 43
-                targetRMidDx = 14
+                targetCArmH = 37
+                targetRMidH = 42.5
+                targetRMidDx = 17.5
                 targetRMidThick = 2
                 targetROuterH = 43
-                targetROuterDx = 21
+                targetROuterDx = 23
             } else if (u < 0.63) {
                 slamStrikeFast = true
                 const whip2 = (u - 0.53) / 0.10
-                targetCArmH = Math.max(0, 39 * (1 - whip2 * whip2))
-                targetRMidH = Math.max(0, 43 * (1 - whip2 * whip2))
-                targetRMidDx = 14 + whip2 * 6
+                targetCArmH = Math.max(0, 37 * (1 - whip2 * whip2))
+                targetRMidH = Math.max(0, 42.5 * (1 - whip2 * whip2))
+                targetRMidDx = 17.5 + whip2 * 3.5
                 targetRMidThick = 2
                 targetROuterH = Math.max(0, 43 * (1 - whip2 * whip2))
-                targetROuterDx = 21 + whip2 * 6
+                targetROuterDx = 23 + whip2 * 5
             } else if (u < 0.80) {
                 slamStrikeFast = true
                 targetCArmH = 0
                 targetRMidH = 0
-                targetRMidDx = 20
+                targetRMidDx = 21
                 targetRMidThick = 1.4
                 targetROuterH = 0
-                targetROuterDx = 27
+                targetROuterDx = 28
             } else {
                 const rec2 = smoothstep01((u - 0.80) / 0.20)
                 targetCArmH = 0
-                targetRMidH = rec2 * 11
-                targetRMidDx = 20 - rec2 * 1
+                targetRMidH = rec2 * 11.5
+                targetRMidDx = 21 - rec2 * 1
                 targetRMidThick = 1.4 - rec2 * 0.4
-                targetROuterH = rec2 * 7.5
-                targetROuterDx = 27 - rec2 * 2
+                targetROuterH = rec2 * 8.5
+                targetROuterDx = 28 - rec2 * 2
             }
         } else if (mode === "rise") {
             const colossalEnv = u < 0.24 ? smoothstep01(u / 0.24) : u > 0.76 ? smoothstep01((1 - u) / 0.24) : 1
             targetRoar = u >= 0.38 && u < 0.64 ? Math.sin(((u - 0.38) / 0.26) * Math.PI) * 0.85 : 0
-            targetHead = 0.58 + colossalEnv * 0.03
-            targetLOuterH = colossalEnv * 44
-            targetLOuterDx = -27
-            targetROuterH = colossalEnv * 43
-            targetROuterDx = 27
-            targetLMidH = 11 + colossalEnv * 21
-            targetLMidDx = -19 + colossalEnv * 4
+            targetHead = 0.83 + colossalEnv * 0.05
+            targetLOuterH = colossalEnv * 43
+            targetLOuterDx = -28
+            targetROuterH = colossalEnv * 42
+            targetROuterDx = 28
+            targetLMidH = 11.5 + colossalEnv * 20
+            targetLMidDx = -20 + colossalEnv * 1.5
             targetLMidThick = 1 + colossalEnv
-            targetRMidH = 11 + colossalEnv * 22
-            targetRMidDx = 19 - colossalEnv * 4
+            targetRMidH = 11.5 + colossalEnv * 21
+            targetRMidDx = 20 - colossalEnv * 1.5
             targetRMidThick = 1 + colossalEnv
-            targetCArmH = colossalEnv * 36
-            targetJawArmH = colossalEnv * 11
+            targetCArmH = colossalEnv * 34
+            targetJawArmH = colossalEnv * 7.2
         } else if (mode === "spellcast") {
             const env = u < 0.20 ? easeOutCubic(u / 0.20) : u > 0.78 ? smoothstep01((1 - u) / 0.22) : 1
             const castPulse = Math.sin(u * Math.PI * 6)
-            targetHead = 0.58 + env * 0.03 + castPulse * 0.01 * env
+            targetHead = 0.83 + env * 0.05 + castPulse * 0.01 * env
             targetOffX = Math.sin(t * 14) * 0.65 * env
             targetRoar = env * (0.28 + Math.max(0, castPulse) * 0.28)
-            targetLOuterH = 8 + env * 30 + castPulse * 2.5 * env
-            targetLOuterDx = -26 - env * 4
-            targetROuterH = 8 + env * 30 - castPulse * 2.5 * env
-            targetROuterDx = 26 + env * 4
-            targetLMidH = 11 + env * 15
-            targetLMidDx = -19 + env * 3
+            targetLOuterH = 8.5 + env * 29 + castPulse * 2.5 * env
+            targetLOuterDx = -27 - env * 3
+            targetROuterH = 8.5 + env * 29 - castPulse * 2.5 * env
+            targetROuterDx = 27 + env * 3
+            targetLMidH = 11.5 + env * 14
+            targetLMidDx = -20 + env * 1.5
             targetLMidThick = 1 + env * 0.75
-            targetRMidH = 11 + env * 15
-            targetRMidDx = 19 - env * 3
+            targetRMidH = 11.5 + env * 14
+            targetRMidDx = 20 - env * 1.5
             targetRMidThick = 1 + env * 0.75
-            targetCArmH = env * 30
-            targetJawArmH = env * 12
+            targetCArmH = env * 29
+            targetJawArmH = env * 7.5
         } else if (mode === "lurk") {
             const diveEnv = u < 0.26 ? 1 - smoothstep01(u / 0.26) : 0
-            targetHead = diveEnv * 0.58
+            targetHead = diveEnv * 0.83
             targetShadow = 1 - diveEnv
             const finSway = 0.5 + 0.5 * Math.sin(t * 1.9)
-            targetLMidH = 11 * diveEnv + (1 - diveEnv) * (6 + finSway * 8)
-            targetLMidDx = -19 + (1 - diveEnv) * 5
-            targetRMidH = 11 * diveEnv + (1 - diveEnv) * (7 + (1 - finSway) * 8)
-            targetRMidDx = 19 - (1 - diveEnv) * 5
+            targetLMidH = 11.5 * diveEnv + (1 - diveEnv) * (6 + finSway * 8)
+            targetLMidDx = -20 + (1 - diveEnv) * 3
+            targetRMidH = 11.5 * diveEnv + (1 - diveEnv) * (7 + (1 - finSway) * 8)
+            targetRMidDx = 20 - (1 - diveEnv) * 3
         }
     }
 
@@ -7750,9 +7796,9 @@ function stepKrakenPose(life: SkyLifeState, dt: number, t: number) {
     const fastAlpha = 1 - Math.exp(-(slamStrikeFast ? 28 : 8.5) * dt)
     const roarAlpha = 1 - Math.exp(-14 * dt)
 
-    // Keep the Kraken head peeking low at the waterline in ocean mode; tentacles extend freely upwards
+    // Keep the Kraken head emerging cleanly with BOTH pairs of eyes clear above the waterline in ocean mode
     if (!(life.encounterActive && life.encounterKind === "sovereign_domain_expansion")) {
-        targetHead = Math.min(targetHead, 0.62)
+        targetHead = Math.min(targetHead, 0.88)
     }
 
     p.headVis += (targetHead - p.headVis) * alpha
@@ -7872,6 +7918,104 @@ function getKrakenCastLevel(life: SkyLifeState): number {
           : 0
 }
 
+function getKrakenRecoilTremor(life: SkyLifeState, isEncounter: boolean, ek: EncounterKind, eu: number): number {
+    if (!isEncounter) return 0
+    return ek === "tentacle_snare" && eu >= 0.24 && eu < 0.74
+        ? eu < 0.44
+            ? 0.9
+            : (1 - (eu - 0.44) / 0.30) * 2.6
+        : ek === "abyssal_duel" &&
+            ((eu >= 0.30 && eu < 0.35) ||
+                (eu >= 0.40 && eu < 0.45) ||
+                (eu >= 0.53 && eu < 0.57) ||
+                (eu >= 0.59 && eu < 0.63) ||
+                (eu >= 0.65 && eu < 0.69) ||
+                (eu >= 0.71 && eu < 0.75) ||
+                (eu >= 0.77 && eu < 0.82))
+          ? 2.1
+          : ek === "kraken_ambush" && eu >= 0.58 && eu < 0.80
+            ? (1 - (eu - 0.58) / 0.22) * 2.5
+            : ek === "abyssal_cataclysm" && eu >= 0.48 && eu < 0.84
+              ? eu >= 0.64
+                  ? 3.0 * (1 - (eu - 0.64) / 0.20)
+                  : 1.9
+              : ek === "gate_barrage" && eu >= 0.12 && eu < 0.89
+                ? eu >= 0.77
+                    ? 3.1 * (1 - (eu - 0.77) / 0.12)
+                    : Math.sin(eu * 210) > 0.2
+                      ? 1.7
+                      : 0.5
+                : ek === "sovereign_astral_orrery" && eu >= 0.30 && eu < 0.88
+                  ? eu >= 0.58
+                      ? 4.4 * (1 - (eu - 0.58) / 0.30)
+                      : 1.5
+                  : ek === "sovereign_runic_cataclysm" && eu >= 0.30 && eu < 0.94
+                    ? eu >= 0.805
+                        ? 5.0 * (1 - (eu - 0.805) / 0.135)
+                        : eu >= 0.57
+                          ? 1.4 + ((eu - 0.57) / 0.235) * 1.8
+                          : Math.sin(eu * 96) > 0.15
+                            ? 2.1
+                            : 0.8
+                    : ek === "sovereign_orb_detonation" && eu >= 0.64 && eu < 0.88
+                      ? 5.2 * (1 - (eu - 0.64) / 0.24)
+                      : ek === "sovereign_apocalypse" && eu >= 0.36 && eu < 0.88
+                        ? eu >= 0.58
+                            ? (eu < 0.65 ? 5.2 : 4.4 * (1 - (eu - 0.58) / 0.30))
+                            : 1.4
+                        : ek === "sovereign_scythe_judgement" && ((eu >= 0.31 && eu < 0.505) || (eu >= 0.645 && eu < 0.88))
+                          ? eu >= 0.645
+                              ? (eu < 0.72 ? 5.4 : 4.2 * (1 - (eu - 0.645) / 0.235))
+                              : 2.3
+                          : ek === "abyssal_scythe" && eu >= 0.54 && eu < 0.86
+                            ? 3.5 * (1 - (eu - 0.54) / 0.32)
+                            : ek === "boomerang_orbit" && eu >= 0.49 && eu < 0.84
+                              ? eu >= 0.58
+                                  ? 2.8 * (1 - (eu - 0.58) / 0.26)
+                                  : 2.3
+                              : ek === "abyssal_blink_flurry" && eu >= 0.42 && eu < 0.84
+                                ? eu >= 0.68
+                                    ? 3.2 * (1 - (eu - 0.68) / 0.16)
+                                    : 1.8
+                                : ek === "crimson_eclipse_tempest" && eu >= 0.46 && eu < 0.85
+                                  ? eu >= 0.63
+                                      ? 3.5 * (1 - (eu - 0.63) / 0.22)
+                                      : 1.7
+                                  : ek === "kraken_abyssal_grasp" && eu >= 0.67 && eu < 0.78
+                                    ? 2.9 * (1 - (eu - 0.67) / 0.11)
+                                    : ek === "kraken_void_barrage" && eu >= 0.71 && eu < 0.84
+                                      ? 3.3 * (1 - (eu - 0.71) / 0.13)
+                                      : ek === "kraken_maelstrom_sigil" && eu >= 0.68 && eu < 0.80
+                                        ? 3.1 * (1 - (eu - 0.68) / 0.12)
+                                        : ek === "kraken_multicast_armageddon" && eu >= 0.70 && eu < 0.84
+                                          ? 3.5 * (1 - (eu - 0.70) / 0.14)
+                                          : (ek === "kraken_blood_monolith_eruption" ||
+                                                ek === "kraken_sigil_guillotine_snare" ||
+                                                ek === "kraken_abyssal_cyclone_phantasm" ||
+                                                ek === "kraken_eldritch_armory_rain") &&
+                                              eu >= 0.67 &&
+                                              eu < 0.83
+                                            ? 3.5 * (1 - (eu - 0.67) / 0.16)
+                                            : ek === "kraken_eldritch_vortex_tempest" && eu >= 0.68 && eu < 0.82
+                                              ? 3.4 * (1 - (eu - 0.68) / 0.14)
+                                              : ek === "kraken_necrotic_prism_cataclysm" && ((eu >= 0.44 && eu < 0.51) || (eu >= 0.70 && eu < 0.84))
+                                                ? eu >= 0.70
+                                                    ? 3.6 * (1 - (eu - 0.70) / 0.14)
+                                                    : 1.8
+                                                : (ek === "kraken_bloodstorm_orbitals" || ek === "kraken_ink_rune_cataclysm" || ek === "kraken_tentacle_swarm_ring") && eu >= 0.75 && eu < 0.90
+                                                  ? 3.5 * (1 - (eu - 0.75) / 0.15)
+                                                  : ek === "scythe_triple_combo" &&
+                                                      ((eu >= 0.21 && eu < 0.28) ||
+                                                          (eu >= 0.36 && eu < 0.44) ||
+                                                          (eu >= 0.55 && eu < (life.scytheComboOutcome === "stunned" ? 0.68 : 0.62)))
+                                                    ? eu >= 0.55
+                                                        ? 3.6 * (1 - (eu - 0.55) / 0.13)
+                                                        : 2.3
+                                                    : ek === "kraken_combo_strings" && life.krakenComboOutcome === "riposte_stun" && eu >= 0.66 && eu < 0.78
+                                                      ? 3.5 * (1 - (eu - 0.66) / 0.12)
+                                                      : 0
+}
+
 function getKrakenHeadState(scene: Scene, life: SkyLifeState, t: number, kx: number) {
     const isEncounter = life.encounterActive
     const ek = life.encounterKind
@@ -7964,6 +8108,18 @@ function getKrakenHeadState(scene: Scene, life: SkyLifeState, t: number, kx: num
             flareEyes = eu >= 0.04 && eu < 0.23
             lookDir = eu < 0.23 ? grabSide : 0
             isBlink = eu >= 0.14 && eu < 0.22
+        } else if (ek === "sovereign_fireball_throw") {
+            flareEyes = eu >= 0.06 && eu < 0.75
+            lookDir = eu < 0.85 ? grabSide : 0
+            isBlink = eu >= 0.75 && eu < 0.86
+            if (eu >= 0.75 && eu < 0.94) {
+                headHitFlash = eu < 0.81 ? 1.0 : Math.max(0, 1 - (eu - 0.81) / 0.13)
+            } else if (eu >= 0.70 && eu < 0.75) {
+                headHitFlash = ((eu - 0.70) / 0.05) * 0.35
+            }
+            if (eu >= 0.75 && eu < 0.92) {
+                dizzyLevel = Math.min(1, (0.92 - eu) / 0.16)
+            }
         } else if (ek === "sovereign_apocalypse") {
             flareEyes = eu >= 0.06 && eu < 0.635
             lookDir = eu < 0.74 ? grabSide : 0
@@ -8215,11 +8371,11 @@ function getVoidChainStep(seqIdx: number, eu: number) {
 
     // Staggered release & suction retract: collar locks release first right as the beam peaks, cascading down to bottom anchors
     const pairIdx = Math.floor(seqIdx / 2)
-    const retractStart = 0.692 + (4 - pairIdx) * 0.009
-    const retractDur = 0.050
+    const retractStart = 0.762 + (4 - pairIdx) * 0.005
+    const retractDur = 0.032
     const retractEnd = retractStart + retractDur
     const portalCloseStart = retractEnd - 0.004
-    const portalCloseDur = 0.032
+    const portalCloseDur = 0.020
 
     const isFiring = eu >= fireStart && eu < landEu
     const isRetracting = eu >= retractStart && eu < retractEnd
@@ -8284,111 +8440,117 @@ function getVoidChainStep(seqIdx: number, eu: number) {
 function getVoidChainTimeline(eu: number) {
     const step8 = getVoidChainStep(8, eu)
     const step9 = getVoidChainStep(9, eu)
-    const chainTight = eu >= 0.315 ? smoothstep01(Math.min(1, (eu - 0.315) / 0.085)) : 0
-    const chainGlow = Math.min(1, chainTight * 0.85 + (eu >= 0.455 ? 0.35 : 0))
+    const chainTight = eu >= 0.315 ? smoothstep01(Math.min(1, (eu - 0.315) / 0.055)) : 0
+    const siphonPulse =
+        eu >= 0.365 && eu < 0.525
+            ? smoothstep01(Math.min(1, (eu - 0.365) / 0.030)) * (eu > 0.505 ? Math.max(0.25, 1 - (eu - 0.505) / 0.020) : 1)
+            : eu >= 0.525 && eu < 0.570
+              ? Math.max(0, 1 - (eu - 0.525) / 0.045)
+              : 0
+    const chainGlow = Math.min(1, chainTight * 0.72 + siphonPulse * 0.68 + (eu >= 0.580 ? 0.38 : 0))
     // Harness/Waist ring locks shut once both Top Collar chains (#8 & #9) clamp onto Kraken neck
     const harnessReach = Math.min(step8.wrapReach, step9.wrapReach)
     return { chainTight, chainGlow, harnessReach }
 }
 
-function getVoidTentacleSeqIdx(pairIdx: 0 | 1 | 2 | 3, side: -1 | 1): number {
-    // Ascending binding order: Pair 4 (0,1) -> Pair 3 (2,3) -> Pair 2 (4,5) -> Pair 1 (6,7)
-    return (3 - pairIdx) * 2 + (side < 0 ? 0 : 1)
+function getVoidTentacleSeqIdx(pairIdx: 0 | 1 | 2 | 3 | 4, side: -1 | 1): number {
+    // Ascending binding order: Bottom chains (0,1) bind Pair 3 & innermost Pair 4 -> Pair 2 (2,3) -> Pair 1 (4,5) -> Pair 0 (6,7)
+    return (pairIdx === 4 ? 0 : (3 - pairIdx) * 2) + (side < 0 ? 0 : 1)
 }
 
 function getVoidTentacleSpec(pairIdx: 0 | 1 | 2 | 3 | 4, side: -1 | 1, dkX: number, dkY: number, scale: number, eu: number) {
-    const seqIdx = pairIdx <= 3 ? getVoidTentacleSeqIdx(pairIdx as 0 | 1 | 2 | 3, side) : -1
-    const step = seqIdx >= 0 ? getVoidChainStep(seqIdx, eu) : null
-    const yankSpread = step ? step.yankSpread : getVoidChainTimeline(eu).harnessReach
-    const landEu = step ? step.landEu : 0.298
+    const seqIdx = getVoidTentacleSeqIdx(pairIdx, side)
+    const step = getVoidChainStep(seqIdx, eu)
+    const yankSpread = step.yankSpread
+    const landEu = step.landEu
     const mixVal = (a: number, b: number) => a + (b - a) * yankSpread
     if (pairIdx === 0) {
-        // Outer rear mantle arms anchored smoothly along upper-outer shoulder of the webbed umbrella
+        // Outermost sweeping tentacles tucked snugly into the cheek contour so they drape gracefully instead of jutting sideways
         return {
-            ax: dkX + side * Math.round(9.8 * scale),
-            ay: dkY + Math.round(3.2 * scale),
-            baseAngle: mixVal(side < 0 ? Math.PI * 0.68 : Math.PI * 0.32, side < 0 ? Math.PI * 0.78 : Math.PI * 0.22),
-            totalLen: 82 * scale,
-            curlDir: (side < 0 ? 1 : -1) as 1 | -1,
-            thick: 2.55,
+            ax: dkX + side * Math.round(5.4 * scale),
+            ay: dkY - Math.round(1.0 * scale),
+            baseAngle: mixVal(side < 0 ? Math.PI * 0.675 : Math.PI * 0.325, side < 0 ? Math.PI * 0.728 : Math.PI * 0.272),
+            totalLen: 80 * scale,
+            curlDir: (side < 0 ? -1 : 1) as 1 | -1,
+            thick: 2.04,
             phase: side < 0 ? 0.4 : 2.1,
-            hasClub: true,
-            curveRate: mixVal(0.14, 0.24),
-            sWaveAmp: mixVal(0.20, 0.16),
-            tipCurl: mixVal(0.46, 0.52),
-            pinFrac: 0.34,
+            hasClub: false,
+            curveRate: mixVal(0.19, 0.22),
+            sWaveAmp: mixVal(0.20, 0.14),
+            tipCurl: mixVal(0.76, 0.56),
+            pinFrac: 0.54,
             landEu,
         }
     }
     if (pairIdx === 1) {
-        // Upper mid arms sweeping gracefully downward & outward from the rounded umbrella arch
+        // Upper-mid long sinuous tentacles flowing cleanly down the bell flank
         return {
-            ax: dkX + side * Math.round(8.2 * scale),
-            ay: dkY + Math.round(5.0 * scale),
-            baseAngle: mixVal(side < 0 ? Math.PI * 0.62 : Math.PI * 0.38, side < 0 ? Math.PI * 0.70 : Math.PI * 0.30),
-            totalLen: 77 * scale,
+            ax: dkX + side * Math.round(4.5 * scale),
+            ay: dkY - Math.round(0.9 * scale),
+            baseAngle: mixVal(side < 0 ? Math.PI * 0.630 : Math.PI * 0.370, side < 0 ? Math.PI * 0.680 : Math.PI * 0.320),
+            totalLen: 84 * scale,
             curlDir: (side < 0 ? -1 : 1) as 1 | -1,
-            thick: 2.38,
+            thick: 2.12,
             phase: side < 0 ? 1.3 : 3.0,
             hasClub: false,
-            curveRate: mixVal(0.10, 0.20),
-            sWaveAmp: mixVal(0.18, 0.18),
-            tipCurl: mixVal(0.48, 0.54),
-            pinFrac: 0.38,
+            curveRate: mixVal(0.16, 0.18),
+            sWaveAmp: mixVal(0.19, 0.13),
+            tipCurl: mixVal(0.72, 0.50),
+            pinFrac: 0.52,
             landEu,
         }
     }
     if (pairIdx === 2) {
-        // Lower mid arms curving down around the belly skirt
+        // Lower-mid graceful tentacles fanning evenly outward
         return {
-            ax: dkX + side * Math.round(5.8 * scale),
-            ay: dkY + Math.round(6.3 * scale),
-            baseAngle: mixVal(side < 0 ? Math.PI * 0.57 : Math.PI * 0.43, side < 0 ? Math.PI * 0.63 : Math.PI * 0.37),
-            totalLen: 72 * scale,
-            curlDir: (side < 0 ? 1 : -1) as 1 | -1,
-            thick: 2.20,
+            ax: dkX + side * Math.round(3.6 * scale),
+            ay: dkY - Math.round(0.8 * scale),
+            baseAngle: mixVal(side < 0 ? Math.PI * 0.588 : Math.PI * 0.412, side < 0 ? Math.PI * 0.634 : Math.PI * 0.366),
+            totalLen: 81 * scale,
+            curlDir: (side < 0 ? -1 : 1) as 1 | -1,
+            thick: 2.14,
             phase: side < 0 ? 2.4 : 0.8,
             hasClub: false,
-            curveRate: mixVal(0.08, 0.18),
-            sWaveAmp: mixVal(0.16, 0.16),
-            tipCurl: mixVal(0.46, 0.52),
-            pinFrac: 0.46,
+            curveRate: mixVal(0.13, 0.15),
+            sWaveAmp: mixVal(0.18, 0.12),
+            tipCurl: mixVal(0.66, 0.44),
+            pinFrac: 0.50,
             landEu,
         }
     }
     if (pairIdx === 3) {
-        // Front flanking oral arms descending prominently from the front arch
+        // Foreground flank tentacles anchored cleanly below the lower eyes so they are never covered
         return {
-            ax: dkX + side * Math.round(3.4 * scale),
-            ay: dkY + Math.round(6.6 * scale),
-            baseAngle: mixVal(side < 0 ? Math.PI * 0.53 : Math.PI * 0.47, side < 0 ? Math.PI * 0.57 : Math.PI * 0.43),
-            totalLen: 68 * scale,
+            ax: dkX + side * Math.round(2.5 * scale),
+            ay: dkY - Math.round(0.5 * scale),
+            baseAngle: mixVal(side < 0 ? Math.PI * 0.546 : Math.PI * 0.454, side < 0 ? Math.PI * 0.590 : Math.PI * 0.410),
+            totalLen: 78 * scale,
             curlDir: (side < 0 ? 1 : -1) as 1 | -1,
-            thick: 2.02,
+            thick: 2.08,
             phase: side < 0 ? 0.9 : 2.7,
             hasClub: false,
-            curveRate: mixVal(0.06, 0.15),
-            sWaveAmp: mixVal(0.15, 0.15),
-            tipCurl: mixVal(0.48, 0.55),
-            pinFrac: 0.42,
+            curveRate: mixVal(0.10, 0.12),
+            sWaveAmp: mixVal(0.16, 0.11),
+            tipCurl: mixVal(0.58, 0.38),
+            pinFrac: 0.48,
             landEu,
         }
     }
+    // Innermost foreground tentacles draping vertically down the center cleanly below the lower eyes
     return {
-        // Central front oral arms closing the dark gap beneath the thorax cleanly
-        ax: dkX + side * Math.round(1.3 * scale),
-        ay: dkY + Math.round(6.6 * scale),
-        baseAngle: mixVal(side < 0 ? Math.PI * 0.505 : Math.PI * 0.495, side < 0 ? Math.PI * 0.525 : Math.PI * 0.475),
-        totalLen: 60 * scale,
+        ax: dkX + side * Math.round(1.1 * scale),
+        ay: dkY - Math.round(0.4 * scale),
+        baseAngle: mixVal(side < 0 ? Math.PI * 0.510 : Math.PI * 0.490, side < 0 ? Math.PI * 0.532 : Math.PI * 0.468),
+        totalLen: 74 * scale,
         curlDir: (side < 0 ? 1 : -1) as 1 | -1,
-        thick: 1.85,
-        phase: side < 0 ? 1.8 : 3.6,
+        thick: 2.04,
+        phase: side < 0 ? 1.8 : 0.4,
         hasClub: false,
-        curveRate: mixVal(0.06, 0.14),
-        sWaveAmp: mixVal(0.14, 0.14),
-        tipCurl: mixVal(0.44, 0.50),
-        pinFrac: 0,
-        landEu: 0.298,
+        curveRate: mixVal(0.06, 0.08),
+        sWaveAmp: mixVal(0.13, 0.10),
+        tipCurl: mixVal(0.50, 0.34),
+        pinFrac: 0.46,
+        landEu,
     }
 }
 
@@ -8438,19 +8600,27 @@ function getDomainKrakenKinematics(kx: number, artH: number, t: number, eu: numb
         thrashX = lateralPull + Math.sin(t * 23) * (0.42 * scale * tensionPeak)
         thrashY = (1 - surge) * (0.8 * scale) + Math.cos(t * 19) * (0.28 * scale * tensionPeak)
         strain = 0.55 + 0.45 * surge
-    } else if (eu >= 0.358 && eu < 0.455) {
-        // Chains cinch down hard & hold Kraken pinned while Multi-Layer Magic Circles appear & charge overhead
+    } else if (eu >= 0.358 && eu < 0.525) {
+        // Chains cinch down hard & siphon the Kraken's energy: strained trembling fading into weakness as power drains
         const tightEase = 1 - smoothstep01(Math.min(1, (eu - 0.358) / 0.060))
-        const dragDown = (1 - tightEase) * (2.1 * scale)
-        const lastPull = Math.pow(Math.max(0, Math.sin(t * 3.2)), 2) * (1.5 * scale) * (0.28 + 0.72 * tightEase)
+        const drainU = smoothstep01(Math.min(1, Math.max(0, (eu - 0.365) / 0.160)))
+        const dragDown = (1 - tightEase) * (1.8 * scale) + drainU * (1.6 * scale)
+        const lastPull = Math.pow(Math.max(0, Math.sin(t * 3.6)), 2) * (1.5 * scale) * (1 - drainU * 0.68)
+        const siphonShake = Math.sin(t * 29) * (0.48 * scale) * (0.35 + 0.65 * Math.sin(drainU * Math.PI))
         lungeUp = dragDown - lastPull
-        thrashX = Math.sin(t * 2.8) * (1.15 * scale) * (0.35 + 0.65 * tightEase) + Math.sin(t * 25) * (0.38 * scale)
-        thrashY = Math.cos(t * 22) * (0.24 * scale)
-        strain = 0.92
-    } else if (eu >= 0.455 && eu < 0.695) {
+        thrashX = Math.sin(t * 2.8) * (1.15 * scale) * (1 - drainU * 0.55) + siphonShake
+        thrashY = Math.cos(t * 24) * (0.28 * scale) * (0.45 + 0.55 * Math.sin(drainU * Math.PI))
+        strain = 0.96 - drainU * 0.18
+    } else if (eu >= 0.525 && eu < 0.580) {
+        // Drained & pinned motionless while Multi-Layer Magic Circles ignite & target overhead
+        lungeUp = 3.2 * scale
+        thrashX = Math.sin(t * 18) * (0.24 * scale)
+        thrashY = Math.cos(t * 15) * (0.16 * scale)
+        strain = 0.80
+    } else if (eu >= 0.580 && eu < 0.765) {
         // Pinned in place under the Colossal Holy Beam: slow agonizing upward arch spasms + tight taut tremor
         const archCycle = Math.pow(0.5 + 0.5 * Math.sin(t * 3.2), 1.8)
-        lungeUp = 1.6 * scale - archCycle * (2.5 * scale)
+        lungeUp = 2.0 * scale - archCycle * (2.5 * scale)
         thrashX = Math.sin(t * 2.9) * (0.85 * scale) + Math.sin(t * 28) * (0.55 * scale)
         thrashY = Math.cos(t * 24) * (0.34 * scale)
         strain = 0.92 + 0.08 * archCycle
@@ -8462,7 +8632,7 @@ function getDomainKrakenKinematics(kx: number, artH: number, t: number, eu: numb
     }
     return {
         dkX: Math.round(kx + thrashX),
-        dkY: Math.round(artH * 0.35 + lungeUp + thrashY),
+        dkY: Math.round(artH * 0.50 + lungeUp * 0.55 + thrashY),
         strain,
     }
 }
@@ -8487,9 +8657,9 @@ function evalVoidTentacleAngle(
     const indSpeed = 0.8 + ((phase * 1.73) % 0.62)
     const indHarmonic = 1.32 + ((phase * 2.41) % 0.88)
     const isHit = eu >= landEu
-    const baseFreq = (!isHit ? 2.4 : eu < 0.358 ? 4.5 : eu < 0.455 ? 2.2 : 6.0) * indSpeed
-    const chainLock = !isHit ? 0 : eu < landEu + 0.030 ? smoothstep01((eu - landEu) / 0.030) : eu >= 0.690 ? Math.max(0, 1 - (eu - 0.690) / 0.045) : 1
-    const cinchLock = eu >= 0.358 && eu < 0.455 ? smoothstep01((eu - 0.358) / 0.080) : eu >= 0.455 ? 1 : 0
+    const baseFreq = (!isHit ? 2.4 : eu < 0.358 ? 4.5 : eu < 0.525 ? 3.2 : eu < 0.580 ? 2.2 : 6.0) * indSpeed
+    const chainLock = !isHit ? 0 : eu < landEu + 0.030 ? smoothstep01((eu - landEu) / 0.030) : eu >= 0.762 ? Math.max(0, 1 - (eu - 0.762) / 0.045) : 1
+    const cinchLock = eu >= 0.358 && eu < 0.525 ? smoothstep01((eu - 0.358) / 0.080) : eu >= 0.525 ? 1 : 0
 
     let sway = 0
     if (pinFrac > 0.01) {
@@ -8505,13 +8675,13 @@ function evalVoidTentacleAngle(
             sway = freeSway * anchorSlack + tautSway * chainLock
         } else {
             const freeU = (f - pinFrac) / Math.max(0.05, 1 - pinFrac)
-            const freeAmp = !isHit ? 0.22 : eu < 0.358 ? 0.46 : eu < 0.455 ? 0.24 : 0.46
+            const freeAmp = !isHit ? 0.22 : eu < 0.358 ? 0.46 : eu < 0.525 ? 0.30 : eu < 0.580 ? 0.22 : 0.46
             const whip1 = Math.sin(t * baseFreq * 1.38 + phase * 2.5 - freeU * 4.0) * freeAmp
             const whip2 = Math.sin(t * baseFreq * indHarmonic * 1.95 - phase * 1.3 - freeU * 6.2) * (freeAmp * 0.34)
             sway = anchorSway + (whip1 + whip2) * Math.pow(freeU, 0.8) * (0.55 + 0.45 * chainLock)
         }
     } else {
-        const freeAmp = eu < 0.30 ? 0.24 : eu < 0.358 ? 0.38 : eu < 0.455 ? 0.22 : 0.42
+        const freeAmp = eu < 0.30 ? 0.24 : eu < 0.358 ? 0.38 : eu < 0.525 ? 0.28 : eu < 0.580 ? 0.20 : 0.42
         sway =
             Math.sin(t * baseFreq + phase * 1.9 - f * 3.8) * freeAmp * (0.18 + f * 0.82) +
             Math.cos(t * baseFreq * indHarmonic * 1.55 + phase - f * 5.2) * (freeAmp * 0.3) * f
@@ -9396,12 +9566,12 @@ function getFigureCombatPoseState(life: SkyLifeState, _t: number): FigureCombatP
     if (ek === "sovereign_domain_expansion") {
         if (eu >= 0.028 && eu < 0.112) return makeCombatPoseState("domain_mudra")
         if (eu >= 0.112 && eu < 0.195) return makeCombatPoseState("gate_open")
-        if (eu >= 0.215 && eu < 0.288) return makeCombatPoseState("guard")
-        if (eu >= 0.288 && eu < 0.385) return makeCombatPoseState("cast")
-        if (eu >= 0.385 && eu < 0.455) return makeCombatPoseState("gate_raise")
-        if (eu >= 0.455 && eu < 0.740) return makeCombatPoseState("gate_decree")
-        if (eu >= 0.855 && eu < 0.892) return makeCombatPoseState("domain_mudra")
-        if (eu >= 0.892 && eu < 0.946) return makeCombatPoseState("gate_decree")
+        if (eu >= 0.195 && eu < 0.365) return makeCombatPoseState("cast")
+        if (eu >= 0.365 && eu < 0.525) return makeCombatPoseState("domain_mudra")
+        if (eu >= 0.525 && eu < 0.580) return makeCombatPoseState("gate_raise")
+        if (eu >= 0.580 && eu < 0.810) return makeCombatPoseState("gate_decree")
+        if (eu >= 0.922 && eu < 0.950) return makeCombatPoseState("domain_mudra")
+        if (eu >= 0.950 && eu < 0.978) return makeCombatPoseState("gate_decree")
         return makeCombatPoseState("idle")
     }
     if (ek === "sovereign_astral_orrery") {
@@ -9431,6 +9601,14 @@ function getFigureCombatPoseState(life: SkyLifeState, _t: number): FigureCombatP
     if (ek === "sovereign_inferno_sweep") {
         if (eu >= 0.07 && eu < 0.16) return makeCombatPoseState("gate_raise")
         if (eu >= 0.16 && eu < 0.86) return makeCombatPoseState("lunge", false)
+        return makeCombatPoseState("idle")
+    }
+    if (ek === "sovereign_fireball_throw") {
+        if (eu >= 0.06 && eu < 0.24) return makeCombatPoseState("cast")
+        if (eu >= 0.24 && eu < 0.57) return makeCombatPoseState("gate_raise")
+        if (eu >= 0.57 && eu < 0.62) return makeCombatPoseState("windup")
+        if (eu >= 0.62 && eu < 0.68) return makeCombatPoseState("lunge", false)
+        if (eu >= 0.68 && eu < 0.82) return makeCombatPoseState("gate_decree")
         return makeCombatPoseState("idle")
     }
     if (ek === "abyssal_scythe") {
@@ -9648,6 +9826,7 @@ function stepCloakPhysics(life: SkyLifeState, dt: number, t: number) {
                 (ek === "sovereign_runic_cataclysm" && eu >= 0.08 && eu < 0.88) ||
                 (ek === "sovereign_orb_detonation" && eu >= 0.05 && eu < 0.94) ||
                 (ek === "sovereign_inferno_sweep" && eu >= 0.07 && eu < 0.88) ||
+                (ek === "sovereign_fireball_throw" && eu >= 0.06 && eu < 0.90) ||
                 (ek === "abyssal_scythe" && eu >= 0.08 && eu < 0.86) ||
                 (ek === "boomerang_orbit" && eu >= 0.14 && eu < 0.84) ||
                 (ek === "abyssal_blink_flurry" && eu >= 0.12 && eu < 0.86) ||
@@ -9757,7 +9936,7 @@ function stepCloakPhysics(life: SkyLifeState, dt: number, t: number) {
                     ? (eu < 0.50 ? -ad * 0.52 : ad * 0.52)
                     : ek === "sovereign_apocalypse" && eu >= 0.335 && eu < 0.45
                       ? -ad * 0.52
-                      : ek === "sovereign_domain_expansion" && eu >= 0.28 && eu < 0.885
+                      : ek === "sovereign_domain_expansion" && eu >= 0.28 && eu < 0.940
                         ? ad * 0.36
                         : ek === "sovereign_domain_expansion" && eu >= 0.21 && eu < 0.28
                           ? -ad * 0.52
@@ -9770,6 +9949,8 @@ function stepCloakPhysics(life: SkyLifeState, dt: number, t: number) {
             encounterYawBias = 0
         } else if (ek === "sovereign_inferno_sweep" && eu >= 0.07 && eu < 0.89) {
             encounterYawBias = eu < 0.16 ? ad * 0.44 : (d as number) * 0.58
+        } else if (ek === "sovereign_fireball_throw" && eu >= 0.06 && eu < 0.90) {
+            encounterYawBias = eu < 0.44 ? ad * 0.48 : eu < 0.57 ? ad * 0.64 : eu < 0.62 ? ad * 0.50 : eu < 0.70 ? ad * 0.88 : ad * 0.58
         } else if (ek === "sovereign_scythe_judgement" && eu >= 0.08 && eu < 0.90) {
             encounterYawBias =
                 eu < 0.30
@@ -10845,6 +11026,164 @@ function computeInfernoSweepState(
         aimY,
         sweepVal,
         sweepActive: euVal >= sweepStartEu && euVal < sweepEndEu,
+    }
+}
+
+function computeFireballThrowState(
+    originX: number,
+    originY: number,
+    anchorKx: number,
+    artW: number,
+    hzTop: number,
+    waterY: number,
+    scale: number,
+    attackDir: 1 | -1,
+    euVal: number,
+    timeVal: number
+) {
+    const clampedOriginX = Math.max(24, Math.min(artW - 24, originX))
+    const dir: 1 | -1 = Math.abs(anchorKx - clampedOriginX) >= 4 ? (anchorKx >= clampedOriginX ? 1 : -1) : attackDir
+    const marginBack = 20 * scale
+    const marginFront = 36 * scale
+    const minFx = dir === 1 ? marginBack : marginFront
+    const maxFx = dir === 1 ? artW - marginFront : artW - marginBack
+    const baseFigX =
+        minFx <= maxFx
+            ? Math.max(minFx, Math.min(maxFx, clampedOriginX))
+            : Math.max(20, Math.min(artW - 20, artW * 0.5 - dir * 18 * scale))
+    const apexY = Math.max(32 * scale, Math.min(hzTop - 20, waterY - 30 * scale, originY - 3.0 * scale))
+
+    let figX = baseFigX
+    let figY = apexY
+    if (euVal < 0.06) {
+        const up = easeOutCubic(euVal / 0.06)
+        figX = clampedOriginX + (baseFigX - clampedOriginX) * up
+        figY = originY + (apexY - originY) * up
+    } else if (euVal < 0.44) {
+        figX = baseFigX
+        figY = apexY + Math.sin(timeVal * 2.6) * 0.45
+    } else if (euVal < 0.57) {
+        // Deliberate targeting lock-on pause: figure holds full Black Flame overhead & leans slightly forward to aim at Kraken
+        const aimE = smoothstep01(Math.min(1, (euVal - 0.44) / 0.07))
+        figX = baseFigX + dir * 0.55 * scale * aimE
+        figY = apexY - 0.25 * scale * aimE + Math.sin(timeVal * 2.0) * 0.22
+    } else if (euVal < 0.62) {
+        const w = smoothstep01((euVal - 0.57) / 0.05)
+        figX = baseFigX + dir * 0.55 * scale - dir * 2.35 * scale * w
+        figY = apexY - 0.25 * scale - 0.55 * scale * w
+    } else if (euVal < 0.68) {
+        const l = easeOutCubic((euVal - 0.62) / 0.06)
+        figX = baseFigX - dir * 1.8 * scale + dir * 4.6 * scale * l
+        figY = apexY - 0.8 * scale + 1.4 * scale * l
+    } else if (euVal < 0.83) {
+        figX = baseFigX + dir * 2.8 * scale
+        figY = apexY + 0.6 * scale + Math.sin(timeVal * 2.4) * 0.35
+    } else {
+        const ret = smoothstep01(Math.min(1, (euVal - 0.83) / 0.16))
+        const endX = baseFigX + dir * 2.8 * scale
+        const endY = apexY + 0.6 * scale
+        figX = endX + (clampedOriginX - endX) * ret
+        figY = endY + (originY - endY) * ret
+    }
+    figX = Math.max(18, Math.min(artW - 18, figX))
+
+    // Track exact palm coordinate smoothly: single front palm (0.06..0.24) -> two-handed overhead lift (0.24..0.32) -> full charge (0.32..0.44) -> aiming pause (0.44..0.57) -> windup (0.57..0.62) -> throw whip (0.62..0.64)
+    const aimTilt = euVal >= 0.44 && euVal < 0.57 ? smoothstep01(Math.min(1, (euVal - 0.44) / 0.08)) : euVal >= 0.57 ? 1 : 0
+    const palmSingleX = figX + dir * 8.6
+    const palmSingleY = figY - 10.8
+    const palmOverX = figX + dir * (0.2 + aimTilt * 0.8)
+    const palmOverY = figY - (17.4 - aimTilt * 0.4)
+    const palmWindX = figX - dir * 4.8
+    const palmWindY = figY - 14.0
+    const palmThrowX = figX + dir * 11.0
+    const palmThrowY = figY - 6.0
+
+    let handX = palmSingleX
+    let handY = palmSingleY
+    if (euVal < 0.06) {
+        const b = smoothstep01(euVal / 0.06)
+        handX = figX + dir * (9.5 + (8.6 - 9.5) * b)
+        handY = figY - (6.0 + (10.8 - 6.0) * b)
+    } else if (euVal < 0.24) {
+        handX = palmSingleX
+        handY = palmSingleY
+    } else if (euVal < 0.32) {
+        const liftU = smoothstep01((euVal - 0.24) / 0.08)
+        handX = palmSingleX + (palmOverX - palmSingleX) * liftU + Math.sin(liftU * Math.PI) * dir * 1.4
+        handY = palmSingleY + (palmOverY - palmSingleY) * liftU - Math.sin(liftU * Math.PI) * 1.2
+    } else if (euVal < 0.57) {
+        handX = palmOverX
+        handY = palmOverY
+    } else if (euVal < 0.62) {
+        const wBlend = easeOutCubic(Math.min(1, (euVal - 0.57) / 0.042))
+        handX = palmOverX + (palmWindX - palmOverX) * wBlend
+        handY = palmOverY + (palmWindY - palmOverY) * wBlend - Math.sin(wBlend * Math.PI) * 1.2
+    } else if (euVal < 0.64) {
+        const whipU = smoothstep01((euVal - 0.62) / 0.020)
+        handX = palmWindX + (palmThrowX - palmWindX) * whipU
+        handY = palmWindY + (palmThrowY - palmWindY) * whipU - Math.sin(whipU * Math.PI) * 3.6
+    } else {
+        handX = palmThrowX
+        handY = palmThrowY
+    }
+
+    const releaseEu = 0.64
+    const impactEu = 0.75
+    const aimX = Math.max(18, Math.min(artW - 18, anchorKx))
+    const aimY = Math.max(hzTop + 1, waterY - 3.0 * scale)
+
+    const chargeU = euVal < 0.06 ? 0 : Math.min(1, (euVal - 0.06) / 0.38)
+    const isAiming = euVal >= 0.44 && euVal < 0.57
+    const aimPauseU = isAiming ? (euVal - 0.44) / 0.13 : 0
+    const windCompress = euVal >= 0.57 && euVal < releaseEu ? smoothstep01((euVal - 0.57) / (releaseEu - 0.57)) : 0
+    const aimPulse = isAiming ? Math.sin(timeVal * 8.5) * 0.28 : 0
+    const chargedR = (2.3 + Math.pow(chargeU, 0.88) * 10.7 + aimPulse - windCompress * 1.2) * scale
+
+    // At releaseEu, hand whip finishes cleanly ahead of lunging body
+    const relL = easeOutCubic((releaseEu - 0.62) / 0.06)
+    const relOriginX = baseFigX + (4.6 * relL - 1.8) * dir * scale + dir * 11.0
+    const relOriginY = apexY + (1.4 * relL - 0.8) * scale - 6.0 - chargedR * 0.44
+
+    let ballX = handX
+    let ballY = handY - chargedR * 0.68
+    let ballR = chargedR
+    let flightU = 0
+    if (euVal >= releaseEu && euVal < impactEu) {
+        flightU = (euVal - releaseEu) / (impactEu - releaseEu)
+        const fEased = Math.pow(flightU, 1.15)
+        const relStartX = relOriginX
+        const relStartY = relOriginY
+        ballX = relStartX + (aimX - relStartX) * fEased
+        ballY = relStartY + (aimY - relStartY) * fEased - Math.sin(flightU * Math.PI) * 5.2 * scale
+        ballR = chargedR * (0.98 + flightU * 0.14)
+    } else if (euVal >= 0.62 && euVal < releaseEu) {
+        const liftLerp = smoothstep01((euVal - 0.62) / (releaseEu - 0.62))
+        ballX = handX
+        ballY = handY - chargedR * (0.68 - 0.24 * liftLerp)
+    }
+
+    const impactU = euVal >= impactEu ? Math.min(1, (euVal - impactEu) / 0.22) : 0
+    return {
+        figX,
+        figY,
+        dir,
+        handX,
+        handY,
+        ballX,
+        ballY,
+        ballR,
+        aimX,
+        aimY,
+        chargeU,
+        isAiming,
+        aimPauseU,
+        windCompress,
+        flightU,
+        impactU,
+        isCharging: euVal >= 0.05 && euVal < releaseEu,
+        isFlight: euVal >= releaseEu && euVal < impactEu,
+        isImpact: euVal >= impactEu && euVal < 0.96,
+        releaseU: euVal >= releaseEu && euVal < 0.73 ? (euVal - releaseEu) / (0.73 - releaseEu) : 0,
     }
 }
 
@@ -13441,8 +13780,20 @@ function stepCompanionScythe(
     }
 }
 
+const HD_KRAKEN_RES = 1
+let hdKrakenImgData: ImageData | null = null
+let hdKrakenU32: Uint32Array | null = null
+let hdKrakenPrevW = 0
+let hdKrakenPrevH = 0
+let hdKrakenDirtyX0 = 0
+let hdKrakenDirtyY0 = 0
+let hdKrakenDirtyX1 = -1
+let hdKrakenDirtyY1 = -1
+
 function drawHdKrakenModelOverlay(
     ctx: CanvasRenderingContext2D,
+    hdCanvas: HTMLCanvasElement,
+    hdCtx: CanvasRenderingContext2D | null,
     life: SkyLifeState,
     scene: Scene,
     adv: Adv,
@@ -13450,323 +13801,2391 @@ function drawHdKrakenModelOverlay(
     drawX: number,
     drawY: number,
     drawW: number,
-    drawH: number,
-    texPx: number
+    drawH: number
 ) {
-    if (scene.isDay || (!scene.isBlood && !life.bloodExitActive) || !life.bloodTransDone) return
+    if (!hdCtx || scene.isDay || (!scene.isBlood && !life.bloodExitActive) || !life.bloodTransDone) return
+    if (scene.artW < 42 || scene.artH - scene.waterTop < 22) return
 
+    const R = HD_KRAKEN_RES
+    const hdOff = R >= 2 ? 1 : 0
+    const P = BLOOD_KRAKEN_PALETTE
+    const P_DOM = PORTAL_PALETTE
+    const { artW, artH, hzTop, waterTop } = scene
     const isEncounter = life.encounterActive
     const ek = life.encounterKind
     const eu = isEncounter ? Math.max(0, Math.min(1, life.encounterAge / Math.max(0.5, life.encounterDur))) : 0
     const isDomainPocket = isEncounter && ek === "sovereign_domain_expansion" && life.domainMix > 0.45
-    const hideDefeatedKraken = life.krakenDefeated && (!isEncounter || (ek === "sovereign_domain_expansion" && eu >= 0.695))
-    if (hideDefeatedKraken) return
+    const hideDefeatedKraken = life.krakenDefeated && (!isEncounter || (ek === "sovereign_domain_expansion" && eu >= 0.765))
 
-    const { kx, baseWaterY, scale } = getKrakenMetrics(scene.artW, scene.artH, scene.waterTop, life.krakenNormX, life.krakenNormY)
+    const flushStaleDirty = () => {
+        if (hdKrakenU32 && hdKrakenImgData && hdKrakenDirtyX1 >= hdKrakenDirtyX0 && hdKrakenDirtyY1 >= hdKrakenDirtyY0) {
+            const w = hdKrakenPrevW
+            const cw = hdKrakenDirtyX1 - hdKrakenDirtyX0 + 1
+            for (let ry = hdKrakenDirtyY0; ry <= hdKrakenDirtyY1; ry++) {
+                const start = ry * w + hdKrakenDirtyX0
+                hdKrakenU32.fill(0, start, start + cw)
+            }
+            hdCtx.putImageData(
+                hdKrakenImgData,
+                0,
+                0,
+                hdKrakenDirtyX0,
+                hdKrakenDirtyY0,
+                cw,
+                hdKrakenDirtyY1 - hdKrakenDirtyY0 + 1
+            )
+            hdKrakenDirtyX1 = -1
+        }
+    }
+
+    if (hideDefeatedKraken) {
+        flushStaleDirty()
+        return
+    }
+
+    const { kx, baseWaterY, scale } = getKrakenMetrics(artW, artH, waterTop, life.krakenNormX, life.krakenNormY)
     const omega = (2 * Math.PI) / Math.max(0.1, adv.periodMs / 1000)
     const waterY = baseWaterY + Math.round(Math.sin(omega * t * 0.45) * 0.7)
     const pose = life.krakenPose
+    const mode = life.krakenMode
+    const dur = Math.max(0.5, life.krakenDur)
+    const u = Math.max(0, Math.min(1, life.krakenAge / dur))
+    const headX = kx + Math.round(pose.headOffX * scale)
 
-    let baseCx = kx + Math.round(pose.headOffX * scale)
-    let hy = waterY
-    let emergeRatio = pose.headVis
-    let headScaleMul = 1.0
-    let roar = pose.roar
-    let flareEyes = false
-    let lookDir: -1 | 0 | 1 = 0
-    let isBlinking = false
-    let hitFlash = 0
-    let dizzyLevel = 0
-    let castLevel = 0
     let overallAlpha = 1.0
-
     if (!scene.isBlood && life.bloodExitActive) {
         const exitU = Math.max(0, Math.min(1, life.bloodExitAge / Math.max(0.5, life.bloodExitDur)))
         const sinkEnv = Math.max(0, 1 - easeOutCubic(Math.min(1, exitU / 0.56)))
-        if (sinkEnv <= 0.04) return
-        emergeRatio = pose.headVis * sinkEnv
-        isBlinking = exitU > 0.25
-        roar = 0
+        if (sinkEnv <= 0.04) {
+            flushStaleDirty()
+            return
+        }
         overallAlpha = Math.min(1, sinkEnv * 1.15)
     } else if (isDomainPocket) {
         const disProg = Math.max(0, Math.min(1, life.krakenDisintegrateProg))
-        if (disProg > 0.55) return
-        const { dkX, dkY } = getDomainKrakenKinematics(kx, scene.artH, t, eu, scale)
-        baseCx = dkX
-        hy = dkY
-        emergeRatio = 1.0
-        headScaleMul = 0.68
-        flareEyes = eu >= 0.08 && eu < 0.56
-        let chainHit = 0
-        for (let idx = 0; idx < 10; idx++) {
-            const st = getVoidChainStep(idx, eu)
-            if (st.impactU >= 0 && st.impactU < 0.65) {
-                chainHit = Math.max(chainHit, Math.sin((st.impactU / 0.65) * Math.PI) * 0.60)
-            }
+        if (disProg >= 0.985) {
+            flushStaleDirty()
+            return
         }
-        isBlinking = chainHit > 0.38 || (eu >= 0.455 && eu < 0.56)
-        const beamFlash = eu >= 0.455 && eu < 0.705 ? Math.min(1, 0.35 + ((eu - 0.455) / 0.24) * 0.65) : 0
-        hitFlash = Math.max(chainHit, beamFlash)
-        castLevel = eu >= 0.185 && eu < 0.295 ? Math.sin(((eu - 0.185) / 0.11) * Math.PI) * 0.92 : 0
-        overallAlpha = disProg > 0.01 ? Math.max(0, 1 - disProg / 0.55) : 1.0
+        overallAlpha = disProg > 0.78 ? Math.max(0, 1 - (disProg - 0.78) / 0.205) : 1.0
     } else {
-        if (emergeRatio <= 0.04) return
-        const hs = getKrakenHeadState(scene, life, t, kx)
-        flareEyes = hs.flareEyes
-        lookDir = hs.lookDir
-        isBlinking = hs.isBlink
-        hitFlash = hs.headHitFlash
-        dizzyLevel = hs.dizzyLevel
-        castLevel = getKrakenCastLevel(life)
-    }
-
-    const roarClamp = Math.max(0, Math.min(1, roar))
-    const dmgFlash = Math.max(0, Math.min(1, hitFlash))
-    const dizzy = Math.max(0, Math.min(1, dizzyLevel))
-    const castAmt = Math.max(0, Math.min(1, castLevel))
-    const hScale = scale * headScaleMul
-    const headCx =
-        baseCx +
-        (roarClamp > 0.12 ? Math.round(Math.sin(t * 48) * roarClamp * 1.1) : 0) +
-        (dizzy > 0.05 ? Math.round(Math.sin(t * 7.2) * 2.5 * dizzy) : 0)
-
-    const headH = Math.max(19, Math.round((40 + roarClamp * 3.4) * hScale))
-    const headHalfMax = Math.max(8, Math.round((15.2 + roarClamp * 1.4) * hScale))
-    const vr = Math.round(headH * Math.max(0, Math.min(1, emergeRatio)))
-    if (vr <= 3 || overallAlpha <= 0.03) return
-
-    const headTop = hy - vr
-    const toScreenX = (ax: number) => drawX + (ax / Math.max(1, scene.artW)) * drawW
-    const toScreenY = (ay: number) => drawY + (ay / Math.max(1, scene.artH)) * drawH
-    const px = Math.max(2, Math.round(texPx * 0.36))
-    const snapScr = (v: number) => Math.round(v / px) * px
-    const hitWash = dmgFlash > 0.25 ? Math.min(0.8, (dmgFlash - 0.25) * 1.05) : 0
-
-    const plotPx = (sx: number, sy: number, col: string, a: number, sz = 1) => {
-        if (a <= 0.025) return
-        ctx.globalAlpha = Math.min(1, a * overallAlpha)
-        ctx.fillStyle = hitWash > 0.38 ? "#FFFBEB" : col
-        const s = px * sz
-        ctx.fillRect(snapScr(sx), snapScr(sy), s, s)
-    }
-
-    const plotArt = (ax: number, ay: number, col: string, a: number, sz = 1) => {
-        if (!isDomainPocket && ay > waterY + 0.5) return
-        plotPx(toScreenX(ax), toScreenY(ay), col, a, sz)
-    }
-
-    const eyeRowTop = Math.round(headH * (0.48 - roarClamp * 0.03))
-    const eyeRowBot = eyeRowTop + Math.max(3, Math.round(4.0 * hScale))
-    const eyeCenter = Math.max(4, Math.round(headHalfMax * 0.44))
-    const eyeHalfW = Math.max(2, Math.round(3.25 * hScale))
-    const subEyeRow = Math.round(headH * (0.37 - roarClamp * 0.03))
-    const subEyeX = Math.max(4, Math.round(headHalfMax * 0.72))
-    const tertEyeRow = Math.round(headH * (0.26 - roarClamp * 0.02))
-    const tertEyeX = Math.max(3, Math.round(headHalfMax * 0.42))
-    const mouthTopRf = 0.70 - roarClamp * 0.16
-    const glowPulse = 0.5 + 0.5 * Math.sin(t * 4.4)
-    const energyCol = castAmt > 0.24 ? "#FF2A42" : flareEyes || roarClamp > 0.2 ? "#FFE4E8" : "#EF233C"
-    const energyCoreCol = castAmt > 0.24 ? "#FFF5F7" : "#FFFFFF"
-
-    ctx.save()
-    ctx.imageSmoothingEnabled = false
-
-    // 1. Imperial Crown Trident Crystal Glow, Ivory Ridge Spine & Flanking Crown Blade Edge Highlights
-    if (vr > 6) {
-        const crownRise = Math.min(1, (vr - 4) / (headH * 0.28))
-        const spireH = Math.max(4, Math.round(8.8 * hScale * crownRise))
-        // Glowing central crown crystal diamond + spire tip gleam
-        const crysY = headTop - Math.min(spireH - 1, Math.max(1.8, 2.2 * hScale))
-        plotArt(headCx, crysY, energyCoreCol, 0.72 + 0.26 * Math.max(castAmt, glowPulse), 1)
-        plotArt(headCx - 0.35, crysY, energyCol, 0.58 + 0.3 * castAmt, 1)
-        plotArt(headCx + 0.35, crysY, energyCol, 0.58 + 0.3 * castAmt, 1)
-        plotArt(headCx, headTop - spireH, castAmt > 0.22 ? "#CBD5E1" : "#FFF7EA", 0.92, 1)
-
-        // Flanking occipital blades crisp edge gleam
-        if (vr > 8) {
-            const sideCrestH = Math.max(3, Math.round(5.4 * hScale * crownRise))
-            const crestDx = Math.max(3, Math.round(headHalfMax * 0.36))
-            for (const cSign of [-1, 1] as const) {
-                const cx0 = headCx + cSign * crestDx
-                const tipPx = cx0 + cSign * 2.4
-                const tipPy = headTop + Math.round(headH * 0.06) - (sideCrestH - 1)
-                plotArt(tipPx, tipPy, "#FFF7EA", 0.88, 1)
-                plotArt(cx0 + cSign * 1.1, tipPy + sideCrestH * 0.45, "#EAD8BE", 0.62, 1)
-            }
+        const anyOceanLimb =
+            pose.headVis > 0.04 ||
+            pose.cArmH > 1.5 ||
+            pose.lOuterH > 1.5 ||
+            pose.rOuterH > 1.5 ||
+            pose.lMidH > 1.5 ||
+            pose.rMidH > 1.5 ||
+            pose.jawArmH > 1.5 ||
+            isEncounter
+        if (!anyOceanLimb) {
+            flushStaleDirty()
+            return
         }
     }
 
-    // 2. Striated Leviathan Horns: Ivory Razor Leading Rim & Magma/Arcane Fissure Veins + Cheek Mandible Fangs
-    if (vr > 6) {
-        const crownRise = Math.min(1, (vr - 4) / (headH * 0.28))
-        const hornStartY = headTop + Math.max(2, Math.round(headH * 0.30))
-        const hornLen = Math.max(7, Math.round(17.5 * hScale * crownRise))
-        if (hornStartY <= hy - 2) {
-            for (const hSign of [-1, 1] as const) {
-                const baseOffX = Math.max(3, Math.round(headHalfMax * 0.54))
-                const hornSteps = Math.max(14, Math.round(hornLen * 2.2))
-                for (let s = 2; s <= hornSteps; s++) {
-                    const hf = s / hornSteps
-                    const hookIn = hf > 0.64 ? ((hf - 0.64) / 0.36) * 4.8 : 0
-                    const curveOut = (Math.sin(hf * Math.PI * 0.66) * 7.2 + hf * 1.5 - hookIn) * hScale
-                    const curveUp = Math.pow(hf, 1.08) * 15.2 * hScale
-                    const ax = headCx + hSign * (baseOffX + curveOut)
-                    const ay = hornStartY - curveUp
-                    if (ay < 0 || ay > hy - 1) continue
+    const hdW = artW * R
+    const hdH = artH * R
+    if (hdCanvas.width !== hdW || hdCanvas.height !== hdH || hdKrakenPrevW !== hdW || hdKrakenPrevH !== hdH) {
+        hdCanvas.width = hdW
+        hdCanvas.height = hdH
+        hdKrakenImgData = hdCtx.createImageData(hdW, hdH)
+        hdKrakenU32 = new Uint32Array(hdKrakenImgData.data.buffer)
+        hdKrakenPrevW = hdW
+        hdKrakenPrevH = hdH
+        hdKrakenDirtyX1 = -1
+    } else if (!hdKrakenImgData || !hdKrakenU32) {
+        hdKrakenImgData = hdCtx.createImageData(hdW, hdH)
+        hdKrakenU32 = new Uint32Array(hdKrakenImgData.data.buffer)
+        hdKrakenDirtyX1 = -1
+    } else if (hdKrakenDirtyX1 >= hdKrakenDirtyX0 && hdKrakenDirtyY1 >= hdKrakenDirtyY0) {
+        const cW = hdKrakenDirtyX1 - hdKrakenDirtyX0 + 1
+        if (cW === hdW) {
+            hdKrakenU32.fill(0, hdKrakenDirtyY0 * hdW, (hdKrakenDirtyY1 + 1) * hdW)
+        } else {
+            for (let ry = hdKrakenDirtyY0; ry <= hdKrakenDirtyY1; ry++) {
+                const start = ry * hdW + hdKrakenDirtyX0
+                hdKrakenU32.fill(0, start, start + cW)
+            }
+        }
+    }
+    const u32 = hdKrakenU32
 
-                    // Sharp ivory highlight crest along upper-outer curve + horn tip spear gleam
-                    if (hf > 0.55 || s % 2 === 0) {
-                        const offEdge = hSign * (hf < 0.3 ? -1.4 : hf < 0.7 ? -0.8 : -0.3)
-                        plotArt(ax + offEdge, ay - 0.25, hf > 0.84 ? "#FFFFFF" : "#FFF7EA", 0.55 + hf * 0.38, 1)
-                    }
-                    // Pulsing blood-crimson internal horn crack on lower thick shaft
-                    if (hf < 0.52 && (roarClamp > 0.18 || flareEyes || castAmt > 0.18) && s % 3 === 1) {
-                        plotArt(ax, ay, castAmt > 0.22 ? "#CBD5E1" : "#FF2A42", 0.58 + 0.36 * Math.max(roarClamp, castAmt), 1)
-                    }
-                }
+    let curMinHx = hdW
+    let curMinHy = hdH
+    let curMaxHx = -1
+    let curMaxHy = -1
 
-                // Temple brow-spur & cheek mandible fang crisp ivory tip glints
-                const spurY = headTop + Math.max(4, Math.round(headH * 0.41))
-                const spurLen = Math.max(3, Math.round(5.8 * hScale * crownRise))
-                if (spurY <= hy - 2) {
-                    const sxTip = headCx + hSign * (Math.max(4, Math.round(headHalfMax * 0.86)) + spurLen - 0.8)
-                    const syTip = spurY - (spurLen - 1) * 0.72
-                    plotArt(sxTip, syTip, "#FFF7EA", 0.86, 1)
+    const DomainKin = isDomainPocket ? getDomainKrakenKinematics(kx, artH, t, eu, scale) : { dkX: kx, dkY: waterY }
+    const disProg = isDomainPocket ? Math.max(0, Math.min(1, life.krakenDisintegrateProg)) : 0
+    const beamSear = isDomainPocket && eu >= 0.580 && eu < 0.765 ? Math.min(0.84, 0.34 + ((eu - 0.580) / 0.185) * 0.50) : 0
+    const domTopY = DomainKin.dkY - Math.round(48 * scale)
+    const domSpanY = Math.max(36, Math.round(115 * scale))
+    const waterClipHdY = waterY * R + (R - 1)
+
+    const rawHdPlot = (hx: number, hy: number, col: number) => {
+        if (hx < 0 || hx >= hdW || hy < 0 || hy >= hdH) return
+        if (hx < curMinHx) curMinHx = hx
+        if (hx > curMaxHx) curMaxHx = hx
+        if (hy < curMinHy) curMinHy = hy
+        if (hy > curMaxHy) curMaxHy = hy
+        u32[hy * hdW + hx] = col
+    }
+
+    const blendHd = (hx: number, hy: number, col: number, alpha: number) => {
+        if (hx < 0 || hx >= hdW || hy < 0 || hy >= hdH || alpha <= 0.02) return
+        if (hx < curMinHx) curMinHx = hx
+        if (hx > curMaxHx) curMaxHx = hx
+        if (hy < curMinHy) curMinHy = hy
+        if (hy > curMaxHy) curMaxHy = hy
+        const idx = hy * hdW + hx
+        const dst = u32[idx]
+        const sa = Math.min(1, alpha)
+        if (dst === 0) {
+            const aByte = Math.max(0, Math.min(255, Math.round(sa * 255)))
+            if (aByte < 6) return
+            u32[idx] = ((aByte << 24) | (col & 0x00ffffff)) >>> 0
+        } else if ((dst >>> 24) === 255) {
+            u32[idx] = mixPacked(dst, col, sa)
+        } else {
+            const da = (dst >>> 24) / 255
+            const outA = sa + da * (1 - sa)
+            const wS = sa / Math.max(1e-4, outA)
+            const wD = 1 - wS
+            const dr = dst & 0xff
+            const dg = (dst >>> 8) & 0xff
+            const db = (dst >>> 16) & 0xff
+            const sr = col & 0xff
+            const sg = (col >>> 8) & 0xff
+            const sb = (col >>> 16) & 0xff
+            u32[idx] =
+                ((Math.round(outA * 255) << 24) |
+                    (Math.round(db * wD + sb * wS) << 16) |
+                    (Math.round(dg * wD + sg * wS) << 8) |
+                    Math.round(dr * wD + sr * wS)) >>>
+                0
+        }
+    }
+
+    const hdHash = (x: number, y: number, seed: number) => {
+        let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(seed | 0, 1442695041)) | 0
+        h = Math.imul(h ^ (h >>> 13), 1274126177) | 0
+        return ((h ^ (h >>> 16)) >>> 0) / 4294967295
+    }
+
+    const plotDiscHd = (cx: number, cy: number, rad: number, col: number, clipYMax = hdH - 1, bleedAllow = true) => {
+        const ir = Math.max(0, Math.round(rad))
+        const r2 = (rad + 0.35) * (rad + 0.35)
+        for (let oy = -ir; oy <= ir; oy++) {
+            const py = cy + oy
+            if (!bleedAllow && py > clipYMax) continue
+            if (py < 0 || py >= hdH) continue
+            const oy2 = oy * oy
+            for (let ox = -ir; ox <= ir; ox++) {
+                if (ox * ox + oy2 <= r2) {
+                    rawHdPlot(cx + ox, py, col)
                 }
             }
         }
     }
 
-    // 3. Forehead Third-Eye Diamond Star, Sub-Pixel Crown Vein Lattice & Gill Vent Sparks
-    if (vr >= headH * 0.36) {
-        const thirdEyeY = headTop + headH * 0.345
-        const thirdActive = castAmt > 0.2 || roarClamp > 0.2 || flareEyes || glowPulse > 0.55
-        if (thirdActive && !isBlinking) {
-            const pA = 0.65 + 0.35 * Math.max(castAmt, flareEyes ? 1 : glowPulse)
-            plotArt(headCx, thirdEyeY, energyCoreCol, pA, 1)
-            plotArt(headCx - 0.45, thirdEyeY, energyCol, pA * 0.72, 1)
-            plotArt(headCx + 0.45, thirdEyeY, energyCol, pA * 0.72, 1)
-            plotArt(headCx, thirdEyeY - 0.55, energyCol, pA * 0.68, 1)
-            plotArt(headCx, thirdEyeY + 0.55, energyCol, pA * 0.68, 1)
-        }
-    }
-
-    // Forehead tertiary & temple secondary ocelli micro-irises + Main Predator Eye Sub-Pixel Optics
-    if (!isBlinking) {
-        if (vr > tertEyeRow + 1) {
-            for (const sSign of [-1, 1] as const) {
-                const tx = headCx + sSign * tertEyeX
-                const ty = headTop + tertEyeRow + 0.3
-                plotArt(tx, ty, energyCol, 0.78 + (flareEyes ? 0.2 : 0), 1)
-                plotArt(tx - 0.25, ty - 0.2, "#FFFFFF", 0.62, 1)
-            }
-        }
-        if (vr > subEyeRow + 1) {
-            for (const sSign of [-1, 1] as const) {
-                const sx = headCx + sSign * subEyeX
-                const sy = headTop + subEyeRow + 0.3
-                plotArt(sx, sy, flareEyes || roarClamp > 0.2 ? energyCoreCol : energyCol, 0.84, 1)
-                plotArt(sx + lookDir * 0.25, sy, "#030001", 0.68, 1)
-                plotArt(sx - 0.28, sy - 0.25, "#FFFFFF", 0.66, 1)
+    const plotOutlineRingHd = (cx: number, cy: number, rad: number, col: number, clipYMax = hdH - 1, bleedAllow = true) => {
+        const outR = rad + 1
+        const ir = Math.max(0, Math.round(outR))
+        const r2Out = (outR + 0.35) * (outR + 0.35)
+        const rInCut = rad >= 3 ? rad - 1.35 : -1
+        const r2In = rInCut > 0 ? rInCut * rInCut : -1
+        for (let oy = -ir; oy <= ir; oy++) {
+            const py = cy + oy
+            if (!bleedAllow && py > clipYMax) continue
+            if (py < 0 || py >= hdH) continue
+            const oy2 = oy * oy
+            for (let ox = -ir; ox <= ir; ox++) {
+                const d2 = ox * ox + oy2
+                if (d2 <= r2Out && d2 >= r2In) {
+                    rawHdPlot(cx + ox, py, col)
+                }
             }
         }
     }
 
-    // Main Eyes: Crisp Sub-Pixel Irises, Cat-Slit Pupils Tracking lookDir, Wet Corneal Glints & Dizzy X-Pupils
-    if (vr >= eyeRowBot) {
-        const eyeMidY = headTop + (eyeRowTop + eyeRowBot) * 0.5
-        const eyeSpanX = Math.max(1.8, eyeHalfW * 0.82)
-        const eyeSpanY = Math.max(1.1, (eyeRowBot - eyeRowTop) * 0.48)
+    const drawHdWaterlineFoam = (cxArt: number, cyArt: number, spanArt: number, intensity = 1) => {
+        const cx = Math.round(cxArt * R + hdOff)
+        const cy = Math.round(cyArt * R + hdOff)
+        const span = Math.round(spanArt * R)
+        const tick = Math.floor(t * 7.5)
+        for (let dx = -span; dx <= span; dx++) {
+            const absDx = Math.abs(dx)
+            const edgeFade = 1 - Math.pow(absDx / Math.max(1, span), 1.55)
+            if (edgeFade <= 0.06) continue
+            const n = hdHash(cx + dx, cy + tick, 43)
+            const wave = Math.sin(dx * 0.21 + t * 4.4) * 0.65 + Math.cos(dx * 0.37 - t * 3.0) * 0.35
+            if (wave < -0.45 && n < 0.50 && absDx > 3 * R) continue
+            const wy = cy + Math.round(wave * 0.85)
+            const col =
+                edgeFade < 0.32
+                    ? P.foamDark
+                    : intensity > 0.78 && wave > 0.36 && n > 0.52
+                      ? P.bubbleShine
+                      : wave > 0.10 || n > 0.66
+                        ? P.foamLight
+                        : n > 0.32
+                          ? P.foamMid
+                          : P.foamDark
+            blendHd(cx + dx, wy, col, (0.48 + edgeFade * 0.28) * Math.min(1, intensity))
+            if (absDx < span - 2 && (n > 0.38 || edgeFade > 0.58)) {
+                blendHd(cx + dx, wy + 1, absDx < span * 0.55 ? P.reflDark : P.foamDark, 0.56 * edgeFade)
+            }
+            if (edgeFade > 0.42 && wave > 0.30 && n > 0.64) {
+                blendHd(cx + dx, wy - 1, absDx < span * 0.35 && wave > 0.50 ? P.bubbleShine : P.foamLight, 0.42 * edgeFade)
+            }
+        }
+    }
 
-        for (const eSign of [-1, 1] as const) {
-            const ecx = headCx + eSign * eyeCenter
-            const scrCx = toScreenX(ecx)
-            const scrCy = toScreenY(eyeMidY)
-            const radScrX = (eyeSpanX / Math.max(1, scene.artW)) * drawW
-            const radScrY = (eyeSpanY / Math.max(1, scene.artH)) * drawH
+    const drawHdTentacle = (
+        anchorX: number,
+        anchorY: number,
+        len: number,
+        bendAmp: number,
+        freq: number,
+        phase: number,
+        curlSign: 1 | -1,
+        thickTier: number,
+        hasClub = false,
+        castPulse = 0
+    ) => {
+        if (len <= 0.4) return
+        const lenHd = len * R
+        const tWeight = Math.max(0, Math.min(1, thickTier - 1))
+        const castAmt = Math.max(0, Math.min(1, castPulse))
+        const baseHalfHd = Math.max(Math.max(1.5, 1.5 * R), (2.4 + tWeight * 1.45) * scale * R)
+        const steps = Math.max(Math.round(lenHd * 1.25), 24)
+        const stepDs = lenHd / Math.max(1, steps)
+        const anchorXhd = anchorX * R + hdOff
+        const anchorYhd = anchorY * R + hdOff
 
-            if (isBlinking) {
-                const blinkSteps = Math.max(5, Math.round((radScrX * 2) / px))
-                for (let s = -blinkSteps; s <= blinkSteps; s++) {
-                    const fxU = s / blinkSteps
-                    plotPx(scrCx + fxU * radScrX, scrCy, "#060002", 0.94, 1)
-                    if (Math.abs(fxU) < 0.55) {
-                        plotPx(scrCx + fxU * radScrX, scrCy + px * 0.6, flareEyes ? "#E11D48" : "#8A1329", 0.58, 1)
+        type HdSpinePt = {
+            px: number
+            py: number
+            nx: number
+            ny: number
+            rad: number
+            frac: number
+            sIdx: number
+            inClub: boolean
+        }
+        const spine: HdSpinePt[] = []
+
+        let curFx = anchorXhd
+        let curFy = anchorYhd
+        const baseTilt = curlSign * Math.min(0.48, 0.14 + (bendAmp / Math.max(10, len)) * 1.25)
+        for (let i = 0; i <= steps; i++) {
+            const frac = i / Math.max(1, steps)
+            const px = Math.round(curFx)
+            const py = Math.round(curFy)
+
+            const curlProg = frac > 0.66 ? (frac - 0.66) / 0.34 : 0
+            const whipSway = Math.sin(t * freq + phase - frac * 4.0) * (0.28 + frac * 0.50)
+            const sCurve = baseTilt * Math.cos(frac * Math.PI * 1.12)
+            const spiralCurl = curlProg > 0 ? curlSign * Math.pow(curlProg, 1.38) * (1.65 + Math.sin(t * freq * 0.8 + phase) * 0.38) : 0
+            const ang = -Math.PI * 0.5 + sCurve + whipSway * 0.34 + spiralCurl
+
+            const tx = Math.cos(ang)
+            const ty = Math.sin(ang)
+            // Unified outward normal away from Kraken centerline so Ocean & Domain arms share identical shading
+            const nx = -ty * curlSign
+            const ny = tx * curlSign
+
+            if (py >= 0 && py <= anchorYhd + 5) {
+                const baseFlare = frac < 0.18 ? (1 - frac / 0.18) * 0.65 * scale * R : 0
+                let taper = baseHalfHd * (1 - Math.pow(frac, 1.44)) + baseFlare
+                let inClub = false
+                if (hasClub && len > 14 * scale && frac >= 0.66 && frac <= 0.89) {
+                    const clubU = (frac - 0.66) / 0.23
+                    const clubWave = Math.sin(clubU * Math.PI)
+                    taper += clubWave * (1.25 * scale * R)
+                    inClub = clubWave > 0.45
+                }
+                const rad = frac < 0.92 ? Math.max(1, Math.round(taper)) : Math.max(0, Math.round(taper))
+                spine.push({ px, py, nx, ny, rad, frac, sIdx: i, inClub })
+            }
+
+            curFx += tx * stepDs
+            curFy += ty * stepDs
+        }
+
+        if (spine.length === 0) return
+
+        // Pass 1: Crisp 1-HD-px obsidian outline clipped cleanly at waterline
+        let lastOx = -9999
+        let lastOy = -9999
+        for (let i = 0; i < spine.length; i++) {
+            const pt = spine[i]
+            const dx = pt.px - lastOx
+            const dy = pt.py - lastOy
+            const minGap = pt.rad >= 3 ? Math.min(2.2, Math.max(0.95, pt.rad * 0.24)) : 0.9
+            if (i > 0 && i < spine.length - 1 && dx * dx + dy * dy < minGap * minGap) continue
+            lastOx = pt.px
+            lastOy = pt.py
+            plotOutlineRingHd(pt.px, pt.py, pt.rad, P.outline, anchorYhd + 1, false)
+        }
+
+        // Pass 2: Silky organic cephalopod skin matching the perfected Domain Kraken model + soft submerged meniscus base
+        const phaseSeed = Math.round(phase * 17 + (curlSign > 0 ? 31 : 0))
+        let lastFx = -9999
+        let lastFy = -9999
+        for (let i = 0; i < spine.length; i++) {
+            const pt = spine[i]
+            if (pt.rad <= 0) {
+                if (pt.py <= anchorYhd + 1) rawHdPlot(pt.px, pt.py, pt.frac > 0.88 ? P.bodyLight : P.carapaceHi)
+                continue
+            }
+            const dx = pt.px - lastFx
+            const dy = pt.py - lastFy
+            const minGap = pt.rad >= 3 ? Math.min(2.0, Math.max(0.85, pt.rad * 0.20)) : 0.8
+            if (i > 0 && i < spine.length - 1 && dx * dx + dy * dy < minGap * minGap) continue
+            lastFx = pt.px
+            lastFy = pt.py
+
+            const r2 = (pt.rad + 0.25) * (pt.rad + 0.25)
+            const fBucket = Math.round(pt.frac * 54)
+            const isCreaseRow = pt.rad >= 3 && pt.frac > 0.10 && pt.frac < 0.78 && Math.abs(Math.sin(pt.frac * 27 + phase * 2.1)) > 0.945
+
+            for (let oy = -pt.rad; oy <= pt.rad; oy++) {
+                const py = pt.py + oy
+                if (py > anchorYhd + 1 || py < 0) continue
+                const oy2 = oy * oy
+                const subDepth = anchorYhd + 1 - py
+                for (let ox = -pt.rad; ox <= pt.rad; ox++) {
+                    if (ox * ox + oy2 > r2) continue
+                    const nProj = ox * pt.nx + oy * pt.ny
+                    const uRad = nProj / Math.max(1, pt.rad)
+                    const uBucket = Math.round((uRad + 1) * 4)
+                    const texH = (((fBucket * 73856093) ^ (uBucket * 19349663) ^ (phaseSeed * 83492791)) >>> 0) % 100
+                    // uRad < 0 = outer-upper sunlit edge; uRad > 0 = shadowed inner underside
+                    let col = P.carapaceMid
+                    if (pt.inClub && Math.abs(uRad) < 0.34) {
+                        col = castAmt > 0.22 ? P.runeCastCore : P.chromaSpot
+                    } else if (uRad <= -0.62) {
+                        col = pt.rad >= 3 && pt.frac < 0.74 ? P.wetHighlight : P.carapaceHi
+                    } else if (uRad <= -0.24) {
+                        col = curlSign < 0 ? P.carapaceHi : P.bodyLight
+                    } else if (uRad <= 0.18) {
+                        col = P.carapaceMid
+                    } else if (uRad <= 0.52) {
+                        col = P.bodyMid
+                    } else if (uRad <= 0.78) {
+                        col = P.bodyDark
+                    } else {
+                        col = P.crownObsidian
+                    }
+
+                    // Longitudinal muscular striation / tendon ridge
+                    if (pt.rad >= 3 && pt.frac > 0.08 && pt.frac < 0.80) {
+                        if (uRad <= -0.02 && uRad >= -0.19 && Math.sin(pt.frac * 18 + phase * 1.6) > -0.35) {
+                            col = P.bodyDark
+                        } else if (uRad <= -0.24 && uRad >= -0.42 && Math.sin(pt.frac * 14 + phase * 2.2) > 0.22) {
+                            col = curlSign < 0 ? P.wetHighlight : P.carapaceHi
+                        }
+                    }
+                    // Subtle flexing skin creases
+                    if (isCreaseRow && uRad > -0.48 && uRad < 0.22 && texH < 64) {
+                        col = uRad < -0.12 ? P.bodyMid : P.chitinDark
+                    }
+                    // Organic dermal pores, wet freckles & tiny barnacle flecks
+                    if (pt.rad >= 2 && pt.frac > 0.09 && pt.frac < 0.84) {
+                        if (texH < 8 && uRad > -0.32 && uRad < 0.68) {
+                            col = P.chitinDark
+                        } else if (texH === 94 && uRad < -0.18 && uRad > -0.72) {
+                            col = P.wetHighlight
+                        } else if (texH === 51 && pt.frac < 0.56 && uRad > -0.42 && uRad < 0.05) {
+                            col = P.barnacleMid
+                        } else if (texH === 23 && pt.rad >= 3 && uRad > -0.10 && uRad < 0.26) {
+                            col = P.bodyRim
+                        }
+                    }
+                    // Broken pulsing crimson bio-vein along shadowed flank
+                    if (uRad >= 0.33 && uRad <= 0.49 && pt.rad >= 3 && pt.frac > 0.14 && pt.frac < 0.80) {
+                        const veinWave = Math.sin(pt.frac * 34 - t * 1.3 + phase * 1.9)
+                        if (veinWave > 0.52) col = castAmt > 0.22 ? P.runeCast : P.veinGlow
+                        else if (veinWave > -0.18) col = castAmt > 0.22 ? P.runeCast : P.chromaSpot
+                        else if (veinWave > -0.58) col = P.bodySpot
+                    }
+                    // Smooth submerged meniscus fade right at the sea surface (eliminates hard flat box edge)
+                    if (subDepth <= 1.2 * R) {
+                        col = mixPacked(col, P.reflDark, subDepth <= 0.3 ? 0.68 : 0.36)
+                    }
+                    rawHdPlot(pt.px + ox, py, col)
+                }
+            }
+        }
+
+        // Pass 3: Clean rim-lit suction cups nestled strictly along the shadowed inner edge (no clunky spikes)
+        const suckerSpacing = Math.max(5, Math.round(steps / (hasClub ? 12 : 10)))
+        for (let i = 0; i < spine.length; i++) {
+            const pt = spine[i]
+            if (pt.rad < 2) continue
+            if (pt.sIdx % suckerSpacing === Math.floor(suckerSpacing * 0.25) && pt.frac > 0.10 && pt.frac < 0.90) {
+                const cupR = Math.max(0.55 * R, Math.min(1.02 * R, pt.rad * 0.34))
+                const sx = Math.round(pt.px + pt.nx * (pt.rad * 0.72))
+                const sy = Math.round(pt.py + pt.ny * (pt.rad * 0.72))
+                if (sy <= anchorYhd) {
+                    plotDiscHd(sx, sy, cupR + (R >= 2 ? 0.6 : 0.3), P.outline, anchorYhd + 1, false)
+                    plotDiscHd(sx, sy, cupR, P.sucker, anchorYhd + 1, false)
+                    if (R >= 2 || pt.rad >= 3) {
+                        plotDiscHd(Math.round(sx + pt.nx * 0.22), sy, Math.max(0.30, cupR * 0.42), P.suckerPit, anchorYhd + 1, false)
+                        rawHdPlot(Math.round(sx - pt.nx * Math.max(0.4, cupR * 0.55)), Math.round(sy - pt.ny * Math.max(0.4, cupR * 0.55)), P.ivoryTip)
                     }
                 }
-            } else if (dizzy > 0.22) {
-                const rot = t * 8.5 + eSign * 0.9
-                const dSteps = 3
-                for (let arm = 0; arm < 2; arm++) {
-                    const a = rot + arm * Math.PI * 0.5
-                    const dxD = Math.cos(a) * radScrX * 0.7
-                    const dyD = Math.sin(a) * radScrY * 0.75
-                    for (let k = -dSteps; k <= dSteps; k++) {
-                        const kf = k / dSteps
-                        plotPx(scrCx + dxD * kf, scrCy + dyD * kf, Math.abs(kf) < 0.3 ? "#FFFFFF" : "#FDA4AF", 0.94, 1)
-                    }
-                }
-            } else {
-                // Radial iris + sharp vertical cat-slit tracking lookDir + intense flare aura + wet corneal glint
-                const gxN = Math.max(3, Math.round(radScrX / px))
-                const gyN = Math.max(2, Math.round(radScrY / px))
-                const slitShiftX = lookDir * radScrX * 0.28
-                const irisRimCol = castAmt > 0.3 ? "#9F1239" : "#DC2626"
-                const irisMidCol = castAmt > 0.3 ? "#FF2A42" : flareEyes || roarClamp > 0.2 ? "#EF233C" : "#BE123C"
-                const irisHotCol = castAmt > 0.3 ? "#FFF5F7" : flareEyes || roarClamp > 0.2 ? "#FFE4E8" : "#FDA4AF"
+            }
+        }
 
-                for (let oy = -gyN; oy <= gyN; oy++) {
-                    for (let ox = -gxN; ox <= gxN; ox++) {
-                        const sx = scrCx + ox * px
-                        const sy = scrCy + oy * px
-                        const ux = ox / Math.max(1, gxN)
-                        const uy = oy / Math.max(1, gyN)
-                        if (ux * ux + uy * uy > 1.05) continue
+        // Subtle dripping sea-water droplets off tall raised arms
+        if (spine.length > 6 && len > 16 * scale) {
+            const last = spine[spine.length - 1]
+            const dripOff = (Math.floor(t * 9 + phase * 3) % 12) + 3
+            const dpy = last.py + dripOff
+            if (dpy > 0 && dpy < anchorYhd) {
+                blendHd(last.px, dpy, castAmt > 0.3 ? P.runeCast : P.foamLight, 0.75)
+                blendHd(last.px, dpy + 1, P.foamMid, 0.48)
+            }
+        }
+    }
 
-                        const distFromSlit = Math.abs(sx - (scrCx + slitShiftX))
-                        if (distFromSlit < px * 0.72 && Math.abs(uy) < 0.85) {
-                            plotPx(sx, sy, castAmt > 0.35 ? "#CBD5E1" : flareEyes ? "#FFE4E8" : "#050002", 0.95, 1)
-                        } else if (Math.abs(uy) < 0.65 && Math.abs(ux - lookDir * 0.26) < 0.55) {
-                            plotPx(sx, sy, irisHotCol, 0.92, 1)
+    const drawHdTargetedTentacle = (
+        anchorX: number,
+        anchorY: number,
+        tipX: number,
+        tipY: number,
+        reach: number,
+        tremorAmp: number,
+        curlSign: 1 | -1,
+        sliceElapsed = -1,
+        phase = 0,
+        bendScale = 1,
+        thickMul = 1,
+        castPulse = 0
+    ) => {
+        if (reach <= 0.03 && sliceElapsed < 0) return
+        const castAmt = Math.max(0, Math.min(1, castPulse))
+        const ctrlX = (anchorX + tipX) * 0.5 + curlSign * 16 * bendScale * scale
+        const ctrlY = (anchorY + tipY) * 0.5 - 4 * scale
+        const distHd = Math.hypot(tipX - anchorX, tipY - anchorY) * R
+        const steps = Math.max(28, Math.round(distHd * 1.2))
+        const effectiveReach = sliceElapsed >= 0 ? 1 : Math.min(1, reach)
+        const maxS = Math.max(3, Math.round(steps * effectiveReach))
+        const baseHalfHd = Math.max(Math.max(1.8, 1.5 * R), 3.6 * thickMul * scale * R)
+        const anchorYhd = anchorY * R + hdOff
+
+        type HdTargetSpine = {
+            px: number
+            py: number
+            nx: number
+            ny: number
+            rad: number
+            frac: number
+            sIdx: number
+            inClub: boolean
+        }
+        const spine: HdTargetSpine[] = []
+        for (let s = 0; s <= maxS; s++) {
+            const f = s / steps
+            const inv = 1 - f
+            const wave = Math.sin(t * 3.4 + phase - f * 5.0) * (1.2 + f * 2.5) * scale
+            const tremor = tremorAmp > 0 ? Math.sin(t * 34 + phase + f * 9.0) * tremorAmp : 0
+            const axPos = inv * inv * anchorX + 2 * inv * f * ctrlX + f * f * tipX + wave * 0.45 + tremor
+            const ayPos = inv * inv * anchorY + 2 * inv * f * ctrlY + f * f * tipY
+            const py = Math.round(ayPos * R + hdOff)
+            if (py < 0) continue
+
+            const tx = 2 * inv * (ctrlX - anchorX) + 2 * f * (tipX - ctrlX)
+            const ty = 2 * inv * (ctrlY - anchorY) + 2 * f * (tipY - ctrlY)
+            const tLen = Math.hypot(tx, ty) || 1
+            const nx = (-ty / tLen) * curlSign
+            const ny = (tx / tLen) * curlSign
+
+            const baseFlare = f < 0.14 ? (1 - f / 0.14) * 0.90 * scale * R : 0
+            let taper = (baseHalfHd * (1 - Math.pow(f, 1.28)) + baseFlare) * Math.min(1, 0.45 + effectiveReach * 0.55)
+            let inClub = false
+            if (f >= 0.68 && f <= 0.90) {
+                const clubWave = Math.sin(((f - 0.68) / 0.22) * Math.PI)
+                taper += clubWave * 1.55 * scale * R
+                inClub = clubWave > 0.4
+            }
+            spine.push({
+                px: Math.round(axPos * R + hdOff),
+                py,
+                nx,
+                ny,
+                rad: Math.max(1, Math.round(taper)),
+                frac: f,
+                sIdx: s,
+                inClub,
+            })
+        }
+
+        const renderSegment = (pts: HdTargetSpine[], drawHookTip: boolean, bleedStartCap: boolean, bleedEndCap: boolean) => {
+            if (pts.length === 0) return
+
+            let lastOx = -9999
+            let lastOy = -9999
+            for (let i = 0; i < pts.length; i++) {
+                const pt = pts[i]
+                const dx = pt.px - lastOx
+                const dy = pt.py - lastOy
+                const minGap = pt.rad >= 3 ? Math.min(2.2, Math.max(0.95, pt.rad * 0.24)) : 0.9
+                if (i > 0 && i < pts.length - 1 && dx * dx + dy * dy < minGap * minGap) continue
+                lastOx = pt.px
+                lastOy = pt.py
+                plotOutlineRingHd(pt.px, pt.py, pt.rad, P.outline, anchorYhd + 1, bleedStartCap)
+            }
+
+            const suckerSpacing = Math.max(5, Math.round(steps / 11))
+            const phaseSeed = Math.round(phase * 19 + (curlSign > 0 ? 31 : 0))
+
+            let lastFx = -9999
+            let lastFy = -9999
+            for (let i = 0; i < pts.length; i++) {
+                const pt = pts[i]
+                const dx = pt.px - lastFx
+                const dy = pt.py - lastFy
+                const minGap = pt.rad >= 3 ? Math.min(2.0, Math.max(0.85, pt.rad * 0.20)) : 0.8
+                if (i > 0 && i < pts.length - 1 && dx * dx + dy * dy < minGap * minGap) continue
+                lastFx = pt.px
+                lastFy = pt.py
+
+                const r2 = (pt.rad + 0.25) * (pt.rad + 0.25)
+                const fBucket = Math.round(pt.frac * 54)
+                const isCreaseRow = pt.rad >= 3 && pt.frac > 0.10 && pt.frac < 0.78 && Math.abs(Math.sin(pt.frac * 27 + phase * 2.1)) > 0.945
+
+                for (let oy = -pt.rad; oy <= pt.rad; oy++) {
+                    const py = pt.py + oy
+                    if (!bleedStartCap && py > anchorYhd + 1) continue
+                    if (py < 0 || py >= hdH) continue
+                    const oy2 = oy * oy
+                    const subDepth = anchorYhd + 1 - py
+                    for (let ox = -pt.rad; ox <= pt.rad; ox++) {
+                        if (ox * ox + oy2 > r2) continue
+                        const nProj = ox * pt.nx + oy * pt.ny
+                        const uRad = nProj / Math.max(1, pt.rad)
+                        const uBucket = Math.round((uRad + 1) * 4)
+                        const texH = (((fBucket * 73856093) ^ (uBucket * 19349663) ^ (phaseSeed * 83492791)) >>> 0) % 100
+                        let col = P.carapaceMid
+                        if (pt.inClub && Math.abs(uRad) < 0.34) {
+                            col = castAmt > 0.22 ? P.runeCastCore : P.chromaSpot
+                        } else if (uRad <= -0.62) {
+                            col = pt.rad >= 3 && pt.frac < 0.74 ? P.wetHighlight : P.carapaceHi
+                        } else if (uRad <= -0.24) {
+                            col = curlSign < 0 ? P.carapaceHi : P.bodyLight
+                        } else if (uRad <= 0.18) {
+                            col = P.carapaceMid
+                        } else if (uRad <= 0.52) {
+                            col = P.bodyMid
+                        } else if (uRad <= 0.78) {
+                            col = P.bodyDark
                         } else {
-                            plotPx(sx, sy, ux * ux + uy * uy > 0.65 ? irisRimCol : irisMidCol, 0.72, 1)
+                            col = P.crownObsidian
+                        }
+                        if (pt.rad >= 3 && pt.frac > 0.08 && pt.frac < 0.80) {
+                            if (uRad <= -0.02 && uRad >= -0.19 && Math.sin(pt.frac * 18 + phase * 1.6) > -0.35) {
+                                col = P.bodyDark
+                            } else if (uRad <= -0.24 && uRad >= -0.42 && Math.sin(pt.frac * 14 + phase * 2.2) > 0.22) {
+                                col = curlSign < 0 ? P.wetHighlight : P.carapaceHi
+                            }
+                        }
+                        if (isCreaseRow && uRad > -0.48 && uRad < 0.22 && texH < 64) {
+                            col = uRad < -0.12 ? P.bodyMid : P.chitinDark
+                        }
+                        if (pt.rad >= 2 && pt.frac > 0.09 && pt.frac < 0.84) {
+                            if (texH < 8 && uRad > -0.32 && uRad < 0.68) col = P.chitinDark
+                            else if (texH === 94 && uRad < -0.18 && uRad > -0.72) col = P.wetHighlight
+                            else if (texH === 51 && pt.frac < 0.56 && uRad > -0.42 && uRad < 0.05) col = P.barnacleMid
+                        }
+                        if (uRad >= 0.33 && uRad <= 0.49 && pt.rad >= 3 && pt.frac > 0.14 && pt.frac < 0.80) {
+                            const veinWave = Math.sin(pt.frac * 34 - t * 1.3 + phase * 1.9)
+                            if (veinWave > 0.52) col = castAmt > 0.22 ? P.runeCast : P.veinGlow
+                            else if (veinWave > -0.18) col = castAmt > 0.22 ? P.runeCast : P.chromaSpot
+                            else if (veinWave > -0.58) col = P.bodySpot
+                        }
+                        if (!bleedStartCap && subDepth <= 1.2 * R) {
+                            col = mixPacked(col, P.reflDark, subDepth <= 0.3 ? 0.68 : 0.36)
+                        }
+                        rawHdPlot(pt.px + ox, py, col)
+                    }
+                }
+            }
+
+            // Clean rim-lit suction cups nestled along shadowed inner edge (no clunky spikes)
+            for (let i = 0; i < pts.length; i++) {
+                const pt = pts[i]
+                if (pt.rad < 2) continue
+                if (pt.sIdx % suckerSpacing === Math.floor(suckerSpacing * 0.25) && pt.frac > 0.10 && pt.frac < 0.88) {
+                    const cupR = Math.max(0.55 * R, Math.min(1.0 * R, pt.rad * 0.34))
+                    const sx = Math.round(pt.px + pt.nx * (pt.rad * 0.72))
+                    const sy = Math.round(pt.py + pt.ny * (pt.rad * 0.72))
+                    plotDiscHd(sx, sy, cupR + (R >= 2 ? 0.6 : 0.3), P.outline, anchorYhd + 1, bleedStartCap)
+                    plotDiscHd(sx, sy, cupR, P.sucker, anchorYhd + 1, bleedStartCap)
+                    if (R >= 2 || pt.rad >= 3) {
+                        plotDiscHd(Math.round(sx + pt.nx * 0.22), sy, Math.max(0.30, cupR * 0.42), P.suckerPit, anchorYhd + 1, bleedStartCap)
+                        rawHdPlot(Math.round(sx - pt.nx * Math.max(0.4, cupR * 0.55)), Math.round(sy - pt.ny * Math.max(0.4, cupR * 0.55)), P.ivoryTip)
+                    }
+                }
+            }
+            void drawHookTip
+
+            const drawSeveredCap = (capPt: HdTargetSpine, isTopStump: boolean) => {
+                const capR = Math.max(2, capPt.rad)
+                for (let oy = -capR; oy <= capR; oy++) {
+                    for (let ox = -capR; ox <= capR; ox++) {
+                        if (ox * ox + oy * oy > capR * capR + 0.2) continue
+                        const dFrac = Math.hypot(ox, oy) / capR
+                        const col = dFrac < 0.28 ? P.ivoryTip : dFrac < 0.55 ? P.bodyRim : P.bodySpot
+                        rawHdPlot(capPt.px + ox, capPt.py + oy, col)
+                    }
+                }
+                const dripShift = Math.floor(t * 18) % 9
+                const dBase = capPt.py + (isTopStump ? 4 : 2) + dripShift
+                rawHdPlot(capPt.px, dBase, P.eyeGlow)
+                rawHdPlot(capPt.px, dBase + 1, P.bodySpot)
+                rawHdPlot(capPt.px + curlSign * 2, capPt.py + 2 + ((dripShift + 3) % 7), P.bodySpot)
+            }
+
+            if (bleedStartCap && pts.length > 1) drawSeveredCap(pts[0], false)
+            if (bleedEndCap && pts.length > 1) drawSeveredCap(pts[pts.length - 1], true)
+        }
+
+        if (sliceElapsed < 0) {
+            renderSegment(spine, reach > 0.35, false, false)
+            return
+        }
+
+        const cutIdx = Math.max(8, Math.min(spine.length - 8, Math.round(spine.length * 0.56)))
+        const cutPt = spine[cutIdx]
+        const stumpRetract = Math.max(0, 1 - easeOutCubic(Math.min(1, sliceElapsed / 2.0)))
+        const stumpCount = Math.round(cutIdx * stumpRetract)
+        if (stumpCount >= 3) {
+            renderSegment(spine.slice(0, stumpCount), false, false, true)
+        }
+
+        const fallDropY = 0.5 * 68 * sliceElapsed * sliceElapsed * R
+        const fallKnockX = -curlSign * 9 * Math.min(1.6, sliceElapsed) * R
+        const rotAng = -curlSign * Math.min(1.55, sliceElapsed * 1.25)
+        const cosR = Math.cos(rotAng)
+        const sinR = Math.sin(rotAng)
+        const upperTransformed: HdTargetSpine[] = []
+        for (let i = cutIdx; i < spine.length; i++) {
+            const orig = spine[i]
+            const dx0 = orig.px - cutPt.px
+            const dy0 = orig.py - cutPt.py
+            const rx = dx0 * cosR - dy0 * sinR
+            const ry = dx0 * sinR + dy0 * cosR
+            const npx = Math.round(cutPt.px + fallKnockX + rx)
+            const npy = Math.round(cutPt.py + fallDropY + ry)
+            if (npy < 0 || npy > anchorYhd + 2) continue
+            upperTransformed.push({
+                px: npx,
+                py: npy,
+                nx: orig.nx * cosR - orig.ny * sinR,
+                ny: orig.nx * sinR + orig.ny * cosR,
+                rad: orig.rad,
+                frac: orig.frac,
+                sIdx: orig.sIdx,
+                inClub: orig.inClub,
+            })
+        }
+        if (upperTransformed.length >= 3) {
+            renderSegment(upperTransformed, true, true, false)
+        }
+
+        // Crisp 3x HD slash arc & crimson blood burst at the cleave point
+        if (sliceElapsed < 0.42) {
+            const slashAlpha = 1 - sliceElapsed / 0.42
+            const C = SKY_CREATURE_PALETTE
+            if (sliceElapsed < 0.24) {
+                const sProg = sliceElapsed / 0.24
+                const span = Math.round((9 + sProg * 6) * R)
+                for (let k = -span; k <= span; k++) {
+                    const sx = Math.round(cutPt.px + k * cutPt.nx)
+                    const sy = Math.round(cutPt.py + k * cutPt.ny - Math.cos((k / span) * Math.PI * 0.5) * 2 * R)
+                    blendHd(sx, sy, Math.abs(k) < span * 0.55 ? C.auraCore : C.auraBright, (1 - sProg) * 0.96)
+                    blendHd(sx, sy + 1, C.auraMid, (1 - sProg) * 0.65)
+                }
+            }
+            for (let b = 0; b < 14; b++) {
+                const ang = (b / 14) * Math.PI * 2 + 0.35
+                const spd = (18 + (b % 3) * 11) * R
+                const bx0 = Math.round(cutPt.px + Math.cos(ang) * spd * sliceElapsed)
+                const by0 = Math.round(cutPt.py + Math.sin(ang) * spd * sliceElapsed + 0.5 * 42 * R * sliceElapsed * sliceElapsed)
+                blendHd(bx0, by0, b % 3 === 0 ? P.eyeGlow : P.bodySpot, slashAlpha * 0.92)
+                blendHd(bx0 + 1, by0, P.bodyRim, slashAlpha * 0.62)
+            }
+        }
+    }
+
+    const drawHdHead = (
+        cxArt: number,
+        hyArt: number,
+        emergeRatio: number,
+        flareEyes: boolean,
+        lookDir: -1 | 0 | 1,
+        isBlinking: boolean,
+        roarLevel = 0,
+        hitFlash = 0,
+        dizzyLevel = 0,
+        suppressWaterRefl = false,
+        headScaleMul = 1.0,
+        castLevel = 0
+    ) => {
+        if (emergeRatio <= 0.04) return
+        const hScale = scale * headScaleMul
+        const roar = Math.max(0, Math.min(1, roarLevel))
+        const dmgFlash = Math.max(0, Math.min(1, hitFlash))
+        const dizzy = Math.max(0, Math.min(1, dizzyLevel))
+        const castAmt = Math.max(0, Math.min(1, castLevel))
+        const headCxArt =
+            cxArt +
+            (roar > 0.12 ? Math.sin(t * 48) * roar * 1.1 : 0) +
+            (dizzy > 0.05 ? Math.sin(t * 7.2) * 2.5 * dizzy : 0)
+
+        const headCx = Math.round(headCxArt * R + hdOff)
+        const hy = Math.round(hyArt * R + hdOff)
+        const headH = Math.max(17 * R, Math.round((35 + roar * 2.5) * hScale * R))
+        const headHalfMax = Math.max(8 * R, Math.round((15.2 + roar * 1.1) * hScale * R))
+        const vr = Math.round(headH * Math.max(0, Math.min(1, emergeRatio)))
+        if (vr <= 3 * R) return
+
+        const headTop = hy - vr
+        const eyeRowTop = Math.round(headH * (0.535 - roar * 0.02))
+        const eyeRowBot = eyeRowTop + Math.max(3 * R, Math.round(4.4 * hScale * R))
+        const eyeCenter = Math.max(4 * R, Math.round(headHalfMax * 0.44))
+        const eyeHalfW = Math.max(2 * R, Math.round(3.55 * hScale * R))
+        const lowerEyeRowTop = Math.round(headH * (0.680 - roar * 0.015))
+        const lowerEyeRowBot = lowerEyeRowTop + Math.max(2 * R, Math.round(2.8 * hScale * R))
+        const lowerEyeCenter = Math.max(3 * R, Math.round(headHalfMax * 0.36))
+        const lowerEyeHalfW = Math.max(2 * R, Math.round(2.45 * hScale * R))
+        const thirdEyeRowMid = Math.round(headH * (0.36 - roar * 0.015))
+        const thirdEyeHalfH = Math.max(3 * R, Math.round(4.1 * hScale * R))
+        const thirdEyeHalfW = Math.max(3 * R, Math.round(3.05 * hScale * R))
+        const subEyeRow = Math.round(headH * (0.42 - roar * 0.02))
+        const subEyeX = Math.max(4 * R, Math.round(headHalfMax * 0.72))
+        const tertEyeRow = Math.round(headH * (0.30 - roar * 0.02))
+        const tertEyeX = Math.max(3 * R, Math.round(headHalfMax * 0.42))
+        const roarPulse = Math.sin(t * 28) > 0
+        const glowPulse = Math.sin(t * 4.2) > 0.35
+
+        // Abyssal dread mist & rising ember motes framing the Kraken mantle
+        if (vr > 10 * R && !suppressWaterRefl) {
+            const mistAlpha = (0.18 + roar * 0.24 + (flareEyes ? 0.14 : 0)) * Math.min(1, vr / headH)
+            for (let m = 0; m < 14; m++) {
+                const mp = (t * (0.45 + roar * 0.5) + m * 0.15) % 1
+                const mSide = (m & 1) === 0 ? -1 : 1
+                const mx = Math.round(headCx + mSide * (headHalfMax * (0.62 + (m % 3) * 0.24) + Math.sin(t * 2.5 + m) * 2.6 * R))
+                const my = Math.round(hy - mp * (vr + 7 * hScale * R))
+                if (my >= 1 && my <= hy) {
+                    const mCol = m % 3 === 0 && (roar > 0.2 || flareEyes) ? (castAmt > 0.25 ? P.runeCast : P.mawMolten) : P.crownObsidian
+                    const mA = (1 - mp) * mistAlpha
+                    blendHd(mx, my, mCol, mA)
+                    if (R >= 2) {
+                        blendHd(mx + mSide, my, P.chitinDark, mA * 0.65)
+                        blendHd(mx, my - 1, P.chitinDark, mA * 0.5)
+                    }
+                }
+            }
+        }
+
+        // 1. Low Faceted Dorsal Cranial Keel Ridge (fixed height clipped cleanly at waterline, no retraction)
+        {
+            const spireH = Math.max(1 * R, Math.round(2.0 * hScale * R))
+            for (let sy = 1; sy <= spireH; sy++) {
+                const sf = sy / spireH
+                const sw = Math.max(0, Math.round((1 - sf * 0.72) * 2.1 * hScale * R))
+                const pyS = headTop - sy
+                if (pyS < 0 || pyS > hy) continue
+                rawHdPlot(headCx - sw - 1, pyS, P.outline)
+                rawHdPlot(headCx + sw + 1, pyS, P.outline)
+                for (let dx = -sw; dx <= sw; dx++) {
+                    const uW = sw > 0 ? dx / sw : 0
+                    const isCenterRidge = Math.abs(dx) <= Math.max(0, Math.floor(0.45 * R))
+                    let col: number
+                    if (isCenterRidge && (castAmt > 0.22 || roar > 0.25)) {
+                        col = castAmt > 0.22 ? P.runeCast : P.veinGlow
+                    } else if (uW <= -0.52) col = sf > 0.65 ? P.chitinShine : P.chitinEdge
+                    else if (uW >= 0.45) col = P.crownObsidian
+                    else if (sf > 0.62) col = P.barnacleMid
+                    else col = dx < 0 ? P.carapaceMid : P.bodyDark
+                    rawHdPlot(headCx + dx, pyS, col)
+                }
+            }
+            const peakY = headTop - spireH - 1
+            if (peakY >= 0 && peakY <= hy) rawHdPlot(headCx, peakY, P.outline)
+        }
+
+        // 2. Main Mantle Silhouette, Delta Mantle Fins, Siphon Gill Vents, V-Chevron Plates & Eyes
+        for (let row = 0; row <= vr && row <= headH; row++) {
+            const py = headTop + row
+            if (py < 0 || py > hy) continue
+            const rf = row / headH
+
+            let hwF = 0
+            // Smooth bulbous octopus dome -> sculpted eye waist -> gentle cheek contour tucked behind overhanging arm pads
+            if (rf < 0.15) {
+                hwF = 0.28 + Math.sin((rf / 0.15) * Math.PI * 0.5) * 0.66
+            } else if (rf < 0.37) {
+                hwF = 0.94 + Math.sin(((rf - 0.15) / 0.22) * Math.PI * 0.5) * 0.14
+            } else if (rf < 0.56) {
+                hwF = 1.08 - Math.sin(((rf - 0.37) / 0.19) * Math.PI * 0.5) * 0.30
+            } else if (rf < 0.78) {
+                hwF = 0.78 + Math.sin(((rf - 0.56) / 0.22) * Math.PI * 0.5) * (0.16 + roar * 0.03)
+            } else {
+                // Softly tuck lower mantle inward behind the plump teardrop pads so no flat lampshade edge shows
+                const lProg = (rf - 0.78) / 0.22
+                hwF = (0.94 + roar * 0.03) - Math.sin(lProg * Math.PI * 0.5) * 0.16
+            }
+
+            const hw = Math.max(2 * R, Math.round(hwF * headHalfMax))
+
+            rawHdPlot(headCx - hw - 1, py, P.outline)
+            rawHdPlot(headCx + hw + 1, py, P.outline)
+
+            if (row === 0) {
+                for (let dx = -hw; dx <= hw; dx++) rawHdPlot(headCx + dx, py, P.outline)
+                continue
+            }
+
+            // Sleek Swept-Back Abyssal Spear-Fins (angled sharp upward-back with concave trailing scythe silhouette & diagonal fin rays)
+            if (rf >= 0.045 && rf <= 0.415) {
+                const finProg = (rf - 0.045) / 0.370
+                const attachStart = 0.24
+                let fInRatio = 0
+                if (finProg < attachStart) {
+                    const upU = (attachStart - finProg) / attachStart
+                    fInRatio = Math.pow(upU, 0.85) * 0.56
+                }
+                let fOutRatio = 0
+                if (finProg < 0.22) {
+                    fOutRatio = 0.58 + (finProg / 0.22) * 0.42
+                } else {
+                    const tailU = (finProg - 0.22) / 0.78
+                    const barb = finProg > 0.52 && finProg < 0.76 ? Math.sin(((finProg - 0.52) / 0.24) * Math.PI) * 0.16 : 0
+                    fOutRatio = Math.max(0.08, Math.pow(1 - tailU, 1.52) + barb)
+                }
+                const maxFinSpan = (7.4 + roar * 2.1) * hScale * R
+                const finUndulate = Math.sin(t * 3.0 - finProg * 2.6) * 0.62 * hScale * R * fOutRatio
+                const fxMin = Math.max(1, Math.round(1 + fInRatio * maxFinSpan))
+                const fxMax = Math.max(fxMin, Math.round(fOutRatio * maxFinSpan + finUndulate))
+                const isDiagVein = Math.abs(finProg - 0.26) < 0.042 || Math.abs(finProg - 0.56) < 0.036
+
+                for (const side of [-1, 1] as const) {
+                    rawHdPlot(headCx + side * (fxMax + hw + 1), py, P.outline)
+                    if (fxMin > 1) {
+                        rawHdPlot(headCx + side * (fxMin + hw - 1), py, P.outline)
+                    }
+                    for (let fx = fxMin; fx <= fxMax; fx++) {
+                        const isLeadEdge = finProg < 0.14 || fx === fxMin || fx === fxMin + 1
+                        const isOuterTip = fx >= fxMax - (R >= 2 ? 1 : 0)
+                        const finSpanFrac = (fx - fxMin) / Math.max(1, fxMax - fxMin)
+                        const diagPhase = Math.abs(Math.sin((fx * 0.65 + (1 - finProg) * 8.5) * 1.15))
+                        const isRay = diagPhase > 0.88 && fx > fxMin
+                        const showGlow = isDiagVein && fx > fxMin + 1 && !isOuterTip && (castAmt > 0.18 || roar > 0.18 || flareEyes || glowPulse)
+                        const isTipBeacon = isOuterTip && finProg >= 0.14 && finProg <= 0.28 && (castAmt > 0.20 || roar > 0.22 || flareEyes)
+
+                        let col: number
+                        if (side < 0) {
+                            if (isTipBeacon) col = castAmt > 0.24 ? P.runeCastCore : P.eyeBright
+                            else if (isLeadEdge) col = finProg < 0.18 ? P.boneLight : P.chitinShine
+                            else if (isOuterTip) col = P.carapaceHi
+                            else if (showGlow) col = castAmt > 0.22 ? P.runeCast : P.veinGlow
+                            else if (isRay) col = finSpanFrac > 0.62 ? P.carapaceHi : P.chitinEdge
+                            else if (finSpanFrac > 0.72) col = P.bodyRim
+                            else col = (fx & 1) === 0 ? P.carapaceMid : P.bodyDark
+                        } else {
+                            if (isTipBeacon) col = castAmt > 0.24 ? P.runeCast : P.mawMolten
+                            else if (isLeadEdge) col = finProg < 0.18 ? P.barnacleMid : P.chitinEdge
+                            else if (isOuterTip) col = P.bodyRim
+                            else if (showGlow) col = castAmt > 0.22 ? P.runeCast : P.chromaSpot
+                            else if (isRay) col = finSpanFrac > 0.62 ? P.chitinEdge : P.bodyMid
+                            else if (finSpanFrac > 0.72) col = P.carapaceMid
+                            else col = (fx & 1) === 0 ? P.bodyDeep : P.bodyDark
+                        }
+                        rawHdPlot(headCx + side * (hw + fx), py, col)
+                    }
+                }
+            }
+
+            // Paired Cephalopod Siphon / Gill Vents at neck collar constriction
+            if (rf >= 0.47 && rf <= 0.605) {
+                const siphProg = (rf - 0.47) / 0.135
+                const siphExt = Math.max(1, Math.round(Math.sin(siphProg * Math.PI) * 3.5 * hScale * R))
+                const siphOutOff = R >= 2 ? 1 : 0
+                for (const sSign of [-1, 1] as const) {
+                    rawHdPlot(headCx + sSign * (hw + siphExt + 1), py, P.outline)
+                    for (let sx = 1; sx <= siphExt; sx++) {
+                        rawHdPlot(
+                            headCx + sSign * (hw + sx),
+                            py,
+                            sx >= siphExt - siphOutOff
+                                ? castAmt > 0.25 ? P.runeCast : roar > 0.2 || flareEyes ? P.gillGlow : P.carapaceHi
+                                : sx <= siphOutOff + 1
+                                  ? P.crownObsidian
+                                  : P.eyeSocket
+                        )
+                    }
+                }
+            }
+
+            // Smooth velvety spherical cranium shading, sculpted brow sockets & vertical mantle-to-tentacle drape folds
+            const rimPx = Math.max(1, Math.round(0.75 * R))
+            const midRimPx = Math.max(2, Math.round(1.9 * R))
+            const gillIn = Math.max(2, Math.round(2.3 * R))
+            const gillOut = Math.max(1, Math.round(0.7 * R))
+            const scarHalf = Math.floor(0.32 * R)
+            for (let dx = -hw; dx <= hw; dx++) {
+                const absDx = Math.abs(dx)
+                const nxU = dx / Math.max(1, hw)
+                // Compute smooth spherical light falloff mimicking the reference bulb highlight on upper-left crown
+                const domeLight = Math.max(0, Math.min(1, 0.58 - nxU * 0.48 - (rf - 0.18) * 0.62))
+                let col = P.carapaceMid
+
+                if (dx <= -hw + rimPx || row <= rimPx) col = P.carapaceHi
+                else if (dx >= hw - rimPx) col = P.crownObsidian
+                else if (dx >= hw - midRimPx) col = P.bodyDark
+                else if (domeLight > 0.78 && rf < 0.44) col = P.wetHighlight
+                else if (domeLight > 0.62 && rf < 0.56) col = P.bodyLight
+                else if (domeLight > 0.42) col = P.carapaceMid
+                else if (domeLight > 0.24) col = P.bodyMid
+                else col = P.bodyDark
+
+                // Soft cool sea-silver specular sheen along the bulbous upper-left cranium crown + broken wet droplets
+                const specDist = Math.hypot((nxU + 0.32) * 1.15, (rf - 0.19) * 3.8)
+                if (rf >= 0.08 && rf <= 0.34 && specDist < 0.34) {
+                    col = Math.hypot((nxU + 0.34) * 1.3, (rf - 0.17) * 4.4) < 0.17 ? P.bubbleShine : P.wetHighlight
+                } else if (rf >= 0.12 && rf <= 0.36 && specDist >= 0.38 && specDist <= 0.47 && ((Math.round(nxU * 14) + Math.round(rf * 22)) & 3) === 0) {
+                    col = P.wetHighlight
+                }
+
+                // Organic cephalopod dermal mottling, pores & subtle chromatophore flecks anchored in mantle space
+                const cellX = Math.round(nxU * 14)
+                const cellY = Math.round(rf * 22)
+                const skinHash = (((cellX * 73856093) ^ (cellY * 19349663) ^ 0x2c1b3c6d) >>> 0) % 100
+                const microHash = ((((dx + 64) * 83492791) ^ ((row + 32) * 2971215073)) >>> 0) % 100
+                const absNx = Math.abs(nxU)
+                const inEdge = dx <= -hw + rimPx || dx >= hw - rimPx || row <= rimPx
+                if (!inEdge && rf >= 0.08 && rf <= 0.90) {
+                    // Clustered wet-skin dapple (breaks flat smooth teal zones without looking noisy)
+                    const mottleWave = Math.sin(nxU * 11.5 + rf * 9.2) * Math.cos(nxU * 6.8 - rf * 14.5)
+                    if (mottleWave > 0.56 && skinHash < 42) {
+                        col = domeLight > 0.55 ? P.wetHighlight : P.chitinEdge
+                    } else if (mottleWave < -0.54 && skinHash < 46) {
+                        col = domeLight > 0.40 ? P.bodyMid : P.chitinDark
+                    }
+                    // Scattered dermal pores / tiny abyssal barnacle flecks & crimson chromatophore dots
+                    if (microHash < 5 && absNx > 0.18 && rf > 0.10 && rf < 0.84) {
+                        col = absNx > 0.62 && microHash < 2 ? P.bodySpot : domeLight > 0.52 ? P.bodyDark : P.chitinDark
+                    } else if (microHash === 97 && absNx > 0.28 && absNx < 0.86 && rf > 0.12 && rf < 0.68) {
+                        col = nxU < 0.15 ? P.bodyRim : P.chitinShine
+                    } else if (microHash === 41 && absNx > 0.56 && absNx < 0.88 && rf > 0.16 && rf < 0.52) {
+                        col = P.barnacleMid
+                    }
+                }
+
+                // Subtle sculpted vertical forehead contour seams cradling the eyes smoothly (zero noisy armor bars)
+                if (rf >= 0.14 && rf <= 0.56) {
+                    const browRidge = Math.abs(absDx - hw * (0.34 + Math.sin((rf - 0.16) * 6.2) * 0.06))
+                    const outerFold = Math.abs(absDx - hw * (0.64 + Math.cos((rf - 0.14) * 5.8) * 0.05))
+                    if (browRidge < 0.45 * R && rf > 0.22) {
+                        col = dx < 0 ? P.bodyDark : P.crownObsidian
+                    } else if (Math.abs(absDx - hw * 0.42) < 0.40 * R && rf > 0.20 && rf < 0.48) {
+                        col = dx < 0 ? P.carapaceHi : P.chitinEdge
+                    } else if (outerFold < 0.36 * R && rf > 0.22 && rf < 0.52) {
+                        col = dx < 0 ? P.chitinDark : P.crownObsidian
+                    } else if (Math.abs(absDx - hw * 0.70) < 0.32 * R && rf > 0.24 && rf < 0.48 && dx < 0) {
+                        col = P.bodyRim
+                    }
+                }
+
+                // Fine weathered temple micro-scars breaking up smooth symmetry
+                if (!inEdge && dx > 0 && rf >= 0.22 && rf <= 0.33) {
+                    const s1 = Math.abs((nxU - 0.54) * 1.4 - (rf - 0.27) * 2.2)
+                    if (s1 < 0.045) col = P.scarShadow
+                    else if (s1 >= 0.045 && s1 < 0.085 && rf > 0.24 && rf < 0.31) col = P.chitinEdge
+                }
+                if (!inEdge && dx < 0 && rf >= 0.58 && rf <= 0.67) {
+                    const s2 = Math.abs((nxU + 0.68) * 1.2 + (rf - 0.62) * 2.4)
+                    if (s2 < 0.042) col = P.scarShadow
+                }
+
+                // Smooth sculpted lower-face bridge & recessed shadow creases feeding organically into the foreground arms
+                if (rf >= 0.58) {
+                    const lProg = (rf - 0.58) / 0.42
+                    const absN = Math.abs(nxU)
+                    if (dx <= -hw + rimPx) {
+                        col = P.carapaceHi
+                    } else if (dx >= hw - rimPx) {
+                        col = P.crownObsidian
+                    } else if (absN < 0.10 && rf > 0.68) {
+                        // Deep vertical center cleft between the two inner muscular shoulders
+                        col = rf > 0.80 ? P.crownObsidian : P.bodyDark
+                    } else if (absN < 0.24 && rf > 0.64) {
+                        col = dx < 0 ? P.bodyLight : P.carapaceMid
+                    } else if (absN > 0.48 && absN < 0.57 && rf > 0.66 && rf < 0.90) {
+                        // Subtle cheek muscle crease descending beside the lower eyes
+                        col = P.chitinDark
+                    } else if (dx < 0) {
+                        col = absN < 0.62 ? (lProg > 0.62 ? P.bodyDark : P.carapaceMid) : P.bodyLight
+                    } else {
+                        col = absN < 0.46 ? P.bodyMid : P.bodyDark
+                    }
+                    // Retain light dermal grain over the lower cheeks so they match the textured cranium
+                    if (!inEdge && absN > 0.22 && rf > 0.62 && rf < 0.86) {
+                        if (microHash < 4) col = P.chitinDark
+                        else if (microHash === 96 && dx < 0) col = P.bodyRim
+                    }
+                    // Subtle dark drop-shadow fade directly beneath the lower cheek plane behind the arms
+                    if (rf > 0.84) {
+                        col = mixPacked(col, P.crownObsidian, ((rf - 0.84) / 0.16) * 0.48)
+                    }
+                    // Subtle glowing gill vents tucked neatly near the outer cheek rim
+                    if (rf >= 0.64 && rf <= 0.79 && absDx >= hw - gillIn && absDx <= hw - gillOut && ((row + Math.round(absDx * 0.5)) % Math.max(3, Math.round(2.4 * R))) === 0) {
+                        col =
+                            castAmt > 0.28
+                                ? P.runeCast
+                                : roar > 0.22
+                                  ? roarPulse ? P.eyeBright : P.mawMolten
+                                  : flareEyes || glowPulse
+                                    ? P.veinGlow
+                                    : P.eyeSocket
+                    }
+                }
+
+                // Subtle sculpted brow crease cleanly below the forehead Third Eye
+                if (rf >= 0.49 && rf <= 0.58 && absDx <= scarHalf) {
+                    col = P.bodyDark
+                }
+
+                const outCol =
+                    dmgFlash > 0.12 ? mixPacked(col, dmgFlash > 0.65 ? P.bubbleShine : P.eyeBright, dmgFlash * 0.68) : col
+                rawHdPlot(headCx + dx, py, outCol)
+            }
+
+            // Tertiary & Secondary Ocelli (deep obsidian eye-pits with smoldering crimson ember iris & razor-tiny glint)
+            const subH = Math.max(1, Math.round(R))
+            const subGlowLimit = Math.max(1, Math.round(0.72 * R))
+            if (row >= tertEyeRow && row <= tertEyeRow + subH && vr > tertEyeRow + subH) {
+                const tCol = isBlinking
+                    ? P.outline
+                    : row < tertEyeRow + subGlowLimit
+                      ? castAmt > 0.28 ? P.mawMolten : roar > 0.25 || flareEyes ? P.eyeIris : P.eyeGlow
+                      : P.gulletDeep
+                for (const sSign of [-1, 1] as const) {
+                    const tx = headCx + sSign * tertEyeX
+                    if (R >= 2) {
+                        rawHdPlot(tx - 2, py, P.outline)
+                        rawHdPlot(tx + 2, py, P.outline)
+                        rawHdPlot(tx - 1, py, row === tertEyeRow && !isBlinking ? tCol : P.eyeSocket)
+                        rawHdPlot(tx, py, row === tertEyeRow && !isBlinking ? (castAmt > 0.32 ? P.bubbleShine : P.eyeIris) : P.eyeSlit)
+                        rawHdPlot(tx + 1, py, tCol)
+                    } else {
+                        rawHdPlot(tx - 1, py, P.outline)
+                        rawHdPlot(tx + 1, py, P.outline)
+                        rawHdPlot(tx, py, row === tertEyeRow && !isBlinking ? (castAmt > 0.32 ? P.bubbleShine : tCol) : P.eyeSocket)
+                    }
+                }
+            }
+            if (row >= subEyeRow && row <= subEyeRow + subH && vr > subEyeRow + subH) {
+                const subCol = isBlinking
+                    ? P.outline
+                    : row < subEyeRow + subGlowLimit
+                      ? castAmt > 0.28 ? P.mawMolten : roar > 0.25 || flareEyes ? P.eyeIris : P.eyeGlow
+                      : P.gulletDeep
+                for (const sSign of [-1, 1] as const) {
+                    const sx = headCx + sSign * subEyeX
+                    if (R >= 2) {
+                        rawHdPlot(sx - 2, py, P.outline)
+                        rawHdPlot(sx + 2, py, P.outline)
+                        rawHdPlot(sx - 1, py, row === subEyeRow && !isBlinking ? subCol : P.eyeSocket)
+                        rawHdPlot(sx, py, row === subEyeRow && !isBlinking ? (castAmt > 0.32 ? P.bubbleShine : P.eyeIris) : P.eyeSlit)
+                        rawHdPlot(sx + 1, py, subCol)
+                    } else {
+                        rawHdPlot(sx - 1, py, P.outline)
+                        rawHdPlot(sx + 1, py, P.outline)
+                        rawHdPlot(sx, py, row === subEyeRow && !isBlinking ? (castAmt > 0.32 ? P.bubbleShine : subCol) : P.eyeSocket)
+                    }
+                }
+            }
+
+            // Scowling Armored Brow Plates scaled with R
+            const browPad = R >= 2 ? 4 : 2
+            const browTopOff = R >= 2 ? 3 : 1
+            const browThick = R >= 2 ? 2 : 1
+            const browExPad = R >= 2 ? 3 : 1
+            const browDipMax = R >= 2 ? 1.8 : 0.9
+            if (row >= eyeRowTop - browPad && row <= eyeRowTop && vr >= eyeRowTop) {
+                for (let ex = -eyeHalfW - browExPad; ex <= eyeHalfW + browExPad; ex++) {
+                    const uEx = ex / Math.max(1, eyeHalfW + browExPad - 1)
+                    const browDipL = ex >= 0 ? Math.round((ex / Math.max(1, eyeHalfW)) * browDipMax) : 0
+                    const browDipR = ex <= 0 ? Math.round((-ex / Math.max(1, eyeHalfW)) * browDipMax) : 0
+                    const relL = row - (eyeRowTop - browTopOff + browDipL)
+                    if (relL >= 0 && relL <= browThick) {
+                        rawHdPlot(
+                            headCx - eyeCenter + ex,
+                            py,
+                            uEx < -0.78 ? P.ivoryTip : uEx < -0.45 ? P.boneLight : relL === 0 ? P.carapaceHi : P.crownObsidian
+                        )
+                    }
+                    const relR = row - (eyeRowTop - browTopOff + browDipR)
+                    if (relR >= 0 && relR <= browThick) {
+                        rawHdPlot(
+                            headCx + eyeCenter + ex,
+                            py,
+                            uEx > 0.78 ? P.boneLight : uEx > 0.45 ? P.barnacleMid : relR === 0 ? P.chitinEdge : P.crownObsidian
+                        )
+                    }
+                }
+            }
+
+            // Forehead Apex Sovereign Third Eye (unique crowned gothic-diamond relic: ivory apex spire + wing spurs, obsidian moat, crimson outer iris, pale-gold sigil ring, diamond eclipse pupil & central spark)
+            const tRowPad = R >= 2 ? 2 : 1
+            const tTopEx = thirdEyeRowMid - thirdEyeHalfH - tRowPad
+            const tBotEx = thirdEyeRowMid + thirdEyeHalfH + tRowPad
+            if (row >= tTopEx - 1 && row <= tBotEx + 1 && vr >= thirdEyeRowMid + thirdEyeHalfH) {
+                const dyRow = row - thirdEyeRowMid
+                const tuy = dyRow / Math.max(1, thirdEyeHalfH)
+                const isCrownTip = row === tTopEx - 1
+                const isBottomFinial = row === tBotEx + 1
+                const isRimRow = Math.abs(dyRow) > thirdEyeHalfH
+                const maxScan = thirdEyeHalfW + tRowPad + 1
+                if (isCrownTip) {
+                    // Subtle carved bone-ivory apex spire crowning the third eye
+                    rawHdPlot(headCx, py, castAmt > 0.25 ? P.runeCastCore : P.ivoryTip)
+                    rawHdPlot(headCx - 1, py, P.outline)
+                    rawHdPlot(headCx + 1, py, P.outline)
+                } else if (isBottomFinial) {
+                    rawHdPlot(headCx, py, castAmt > 0.35 ? P.eyeGlow : P.boneDark)
+                } else if (isRimRow) {
+                    const topTip = dyRow < 0
+                    rawHdPlot(headCx, py, topTip ? P.boneLight : P.chitinEdge)
+                    rawHdPlot(headCx - 1, py, P.outline)
+                    rawHdPlot(headCx + 1, py, P.outline)
+                } else {
+                    for (let ex = -maxScan; ex <= maxScan; ex++) {
+                        const absEx = Math.abs(ex)
+                        const tux = ex / Math.max(1, thirdEyeHalfW)
+                        const diamondMetric = Math.abs(tux) * 1.05 + Math.abs(tuy) * 0.96
+                        // Carved horizontal wing-notches flanking the center axis (unique silhouette vs every other eye)
+                        if (absEx === thirdEyeHalfW + 1 && Math.abs(dyRow) <= (R >= 2 ? 1 : 0)) {
+                            rawHdPlot(headCx + ex, py, castAmt > 0.3 ? P.eyeIris : P.suckerHook)
+                            continue
+                        }
+                        if (absEx === thirdEyeHalfW + tRowPad && Math.abs(dyRow) <= (R >= 2 ? 1 : 0)) {
+                            rawHdPlot(headCx + ex, py, P.outline)
+                            continue
+                        }
+                        if (absEx === thirdEyeHalfW + 1 && Math.abs(dyRow) === 1 && R === 1) {
+                            rawHdPlot(headCx + ex, py, P.outline)
+                            continue
+                        }
+                        if (diamondMetric > 1.24) continue
+                        if (diamondMetric > 0.94) {
+                            const bevelCol =
+                                diamondMetric > 1.12
+                                    ? P.outline
+                                    : Math.abs(tux) > 0.72 && Math.abs(tuy) < 0.25
+                                      ? P.ivoryTip
+                                      : tuy < -0.18
+                                        ? P.boneLight
+                                        : P.crownObsidian
+                            rawHdPlot(headCx + ex, py, bevelCol)
+                        } else if (isBlinking) {
+                            rawHdPlot(
+                                headCx + ex,
+                                py,
+                                Math.abs(dyRow) === 0 ? P.suckerHook : Math.abs(tuy) < 0.26 ? P.outline : P.crownObsidian
+                            )
+                        } else if (dizzy > 0.22) {
+                            const rot = t * 9.0
+                            const rx = tux * Math.cos(rot) - tuy * Math.sin(rot)
+                            const ry = tux * Math.sin(rot) + tuy * Math.cos(rot)
+                            rawHdPlot(headCx + ex, py, Math.abs(rx) < 0.22 || Math.abs(ry) < 0.22 ? P.suckerHook : P.abyssVoid)
+                        } else {
+                            // Eclipsed astral-relic interior: deep moat -> crimson iris -> pale-gold sigil ring -> dark diamond eclipse pupil -> radiant center spark
+                            const coreDist = Math.abs(tux) * 1.12 + Math.abs(tuy) * 0.95
+                            const isCardinalTick = (absEx === 0 && Math.abs(dyRow) === thirdEyeHalfH - 1) || (Math.abs(dyRow) === 0 && absEx === thirdEyeHalfW - 1)
+                            let tCol = P.eyeGlow
+                            if (absEx === 0 && dyRow === 0) {
+                                tCol = castAmt > 0.20 ? P.runeCastCore : glowPulse || flareEyes || roar > 0.20 ? P.eyeBright : P.suckerHook
+                            } else if (coreDist <= 0.44 || (Math.abs(dyRow) <= 1 && absEx === 0 && coreDist <= 0.50)) {
+                                // Razor-sharp dark diamond eclipse core (never washes out white!)
+                                tCol = castAmt > 0.52 && (absEx === 0 || dyRow === 0) && coreDist <= 0.36 ? P.mawMolten : P.eyeSlit
+                            } else if (coreDist <= 0.64 || isCardinalTick) {
+                                // Unique pale-gold astral sigil ring + cardinal compass ticks
+                                tCol =
+                                    castAmt > 0.25
+                                        ? P.ivoryTip
+                                        : isCardinalTick
+                                          ? P.suckerHook
+                                          : Math.abs(tux) < 0.22 || Math.abs(tuy) < 0.22
+                                            ? P.suckerHook
+                                            : P.eyeIris
+                            } else if (diamondMetric > 0.86) {
+                                tCol = P.abyssVoid
+                            } else {
+                                // Rich layered crimson outer iris with subtle upper-left 1px wet glint
+                                tCol = castAmt > 0.28 ? P.mawMolten : tuy < -0.25 && tux < 0 ? P.eyeIris : P.bodySpot
+                                if (R === 1 && ex === -1 && dyRow === -2) {
+                                    tCol = P.bubbleShine
+                                } else if (R >= 2 && Math.hypot(tux + 0.36, tuy + 0.38) < 0.14) {
+                                    tCol = P.bubbleShine
+                                }
+                            }
+                            rawHdPlot(headCx + ex, py, tCol)
                         }
                     }
                 }
-                // Wet specular dual corneal highlight
-                plotPx(scrCx - radScrX * 0.34 + slitShiftX * 0.35, scrCy - radScrY * 0.32, "#FFFFFF", 0.96, 1)
-                if (flareEyes || roarClamp > 0.22 || castAmt > 0.22) {
-                    plotPx(scrCx + slitShiftX, scrCy, energyCoreCol, 0.58 + 0.32 * Math.max(roarClamp, castAmt), 1)
+            }
+
+            // Main Predator Kraken Eyes (hooded obsidian almond socket, layered crimson iris, razor-sharp dark vertical slit pupil)
+            if (row >= eyeRowTop && row <= eyeRowBot && vr >= eyeRowBot) {
+                const eyMid = (eyeRowTop + eyeRowBot) * 0.5
+                const eyRadY = Math.max(1.5, (eyeRowBot - eyeRowTop) * 0.5)
+                const uy = (row - eyMid) / eyRadY
+                const slitBase = Math.max(0.55, 0.38 * R)
+                for (let ex = -eyeHalfW - (R >= 2 ? 1 : 0); ex <= eyeHalfW + (R >= 2 ? 1 : 0); ex++) {
+                    const ux = ex / Math.max(1, eyeHalfW)
+                    for (const eSign of [-1, 1] as const) {
+                        const ecx = headCx + eSign * eyeCenter
+                        const inwardFrac = -eSign * ux
+                        const slantedUy = uy + inwardFrac * 0.24
+                        const almondDist = Math.pow(Math.abs(ux), 1.35) + Math.pow(Math.abs(slantedUy), 1.25)
+                        if (almondDist > 1.18) continue
+                        if (almondDist > 0.94) {
+                            rawHdPlot(
+                                ecx + ex,
+                                py,
+                                almondDist > 1.07 ? P.outline : slantedUy > 0.32 ? P.chitinEdge : P.crownObsidian
+                            )
+                            continue
+                        }
+                        if (isBlinking) {
+                            rawHdPlot(ecx + ex, py, Math.abs(slantedUy) < 0.28 ? P.outline : P.crownObsidian)
+                        } else if (dizzy > 0.22) {
+                            const rot = t * 8.5 + eSign * 0.9
+                            const cosD = Math.cos(rot)
+                            const sinD = Math.sin(rot)
+                            const rx = ux * cosD - uy * sinD
+                            const ry = ux * sinD + uy * cosD
+                            const onX = Math.abs(rx) < 0.22 || Math.abs(ry) < 0.22
+                            rawHdPlot(ecx + ex, py, onX ? (Math.hypot(ux, uy) < 0.32 ? P.ivoryTip : P.foamLight) : P.eyeSocket)
+                        } else {
+                            const slitOffset = lookDir * eyeHalfW * 0.20 - eSign * eyeHalfW * 0.04
+                            const distFromSlit = Math.abs(ex - slitOffset)
+                            const slitThresh = slitBase * (1 - Math.abs(slantedUy) * 0.32)
+                            const irisD = Math.hypot(ux - lookDir * 0.16, slantedUy * 0.85)
+                            let col = P.eyeGlow
+                            if (almondDist > 0.80) {
+                                col = P.gulletDeep
+                            } else if (distFromSlit <= slitThresh && Math.abs(slantedUy) < 0.80) {
+                                // Razor-sharp dark cat-slit ALWAYS stays crisp & dark (never washes out white!)
+                                col = P.eyeSlit
+                            } else if (irisD < 0.34) {
+                                col = castAmt > 0.32 ? P.mawMolten : flareEyes || roar > 0.22 ? P.eyeIris : P.mawMolten
+                            } else if (irisD < 0.60) {
+                                col = P.eyeGlow
+                            } else {
+                                col = P.bodySpot
+                            }
+                            if (Math.hypot(ux + 0.36 - lookDir * 0.08, slantedUy + 0.28) < 0.17 && distFromSlit > slitThresh && almondDist < 0.78) {
+                                col = P.bubbleShine
+                            }
+                            rawHdPlot(ecx + ex, py, col)
+                        }
+                    }
+                }
+            }
+
+            // Under-eye orbital bone ridge + subtle lower lid bevel
+            const underRidgeH = R >= 2 ? 2 : 1
+            if (row >= eyeRowBot + 1 && row <= eyeRowBot + underRidgeH && vr > eyeRowBot + underRidgeH) {
+                const underPad = R >= 2 ? 2 : 1
+                for (let ex = -eyeHalfW + underPad; ex <= eyeHalfW - underPad; ex++) {
+                    rawHdPlot(
+                        headCx - eyeCenter + ex,
+                        py,
+                        ex < 0 ? P.chitinEdge : P.crownObsidian
+                    )
+                    rawHdPlot(
+                        headCx + eyeCenter + ex,
+                        py,
+                        ex > 0 ? P.crownObsidian : P.chitinEdge
+                    )
+                }
+            }
+
+            // Fierce Slanted Secondary Predator Lower Eyes (sharply framed sockets, layered crimson iris & distinct dark slit pupils)
+            if (row === lowerEyeRowTop - 1 && vr > lowerEyeRowTop) {
+                for (const lSign of [-1, 1] as const) {
+                    const lcx = headCx + lSign * lowerEyeCenter
+                    for (let ex = -lowerEyeHalfW - (R >= 2 ? 1 : 0); ex <= lowerEyeHalfW + (R >= 2 ? 1 : 0); ex++) {
+                        const isOuterTip = lSign * ex > 0
+                        rawHdPlot(lcx + ex, py, isOuterTip ? P.chitinEdge : P.outline)
+                    }
+                }
+            }
+            if (row >= lowerEyeRowTop && row <= lowerEyeRowBot && vr >= lowerEyeRowBot) {
+                const lMid = (lowerEyeRowTop + lowerEyeRowBot) * 0.5
+                const lRadY = Math.max(1, (lowerEyeRowBot - lowerEyeRowTop) * 0.5)
+                const luy = (row - lMid) / lRadY
+                const lSlitBase = Math.max(0.45, 0.30 * R)
+                for (const lSign of [-1, 1] as const) {
+                    const lcx = headCx + lSign * lowerEyeCenter
+                    for (let ex = -lowerEyeHalfW - (R >= 2 ? 1 : 0); ex <= lowerEyeHalfW + (R >= 2 ? 1 : 0); ex++) {
+                        const lux = ex / Math.max(1, lowerEyeHalfW)
+                        const lSlant = luy + (-lSign * lux) * 0.26
+                        const lAlmond = Math.pow(Math.abs(lux), 1.35) + Math.pow(Math.abs(lSlant), 1.25)
+                        if (lAlmond > 1.16) continue
+                        if (lAlmond > 0.94) {
+                            rawHdPlot(lcx + ex, py, lAlmond > 1.06 ? P.outline : P.crownObsidian)
+                            continue
+                        }
+                        if (isBlinking) {
+                            rawHdPlot(lcx + ex, py, Math.abs(lSlant) < 0.34 ? P.outline : P.crownObsidian)
+                        } else if (dizzy > 0.22) {
+                            rawHdPlot(lcx + ex, py, Math.abs(ex) <= 0 ? P.foamLight : P.eyeSocket)
+                        } else {
+                            const lSlitOff = lookDir * lowerEyeHalfW * 0.18
+                            const lDistSlit = Math.abs(ex - lSlitOff)
+                            const lSlitThresh = lSlitBase * (1 - Math.abs(lSlant) * 0.28)
+                            const lIrisD = Math.hypot(lux - lookDir * 0.14, lSlant * 0.85)
+                            let lCol = P.eyeGlow
+                            if (lAlmond > 0.80) {
+                                lCol = P.gulletDeep
+                            } else if (lDistSlit <= lSlitThresh && Math.abs(lSlant) < 0.80) {
+                                lCol = P.eyeSlit
+                            } else if (lIrisD < 0.38) {
+                                lCol = flareEyes || roar > 0.22 || castAmt > 0.30 ? P.mawMolten : P.eyeIris
+                            } else if (lIrisD < 0.66) {
+                                lCol = P.eyeGlow
+                            } else {
+                                lCol = P.bodySpot
+                            }
+                            if (Math.hypot(lux + 0.34 - lookDir * 0.06, lSlant + 0.26) < 0.18 && lDistSlit > lSlitThresh && lAlmond < 0.78) {
+                                lCol = P.bubbleShine
+                            }
+                            rawHdPlot(lcx + ex, py, lCol)
+                        }
+                    }
+                }
+            }
+        }
+
+        // 3. Tight-Fitting Swept Cranial Armor Spurs & Brow Carapace Ridges (hug upper skull, clipped at waterline without shrinking/retracting)
+        {
+            const spurOutlinePad = R >= 2 ? 0.92 : 0.58
+            const cranialSpurs: ReadonlyArray<{
+                rfY: number
+                xFrac: number
+                len: number
+                angUp: number
+                sweepBack: number
+                baseW: number
+            }> = [
+                { rfY: 0.24, xFrac: 0.88, len: 4.3, angUp: 0.52, sweepBack: 0.9, baseW: 1.45 },
+                { rfY: 0.125, xFrac: 0.68, len: 3.7, angUp: 0.82, sweepBack: 0.7, baseW: 1.25 },
+            ]
+            for (const hSign of [-1, 1] as const) {
+                for (let tIdx = 0; tIdx < cranialSpurs.length; tIdx++) {
+                    const st = cranialSpurs[tIdx]
+                    const baseY = headTop + Math.round(headH * st.rfY)
+                    const baseX = headCx + hSign * Math.max(2 * R, Math.round(headHalfMax * st.xFrac))
+                    const sLen = Math.max(3 * R, Math.round(st.len * hScale * R))
+                    const sSteps = Math.max(9 * R, sLen * 2)
+                    const ptsS: Array<{ x: number; y: number; rad: number; f: number }> = []
+                    for (let si = 0; si <= sSteps; si++) {
+                        const f = si / sSteps
+                        const reach = f * sLen
+                        // Curve inward slightly toward the skull crown at the tip so ridges hug the silhouette fiercely
+                        const inwardHook = Math.pow(f, 1.8) * st.sweepBack * hScale * R
+                        const sx = baseX + hSign * Math.round(Math.cos(st.angUp) * reach - inwardHook)
+                        const sy = baseY - Math.round(Math.sin(st.angUp) * reach)
+                        if (sy < 0 || sy > hy) continue
+                        const radS = Math.max(0.22 * R, (1 - Math.pow(f, 0.82)) * st.baseW * hScale * R)
+                        ptsS.push({ x: sx, y: sy, rad: radS, f })
+                    }
+                    if (ptsS.length === 0) continue
+                    for (let i = 0; i < ptsS.length; i++) {
+                        const pt = ptsS[i]
+                        plotDiscHd(pt.x, pt.y, pt.rad + spurOutlinePad, P.outline, hy, false)
+                    }
+                    for (let i = 0; i < ptsS.length; i++) {
+                        const pt = ptsS[i]
+                        const ir = Math.max(0, Math.round(pt.rad))
+                        const r2 = (pt.rad + 0.25) * (pt.rad + 0.25)
+                        const isNotch = Math.abs(pt.f - 0.42) < 0.09
+                        for (let oy = -ir; oy <= ir; oy++) {
+                            const pyC = pt.y + oy
+                            if (pyC < 0 || pyC > hy) continue
+                            for (let ox = -ir; ox <= ir; ox++) {
+                                if (ox * ox + oy * oy > r2) continue
+                                const uVert = oy / Math.max(1, pt.rad)
+                                const uOut = (ox * hSign) / Math.max(1, pt.rad)
+                                let col: number
+                                if (pt.f > 0.78) col = hSign < 0 ? P.boneLight : P.barnacleMid
+                                else if (isNotch && uVert < 0.25) col = P.barnacleMid
+                                else if (uVert <= -0.35 || (hSign < 0 && uOut <= -0.35)) col = P.chitinShine
+                                else if (uVert >= 0.40) col = P.crownObsidian
+                                else col = hSign < 0 ? P.carapaceMid : P.bodyDark
+                                rawHdPlot(pt.x + ox, pyC, col)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 3B. Swept-Downward Chitin Cheek Spurs tucked smoothly along the flared mantle contour (no stiff horizontal whiskers)
+        if (vr > headH * 0.66) {
+            const neckSpikes: ReadonlyArray<{ rfY: number; len: number; baseRad: number; dropAngle: number; upArc: number }> = [
+                { rfY: 0.72, len: 3.0, baseRad: 0.85, dropAngle: 0.46, upArc: 0.35 },
+                { rfY: 0.84, len: 3.4, baseRad: 0.90, dropAngle: 0.62, upArc: 0.28 },
+            ]
+            const spOutlinePad = R >= 2 ? 0.85 : 0.55
+            for (const ns of neckSpikes) {
+                const rowY = Math.round(headH * ns.rfY)
+                if (rowY > vr) continue
+                const lProg = Math.max(0, (ns.rfY - 0.56) / 0.22)
+                const hwAtSpike = Math.max(2 * R, Math.round((0.78 + Math.sin(Math.min(1, lProg) * Math.PI * 0.5) * 0.24) * headHalfMax))
+                const pyBase = headTop + rowY
+                const spLenPx = Math.max(2 * R, Math.round(ns.len * hScale * R))
+                const spSteps = Math.max(7 * R, spLenPx * 2)
+                for (const sSide of [-1, 1] as const) {
+                    const bx0 = headCx + sSide * Math.max(2 * R, hwAtSpike - Math.round(0.45 * R))
+                    const spPts: Array<{ x: number; y: number; rad: number; f: number }> = []
+                    for (let si = 0; si <= spSteps; si++) {
+                        const f = si / spSteps
+                        const reach = f * spLenPx
+                        const sx = bx0 + sSide * Math.round(Math.cos(ns.dropAngle) * reach)
+                        const sy = pyBase + Math.round(Math.sin(ns.dropAngle) * reach - Math.sin(f * Math.PI) * ns.upArc * hScale * R)
+                        if (sy < 0 || sy > hy) continue
+                        const radS = Math.max(0.22 * R, (1 - Math.pow(f, 0.88)) * ns.baseRad * hScale * R)
+                        spPts.push({ x: sx, y: sy, rad: radS, f })
+                    }
+                    for (let i = 0; i < spPts.length; i++) {
+                        const pt = spPts[i]
+                        plotDiscHd(pt.x, pt.y, pt.rad + spOutlinePad, P.outline, hy, false)
+                    }
+                    for (let i = 0; i < spPts.length; i++) {
+                        const pt = spPts[i]
+                        const ir = Math.max(0, Math.round(pt.rad))
+                        const r2 = (pt.rad + 0.25) * (pt.rad + 0.25)
+                        for (let oy = -ir; oy <= ir; oy++) {
+                            const pyN = pt.y + oy
+                            if (pyN < 0 || pyN > hy) continue
+                            for (let ox = -ir; ox <= ir; ox++) {
+                                if (ox * ox + oy * oy > r2) continue
+                                const uVert = oy / Math.max(1, pt.rad)
+                                const col =
+                                    pt.f > 0.74
+                                        ? P.ivoryTip
+                                        : pt.f > 0.48
+                                          ? P.boneLight
+                                          : uVert < -0.25
+                                            ? P.carapaceHi
+                                            : uVert > 0.35
+                                              ? P.crownObsidian
+                                              : P.carapaceMid
+                                rawHdPlot(pt.x + ox, pyN, col)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+    }
+
+    // --- Dispatch Exact Kraken State ---
+    if (!scene.isBlood && life.bloodExitActive) {
+        const exitU = Math.max(0, Math.min(1, life.bloodExitAge / Math.max(0.5, life.bloodExitDur)))
+        const sinkEnv = Math.max(0, 1 - easeOutCubic(Math.min(1, exitU / 0.56)))
+        const exHead = pose.headVis * sinkEnv
+        const exLMid = pose.lMidH * sinkEnv * scale
+        const exRMid = pose.rMidH * sinkEnv * scale
+        const exLOut = pose.lOuterH * sinkEnv * scale
+        const exROut = pose.rOuterH * sinkEnv * scale
+        if (exLOut > 2) drawHdTentacle(kx + Math.round(pose.lOuterDx * scale), waterY, exLOut, 4.4 * scale, 2.7, 0.5, -1, 2, true)
+        if (exROut > 2) drawHdTentacle(kx + Math.round(pose.rOuterDx * scale), waterY, exROut, 4.4 * scale, 2.8, 2.3, 1, 2, true)
+        if (exLMid > 2) drawHdTentacle(kx + Math.round(pose.lMidDx * scale), waterY, exLMid, 3.2 * scale, 2.3, 0.4, -1, pose.lMidThick, false)
+        if (exRMid > 2) drawHdTentacle(kx + Math.round(pose.rMidDx * scale), waterY, exRMid, 3.2 * scale, 2.5, 2.1, 1, pose.rMidThick, false)
+        if (exHead > 0.04) drawHdHead(headX, waterY, exHead, false, 0, exitU > 0.25)
+        drawHdWaterlineFoam(kx, waterY, (5 + sinkEnv * 11) * scale, 0.85 * sinkEnv)
+    } else if (isDomainPocket) {
+        const { dkX, dkY } = DomainKin
+        const dkXhd = Math.round(dkX * R + hdOff)
+        const dkYhd = Math.round(dkY * R + hdOff)
+        const castLevelDom = 0
+
+        const drawHdVoidTentacle = (
+            ax: number,
+            ay: number,
+            baseAngle: number,
+            totalLen: number,
+            curlDir: 1 | -1,
+            thick: number,
+            phase: number,
+            hasClub: boolean,
+            curveRate = 0.22,
+            sWaveAmp = 0.15,
+            tipCurl = 0.46,
+            pinFrac = 0,
+            landEu = 0.272,
+            clipMaxHdY = dkYhd + Math.round(3.5 * scale * R),
+            side: -1 | 1 = 1,
+            blendRoot = false,
+            pairIdx: 0 | 1 | 2 | 3 | 4 = 0
+        ) => {
+            const lenHd = Math.max(12 * R, Math.round(totalLen * R))
+            const steps = Math.max(Math.round(lenHd * 0.64), 36)
+            const ds = lenHd / steps
+            const baseHalfHd = Math.max(1.5 * R, (2.05 + (thick - 1) * 1.25) * scale * R)
+            const swellAmp = pairIdx === 0 ? 0.10 : pairIdx <= 2 ? 0.15 : 0.20
+            const pts: Array<{ px: number; py: number; nx: number; ny: number; rad: number; frac: number; i: number; inClub: boolean }> = []
+            let fxT = ax * R + hdOff
+            let fyT = ay * R + hdOff
+            for (let i = 0; i <= steps; i++) {
+                const f = i / steps
+                const ang = evalVoidTentacleAngle(baseAngle, f, curlDir, phase, t, eu, curveRate, sWaveAmp, tipCurl, pinFrac, landEu)
+                const tx = Math.cos(ang)
+                const ty = Math.sin(ang)
+                // Always point normal outward & upward away from Kraken centerline so ALL 10 arms share unified lighting & underside suckers
+                const nx = ty * side
+                const ny = -tx * side
+                // Smooth elongated muscular shoulder swell tapering seamlessly down the arm (sleeker on outer pair so corners never bulge)
+                const shoulderSwell = f < 0.24 ? 1.0 + Math.sin((f / 0.24) * Math.PI) * swellAmp : 1.0
+                let taper = baseHalfHd * shoulderSwell * (1 - Math.pow(f, 1.46))
+                let inClub = false
+                if (hasClub && f >= 0.62 && f <= 0.89) {
+                    const clubW = Math.sin(((f - 0.62) / 0.27) * Math.PI)
+                    taper += clubW * 1.75 * scale * R
+                    inClub = clubW > 0.42
+                }
+                const pyInt = Math.round(fyT)
+                if (pyInt >= 0 && pyInt <= clipMaxHdY + R * 2) {
+                    pts.push({
+                        px: Math.round(fxT),
+                        py: pyInt,
+                        nx,
+                        ny,
+                        rad: f < 0.92 ? Math.max(1, Math.round(taper)) : Math.max(0, Math.round(taper)),
+                        frac: f,
+                        i,
+                        inClub,
+                    })
+                }
+                fxT += tx * ds
+                fyT += ty * ds
+            }
+            if (pts.length === 0) return
+
+            // Pass 1: Ring-culled crisp 1-HD-px outline (skip top 5.5% on foreground arms so skin melts cleanly straight out of lower face)
+            let lastOx = -9999
+            let lastOy = -9999
+            for (let i = 0; i < pts.length; i++) {
+                const pt = pts[i]
+                if (blendRoot && pt.frac < 0.055) continue
+                const dx = pt.px - lastOx
+                const dy = pt.py - lastOy
+                const minGap = pt.rad >= 3 ? Math.min(2.2, Math.max(0.95, pt.rad * 0.24)) : 0.9
+                if (i > 0 && i < pts.length - 1 && dx * dx + dy * dy < minGap * minGap) continue
+                lastOx = pt.px
+                lastOy = pt.py
+                plotOutlineRingHd(pt.px, pt.py, pt.rad, P.outline, clipMaxHdY, false)
+            }
+
+            // Pass 2: Textured cephalopod cylindrical shading (tendon grooves, mottling, creases, pulsing veins) + rimmed suction cups
+            const suckerSpacing = Math.max(5, Math.round(steps / 14))
+            const suckerStartFrac = pairIdx <= 1 ? 0.16 : 0.22
+            const phaseSeed = Math.round(phase * 13 + pairIdx * 7 + (side > 0 ? 31 : 0))
+            let lastFx = -9999
+            let lastFy = -9999
+            for (let i = 0; i < pts.length; i++) {
+                const pt = pts[i]
+                if (pt.rad <= 0) {
+                    if (pt.py <= clipMaxHdY) rawHdPlot(pt.px, pt.py, pt.frac > 0.88 ? P.bodyLight : P.carapaceHi)
+                    continue
+                }
+                const dx = pt.px - lastFx
+                const dy = pt.py - lastFy
+                const minGap = pt.rad >= 3 ? Math.min(2.0, Math.max(0.85, pt.rad * 0.20)) : 0.8
+                if (i === 0 || i === pts.length - 1 || dx * dx + dy * dy >= minGap * minGap) {
+                    lastFx = pt.px
+                    lastFy = pt.py
+                    const r2 = (pt.rad + 0.25) * (pt.rad + 0.25)
+                    const fBucket = Math.round(pt.frac * 54)
+                    const isCreaseRow = pt.rad >= 3 && pt.frac > 0.10 && pt.frac < 0.78 && Math.abs(Math.sin(pt.frac * 27 + phase * 2.1)) > 0.945
+                    for (let oy = -pt.rad; oy <= pt.rad; oy++) {
+                        const py = pt.py + oy
+                        if (py > clipMaxHdY || py < 0) continue
+                        const oy2 = oy * oy
+                        for (let ox = -pt.rad; ox <= pt.rad; ox++) {
+                            if (ox * ox + oy2 > r2) continue
+                            const nProj = ox * pt.nx + oy * pt.ny
+                            const uRad = nProj / Math.max(1, pt.rad)
+                            const uBucket = Math.round((uRad + 1) * 4)
+                            // Anchored hash follows arm flex cleanly without swimming noise
+                            const texH = (((fBucket * 73856093) ^ (uBucket * 19349663) ^ (phaseSeed * 83492791)) >>> 0) % 100
+                            // uRad > 0 = bright outer-upper curve; uRad < 0 = shadowed inner-bottom curve
+                            let col = P.carapaceMid
+                            if (uRad >= 0.62) col = pt.rad >= 3 && pt.frac < 0.74 ? P.wetHighlight : P.carapaceHi
+                            else if (uRad >= 0.24) col = side < 0 ? P.carapaceHi : P.bodyLight
+                            else if (uRad >= -0.18) col = P.carapaceMid
+                            else if (uRad >= -0.52) col = P.bodyMid
+                            else if (uRad >= -0.78) col = P.bodyDark
+                            else col = P.crownObsidian
+
+                            // Longitudinal muscular striation / tendon ridge groove along the tentacle flank
+                            if (pt.rad >= 3 && pt.frac > 0.08 && pt.frac < 0.80) {
+                                if (uRad >= 0.02 && uRad <= 0.19 && Math.sin(pt.frac * 18 + phase * 1.6) > -0.35) {
+                                    col = P.bodyDark
+                                } else if (uRad >= 0.24 && uRad <= 0.42 && Math.sin(pt.frac * 14 + phase * 2.2) > 0.22) {
+                                    col = side < 0 ? P.wetHighlight : P.carapaceHi
+                                }
+                            }
+                            // Subtle transverse skin-flex creases along the muscle curve
+                            if (isCreaseRow && uRad > -0.22 && uRad < 0.48 && texH < 64) {
+                                col = uRad > 0.12 ? P.bodyMid : P.chitinDark
+                            }
+                            // Organic dermal pores, wet freckles & occasional pale barnacle specks
+                            if (pt.rad >= 2 && pt.frac > 0.09 && pt.frac < 0.84) {
+                                if (texH < 8 && uRad > -0.68 && uRad < 0.32) {
+                                    col = P.chitinDark
+                                } else if (texH === 94 && uRad > 0.18 && uRad < 0.72) {
+                                    col = P.wetHighlight
+                                } else if (texH === 51 && pt.frac < 0.56 && uRad > -0.05 && uRad < 0.42) {
+                                    col = P.barnacleMid
+                                } else if (texH === 23 && pt.rad >= 3 && uRad > -0.26 && uRad < 0.10) {
+                                    col = P.bodyRim
+                                }
+                            }
+                            // Broken pulsing crimson bio-vein running along the shadowed underside flank
+                            if (uRad <= -0.33 && uRad >= -0.49 && pt.rad >= 3 && pt.frac > 0.14 && pt.frac < 0.80) {
+                                const veinWave = Math.sin(pt.frac * 34 - t * 1.3 + phase * 1.9)
+                                if (veinWave > 0.52) col = castLevelDom > 0.22 ? P.runeCast : P.veinGlow
+                                else if (veinWave > -0.18) col = castLevelDom > 0.22 ? P.runeCast : P.chromaSpot
+                                else if (veinWave > -0.58) col = P.bodySpot
+                            }
+                            rawHdPlot(pt.px + ox, py, col)
+                        }
+                    }
+                }
+                // Crisp rhythmic rimmed suction cups nestled strictly along the inner underside
+                if (pt.rad >= 2 && pt.i % suckerSpacing === Math.floor(suckerSpacing * 0.25) && pt.frac > suckerStartFrac && pt.frac < 0.90 && pt.py <= clipMaxHdY) {
+                    const cupR = Math.max(0.55 * R, Math.min(1.05 * R, pt.rad * 0.35))
+                    const sx = Math.round(pt.px - pt.nx * (pt.rad * 0.72))
+                    const sy = Math.round(pt.py - pt.ny * (pt.rad * 0.72))
+                    plotDiscHd(sx, sy, cupR + (R >= 2 ? 0.6 : 0.3), P.outline, clipMaxHdY, false)
+                    plotDiscHd(sx, sy, cupR, P.sucker, clipMaxHdY, false)
+                    if (R >= 2 || pt.rad >= 3) {
+                        plotDiscHd(Math.round(sx - pt.nx * 0.22), sy, Math.max(0.30, cupR * 0.42), P.suckerPit, clipMaxHdY, false)
+                        rawHdPlot(Math.round(sx + pt.nx * Math.max(0.4, cupR * 0.55)), Math.round(sy + pt.ny * Math.max(0.4, cupR * 0.55)), P.ivoryTip)
+                    }
+                }
+            }
+        }
+
+        const renderPair = (pairIdx: 0 | 1 | 2 | 3 | 4, blendRoot = false) => {
+            const clipY = hdH - Math.max(1, R)
+            for (const side of [-1, 1] as const) {
+                const sp = getVoidTentacleSpec(pairIdx, side, dkX, dkY, scale, eu)
+                drawHdVoidTentacle(sp.ax, sp.ay, sp.baseAngle, sp.totalLen, sp.curlDir, sp.thick, sp.phase, sp.hasClub, sp.curveRate, sp.sWaveAmp, sp.tipCurl, sp.pinFrac, sp.landEu, clipY, side, blendRoot, pairIdx)
+            }
+        }
+
+        // Back-layer upper & mid spreading tentacles emerging behind the lower mantle collar
+        renderPair(0)
+        renderPair(1)
+        renderPair(2)
+
+        // Deep recessed shadow backing behind the continuous tentacle crown
+        const riftHalf = Math.round(8.2 * scale * R)
+        const webTopOff = Math.round(2.8 * scale * R)
+        const webBotOff = Math.round(4.6 * scale * R)
+        for (let wx = -riftHalf; wx <= riftHalf; wx++) {
+            const wf = Math.abs(wx) / Math.max(1, riftHalf)
+            const taper = Math.max(0.20, 1 - Math.pow(wf, 1.8))
+            const topY = dkYhd - Math.round(webTopOff * taper)
+            const botY = dkYhd + Math.round(webBotOff * taper)
+            for (let py = Math.max(1, topY); py <= botY; py++) {
+                const vf = (py - topY) / Math.max(1, botY - topY)
+                const col = vf > 0.86 || Math.abs(wf) > 0.90 ? P.outline : P.crownObsidian
+                rawHdPlot(dkXhd + wx, py, col)
+            }
+        }
+
+        const krakenFlare = eu >= 0.08 && eu < 0.50
+        let hitFlash = 0
+        for (let idx = 0; idx < 10; idx++) {
+            const st = getVoidChainStep(idx, eu)
+            if (st.impactU >= 0 && st.impactU < 0.65) {
+                hitFlash = Math.max(hitFlash, Math.sin((st.impactU / 0.65) * Math.PI) * 0.60)
+            }
+        }
+        const siphonFlash = eu >= 0.365 && eu < 0.525 ? 0.22 * Math.sin(((eu - 0.365) / 0.160) * Math.PI) : 0
+        const krakenBlink = hitFlash > 0.38 || (eu >= 0.580 && eu < 0.665)
+        const beamFlash = eu >= 0.580 && eu < 0.765 ? Math.min(1, 0.35 + ((eu - 0.580) / 0.185) * 0.65) : 0
+        const headFlashDom = Math.max(hitFlash, siphonFlash, beamFlash)
+        // Draw compact head first, then foreground arms emerging seamlessly from beneath the lower eyes (zero garlic-bulb pads!)
+        drawHdHead(dkX, dkY, 1.0, krakenFlare, 0, krakenBlink, pose.roar, headFlashDom, 0, true, 0.78, castLevelDom)
+        renderPair(3, true)
+        renderPair(4, true)
+    } else {
+        // Ocean Kraken (idle, peek, tentacles, roar, slam, rise, lurk & all encounters)
+        const krakenCastLevel = getKrakenCastLevel(life)
+        const recoilTremor = getKrakenRecoilTremor(life, isEncounter, ek, eu)
+        const fx = Math.round(life.flyerX)
+        const fy = Math.round(life.flyerY)
+        const grabSide: 1 | -1 = kx >= fx ? -1 : 1
+
+        // 1B. Soft Basal Mantle Collar strictly tied to head emergence (zero floating shelf tabs when head is submerged)
+        if (pose.headVis > 0.28) {
+            const webEnv = Math.min(1, (pose.headVis - 0.28) / 0.46)
+            const webHalf = Math.round((8.5 + webEnv * 7.5) * scale * R)
+            const webPeakH = Math.max(1, Math.round(2.8 * scale * R * webEnv))
+            const kxHd = Math.round(kx * R + hdOff)
+            const wyHd = Math.round(waterY * R + hdOff)
+            for (let wx = -webHalf; wx <= webHalf; wx++) {
+                const wf = Math.abs(wx) / Math.max(1, webHalf)
+                // Taper smoothly to 0 at edges so no flat rectangular sidebars ever appear
+                const envW = Math.max(0, Math.cos(wf * Math.PI * 0.5))
+                const scallop = 0.72 + Math.abs(Math.sin(wf * Math.PI * 2.0)) * 0.28
+                const hCol = Math.round(webPeakH * envW * scallop)
+                if (hCol <= 0) continue
+                const topY = wyHd - hCol
+                if (topY >= 1) rawHdPlot(kxHd + wx, topY, P.outline)
+                for (let wy = 0; wy < hCol; wy++) {
+                    const py = wyHd - wy
+                    if (py < 1 || py > waterClipHdY) continue
+                    const col = wy === 0 ? P.reflDark : wy === hCol - 1 ? P.bodyMid : P.webbingDark
+                    rawHdPlot(kxHd + wx, py, col)
+                }
+            }
+        }
+
+        // 2. Back-layer feeding-club tentacles & outer flanking coils
+        if (pose.cArmH > 1.5) {
+            drawHdTentacle(kx, waterY, pose.cArmH * scale, 4.6 * scale, 2.4, 2.7, 1, 2, true, krakenCastLevel)
+        }
+        if (pose.lOuterH > 1.5) {
+            drawHdTentacle(kx + Math.round(pose.lOuterDx * scale), waterY, pose.lOuterH * scale, (mode === "rise" ? 6.6 : 5.4) * scale, mode === "roar" ? 3.2 : 2.6, 0.5, -1, 2, true, krakenCastLevel)
+        }
+        if (pose.rOuterH > 1.5) {
+            drawHdTentacle(kx + Math.round(pose.rOuterDx * scale), waterY, pose.rOuterH * scale, (mode === "rise" ? 6.6 : 5.4) * scale, mode === "roar" ? 3.3 : 2.7, 2.3, 1, 2, true, krakenCastLevel)
+        }
+        const outerFlankH = Math.max(pose.lOuterH, pose.rOuterH) * 0.44
+        if (outerFlankH > 4.5) {
+            drawHdTentacle(kx + Math.round((pose.lOuterDx - 7.5) * scale), waterY + 1, outerFlankH * scale, 6.8 * scale, 2.8, 1.4, -1, 1, false, krakenCastLevel * 0.85)
+            drawHdTentacle(kx + Math.round((pose.rOuterDx + 7.5) * scale), waterY + 1, outerFlankH * scale, 6.8 * scale, 2.9, 3.1, 1, 1, false, krakenCastLevel * 0.85)
+        }
+
+        // 3. Mid-layer grasping tentacles framed cleanly outside the cheek silhouette
+        if (pose.lMidH > 1.5) {
+            const slamWhip = mode === "slam" && u >= 0.44 && u < 0.62
+            drawHdTentacle(kx + Math.round(pose.lMidDx * scale), waterY, pose.lMidH * scale, slamWhip ? 3.0 * scale : (3.8 + (pose.lMidThick - 1) * 1.6) * scale, slamWhip ? 4.4 : mode === "slam" ? 3.4 : 2.1, 0.4, -1, pose.lMidThick, false, krakenCastLevel)
+        }
+        if (pose.rMidH > 1.5) {
+            drawHdTentacle(kx + Math.round(pose.rMidDx * scale), waterY, pose.rMidH * scale, (3.8 + (pose.rMidThick - 1) * 1.6) * scale, 2.3, 2.1, 1, pose.rMidThick, false, krakenCastLevel)
+        }
+
+        // 4. High-Res Armored Kraken Head
+        if (pose.headVis > 0.04) {
+            const { flareEyes, lookDir, isBlink, headHitFlash, dizzyLevel } = getKrakenHeadState(scene, life, t, kx)
+            drawHdHead(headX, waterY, pose.headVis, flareEyes, lookDir, isBlink, 0, headHitFlash, dizzyLevel, false, 1.0, krakenCastLevel)
+        }
+
+        // 5. Flanking outer cheek arms positioned clear of the eyes & lower cheeks
+        if (pose.jawArmH > 1.5 && pose.headVis > 0.35) {
+            const jVis = Math.min(1, (pose.headVis - 0.35) / 0.30)
+            drawHdTentacle(kx - Math.round(18.6 * scale), waterY + 1, pose.jawArmH * jVis * scale, 4.4 * scale, 3.2, 0.9, -1, 1.2, false, krakenCastLevel)
+            drawHdTentacle(kx + Math.round(18.6 * scale), waterY + 1, pose.jawArmH * jVis * scale, 4.4 * scale, 3.4, 2.6, 1, 1.2, false, krakenCastLevel)
+        }
+
+        // 6. All Encounter Sky-Reaching Targeted Tentacles
+        if (isEncounter) {
+            if (ek === "tentacle_snare" && eu < 0.88) {
+                const reach = eu < 0.24 ? easeOutCubic(eu / 0.24) : eu < 0.44 ? 1 : 0
+                const reachOuter = eu >= 0.05 ? (eu < 0.27 ? easeOutCubic((eu - 0.05) / 0.22) : eu < 0.44 ? 1 : 0) : 0
+                const reachCenter = eu >= 0.09 ? (eu < 0.29 ? easeOutCubic((eu - 0.09) / 0.20) : eu < 0.44 ? 1 : 0) : 0
+                const sliceElapsed = eu >= 0.44 ? (eu - 0.44) * life.encounterDur : -1
+                if (reach > 0.02 || (sliceElapsed >= 0 && sliceElapsed < 3.1)) {
+                    drawHdTargetedTentacle(kx - Math.round(22 * scale), waterY, fx - 12, fy - 2, reachOuter, recoilTremor, -1, sliceElapsed, 1.4, 1.35, 0.9)
+                    drawHdTargetedTentacle(kx + Math.round(22 * scale), waterY, fx + 12, fy - 2, reachOuter, recoilTremor, 1, sliceElapsed, 2.7, 1.35, 0.9)
+                    drawHdTargetedTentacle(kx - Math.round(12 * scale), waterY, fx - 5, fy + 1, reach, recoilTremor, -1, sliceElapsed, 0.2, 0.95, 1.08)
+                    drawHdTargetedTentacle(kx + Math.round(12 * scale), waterY, fx + 5, fy + 1, reach, recoilTremor, 1, sliceElapsed, 1.9, 0.95, 1.08)
+                    drawHdTargetedTentacle(kx, waterY, fx, fy + 7, reachCenter, recoilTremor, grabSide, sliceElapsed, 3.8, 0.72, 1.12)
+                }
+            } else if (ek === "abyssal_duel" && eu >= 0.13 && eu < 0.84) {
+                const origX = Math.round(life.encounterOriginX)
+                const origY = Math.round(life.encounterOriginY)
+                if (eu < 0.44) {
+                    const whipStarts = [0.13, 0.16, 0.19]
+                    const whipAnchors = [
+                        kx + grabSide * Math.round(13 * scale),
+                        kx - grabSide * Math.round(10 * scale),
+                        kx + grabSide * Math.round(22 * scale),
+                    ]
+                    const whipTipOffsets = [
+                        { dx: -grabSide * 2, dy: 1, bend: 1.0, curl: grabSide, thick: 1.05 },
+                        { dx: grabSide * 6, dy: 5, bend: 1.25, curl: (grabSide === 1 ? -1 : 1) as 1 | -1, thick: 0.9 },
+                        { dx: -grabSide * 9, dy: -3, bend: 1.35, curl: grabSide, thick: 0.95 },
+                    ]
+                    for (let w = 0; w < 3; w++) {
+                        const ws = whipStarts[w]
+                        if (eu < ws) continue
+                        const reachW = eu < ws + 0.11 ? easeOutCubic((eu - ws) / 0.11) : eu < 0.32 ? 1 : Math.max(0, 1 - smoothstep01((eu - 0.32) / 0.12))
+                        if (reachW > 0.02) {
+                            drawHdTargetedTentacle(whipAnchors[w], waterY, origX + whipTipOffsets[w].dx, origY + whipTipOffsets[w].dy, reachW, eu >= 0.28 && eu < 0.38 ? 1.9 : 0, whipTipOffsets[w].curl, -1, w * 1.6, whipTipOffsets[w].bend, whipTipOffsets[w].thick)
+                        }
+                    }
+                }
+                if (eu >= 0.26 && eu < 0.55) {
+                    const dashFarX = Math.max(24, Math.min(artW - 24, life.encounterOriginX + life.encounterDashDir * Math.min(50, artW * 0.29)))
+                    const oppSide = (grabSide === 1 ? -1 : 1) as 1 | -1
+                    const v2Specs = [
+                        { start: 0.26, anchor: kx + oppSide * Math.round(12 * scale), dx: 0, dy: -3, curl: oppSide, bend: 1.0, thick: 1.05 },
+                        { start: 0.29, anchor: kx + oppSide * Math.round(22 * scale), dx: -7 * oppSide, dy: 2, curl: oppSide, bend: 1.3, thick: 0.92 },
+                        { start: 0.31, anchor: kx, dx: 6 * oppSide, dy: -6, curl: grabSide, bend: 0.85, thick: 0.88 },
+                    ]
+                    for (let w = 0; w < v2Specs.length; w++) {
+                        const sp = v2Specs[w]
+                        if (eu < sp.start) continue
+                        const reach2 = eu < sp.start + 0.10 ? easeOutCubic((eu - sp.start) / 0.10) : eu < 0.43 ? 1 : Math.max(0, 1 - smoothstep01((eu - 0.43) / 0.12))
+                        if (reach2 > 0.02) {
+                            drawHdTargetedTentacle(sp.anchor, waterY, Math.round(dashFarX + sp.dx), Math.round(Math.max(16, life.encounterOriginY + sp.dy)), reach2, eu >= 0.39 && eu < 0.49 ? 2.1 : 0, sp.curl, -1, w * 2.1 + 0.7, sp.bend, sp.thick)
+                        }
+                    }
+                }
+                if (eu >= 0.48 && eu < 0.82) {
+                    const guardEnv = eu < 0.56 ? easeOutCubic((eu - 0.48) / 0.08) : eu > 0.72 ? Math.max(0, 1 - smoothstep01((eu - 0.72) / 0.10)) : 1
+                    const gTargets = [
+                        { ax: kx - Math.round(20 * scale), tx: headX - Math.round(14 * scale), ty: waterY - Math.round(27 * scale), curl: -1 as const, bend: 1.1 },
+                        { ax: kx, tx: headX, ty: waterY - Math.round(33 * scale), curl: grabSide, bend: 0.75 },
+                        { ax: kx + Math.round(20 * scale), tx: headX + Math.round(14 * scale), ty: waterY - Math.round(27 * scale), curl: 1 as const, bend: 1.1 },
+                    ]
+                    for (let g = 0; g < gTargets.length; g++) {
+                        const gt = gTargets[g]
+                        drawHdTargetedTentacle(gt.ax, waterY, gt.tx + Math.round(Math.sin(t * 7 + g * 2) * 2), Math.max(14, gt.ty), guardEnv, recoilTremor, gt.curl, -1, g * 1.9, gt.bend, 0.96)
+                    }
+                }
+            } else if (ek === "kraken_ambush") {
+                if (eu >= 0.12 && eu < 0.40) {
+                    const swatSweep = eu >= 0.24 && eu < 0.34 ? Math.sin(((eu - 0.24) / 0.10) * Math.PI) * 5 * life.encounterDashDir : 0
+                    const tipBaseX = Math.round(life.encounterOriginX + swatSweep)
+                    const tipBaseY = Math.round(Math.min(hzTop - 12, life.encounterOriginY + 12))
+                    const ambSpecs = [
+                        { start: 0.12, ax: kx + grabSide * Math.round(11 * scale), dx: 0, dy: 0, curl: grabSide, bend: 1.0, thick: 1.10 },
+                        { start: 0.13, ax: kx + grabSide * Math.round(22 * scale), dx: -7, dy: 2, curl: grabSide, bend: 1.35, thick: 0.96 },
+                        { start: 0.15, ax: kx - grabSide * Math.round(13 * scale), dx: 7, dy: 2, curl: (grabSide === 1 ? -1 : 1) as 1 | -1, bend: 1.2, thick: 0.94 },
+                        { start: 0.16, ax: kx, dx: -3 * life.encounterDashDir, dy: -4, curl: grabSide, bend: 0.85, thick: 0.90 },
+                    ]
+                    for (let a = 0; a < ambSpecs.length; a++) {
+                        const sp = ambSpecs[a]
+                        if (eu < sp.start) continue
+                        const reach1 = eu < sp.start + 0.11 ? easeOutCubic((eu - sp.start) / 0.11) : eu < 0.29 ? 1 : Math.max(0, 1 - smoothstep01((eu - 0.29) / 0.11))
+                        if (reach1 > 0.02) drawHdTargetedTentacle(sp.ax, waterY, tipBaseX + sp.dx, tipBaseY + sp.dy, reach1, 1.35, sp.curl, -1, a * 1.8, sp.bend, sp.thick)
+                    }
+                }
+                if (eu >= 0.31 && eu < 0.56) {
+                    const blinkFlankX = Math.round(Math.max(24, Math.min(artW - 24, life.encounterOriginX + life.encounterDashDir * Math.min(44, artW * 0.25))))
+                    const blinkFlankY = Math.round(Math.max(16, life.encounterOriginY - 5))
+                    const oppSide = (grabSide === 1 ? -1 : 1) as 1 | -1
+                    const chaseSpecs = [
+                        { start: 0.31, ax: kx + oppSide * Math.round(14 * scale), dx: 0, dy: 0, curl: oppSide, bend: 1.15, thick: 1.04 },
+                        { start: 0.33, ax: kx + oppSide * Math.round(24 * scale), dx: -6 * life.encounterDashDir, dy: 3, curl: oppSide, bend: 1.35, thick: 0.94 },
+                        { start: 0.35, ax: kx, dx: 5 * life.encounterDashDir, dy: -4, curl: grabSide, bend: 0.95, thick: 0.90 },
+                    ]
+                    for (let c = 0; c < chaseSpecs.length; c++) {
+                        const cs = chaseSpecs[c]
+                        if (eu < cs.start) continue
+                        const reachChase = eu < cs.start + 0.10 ? easeOutCubic((eu - cs.start) / 0.10) : eu < 0.48 ? 1 : Math.max(0, 1 - smoothstep01((eu - 0.48) / 0.08))
+                        if (reachChase > 0.02) drawHdTargetedTentacle(cs.ax, waterY, blinkFlankX + cs.dx, blinkFlankY + cs.dy, reachChase, 1.25, cs.curl, -1, c * 2.1 + 0.5, cs.bend, cs.thick)
+                    }
+                }
+                if (eu >= 0.48 && eu < 0.94) {
+                    const reach2 = eu < 0.57 ? easeOutCubic((eu - 0.48) / 0.09) : eu < 0.60 ? 1 : 0
+                    const sliceElapsed2 = eu >= 0.60 ? (eu - 0.60) * life.encounterDur : -1
+                    const flankSign: 1 | -1 = grabSide === 1 ? -1 : 1
+                    const oppSign: 1 | -1 = flankSign === 1 ? -1 : 1
+                    if (reach2 > 0.02 || (sliceElapsed2 >= 0 && sliceElapsed2 < 2.9)) {
+                        drawHdTargetedTentacle(kx + flankSign * Math.round(11 * scale), waterY, kx + flankSign * Math.round(7 * scale), Math.max(14, waterY - Math.round(29 * scale)), reach2, recoilTremor, flankSign, sliceElapsed2, 0.4, 1.05, 1.02)
+                        drawHdTargetedTentacle(kx + oppSign * Math.round(12 * scale), waterY, kx + oppSign * Math.round(8 * scale), Math.max(14, waterY - Math.round(27 * scale)), reach2, recoilTremor, oppSign, sliceElapsed2, 2.1, 1.05, 0.96)
+                    }
+                    const outerSurv = eu < 0.57 ? easeOutCubic((eu - 0.48) / 0.09) : Math.max(0, 1 - smoothstep01((eu - 0.60) / 0.24))
+                    if (outerSurv > 0.02) {
+                        drawHdTargetedTentacle(kx, waterY, kx + flankSign * Math.round(2 * scale), Math.max(14, waterY - Math.round(33 * scale)), outerSurv, recoilTremor, flankSign, -1, 3.5, 0.8, 1.05)
+                    }
+                }
+            } else if (ek === "tense_standoff" && eu >= 0.18 && eu < 0.82) {
+                const reachEnv = eu < 0.30 ? easeOutCubic((eu - 0.18) / 0.12) : eu > 0.68 ? Math.max(0, 1 - smoothstep01((eu - 0.68) / 0.14)) : 1
+                const rawMidX = (fx + kx) * 0.5
+                const lockX = Math.max(22, Math.min(artW - 22, Math.abs(rawMidX - fx) < 20 ? fx + life.encounterDashDir * 22 : rawMidX))
+                const lockY = Math.max(18, Math.min(waterY - 18 * scale, (fy + (waterY - 20 * scale)) * 0.52))
+                const breakOut = eu >= 0.58 ? smoothstep01(Math.min(1, (eu - 0.58) / 0.14)) : 0
+                const lockSway = eu < 0.58 ? Math.sin(t * 26) * 0.9 : 0
+                const standoffArms = [
+                    { ax: kx - Math.round(22 * scale), tx: Math.round(lockX - 11 - breakOut * 20), ty: Math.round(lockY - 2 + breakOut * 11 + lockSway), curl: -1 as const, bend: 1.25 },
+                    { ax: kx - Math.round(10 * scale), tx: Math.round(lockX - 4 - breakOut * 13), ty: Math.round(lockY + 2 + breakOut * 9 - lockSway), curl: -1 as const, bend: 0.95 },
+                    { ax: kx + Math.round(10 * scale), tx: Math.round(lockX + 4 + breakOut * 13), ty: Math.round(lockY + 2 + breakOut * 9 + lockSway), curl: 1 as const, bend: 0.95 },
+                    { ax: kx + Math.round(22 * scale), tx: Math.round(lockX + 11 + breakOut * 20), ty: Math.round(lockY - 2 + breakOut * 11 - lockSway), curl: 1 as const, bend: 1.25 },
+                ]
+                for (let s = 0; s < standoffArms.length; s++) {
+                    const arm = standoffArms[s]
+                    drawHdTargetedTentacle(arm.ax, waterY, arm.tx, Math.max(14, Math.min(waterY - 12, arm.ty)), reachEnv, recoilTremor, arm.curl, -1, s * 1.4, arm.bend, s === 0 || s === 3 ? 1.04 : 0.92)
+                }
+            } else if (ek === "abyssal_cataclysm" && eu >= 0.16 && eu < 0.84) {
+                const adCat = life.encounterDashDir
+                const reachEnv = eu < 0.28 ? easeOutCubic((eu - 0.16) / 0.12) : eu >= 0.64 ? Math.max(0, 1 - smoothstep01((eu - 0.64) / 0.20)) : 1
+                const blowBack = eu >= 0.56 ? smoothstep01(Math.min(1, (eu - 0.56) / 0.12)) : 0
+                const parryBrace = eu >= 0.45 && eu < 0.56 ? Math.sin(((eu - 0.45) / 0.11) * Math.PI) : 0
+                const catArms = [
+                    { ax: kx - Math.round(24 * scale), tx: headX - Math.round((24 + blowBack * 18) * scale), ty: Math.max(16, fy + 10 + Math.round(blowBack * 14)), curl: -1 as const, bend: 1.3, thick: 1.08 },
+                    { ax: kx - Math.round(12 * scale), tx: headX - Math.round((13 - parryBrace * 7 + blowBack * 12) * scale), ty: Math.max(16, fy + 16 - Math.round(parryBrace * 4 * scale) + Math.round(blowBack * 12)), curl: -1 as const, bend: 0.95, thick: 1.02 },
+                    { ax: kx + Math.round(12 * scale), tx: headX + Math.round((13 - parryBrace * 7 + blowBack * 12) * scale), ty: Math.max(16, fy + 16 - Math.round(parryBrace * 4 * scale) + Math.round(blowBack * 12)), curl: 1 as const, bend: 0.95, thick: 1.02 },
+                    { ax: kx + Math.round(24 * scale), tx: headX + Math.round((24 + blowBack * 18) * scale), ty: Math.max(16, fy + 10 + Math.round(blowBack * 14)), curl: 1 as const, bend: 1.3, thick: 1.08 },
+                ]
+                for (let c = 0; c < catArms.length; c++) {
+                    const arm = catArms[c]
+                    drawHdTargetedTentacle(arm.ax, waterY, arm.tx, Math.min(waterY - 10, arm.ty), reachEnv, recoilTremor, arm.curl, -1, c * 1.5, arm.bend, arm.thick)
+                }
+                if (eu >= 0.50 && eu < 0.56) {
+                    const whipU = (eu - 0.50) / 0.06
+                    const wEnv = whipU < 0.55 ? easeOutCubic(whipU / 0.55) : Math.max(0, 1 - (whipU - 0.55) / 0.45)
+                    drawHdTargetedTentacle(kx + adCat * Math.round(15 * scale), waterY, Math.max(18, Math.min(artW - 18, fx - adCat * 8)), Math.max(15, fy + 3), wEnv, recoilTremor, adCat, -1, 0.9, 1.2, 1.04)
+                }
+            } else if (ek === "sovereign_apocalypse" && eu >= 0.26 && eu < 0.84) {
+                const reachEnv = eu < 0.36 ? easeOutCubic((eu - 0.26) / 0.10) : eu >= 0.615 ? Math.max(0, 1 - smoothstep01((eu - 0.615) / 0.225)) : 1
+                const guardClamp = eu >= 0.565 && eu < 0.615 ? Math.sin(((eu - 0.565) / 0.05) * Math.PI) : 0
+                const blowBack = eu >= 0.615 ? smoothstep01(Math.min(1, (eu - 0.615) / 0.09)) : 0
+                const apocArms = [
+                    { ax: kx - Math.round(25 * scale), tx: headX - Math.round((20 - guardClamp * 9 + blowBack * 26) * scale), ty: Math.max(14, fy + 8 - Math.round(guardClamp * 4 * scale) + Math.round(blowBack * 22)), curl: -1 as const, bend: 1.35, thick: 1.1 },
+                    { ax: kx - Math.round(13 * scale), tx: headX - Math.round((10 - guardClamp * 6 + blowBack * 18) * scale), ty: Math.max(16, fy + 14 - Math.round(guardClamp * 5 * scale) + Math.round(blowBack * 18)), curl: -1 as const, bend: 1.0, thick: 1.02 },
+                    { ax: kx + Math.round(13 * scale), tx: headX + Math.round((10 - guardClamp * 6 + blowBack * 18) * scale), ty: Math.max(16, fy + 14 - Math.round(guardClamp * 5 * scale) + Math.round(blowBack * 18)), curl: 1 as const, bend: 1.0, thick: 1.02 },
+                    { ax: kx + Math.round(25 * scale), tx: headX + Math.round((20 - guardClamp * 9 + blowBack * 26) * scale), ty: Math.max(14, fy + 8 - Math.round(guardClamp * 4 * scale) + Math.round(blowBack * 22)), curl: 1 as const, bend: 1.35, thick: 1.1 },
+                ]
+                for (let c = 0; c < apocArms.length; c++) {
+                    const arm = apocArms[c]
+                    drawHdTargetedTentacle(arm.ax, waterY, arm.tx, Math.min(waterY - 6, arm.ty), reachEnv, recoilTremor, arm.curl, -1, c * 1.6, arm.bend, arm.thick)
+                }
+            } else if (ek === "sovereign_scythe_judgement" && eu >= 0.22 && eu < 0.86) {
+                const innerReach = eu < 0.34 ? easeOutCubic((eu - 0.22) / 0.12) : eu < 0.46 ? 1 : 0
+                const innerParry = eu >= 0.37 && eu < 0.44 ? Math.sin(((eu - 0.37) / 0.07) * Math.PI) : 0
+                const innerSlice = eu >= 0.46 ? (eu - 0.46) * life.encounterDur : -1
+                if (innerReach > 0.02 || (innerSlice >= 0 && innerSlice < 2.8)) {
+                    drawHdTargetedTentacle(kx - Math.round(13 * scale), waterY, headX - Math.round((11 - innerParry * 5) * scale), Math.max(13, waterY - Math.round((25 + innerParry * 4) * scale)), innerReach, recoilTremor, -1, innerSlice, 0.7, 1.05, 1.06)
+                    drawHdTargetedTentacle(kx + Math.round(13 * scale), waterY, headX + Math.round((11 - innerParry * 5) * scale), Math.max(13, waterY - Math.round((25 + innerParry * 4) * scale)), innerReach, recoilTremor, 1, innerSlice, 2.1, 1.05, 1.06)
+                }
+                const outerReach = eu >= 0.28 ? (eu < 0.42 ? easeOutCubic((eu - 0.28) / 0.14) : eu < 0.655 ? 1 : 0) : 0
+                const outerBrace = eu >= 0.615 && eu < 0.655 ? Math.sin(((eu - 0.615) / 0.04) * Math.PI) : 0
+                const outerSlice = eu >= 0.655 ? (eu - 0.655) * life.encounterDur : -1
+                if (outerReach > 0.02 || (outerSlice >= 0 && outerSlice < 2.8)) {
+                    drawHdTargetedTentacle(kx - Math.round(25 * scale), waterY, headX - Math.round((18 - outerBrace * 8) * scale), Math.max(14, waterY - Math.round((29 + outerBrace * 3) * scale)), outerReach, recoilTremor, -1, outerSlice, 1.4, 1.3, 1.1)
+                    drawHdTargetedTentacle(kx + Math.round(25 * scale), waterY, headX + Math.round((18 - outerBrace * 8) * scale), Math.max(14, waterY - Math.round((29 + outerBrace * 3) * scale)), outerReach, recoilTremor, 1, outerSlice, 2.8, 1.3, 1.1)
+                }
+            } else if (ek === "gate_barrage" && eu >= 0.12 && eu < 0.85) {
+                const gatePortalsK = getSwordGatePortals(Math.round(life.encounterOriginX), Math.round(life.encounterOriginY), headX, waterY, scale, artW, hzTop)
+                let pWhipIdx = 0
+                for (let pi = 0; pi < gatePortalsK.length; pi++) {
+                    const gp = gatePortalsK[pi]
+                    if (!gp.parriedByTentacle) continue
+                    const peak = gp.launchAt + gp.flyDur
+                    const start = Math.max(0.11, peak - 0.075)
+                    const end = peak + 0.085
+                    const curlDir: 1 | -1 = gp.tx >= headX ? 1 : -1
+                    const baseAnchorX = kx + curlDir * Math.round((10 + (pWhipIdx % 2) * 9) * scale)
+                    pWhipIdx++
+                    if (eu < start || eu > end) continue
+                    const rEnv = eu < peak ? easeOutCubic((eu - start) / (peak - start)) : Math.max(0, 1 - smoothstep01((eu - peak) / (end - peak)))
+                    drawHdTargetedTentacle(baseAnchorX, waterY, gp.tx, Math.max(14, gp.ty), rEnv, recoilTremor, curlDir, -1, pi * 1.7, 1.15, 0.96)
+                }
+                const counterEnv = eu < 0.24 ? 0 : eu < 0.36 ? easeOutCubic((eu - 0.24) / 0.12) : eu >= 0.785 ? Math.max(0, 1 - smoothstep01((eu - 0.785) / 0.065)) : 1
+                const grandGuard = eu >= 0.735 && eu < 0.788 ? 1 : 0
+                drawHdTargetedTentacle(kx - Math.round(25 * scale), waterY, grandGuard ? headX - Math.round(7 * scale) : fx - 15, grandGuard ? Math.max(14, waterY - Math.round(25 * scale)) : Math.min(waterY - 12, fy + 16), counterEnv, recoilTremor, -1, -1, 0.8, 1.3, 1.08)
+                drawHdTargetedTentacle(kx + Math.round(25 * scale), waterY, grandGuard ? headX + Math.round(7 * scale) : fx + 15, grandGuard ? Math.max(14, waterY - Math.round(25 * scale)) : Math.min(waterY - 12, fy + 16), counterEnv, recoilTremor, 1, -1, 2.9, 1.3, 1.08)
+            } else if (ek === "sovereign_astral_orrery" && eu >= 0.20 && eu < 0.84) {
+                const reachEnv = eu < 0.32 ? easeOutCubic((eu - 0.20) / 0.12) : eu >= 0.58 ? Math.max(0, 1 - smoothstep01((eu - 0.58) / 0.24)) : 1
+                const blowDrop = eu >= 0.58 ? smoothstep01(Math.min(1, (eu - 0.58) / 0.10)) * 18 : 0
+                const satCenterY = Math.max(15, waterY - Math.round(22 * scale))
+                const lashArms = [
+                    { ax: kx - Math.round(25 * scale), tx: headX - Math.round(24 * scale), ty: Math.min(waterY - 8, satCenterY + blowDrop), curl: -1 as const, bend: 1.35 },
+                    { ax: kx - Math.round(13 * scale), tx: headX - Math.round(14 * scale), ty: Math.min(waterY - 10, satCenterY - Math.round(7 * scale) + blowDrop), curl: 1 as const, bend: 1.1 },
+                    { ax: kx + Math.round(13 * scale), tx: headX + Math.round(14 * scale), ty: Math.min(waterY - 10, satCenterY - Math.round(7 * scale) + blowDrop), curl: -1 as const, bend: 1.1 },
+                    { ax: kx + Math.round(25 * scale), tx: headX + Math.round(24 * scale), ty: Math.min(waterY - 8, satCenterY + blowDrop), curl: 1 as const, bend: 1.35 },
+                ]
+                for (let c = 0; c < lashArms.length; c++) {
+                    const arm = lashArms[c]
+                    drawHdTargetedTentacle(arm.ax, waterY, arm.tx, Math.max(12, arm.ty), reachEnv, recoilTremor, arm.curl, -1, c * 1.4, arm.bend, 1.0)
+                }
+                const astPos = computeAstralOrreryPos(life.encounterOriginX, life.encounterOriginY, artW, hzTop, life.encounterDashDir, eu, t)
+                if (eu >= 0.25 && eu < 0.42) {
+                    const w1 = eu < 0.345 ? easeOutCubic((eu - 0.25) / 0.095) : Math.max(0, 1 - smoothstep01((eu - 0.345) / 0.075))
+                    drawHdTargetedTentacle(kx - Math.round(17 * scale), waterY, Math.round(astPos.pLeftEnd.x), Math.round(astPos.pLeftEnd.y + 4), w1, recoilTremor, -1, -1, 1.8, 1.25, 1.04)
+                }
+                if (eu >= 0.40 && eu < 0.57) {
+                    const w2 = eu < 0.495 ? easeOutCubic((eu - 0.40) / 0.095) : Math.max(0, 1 - smoothstep01((eu - 0.495) / 0.075))
+                    drawHdTargetedTentacle(kx + Math.round(17 * scale), waterY, Math.round(astPos.pRightEnd.x), Math.round(astPos.pRightEnd.y + 4), w2, recoilTremor, 1, -1, 2.7, 1.25, 1.04)
+                }
+            } else if (ek === "sovereign_runic_cataclysm" && eu >= 0.18 && eu < 0.92) {
+                const swatEnv = eu < 0.30 ? easeOutCubic((eu - 0.18) / 0.12) : eu >= 0.805 ? Math.max(0, 1 - smoothstep01((eu - 0.805) / 0.115)) : 1
+                const crushY = eu >= 0.805 ? smoothstep01(Math.min(1, (eu - 0.805) / 0.07)) * 22 : 0
+                const sideSwipe = Math.sin(t * 14) * 5 * scale
+                drawHdTargetedTentacle(kx - Math.round(23 * scale), waterY, headX - Math.round(17 * scale) + sideSwipe, Math.min(waterY - 9, waterY - Math.round(21 * scale) + crushY), swatEnv, recoilTremor, -1, -1, 0.9, 1.25, 1.02)
+                drawHdTargetedTentacle(kx + Math.round(23 * scale), waterY, headX + Math.round(17 * scale) - sideSwipe, Math.min(waterY - 9, waterY - Math.round(21 * scale) + crushY), swatEnv, recoilTremor, 1, -1, 2.3, 1.25, 1.02)
+                drawHdTargetedTentacle(kx - Math.round(11 * scale), waterY, headX - Math.round(6 * scale), Math.min(waterY - 10, waterY - Math.round(26 * scale) + crushY), swatEnv, recoilTremor, 1, -1, 1.7, 1.05, 0.96)
+                drawHdTargetedTentacle(kx + Math.round(11 * scale), waterY, headX + Math.round(6 * scale), Math.min(waterY - 10, waterY - Math.round(26 * scale) + crushY), swatEnv, recoilTremor, -1, -1, 3.1, 1.05, 0.96)
+
+                const runPos = computeRunicCataclysmPos(life.encounterOriginX, life.encounterOriginY, artW, hzTop, life.encounterDashDir, eu, t)
+                if (eu >= 0.20 && eu < 0.35) {
+                    const s1 = eu < 0.28 ? easeOutCubic((eu - 0.20) / 0.08) : Math.max(0, 1 - smoothstep01((eu - 0.28) / 0.07))
+                    drawHdTargetedTentacle(kx - Math.round(14 * scale), waterY, Math.round(runPos.p1End.x), Math.round(runPos.p1End.y + 4), s1, recoilTremor, -1, -1, 0.6, 1.3, 1.06)
+                }
+                if (eu >= 0.34 && eu < 0.49) {
+                    const s2 = eu < 0.425 ? easeOutCubic((eu - 0.34) / 0.085) : Math.max(0, 1 - smoothstep01((eu - 0.425) / 0.065))
+                    drawHdTargetedTentacle(kx + Math.round(16 * scale), waterY, Math.round(runPos.p2End.x), Math.round(runPos.p2End.y + 4), s2, recoilTremor, 1, -1, 2.1, 1.3, 1.06)
+                }
+                if (eu >= 0.46 && eu < 0.57) {
+                    const s3 = eu < 0.525 ? easeOutCubic((eu - 0.46) / 0.065) : Math.max(0, 1 - smoothstep01((eu - 0.525) / 0.045))
+                    drawHdTargetedTentacle(kx - Math.round(15 * scale), waterY, Math.round(runPos.p3End.x), Math.round(runPos.p3End.y + 4), s3, recoilTremor, -1, -1, 3.4, 1.28, 1.04)
+                }
+            } else if (ek === "sovereign_orb_detonation" && eu >= 0.20 && eu < 0.92) {
+                const reachEnv = eu < 0.30 ? easeOutCubic((eu - 0.20) / 0.10) : eu >= 0.70 ? Math.max(0, 1 - smoothstep01((eu - 0.70) / 0.20)) : 1
+                const xGuard = eu >= 0.50 && eu < 0.70 ? smoothstep01((eu - 0.50) / 0.14) : 0
+                const blowDrop = eu >= 0.70 ? smoothstep01(Math.min(1, (eu - 0.70) / 0.075)) * 24 : 0
+                const flareTopY = Math.min(waterY - 8, Math.max(14, waterY - Math.round((20 - xGuard * 4) * scale) + blowDrop))
+                drawHdTargetedTentacle(kx - Math.round(23 * scale), waterY, headX - Math.round(18 * scale), flareTopY, reachEnv, recoilTremor, -1, -1, 1.1, 1.25, 1.0)
+                drawHdTargetedTentacle(kx + Math.round(23 * scale), waterY, headX + Math.round(18 * scale), flareTopY, reachEnv, recoilTremor, 1, -1, 2.4, 1.25, 1.0)
+                const gTopY = Math.min(waterY - 6, Math.max(12, waterY - Math.round((21 + xGuard * 4) * scale) + blowDrop))
+                drawHdTargetedTentacle(kx - Math.round(15 * scale), waterY, headX + Math.round((xGuard * 6 - 3) * scale), gTopY, reachEnv, recoilTremor, 1, -1, 0.7, 1.15, 1.04)
+                drawHdTargetedTentacle(kx + Math.round(15 * scale), waterY, headX - Math.round((xGuard * 6 - 3) * scale), gTopY, reachEnv, recoilTremor, -1, -1, 2.1, 1.15, 1.04)
+            } else if (ek === "abyssal_scythe" && eu >= 0.18 && eu < 0.88) {
+                const reachG = eu < 0.32 ? easeOutCubic((eu - 0.18) / 0.14) : eu < 0.552 ? 1 : 0
+                const reachOuter = eu >= 0.22 ? (eu < 0.34 ? easeOutCubic((eu - 0.22) / 0.12) : eu < 0.552 ? 1 : Math.max(0, 1 - smoothstep01((eu - 0.552) / 0.19))) : 0
+                const sliceElapsed = eu >= 0.552 ? (eu - 0.552) * life.encounterDur : -1
+                if (reachG > 0.02 || (sliceElapsed >= 0 && sliceElapsed < 3.0)) {
+                    drawHdTargetedTentacle(kx - Math.round(13 * scale), waterY, headX - Math.round(8 * scale), Math.max(14, Math.min(waterY - 18, fy + 10)), reachG, recoilTremor, -1, sliceElapsed, 0.9, 1.05, 1.06)
+                    drawHdTargetedTentacle(kx + Math.round(13 * scale), waterY, headX + Math.round(8 * scale), Math.max(14, Math.min(waterY - 18, fy + 10)), reachG, recoilTremor, 1, sliceElapsed, 2.2, 1.05, 1.06)
+                }
+                if (reachOuter > 0.02) {
+                    const strikeSovereign = eu >= 0.26 && eu < 0.40
+                    drawHdTargetedTentacle(kx - Math.round(24 * scale), waterY, strikeSovereign ? Math.max(18, Math.min(artW - 18, fx - 8 * life.encounterDashDir)) : fx - 11 * life.encounterDashDir, strikeSovereign ? Math.max(15, fy + 4) : Math.max(16, Math.min(waterY - 14, fy + 15)), reachOuter, recoilTremor, -1, -1, 1.6, 1.3, 1.0)
+                    drawHdTargetedTentacle(kx + Math.round(24 * scale), waterY, strikeSovereign ? Math.max(18, Math.min(artW - 18, fx + 10 * life.encounterDashDir)) : headX + Math.round(20 * scale), strikeSovereign ? Math.max(15, fy + 7) : Math.max(16, Math.min(waterY - 14, fy + 18)), reachOuter, recoilTremor, 1, -1, 3.1, 1.3, 1.0)
+                }
+            } else if (ek === "boomerang_orbit" && eu >= 0.16 && eu < 0.86) {
+                const atkDir = life.encounterDashDir
+                if (eu < 0.44) {
+                    const sEnv = eu < 0.28 ? easeOutCubic((eu - 0.16) / 0.12) : Math.max(0, 1 - smoothstep01((eu - 0.34) / 0.10))
+                    const shX = headX - atkDir * Math.round(16 * scale)
+                    const shY = Math.max(14, waterY - Math.round(24 * scale))
+                    drawHdTargetedTentacle(kx - atkDir * Math.round(14 * scale), waterY, shX, shY, sEnv, recoilTremor, atkDir >= 0 ? -1 : 1, -1, 0.8, 0.85, 1.12)
+                    drawHdTargetedTentacle(kx - atkDir * Math.round(24 * scale), waterY, shX - atkDir * 4, shY + 4, sEnv, recoilTremor, atkDir >= 0 ? -1 : 1, -1, 2.2, 1.15, 1.04)
+                }
+                if (eu >= 0.35 && eu < 0.84) {
+                    const rReach = eu < 0.46 ? easeOutCubic((eu - 0.35) / 0.11) : eu < 0.50 ? 1 : 0
+                    const sliceEl = eu >= 0.50 ? (eu - 0.50) * life.encounterDur : -1
+                    if (rReach > 0.02 || (sliceEl >= 0 && sliceEl < 2.8)) {
+                        drawHdTargetedTentacle(kx + atkDir * Math.round(15 * scale), waterY, headX + atkDir * Math.round(18 * scale), Math.max(14, waterY - Math.round(26 * scale)), rReach, recoilTremor, atkDir, sliceEl, 1.3, 1.0, 1.06)
+                    }
+                }
+                if (eu >= 0.55 && eu < 0.82) {
+                    const fEnv = eu < 0.62 ? easeOutCubic((eu - 0.55) / 0.07) : Math.max(0, 1 - smoothstep01((eu - 0.72) / 0.10))
+                    drawHdTargetedTentacle(kx - Math.round(22 * scale), waterY, headX - Math.round(24 * scale), Math.max(16, waterY - Math.round(24 * scale)), fEnv, recoilTremor, -1, -1, t * 3.0, 1.4, 0.94)
+                    drawHdTargetedTentacle(kx + Math.round(22 * scale), waterY, headX + Math.round(24 * scale), Math.max(16, waterY - Math.round(24 * scale)), fEnv, recoilTremor, 1, -1, t * 3.0 + 1.8, 1.4, 0.94)
+                }
+            } else if (ek === "abyssal_blink_flurry" && eu >= 0.12 && eu < 0.88) {
+                const atkDir = life.encounterDashDir
+                if (eu >= 0.14 && eu < 0.34) {
+                    const env1 = eu < 0.24 ? easeOutCubic((eu - 0.14) / 0.10) : Math.max(0, 1 - smoothstep01((eu - 0.27) / 0.07))
+                    drawHdTargetedTentacle(kx - atkDir * Math.round(14 * scale), waterY, Math.round(Math.max(20, Math.min(artW - 20, life.encounterOriginX - atkDir * 24))), Math.round(Math.min(hzTop - 10, life.encounterOriginY + 8)), env1, 1.2, atkDir >= 0 ? -1 : 1, -1, 0.7, 1.15, 1.04)
+                }
+                if (eu >= 0.30 && eu < 0.50) {
+                    const env2 = eu < 0.41 ? easeOutCubic((eu - 0.30) / 0.11) : Math.max(0, 1 - smoothstep01((eu - 0.44) / 0.06))
+                    drawHdTargetedTentacle(kx + atkDir * Math.round(16 * scale), waterY, Math.round(Math.max(20, Math.min(artW - 20, life.encounterOriginX + atkDir * 28))), Math.round(Math.max(16, life.encounterOriginY - 4)), env2, recoilTremor, atkDir, -1, 1.9, 1.2, 1.0)
+                }
+                if (eu >= 0.48) {
+                    const gReach = eu < 0.58 ? easeOutCubic((eu - 0.48) / 0.10) : eu < 0.69 ? 1 : 0
+                    const gSlice = eu >= 0.69 ? (eu - 0.69) * life.encounterDur : -1
+                    if (gReach > 0.02 || (gSlice >= 0 && gSlice < 2.6)) {
+                        drawHdTargetedTentacle(kx - Math.round(11 * scale), waterY, headX - Math.round(8 * scale), Math.max(14, waterY - Math.round(29 * scale)), gReach, recoilTremor, -1, gSlice, 0.6, 1.0, 1.02)
+                        drawHdTargetedTentacle(kx + Math.round(11 * scale), waterY, headX + Math.round(8 * scale), Math.max(14, waterY - Math.round(29 * scale)), gReach, recoilTremor, 1, gSlice, 2.2, 1.0, 1.02)
+                    }
+                }
+            } else if (ek === "crimson_eclipse_tempest" && eu >= 0.08 && eu < 0.86) {
+                const atkDir = life.encounterDashDir
+                const braceEnv = eu < 0.22 ? easeOutCubic((eu - 0.08) / 0.14) : eu >= 0.63 ? Math.max(0, 1 - smoothstep01((eu - 0.63) / 0.18)) : 1
+                const blowOut = eu >= 0.63 ? smoothstep01(Math.min(1, (eu - 0.63) / 0.14)) : 0
+                drawHdTargetedTentacle(kx - Math.round(16 * scale), waterY, headX - Math.round((8 + blowOut * 22) * scale), Math.max(16, waterY - Math.round((27 - blowOut * 12) * scale)), braceEnv, recoilTremor, -1, -1, 1.1, 1.15, 1.04)
+                drawHdTargetedTentacle(kx + Math.round(16 * scale), waterY, headX + Math.round((8 + blowOut * 22) * scale), Math.max(16, waterY - Math.round((27 - blowOut * 12) * scale)), braceEnv, recoilTremor, 1, -1, 2.7, 1.15, 1.04)
+                if (eu >= 0.40 && eu < 0.62) {
+                    const clubReach = eu < 0.47 ? easeOutCubic((eu - 0.40) / 0.07) : Math.max(0, 1 - smoothstep01((eu - 0.47) / 0.15))
+                    drawHdTargetedTentacle(kx, waterY, Math.round(headX + atkDir * 6 * scale), Math.max(14, waterY - Math.round(33 * scale)), clubReach, recoilTremor, atkDir, -1, 0.3, 0.85, 1.14)
+                }
+            } else if (ek === "kraken_abyssal_grasp" && eu >= 0.12 && eu < 0.76) {
+                const atkDir = life.encounterDashDir
+                if (eu < 0.26) {
+                    const uReach = eu < 0.18 ? easeOutCubic((eu - 0.12) / 0.06) : Math.max(0, 1 - smoothstep01((eu - 0.18) / 0.08))
+                    const tipX = Math.max(20, Math.min(artW - 20, fx + atkDir * 14))
+                    const tipY = Math.max(14, fy + 1)
+                    drawHdTargetedTentacle(kx - atkDir * Math.round(14 * scale), waterY, tipX - 4, tipY + 3, uReach, 0.9, (-atkDir) as 1 | -1, -1, 0.4, 1.15, 1.05)
+                    drawHdTargetedTentacle(kx + atkDir * Math.round(12 * scale), waterY, tipX + 4, tipY - 2, uReach, 0.9, atkDir, -1, 2.0, 1.0, 0.98)
+                }
+                if (eu >= 0.24 && eu < 0.50) {
+                    const guardSpotX = Math.max(20, Math.min(artW - 20, life.encounterOriginX + atkDir * 15))
+                    const guardSpotY = Math.max(14, life.encounterOriginY - 1)
+                    if (eu < 0.38) {
+                        const s1 = eu < 0.30 ? easeOutCubic((eu - 0.24) / 0.06) : Math.max(0, 1 - smoothstep01((eu - 0.31) / 0.07))
+                        drawHdTargetedTentacle(kx + atkDir * Math.round(13 * scale), waterY, guardSpotX, guardSpotY, s1, 1.8, atkDir, -1, 0.7, 0.95, 1.16)
+                        drawHdTargetedTentacle(kx, waterY, guardSpotX - atkDir * 4, guardSpotY + 3, s1, 1.8, (-atkDir) as 1 | -1, -1, 2.4, 1.1, 1.08)
+                    }
+                    if (eu >= 0.34) {
+                        const s2 = eu < 0.41 ? easeOutCubic((eu - 0.34) / 0.07) : Math.max(0, 1 - smoothstep01((eu - 0.42) / 0.08))
+                        drawHdTargetedTentacle(kx - atkDir * Math.round(15 * scale), waterY, Math.round(life.encounterOriginX), Math.round(Math.min(waterY - 4, Math.min(hzTop - 8, life.encounterOriginY + 10))), s2, 1.4, (-atkDir) as 1 | -1, -1, 1.5, 1.05, 1.18)
+                    }
+                }
+                if (eu >= 0.48 && eu < 0.74) {
+                    const reachSw = eu < 0.55 ? easeOutCubic((eu - 0.48) / 0.07) : eu < 0.67 ? 1 : 0
+                    const swSlice = eu >= 0.67 ? (eu - 0.67) * life.encounterDur : -1
+                    if (reachSw > 0.02 || (swSlice >= 0 && swSlice < 2.2)) {
+                        drawHdTargetedTentacle(kx - Math.round(18 * scale), waterY, Math.max(20, Math.min(artW - 20, fx - atkDir * 12)), Math.max(15, fy + 2), reachSw, recoilTremor, -1, swSlice, 1.1, 1.25, 1.04)
+                        drawHdTargetedTentacle(kx + Math.round(18 * scale), waterY, Math.max(20, Math.min(artW - 20, fx + atkDir * 4)), Math.max(15, fy - 3), reachSw, recoilTremor, 1, swSlice, 2.6, 1.15, 0.98)
+                    }
+                }
+            } else if (ek === "kraken_void_barrage" && eu >= 0.14 && eu < 0.80) {
+                const castEnv = eu < 0.24 ? easeOutCubic((eu - 0.14) / 0.10) : eu >= 0.71 ? Math.max(0, 1 - smoothstep01((eu - 0.71) / 0.09)) : 1
+                const blowOut = eu >= 0.71 ? smoothstep01(Math.min(1, (eu - 0.71) / 0.09)) : 0
+                const leftCircleX = Math.max(18, headX - Math.round(23 * scale))
+                const rightCircleX = Math.min(artW - 18, headX + Math.round(23 * scale))
+                const sideY = Math.max(15, waterY - Math.round(17 * scale))
+                drawHdTargetedTentacle(kx - Math.round(20 * scale), waterY, Math.round(leftCircleX - blowOut * 12 * scale), Math.round(sideY + blowOut * 8), castEnv, recoilTremor, -1, -1, 0.8, 1.15, 1.04, krakenCastLevel)
+                drawHdTargetedTentacle(kx + Math.round(20 * scale), waterY, Math.round(rightCircleX + blowOut * 12 * scale), Math.round(sideY + blowOut * 8), castEnv, recoilTremor, 1, -1, 2.4, 1.15, 1.04, krakenCastLevel)
+            } else if (ek === "kraken_maelstrom_sigil" && eu >= 0.24 && eu < 0.76) {
+                const chanEnv = eu < 0.36 ? easeOutCubic((eu - 0.24) / 0.12) : eu >= 0.68 ? Math.max(0, 1 - smoothstep01((eu - 0.68) / 0.08)) : 1
+                const blowOut = eu >= 0.68 ? smoothstep01(Math.min(1, (eu - 0.68) / 0.08)) : 0
+                const cY = Math.max(14, waterY - Math.round(24 * scale))
+                drawHdTargetedTentacle(kx - Math.round(18 * scale), waterY, headX - Math.round((18 + blowOut * 14) * scale), Math.round(cY + blowOut * 9), chanEnv, recoilTremor, -1, -1, 1.0, 1.2, 1.06, krakenCastLevel)
+                drawHdTargetedTentacle(kx + Math.round(18 * scale), waterY, headX + Math.round((18 + blowOut * 14) * scale), Math.round(cY + blowOut * 9), chanEnv, recoilTremor, 1, -1, 2.7, 1.2, 1.06, krakenCastLevel)
+            } else if (ek === "kraken_multicast_armageddon" && eu >= 0.12 && eu < 0.80) {
+                const armEnv = eu < 0.22 ? easeOutCubic((eu - 0.12) / 0.10) : eu >= 0.70 ? Math.max(0, 1 - smoothstep01((eu - 0.70) / 0.10)) : 1
+                const blowOut = eu >= 0.70 ? smoothstep01(Math.min(1, (eu - 0.70) / 0.10)) : 0
+                const cY = Math.max(14, waterY - Math.round(24 * scale))
+                drawHdTargetedTentacle(kx - Math.round(24 * scale), waterY, headX - Math.round((24 + blowOut * 14) * scale), Math.round(cY + 4 + blowOut * 8), armEnv, recoilTremor, -1, -1, 0.7, 1.25, 1.08, krakenCastLevel)
+                drawHdTargetedTentacle(kx + Math.round(24 * scale), waterY, headX + Math.round((24 + blowOut * 14) * scale), Math.round(cY + 4 + blowOut * 8), armEnv, recoilTremor, 1, -1, 2.3, 1.25, 1.08, krakenCastLevel)
+                drawHdTargetedTentacle(kx - Math.round(12 * scale), waterY, headX - Math.round((12 + blowOut * 9) * scale), Math.max(12, Math.round(cY - 5 + blowOut * 7)), armEnv, recoilTremor, -1, -1, 1.5, 0.95, 0.98, krakenCastLevel)
+                drawHdTargetedTentacle(kx + Math.round(12 * scale), waterY, headX + Math.round((12 + blowOut * 9) * scale), Math.max(12, Math.round(cY - 5 + blowOut * 7)), armEnv, recoilTremor, 1, -1, 3.1, 0.95, 0.98, krakenCastLevel)
+            } else if (
+                (ek === "kraken_blood_monolith_eruption" ||
+                    ek === "kraken_sigil_guillotine_snare" ||
+                    ek === "kraken_abyssal_cyclone_phantasm" ||
+                    ek === "kraken_eldritch_armory_rain") &&
+                eu >= 0.12 &&
+                eu < 0.79
+            ) {
+                const armEnv = eu < 0.22 ? easeOutCubic((eu - 0.12) / 0.10) : eu >= 0.67 ? Math.max(0, 1 - smoothstep01((eu - 0.67) / 0.12)) : 1
+                const blowOut = eu >= 0.67 ? smoothstep01(Math.min(1, (eu - 0.67) / 0.12)) : 0
+                const cY = Math.max(13, waterY - Math.round(25 * scale))
+                drawHdTargetedTentacle(kx - Math.round(22 * scale), waterY, headX - Math.round((23 + blowOut * 12) * scale), Math.round(cY + blowOut * 8), armEnv, recoilTremor, -1, -1, 0.8, 1.2, 1.06, krakenCastLevel)
+                drawHdTargetedTentacle(kx + Math.round(22 * scale), waterY, headX + Math.round((23 + blowOut * 12) * scale), Math.round(cY + blowOut * 8), armEnv, recoilTremor, 1, -1, 2.4, 1.2, 1.06, krakenCastLevel)
+            } else if (ek === "kraken_eldritch_vortex_tempest" && eu >= 0.12 && eu < 0.78) {
+                const armEnv = eu < 0.22 ? easeOutCubic((eu - 0.12) / 0.10) : eu >= 0.68 ? Math.max(0, 1 - smoothstep01((eu - 0.68) / 0.10)) : 1
+                const blowOut = eu >= 0.68 ? smoothstep01(Math.min(1, (eu - 0.68) / 0.10)) : 0
+                const cY = Math.max(13, waterY - Math.round(25 * scale))
+                drawHdTargetedTentacle(kx - Math.round(23 * scale), waterY, headX - Math.round((22 + blowOut * 12) * scale), Math.round(cY + blowOut * 9), armEnv, recoilTremor, -1, -1, 1.1, 1.2, 1.06, krakenCastLevel)
+                drawHdTargetedTentacle(kx + Math.round(23 * scale), waterY, headX + Math.round((22 + blowOut * 12) * scale), Math.round(cY + blowOut * 9), armEnv, recoilTremor, 1, -1, 2.7, 1.2, 1.06, krakenCastLevel)
+            } else if (ek === "kraken_necrotic_prism_cataclysm" && eu >= 0.12 && eu < 0.80) {
+                const armEnv = eu < 0.22 ? easeOutCubic((eu - 0.12) / 0.10) : eu >= 0.70 ? Math.max(0, 1 - smoothstep01((eu - 0.70) / 0.10)) : 1
+                const blowOut = eu >= 0.70 ? smoothstep01(Math.min(1, (eu - 0.70) / 0.10)) : 0
+                const lMirrorShatter = eu >= 0.45 ? smoothstep01(Math.min(1, (eu - 0.45) / 0.08)) : 0
+                const cY = Math.max(12, waterY - Math.round(27 * scale))
+                drawHdTargetedTentacle(kx - Math.round(24 * scale), waterY, headX - Math.round((23 + (blowOut + lMirrorShatter) * 10) * scale), Math.round(cY + (blowOut + lMirrorShatter) * 7), armEnv * (1 - lMirrorShatter * 0.45), recoilTremor, -1, -1, 0.7, 1.22, 1.06, krakenCastLevel)
+                drawHdTargetedTentacle(kx + Math.round(24 * scale), waterY, headX + Math.round((23 + blowOut * 12) * scale), Math.round(cY + blowOut * 8), armEnv, recoilTremor, 1, -1, 2.3, 1.22, 1.06, krakenCastLevel)
+            } else if ((ek === "kraken_bloodstorm_orbitals" || ek === "kraken_ink_rune_cataclysm" || ek === "kraken_tentacle_swarm_ring") && eu >= 0.10 && eu < 0.86) {
+                const breakAt = ek === "kraken_bloodstorm_orbitals" ? 0.78 : ek === "kraken_ink_rune_cataclysm" ? 0.76 : 0.74
+                const armEnv = eu < 0.20 ? easeOutCubic((eu - 0.10) / 0.10) : eu >= breakAt ? Math.max(0, 1 - smoothstep01((eu - breakAt) / 0.10)) : 1
+                const blowOut = eu >= breakAt ? smoothstep01(Math.min(1, (eu - breakAt) / 0.10)) : 0
+                const cY = Math.max(12, waterY - Math.round(26 * scale))
+                drawHdTargetedTentacle(kx - Math.round(24 * scale), waterY, headX - Math.round((22 + blowOut * 11) * scale), Math.round(cY + blowOut * 8), armEnv, recoilTremor, -1, -1, 0.9, 1.22, 1.06, krakenCastLevel)
+                drawHdTargetedTentacle(kx + Math.round(24 * scale), waterY, headX + Math.round((22 + blowOut * 11) * scale), Math.round(cY + blowOut * 8), armEnv, recoilTremor, 1, -1, 2.5, 1.22, 1.06, krakenCastLevel)
+            } else if (ek === "scythe_triple_combo" && eu >= 0.235 && eu < 0.83) {
+                const adTrip = life.encounterDashDir
+                if (eu >= 0.235 && eu < 0.315) {
+                    const wU = (eu - 0.235) / 0.08
+                    const wEnv = wU < 0.45 ? easeOutCubic(wU / 0.45) : Math.max(0, 1 - smoothstep01((wU - 0.45) / 0.55))
+                    drawHdTargetedTentacle(kx + adTrip * Math.round(14 * scale), waterY, Math.max(18, Math.min(artW - 18, fx - adTrip * 8)), Math.max(14, fy + 2), wEnv, recoilTremor, adTrip, -1, 0.8, 1.25, 1.06)
+                }
+                if (eu >= 0.335 && eu < 0.415) {
+                    const gU = (eu - 0.335) / 0.08
+                    const gEnv = gU < 0.42 ? easeOutCubic(gU / 0.42) : Math.max(0, 1 - smoothstep01((gU - 0.42) / 0.58))
+                    const pX = headX - adTrip * Math.round(8 * scale)
+                    const pY = Math.max(14, waterY - Math.round(22 * scale))
+                    drawHdTargetedTentacle(kx - Math.round(14 * scale), waterY, pX - 4, pY, gEnv, recoilTremor, -1, -1, 0.9, 1.0, 1.1)
+                    drawHdTargetedTentacle(kx + Math.round(14 * scale), waterY, pX + 5, pY + 2, gEnv, recoilTremor, 1, -1, 2.2, 1.0, 1.1)
+                }
+                if (life.scytheComboOutcome === "counter_attack" && eu >= 0.62 && eu < 0.83) {
+                    const thrustEnv = eu < 0.72 ? easeOutCubic((eu - 0.62) / 0.10) : Math.max(0, 1 - smoothstep01((eu - 0.72) / 0.11))
+                    const tx0 = Math.round(fx + grabSide * 10)
+                    const ty0 = Math.round(fy + 3)
+                    drawHdTargetedTentacle(kx - Math.round(16 * scale), waterY, tx0 - 6, ty0, thrustEnv, recoilTremor, -1, -1, 1.1, 1.35, 1.08)
+                    drawHdTargetedTentacle(kx + Math.round(16 * scale), waterY, tx0 + 6, ty0 - 2, thrustEnv, recoilTremor, 1, -1, 2.9, 1.35, 1.08)
+                }
+            } else if (ek === "kraken_combo_strings" && eu >= 0.12 && eu < 0.66) {
+                const threatDirK = (headX >= fx ? 1 : -1) as 1 | -1
+                if (life.krakenComboString === "leviathan_crush") {
+                    if (eu < 0.29) {
+                        const r1 = eu < 0.21 ? easeOutCubic((eu - 0.12) / 0.09) : Math.max(0, 1 - (eu - 0.21) / 0.08)
+                        drawHdTargetedTentacle(kx + grabSide * Math.round(15 * scale), waterY, Math.round(fx + threatDirK * 15), fy - 1, r1, recoilTremor, grabSide, -1, 0.6, 1.25, 1.06)
+                    } else if (eu < 0.46) {
+                        const r2 = eu < 0.38 ? easeOutCubic((eu - 0.29) / 0.09) : Math.max(0, 1 - (eu - 0.38) / 0.08)
+                        const decoyX = Math.round(life.encounterOriginX)
+                        const decoyY = Math.round(life.encounterOriginY)
+                        drawHdTargetedTentacle(kx - Math.round(21 * scale), waterY, decoyX - 7, decoyY, r2, recoilTremor, -1, -1, 1.2, 1.2, 1.15)
+                        drawHdTargetedTentacle(kx + Math.round(21 * scale), waterY, decoyX + 7, decoyY, r2, recoilTremor, 1, -1, 2.7, 1.2, 1.15)
+                    } else {
+                        const r3 = eu < 0.56 ? easeOutCubic((eu - 0.46) / 0.10) : Math.max(0, 1 - (eu - 0.56) / 0.10)
+                        drawHdTargetedTentacle(kx - Math.round(14 * scale), waterY, Math.round(fx + threatDirK * 12) - 4, fy, r3, recoilTremor, -1, -1, 1.8, 1.45, 1.25)
+                        drawHdTargetedTentacle(kx + Math.round(14 * scale), waterY, Math.round(fx + threatDirK * 12) + 4, fy, r3, recoilTremor, 1, -1, 3.4, 1.45, 1.25)
+                    }
+                } else if (eu >= 0.14 && eu < 0.62) {
+                    const armE = eu < 0.24 ? easeOutCubic((eu - 0.14) / 0.10) : eu >= 0.55 ? Math.max(0, 1 - (eu - 0.55) / 0.07) : 1
+                    drawHdTargetedTentacle(kx - Math.round(22 * scale), waterY, headX - Math.round(21 * scale), Math.max(15, waterY - Math.round(18 * scale)), armE, recoilTremor, -1, -1, 0.9, 1.15, 1.02)
+                    drawHdTargetedTentacle(kx + Math.round(22 * scale), waterY, headX + Math.round(21 * scale), Math.max(15, waterY - Math.round(18 * scale)), armE, recoilTremor, 1, -1, 2.5, 1.15, 1.02)
+                }
+            }
+        }
+
+        // 7. Soft HD Waterline Foam Collar hugging the head OR individual emerging tentacles when head is submerged
+        if (pose.headVis >= 0.22) {
+            const baseFoamSpan = (11 + pose.headVis * 7.5 + (pose.lOuterH > 5 ? 5.5 : 0)) * scale
+            drawHdWaterlineFoam(kx, waterY, baseFoamSpan, 0.65 + pose.headVis * 0.22)
+        } else {
+            if (pose.lMidH > 1.8) drawHdWaterlineFoam(kx + pose.lMidDx * scale, waterY, 5.2 * scale, 0.68)
+            if (pose.rMidH > 1.8) drawHdWaterlineFoam(kx + pose.rMidDx * scale, waterY, 5.2 * scale, 0.68)
+            if (pose.lOuterH > 1.8) drawHdWaterlineFoam(kx + pose.lOuterDx * scale, waterY, 4.8 * scale, 0.64)
+            if (pose.rOuterH > 1.8) drawHdWaterlineFoam(kx + pose.rOuterDx * scale, waterY, 4.8 * scale, 0.64)
+            if (pose.cArmH > 1.8) drawHdWaterlineFoam(kx, waterY, 5.5 * scale, 0.70)
+        }
+    }
+
+    if (curMaxHx < curMinHx || curMaxHy < curMinHy) {
+        flushStaleDirty()
+        return
+    }
+
+    // Single-pass disintegration, fissure burn, ember lofting & beam sear post-filter over final non-zero visible pixels
+    if (isDomainPocket && (disProg > 0.005 || beamSear > 0.06)) {
+        const thresh = Math.pow(disProg, 0.88) * 1.48
+        const timeStep = Math.floor(t * 28)
+        const maxRadial = Math.max(12, 64 * scale)
+        const maxBeamDist = 30 * scale
+        const beamSpan = Math.max(6, 32 * scale)
+        const C_WHITECORE = pack("#FFFFFF")
+        const C_ASH_SOOT = pack("#16101A")
+        const scanMinHy = curMinHy
+        const scanMaxHy = curMaxHy
+        for (let hy = scanMinHy; hy <= scanMaxHy; hy++) {
+            const rowOff = hy * hdW
+            const ay = hy / R
+            const yNorm = Math.max(0, Math.min(1, (ay - domTopY) / domSpanY))
+            const yTerm = (1 - yNorm) * 0.34
+            for (let hx = curMinHx; hx <= curMaxHx; hx++) {
+                const idx = rowOff + hx
+                const col = u32[idx]
+                if (col === 0) continue
+                const ax = hx / R
+                if (disProg > 0.005) {
+                    const radialFocus = Math.max(0, 1 - Math.abs(ax - DomainKin.dkX) / maxRadial)
+                    const chunkGrain = hdHash(hx >> 2, hy >> 2, 73)
+                    const fineGrain = hdHash(hx, hy, 97)
+                    const crackWave =
+                        Math.abs(Math.sin(ax * 0.38 + ay * 0.24 - t * 2.8) * Math.cos(ax * 0.22 - ay * 0.35 + 1.1))
+                    const nVal =
+                        chunkGrain * 0.34 +
+                        fineGrain * 0.24 +
+                        crackWave * 0.18 +
+                        yTerm +
+                        (1 - radialFocus) * 0.20
+                    if (thresh > nVal + 0.16) {
+                        u32[idx] = 0
+                    } else if (thresh > nVal + 0.07) {
+                        // Detach and loft disintegrating ember/ash pixels cleanly upward off the Kraken carapace
+                        u32[idx] = 0
+                        if (((hx * 7 + hy * 13 + timeStep) & 3) === 0) {
+                            const liftHd = Math.max(1, Math.round((1.5 + (thresh - nVal) * 20) * R))
+                            const targetHy = Math.max(0, hy - liftHd)
+                            const targetIdx = targetHy * hdW + hx
+                            if (u32[targetIdx] === 0) {
+                                const emberCol =
+                                    ((hx + hy + timeStep) & 3) === 0
+                                        ? C_WHITECORE
+                                        : ((hx ^ hy) & 1) === 0
+                                          ? P_DOM.crimsonBright
+                                          : P_DOM.steelEdge
+                                u32[targetIdx] = emberCol
+                                if (targetHy < curMinHy) curMinHy = targetHy
+                            }
+                        }
+                    } else if (thresh > nVal + 0.015) {
+                        u32[idx] = ((hx + hy + timeStep) & 1) === 0 ? C_WHITECORE : P_DOM.goldWhite
+                    } else if (thresh > nVal - 0.055) {
+                        u32[idx] = ((hx ^ hy) & 1) === 0 ? P_DOM.crimsonBright : P_DOM.steelEdge
+                    } else if (thresh > nVal - 0.13) {
+                        u32[idx] =
+                            ((hx + hy + timeStep) & 3) === 0
+                                ? C_ASH_SOOT
+                                : mixPacked(col, P_DOM.crimsonBright, 0.56)
+                    } else if (beamSear > 0.06) {
+                        const adx = Math.abs(ax - DomainKin.dkX)
+                        if (adx < maxBeamDist) {
+                            const isDarkLine = col === P.outline || col === P.abyssBlack
+                            const mixFrac = (isDarkLine ? 0.20 : 0.52) * beamSear * (1 - adx / beamSpan)
+                            u32[idx] = mixPacked(col, ((hx + hy) & 1) === 0 ? C_WHITECORE : P_DOM.crimsonBright, mixFrac)
+                        }
+                    }
+                } else {
+                    const adx = Math.abs(ax - DomainKin.dkX)
+                    if (adx < maxBeamDist) {
+                        const isDarkLine = col === P.outline || col === P.abyssBlack
+                        const mixFrac = (isDarkLine ? 0.24 : 0.64) * beamSear * (1 - adx / beamSpan)
+                        u32[idx] = mixPacked(col, ((hx + hy) & 1) === 0 ? P_DOM.steelEdge : P_DOM.crimsonBright, mixFrac)
+                    }
                 }
             }
         }
     }
 
-    // 4. Sweeping Delta Mantle Fin Bioluminescent Nodes + Gill Siphon Vent Embers
-    if (vr >= headH * 0.38) {
-        const finMidRow = Math.round(headH * 0.25)
-        const finMidRf = finMidRow / headH
-        const finProg = (finMidRf - 0.08) / 0.38
-        const finShape = Math.sin(Math.pow(finProg, 0.52) * Math.PI)
-        const finExt = Math.max(2, Math.round(finShape * (12.2 + roarClamp * 2.8) * hScale))
-        const hwApprox = Math.round(0.92 * headHalfMax)
-        for (const fSign of [-1, 1] as const) {
-            const nodeX = headCx + fSign * (hwApprox + finExt * 0.88)
-            const nodeY = headTop + finMidRow
-            if (nodeY < hy) {
-                plotArt(nodeX, nodeY, castAmt > 0.22 ? "#CBD5E1" : flareEyes || roarClamp > 0.2 ? "#FFE4E8" : "#FF2A42", 0.74, 1)
-            }
-        }
-    }
+    const hadPrev = hdKrakenDirtyX1 >= hdKrakenDirtyX0 && hdKrakenDirtyY1 >= hdKrakenDirtyY0
+    const putX0 = hadPrev ? Math.min(hdKrakenDirtyX0, curMinHx) : curMinHx
+    const putY0 = hadPrev ? Math.min(hdKrakenDirtyY0, curMinHy) : curMinHy
+    const putX1 = hadPrev ? Math.max(hdKrakenDirtyX1, curMaxHx) : curMaxHx
+    const putY1 = hadPrev ? Math.max(hdKrakenDirtyY1, curMaxHy) : curMaxHy
+    hdCtx.putImageData(hdKrakenImgData, 0, 0, putX0, putY0, putX1 - putX0 + 1, putY1 - putY0 + 1)
 
-    // 6. Domain Expansion Pectoral Chest Sternum Rune Core Glow
-    if (isDomainPocket && overallAlpha > 0.1) {
-        const chestCoreY = hy + Math.round(2.4 * scale)
-        plotArt(headCx, chestCoreY, castAmt > 0.2 ? "#CBD5E1" : "#FFE4E8", 0.82, 1)
-        plotArt(headCx, chestCoreY + 1.2, "#EF233C", 0.62, 1)
-    }
-
+    const curW = curMaxHx - curMinHx + 1
+    const curH = curMaxHy - curMinHy + 1
+    ctx.save()
+    ctx.imageSmoothingEnabled = false
+    ctx.globalAlpha = overallAlpha
+    ctx.drawImage(
+        hdCanvas,
+        curMinHx,
+        curMinHy,
+        curW,
+        curH,
+        drawX + (curMinHx / hdW) * drawW,
+        drawY + (curMinHy / hdH) * drawH,
+        (curW / hdW) * drawW,
+        (curH / hdH) * drawH
+    )
     ctx.restore()
+
+    hdKrakenDirtyX0 = curMinHx
+    hdKrakenDirtyY0 = curMinHy
+    hdKrakenDirtyX1 = curMaxHx
+    hdKrakenDirtyY1 = curMaxHy
 }
 
 function drawHdFloatingFigureOverlay(
@@ -13812,7 +16231,7 @@ function drawHdFloatingFigureOverlay(
             euAura < 0.95)
     const isDivineMode =
         (puTimeline.active && puTimeline.divineShift >= 0.45) ||
-        (life.encounterActive && ekAura === "sovereign_domain_expansion" && euAura >= 0.04 && euAura < 0.92)
+        (life.encounterActive && ekAura === "sovereign_domain_expansion" && euAura >= 0.04 && euAura < 0.965)
 
     const isRitualAura =
         !life.encounterActive &&
@@ -13831,11 +16250,12 @@ function drawHdFloatingFigureOverlay(
                 (ekAura === "gate_barrage" && euAura >= 0.10 && euAura < 0.88) ||
                 (ekAura === "sovereign_apocalypse" && euAura >= 0.08 && euAura < 0.90) ||
                 (ekAura === "sovereign_scythe_judgement" && euAura >= 0.08 && euAura < 0.90) ||
-                (ekAura === "sovereign_domain_expansion" && euAura >= 0.04 && euAura < 0.95) ||
+                (ekAura === "sovereign_domain_expansion" && euAura >= 0.04 && euAura < 0.978) ||
                 (ekAura === "sovereign_astral_orrery" && euAura >= 0.08 && euAura < 0.88) ||
                 (ekAura === "sovereign_runic_cataclysm" && euAura >= 0.08 && euAura < 0.88) ||
                 (ekAura === "sovereign_orb_detonation" && euAura >= 0.05 && euAura < 0.94) ||
                 (ekAura === "sovereign_inferno_sweep" && euAura >= 0.07 && euAura < 0.88) ||
+                (ekAura === "sovereign_fireball_throw" && euAura >= 0.06 && euAura < 0.90) ||
                 (ekAura === "abyssal_scythe" && euAura >= 0.08 && euAura < 0.86) ||
                 (ekAura === "boomerang_orbit" && euAura >= 0.14 && euAura < 0.84) ||
                 (ekAura === "abyssal_blink_flurry" && euAura >= 0.12 && euAura < 0.86) ||
@@ -14661,13 +17081,14 @@ function drawHdFloatingFigureOverlay(
             }
         }
 
-        // A. Upturned lunar-silver V-gorget collar frame & crisp collar horns
+        // A. Closed upturned lunar-silver V-gorget collar frame sealing the neckline cleanly above the chest core
         for (let dx = -2.8 * torsoWScale; dx <= 2.8 * torsoWScale; dx += s) {
-            const cRimY = colY + (1 - Math.abs(dx) / (2.9 * torsoWScale)) * 0.68
+            const absC = Math.abs(dx)
+            const cRimY = colY + (1 - absC / (2.9 * torsoWScale)) * 0.68
             plotLocal(colCx + dx, cRimY - 0.34, steelDarkHex, 0.94, 1)
-            plotLocal(colCx + dx, cRimY, Math.abs(dx) > 1.4 * torsoWScale ? steelBrightHex : steelMidHex, 0.97, 1)
-            plotLocal(colCx + dx, cRimY + 0.34, Math.abs(dx) < 0.54 ? eyeGlowHex : steelPlateHex, 0.94, 1)
-            plotLocal(colCx + dx, cRimY + 0.66, steelDarkHex, 0.92, 1)
+            plotLocal(colCx + dx, cRimY, absC > 1.45 * torsoWScale ? steelBrightHex : steelMidHex, 0.97, 1)
+            plotLocal(colCx + dx, cRimY + 0.34, absC < 0.48 * torsoWScale ? eyeGlowHex : steelPlateHex, 0.95, 1)
+            plotLocal(colCx + dx, cRimY + 0.66, steelDarkHex, 0.94, 1)
         }
         drawGlideWingBlade(colCx - 2.1 * torsoWScale, colY - 0.1, colCx - 3.3 * torsoWScale, colY - 1.5, 0.38, 0.90)
         drawGlideWingBlade(colCx + 2.1 * torsoWScale, colY - 0.1, colCx + 3.4 * torsoWScale, colY - 1.5, 0.40, 1.0)
@@ -14702,15 +17123,17 @@ function drawHdFloatingFigureOverlay(
         drawGlideWingSet(-4.4, -0.1, -1, 0.86, 0.88)
         drawGlideWingSet(4.6, 0.0, 1, 0.96, 1.0)
 
-        // C. Crisp 3/4 lunar-silver ribcage cuirass (positive-safe modulo keeps dark rib crevices sharp across the top!)
+        // C. Open 3/4 lunar-silver ribcage cuirass revealing the hollowed fiery Dullahan heart feeding up to the head
         for (let ly = -8.0; ly <= -0.1; ly += s) {
             const tu = (ly + 8.0) / 7.9
             const waistPinch = Math.exp(-Math.pow((tu - 0.74) / 0.24, 2)) * 1.40
             const halfW = (4.15 - tu * 1.20 - waistPinch + Math.max(0, tu - 0.74) * 5.0) * torsoWScale
-            const inFurnaceY = ly >= -7.65 && ly <= -1.95
-            const fu = Math.max(0, Math.min(1, (ly + 7.65) / 5.7))
+            const inFurnaceY = ly >= -7.35 && ly <= -1.95
+            const fu = Math.max(0, Math.min(1, (ly + 7.35) / 5.4))
+            // Hollowed ribcage opening framed cleanly below the closed collarbone armor
+            const cavityBulge = Math.sin(Math.pow(fu, 0.72) * Math.PI) * 1.82
             const furnaceHalf = inFurnaceY
-                ? (2.15 * Math.pow(1 - fu, 0.78) + (fu < 0.16 ? (fu / 0.16 - 1) * 0.5 : 0) + 0.32) * torsoWScale
+                ? (cavityBulge + (1 - fu) * 0.34) * torsoWScale
                 : -1
             for (let dx = -halfW; dx <= halfW; dx += s) {
                 const lx = chestCx + dx
@@ -14723,21 +17146,41 @@ function drawHdFloatingFigureOverlay(
                 let col = steelPlateHex
                 if (inFurnaceY && absV <= furnaceHalf) {
                     const normV = absV / Math.max(0.24, furnaceHalf)
-                    const isInterlockingSilverRib = isRibCrest && normV > 0.36 && fu > 0.08 && fu < 0.88
-                    if (isOuterRim) {
-                        col = steelDarkHex
-                    } else if (isInterlockingSilverRib) {
-                        col = normV < 0.56 ? "#FDA4AF" : vOff < 0 ? steelMidHex : steelBrightHex
-                    } else if (isRibSeam && normV > 0.42) {
-                        col = crimsonDeepHex
+                    // Sharp hollowed iron plate edge + inward-curving ribcage prongs framing an open dark fire chamber
+                    const isPlateBevel = normV > 0.87
+                    const isRibProng = isRibCrest && normV > 0.60 && fu > 0.17 && fu < 0.84
+                    if (isOuterRim || isPlateBevel) {
+                        col = normV > 0.94 ? "#09060C" : steelDarkHex
+                    } else if (isRibProng) {
+                        col = normV < 0.70 ? "#FECDD3" : vOff < 0 ? steelMidHex : steelBrightHex
                     } else {
-                        const heartDist = Math.hypot(vOff / Math.max(0.5, torsoWScale), (ly + 6.35) * 0.85)
-                        if (heartDist < 0.72) col = heartDist < 0.34 ? "#FF8599" : sigilHex
-                        else if (normV < 0.42 && fu < 0.76) col = sigilHex
-                        else if (normV < 0.70) col = eyeGlowHex
-                        else if (normV < 0.90) col = crimsonMidHex
-                        else col = crimsonDeepHex
+                        // Live flickering crimson-white Dullahan fire rising from the hollow chest core up into the collar
+                        const uRise = 1 - fu
+                        const flameCurl =
+                            Math.sin(uRise * 5.8 - t * 11.4 + ly * 0.35) * (0.28 + uRise * 0.42) +
+                            Math.cos(uRise * 9.2 - t * 15.6) * 0.16
+                        const fx = vOff - flameCurl
+                        const coreHeart = Math.hypot((vOff - flameCurl * 0.25) / Math.max(0.42, torsoWScale), (ly + 5.65) * 0.78)
+                        const tongue = Math.sin(uRise * 7.6 - t * 13.8 + fx * 2.4) * 0.22
+                        const breathBoost = (stanceVal === "idle" ? floatAnim.breathGlow : pulse) * 0.14
+                        const heat = Math.max(0, 1.08 - coreHeart * 0.46 - normV * 0.52) + tongue * 0.65 + breathBoost
+                        if (heat >= 0.88 && normV < 0.64) {
+                            col = eyeCoreHex
+                        } else if (heat >= 0.66 && normV < 0.76) {
+                            col = neckHotMidHex
+                        } else if (heat >= 0.44) {
+                            col = sigilHex
+                        } else if (heat >= 0.24) {
+                            col = eyeGlowHex
+                        } else if (normV < 0.80) {
+                            col = eyeTrailHex
+                        } else {
+                            col = normV > 0.84 ? "#18050D" : neckTipDarkHex
+                        }
                     }
+                } else if (inFurnaceY && absV <= furnaceHalf + 0.34 * torsoWScale) {
+                    // Crisp bright armor-plate rim lip bordering the open chest cavity so it reads as real split steel
+                    col = isRibSeam ? steelDarkHex : vOff < 0 ? steelMidHex : steelBrightHex
                 } else if (isOuterRim || isRibSeam) {
                     col = steelDarkHex
                 } else if (Math.abs(dx) > halfW * 0.40 && isRibCrest && tu < 0.70) {
@@ -14882,14 +17325,16 @@ function drawHdFloatingFigureOverlay(
         const leftSpBase = (absYaw < 0.24 ? -5.0 + cxShift : absYaw < 0.72 ? -4.4 + cxShift : -3.2 + pChest) + tileCenterFix
         const rightSpBase = (absYaw < 0.24 ? 5.0 + cxShift : absYaw < 0.72 ? 4.6 + cxShift : 3.4 + pChest) + tileCenterFix
 
-        // A. Upturned Gothic Lunar-Silver V-Gorget Collar Frame & Winged Collar Horns
+        // A. Closed Upturned Gothic Lunar-Silver V-Gorget Collar Frame sealing the neckline cleanly above the chest core
         const colY = -9.15 + pDy * 0.35
         const colCx = (absYaw < 0.24 ? cxShift : absYaw < 0.72 ? cxShift + 0.4 : pChest + 0.8) + tileCenterFix
         for (let dx = -2.8 * torsoWScale; dx <= 2.8 * torsoWScale; dx += s) {
-            const cRimY = colY + (1 - Math.abs(dx) / (2.9 * torsoWScale)) * 0.68
-            plotLocal(colCx + dx, cRimY - 0.32, steelDarkHex, 0.92, 1)
-            plotLocal(colCx + dx, cRimY, Math.abs(dx) > 1.5 * torsoWScale ? steelBrightHex : steelMidHex, 0.96, 1)
-            plotLocal(colCx + dx, cRimY + 0.34, Math.abs(dx) < 0.55 ? eyeGlowHex : steelPlateHex, 0.92, 1)
+            const absC = Math.abs(dx)
+            const cRimY = colY + (1 - absC / (2.9 * torsoWScale)) * 0.68
+            plotLocal(colCx + dx, cRimY - 0.32, steelDarkHex, 0.94, 1)
+            plotLocal(colCx + dx, cRimY, absC > 1.5 * torsoWScale ? steelBrightHex : steelMidHex, 0.97, 1)
+            plotLocal(colCx + dx, cRimY + 0.34, absC < 0.48 * torsoWScale ? eyeGlowHex : steelPlateHex, 0.95, 1)
+            plotLocal(colCx + dx, cRimY + 0.66, steelDarkHex, 0.94, 1)
         }
         drawHdRazorBlade(colCx - 2.3 * torsoWScale, colY - 0.1, colCx - 3.3 * torsoWScale, colY - 1.5, 0.38, 0.94, -1)
         drawHdRazorBlade(colCx + 2.3 * torsoWScale, colY - 0.1, colCx + 3.4 * torsoWScale, colY - 1.5, 0.38, 1.0, -1)
@@ -14929,7 +17374,7 @@ function drawHdFloatingFigureOverlay(
             drawShoulderWingSet(rightSpBase - 0.2, 1, rightShoulderScale, 1.0)
         }
 
-        // C. Sculpted Symmetrical Lunar-Silver Ribcage & Steady Molten Crimson V-Furnace Core (image_89e44abd / image_00d0df41, ZERO blinking)
+        // C. Open Sculpted Lunar-Silver Ribcage revealing the hollowed blazing Dullahan fire source feeding the head
         const sampleSymDx = (halfW: number, onPt: (dx: number) => void) => {
             onPt(0)
             for (let ax = s; ax <= halfW; ax += s) {
@@ -14941,17 +17386,18 @@ function drawHdFloatingFigureOverlay(
             const tu = (ly + 8.0) / 7.9
             const waistPinch = Math.exp(-Math.pow((tu - 0.74) / 0.24, 2)) * 1.45
             const halfW = (4.15 - tu * 1.25 - waistPinch + Math.max(0, tu - 0.74) * 5.2) * torsoWScale
-            // Wide pectoral V-heart tapering gracefully to a narrow waist furnace tip (y = -7.65 .. -1.95)
-            const inFurnaceY = ly >= -7.65 && ly <= -1.95
-            const fu = Math.max(0, Math.min(1, (ly + 7.65) / 5.7))
+            // Hollowed ribcage furnace framed cleanly below the closed collarbone armor
+            const inFurnaceY = ly >= -7.35 && ly <= -1.95
+            const fu = Math.max(0, Math.min(1, (ly + 7.35) / 5.4))
+            const cavityBulge = Math.sin(Math.pow(fu, 0.72) * Math.PI) * 1.88
             const furnaceHalf = inFurnaceY
-                ? (2.25 * Math.pow(1 - fu, 0.78) + (fu < 0.16 ? (fu / 0.16 - 1) * 0.55 : 0) + 0.34) * torsoWScale
+                ? (cavityBulge + (1 - fu) * 0.36) * torsoWScale
                 : -1
             sampleSymDx(halfW, (dx) => {
                 const lx = chestCx + dx
                 const absDx = Math.abs(dx)
-                // Curved overlapping metallic rib arches sweeping inward toward the glowing V-sternum
-                const ribCurve = (ly + 7.8 - Math.pow(absDx, 0.90) * 0.62) % 0.96
+                // Curved overlapping metallic rib arches sweeping inward around the parted chest cavity
+                const ribCurve = (((ly + 7.8 - Math.pow(absDx, 0.90) * 0.62) % 0.96) + 0.96) % 0.96
                 const isOuterRim = absDx > halfW - 0.26
                 const isRibSeam = ribCurve > 0.64
                 const isRibCrest = ribCurve < 0.32
@@ -14960,30 +17406,41 @@ function drawHdFloatingFigureOverlay(
                 let col = steelPlateHex
                 if (inFurnaceY && absDx <= furnaceHalf) {
                     const normV = absDx / Math.max(0.24, furnaceHalf)
-                    const isInterlockingSilverRib = isRibCrest && normV > 0.36 && fu > 0.08 && fu < 0.88
-                    const isDeepRibShadow = isRibSeam && normV > 0.42
-                    if (isOuterRim) {
-                        col = steelDarkHex
-                    } else if (isInterlockingSilverRib) {
-                        // Lunar-silver rib blades biting inward into the red chest furnace with warm crimson edge bounce
-                        col = normV < 0.56 ? "#FDA4AF" : dx < 0 && torsoWScale > 0.8 ? steelMidHex : steelBrightHex
-                    } else if (isDeepRibShadow) {
-                        col = crimsonDeepHex
+                    const isPlateBevel = normV > 0.87
+                    // Short beveled ribcage prongs curving partway into the dark open furnace mouth
+                    const isRibProng = isRibCrest && normV > 0.60 && fu > 0.17 && fu < 0.84
+                    if (isOuterRim || isPlateBevel) {
+                        col = normV > 0.94 ? "#09060C" : steelDarkHex
+                    } else if (isRibProng) {
+                        col = normV < 0.70 ? "#FECDD3" : dx < 0 && torsoWScale > 0.8 ? steelMidHex : steelBrightHex
                     } else {
-                        // Steady luminous molten crimson V-core (soft rose-crimson heart near upper sternum, never blinking white)
-                        const heartDist = Math.hypot(dx / Math.max(0.5, torsoWScale), (ly + 6.35) * 0.85)
-                        if (heartDist < 0.72) {
-                            col = heartDist < 0.34 ? "#FF8599" : sigilHex
-                        } else if (normV < 0.42 && fu < 0.76) {
+                        // Live flickering Dullahan fire source mirroring drawDullahanNeckFlame & rising into the collar
+                        const uRise = 1 - fu
+                        const flameCurl =
+                            Math.sin(uRise * 5.8 - t * 11.4 + ly * 0.35) * (0.28 + uRise * 0.42) +
+                            Math.cos(uRise * 9.2 - t * 15.6) * 0.16
+                        const fx = dx - flameCurl
+                        const coreHeart = Math.hypot((dx - flameCurl * 0.25) / Math.max(0.42, torsoWScale), (ly + 5.65) * 0.78)
+                        const tongue = Math.sin(uRise * 7.6 - t * 13.8 + fx * 2.4) * 0.22
+                        const breathBoost = (stanceVal === "idle" ? floatAnim.breathGlow : pulse) * 0.14
+                        const heat = Math.max(0, 1.08 - coreHeart * 0.46 - normV * 0.52) + tongue * 0.65 + breathBoost
+                        if (heat >= 0.88 && normV < 0.64) {
+                            col = eyeCoreHex
+                        } else if (heat >= 0.66 && normV < 0.76) {
+                            col = neckHotMidHex
+                        } else if (heat >= 0.44) {
                             col = sigilHex
-                        } else if (normV < 0.70) {
+                        } else if (heat >= 0.24) {
                             col = eyeGlowHex
-                        } else if (normV < 0.90) {
-                            col = crimsonMidHex
+                        } else if (normV < 0.80) {
+                            col = eyeTrailHex
                         } else {
-                            col = crimsonDeepHex
+                            col = normV > 0.84 ? "#18050D" : neckTipDarkHex
                         }
                     }
+                } else if (inFurnaceY && absDx <= furnaceHalf + 0.34 * torsoWScale) {
+                    // Bright metallic bevel lip bordering the open furnace doors
+                    col = isRibSeam ? steelDarkHex : torsoWScale > 0.8 && dx < 0 ? steelMidHex : steelBrightHex
                 } else if (isOuterRim || isRibSeam) {
                     col = steelDarkHex
                 } else if (isSpecFacet) {
@@ -15020,7 +17477,93 @@ function drawHdFloatingFigureOverlay(
         const armL = floatAnim.leftArmDy
         const armR = floatAnim.fireHandDy
         const armRx = absYaw < 0.72 ? floatAnim.fireHandDx : 0
-        if (stanceVal === "idle") {
+        const isFireballThrowPose = life.encounterActive && ekAura === "sovereign_fireball_throw" && euAura >= 0.04 && euAura < 0.68
+        if (isFireballThrowPose) {
+            const lerpN = (a: number, b: number, u: number) => a + (b - a) * u
+            let fElX = 7.0
+            let fElY = -7.2
+            let fHaX = 8.6
+            let fHaY = -9.8
+            let bElX = -7.2
+            let bElY = -3.2
+            let bHaX = -7.2
+            let bHaY = -0.8
+
+            if (euAura < 0.06) {
+                const su = Math.max(0, Math.min(1, (euAura - 0.02) / 0.04))
+                const sEase = su * su * (3 - 2 * su)
+                fElX = lerpN(7.8, 7.0, sEase)
+                fElY = lerpN(-3.0, -7.2, sEase)
+                fHaX = lerpN(9.2, 8.6, sEase)
+                fHaY = lerpN(-5.5, -9.8, sEase)
+            } else if (euAura < 0.24) {
+                // Stage A: Small fireball held forward in front palm
+            } else if (euAura < 0.32) {
+                // Stage B: Smoothly lift both arms outward and up above the head to hold the growing fireball with two hands
+                const lu = (euAura - 0.24) / 0.08
+                const lEase = lu * lu * (3 - 2 * lu)
+                const arcOut = Math.sin(lEase * Math.PI) * 1.4
+                fElX = lerpN(7.0, 7.6, lEase) + arcOut * 0.6
+                fElY = lerpN(-7.2, -11.0, lEase)
+                fHaX = lerpN(8.6, 4.0, lEase) + arcOut
+                fHaY = lerpN(-9.8, -15.4, lEase)
+                bElX = lerpN(-7.2, -7.4, lEase) - arcOut * 0.6
+                bElY = lerpN(-3.2, -11.0, lEase)
+                bHaX = lerpN(-7.2, -3.6, lEase) - arcOut
+                bHaY = lerpN(-0.8, -15.4, lEase)
+            } else if (euAura < 0.44) {
+                // Stage C: Holding the growing fireball overhead with BOTH hands
+                fElX = 7.6
+                fElY = -11.0
+                fHaX = 4.0
+                fHaY = -15.4
+                bElX = -7.4
+                bElY = -11.0
+                bHaX = -3.6
+                bHaY = -15.4
+            } else if (euAura < 0.57) {
+                // Stage D: Aiming Lock-On Pause — poises forward slightly with both hands cradling the full Black Flame overhead to line up target
+                const au = Math.min(1, (euAura - 0.44) / 0.08)
+                const aEase = au * au * (3 - 2 * au)
+                fElX = lerpN(7.6, 8.2, aEase)
+                fElY = lerpN(-11.0, -10.6, aEase)
+                fHaX = lerpN(4.0, 4.8, aEase)
+                fHaY = lerpN(-15.4, -15.0, aEase)
+                bElX = lerpN(-7.4, -6.8, aEase)
+                bElY = lerpN(-11.0, -10.6, aEase)
+                bHaX = lerpN(-3.6, -2.8, aEase)
+                bHaY = lerpN(-15.4, -15.0, aEase)
+            } else if (euAura < 0.62) {
+                // Stage E: Pull both raised arms back behind the crown in windup
+                const wu = (euAura - 0.57) / 0.05
+                const wEase = wu * wu * (3 - 2 * wu)
+                fElX = lerpN(8.2, 2.2, wEase)
+                fElY = lerpN(-10.6, -11.2, wEase)
+                fHaX = lerpN(4.8, -2.6, wEase)
+                fHaY = lerpN(-15.0, -14.2, wEase)
+                bElX = lerpN(-6.8, -7.2, wEase)
+                bElY = lerpN(-10.6, -10.8, wEase)
+                bHaX = lerpN(-2.8, -6.6, wEase)
+                bHaY = lerpN(-15.0, -13.6, wEase)
+            } else {
+                // Stage F: Powerful forward throw whip & release
+                const tu = Math.min(1, (euAura - 0.62) / 0.028)
+                const tEase = 1 - Math.pow(1 - tu, 3)
+                fElX = lerpN(2.2, 7.8, tEase)
+                fElY = lerpN(-11.2, -5.8, tEase)
+                fHaX = lerpN(-2.6, 11.0, tEase)
+                fHaY = lerpN(-14.2, -6.2, tEase)
+                bElX = lerpN(-7.2, -7.6, tEase)
+                bElY = lerpN(-10.8, -1.8, tEase)
+                bHaX = lerpN(-6.6, -8.2, tEase)
+                bHaY = lerpN(-13.6, 0.2, tEase)
+            }
+
+            drawHdArmSegment(4.8 + tileCenterFix, -5.6, fElX + tileCenterFix, fElY, 0.60, 1, 1.0, 1, true)
+            drawHdArmSegment(fElX + tileCenterFix, fElY, fHaX + tileCenterFix, fHaY, 0.54, 1, 1.0, 2, false)
+            drawHdArmSegment(-4.8 + tileCenterFix, -5.4, bElX + tileCenterFix, bElY, 0.58, -1, 0.94, 1, true)
+            drawHdArmSegment(bElX + tileCenterFix, bElY, bHaX + tileCenterFix, bHaY, 0.52, -1, 0.94, 2, false)
+        } else if (stanceVal === "idle") {
             if (absYaw < 0.24) {
                 drawHdArmSegment(-5.2 + tileCenterFix, -5.4, -7.4 + tileCenterFix, -3.0 + armL, 0.62, -1, 0.96, 1, true)
                 drawHdArmSegment(-7.4 + tileCenterFix, -3.0 + armL, -7.5 + tileCenterFix, 0.1 + armL, 0.56, -1, 0.96, 2, false)
@@ -15185,6 +17728,46 @@ function drawHdFloatingFigureOverlay(
         const flameHandY = (absYaw < 0.24 ? -6.0 : absYaw < 0.72 ? -6.0 : -5.0) + floatAnim.fireHandDy
         drawHandFireball(flameHandX, flameHandY, absYaw < 0.72 ? 1.0 : 0.9, 1.0)
         plotLocal(absYaw < 0.24 ? -8.0 : absYaw < 0.72 ? -7.0 : -5.0, (absYaw < 0.24 ? 0.0 : -1.0) + floatAnim.leftArmDy, steelBrightHex, 0.84, 1)
+    } else if (life.encounterActive && ekAura === "sovereign_fireball_throw" && euAura >= 0.04 && euAura < 0.68) {
+        // Synced illuminated gauntlets holding the fireball (single hand -> lift -> overhead charge -> aiming lock -> windup -> throw)
+        let fHx = 8.6
+        let fHy = -9.8
+        let bHx = -3.6
+        let bHy = -15.4
+        if (euAura >= 0.24 && euAura < 0.32) {
+            const lu = (euAura - 0.24) / 0.08
+            const lE = lu * lu * (3 - 2 * lu)
+            fHx = 8.6 + (4.0 - 8.6) * lE + Math.sin(lE * Math.PI) * 1.4
+            fHy = -9.8 + (-15.4 + 9.8) * lE
+            bHx = -7.2 + (-3.6 + 7.2) * lE - Math.sin(lE * Math.PI) * 1.4
+            bHy = -0.8 + (-15.4 + 0.8) * lE
+        } else if (euAura >= 0.32 && euAura < 0.44) {
+            fHx = 4.0
+            fHy = -15.4
+        } else if (euAura >= 0.44 && euAura < 0.57) {
+            const au = Math.min(1, (euAura - 0.44) / 0.08)
+            const aE = au * au * (3 - 2 * au)
+            fHx = 4.0 + (4.8 - 4.0) * aE
+            fHy = -15.4 + (-15.0 + 15.4) * aE
+            bHx = -3.6 + (-2.8 + 3.6) * aE
+            bHy = -15.4 + (-15.0 + 15.4) * aE
+        } else if (euAura >= 0.57 && euAura < 0.62) {
+            const wu = (euAura - 0.57) / 0.05
+            const wE = wu * wu * (3 - 2 * wu)
+            fHx = 4.8 + (-2.6 - 4.8) * wE
+            fHy = -15.0 + (-14.2 + 15.0) * wE
+            bHx = -2.8 + (-6.6 + 2.8) * wE
+            bHy = -15.0 + (-13.6 + 15.0) * wE
+        } else if (euAura >= 0.62) {
+            const tu = Math.min(1, (euAura - 0.62) / 0.028)
+            const tE = 1 - Math.pow(1 - tu, 3)
+            fHx = -2.6 + (11.0 + 2.6) * tE
+            fHy = -14.2 + (-6.2 + 14.2) * tE
+        }
+        plotLocal(fHx, fHy, eyeCoreHex, handAlpha, 1)
+        if (euAura >= 0.24 && euAura < 0.62) {
+            plotLocal(bHx, bHy, eyeCoreHex, handAlpha * 0.94, 1)
+        }
     } else {
         const fHx = poseDefault.frontHand[0]
         const fHy = poseDefault.frontHand[1]
@@ -15192,7 +17775,10 @@ function drawHdFloatingFigureOverlay(
         const bHy = poseDefault.backHand[1]
         plotLocal(fHx, fHy, isChannelingPose ? eyeCoreHex : steelBrightHex, handAlpha, 1)
         plotLocal(bHx, bHy, isChannelingPose ? eyeGlowHex : steelEdgeHex, handAlpha * 0.84, 1)
-        if (stanceVal === "cast" || stanceVal === "gate_open" || stanceVal === "gate_raise") {
+        if (
+            (stanceVal === "cast" || stanceVal === "gate_open" || stanceVal === "gate_raise") &&
+            !(life.encounterActive && ekAura === "sovereign_fireball_throw" && euAura >= 0.06 && euAura < 0.90)
+        ) {
             drawHandFireball(fHx, fHy, 1.05, Math.min(1.08, energyMul * 1.05))
         } else if (isChannelingPose) {
             plotLocal(fHx + Math.sin(t * 10.5) * 0.5, fHy - 1.2, eyeGlowHex, 0.72 * energyMul, 1)
@@ -17416,8 +20002,8 @@ function getSwordGatePortals(
     }
 
     // 49th Sky-Descent Grand Portal: slow dramatic clouds (0.56..0.665) -> huge magic circle (0.665..0.745) -> slow sword emergence (0.745..0.845) -> poise (0.845..0.880) -> meteor drop (0.880..0.896)!
-    const grandR = Math.max(36, 50 * fanScale)
-    const skyPortalY = Math.max(11, Math.min(19, Math.round(waterY * 0.21)))
+    const grandR = Math.max(34, 46 * fanScale)
+    const skyPortalY = Math.max(10, Math.min(16, Math.round(waterY * 0.16)))
     portals.push({
         x: Math.max(grandR + 4, Math.min(artW - grandR - 4, headX)),
         y: skyPortalY,
@@ -18264,6 +20850,22 @@ function drawHdDoomMagicBarrier(
     ctx.fillStyle = prevFill
 }
 
+let domPixelCanvas: HTMLCanvasElement | null = null
+let domPixelCtx: CanvasRenderingContext2D | null = null
+let domPixelImgData: ImageData | null = null
+let domPixelU32: Uint32Array | null = null
+let domPixelPrevW = 0
+let domPixelPrevH = 0
+const domPackCache = new Map<string, number>()
+
+function packDomColor(col: string): number {
+    let cached = domPackCache.get(col)
+    if (cached !== undefined) return cached
+    cached = pack(col)
+    domPackCache.set(col, cached)
+    return cached
+}
+
 function drawHdDomainExpansionOverlay(
     ctx: CanvasRenderingContext2D,
     life: SkyLifeState,
@@ -18281,7 +20883,7 @@ function drawHdDomainExpansionOverlay(
     if (scene.isDay || !scene.isBlood || !life.bloodTransDone) return
     if (!life.encounterActive || life.encounterKind !== "sovereign_domain_expansion") return
     const eu = Math.max(0, Math.min(1, life.encounterAge / Math.max(0.5, life.encounterDur)))
-    if (eu < 0.035 || eu >= 0.992) return
+    if (eu < 0.035 || eu >= 0.996) return
 
     const artW = Math.max(1, scene.artW)
     const artH = Math.max(1, scene.artH)
@@ -18299,16 +20901,103 @@ function drawHdDomainExpansionOverlay(
     const fy = life.flyerY + (pose.dashDive ? 0 : pose.bodyOffY)
     const turnDir: 1 | -1 = Math.abs(life.flyerYaw) < 0.008 ? life.flyerDir : life.flyerYaw >= 0 ? 1 : -1
 
+    const domW = Math.max(1, Math.ceil(cw / px) + 2)
+    const domH = Math.max(1, Math.ceil(ch / px) + 2)
+    if (!domPixelCanvas && typeof document !== "undefined") {
+        domPixelCanvas = document.createElement("canvas")
+        domPixelCtx = domPixelCanvas.getContext("2d")
+    }
+    if (domPixelCanvas && domPixelCtx && (domPixelPrevW !== domW || domPixelPrevH !== domH || !domPixelU32)) {
+        domPixelCanvas.width = domW
+        domPixelCanvas.height = domH
+        domPixelImgData = domPixelCtx.createImageData(domW, domH)
+        domPixelU32 = new Uint32Array(domPixelImgData.data.buffer)
+        domPixelPrevW = domW
+        domPixelPrevH = domH
+    }
+    const domU32 = domPixelU32
+    let domMinGx = domW
+    let domMinGy = domH
+    let domMaxGx = -1
+    let domMaxGy = -1
+
     const snap = (v: number) => Math.round(v / px) * px
+    const plotGridRaw = (gx: number, gy: number, col: string, a: number) => {
+        if (a <= 0.025 || gx < 0 || gx >= domW || gy < 0 || gy >= domH) return
+        if (!domU32) {
+            ctx.globalAlpha = Math.min(1, a)
+            ctx.fillStyle = col
+            ctx.fillRect(gx * px, gy * px, px, px)
+            return
+        }
+        if (gx < domMinGx) domMinGx = gx
+        if (gx > domMaxGx) domMaxGx = gx
+        if (gy < domMinGy) domMinGy = gy
+        if (gy > domMaxGy) domMaxGy = gy
+        const idx = gy * domW + gx
+        const src = packDomColor(col)
+        const sa = Math.min(1, a)
+        const dst = domU32[idx]
+        if (sa >= 0.985) {
+            domU32[idx] = src | 0xff000000
+        } else if (dst === 0) {
+            const aByte = Math.max(0, Math.min(255, Math.round(sa * 255)))
+            if (aByte < 6) return
+            domU32[idx] = ((aByte << 24) | (src & 0x00ffffff)) >>> 0
+        } else if ((dst >>> 24) === 255) {
+            domU32[idx] = mixPacked(dst, src, sa)
+        } else {
+            const da = (dst >>> 24) / 255
+            const outA = sa + da * (1 - sa)
+            const wS = sa / Math.max(1e-4, outA)
+            const wD = 1 - wS
+            const dr = dst & 0xff
+            const dg = (dst >>> 8) & 0xff
+            const db = (dst >>> 16) & 0xff
+            const sr = src & 0xff
+            const sg = (src >>> 8) & 0xff
+            const sb = (src >>> 16) & 0xff
+            domU32[idx] =
+                ((Math.round(outA * 255) << 24) |
+                    (Math.round(db * wD + sb * wS) << 16) |
+                    (Math.round(dg * wD + sg * wS) << 8) |
+                    Math.round(dr * wD + sr * wS)) >>>
+                0
+        }
+    }
+
+    const flushDomPixels = () => {
+        if (!domU32 || !domPixelCtx || !domPixelImgData || !domPixelCanvas) return
+        if (domMaxGx < domMinGx || domMaxGy < domMinGy) return
+        const bw = domMaxGx - domMinGx + 1
+        const bh = domMaxGy - domMinGy + 1
+        domPixelCtx.putImageData(domPixelImgData, 0, 0, domMinGx, domMinGy, bw, bh)
+        ctx.globalCompositeOperation = "source-over"
+        ctx.globalAlpha = 1
+        ctx.imageSmoothingEnabled = false
+        ctx.drawImage(domPixelCanvas, domMinGx, domMinGy, bw, bh, domMinGx * px, domMinGy * px, bw * px, bh * px)
+        if (bw === domW) {
+            domU32.fill(0, domMinGy * domW, (domMaxGy + 1) * domW)
+        } else {
+            for (let ry = domMinGy; ry <= domMaxGy; ry++) {
+                const start = ry * domW + domMinGx
+                domU32.fill(0, start, start + bw)
+            }
+        }
+        domMinGx = domW
+        domMinGy = domH
+        domMaxGx = -1
+        domMaxGy = -1
+    }
+
     const plotS = (sx: number, sy: number, col: string, a: number, sizeMul = 1) => {
         if (a <= 0.025) return
-        const x = snap(sx)
-        const y = snap(sy)
-        if (x < -px * 4 || x > cw + px * 4 || y < -px * 4 || y > ch + px * 4) return
-        ctx.globalAlpha = Math.min(1, a)
-        ctx.fillStyle = col
-        const sz = sizeMul === 1 ? px : Math.max(px, Math.round(px * sizeMul))
-        ctx.fillRect(x, y, sz, sz)
+        const gx = Math.round(sx / px)
+        const gy = Math.round(sy / px)
+        plotGridRaw(gx, gy, col, a)
+        if (sizeMul > 1.24) {
+            plotGridRaw(gx + 1, gy, col, a * 0.45)
+        }
     }
 
     const drawSegS = (x0: number, y0: number, x1: number, y1: number, colA: string, colB: string, a: number, stepMul = 1.0) => {
@@ -18473,17 +21162,11 @@ function drawHdDomainExpansionOverlay(
         const lenD = Math.hypot(dirX, dirY) || 1
         const axX = dirX / lenD
         const axY = dirY / lenD
-        const scx = snap(cxS)
-        const scy = snap(cyS)
+        const gcx = Math.round(cxS / px)
+        const gcy = Math.round(cyS / px)
 
         const plotG = (gx: number, gy: number, col: string, alphaVal: number) => {
-            if (alphaVal <= 0.025) return
-            const sx = scx + Math.round(gx) * px
-            const sy = scy + Math.round(gy) * px
-            if (sx < -px * 4 || sx > cw + px * 4 || sy < -px * 4 || sy > ch + px * 4) return
-            ctx.globalAlpha = Math.min(1, alphaVal)
-            ctx.fillStyle = col
-            ctx.fillRect(sx, sy, px, px)
+            plotGridRaw(gcx + Math.round(gx), gcy + Math.round(gy), col, alphaVal)
         }
 
         const localToG = (u: number, v: number): [number, number] => [
@@ -18697,12 +21380,12 @@ function drawHdDomainExpansionOverlay(
     // =========================================================================
     // ACT 0: VOID PERIMETER KEYSTONES & RISING SPIRIT EMBERS
     // =========================================================================
-    if (life.domainMix > 0.22 && eu < 0.946) {
-        const isCapCollapsing = eu >= 0.892
-        const capCollapseU = isCapCollapsing ? Math.max(0, Math.min(1, (eu - 0.892) / 0.054)) : 0
+    if (life.domainMix > 0.22 && eu < 0.976) {
+        const isCapCollapsing = eu >= 0.946
+        const capCollapseU = isCapCollapsing ? Math.max(0, Math.min(1, (eu - 0.946) / 0.030)) : 0
         const vFade = Math.min(1, (life.domainMix - 0.22) / 0.35) * (isCapCollapsing ? Math.max(0, 1 - capCollapseU * 1.15) : 1)
         if (vFade > 0.03) {
-            const pBeam = eu >= 0.455 && eu < 0.725 ? Math.sin(Math.min(1, (eu - 0.455) / 0.270) * Math.PI) : 0
+            const pBeam = eu >= 0.580 && eu < 0.785 ? Math.sin(Math.min(1, (eu - 0.580) / 0.205) * Math.PI) : 0
             // 1. 8 High-Res Faceted Rift Keystones slowly orbiting the outer void perimeter
             for (let sh = 0; sh < 8; sh++) {
                 const side = sh % 2 === 0 ? -1 : 1
@@ -18869,63 +21552,6 @@ function drawHdDomainExpansionOverlay(
     }
 
     // =========================================================================
-    // ACT 1B (0.195..0.290): DEFIANT KRAKEN COUNTER & SOVEREIGN HEX AEGIS PARRY
-    // =========================================================================
-    if (eu >= 0.195 && eu < 0.290) {
-        const dCU = (eu - 0.195) / 0.095
-        const threatDir = (dkX >= fx ? 1 : -1) as 1 | -1
-        const kHeadDomSy = toScreenY(Math.max(18, dkY - Math.round(10 * scale)))
-
-        ctx.globalCompositeOperation = "screen"
-        const kAuraR = 26 * scale * pxPerArt
-        const kg = ctx.createRadialGradient(dkSx, kHeadDomSy, 0, dkSx, kHeadDomSy, kAuraR)
-        kg.addColorStop(0, `rgba(255, 42, 66, ${(0.22 * Math.sin(dCU * Math.PI)).toFixed(3)})`)
-        kg.addColorStop(0.55, `rgba(105, 14, 34, ${(0.18 * Math.sin(dCU * Math.PI)).toFixed(3)})`)
-        kg.addColorStop(1, "rgba(0, 0, 0, 0)")
-        ctx.fillStyle = kg
-        ctx.fillRect(dkSx - kAuraR, kHeadDomSy - kAuraR, kAuraR * 2, kAuraR * 2)
-
-        ctx.globalCompositeOperation = "source-over"
-        drawHdAbyssalCrystalSpire(
-            ctx,
-            drawX,
-            drawY,
-            drawW,
-            drawH,
-            texPx,
-            artW,
-            artH,
-            waterY,
-            scale,
-            t,
-            dkX - threatDir * Math.round(12 * scale),
-            dkY + Math.round(6 * scale),
-            Math.round((dkX + fx) * 0.52),
-            Math.max(14, fy + 6),
-            3.2 * scale,
-            Math.min(1, dCU * 1.45),
-            t * 3.0,
-            Math.sin(dCU * Math.PI) * 0.96,
-            3
-        )
-        const domOrbs = [0.20, 0.235]
-        for (let b = 0; b < domOrbs.length; b++) {
-            const fu = (eu - domOrbs[b]) / 0.028
-            if (fu < 1.0 || fu >= 2.6) continue
-            const pu = (fu - 1.0) / 1.6
-            const pA = Math.sin(Math.min(1, pu) * Math.PI) * 0.96
-            const txS = toScreenX(Math.max(18, Math.min(artW - 18, fx + threatDir * 10)))
-            const tyS = toScreenY(fy + 1 - b * 2)
-            drawHexAegisS(txS, tyS, (8.5 + b * 1.8) * pxPerArt, threatDir, t * 4 + b, pA)
-            for (let sp = 0; sp < 8; sp++) {
-                const sAng = (sp / 8) * Math.PI * 2 + b * 0.4 + (threatDir < 0 ? Math.PI : 0)
-                const sr = (5 + pu * 14) * pxPerArt
-                plotS(txS + Math.cos(sAng) * sr, tyS + Math.sin(sAng) * sr, sp % 2 === 0 ? "#FFFFFF" : "#EF233C", (1 - pu) * 0.92)
-            }
-        }
-    }
-
-    // =========================================================================
     // ACT 2 & 3 (0.172..0.755): HD GATE MANDALAS, SACRED CHAINS, DECREE LEY-LINES & HOLY PILLAR
     // =========================================================================
     const portalJitterX = strain > 0.65 ? Math.round(Math.sin(t * 32) * (strain - 0.65) * 1.4) : 0
@@ -18945,10 +21571,8 @@ function drawHdDomainExpansionOverlay(
 
     if (eu >= 0.172 && eu < 0.818) {
         const { chainTight, chainGlow, harnessReach } = getVoidChainTimeline(eu)
-        const collarX = Math.round(10.2 * scale)
-        const collarY = dkY - Math.round(1.5 * scale)
-        const waistX = Math.round(12.2 * scale)
-        const waistY = dkY + Math.round(6.2 * scale)
+        const collarX = Math.round(9.8 * scale)
+        const collarY = dkY + Math.round(0.6 * scale)
 
         const drawHdDomainChain = (
             x0Art: number,
@@ -18963,7 +21587,8 @@ function drawHdDomainExpansionOverlay(
             isBack: boolean,
             linkMul = 1.0,
             occludeFn?: (ax: number, ay: number) => boolean,
-            portalAnchor?: { cxS: number; cyS: number; dirX: number; dirY: number; scrollFromTip: boolean }
+            portalAnchor?: { cxS: number; cyS: number; dirX: number; dirY: number; scrollFromTip: boolean },
+            siphonStrength = 0
         ) => {
             if (alpha <= 0.04 || reachFrac <= 0.03) return
             const linkScale = Math.max(0.74, Math.min(1.36, scale * 0.86 * linkMul))
@@ -19132,10 +21757,18 @@ function drawHdDomainExpansionOverlay(
                 const cScrY = toScreenY(cy)
                 const gcx = Math.round(cScrX / px)
                 const gcy = Math.round(cScrY / px)
-                const runeWave = 0.5 + 0.5 * Math.sin(t * 7.2 - k * 0.85 + seed * 1.6)
-                const runeIntensity = Math.min(1, runeWave * 0.65 + glowBoost * 0.55)
-                const runeHotCol = runeIntensity > 0.68 ? "#FFFFFF" : "#FFE4E8"
-                const runeBaseCol = glowBoost > 0.45 ? "#EF233C" : "#CBD5E1"
+                const runeWave = 0.5 + 0.5 * Math.sin(t * 4.6 - k * 0.55 + seed * 1.6)
+                // Smooth continuous aura coating (slow gentle drift cuff -> portal, NO rapid blinking!)
+                const auraCoat =
+                    siphonStrength > 0.02
+                        ? siphonStrength * (0.76 + 0.24 * (0.5 + 0.5 * Math.sin(k * 0.19 - t * 4.8 + seed * 0.7)))
+                        : 0
+                const runeIntensity = Math.min(1, runeWave * 0.55 + glowBoost * 0.45 + auraCoat * 0.75)
+                const runeHotCol = auraCoat > 0.30 || runeIntensity > 0.68 ? "#FFFFFF" : "#FFE4E8"
+                const runeBaseCol = auraCoat > 0.15 ? "#FF4D6D" : glowBoost > 0.45 ? "#EF233C" : "#CBD5E1"
+                const coatedHi = auraCoat > 0.22 ? "#FFF0F3" : brightSilver
+                const coatedMid = auraCoat > 0.22 ? "#F4A3B3" : midSilver
+                const coatedDark = auraCoat > 0.22 ? "#881337" : darkSilver
 
                 for (let oyG = -ovalBoxG; oyG <= ovalBoxG; oyG++) {
                     for (let oxG = -ovalBoxG; oxG <= ovalBoxG; oxG++) {
@@ -19157,11 +21790,11 @@ function drawHdDomainExpansionOverlay(
                         if (occludeFn && occludeFn(worldX, worldY)) continue
 
                         if (dist > rMetal) {
-                            plotS(sx, sy, outCol, alpha * (isBack ? 0.68 : 0.94))
+                            plotS(sx, sy, auraCoat > 0.18 ? "#E11D48" : outCol, alpha * (isBack ? 0.68 : 0.94))
                             continue
                         }
                         if (dist <= rInnerRim) {
-                            plotS(sx, sy, innerRimCol, alpha * (isBack ? 0.66 : 0.90))
+                            plotS(sx, sy, auraCoat > 0.18 ? "#FF3B5C" : innerRimCol, alpha * (isBack ? 0.66 : 0.94))
                             continue
                         }
 
@@ -19171,17 +21804,17 @@ function drawHdDomainExpansionOverlay(
                             const isHotRune = isEndWard ? av <= 0.22 * linkScale : av >= 1.32 * linkScale && av <= 1.64 * linkScale && au <= 0.24 * linkScale
                             plotS(sx, sy, isHotRune ? runeHotCol : runeBaseCol, alpha * (isBack ? 0.70 : 0.98))
                         } else {
-                            // 5-stop sculpted 3D bevel + cylindrical ridge crest along the metal link
+                            // 5-stop sculpted 3D bevel keeping forged steel silhouette clear beneath a soft rose-crimson aura sheen
                             const tubePos = (dist - rInnerRim) / Math.max(0.1, rMetal - rInnerRim)
                             const onCrest = Math.abs(tubePos - 0.42) < 0.22
                             const shadeCol =
                                 onCrest && dyArt <= 0.35 * linkScale && dxArt <= 1.2 * linkScale
                                     ? specCol
                                     : dyArt <= -0.35 * linkScale || (onCrest && dyArt <= 0.8 * linkScale)
-                                      ? brightSilver
+                                      ? coatedHi
                                       : dyArt <= 0.75 * linkScale && tubePos < 0.78
-                                        ? midSilver
-                                        : darkSilver
+                                        ? coatedMid
+                                        : coatedDark
                             plotS(sx, sy, shadeCol, alpha * (isBack ? 0.76 : 0.98))
                         }
                     }
@@ -19262,18 +21895,29 @@ function drawHdDomainExpansionOverlay(
             }
         }
 
-        const samplePairGrip = (pairIdx: 0 | 1 | 2 | 3, side: -1 | 1) => {
+        const samplePairGrip = (pairIdx: 0 | 1 | 2 | 3 | 4, side: -1 | 1, fracOverride?: number) => {
             const sp = getVoidTentacleSpec(pairIdx, side, dkX, dkY, scale, eu)
-            return sampleVoidTentacleGrip(sp.ax, sp.ay, sp.baseAngle, sp.totalLen, sp.curlDir, sp.thick, sp.phase, sp.pinFrac, t, eu, scale, sp.curveRate, sp.sWaveAmp, sp.tipCurl, sp.pinFrac, sp.landEu)
+            const fUse = fracOverride !== undefined ? fracOverride : sp.pinFrac
+            return sampleVoidTentacleGrip(sp.ax, sp.ay, sp.baseAngle, sp.totalLen, sp.curlDir, sp.thick, sp.phase, fUse, t, eu, scale, sp.curveRate, sp.sWaveAmp, sp.tipCurl, sp.pinFrac, sp.landEu)
         }
         const grip1L = samplePairGrip(0, -1)
         const grip1R = samplePairGrip(0, 1)
         const grip2L = samplePairGrip(1, -1)
         const grip2R = samplePairGrip(1, 1)
+        const grip2HiL = samplePairGrip(1, -1, 0.35)
+        const grip2HiR = samplePairGrip(1, 1, 0.35)
         const grip3L = samplePairGrip(2, -1)
         const grip3R = samplePairGrip(2, 1)
+        const grip3HiL = samplePairGrip(2, -1, 0.37)
+        const grip3HiR = samplePairGrip(2, 1, 0.37)
         const grip4L = samplePairGrip(3, -1)
         const grip4R = samplePairGrip(3, 1)
+        const grip4LoL = samplePairGrip(3, -1, 0.64)
+        const grip4LoR = samplePairGrip(3, 1, 0.64)
+        const grip5L = samplePairGrip(4, -1)
+        const grip5R = samplePairGrip(4, 1)
+        const grip5LoL = samplePairGrip(4, -1, 0.65)
+        const grip5LoR = samplePairGrip(4, 1, 0.65)
 
         // Back-Pass Shackle Cuffs (protruding outer lock ears wrapping behind tentacle silhouettes) & Back Collar/Waist Arcs
         const drawHdBackCuff = (g: ReturnType<typeof sampleVoidTentacleGrip>, cuffA: number) => {
@@ -19296,29 +21940,11 @@ function drawHdDomainExpansionOverlay(
         }
         if (harnessReach > 0.02 && !life.krakenDefeated) {
             const collarVib = Math.sin(t * 34 + 1.2) * (0.55 * strain * scale)
-            const waistVib = Math.sin(t * 30 + 2.8) * (0.65 * strain * scale)
-            const collarBackOcclude = (ax: number) => Math.abs(ax - dkX) < 9.2 * scale
-            const waistBackOcclude = (ax: number) => Math.abs(ax - dkX) < 10.6 * scale
-            drawHdDomainChain(dkX - collarX, collarY, dkX + collarX, collarY, -3.1 * scale + collarVib, harnessReach, chainGlow, 0.86, 14.2, true, 0.80, collarBackOcclude)
-            drawHdDomainChain(dkX - waistX, waistY, dkX + waistX, waistY, -3.4 * scale + waistVib, harnessReach, chainGlow, 0.86, 15.6, true, 0.80, waistBackOcclude)
-        }
-        if (!life.krakenDefeated) {
-            for (const [g, stIdx] of [
-                [grip4L, 0],
-                [grip4R, 1],
-                [grip3L, 2],
-                [grip3R, 3],
-                [grip2L, 4],
-                [grip2R, 5],
-                [grip1L, 6],
-                [grip1R, 7],
-            ] as const) {
-                const st = getVoidChainStep(stIdx, eu)
-                if (st.wrapReach > 0.02) drawHdBackCuff(g, st.wrapReach)
-            }
+            const collarBackOcclude = (ax: number) => Math.abs(ax - dkX) < 8.6 * scale
+            drawHdDomainChain(dkX - collarX, collarY, dkX + collarX, collarY, -2.6 * scale + collarVib, harnessReach, chainGlow, 0.86, 14.2, true, 0.80, collarBackOcclude)
         }
 
-        // Front-Pass Perimeter Anchor Magic Circles, Crisp HD Chains, Shackle Cuffs & Lock Sigils
+        // Front-Pass Perimeter Anchor Magic Circles, Multi-Tentacle Bridging Chains, Shackle Cuffs & Lock Sigils (binds ALL 10 tentacles!)
         const chainOrder: ReadonlyArray<{
             seqIdx: number
             anchorIdx: number
@@ -19328,19 +21954,54 @@ function drawHdDomainExpansionOverlay(
             seed: number
             grip?: ReturnType<typeof sampleVoidTentacleGrip>
             lockDirX?: number
+            subGrips?: ReadonlyArray<{ grip: ReturnType<typeof sampleVoidTentacleGrip>; lockDirX: number }>
             burstRad: number
         }> = [
-            { seqIdx: 0, anchorIdx: 8, tx: Math.round(grip4L.gx), ty: Math.round(grip4L.gy), sagSign: 1.7, seed: 12.9, grip: grip4L, lockDirX: -1, burstRad: 7.4 },
-            { seqIdx: 1, anchorIdx: 9, tx: Math.round(grip4R.gx), ty: Math.round(grip4R.gy), sagSign: -1.7, seed: 14.1, grip: grip4R, lockDirX: 1, burstRad: 7.4 },
-            { seqIdx: 2, anchorIdx: 6, tx: Math.round(grip3L.gx), ty: Math.round(grip3L.gy), sagSign: 2.1, seed: 10.5, grip: grip3L, lockDirX: -1, burstRad: 7.8 },
-            { seqIdx: 3, anchorIdx: 7, tx: Math.round(grip3R.gx), ty: Math.round(grip3R.gy), sagSign: -2.1, seed: 11.7, grip: grip3R, lockDirX: 1, burstRad: 7.8 },
-            { seqIdx: 4, anchorIdx: 4, tx: Math.round(grip2L.gx), ty: Math.round(grip2L.gy), sagSign: 2.0, seed: 8.1, grip: grip2L, lockDirX: -1, burstRad: 9.2 },
-            { seqIdx: 5, anchorIdx: 5, tx: Math.round(grip2R.gx), ty: Math.round(grip2R.gy), sagSign: -2.0, seed: 9.3, grip: grip2R, lockDirX: 1, burstRad: 9.2 },
-            { seqIdx: 6, anchorIdx: 2, tx: Math.round(grip1L.gx), ty: Math.round(grip1L.gy), sagSign: -1.8, seed: 6.2, grip: grip1L, lockDirX: -1, burstRad: 8.6 },
-            { seqIdx: 7, anchorIdx: 3, tx: Math.round(grip1R.gx), ty: Math.round(grip1R.gy), sagSign: 1.8, seed: 7.4, grip: grip1R, lockDirX: 1, burstRad: 8.6 },
+            // Bottom chains (#0,#1): clamp lower-outer Pair 3 -> bridge inward onto central foreground Pair 4 (2 tentacles per chain)
+            { seqIdx: 0, anchorIdx: 8, tx: Math.round(grip4L.gx), ty: Math.round(grip4L.gy), sagSign: 1.7, seed: 12.9, grip: grip4L, lockDirX: -1, subGrips: [{ grip: grip5L, lockDirX: -1 }], burstRad: 7.4 },
+            { seqIdx: 1, anchorIdx: 9, tx: Math.round(grip4R.gx), ty: Math.round(grip4R.gy), sagSign: -1.7, seed: 14.1, grip: grip4R, lockDirX: 1, subGrips: [{ grip: grip5R, lockDirX: 1 }], burstRad: 7.4 },
+            // Lower-mid chains (#2,#3): sweep across Pair 2 -> Pair 3 -> Pair 4 (3 tentacles chained on a single chain!)
+            { seqIdx: 2, anchorIdx: 6, tx: Math.round(grip3L.gx), ty: Math.round(grip3L.gy), sagSign: 2.1, seed: 10.5, grip: grip3L, lockDirX: -1, subGrips: [{ grip: grip4LoL, lockDirX: -1 }, { grip: grip5LoL, lockDirX: -1 }], burstRad: 7.8 },
+            { seqIdx: 3, anchorIdx: 7, tx: Math.round(grip3R.gx), ty: Math.round(grip3R.gy), sagSign: -2.1, seed: 11.7, grip: grip3R, lockDirX: 1, subGrips: [{ grip: grip4LoR, lockDirX: 1 }, { grip: grip5LoR, lockDirX: 1 }], burstRad: 7.8 },
+            // Mid-upper chains (#4,#5): clamp Pair 1 -> bridge inward onto Pair 2 (2 tentacles per chain)
+            { seqIdx: 4, anchorIdx: 4, tx: Math.round(grip2L.gx), ty: Math.round(grip2L.gy), sagSign: 2.0, seed: 8.1, grip: grip2L, lockDirX: -1, subGrips: [{ grip: grip3HiL, lockDirX: -1 }], burstRad: 9.2 },
+            { seqIdx: 5, anchorIdx: 5, tx: Math.round(grip2R.gx), ty: Math.round(grip2R.gy), sagSign: -2.0, seed: 9.3, grip: grip2R, lockDirX: 1, subGrips: [{ grip: grip3HiR, lockDirX: 1 }], burstRad: 9.2 },
+            // Upper chains (#6,#7): clamp outermost Pair 0 -> bridge inward onto Pair 1 (2 tentacles per chain)
+            { seqIdx: 6, anchorIdx: 2, tx: Math.round(grip1L.gx), ty: Math.round(grip1L.gy), sagSign: -1.8, seed: 6.2, grip: grip1L, lockDirX: -1, subGrips: [{ grip: grip2HiL, lockDirX: -1 }], burstRad: 8.6 },
+            { seqIdx: 7, anchorIdx: 3, tx: Math.round(grip1R.gx), ty: Math.round(grip1R.gy), sagSign: 1.8, seed: 7.4, grip: grip1R, lockDirX: 1, subGrips: [{ grip: grip2HiR, lockDirX: 1 }], burstRad: 8.6 },
+            // Collar chains (#8,#9)
             { seqIdx: 8, anchorIdx: 0, tx: dkX - collarX, ty: collarY, sagSign: -1.5, seed: 4.3, burstRad: 8.2 },
             { seqIdx: 9, anchorIdx: 1, tx: dkX + collarX, ty: collarY, sagSign: 1.5, seed: 5.1, burstRad: 8.2 },
         ]
+        const getBridgeStepTiming = (st: ReturnType<typeof getVoidChainStep>, hopIdx: number) => {
+            if (st.isRetracting) {
+                return {
+                    reach: Math.max(0, 1 - st.retractU * 2.1),
+                    wrap: Math.max(0, 1 - st.retractU * 2.5),
+                    impU: -1,
+                }
+            }
+            const fireAt = st.landEu + hopIdx * 0.011
+            const lockAt = fireAt + 0.013
+            return {
+                reach: eu < fireAt ? 0 : eu < lockAt ? easeOutCubic((eu - fireAt) / 0.013) : st.chainReach,
+                wrap: eu < lockAt ? 0 : eu < lockAt + 0.010 ? smoothstep01((eu - lockAt) / 0.010) * st.wrapReach : st.wrapReach,
+                impU: eu >= lockAt && eu < lockAt + 0.040 ? (eu - lockAt) / 0.040 : -1,
+            }
+        }
+        if (!life.krakenDefeated) {
+            for (const item of chainOrder) {
+                if (!item.grip) continue
+                const st = getVoidChainStep(item.seqIdx, eu)
+                if (st.wrapReach > 0.02) drawHdBackCuff(item.grip, st.wrapReach)
+                if (item.subGrips) {
+                    for (let j = 0; j < item.subGrips.length; j++) {
+                        const bt = getBridgeStepTiming(st, j)
+                        if (bt.wrap > 0.02) drawHdBackCuff(item.subGrips[j].grip, bt.wrap)
+                    }
+                }
+            }
+        }
 
         const sagScale = 1 - chainTight * 0.76
         const vib = (seed: number, amp = 1.15) => Math.sin(t * 36 + seed * 2.1) * (amp * strain * scale)
@@ -19398,8 +22059,140 @@ function drawHdDomainExpansionOverlay(
             }
         }
 
+        const chainSiphonAmt =
+            eu >= 0.365 && eu < 0.538
+                ? eu < 0.395
+                    ? easeOutCubic((eu - 0.365) / 0.030)
+                    : eu > 0.515
+                      ? Math.max(0, 1 - (eu - 0.515) / 0.023)
+                      : 1
+                : 0
+        // Flush Act 0 / Act 1 / Back Cuffs before additive siphon aura pass
+        flushDomPixels()
+
         const mainLinkScale = Math.max(0.74, Math.min(1.36, scale * 0.86))
         const innerPortMinPx = Math.max(px * 3.8, 3.9 * mainLinkScale * pxPerArt)
+
+        // Pre-pass: smooth living crimson-rose siphon aura ribbons behind the 10 forged chains
+        if (chainSiphonAmt > 0.02) {
+            ctx.save()
+            ctx.globalCompositeOperation = "screen"
+            ctx.lineCap = "round"
+            ctx.lineJoin = "round"
+            const ribSegs = 28
+            for (let c = 0; c < chainOrder.length; c++) {
+                const item = chainOrder[c]
+                const st = getVoidChainStep(item.seqIdx, eu)
+                if (st.chainReach <= 0.02) continue
+                const [axRaw, ayRaw] = anchorPts[item.anchorIdx]
+                const axS = snap(toScreenX(axRaw))
+                const ayS = snap(toScreenY(ayRaw))
+                const ax = ((axS - drawX) / drawW) * artW
+                const ay = ((ayS - drawY) / drawH) * artH
+                const sagVal = item.sagSign * sagScale + vib(item.seed)
+                const dxCh = item.tx - ax
+                const dyCh = item.ty - ay
+                const chordCh = Math.hypot(dxCh, dyCh) || 1
+                const baseNxCh = -dyCh / chordCh
+                const baseNyCh = dxCh / chordCh
+                const tanArtX = dxCh + Math.PI * sagVal * baseNxCh
+                const tanArtY = dyCh + Math.PI * sagVal * baseNyCh
+                const dirSX = (tanArtX / artW) * drawW
+                const dirSY = (tanArtY / artH) * drawH
+                const dirSLen = Math.hypot(dirSX, dirSY) || 1
+                const exitDirX = dirSX / dirSLen
+                const exitDirY = dirSY / dirSLen
+                const breathe = 0.90 + 0.10 * Math.sin(t * 3.8 + c * 0.7)
+                ctx.beginPath()
+                let startedRib = false
+                for (let s = 0; s <= ribSegs; s++) {
+                    const f = s / ribSegs
+                    if (f > st.chainReach) break
+                    const arch = Math.sin(f * Math.PI) * sagVal
+                    const rsx = toScreenX(ax + dxCh * f + baseNxCh * arch)
+                    const rsy = toScreenY(ay + dyCh * f + baseNyCh * arch)
+                    if ((rsx - axS) * exitDirX + (rsy - ayS) * exitDirY < 0) continue
+                    if (!startedRib) {
+                        ctx.moveTo(rsx, rsy)
+                        startedRib = true
+                    } else {
+                        ctx.lineTo(rsx, rsy)
+                    }
+                }
+                if (startedRib) {
+                    ctx.strokeStyle = `rgba(159, 18, 57, ${(0.34 * chainSiphonAmt * breathe).toFixed(3)})`
+                    ctx.lineWidth = Math.max(px * 7.5, 11.2 * scale * pxPerArt)
+                    ctx.stroke()
+                    ctx.strokeStyle = `rgba(255, 42, 85, ${(0.42 * chainSiphonAmt * breathe).toFixed(3)})`
+                    ctx.lineWidth = Math.max(px * 4.4, 6.4 * scale * pxPerArt)
+                    ctx.stroke()
+                    ctx.strokeStyle = `rgba(255, 224, 232, ${(0.36 * chainSiphonAmt * breathe).toFixed(3)})`
+                    ctx.lineWidth = Math.max(px * 2.1, 3.0 * scale * pxPerArt)
+                    ctx.stroke()
+                }
+                if (item.grip && item.subGrips) {
+                    let prevG = item.grip
+                    for (let j = 0; j < item.subGrips.length; j++) {
+                        const subG = item.subGrips[j].grip
+                        const bt = getBridgeStepTiming(st, j)
+                        if (bt.reach > 0.04) {
+                            const bSag = item.sagSign * 0.45 * sagScale + vib(item.seed + j + 1, 0.45)
+                            const bdx = subG.gx - prevG.gx
+                            const bdy = subG.gy - prevG.gy
+                            const bLen = Math.hypot(bdx, bdy) || 1
+                            const bnx = -bdy / bLen
+                            const bny = bdx / bLen
+                            ctx.beginPath()
+                            for (let s = 0; s <= 12; s++) {
+                                const f = (s / 12) * bt.reach
+                                const arch = Math.sin(f * Math.PI) * bSag
+                                const bsx = toScreenX(prevG.gx + bdx * f + bnx * arch)
+                                const bsy = toScreenY(prevG.gy + bdy * f + bny * arch)
+                                if (s === 0) ctx.moveTo(bsx, bsy)
+                                else ctx.lineTo(bsx, bsy)
+                            }
+                            ctx.strokeStyle = `rgba(159, 18, 57, ${(0.32 * chainSiphonAmt * breathe).toFixed(3)})`
+                            ctx.lineWidth = Math.max(px * 6.5, 9.6 * scale * pxPerArt)
+                            ctx.stroke()
+                            ctx.strokeStyle = `rgba(255, 42, 85, ${(0.38 * chainSiphonAmt * breathe).toFixed(3)})`
+                            ctx.lineWidth = Math.max(px * 3.6, 5.2 * scale * pxPerArt)
+                            ctx.stroke()
+                        }
+                        prevG = subG
+                    }
+                }
+            }
+            ctx.restore()
+        }
+
+        if (harnessReach > 0.02 && chainSiphonAmt > 0.02) {
+            const hSag = 2.6 * scale + vib(15.2, 0.55)
+            const hx0 = dkX - collarX
+            const hx1 = dkX + collarX
+            const hdx = hx1 - hx0
+            const hlen = Math.abs(hdx) || 1
+            const hny = hdx / hlen
+            ctx.save()
+            ctx.globalCompositeOperation = "screen"
+            ctx.lineCap = "round"
+            ctx.beginPath()
+            for (let s = 0; s <= 14; s++) {
+                const f = (s / 14) * harnessReach
+                const arch = Math.sin(f * Math.PI) * hSag
+                const pxH = toScreenX(hx0 + hdx * f)
+                const pyH = toScreenY(collarY + hny * arch)
+                if (s === 0) ctx.moveTo(pxH, pyH)
+                else ctx.lineTo(pxH, pyH)
+            }
+            ctx.strokeStyle = `rgba(190, 18, 60, ${(0.34 * chainSiphonAmt).toFixed(3)})`
+            ctx.lineWidth = Math.max(px * 6.0, 8.8 * scale * pxPerArt)
+            ctx.stroke()
+            ctx.strokeStyle = `rgba(255, 64, 102, ${(0.38 * chainSiphonAmt).toFixed(3)})`
+            ctx.lineWidth = Math.max(px * 3.0, 4.4 * scale * pxPerArt)
+            ctx.stroke()
+            ctx.restore()
+        }
+
         for (let c = 0; c < chainOrder.length; c++) {
             const item = chainOrder[c]
             const st = getVoidChainStep(item.seqIdx, eu)
@@ -19429,7 +22222,7 @@ function drawHdDomainExpansionOverlay(
             const rxS = (8.8 + st.circleOpen * 1.8) * scale * pxPerArt
             const portalSpin =
                 t * (2.8 + (st.isRetracting ? 4.2 : st.isFiring ? 3.2 : 0)) * (item.seqIdx % 2 === 0 ? 1 : -1) + item.seqIdx * 0.65
-            const portalFlare = Math.min(1, (st.isFiring ? 0.65 : 0) + (st.isRetracting ? 0.72 : 0) + st.portalSwallowPulse * 0.95)
+            const portalFlare = Math.min(1, (st.isFiring ? 0.65 : 0) + (st.isRetracting ? 0.72 : 0) + st.portalSwallowPulse * 0.95 + chainSiphonAmt * 0.85)
             const portalAlpha = st.circleOpen * (0.86 + chainGlow * 0.14)
 
             if (st.circleOpen > 0.03) {
@@ -19445,13 +22238,28 @@ function drawHdDomainExpansionOverlay(
                 }
             }
             if (st.chainReach > 0.02) {
-                drawHdDomainChain(ax, ay, item.tx, item.ty, sagVal, st.chainReach, chainGlow, 0.99, item.seed, false, 1.0, undefined, {
-                    cxS: axS,
-                    cyS: ayS,
-                    dirX: exitDirX,
-                    dirY: exitDirY,
-                    scrollFromTip: true,
-                })
+                drawHdDomainChain(
+                    ax,
+                    ay,
+                    item.tx,
+                    item.ty,
+                    sagVal,
+                    st.chainReach,
+                    chainGlow,
+                    0.99,
+                    item.seed,
+                    false,
+                    1.0,
+                    undefined,
+                    {
+                        cxS: axS,
+                        cyS: ayS,
+                        dirX: exitDirX,
+                        dirY: exitDirY,
+                        scrollFromTip: true,
+                    },
+                    chainSiphonAmt
+                )
             }
             if (st.circleOpen > 0.03) {
                 // Ejection sparks (launch) & inward suction motes (retract) right around the portal mouth
@@ -19476,6 +22284,38 @@ function drawHdDomainExpansionOverlay(
             }
             if (st.wrapReach > 0.02 && item.grip && item.lockDirX !== undefined) {
                 drawHdFrontCuffAndLock(item.grip, item.lockDirX, st.wrapReach)
+                if (item.subGrips) {
+                    let prevG = item.grip
+                    for (let j = 0; j < item.subGrips.length; j++) {
+                        const sub = item.subGrips[j]
+                        const bt = getBridgeStepTiming(st, j)
+                        if (bt.reach > 0.02) {
+                            drawHdDomainChain(
+                                prevG.gx,
+                                prevG.gy,
+                                sub.grip.gx,
+                                sub.grip.gy,
+                                item.sagSign * 0.45 * sagScale + vib(item.seed + j + 1, 0.45),
+                                bt.reach,
+                                chainGlow,
+                                0.98,
+                                item.seed + (j + 1) * 2.7,
+                                false,
+                                0.90,
+                                undefined,
+                                undefined,
+                                chainSiphonAmt
+                            )
+                        }
+                        if (bt.wrap > 0.02) {
+                            drawHdFrontCuffAndLock(sub.grip, sub.lockDirX, bt.wrap)
+                        }
+                        if (bt.impU >= 0) {
+                            drawHdClampFlash(toScreenX(sub.grip.gx), toScreenY(sub.grip.gy), bt.impU, item.burstRad * 0.80 * scale * pxPerArt, item.seed + j + 1.5, 0.90)
+                        }
+                        prevG = sub.grip
+                    }
+                }
             }
             if (st.impactU >= 0) {
                 drawHdClampFlash(txS, tyS, st.impactU, item.burstRad * scale * pxPerArt, item.seed, 0.94)
@@ -19485,18 +22325,13 @@ function drawHdDomainExpansionOverlay(
             }
         }
 
-        // Front Collar Ring, Waist Ring, Chest X-Harness & HD Corner Clasps
+        // Front Basal Collar Shackle Chain & Side Clasp Padlocks (cleanly below Kraken jawline — never over eyes!)
         if (harnessReach > 0.02) {
-            drawHdDomainChain(dkX - collarX, collarY, dkX + collarX, collarY, 3.1 * scale + vib(15.2, 0.55), harnessReach, chainGlow, 0.99, 15.2, false, 0.80)
-            drawHdDomainChain(dkX - waistX, waistY, dkX + waistX, waistY, 3.4 * scale + vib(16.6, 0.65), harnessReach, chainGlow, 0.99, 16.6, false, 0.80)
-            drawHdDomainChain(dkX - collarX + 1, collarY, dkX + waistX - 1, waistY, 1.0 * scale + vib(17.8, 0.5), harnessReach, chainGlow, 0.96, 17.8, false, 0.76)
-            drawHdDomainChain(dkX + collarX - 1, collarY, dkX - waistX + 1, waistY, -1.0 * scale + vib(19.1, 0.5), harnessReach, chainGlow, 0.96, 19.1, false, 0.76)
+            drawHdDomainChain(dkX - collarX, collarY, dkX + collarX, collarY, 2.6 * scale + vib(15.2, 0.55), harnessReach, chainGlow, 0.99, 15.2, false, 0.80, undefined, undefined, chainSiphonAmt)
 
             for (const [clx, cly] of [
                 [dkX - collarX, collarY],
                 [dkX + collarX, collarY],
-                [dkX - waistX, waistY],
-                [dkX + waistX, waistY],
             ]) {
                 const cScrX = toScreenX(clx)
                 const cScrY = toScreenY(cly)
@@ -19534,35 +22369,329 @@ function drawHdDomainExpansionOverlay(
             }
         }
 
-        // HD Full-Body Chain Cinch Constriction Wave (0.315..0.405)
-        if (eu >= 0.315 && eu < 0.405) {
-            const tU = (eu - 0.315) / 0.090
-            const pulseR = (24 - tU * 8) * scale * pxPerArt
+        // HD Collar Chain Cinch Constriction Wave (0.315..0.375)
+        if (eu >= 0.315 && eu < 0.375) {
+            const tU = (eu - 0.315) / 0.060
+            const pulseR = (25 - tU * 9) * scale * pxPerArt
             const cA = Math.sin(tU * Math.PI) * 0.94
-            const cinchCy = dkSy + 8 * scale * pxPerArt
+            const cinchCy = dkSy - 20 * scale * pxPerArt
             const rSteps = Math.max(40, Math.round((pulseR * 4.2) / px))
             for (let k = 0; k < rSteps; k++) {
                 const a = (k / rSteps) * Math.PI * 2 + t * 5
                 plotS(dkSx + Math.cos(a) * pulseR, cinchCy + Math.sin(a) * pulseR * 0.72, k % 3 === 0 ? "#FFFFFF" : k % 2 === 0 ? "#CBD5E1" : "#EF233C", cA)
             }
-            drawDiamondStarS(dkSx, dkSy + 4 * scale * pxPerArt, 9 * scale * pxPerArt, "#FFFFFF", "#CBD5E1", cA * 0.88)
+            drawDiamondStarS(dkSx, cinchCy, 9 * scale * pxPerArt, "#FFFFFF", "#CBD5E1", cA * 0.88)
+        }
+
+        // Flush all 10 portals, chains, cuffs, basal collar, and sparks cleanly in one blit
+        flushDomPixels()
+
+        // =====================================================================
+        // ACT 2B (0.365..0.538): FLOWING AURA ENERGY COATING — SILKY MANA SHEATH DRAINING OFF THE KRAKEN ALONG ALL 10 CHAINS!
+        // =====================================================================
+        if (eu >= 0.365 && eu < 0.538) {
+            const siphU = Math.max(0, Math.min(1, (eu - 0.365) / 0.160))
+            const siphEnv = chainSiphonAmt
+            const siphPeak = smoothstep01(Math.min(1, siphU * 1.25))
+            const zenYArtS = Math.max(9, Math.round(artH * 0.085))
+            const zenYS = toScreenY(zenYArtS)
+            const drainCx = dkSx
+            const drainCy = dkSy - 22 * scale * pxPerArt
+
+            // 1. Subtle peripheral darkening so the glowing coated chains stand out cleanly
+            ctx.save()
+            const vRad = Math.max(drawW, drawH) * 0.74
+            const vig = ctx.createRadialGradient(drainCx, drainCy, vRad * 0.22, drainCx, drainCy, vRad)
+            vig.addColorStop(0, "rgba(0, 0, 0, 0)")
+            vig.addColorStop(1, `rgba(6, 2, 8, ${(0.28 * siphEnv * (0.65 + 0.35 * siphPeak)).toFixed(3)})`)
+            ctx.fillStyle = vig
+            ctx.fillRect(drawX, drawY, drawW, drawH)
+            ctx.restore()
+
+            // 2. Smooth breathing crimson-rose drain aura lifting off the Kraken's bound torso & smoothly tightening ellipses
+            ctx.save()
+            ctx.globalCompositeOperation = "screen"
+            const breatheK = 0.90 + 0.10 * Math.sin(t * 3.6)
+            const dAuraR = (32 + siphPeak * 12) * scale * pxPerArt * breatheK
+            const dg = ctx.createRadialGradient(drainCx, drainCy, 0, drainCx, drainCy, dAuraR)
+            dg.addColorStop(0, `rgba(255, 215, 224, ${(0.24 * siphEnv * siphPeak).toFixed(3)})`)
+            dg.addColorStop(0.35, `rgba(255, 42, 85, ${(0.30 * siphEnv).toFixed(3)})`)
+            dg.addColorStop(0.72, `rgba(159, 18, 57, ${(0.16 * siphEnv).toFixed(3)})`)
+            dg.addColorStop(1, "rgba(0, 0, 0, 0)")
+            ctx.fillStyle = dg
+            ctx.fillRect(drainCx - dAuraR, drainCy - dAuraR, dAuraR * 2, dAuraR * 2)
+
+            // 2 smooth slowly contracting aura rings hugging the Kraken inward into the harness
+            for (let ri = 0; ri < 2; ri++) {
+                const rLoop = (t * 0.85 + ri * 0.5) % 1
+                const rRad = (28 - easeOutCubic(rLoop) * 19) * scale * pxPerArt
+                const rA = Math.sin(rLoop * Math.PI) * siphEnv * 0.34
+                ctx.strokeStyle = `rgba(255, 92, 128, ${rA.toFixed(3)})`
+                ctx.lineWidth = Math.max(px * 1.4, 2.2 * scale * pxPerArt)
+                ctx.beginPath()
+                ctx.ellipse(drainCx, drainCy, rRad, rRad * 0.68, 0, 0, Math.PI * 2)
+                ctx.stroke()
+            }
+
+            // Soft steady glow pooling on the basal collar clasps feeding the chains
+            const claspPts = [
+                [dkX - collarX, collarY],
+                [dkX + collarX, collarY],
+            ]
+            for (let ci = 0; ci < claspPts.length; ci++) {
+                const cSx = toScreenX(claspPts[ci][0])
+                const cSy = toScreenY(claspPts[ci][1])
+                const clR = (5.5 + siphPeak * 2.5) * scale * pxPerArt
+                const cg = ctx.createRadialGradient(cSx, cSy, 0, cSx, cSy, clR)
+                cg.addColorStop(0, `rgba(255, 240, 244, ${(0.52 * siphEnv).toFixed(3)})`)
+                cg.addColorStop(0.5, `rgba(255, 42, 85, ${(0.34 * siphEnv).toFixed(3)})`)
+                cg.addColorStop(1, "rgba(0, 0, 0, 0)")
+                ctx.fillStyle = cg
+                ctx.fillRect(cSx - clR, cSy - clR, clR * 2, clR * 2)
+            }
+            ctx.restore()
+
+            // 3. Silky flowing aura energy ribbons, trailing flame wisps & smooth swells gliding along ALL 10 chains!
+            const convergeStart = 0.455
+            const convergeU = eu >= convergeStart ? Math.min(1, (eu - convergeStart) / 0.068) : 0
+            for (let c = 0; c < chainOrder.length; c++) {
+                const item = chainOrder[c]
+                const [axRaw, ayRaw] = anchorPts[item.anchorIdx]
+                const axS = snap(toScreenX(axRaw))
+                const ayS = snap(toScreenY(ayRaw))
+                const ax = ((axS - drawX) / drawW) * artW
+                const ay = ((ayS - drawY) / drawH) * artH
+                const sagVal = item.sagSign * sagScale + vib(item.seed)
+                // Exact drawHdDomainChain coordinates (0 = portal, 1 = Kraken cuff)
+                const dxCh = item.tx - ax
+                const dyCh = item.ty - ay
+                const chordCh = Math.hypot(dxCh, dyCh) || 1
+                const nxCh = -dyCh / chordCh
+                const nyCh = dxCh / chordCh
+                const tanArtX = dxCh + Math.PI * sagVal * nxCh
+                const tanArtY = dyCh + Math.PI * sagVal * nyCh
+                const dirSX = (tanArtX / artW) * drawW
+                const dirSY = (tanArtY / artH) * drawH
+                const dirSLen = Math.hypot(dirSX, dirSY) || 1
+                const exitDirX = dirSX / dirSLen
+                const exitDirY = dirSY / dirSLen
+                const perpSX = -exitDirY
+                const perpSY = exitDirX
+
+                const isBehindP = (sx: number, sy: number) => (sx - axS) * exitDirX + (sy - ayS) * exitDirY < 0
+                const sampleChain = (f: number, nOffArt = 0) => {
+                    const arch = Math.sin(f * Math.PI) * sagVal + nOffArt
+                    return {
+                        sx: toScreenX(ax + dxCh * f + nxCh * arch),
+                        sy: toScreenY(ay + dyCh * f + nyCh * arch),
+                    }
+                }
+
+                // A. Soft steady aura pool right on the cuff clamping the Kraken
+                ctx.save()
+                ctx.globalCompositeOperation = "screen"
+                const cuffPt = sampleChain(1)
+                const cuffR = (7.2 + siphPeak * 3.8) * scale * pxPerArt
+                const cfg = ctx.createRadialGradient(cuffPt.sx, cuffPt.sy, 0, cuffPt.sx, cuffPt.sy, cuffR)
+                cfg.addColorStop(0, `rgba(255, 240, 244, ${(0.56 * siphEnv).toFixed(3)})`)
+                cfg.addColorStop(0.42, `rgba(255, 42, 85, ${(0.38 * siphEnv).toFixed(3)})`)
+                cfg.addColorStop(1, "rgba(0, 0, 0, 0)")
+                ctx.fillStyle = cfg
+                ctx.fillRect(cuffPt.sx - cuffR, cuffPt.sy - cuffR, cuffR * 2, cuffR * 2)
+
+                // B. Two silky undulating aura flame ribbons gliding smoothly over the chain edges (cuff -> portal)
+                ctx.lineCap = "round"
+                ctx.lineJoin = "round"
+                const segs = 32
+                for (let strand = 0; strand < 2; strand++) {
+                    const side = strand === 0 ? 1 : -1
+                    const speed = strand === 0 ? 5.6 : 4.4
+                    ctx.beginPath()
+                    let started = false
+                    for (let s = 0; s <= segs; s++) {
+                        const f = s / segs
+                        // Taper gently near portal mouth and cuff so the aura hugs seamlessly into both ends
+                        const endTaper = Math.sin(f * Math.PI)
+                        const wave =
+                            (Math.sin((1 - f) * 9.5 - t * speed + c * 1.15 + strand * 2.4) * 0.85 +
+                                Math.sin((1 - f) * 17.0 - t * (speed * 1.35) + c * 0.7) * 0.35) *
+                            scale
+                        const edgeOff = (side * (1.85 + 0.55 * endTaper) * scale) + wave * (0.35 + 0.65 * endTaper)
+                        const pt = sampleChain(f, edgeOff)
+                        if (isBehindP(pt.sx, pt.sy)) continue
+                        if (!started) {
+                            ctx.moveTo(pt.sx, pt.sy)
+                            started = true
+                        } else {
+                            ctx.lineTo(pt.sx, pt.sy)
+                        }
+                    }
+                    if (started) {
+                        ctx.strokeStyle =
+                            strand === 0
+                                ? `rgba(255, 62, 104, ${(0.48 * siphEnv * siphPeak).toFixed(3)})`
+                                : `rgba(190, 18, 60, ${(0.40 * siphEnv * siphPeak).toFixed(3)})`
+                        ctx.lineWidth = Math.max(px * 2.2, 3.2 * scale * pxPerArt)
+                        ctx.stroke()
+
+                        ctx.strokeStyle = `rgba(255, 224, 232, ${(0.40 * siphEnv * siphPeak).toFixed(3)})`
+                        ctx.lineWidth = Math.max(px * 0.9, 1.3 * scale * pxPerArt)
+                        ctx.stroke()
+                    }
+                }
+
+                // C. Smooth elongated aura wisps drifting softly along the chain skin from cuff (f=1) -> portal (f=0)
+                for (let w = 0; w < 6; w++) {
+                    const prog = (t * (0.72 + (w % 3) * 0.14) + w * 0.166 + c * 0.09) % 1
+                    const fHead = 1 - prog
+                    const fTail = Math.min(1, fHead + 0.14)
+                    const side = (w + c) % 2 === 0 ? 1 : -1
+                    const wAlpha = Math.sin(prog * Math.PI) * siphEnv * siphPeak
+                    if (wAlpha < 0.04) continue
+                    ctx.beginPath()
+                    let startedW = false
+                    for (let ws = 0; ws <= 6; ws++) {
+                        const wf = fHead + (fTail - fHead) * (ws / 6)
+                        const drift =
+                            side * (1.7 + Math.sin(prog * Math.PI) * 1.45) * scale +
+                            Math.sin(wf * 14 - t * 5.0 + w * 2.1) * 0.65 * scale
+                        const pt = sampleChain(wf, drift)
+                        if (isBehindP(pt.sx, pt.sy)) continue
+                        if (!startedW) {
+                            ctx.moveTo(pt.sx, pt.sy)
+                            startedW = true
+                        } else {
+                            ctx.lineTo(pt.sx, pt.sy)
+                        }
+                    }
+                    if (startedW) {
+                        ctx.strokeStyle =
+                            w % 2 === 0
+                                ? `rgba(255, 198, 210, ${(0.52 * wAlpha).toFixed(3)})`
+                                : `rgba(255, 42, 85, ${(0.48 * wAlpha).toFixed(3)})`
+                        ctx.lineWidth = Math.max(px * 1.2, (1.8 + (w % 2) * 0.8) * scale * pxPerArt)
+                        ctx.stroke()
+                    }
+                }
+
+                // D. Smooth luminous energy swells gliding gently inside the aura coat (cuff -> portal, zero harsh blinking)
+                for (let sw = 0; sw < 2; sw++) {
+                    const prog = (t * (0.95 + siphPeak * 0.25) + sw * 0.5 + c * 0.17) % 1
+                    const f = 1 - prog
+                    const sAlpha = Math.sin(prog * Math.PI) * siphEnv * siphPeak
+                    const fEnd = Math.min(1, f + 0.10)
+                    ctx.beginPath()
+                    let startedS = false
+                    for (let ss = 0; ss <= 5; ss++) {
+                        const sf = f + (fEnd - f) * (ss / 5)
+                        const pt = sampleChain(sf)
+                        if (isBehindP(pt.sx, pt.sy)) continue
+                        if (!startedS) {
+                            ctx.moveTo(pt.sx, pt.sy)
+                            startedS = true
+                        } else {
+                            ctx.lineTo(pt.sx, pt.sy)
+                        }
+                    }
+                    if (startedS) {
+                        ctx.strokeStyle = `rgba(255, 244, 246, ${(0.62 * sAlpha).toFixed(3)})`
+                        ctx.lineWidth = Math.max(px * 2.2, 3.1 * scale * pxPerArt)
+                        ctx.stroke()
+                    }
+                    const headPt = sampleChain(f)
+                    if (!isBehindP(headPt.sx, headPt.sy)) {
+                        const swellR = (5.4 + siphPeak * 2.2) * scale * pxPerArt
+                        const sg = ctx.createRadialGradient(headPt.sx, headPt.sy, 0, headPt.sx, headPt.sy, swellR)
+                        sg.addColorStop(0, `rgba(255, 250, 252, ${(0.56 * sAlpha).toFixed(3)})`)
+                        sg.addColorStop(0.45, `rgba(255, 58, 98, ${(0.34 * sAlpha).toFixed(3)})`)
+                        sg.addColorStop(1, "rgba(0, 0, 0, 0)")
+                        ctx.fillStyle = sg
+                        ctx.fillRect(headPt.sx - swellR, headPt.sy - swellR, swellR * 2, swellR * 2)
+                    }
+                }
+
+                // E. Smooth aligned portal aura vortex gently absorbing the coated energy stream
+                const rxPortal = (8.8 + chainSiphonAmt * 1.8) * scale * pxPerArt
+                for (let vr = 0; vr < 2; vr++) {
+                    const vLoop = (t * 0.95 + vr * 0.5 + c * 0.13) % 1
+                    const vScale = (1.12 - easeOutCubic(vLoop) * 0.62) * rxPortal
+                    const vAlpha = Math.sin(vLoop * Math.PI) * siphEnv * 0.52
+                    ctx.beginPath()
+                    for (let vk = 0; vk <= 24; vk++) {
+                        const va = (vk / 24) * Math.PI * 2 + t * 2.2 * (c % 2 === 0 ? 1 : -1)
+                        const vx = axS + (perpSX * Math.cos(va) + exitDirX * Math.sin(va) * 0.56) * vScale
+                        const vy = ayS + (perpSY * Math.cos(va) + exitDirY * Math.sin(va) * 0.56) * vScale
+                        if (vk === 0) ctx.moveTo(vx, vy)
+                        else ctx.lineTo(vx, vy)
+                    }
+                    ctx.strokeStyle = `rgba(255, 110, 140, ${vAlpha.toFixed(3)})`
+                    ctx.lineWidth = Math.max(px * 1.2, 1.9 * scale * pxPerArt)
+                    ctx.stroke()
+                }
+                const pGlowR = (11.5 + siphPeak * 7.5 + convergeU * 4.5) * scale * pxPerArt
+                const pBreathe = 0.88 + 0.12 * Math.sin(t * 4.2 + c * 0.9)
+                const pg = ctx.createRadialGradient(axS, ayS, 0, axS, ayS, pGlowR)
+                pg.addColorStop(0, `rgba(255, 236, 240, ${(0.48 * siphEnv * siphPeak * pBreathe).toFixed(3)})`)
+                pg.addColorStop(0.45, `rgba(255, 42, 85, ${(0.34 * siphEnv * siphPeak).toFixed(3)})`)
+                pg.addColorStop(1, "rgba(0, 0, 0, 0)")
+                ctx.fillStyle = pg
+                ctx.fillRect(axS - pGlowR, ayS - pGlowR, pGlowR * 2, pGlowR * 2)
+                ctx.restore()
+            }
+
+            // 4. Smooth Zenith Aura Core gathering calmly overhead right before the multi-layer magic circles blossom
+            if (convergeU > 0.08) {
+                const zU = Math.min(1, (convergeU - 0.08) / 0.92)
+                const zEnv = Math.sin(zU * Math.PI * 0.88) * siphEnv
+                const coreR = (10 + zU * 22) * scale * pxPerArt
+                ctx.save()
+                ctx.globalCompositeOperation = "screen"
+                const zg = ctx.createRadialGradient(dkSx, zenYS, 0, dkSx, zenYS, coreR * 1.9)
+                zg.addColorStop(0, `rgba(255, 255, 255, ${(0.80 * zEnv).toFixed(3)})`)
+                zg.addColorStop(0.32, `rgba(255, 46, 85, ${(0.52 * zEnv).toFixed(3)})`)
+                zg.addColorStop(0.68, `rgba(159, 18, 57, ${(0.22 * zEnv).toFixed(3)})`)
+                zg.addColorStop(1, "rgba(0, 0, 0, 0)")
+                ctx.fillStyle = zg
+                ctx.fillRect(dkSx - coreR * 1.9, zenYS - coreR * 1.9, coreR * 3.8, coreR * 3.8)
+                const retR = coreR * (0.48 + 0.52 * (1 - zU * 0.40))
+                ctx.strokeStyle = `rgba(255, 210, 220, ${(0.68 * zEnv).toFixed(3)})`
+                ctx.lineWidth = Math.max(px * 1.2, 1.8 * scale * pxPerArt)
+                ctx.beginPath()
+                ctx.ellipse(dkSx, zenYS, retR, retR * 0.36, 0, 0, Math.PI * 2)
+                ctx.stroke()
+                ctx.restore()
+            }
         }
 
         // (Chains now retract cleanly back into their centered dimensional portals instead of shattering!)
     }
 
-    // Act 3 Multi-Layer Celestial Zenith Cathedral Magic Circles, Decree Ley-Lines, Pylons & Colossal Judgement Pillar (0.365..0.755)
-    if (eu >= 0.365 && eu < 0.755) {
+    // Act 3 Multi-Layer Celestial Zenith Cathedral Magic Circles, Decree Ley-Lines, Pylons & Colossal Judgement Pillar (0.515..0.825)
+    if (eu >= 0.515 && eu < 0.825) {
+        flushDomPixels()
         const zenYArt = Math.max(9, Math.round(artH * 0.085))
         const zenY = toScreenY(zenYArt)
-        const crownY = toScreenY(Math.max(zenYArt + Math.round(13 * scale), dkY - Math.round(22 * scale)))
+        const crownY = toScreenY(Math.max(zenYArt + Math.round(13 * scale), dkY - Math.round(52 * scale)))
         const impBaseY = toScreenY(artH - 5)
-        const gateOpen = eu < 0.410 ? easeOutCubic((eu - 0.365) / 0.045) : eu > 0.710 ? Math.max(0, 1 - (eu - 0.710) / 0.045) : 1
+        const gateOpen = eu < 0.550 ? easeOutCubic((eu - 0.515) / 0.035) : eu > 0.785 ? Math.max(0, 1 - (eu - 0.785) / 0.040) : 1
         const gateRx = (36 + gateOpen * 19) * scale * pxPerArt
 
-        // Sovereign-to-Zenith Imperial Decree Ley-Line Energy Conduits (0.375..0.735)
-        if (eu < 0.735) {
-            const leyA = (eu < 0.42 ? (eu - 0.375) / 0.045 : eu > 0.695 ? Math.max(0, 1 - (eu - 0.695) / 0.040) : 1) * 0.84
+        // Ignition Burst Ring right as the siphoned energy births the multi-layer magic circles (0.515..0.555)
+        if (eu < 0.555) {
+            const ignU = (eu - 0.515) / 0.040
+            const ignR = gateRx * (0.35 + easeOutCubic(ignU) * 1.15)
+            const ignA = (1 - ignU) * 0.96
+            const iSteps = 44
+            for (let k = 0; k < iSteps; k++) {
+                const ka = (k / iSteps) * Math.PI * 2
+                plotS(dkSx + Math.cos(ka) * ignR, zenY + Math.sin(ka) * ignR * 0.32, k % 2 === 0 ? "#FFFFFF" : "#FF3B5C", ignA)
+            }
+            drawDiamondStarS(dkSx, zenY, (16 * (1 - ignU) + 4) * scale * pxPerArt, "#FFFFFF", "#EF233C", ignA)
+        }
+
+        // Sovereign-to-Zenith Imperial Decree Ley-Line Energy Conduits (0.520..0.805)
+        if (eu < 0.805) {
+            const leyA = (eu < 0.555 ? (eu - 0.520) / 0.035 : eu > 0.770 ? Math.max(0, 1 - (eu - 0.770) / 0.035) : 1) * 0.84
             if (leyA > 0.04) {
                 const ctrlX = (handSx + dkSx) * 0.5
                 const ctrlY = Math.min(handSy, zenY) - 18 * pxPerArt
@@ -19608,25 +22737,25 @@ function drawHdDomainExpansionOverlay(
             drawSegS(w0x, zenY + px * 1.4, w1x - wDir * 3 * pxPerArt, w1y + 2.5 * scale * pxPerArt, "#CBD5E1", "#EF233C", gateOpen * 0.78)
         }
 
-        // Restored 3-Tier Concentric Wireframe Sacred Geometry Magic Circles
+        // Restored Multi-Layer Concentric Wireframe Sacred Geometry Magic Circles
         drawSealMandalaS(dkSx, zenY, gateRx, 0, 1, 0.30, gateOpen, t * 2.2, gateOpen * 0.98, true)
-        if (eu >= 0.380 && eu < 0.750) {
-            const innerOpen = eu < 0.420 ? easeOutCubic((eu - 0.380) / 0.040) : eu > 0.705 ? Math.max(0, 1 - (eu - 0.705) / 0.045) : 1
+        if (eu >= 0.525 && eu < 0.820) {
+            const innerOpen = eu < 0.558 ? easeOutCubic((eu - 0.525) / 0.033) : eu > 0.780 ? Math.max(0, 1 - (eu - 0.780) / 0.040) : 1
             drawSealMandalaS(dkSx, zenY + 5 * scale * pxPerArt, gateRx * 0.54, 0, 1, 0.32, innerOpen, -t * 3.1, innerOpen * 0.90, false)
         }
-        if (eu >= 0.392 && eu < 0.745) {
-            const crownFade = eu < 0.432 ? easeOutCubic((eu - 0.392) / 0.040) : eu > 0.700 ? Math.max(0, 1 - (eu - 0.700) / 0.045) : 1
+        if (eu >= 0.534 && eu < 0.816) {
+            const crownFade = eu < 0.566 ? easeOutCubic((eu - 0.534) / 0.032) : eu > 0.776 ? Math.max(0, 1 - (eu - 0.776) / 0.040) : 1
             drawSealMandalaS(dkSx, crownY, (26 + crownFade * 8) * scale * pxPerArt, 0, 1, 0.32, crownFade, -t * 3.4, crownFade * 0.95, false)
         }
-        if (eu >= 0.408 && eu < 0.738) {
-            const floorOpen = eu < 0.445 ? easeOutCubic((eu - 0.408) / 0.037) : eu > 0.695 ? Math.max(0, 1 - (eu - 0.695) / 0.043) : 1
-            const beamRampFloor = eu >= 0.455 ? smoothstep01(Math.min(1, (eu - 0.455) / 0.225)) : 0
+        if (eu >= 0.545 && eu < 0.810) {
+            const floorOpen = eu < 0.576 ? easeOutCubic((eu - 0.545) / 0.031) : eu > 0.772 ? Math.max(0, 1 - (eu - 0.772) / 0.038) : 1
+            const beamRampFloor = eu >= 0.580 ? smoothstep01(Math.min(1, (eu - 0.580) / 0.175)) : 0
             drawSealMandalaS(dkSx, impBaseY - pxPerArt, (31 + floorOpen * 6 + beamRampFloor * 19) * scale * pxPerArt, 0, 1, 0.28, floorOpen, -t * 2.8, floorOpen * 0.98, true)
         }
 
-        // Pre-Strike Targeting Needle & Corkscrew Focus Threads (0.435..0.460)
-        if (eu >= 0.435 && eu < 0.460) {
-            const aimU = (eu - 0.435) / 0.025
+        // Pre-Strike Targeting Needle & Corkscrew Focus Threads (0.562..0.585)
+        if (eu >= 0.562 && eu < 0.585) {
+            const aimU = (eu - 0.562) / 0.023
             const dropY = zenY + easeOutCubic(Math.min(1, aimU * 1.25)) * (impBaseY - zenY)
             const aimA = aimU < 0.82 ? 0.95 : (1 - (aimU - 0.82) / 0.18) * 0.95
             drawSegS(dkSx, zenY, dkSx, dropY, "#FFFFFF", "#E2E8F0", aimA)
@@ -19642,12 +22771,13 @@ function drawHdDomainExpansionOverlay(
             }
             drawDiamondStarS(dkSx, dropY, px * 4.5, "#FFFFFF", "#EF233C", aimA)
         }
+        flushDomPixels()
 
-        // Colossal Cathedral Judgement Beam VFX (0.455..0.725)
-        if (eu >= 0.455 && eu < 0.725) {
-            const rampU = eu < 0.680 ? smoothstep01((eu - 0.455) / 0.225) : 1
-            const flareBoost = eu < 0.490 ? Math.sin(((eu - 0.455) / 0.035) * Math.PI) * 5.2 : 0
-            const beamFade = eu < 0.478 ? (eu - 0.455) / 0.023 : eu > 0.682 ? Math.max(0, 1 - (eu - 0.682) / 0.043) : 1
+        // Colossal Cathedral Judgement Beam VFX (0.580..0.785)
+        if (eu >= 0.580 && eu < 0.785) {
+            const rampU = eu < 0.748 ? smoothstep01((eu - 0.580) / 0.168) : 1
+            const flareBoost = eu < 0.610 ? Math.sin(((eu - 0.580) / 0.030) * Math.PI) * 5.2 : 0
+            const beamFade = eu < 0.600 ? (eu - 0.580) / 0.020 : eu > 0.748 ? Math.max(0, 1 - (eu - 0.748) / 0.037) : 1
             const coreHW = (10.5 + rampU * 16.5 + flareBoost) * scale * pxPerArt
             const beamTopY = Math.max(0, zenY - 2 * pxPerArt)
 
@@ -19732,8 +22862,8 @@ function drawHdDomainExpansionOverlay(
 
             // High-Voltage Judgement Bolts crackling across the Cathedral Beam
             if (Math.sin(t * 26) > -0.55) {
-                drawBoltS(dkSx - coreHW * 0.85, beamTopY + px * 2, dkSx + coreHW * 0.78, dkSy + 36 * scale * pxPerArt, 11.4, "#FFFFFF", "#94A3B8", beamFade * 0.92, 3.8)
-                drawBoltS(dkSx + coreHW * 0.85, beamTopY + px * 2, dkSx - coreHW * 0.78, dkSy + 40 * scale * pxPerArt, 15.8, "#FFF1F2", "#EF233C", beamFade * 0.88, 3.6)
+                drawBoltS(dkSx - coreHW * 0.85, beamTopY + px * 2, dkSx + coreHW * 0.78, dkSy - 14 * scale * pxPerArt, 11.4, "#FFFFFF", "#94A3B8", beamFade * 0.92, 3.8)
+                drawBoltS(dkSx + coreHW * 0.85, beamTopY + px * 2, dkSx - coreHW * 0.78, dkSy - 10 * scale * pxPerArt, 15.8, "#FFF1F2", "#EF233C", beamFade * 0.88, 3.6)
             }
 
             // Triple Ground Consecration Shockwaves & Arcing Plasma Plumes
@@ -19746,39 +22876,140 @@ function drawHdDomainExpansionOverlay(
                     plotS(dkSx + Math.cos(wa) * wRx, impBaseY - 2 * pxPerArt + Math.sin(wa) * 5.6 * scale * pxPerArt, k % 2 === 0 ? "#FFFFFF" : k % 3 === 0 ? "#E2E8F0" : "#EF233C", beamFade * (1 - wU) * 0.90)
                 }
             }
-            drawDiamondStarS(dkSx, dkSy + 2 * scale * pxPerArt, coreHW * 1.35, "#FFFFFF", "#94A3B8", beamFade * 0.72)
+            drawDiamondStarS(dkSx, dkSy - 28 * scale * pxPerArt, coreHW * 1.35, "#FFFFFF", "#94A3B8", beamFade * 0.72)
             drawDiamondStarS(dkSx, impBaseY - px * 2, coreHW * 1.25, "#FFFFFF", "#EF233C", beamFade * 0.82)
-        }
-    }
 
-    // =========================================================================
-    // KRAKEN VAPOR ASH & SILENT PAUSE AFTERMATH MOTES (0.500..0.865)
-    // =========================================================================
-    if (eu >= 0.500 && eu < 0.865) {
-        ctx.globalCompositeOperation = "source-over"
-        const ashWindow = eu < 0.555 ? (eu - 0.500) / 0.055 : eu > 0.790 ? Math.max(0, 1 - (eu - 0.790) / 0.075) : 1
-        const isPause = eu >= 0.725
-        const count = isPause ? 44 : 68
-        for (let a = 0; a < count; a++) {
-            const seedX = (hash(a, 11, 5) - 0.5) * (isPause ? 96 : 112) * scale * pxPerArt
-            const seedY = (hash(a, 29, 9) - 0.3) * 86 * scale * pxPerArt
-            const lifeP = ((eu - 0.500) * (isPause ? 1.15 : 2.25 + (a % 3) * 0.4) + hash(a, 3, 17)) % 1
-            const swirl = Math.sin(t * (isPause ? 2.1 : 4.8) + a * 1.4) * (3 + lifeP * 9) * pxPerArt
-            const axS = dkSx + seedX + swirl
-            const ayS = dkSy + seedY - lifeP * (40 + (a % 4) * 8) * scale * pxPerArt
-            const alphaA = Math.sin(lifeP * Math.PI) * ashWindow * (isPause ? 0.68 : 0.90)
-            if (a % 7 === 0) {
-                drawDiamondStarS(axS, ayS, px * 2, "#FFFFFF", a % 2 === 0 ? "#94A3B8" : "#EF233C", alphaA * 0.82)
-            } else {
-                plotS(axS, ayS, a % 4 === 0 ? "#94A3B8" : a % 2 === 0 ? "#EF233C" : "#FF2A42", alphaA)
+            // Radiant Multi-Layer Atomization Slice Rings & Vaporization Shears tearing across the Kraken (0.605..0.775)
+            if (eu >= 0.605 && eu < 0.775) {
+                const meltU = Math.max(0, Math.min(1, (eu - 0.605) / 0.160))
+                const meltEnv = Math.sin(Math.min(1, meltU * 1.04) * Math.PI)
+                const sliceYs = [
+                    crownY,
+                    dkSy - 24 * scale * pxPerArt,
+                    dkSy - 7 * scale * pxPerArt,
+                ]
+                for (let sl = 0; sl < sliceYs.length; sl++) {
+                    const cySl = sliceYs[sl]
+                    const ringLoop = (t * (2.6 + sl * 0.45) + sl * 0.34) % 1
+                    const rxSl = coreHW * (1.15 + sl * 0.18) + easeOutCubic(ringLoop) * (34 + meltU * 18) * scale * pxPerArt
+                    const rySl = (3.8 + sl * 0.8) * scale * pxPerArt
+                    const slA = (1 - ringLoop) * (0.62 + meltEnv * 0.36)
+                    const sSteps = 36
+                    for (let k = 0; k < sSteps; k++) {
+                        const ka = (k / sSteps) * Math.PI * 2 + t * 3.8 * (sl % 2 === 0 ? 1 : -1)
+                        plotS(dkSx + Math.cos(ka) * rxSl, cySl + Math.sin(ka) * rySl, k % 3 === 0 ? "#FFFFFF" : k % 2 === 0 ? "#EF233C" : "#CBD5E1", slA, k % 6 === 0 ? 1.3 : 1)
+                    }
+                    // Horizontal beam-shear blades bursting outward along the Kraken melt plane
+                    if (meltEnv > 0.15) {
+                        const shearLen = (18 + meltEnv * 26) * scale * pxPerArt * (0.7 + 0.3 * Math.sin(t * 22 + sl * 2.1))
+                        drawSegS(dkSx - shearLen, cySl, dkSx + shearLen, cySl, "#FFFFFF", "#EF233C", meltEnv * 0.56, 0.55)
+                    }
+                }
+
+                // High-Voltage Crimson-Platinum Disintegration Lightning Snapping off the Kraken Body
+                if (Math.sin(t * 31) > -0.45) {
+                    const side = Math.floor(t * 14) % 2 === 0 ? 1 : -1
+                    const arcStartY = dkSy - (12 + ((Math.floor(t * 19) * 11) % 34)) * scale * pxPerArt
+                    const arcEndX = dkSx + side * (28 + ((Math.floor(t * 13) * 7) % 26)) * scale * pxPerArt
+                    const arcEndY = arcStartY - (14 + ((Math.floor(t * 17) * 5) % 22)) * scale * pxPerArt
+                    drawBoltS(dkSx + side * coreHW * 0.65, arcStartY, arcEndX, arcEndY, 3.7 + Math.floor(t * 18), "#FFFFFF", "#EF233C", meltEnv * 0.94, 3.4)
+                }
+
+                // Spiral Updraft Vapor Wisps Sweeping Dissolved Matter Upward Along the Pillar Walls
+                for (let vw = 0; vw < 24; vw++) {
+                    const vRate = 0.85 + (vw % 4) * 0.22
+                    const vp = (t * vRate + vw * 0.042) % 1
+                    const vy = impBaseY - vp * (impBaseY - beamTopY)
+                    const vAng = vp * 10.5 - t * 6.0 + vw * 0.9
+                    const vRad = coreHW * (1.28 + (vw % 3) * 0.30 + vp * 0.45)
+                    const vx = dkSx + Math.cos(vAng) * vRad
+                    const vA = Math.sin(vp * Math.PI) * meltEnv * 0.92
+                    plotS(vx, vy, vw % 3 === 0 ? "#FFFFFF" : vw % 2 === 0 ? "#EF233C" : "#CBD5E1", vA, 1.3)
+                    plotS(vx, vy + px * 1.4, vw % 2 === 0 ? "#EF233C" : "#690E22", vA * 0.78)
+                }
+            }
+
+            // Final Atomization Snap Explosion right as the Kraken completes disintegration into ash (0.752..0.782)
+            if (eu >= 0.752 && eu < 0.782) {
+                const snapU = (eu - 0.752) / 0.030
+                const snapEnv = Math.sin(snapU * Math.PI)
+                const snapCx = dkSx
+                const snapCy = dkSy - 22 * scale * pxPerArt
+                ctx.save()
+                ctx.globalCompositeOperation = "screen"
+                const sg = ctx.createRadialGradient(snapCx, snapCy, 0, snapCx, snapCy, coreHW * (2.6 + easeOutCubic(snapU) * 1.8))
+                sg.addColorStop(0, `rgba(255, 255, 255, ${(0.72 * snapEnv).toFixed(3)})`)
+                sg.addColorStop(0.35, `rgba(239, 35, 60, ${(0.48 * snapEnv).toFixed(3)})`)
+                sg.addColorStop(1, "rgba(0, 0, 0, 0)")
+                ctx.fillStyle = sg
+                const srBox = coreHW * 4.5
+                ctx.fillRect(snapCx - srBox, snapCy - srBox, srBox * 2, srBox * 2)
+                ctx.restore()
+
+                const ringR = (14 + easeOutCubic(snapU) * 62) * scale * pxPerArt
+                for (let k = 0; k < 44; k++) {
+                    const ka = (k / 44) * Math.PI * 2
+                    plotS(snapCx + Math.cos(ka) * ringR, snapCy + Math.sin(ka) * ringR * 0.68, k % 2 === 0 ? "#FFFFFF" : "#EF233C", (1 - snapU) * 0.96)
+                }
+                drawDiamondStarS(snapCx, snapCy, coreHW * (1.8 - snapU * 0.9), "#FFFFFF", "#EF233C", snapEnv * 0.98)
             }
         }
     }
 
     // =========================================================================
-    // ACT 4 (0.855..0.992): DISMISSAL SEAL & VEIL SEVERANCE -> MIRROR-SHARD IMPLOSION -> REALITY SNAP
+    // KRAKEN DISINTEGRATION ASH STORM, FLAKES & SILENT VOID AFTERMATH (0.605..0.875)
     // =========================================================================
-    if (eu >= 0.855 && eu < 0.992) {
+    if (eu >= 0.605 && eu < 0.875) {
+        ctx.globalCompositeOperation = "source-over"
+        const ashWindow = eu < 0.648 ? (eu - 0.605) / 0.043 : eu > 0.800 ? Math.max(0, 1 - (eu - 0.800) / 0.075) : 1
+        const isPause = eu >= 0.785
+        const disPeak = eu < 0.768 ? smoothstep01(Math.min(1, (eu - 0.605) / 0.145)) : 1
+        const count = isPause ? 64 : 118
+        for (let a = 0; a < count; a++) {
+            const h1 = hash(a, 11, 5)
+            const h2 = hash(a, 29, 9)
+            const h3 = hash(a, 43, 13)
+            const bodySpanX = isPause ? 92 : 84 + disPeak * 30
+            const seedX = (h1 - 0.5) * bodySpanX * scale * pxPerArt
+            const seedY = (h2 - 0.48) * (isPause ? 82 : 76) * scale * pxPerArt
+            const lifeP = ((eu - 0.605) * (isPause ? 1.20 : 2.35 + (a % 4) * 0.35) + h3) % 1
+            const swirl = Math.sin(t * (isPause ? 2.2 : 5.2) + a * 1.4) * (2.5 + lifeP * 9.5) * pxPerArt
+            const radialDrift = Math.sign(seedX || 1) * lifeP * (isPause ? 6 : 14) * scale * pxPerArt
+            const axS = dkSx + seedX + swirl + radialDrift
+            const ayS = dkSy - 16 * scale * pxPerArt + seedY - Math.pow(lifeP, 0.86) * (46 + (a % 5) * 10) * scale * pxPerArt
+            const alphaA = Math.sin(lifeP * Math.PI) * ashWindow * (isPause ? 0.76 : 0.96)
+            if (a % 8 === 0) {
+                drawDiamondStarS(axS, ayS, px * (isPause ? 1.8 : 2.4), "#FFFFFF", a % 2 === 0 ? "#CBD5E1" : "#EF233C", alphaA * 0.90)
+            } else if (a % 3 === 0) {
+                // Elongated burning ember & charred carapace cinder flaking upward
+                const hotCol = lifeP < 0.28 ? "#FFFFFF" : lifeP < 0.58 ? "#EF233C" : "#475569"
+                const tailCol = lifeP < 0.42 ? "#EF233C" : "#0B0D14"
+                plotS(axS, ayS, hotCol, alphaA, 1.3)
+                plotS(axS, ayS + px * 1.1, tailCol, alphaA * 0.84)
+                if (!isPause && lifeP < 0.65) {
+                    plotS(axS, ayS + px * 2.1, "#690E22", alphaA * 0.56)
+                }
+            } else {
+                const cCol =
+                    lifeP < 0.24
+                        ? a % 2 === 0
+                            ? "#FFFFFF"
+                            : "#E2E8F0"
+                        : lifeP < 0.60
+                          ? a % 2 === 0
+                              ? "#EF233C"
+                              : "#FF2A42"
+                          : "#64748B"
+                plotS(axS, ayS, cCol, alphaA)
+            }
+        }
+        flushDomPixels()
+    }
+
+    // =========================================================================
+    // ACT 4 (0.922..0.996): DISMISSAL SEAL & VEIL SEVERANCE -> MIRROR-SHARD IMPLOSION -> REALITY SNAP (after silent stall 0.830..0.922)
+    // =========================================================================
+    if (eu >= 0.922 && eu < 0.996) {
         const fillPixelTriS = (
             x0: number,
             y0: number,
@@ -19810,10 +23041,7 @@ function drawHdDomainExpansionOverlay(
                     const e1 = ((x2 - x1) * (pyMid - y1) - (y2 - y1) * (pxMid - x1)) * sgn
                     const e2 = ((x0 - x2) * (pyMid - y2) - (y0 - y2) * (pxMid - x2)) * sgn
                     if (e0 >= 0 && e1 >= 0 && e2 >= 0) {
-                        const col = ((gx + gy) & 1) === 0 ? fillCol : ditherCol
-                        ctx.globalAlpha = Math.min(1, a)
-                        ctx.fillStyle = col
-                        ctx.fillRect(sx, sy, px, px)
+                        plotGridRaw(gx, gy, ((gx + gy) & 1) === 0 ? fillCol : ditherCol, a)
                     }
                 }
             }
@@ -19828,10 +23056,7 @@ function drawHdDomainExpansionOverlay(
                 for (let ox = -rG; ox <= rG; ox++) {
                     const d = Math.hypot(ox, oy)
                     if (d > rG + 0.35) continue
-                    const col = d > rG - 0.85 ? rimCol : coreCol
-                    ctx.globalAlpha = Math.min(1, a)
-                    ctx.fillStyle = col
-                    ctx.fillRect((gcx + ox) * px, (gcy + oy) * px, px, px)
+                    plotGridRaw(gcx + ox, gcy + oy, d > rG - 0.85 ? rimCol : coreCol, a)
                 }
             }
         }
@@ -19844,9 +23069,9 @@ function drawHdDomainExpansionOverlay(
 
         ctx.globalCompositeOperation = "source-over"
 
-        // PHASE 1 (0.855..0.902): Sovereign Dismissal Cross-Seal & Triple Veil Reality Severance
-        if (eu < 0.902) {
-            const p1U = (eu - 0.855) / 0.047
+        // PHASE 1 (0.922..0.950): Sovereign Dismissal Cross-Seal & Triple Veil Reality Severance
+        if (eu < 0.950) {
+            const p1U = (eu - 0.922) / 0.028
             const p1Fade = p1U < 0.18 ? p1U / 0.18 : p1U > 0.78 ? Math.max(0.28, (1 - p1U) / 0.22) : 1
             const sealRad = (9.5 + easeOutCubic(p1U) * 7.5) * pxPerArt
 
@@ -19874,9 +23099,9 @@ function drawHdDomainExpansionOverlay(
             }
         }
 
-        // PHASE 2 (0.892..0.946): Sovereign-Anchored Mirror-Shard Shatter & Spiral Singularity Implosion
-        if (eu >= 0.892 && eu < 0.946) {
-            const colU = (eu - 0.892) / 0.054
+        // PHASE 2 (0.946..0.976): Sovereign-Anchored Mirror-Shard Shatter & Spiral Singularity Implosion
+        if (eu >= 0.946 && eu < 0.976) {
+            const colU = (eu - 0.946) / 0.030
             const invS = 1 - easeOutCubic(colU)
             const cFade = colU < 0.14 ? colU / 0.14 : colU > 0.88 ? Math.max(0, (1 - colU) / 0.12) : 1
             const impR = 2.0 * pxPerArt + invS * Math.hypot(drawW, drawH) * 0.68
@@ -19954,9 +23179,9 @@ function drawHdDomainExpansionOverlay(
             }
         }
 
-        // PHASE 3 (0.942..0.992): Twin Dimensional Shockwaves, Void Ash Motes & Ocean Crown Ripples
-        if (eu >= 0.942) {
-            const snapU = (eu - 0.942) / 0.050
+        // PHASE 3 (0.972..0.996): Twin Dimensional Shockwaves, Void Ash Motes & Ocean Crown Ripples
+        if (eu >= 0.972) {
+            const snapU = (eu - 0.972) / 0.024
 
             // 1. Twin Counter-Expanding Platinum-Crimson Dimensional Shock Rings
             for (let wave = 0; wave < 2; wave++) {
@@ -20000,6 +23225,7 @@ function drawHdDomainExpansionOverlay(
         }
     }
 
+    flushDomPixels()
     ctx.restore()
 }
 
@@ -21980,20 +25206,55 @@ function drawHdGateBarrageOverlay(
         const cCore = colToCss(P_GATE.divineIvory)
         const cA = colToCss(palA)
         const cB = colToCss(palB)
-        const steps = Math.max(16, Math.min(40, Math.round((rad * 1.45) / Math.max(2, px * 1.5))))
+
+        // Bright screen-glow flash at impact heart
+        if (prog < 0.55) {
+            const flashU = 1 - prog / 0.55
+            ctx.save()
+            ctx.globalCompositeOperation = "screen"
+            const cg = ctx.createRadialGradient(scx, scy, 0, scx, scy, Math.max(4, rad * 0.95))
+            cg.addColorStop(0, `rgba(255, 251, 235, ${(0.56 * flashU * alpha).toFixed(3)})`)
+            cg.addColorStop(0.45, `rgba(250, 204, 21, ${(0.32 * flashU * alpha).toFixed(3)})`)
+            cg.addColorStop(1, "rgba(0, 0, 0, 0)")
+            ctx.fillStyle = cg
+            ctx.fillRect(scx - rad, scy - rad, rad * 2, rad * 2)
+            ctx.restore()
+        }
+
+        // Outer & inner high-contrast pixelated shock rings + obsidian shadow edge
+        const steps = Math.max(22, Math.min(48, Math.round((rad * 1.9) / Math.max(2, px * 1.2))))
         for (let s = 0; s < steps; s++) {
             const a = (s / steps) * Math.PI * 2 + seed * 0.4
-            const rJit = 1 + 0.14 * Math.sin(a * 6 + seed * 2.1)
+            const rJit = 1 + 0.16 * Math.sin(a * 6 + seed * 2.1)
             const rx = scx + Math.cos(a) * rad * rJit
-            const ry = scy + Math.sin(a) * rad * rJit * 0.78
-            plotPx(rx, ry, s % 3 === 0 ? cCore : s % 2 === 0 ? cA : cB, fade * 0.92, prog < 0.45 ? 2 : 1)
-            if (prog < 0.50 && s % 2 === 0) {
-                plotPx(
-                    scx + Math.cos(a) * rad * 0.70,
-                    scy + Math.sin(a) * rad * 0.70 * 0.78,
-                    s % 4 === 0 ? cCore : cB,
-                    fade * 0.72
-                )
+            const ry = scy + Math.sin(a) * rad * rJit * 0.80
+            plotPx(rx + px * 0.8, ry + px * 0.8, "#0A040C", fade * 0.55)
+            plotPx(rx, ry, s % 3 === 0 ? cCore : s % 2 === 0 ? cA : cB, fade * 0.96, prog < 0.55 ? 2 : 1)
+            if (prog < 0.65) {
+                const irx = scx + Math.cos(a + 0.15) * rad * 0.64
+                const iry = scy + Math.sin(a + 0.15) * rad * 0.64 * 0.80
+                plotPx(irx, iry, s % 2 === 0 ? cCore : cB, fade * 0.84, prog < 0.35 ? 2 : 1)
+            }
+        }
+
+        // 8 crisp radial impact rays slicing outward from blast core
+        if (prog < 0.72) {
+            const rayFade = (1 - prog / 0.72) * alpha
+            for (let r = 0; r < 8; r++) {
+                const ra = (r / 8) * Math.PI * 2 + seed * 0.55
+                const rStart = rad * 0.25
+                const rEnd = rad * (r % 2 === 0 ? 1.18 : 0.88)
+                for (let k = 0; k < 4; k++) {
+                    const f = k / 3
+                    const d = rStart + (rEnd - rStart) * f
+                    plotPx(
+                        scx + Math.cos(ra) * d,
+                        scy + Math.sin(ra) * d * 0.84,
+                        k === 0 ? cCore : r % 2 === 0 ? cA : cB,
+                        rayFade * (1 - f * 0.45),
+                        k < 2 && r % 2 === 0 ? 2 : 1
+                    )
+                }
             }
         }
     }
@@ -23068,56 +26329,142 @@ function drawHdGateBarrageOverlay(
         const cTrail = colToCss(wAcc.trail)
         const cViolet = colToCss(P_GATE.abyssViolet)
         const cVoid = colToCss(P_GATE.voidCore)
+        const cCrim = colToCss(P_GATE.ringCrimson)
+        const scx = toScreenX(ix)
+        const scy = toScreenY(iy)
 
-        // 1. Razor 8-Point Crisp Starburst Flash on Impact (0..0.20s)
-        if (impElapsed < 0.20) {
-            const flashU = impElapsed / 0.20
-            const flashAlpha = (1 - flashU * flashU) * 0.98
-            const armMain = (isGrand ? 17.5 : isParried ? 10.5 : 9.6) * scale * (0.65 + 0.5 * flashU)
-            drawGateStar(ix, iy, armMain, armMain * 0.65, P_GATE.divineIvory, wAcc.secondary, isParried ? P_GATE.steelEdge : wAcc.primary, flashAlpha)
-        }
+        // 0. Instant Additive Plasma Detonation Glow & Core Flash Orb (0..0.24s)
+        if (!isGrand && impElapsed < 0.24) {
+            const glowU = impElapsed / 0.24
+            const gA = 1 - glowU * glowU
+            const blastR = (isParried ? 9.5 : 13.0) * scale * scaleArtToScr * (0.65 + 0.55 * easeOutCubic(glowU))
+            ctx.save()
+            ctx.globalCompositeOperation = "screen"
+            const bg = ctx.createRadialGradient(scx, scy, 0, scx, scy, blastR)
+            bg.addColorStop(0, `rgba(255, 251, 235, ${(0.72 * gA).toFixed(3)})`)
+            bg.addColorStop(0.38, `rgba(250, 204, 21, ${(0.44 * gA).toFixed(3)})`)
+            bg.addColorStop(0.72, `rgba(239, 35, 60, ${(0.24 * gA).toFixed(3)})`)
+            bg.addColorStop(1, "rgba(0, 0, 0, 0)")
+            ctx.fillStyle = bg
+            ctx.fillRect(scx - blastR, scy - blastR, blastR * 2, blastR * 2)
+            ctx.restore()
 
-        // 2. Tilted Elliptical Shockwave Resonance Ring
-        const ringDur = isGrand ? 0.50 : wAcc.isBluntThunder ? 0.38 : 0.30
-        if (impElapsed < ringDur) {
-            const rU = impElapsed / ringDur
-            const rRad = (isGrand ? 22 : wAcc.isBluntThunder ? 15.5 : isParried ? 10.2 : 11.2) * scale * easeOutCubic(rU)
-            const rAlpha = (1 - rU) * 0.94
-            const scx = toScreenX(ix)
-            const scy = toScreenY(iy)
-            const rSteps = Math.max(20, Math.round((rRad * scaleArtToScr * 3.2) / px))
-            for (let r = 0; r < rSteps; r++) {
-                const ra = (r / rSteps) * Math.PI * 2
-                const rxPt = scx + (perpX * Math.cos(ra) + dirX * Math.sin(ra) * 0.55) * rRad * scaleArtToScr
-                const ryPt = scy + (perpY * Math.cos(ra) + dirY * Math.sin(ra) * 0.55) * rRad * scaleArtToScr
-                plotPx(rxPt, ryPt, r % 2 === 0 ? cCore : isParried ? colToCss(P_GATE.goldBright) : cPri, rAlpha, r % 4 === 0 && rU < 0.5 ? 2 : 1)
+            if (glowU < 0.52) {
+                const orbR = Math.max(px * 1.5, (isParried ? 2.6 : 3.2) * (1 - glowU / 0.52) * scale * scaleArtToScr)
+                const orbSteps = Math.max(1, Math.round(orbR / px))
+                for (let oy = -orbSteps; oy <= orbSteps; oy++) {
+                    for (let ox = -orbSteps; ox <= orbSteps; ox++) {
+                        const distSq = (ox * ox + oy * oy) / Math.max(1, orbSteps * orbSteps)
+                        const diamond = (Math.abs(ox) + Math.abs(oy)) / Math.max(1, orbSteps)
+                        if (distSq > 1.0 && diamond > 1.12) continue
+                        const isCore = distSq <= 0.38
+                        const col = isCore ? cCore : distSq <= 0.72 ? cPri : cSec
+                        plotPx(scx + ox * px, scy + oy * px, col, gA * (isCore ? 0.96 : 0.78))
+                    }
+                }
             }
         }
 
-        // 3. Weapon-Class Finisher Arc or Thunder Strike
-        if (wAcc.isSlashBlade && !isParried && impElapsed < 0.30) {
-            const slashU = impElapsed / 0.30
-            const slashAng = Math.atan2(dirY, dirX) + ((seed % 2) > 1 ? 0.65 : -0.65)
-            drawHdSlashArc(ix, iy, (isGrand ? 19 : 11.5) * scale, slashAng - 1.30, slashAng + 1.30, slashU, 0.98, wAcc.primary, wAcc.secondary)
-        }
-        if (wAcc.isBluntThunder && impElapsed < 0.38) {
-            const thU = impElapsed / 0.38
-            const thAlpha = (1 - thU) * 0.96
-            drawHdLightning(ix - 9.5 * scale, iy - 7.5 * scale, ix + 9.5 * scale, iy + 6.5 * scale, seed + 1.3, P_GATE.divineIvory, P_GATE.runeCyanCore, thAlpha, 2.5)
-            drawHdLightning(ix + 8.5 * scale, iy - 6.5 * scale, ix - 8.5 * scale, iy + 7.5 * scale, seed + 4.7, P_GATE.goldBright, P_GATE.runeCyan, thAlpha, 2.5)
+        // 1. Razor 8-Point Crisp Starburst Flash + Kinetic X-Cross Impact Cleave (0..0.24s)
+        if (impElapsed < 0.24) {
+            const flashU = impElapsed / 0.24
+            const flashAlpha = (1 - flashU * flashU) * 0.98
+            const armMain = (isGrand ? 17.5 : isParried ? 12.2 : 12.8) * scale * (0.68 + 0.52 * flashU)
+            drawGateStar(ix, iy, armMain, armMain * 0.68, P_GATE.divineIvory, wAcc.secondary, isParried ? P_GATE.steelEdge : wAcc.primary, flashAlpha)
+
+            if (!isGrand) {
+                const cleaveLen = (isParried ? 9.5 : 11.8) * scale * easeOutCubic(Math.min(1, flashU * 2.0)) * scaleArtToScr
+                const baseAng = Math.atan2(dirY, dirX)
+                for (const sgn of [-1, 1] as const) {
+                    const ang = baseAng + sgn * 0.64
+                    const cxD = Math.cos(ang)
+                    const cyD = Math.sin(ang)
+                    const stepsC = Math.max(6, Math.round(cleaveLen / (px * 1.25)))
+                    for (let k = -stepsC; k <= stepsC; k++) {
+                        const kf = Math.abs(k) / Math.max(1, stepsC)
+                        const pxC = scx + cxD * (k / Math.max(1, stepsC)) * cleaveLen
+                        const pyC = scy + cyD * (k / Math.max(1, stepsC)) * cleaveLen
+                        plotPx(pxC + px * 0.7, pyC + px * 0.7, "#0B040D", flashAlpha * 0.62)
+                        plotPx(pxC, pyC, kf < 0.45 ? cCore : kf < 0.78 ? cPri : cSec, flashAlpha * (1 - kf * 0.25), kf < 0.55 ? 2 : 1)
+                    }
+                }
+            }
         }
 
-        // 4. Oriented Blast Shock-Cone along Weapon Axis
-        const coneDur = isGrand ? 0.60 : 0.36
+        // 2. Crisp Radial Pixel Burst Rings & Scatter Smoke Wisps on Kraken Strike (0..0.38s, zero blocky boxes)
+        if (!isGrand && !isParried && impElapsed < 0.38) {
+            const pU = impElapsed / 0.38
+            const pFade = (1 - Math.pow(pU, 1.32)) * 0.92
+            const wispCount = 5
+            for (let pf = 0; pf < wispCount; pf++) {
+                const ang = Math.atan2(dirY, dirX) + Math.PI + (pf - 2) * 0.62 + Math.sin(seed + pf * 2.3) * 0.24
+                const dist = (1.8 + easeOutCubic(pU) * (7.2 + (pf % 2) * 3.0)) * scale * scaleArtToScr
+                const pxP = scx + Math.cos(ang) * dist
+                const pyP = scy + Math.sin(ang) * dist - pU * 2.6 * scale * scaleArtToScr
+                const ringR = (1.35 + pU * 1.85 + (pf === 2 ? 0.45 : 0)) * scale * scaleArtToScr
+                const segs = Math.max(8, Math.round((ringR * Math.PI * 1.7) / px))
+                for (let sg = 0; sg < segs; sg++) {
+                    // Break expanding wisps into organic pixel arcs instead of solid blocks
+                    if (pU > 0.30 && (sg + pf) % 3 === 0) continue
+                    const sa = (sg / segs) * Math.PI * 2 + seed * 0.7 + pf * 0.9
+                    const sx = pxP + Math.cos(sa) * ringR
+                    const sy = pyP + Math.sin(sa) * ringR * 0.82
+                    const isLowerRim = Math.sin(sa) > 0.25
+                    const col = pU < 0.28 ? (sg % 2 === 0 ? cCore : cPri) : isLowerRim ? "#1A0B1B" : pf % 2 === 0 ? cCrim : cSec
+                    plotPx(sx, sy, col, pFade * (isLowerRim ? 0.64 : 0.86))
+                }
+                if (pU < 0.56) {
+                    const innerCol = pU < 0.26 ? cCore : cTrail
+                    plotPx(pxP, pyP, innerCol, pFade * 0.92)
+                    plotPx(pxP + Math.cos(ang + 1.4) * px, pyP + Math.sin(ang + 1.4) * px, cPri, pFade * 0.72)
+                }
+            }
+        }
+
+        // 3. Double Concentric Tilted Elliptical Shockwave Resonance Rings
+        const ringDur = isGrand ? 0.50 : wAcc.isBluntThunder ? 0.42 : 0.36
+        if (impElapsed < ringDur) {
+            const rU = impElapsed / ringDur
+            const rRad = (isGrand ? 22 : wAcc.isBluntThunder ? 18.0 : isParried ? 13.5 : 14.8) * scale * easeOutCubic(rU)
+            const rAlpha = (1 - rU) * 0.96
+            const rSteps = Math.max(24, Math.round((rRad * scaleArtToScr * 3.8) / px))
+            for (let r = 0; r < rSteps; r++) {
+                const ra = (r / rSteps) * Math.PI * 2
+                const cosA = Math.cos(ra)
+                const sinA = Math.sin(ra)
+                const rxPt = scx + (perpX * cosA + dirX * sinA * 0.55) * rRad * scaleArtToScr
+                const ryPt = scy + (perpY * cosA + dirY * sinA * 0.55) * rRad * scaleArtToScr
+                plotPx(rxPt, ryPt, r % 2 === 0 ? cCore : isParried ? colToCss(P_GATE.goldBright) : cPri, rAlpha, r % 3 === 0 && rU < 0.6 ? 2 : 1)
+                if (!isGrand && rU < 0.70 && r % 2 === 0) {
+                    const rxIn = scx + (perpX * cosA + dirX * sinA * 0.55) * rRad * 0.62 * scaleArtToScr
+                    const ryIn = scy + (perpY * cosA + dirY * sinA * 0.55) * rRad * 0.62 * scaleArtToScr
+                    plotPx(rxIn, ryIn, r % 4 === 0 ? cCore : cSec, rAlpha * 0.80)
+                }
+            }
+        }
+
+        // 4. Weapon-Class Finisher Arc or Thunder Strike
+        if (wAcc.isSlashBlade && !isParried && impElapsed < 0.34) {
+            const slashU = impElapsed / 0.34
+            const slashAng = Math.atan2(dirY, dirX) + ((seed % 2) > 1 ? 0.65 : -0.65)
+            drawHdSlashArc(ix, iy, (isGrand ? 19 : 14.5) * scale, slashAng - 1.38, slashAng + 1.38, slashU, 0.98, wAcc.primary, wAcc.secondary)
+        }
+        if (wAcc.isBluntThunder && impElapsed < 0.40) {
+            const thU = impElapsed / 0.40
+            const thAlpha = (1 - thU) * 0.98
+            drawHdLightning(ix - 11.5 * scale, iy - 9.0 * scale, ix + 11.5 * scale, iy + 8.0 * scale, seed + 1.3, P_GATE.divineIvory, P_GATE.runeCyanCore, thAlpha, 2.8)
+            drawHdLightning(ix + 10.5 * scale, iy - 8.0 * scale, ix - 10.5 * scale, iy + 9.0 * scale, seed + 4.7, P_GATE.goldBright, P_GATE.runeCyan, thAlpha, 2.8)
+        }
+
+        // 5. Oriented Blast Shock-Cone along Weapon Axis
+        const coneDur = isGrand ? 0.60 : 0.40
         if (impElapsed < coneDur) {
             const cU = impElapsed / coneDur
             const cEase = easeOutCubic(cU)
-            const cAlpha = (1 - cU) * 0.96
-            const coneW = (isGrand ? 28 : isParried ? 13 : 14.5) * scale * (0.3 + cEase * 0.95)
-            const coneDepth = (isGrand ? 12 : 6.0) * scale * cEase
-            const scx = toScreenX(ix)
-            const scy = toScreenY(iy)
-            const steps = Math.max(20, Math.round((coneW * scaleArtToScr * 2.2) / px))
+            const cAlpha = (1 - cU) * 0.98
+            const coneW = (isGrand ? 28 : isParried ? 15.5 : 17.5) * scale * (0.34 + cEase * 0.95)
+            const coneDepth = (isGrand ? 12 : 7.6) * scale * cEase
+            const steps = Math.max(22, Math.round((coneW * scaleArtToScr * 2.4) / px))
             for (let s = -steps; s <= steps; s++) {
                 const f = s / steps
                 const lat = f * coneW * scaleArtToScr
@@ -23125,45 +26472,46 @@ function drawHdGateBarrageOverlay(
                 const sx = scx + perpX * lat - dirX * pushBack
                 const sy = scy + perpY * lat - dirY * pushBack
                 const col = Math.abs(f) < 0.35 ? cCore : isParried ? colToCss(P_GATE.steelEdge) : f > 0 ? cSec : cPri
-                plotPx(sx, sy, col, cAlpha * (1 - Math.abs(f) * 0.32), Math.abs(f) < 0.28 && cU < 0.4 ? 2 : 1)
-                if (Math.abs(f) < 0.72 && cU < 0.68) {
-                    plotPx(sx + dirX * px * 1.4, sy + dirY * px * 1.4, isParried ? colToCss(P_GATE.goldBright) : cViolet, cAlpha * 0.70)
+                plotPx(sx, sy, col, cAlpha * (1 - Math.abs(f) * 0.30), Math.abs(f) < 0.36 && cU < 0.48 ? 2 : 1)
+                if (Math.abs(f) < 0.78 && cU < 0.72) {
+                    plotPx(sx + dirX * px * 1.4, sy + dirY * px * 1.4, isParried ? colToCss(P_GATE.goldBright) : cViolet, cAlpha * 0.76)
                 }
             }
         }
 
-        // 5. Cleave Wound Scar + Elongated Sparks + Dark-Outlined Puffs
-        if (!isParried && impElapsed < 0.44) {
-            const wU = impElapsed / 0.44
-            const wFade = 1 - Math.pow(wU, 1.3)
-            const slashHalf = (isGrand ? 16.5 : 8.0) * scale * Math.min(1, impElapsed * 14)
+        // 6. Cleave Wound Scar + High-Velocity Dual-Segment Sparks & Crimson Kraken Ichor Droplets
+        if (!isParried && impElapsed < 0.48) {
+            const wU = impElapsed / 0.48
+            const wFade = 1 - Math.pow(wU, 1.25)
+            const slashHalf = (isGrand ? 16.5 : 10.5) * scale * Math.min(1, impElapsed * 15)
             const slashAng = Math.atan2(dirY, dirX)
             const slX = Math.cos(slashAng)
             const slY = Math.sin(slashAng)
-            const steps = Math.max(12, Math.round((slashHalf * scaleArtToScr) / px))
-            const scx = toScreenX(ix)
-            const scy = toScreenY(iy)
+            const steps = Math.max(14, Math.round((slashHalf * scaleArtToScr) / px))
             for (let k = -steps; k <= steps; k++) {
                 const kf = Math.abs(k) / Math.max(1, steps)
                 const distScr = (k / Math.max(1, steps)) * slashHalf * scaleArtToScr
                 const wx = scx + slX * distScr
                 const wy = scy + slY * distScr
-                plotPx(wx, wy, kf < 0.42 ? cCore : k >= 0 ? cSec : cPri, wFade * (1 - kf * 0.32))
-                if (kf < 0.75) plotPx(wx, wy + px, colToCss(P_GATE.ringCrimson), wFade * 0.78)
+                plotPx(wx, wy, kf < 0.45 ? cCore : k >= 0 ? cSec : cPri, wFade * (1 - kf * 0.28), kf < 0.4 ? 2 : 1)
+                if (kf < 0.80) plotPx(wx, wy + px, cCrim, wFade * 0.88)
             }
 
-            const dropCount = isGrand ? 26 : 14
+            const dropCount = isGrand ? 28 : 22
             for (let dIdx = 0; dIdx < dropCount; dIdx++) {
-                const dAng = -Math.PI * 0.92 + (dIdx / Math.max(1, dropCount - 1)) * Math.PI * 0.84 + Math.sin(seed * 2.3 + dIdx * 1.7) * 0.24
-                const dSpd = (isGrand ? 36 : 21) * (0.7 + (dIdx % 3) * 0.32) * scale
+                const dAng = -Math.PI * 0.94 + (dIdx / Math.max(1, dropCount - 1)) * Math.PI * 0.88 + Math.sin(seed * 2.3 + dIdx * 1.7) * 0.24
+                const dSpd = (isGrand ? 36 : 26) * (0.68 + (dIdx % 3) * 0.34) * scale
                 const gx = scx + Math.cos(dAng) * dSpd * wU * scaleArtToScr
-                const gy = scy + (Math.sin(dAng) * dSpd * wU + (isGrand ? 38 : 25) * wU * wU) * scaleArtToScr
+                const gy = scy + (Math.sin(dAng) * dSpd * wU + (isGrand ? 38 : 28) * wU * wU) * scaleArtToScr
                 const isEmber = dIdx % 3 === 0
-                const isSmoke = dIdx % 4 === 3
-                const col = isEmber ? cCore : isSmoke ? cVoid : dIdx % 2 === 0 ? cSec : cPri
-                plotPx(gx, gy, col, wFade * (isSmoke ? 0.82 : 0.98), isEmber && wU < 0.55 ? 2 : 1)
-                if (!isSmoke && wU < 0.78) {
-                    plotPx(gx - Math.cos(dAng) * px * 1.6, gy - Math.sin(dAng) * px * 1.6, cTrail, wFade * 0.68)
+                const isIchor = !isGrand && dIdx % 4 === 2
+                const isSmoke = dIdx % 5 === 4
+                const col = isEmber ? cCore : isIchor ? cCrim : isSmoke ? cVoid : dIdx % 2 === 0 ? cSec : cPri
+                plotPx(gx, gy, col, wFade * (isSmoke ? 0.84 : 0.98), (isEmber || isIchor) && wU < 0.62 ? 2 : 1)
+                if (!isSmoke && wU < 0.84) {
+                    const tailCol = isIchor ? "#9F1239" : cTrail
+                    plotPx(gx - Math.cos(dAng) * px * 1.8, gy - Math.sin(dAng) * px * 1.8, tailCol, wFade * 0.78)
+                    plotPx(gx - Math.cos(dAng) * px * 3.2, gy - Math.sin(dAng) * px * 3.2, tailCol, wFade * 0.45)
                 }
             }
         }
@@ -23751,7 +27099,8 @@ function drawHdGateBarrageOverlay(
         clipTopYArt: number | null,
         clipBotYArt: number | null,
         alpha: number,
-        chargeBoost: number
+        chargeBoost: number,
+        isAfterimage = false
     ) => {
         if (alpha <= 0.03) return
         ensureGrandSkySprites()
@@ -23759,8 +27108,8 @@ function drawHdGateBarrageOverlay(
 
         const sw = cachedGrandSword.width
         const sh = cachedGrandSword.height
-        // Monumental towering imperial dragon greatblade scaled heroically over the Kraken (tip at pixel y=245 of sprite)
-        const swordHArt = Math.max(76, Math.min(104, (waterY - 8) * 1.12))
+        // Monumental towering imperial dragon greatblade scaled to massive colossal proportions
+        const swordHArt = Math.max(104, Math.min(132, 104 * Math.max(1, scale * 0.96)))
         const swordWArt = swordHArt * (sw / sh)
         const dstW = Math.round(swordWArt * scaleArtToScr)
         const dstH = Math.round(swordHArt * scaleArtToScr)
@@ -23781,15 +27130,17 @@ function drawHdGateBarrageOverlay(
         const dstY = Math.round(toScreenY(visTopArt))
         const dstVisH = Math.max(1, Math.round(toScreenY(visBotArt) - dstY))
 
-        // 1. Thick Animated Pixel-Art Sovereign Flame-Ki Aura Shroud behind the colossal greatblade (crisp source-over so it NEVER washes out!)
-        const activeAuraSprite = Math.floor(t * 14) % 2 === 0 ? cachedGrandSwordAuraA : cachedGrandSwordAuraB
-        if (activeAuraSprite) {
-            const auraPulse = 0.88 + 0.12 * Math.sin(t * 16.0)
-            ctx.save()
-            ctx.imageSmoothingEnabled = false
-            ctx.globalAlpha = Math.min(1, alpha * (0.86 + chargeBoost * 0.14) * auraPulse)
-            ctx.drawImage(activeAuraSprite, 0, srcY, sw, srcH, dstX, dstY, dstW, dstVisH)
-            ctx.restore()
+        // 1. Thick Animated Pixel-Art Sovereign Flame-Ki Aura Shroud behind the colossal greatblade
+        if (!isAfterimage) {
+            const activeAuraSprite = Math.floor(t * 14) % 2 === 0 ? cachedGrandSwordAuraA : cachedGrandSwordAuraB
+            if (activeAuraSprite) {
+                const auraPulse = 0.88 + 0.12 * Math.sin(t * 16.0)
+                ctx.save()
+                ctx.imageSmoothingEnabled = false
+                ctx.globalAlpha = Math.min(1, alpha * (0.86 + chargeBoost * 0.14) * auraPulse)
+                ctx.drawImage(activeAuraSprite, 0, srcY, sw, srcH, dstX, dstY, dstW, dstVisH)
+                ctx.restore()
+            }
         }
 
         // 2. Crisp Sculpted Greatblade Sprite
@@ -23799,56 +27150,58 @@ function drawHdGateBarrageOverlay(
         ctx.drawImage(cachedGrandSword, 0, srcY, sw, srcH, dstX, dstY, dstW, dstVisH)
         ctx.restore()
 
-        // 2B. Luminous Pulsing Aura-Coating Edge Glaze on top of cutting edges, dragon horns & hilt
-        if (cachedGrandSwordCoatOverlay) {
-            const coatAlpha = alpha * (0.48 + 0.24 * Math.sin(t * 18.0) + chargeBoost * 0.24)
-            ctx.save()
-            ctx.imageSmoothingEnabled = false
-            ctx.globalAlpha = Math.min(0.95, coatAlpha)
-            ctx.drawImage(cachedGrandSwordCoatOverlay, 0, srcY, sw, srcH, dstX, dstY, dstW, dstVisH)
-            ctx.restore()
-        }
-
-        // 3. Dense Live Gold & Crimson Aura Flame Wisps + Crackling Lightning Tendrils clinging along the coated sword!
-        const visFracTop = Math.max(0.14, srcTopFrac)
-        const visFracBot = Math.min(0.96, srcBotFrac)
-        if (visFracBot > visFracTop + 0.05) {
-            const wispCount = 26
-            const scx = toScreenX(cxArt)
-            for (let wi = 0; wi < wispCount; wi++) {
-                const ph = (t * (1.35 + (wi % 4) * 0.32) + wi * 0.0385) % 1
-                const wFrac = visFracBot - ph * (visFracBot - visFracTop)
-                const wyScr = toScreenY(topArtY + wFrac * swordHArt)
-                const side = wi % 2 === 0 ? -1 : 1
-                const bodyHalfScr = (wFrac < 0.42 ? 0.33 : wFrac > 0.80 ? (0.96 - wFrac) * 0.72 : 0.142) * dstW
-                const flareOff = (1.5 + Math.sin(ph * Math.PI) * 3.4) * px
-                const wxScr = scx + side * (bodyHalfScr + flareOff)
-                const wAlpha = alpha * Math.sin(ph * Math.PI) * (0.78 + chargeBoost * 0.22)
-                const wCol = wi % 4 === 0 ? "#FFFBEB" : wi % 2 === 0 ? "#FDE047" : "#FF2E54"
-                plotPx(wxScr + side * px * 0.8, wyScr, "#12030A", wAlpha * 0.72)
-                plotPx(wxScr, wyScr, wCol, wAlpha, wi % 3 === 0 ? 2 : 1)
-                plotPx(wxScr, wyScr - px * 1.4, wCol === "#FF2E54" ? "#FDE047" : "#FFFBEB", wAlpha * 0.65)
+        if (!isAfterimage) {
+            // 2B. Luminous Pulsing Aura-Coating Edge Glaze on top of cutting edges, dragon horns & hilt
+            if (cachedGrandSwordCoatOverlay) {
+                const coatAlpha = alpha * (0.48 + 0.24 * Math.sin(t * 18.0) + chargeBoost * 0.24)
+                ctx.save()
+                ctx.imageSmoothingEnabled = false
+                ctx.globalAlpha = Math.min(0.95, coatAlpha)
+                ctx.drawImage(cachedGrandSwordCoatOverlay, 0, srcY, sw, srcH, dstX, dstY, dstW, dstVisH)
+                ctx.restore()
             }
-            if (Math.sin(t * 24) > -0.15 && visBotArt - visTopArt > 14) {
-                const boltSeed = 7.4 + Math.floor(t * 16)
-                const by0 = visTopArt + (visBotArt - visTopArt) * 0.25
-                const by1 = visTopArt + (visBotArt - visTopArt) * 0.88
-                drawHdLightning(cxArt - swordWArt * 0.16, by0, cxArt + swordWArt * 0.16, by1, boltSeed, pack("#FFFBEB"), pack("#FDE047"), alpha * 0.76, 2.2)
-            }
-        }
 
-        // 4. Curved Dimensional Portal Emergence Tear-Halo right where the blade pierces out of the magic circle center
-        if (clipTopYArt !== null && tipYArt > clipTopYArt && topArtY < clipTopYArt) {
-            const seamY = toScreenY(clipTopYArt)
-            const scx = toScreenX(cxArt)
-            const seamHw = Math.max(10, dstW * 0.24)
-            fillSpan(scx - seamHw * 1.4, seamY - px * 1.4, seamHw * 2.8, px * 2.8, "#F7D154", (0.65 + chargeBoost * 0.30) * alpha)
-            fillSpan(scx - seamHw, seamY - px * 0.7, seamHw * 2.0, px * 1.4, "#FFFBEB", 0.96 * alpha)
-            for (let ps = -6; ps <= 6; ps++) {
-                const sf = ps / 6
-                const rx = scx + sf * seamHw * 1.45
-                const ry = seamY + (1 - sf * sf) * px * 2.6
-                plotPx(rx, ry, Math.abs(sf) < 0.45 ? "#FFFBEB" : "#FF3B5C", (0.75 + chargeBoost * 0.25) * alpha, Math.abs(sf) < 0.3 ? 2 : 1)
+            // 3. Dense Live Gold & Crimson Aura Flame Wisps + Crackling Lightning Tendrils clinging along the coated sword!
+            const visFracTop = Math.max(0.14, srcTopFrac)
+            const visFracBot = Math.min(0.96, srcBotFrac)
+            if (visFracBot > visFracTop + 0.05) {
+                const wispCount = 26
+                const scx = toScreenX(cxArt)
+                for (let wi = 0; wi < wispCount; wi++) {
+                    const ph = (t * (1.35 + (wi % 4) * 0.32) + wi * 0.0385) % 1
+                    const wFrac = visFracBot - ph * (visFracBot - visFracTop)
+                    const wyScr = toScreenY(topArtY + wFrac * swordHArt)
+                    const side = wi % 2 === 0 ? -1 : 1
+                    const bodyHalfScr = (wFrac < 0.42 ? 0.33 : wFrac > 0.80 ? (0.96 - wFrac) * 0.72 : 0.142) * dstW
+                    const flareOff = (1.5 + Math.sin(ph * Math.PI) * 3.4) * px
+                    const wxScr = scx + side * (bodyHalfScr + flareOff)
+                    const wAlpha = alpha * Math.sin(ph * Math.PI) * (0.78 + chargeBoost * 0.22)
+                    const wCol = wi % 4 === 0 ? "#FFFBEB" : wi % 2 === 0 ? "#FDE047" : "#FF2E54"
+                    plotPx(wxScr + side * px * 0.8, wyScr, "#12030A", wAlpha * 0.72)
+                    plotPx(wxScr, wyScr, wCol, wAlpha, wi % 3 === 0 ? 2 : 1)
+                    plotPx(wxScr, wyScr - px * 1.4, wCol === "#FF2E54" ? "#FDE047" : "#FFFBEB", wAlpha * 0.65)
+                }
+                if (Math.sin(t * 24) > -0.15 && visBotArt - visTopArt > 14) {
+                    const boltSeed = 7.4 + Math.floor(t * 16)
+                    const by0 = visTopArt + (visBotArt - visTopArt) * 0.25
+                    const by1 = visTopArt + (visBotArt - visTopArt) * 0.88
+                    drawHdLightning(cxArt - swordWArt * 0.16, by0, cxArt + swordWArt * 0.16, by1, boltSeed, pack("#FFFBEB"), pack("#FDE047"), alpha * 0.76, 2.2)
+                }
+            }
+
+            // 4. Curved Dimensional Portal Emergence Tear-Halo right where the blade slides out of the magic circle center
+            if (clipTopYArt !== null && tipYArt > clipTopYArt && topArtY < clipTopYArt) {
+                const seamY = toScreenY(clipTopYArt)
+                const scx = toScreenX(cxArt)
+                const seamHw = Math.max(10, dstW * 0.24)
+                fillSpan(scx - seamHw * 1.4, seamY - px * 1.4, seamHw * 2.8, px * 2.8, "#F7D154", (0.65 + chargeBoost * 0.30) * alpha)
+                fillSpan(scx - seamHw, seamY - px * 0.7, seamHw * 2.0, px * 1.4, "#FFFBEB", 0.96 * alpha)
+                for (let ps = -6; ps <= 6; ps++) {
+                    const sf = ps / 6
+                    const rx = scx + sf * seamHw * 1.45
+                    const ry = seamY + (1 - sf * sf) * px * 2.6
+                    plotPx(rx, ry, Math.abs(sf) < 0.45 ? "#FFFBEB" : "#FF3B5C", (0.75 + chargeBoost * 0.25) * alpha, Math.abs(sf) < 0.3 ? 2 : 1)
+                }
             }
         }
     }
@@ -24143,13 +27496,13 @@ function drawHdGateBarrageOverlay(
             if (impElapsed < 0.52) {
                 const impU = impElapsed / 0.52
                 drawWeaponImpactHdVfx(pt.tx, pt.ty, dirX, dirY, impElapsed, pt.seed, pt.parriedByTentacle, false, pt.weaponStyle)
-                drawHdClashBurst(pt.tx, pt.ty, impU, (pt.parriedByTentacle ? 18 : 16) * scale, pt.seed, 0.98, wAcc.primary, wAcc.secondary)
+                drawHdClashBurst(pt.tx, pt.ty, impU, (pt.parriedByTentacle ? 21 : 19.5) * scale, pt.seed, 0.98, wAcc.primary, wAcc.secondary)
 
                 if (pt.parriedByTentacle && impElapsed < 0.38) {
                     const parryU = impElapsed / 0.38
                     const parryAng = Math.atan2(dirY, dirX)
-                    drawHdSlashArc(pt.tx, pt.ty, 13 * scale, parryAng - 1.5, parryAng + 1.5, parryU, 0.98, P_GATE.goldWhite, P_GATE.steelEdge)
-                    drawHdClashBurst(pt.tx, pt.ty, parryU, 11 * scale, pt.seed + 5.2, 0.86, P_GATE.goldBright, P_GATE.abyssViolet)
+                    drawHdSlashArc(pt.tx, pt.ty, 14.5 * scale, parryAng - 1.5, parryAng + 1.5, parryU, 0.98, P_GATE.goldWhite, P_GATE.steelEdge)
+                    drawHdClashBurst(pt.tx, pt.ty, parryU, 13 * scale, pt.seed + 5.2, 0.90, P_GATE.goldBright, P_GATE.abyssViolet)
 
                     const stx = toScreenX(pt.tx)
                     const sty = toScreenY(pt.ty)
@@ -24289,20 +27642,24 @@ function drawHdGateBarrageOverlay(
             )
         }
 
-        // 2. Huge High-Res Horizontal Celestial Magic Circle — Back Half (behind the descending sword)
+        // 2. Huge High-Res Horizontal Celestial Magic Circle (full 3D portal layered cleanly BEHIND the descending sword so hilt & pommel render in front!)
         if (circleOpenU > 0.01) {
             drawSkyJudgementCircle(skyCx, skyCy, grandPt.r, circleOpenEnv, circleAlpha, "back", preDropCharge)
+            drawSkyJudgementCircle(skyCx, skyCy, grandPt.r, circleOpenEnv, circleAlpha, "front", preDropCharge)
         }
 
-        // 3. Colossal High-Res Cathedral Sword — Slow Majestic Emergence -> Poise -> Vertical Meteor Drop -> Embedded
-        const poiseTipY = skyCy + 6 + Math.max(38, (waterY - skyCy) * 0.68)
+        // 3. Colossal High-Res Cathedral Sword — Slow Majestic Emergence -> Clear-Sky Hover Poise -> Vertical Meteor Drop
+        const swordHRef = Math.max(104, Math.min(132, 104 * Math.max(1, scale * 0.96)))
+        const tipRatio = 245 / 256
+        const poiseTipY = Math.min(waterY - 14 * scale, Math.max(skyCy + 74 * scale, waterY - 18 * scale))
+        const endTipY = waterY + 15 * scale
         if (eu >= grandPt.emergeAt && eu < grandPt.launchAt) {
             const emergeDur = grandPt.launchAt - grandPt.emergeAt // 0.135 (~2.23s total before drop!)
             const rawU = (eu - grandPt.emergeAt) / emergeDur
-            // First 74% (1.65s): slow dramatic slide downward out of the magic circle; final 26% (0.58s): menacing hover poise!
+            // First 74% (1.65s): slow dramatic slide downward out of the magic circle; final 26% (0.58s): menacing full-blade hover poise!
             const descendU = easeOutCubic(Math.min(1, rawU / 0.74))
             const hoverVib = rawU > 0.74 ? Math.sin(t * 42) * 0.55 * scale : 0
-            const hoverTipY = skyCy + 2 + descendU * (poiseTipY - (skyCy + 2)) + hoverVib
+            const hoverTipY = skyCy + 3 + descendU * (poiseTipY - (skyCy + 3)) + hoverVib
 
             // Target lock-on beacon pulsing on the Kraken's head right beneath the hovering blade
             if (rawU > 0.42) {
@@ -24321,28 +27678,43 @@ function drawHdGateBarrageOverlay(
                 }
             }
 
-            // Lightning charging from the magic circle rim directly into the sword blade & wings during poise
+            // Lightning charging from the magic circle rim directly into the sword crossguard during poise
             if (rawU > 0.55) {
-                drawHdLightning(skyCx - grandPt.r * 0.88, skyCy, skyCx, hoverTipY - 16 * scale, 4.2 + Math.floor(t * 18), P_GATE.divineIvory, pack("#FACC15"), preDropCharge * 0.92, 2.5)
-                drawHdLightning(skyCx + grandPt.r * 0.88, skyCy, skyCx, hoverTipY - 16 * scale, 8.6 + Math.floor(t * 18), P_GATE.goldBright, pack("#FF3B5C"), preDropCharge * 0.92, 2.5)
+                const guardTargetY = Math.max(skyCy + 4, hoverTipY - swordHRef * 0.67)
+                drawHdLightning(skyCx - grandPt.r * 0.88, skyCy, skyCx, guardTargetY, 4.2 + Math.floor(t * 18), P_GATE.divineIvory, pack("#FACC15"), preDropCharge * 0.92, 2.5)
+                drawHdLightning(skyCx + grandPt.r * 0.88, skyCy, skyCx, guardTargetY, 8.6 + Math.floor(t * 18), P_GATE.goldBright, pack("#FF3B5C"), preDropCharge * 0.92, 2.5)
             }
 
             drawColossalSkySword(skyCx, hoverTipY, skyCy, null, Math.min(1, rawU * 2.8), preDropCharge)
         } else if (eu >= grandPt.launchAt && eu < impStart) {
-            // Blazing Vertical Meteor Drop straight from the sky circle into the Kraken!
+            // Blazing Vertical Meteor Drop straight from the poise spot into the Kraken!
             const dropU = (eu - grandPt.launchAt) / grandPt.flyDur
             const accelU = Math.pow(dropU, 1.48)
-            const endTipY = waterY + 11 * scale
+            const curDropX = skyCx + (headX - skyCx) * accelU
             const curTipY = poiseTipY + (endTipY - poiseTipY) * accelU
+            const unclipBlend = easeOutCubic(Math.min(1, dropU / 0.42))
+            const poiseTopY = poiseTipY - swordHRef * tipRatio
+            const dropClipTop = dropU < 0.42 ? skyCy - unclipBlend * (Math.max(0, skyCy - poiseTopY) + 4) : null
 
-            // Crisp multi-layered golden-crimson-white supersonic descent slipstream framing the falling blade
-            const scx = toScreenX(skyCx)
-            const topDropScr = toScreenY(skyCy)
+            // Sleek tapered golden-crimson-ivory meteor slipstream aligned to the colossal blade (no boxy slabs)
+            const scx = toScreenX(curDropX)
+            const curTopArtY = dropClipTop !== null ? Math.max(curTipY - swordHRef * tipRatio, dropClipTop) : curTipY - swordHRef * tipRatio
+            const topDropScr = toScreenY(curTopArtY)
             const curTipScr = toScreenY(curTipY)
             const colH = Math.max(1, curTipScr - topDropScr)
-            fillSpan(scx - 9.5 * scale * scaleArtToScr, topDropScr, 19 * scale * scaleArtToScr, colH, cCrim, 0.22)
-            fillSpan(scx - 5.2 * scale * scaleArtToScr, topDropScr, 10.4 * scale * scaleArtToScr, colH, cGoldSoft, 0.34)
-            fillSpan(scx - 2.0 * scale * scaleArtToScr, topDropScr, 4.0 * scale * scaleArtToScr, colH, cCore, 0.56)
+            const slipSlices = 18
+            const slipSliceH = Math.max(2, colH / slipSlices)
+            for (let sl = 0; sl < slipSlices; sl++) {
+                const sf = sl / (slipSlices - 1)
+                const sy = topDropScr + sf * colH
+                const taper = 0.42 + Math.sin(sf * Math.PI * 0.85) * 0.65
+                const hwC = 2.0 * scale * scaleArtToScr * taper
+                const hwG = 4.6 * scale * scaleArtToScr * taper
+                const hwCr = 7.4 * scale * scaleArtToScr * taper
+                fillSpan(scx - hwCr, sy, hwCr * 2, slipSliceH + 1, cCrim, 0.20 * taper)
+                fillSpan(scx - hwG, sy, hwG * 2, slipSliceH + 1, cGoldSoft, 0.30 * taper)
+                fillSpan(scx - hwC, sy, hwC * 2, slipSliceH + 1, cCore, 0.48 * taper)
+            }
 
             // Twin Counter-Spiraling Drag Ribbons & Shear Fins whipping off the descending greatblade!
             for (let dr = 0; dr < 24; dr++) {
@@ -24372,23 +27744,16 @@ function drawHdGateBarrageOverlay(
                 }
             }
 
-            // 5 crisp high-res motion afterimages behind the plunging sword
-            for (let g = 5; g >= 1; g--) {
-                const gDrop = Math.max(0, dropU - g * 0.095)
-                const gTipY = poiseTipY + (endTipY - poiseTipY) * Math.pow(gDrop, 1.48)
-                drawColossalSkySword(skyCx, gTipY, skyCy, waterY + 12 * scale, (1 - g / 6) * 0.36, 0.95)
+            // 4 sleek silhouette motion afterimages trailing cleanly behind the plunging colossal sword
+            for (let g = 4; g >= 1; g--) {
+                const gDrop = Math.max(0, dropU - g * 0.115)
+                const gAccel = Math.pow(gDrop, 1.48)
+                const gX = skyCx + (headX - skyCx) * gAccel
+                const gTipY = poiseTipY + (endTipY - poiseTipY) * gAccel
+                const gClipTop = gDrop < 0.42 ? skyCy - easeOutCubic(gDrop / 0.42) * (Math.max(0, skyCy - poiseTopY) + 4) : null
+                drawColossalSkySword(gX, gTipY, gClipTop, waterY + 10 * scale, (1 - g / 5) * 0.26, 0.95, true)
             }
-            drawColossalSkySword(skyCx, curTipY, skyCy, waterY + 12 * scale, 1.0, 1.0)
-        } else if (impElapsed >= 0 && impElapsed < 1.35) {
-            // Embedded Colossal High-Res Sword vibrating deep inside the Kraken & sea right after impact!
-            const relicFade = impElapsed < 0.72 ? 1 : 1 - (impElapsed - 0.72) / 0.63
-            const vib = Math.sin(t * 78) * 0.65 * relicFade
-            drawColossalSkySword(headX + vib, waterY + 16 * scale, skyCy, waterY + 4 * scale, relicFade, 1.0)
-        }
-
-        // 4. Huge High-Res Horizontal Celestial Magic Circle — Front Half (ONLY front outer rim wraps over sword hilt; center doorway stays behind!)
-        if (circleOpenU > 0.01) {
-            drawSkyJudgementCircle(skyCx, skyCy, grandPt.r, circleOpenEnv, circleAlpha, "front", preDropCharge)
+            drawColossalSkySword(curDropX, curTipY, dropClipTop, waterY + 10 * scale, 1.0, 1.0)
         }
 
         // 5. GRAND COLOSSAL IMPACT VFX (fast batched spans — zero lag!)
@@ -24548,11 +27913,11 @@ function drawHdGateBarrageOverlay(
                 }
             }
 
-            // Re-draw the embedded sword over the translucent beam core so the giant high-res blade silhouette stays razor-sharp!
+            // Single clean Embedded Colossal Sword draw over the translucent beam core with decaying impact-stop vibration
             if (impElapsed < 1.35) {
                 const relicFade = impElapsed < 0.72 ? 1 : 1 - (impElapsed - 0.72) / 0.63
-                const vib = Math.sin(t * 78) * 0.65 * relicFade
-                drawColossalSkySword(headX + vib, waterY + 16 * scale, skyCy, waterY + 4 * scale, relicFade, 0.75)
+                const vib = Math.sin(t * 78) * 0.72 * Math.exp(-impElapsed * 4.8) * relicFade
+                drawColossalSkySword(headX + vib, endTipY, null, waterY + 3 * scale, relicFade, 0.90)
             }
 
             // Expanding Sacred Judgement Mandala & Octagram Seal on the Water Surface + 2 Rising Sonic Rings
@@ -24719,22 +28084,24 @@ function drawHdCycloneTempestOverlay(
     const u32 = hdCycloneU32!
 
     const CYC_PAL = {
-        outline: pack("#06070A"),
-        voidDeep: pack("#0E111A"),
-        abyss: pack("#1E2532"),
-        shadow: pack("#4A0B1B"),
-        mid: pack("#9F1239"),
-        crimson: pack("#EF233C"),
-        lit: pack("#FF3B5C"),
-        crest: pack("#FFF1F2"),
+        outline: pack("#080105"),
+        voidDeep: pack("#13030A"),
+        abyss: pack("#240611"),
+        shadow: pack("#410819"),
+        mid: pack("#710E27"),
+        crimson: pack("#B91334"),
+        lit: pack("#EF2345"),
+        rose: pack("#FF5B79"),
+        crest: pack("#FFC2CE"),
         whiteHot: pack("#FFFFFF"),
-        goldCore: pack("#CBD5E1"),
-        goldMid: pack("#94A3B8"),
-        cyanArc: pack("#E2E8F0"),
-        cyanDeep: pack("#475569"),
+        goldCore: pack("#FDE68A"),
+        goldMid: pack("#F59E0B"),
+        cyanArc: pack("#FFD1DC"),
+        cyanDeep: pack("#9F1239"),
         violetArc: pack("#FF4D6D"),
-        violetDeep: pack("#690E22"),
-        foam: pack("#F8FAFC"),
+        violetDeep: pack("#5B0A20"),
+        foam: pack("#FFE4E8"),
+        ember: pack("#FF9B71"),
     }
 
     const plotPx = (sx: number, sy: number, colCss: string, a: number, sz = 1) => {
@@ -24869,12 +28236,15 @@ function drawHdCycloneTempestOverlay(
             const by = sy0 + dy * f + ny * j
             plotPx(bx, by, k % 3 === 0 ? cCore : cEdge, alpha * 0.94)
             if (env > 0.45) {
-                plotPx(bx + nx * px, by + ny * px, cEdge, alpha * 0.50)
+                plotPx(bx + nx * px, by + ny * px, cEdge, alpha * 0.42)
             }
         }
     }
 
-    // High-Definition S-Curve Pixel-Art Cyclone Funnel + 3D Orbiting Blade-Wind Ribbons & Whirlpool Base
+    // 4x4 Bayer ordered dithering matrix (0..15) for authentic retro pixel-art cloud transitions
+    const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
+
+    // High-Definition Turbulent Pixel-Art Abyssal Blood-Maelstrom Cyclone
     const renderHdCycloneFunnel = (
         cxArt: number,
         baseYArt: number,
@@ -24893,167 +28263,187 @@ function drawHdCycloneTempestOverlay(
         const minYArt = Math.max(1, topYArt)
         const maxYArt = Math.min(waterY + 1, baseYArt)
         const spanArtH = Math.max(14, maxYArt - minYArt)
-        const effRes = Math.min(HD_CYCLONE_RES, (bufH - 18) / spanArtH, (bufW - 24) / Math.max(18, maxRArt * 3.6))
+        const effRes = Math.min(HD_CYCLONE_RES, (bufH - 18) / spanArtH, (bufW - 24) / Math.max(18, maxRArt * 3.8))
         const pxPerCycloneBuf = scaleArtToScr / effRes
         const halfW = bufW * 0.5
         const botBufY = bufH - 8
         const topBufY = Math.max(6, Math.round(botBufY - spanArtH * effRes))
         const spanBufY = Math.max(12, botBufY - topBufY)
-        const phaseTick = Math.floor(phase * 18)
+        const phaseTick = Math.floor(phase * 14)
 
         u32.fill(0)
         hdCycloneMask.fill(0)
 
-        let minBx = bufW - 2
-        let maxBx = 1
-        let minBy = bufH - 2
-        let maxBy = 1
-
-        // Helper for S-curve spine offset in art units at normalized height tf (0 = sea base, 1 = storm top)
+        // Whipping sinuous spine curving organically like a living storm vortex
         const getSpineArtX = (tf: number) =>
-            Math.sin((tf - 0.34) * Math.PI * 1.18) * (maxRArt * 0.22 * env) * spinDir +
-            Math.sin(phase * 3.1 * spinDir + tf * 2.5) * (1.55 * env)
+            Math.sin((tf - 0.30) * Math.PI * 1.15) * (maxRArt * 0.28 * env) * spinDir +
+            Math.sin(phase * 4.2 * spinDir + tf * 4.2) * (1.75 * env * (0.35 + 0.65 * Math.sin(tf * Math.PI))) +
+            Math.cos(phase * 2.5 - tf * 6.5) * (0.75 * env * tf)
 
+        // Stacked billowing cloud-tier profile: wide churning base skirt, tight whipping waist, towering supercell anvil crown
         const getHalfWArt = (tf: number) => {
-            const baseSeaFlare = tf < 0.25 ? Math.pow(1 - tf / 0.25, 1.45) * maxRArt * 0.90 : 0
-            const waistW = maxRArt * 0.23
-            const upperBellFlare = tf > 0.24 ? Math.pow((tf - 0.24) / 0.76, 1.24) * maxRArt * 1.12 : 0
-            // Softly round the storm-anvil shoulders at the very top instead of flaring flat into a clip line
-            const crownRound = tf > 0.80 ? 1 - Math.pow((tf - 0.80) / 0.20, 2) * 0.24 : 1
-            const ribFlutter = Math.sin(tf * 17.5 - phase * 5.2 * spinDir) * (0.68 + tf * 0.85)
-            return Math.max(2.0, (waistW + baseSeaFlare + upperBellFlare + ribFlutter) * crownRound * (0.42 + 0.58 * env))
+            const baseSeaFlare = tf < 0.28 ? Math.pow(1 - tf / 0.28, 1.55) * maxRArt * 1.04 : 0
+            const waistW = maxRArt * 0.21
+            const upperBellFlare = tf > 0.20 ? Math.pow((tf - 0.20) / 0.80, 1.28) * maxRArt * 1.24 : 0
+            const crownRound = tf > 0.78 ? 1 - Math.pow((tf - 0.78) / 0.22, 1.9) * 0.28 : 1
+            // Organic toroidal rolling cloud bulges along the funnel column
+            const tierBulge =
+                Math.sin(tf * 14.0 - phase * 7.8 * spinDir) * (0.85 + tf * 1.45) +
+                Math.cos(tf * 26.0 - phase * 11.2 * spinDir + 0.9) * (0.42 + tf * 0.72)
+            return Math.max(2.2, (waistW + baseSeaFlare + upperBellFlare + tierBulge) * crownRound * (0.40 + 0.60 * env))
         }
 
-        // 1. Render Funnel Body & Domed Storm-Anvil Crown into HD Buffer
+        // Color ramp: deep obsidian-blood -> rich claret -> glowing crimson -> rose mist -> white-hot wind-shear
+        const ramp = isEclipseHot
+            ? [
+                  CYC_PAL.outline,
+                  CYC_PAL.voidDeep,
+                  CYC_PAL.abyss,
+                  CYC_PAL.shadow,
+                  CYC_PAL.mid,
+                  CYC_PAL.crimson,
+                  CYC_PAL.lit,
+                  CYC_PAL.ember,
+                  CYC_PAL.goldCore,
+                  CYC_PAL.whiteHot,
+              ]
+            : [
+                  CYC_PAL.outline,
+                  CYC_PAL.voidDeep,
+                  CYC_PAL.abyss,
+                  CYC_PAL.shadow,
+                  CYC_PAL.mid,
+                  CYC_PAL.crimson,
+                  CYC_PAL.lit,
+                  CYC_PAL.rose,
+                  CYC_PAL.crest,
+                  CYC_PAL.whiteHot,
+              ]
+
+        // 1. Render Turbulent 3D-Wrapped Cylindrical Blood-Maelstrom Body into HD Buffer
         for (let by = topBufY; by <= botBufY; by++) {
             const tf = Math.max(0, Math.min(1, (botBufY - by) / spanBufY))
             const sCurveArt = getSpineArtX(tf)
             const rowHalfWArt = getHalfWArt(tf)
             const rowCenterBx = halfW + sCurveArt * effRes
             const rowHalfBx = rowHalfWArt * effRes
-            const scanR = Math.ceil(rowHalfBx * 1.56 + 4)
+            const scanR = Math.ceil(rowHalfBx * 1.62 + 4)
             const bx0 = Math.max(2, Math.floor(rowCenterBx - scanR))
             const bx1 = Math.min(bufW - 3, Math.ceil(rowCenterBx + scanR))
-            const shadowCenter = (0.22 - Math.sin((tf - 0.30) * 3.0) * 0.14) * spinDir
             const rowOff = by * bufW
+            const bRow = (by & 3) << 2
 
             for (let bx = bx0; bx <= bx1; bx++) {
                 const nx = (bx - rowCenterBx) / Math.max(1, rowHalfBx)
                 const absNx = Math.abs(nx)
-                if (absNx > 1.52) continue
+                if (absNx > 1.56) continue
 
                 const h = ((bx * 73856093) ^ (by * 19349663) ^ (phaseTick * 83492791)) >>> 0
                 const hNorm = (h & 255) / 255
+                const bayer = BAYER4[bRow | (bx & 3)] / 16.0 - 0.5
 
-                // Domed, billowing storm-anvil crown ceiling so the top curves & swirls naturally (zero flat edge!)
-                const shoulderDrop = Math.min(0.24, nx * nx * 0.145)
+                // Rolling domed supercell anvil cloud top that shreds outward into storm wisps
+                const shoulderDrop = Math.min(0.28, nx * nx * 0.16)
                 const crownBillow =
-                    Math.sin(nx * 4.4 - phase * 4.2 * spinDir) * 0.048 +
-                    Math.cos(nx * 8.5 + phase * 3.1 * spinDir) * 0.024
-                const topCut = 0.90 - shoulderDrop + crownBillow
+                    Math.sin(nx * 3.8 - phase * 4.6 * spinDir) * 0.055 +
+                    Math.cos(nx * 7.6 + phase * 3.8 * spinDir) * 0.032 +
+                    Math.sin(nx * 13.0 - phase * 6.0) * 0.015
+                const topCut = 0.93 - shoulderDrop + crownBillow
                 if (tf > topCut) continue
 
                 const crownMargin = topCut - tf
-                // Ragged wind-shear silhouette along sides + swirling misty dissipation at the crown dome
-                if (absNx > 0.80) {
-                    const edgeU = (absNx - 0.80) / 0.72
-                    const gustWave = 0.66 + 0.34 * Math.sin(tf * 15.0 - phase * 5.6 * spinDir + nx * 2.2)
-                    const keepProb = Math.pow(Math.max(0, 1 - edgeU), 1.75) * gustWave
+                // Real 3D cylindrical wrap angle so swirling clouds foreshorten cleanly around the funnel curve
+                const clampedNx = Math.max(-0.99, Math.min(0.99, nx))
+                const theta = Math.asin(clampedNx)
+
+                // Multi-octave domain-warped vortex turbulence (NO uniform barber-pole stripes!)
+                const warp1 =
+                    Math.sin(tf * 8.2 - phase * 5.2 * spinDir + theta * 1.9) * 0.62 +
+                    Math.cos(tf * 14.5 - phase * 7.4 * spinDir - theta * 2.7) * 0.38
+                const warp2 =
+                    Math.sin(tf * 21.0 - phase * 9.8 * spinDir + theta * 3.2 + warp1 * 1.65) * 0.55 +
+                    Math.cos(tf * 11.5 + phase * 4.1 * spinDir - theta * 1.4 - warp1 * 1.2) * 0.45
+
+                // Turbulent rolling vapor ridges wrapping spirally upward
+                const swirl1 = Math.sin(tf * 15.0 - phase * 10.2 * spinDir + theta * 2.1 + warp1 * 2.45 + warp2 * 0.85)
+                const swirl2 = Math.sin(tf * 26.0 - phase * 13.6 * spinDir - theta * 2.8 + warp2 * 2.15)
+                const swirl3 = Math.cos(tf * 40.0 - phase * 17.5 * spinDir + theta * 4.6 + warp1 * 1.9)
+                const turb = swirl1 * 0.50 + swirl2 * 0.32 + swirl3 * 0.18 // -1..1
+
+                // Dynamic feathered silhouette tearing wisps & wind-shear tendrils along sides, waist & crown
+                const edgeNoise = 0.16 * swirl1 + 0.12 * swirl2 + 0.06 * turb
+                const softLimit = 0.90 + edgeNoise
+                if (absNx > softLimit) {
+                    const edgeFrac = (absNx - softLimit) / Math.max(0.18, 1.54 - softLimit)
+                    const keepProb = Math.pow(Math.max(0, 1 - edgeFrac), 1.95) * (0.68 + 0.32 * Math.max(0, swirl2))
                     if (hNorm > keepProb) continue
                 }
-                if (crownMargin < 0.095) {
-                    const cFrac = Math.max(0, crownMargin / 0.095)
-                    const topKeep = Math.pow(cFrac, 0.85) * (0.72 + 0.28 * Math.sin(nx * 7.2 + phase * 5.4 * spinDir))
+                if (crownMargin < 0.14) {
+                    const cFrac = Math.max(0, crownMargin / 0.14)
+                    const topKeep = Math.pow(cFrac, 0.78) * (0.62 + 0.38 * Math.max(0, turb + 0.35))
                     if (hNorm > topKeep) continue
                 }
 
-                // 3D stacked diagonal helical wind bands
-                const bandCoord = tf * 14.5 - phase * 5.2 * spinDir + nx * nx * 0.62 - nx * 0.36 * spinDir
-                const bIdx = Math.floor(bandCoord)
-                const bFrac = bandCoord - bIdx
-                const distShadow = Math.abs(nx - shadowCenter)
-                const inDeepHollow = distShadow < 0.33 && nx * spinDir > -0.18
-                const isCrease = bFrac < 0.21 || ((bIdx & 1) === 1 && bFrac < 0.28)
-                const lightningVein =
-                    tf > 0.16 &&
-                    tf < topCut - 0.06 &&
-                    Math.abs(nx - Math.sin(tf * 11.5 - phase * 6.4 * spinDir) * 0.56) < 0.095 &&
-                    Math.sin(tf * 24 + phase * 11) > 0.35
+                // True curved 3D rim lighting (lit by the Blood Moon on the left & hot friction crest on windward edge!)
+                const rimLightLeft = Math.pow(Math.max(0, -nx), 1.65) * 0.72
+                const windwardLit = Math.max(0, -Math.sin(theta * 0.95 - 0.38 * spinDir))
+                // Deep turbulent cavern depth inside the funnel folds (follows the curved swirl, NEVER a straight gray bar!)
+                const coreDepth = (1 - Math.abs(nx) * 0.82) * (0.48 - 0.30 * swirl1)
+                let lum = 0.30 + windwardLit * 0.42 + rimLightLeft * 0.56 + turb * 0.36 - coreDepth * 0.34
+
+                // Swirling inner fiery throat near the upper anvil eye
+                const eyeHot = tf > 0.52 && tf < 0.86 ? (1 - Math.abs(nx) * 1.1) * Math.sin(((tf - 0.52) / 0.34) * Math.PI) : 0
+                if (eyeHot > 0.15 && swirl1 > 0.18) {
+                    lum += eyeHot * 0.32
+                }
+
+                // Razor-thin luminous wind-shear ribbons woven inside the vortex (never thick white rectangles!)
+                const shearLineA = Math.abs(Math.sin(tf * 11.5 - phase * 11.0 * spinDir + theta * 1.35 + warp1 * 1.85))
+                const shearLineB = Math.abs(Math.sin(tf * 18.5 - phase * 14.5 * spinDir - theta * 1.65 + warp2 * 1.55))
+                const isRazorWind =
+                    (shearLineA > 0.962 && absNx < 0.96 && swirl1 > -0.1) ||
+                    (shearLineB > 0.972 && absNx < 0.88 && tf > 0.12 && tf < 0.82 && swirl2 > 0.15)
 
                 let col = 0
                 let maskVal = 1
 
-                if (crownMargin < 0.055 || (tf > 0.78 && absNx > 0.62)) {
-                    // Swirling upper storm-anvil crown wisps & outer curling thunderclouds
-                    const crownLit = bFrac > 0.60 && nx * spinDir < 0.25
-                    const isCrownMist = crownMargin < 0.032
-                    if (isCrownMist && (h & 3) === 0) {
-                        col = isEclipseHot ? CYC_PAL.goldCore : CYC_PAL.cyanArc
+                if (absNx > softLimit + 0.08 || crownMargin < 0.045) {
+                    // Airy detached vapor flecks, mist tufts, sea spray & rare glowing embers
+                    const isBaseSpray = tf < 0.24 && (h & 7) < 3
+                    const isEmber = (h & 31) === 0 && absNx < 1.38
+                    if (isEmber) {
+                        col = isEclipseHot ? CYC_PAL.goldCore : CYC_PAL.ember
+                        maskVal = 2
+                    } else if (isBaseSpray) {
+                        col = (h & 3) === 0 ? CYC_PAL.whiteHot : CYC_PAL.foam
                         maskVal = 2
                     } else {
-                        col = crownLit
-                            ? isEclipseHot
-                                ? CYC_PAL.lit
-                                : CYC_PAL.crimson
-                            : bFrac > 0.32
-                              ? CYC_PAL.mid
-                              : CYC_PAL.shadow
-                        // Outer misty rim skips heavy black line border so the anvil top blends organically
-                        maskVal = isCrownMist ? 2 : 1
+                        col = lum > 0.58 ? CYC_PAL.rose : lum > 0.36 ? CYC_PAL.crimson : lum > 0.18 ? CYC_PAL.mid : CYC_PAL.shadow
+                        maskVal = 2
                     }
-                } else if (absNx > 0.98) {
-                    // Detached outer wind spray flecks & glowing embers
-                    const isBaseFoam = tf < 0.20 && (h & 7) < 3
-                    const isArcSpark = (h & 15) === 0
-                    col = isArcSpark
-                        ? isEclipseHot
-                            ? CYC_PAL.goldCore
-                            : CYC_PAL.cyanArc
-                        : isBaseFoam
-                          ? CYC_PAL.foam
-                          : nx * spinDir < 0
-                            ? isEclipseHot
-                                ? CYC_PAL.lit
-                                : CYC_PAL.crimson
-                            : CYC_PAL.mid
+                } else if (isRazorWind) {
+                    col = nx < 0.25 ? CYC_PAL.whiteHot : isEclipseHot ? CYC_PAL.goldCore : CYC_PAL.crest
                     maskVal = 2
-                } else if (lightningVein) {
-                    col = bFrac > 0.5 ? CYC_PAL.whiteHot : isEclipseHot ? CYC_PAL.goldCore : CYC_PAL.cyanArc
-                    maskVal = 2
-                } else if (inDeepHollow) {
-                    col = distShadow < 0.17 || isCrease ? CYC_PAL.voidDeep : CYC_PAL.abyss
-                    maskVal = 1
-                } else if (isCrease) {
-                    col = nx * spinDir > 0.22 ? CYC_PAL.voidDeep : CYC_PAL.abyss
-                    maskVal = 1
-                } else if (tf < 0.20) {
-                    // Churning sea-maelstrom skirt blending foam, crimson surge, and arcane mist
-                    const waveCrest = bFrac > 0.64 && nx * spinDir < 0.38
-                    if (waveCrest) {
-                        col = (h & 7) < 2 ? CYC_PAL.foam : (h & 15) === 3 ? CYC_PAL.cyanArc : CYC_PAL.lit
-                        maskVal = 2
-                    } else if (nx * spinDir < 0.08) {
-                        col = bFrac > 0.44 ? CYC_PAL.crimson : CYC_PAL.mid
-                        maskVal = 1
+                } else if (tf < 0.22 && (swirl1 > 0.22 || swirl3 > 0.52)) {
+                    // Violent churning ocean blood-foam sucked straight up the funnel throat
+                    const foamStrength = (1 - tf / 0.22) * (0.45 + 0.55 * swirl1) + bayer * 0.28
+                    if (foamStrength > 0.72) {
+                        col = CYC_PAL.whiteHot
+                    } else if (foamStrength > 0.44) {
+                        col = CYC_PAL.foam
+                    } else if (foamStrength > 0.18) {
+                        col = CYC_PAL.lit
                     } else {
-                        col = CYC_PAL.shadow
-                        maskVal = 1
+                        col = CYC_PAL.crimson
                     }
-                } else if (nx * spinDir < shadowCenter * spinDir) {
-                    // Windward razor ribs catching storm-flare highlights
-                    if (bFrac > 0.76 && absNx < 0.88) {
-                        col = (h & 31) === 0 ? CYC_PAL.cyanArc : bFrac > 0.87 ? (isEclipseHot ? CYC_PAL.goldCore : CYC_PAL.crest) : CYC_PAL.lit
-                        maskVal = 2
-                    } else if (bFrac > 0.48) {
-                        col = isEclipseHot && bFrac > 0.64 ? CYC_PAL.lit : CYC_PAL.crimson
-                        maskVal = 1
-                    } else {
-                        col = CYC_PAL.mid
-                        maskVal = 1
-                    }
+                    maskVal = 1
                 } else {
-                    // Shaded leeward flank ribs
-                    col = bFrac > 0.64 ? CYC_PAL.mid : CYC_PAL.shadow
+                    // Ordered Bayer-dithered pixel-art shading across the rich abyssal blood ramp
+                    const dithered = Math.max(0.02, Math.min(0.99, lum + bayer * 0.18))
+                    const idxR = Math.max(0, Math.min(ramp.length - 1, Math.floor(dithered * ramp.length)))
+                    col = ramp[idxR]
+                    // Subtle deep occlusion crevice along dark rolling folds on the shaded right side
+                    if (idxR <= 1 && nx * spinDir > 0.18 && (h & 3) === 0) col = CYC_PAL.outline
                     maskVal = 1
                 }
 
@@ -25061,35 +28451,6 @@ function drawHdCycloneTempestOverlay(
                     const idx = rowOff + bx
                     u32[idx] = col
                     hdCycloneMask[idx] = maskVal
-                    if (bx < minBx) minBx = bx
-                    if (bx > maxBx) maxBx = bx
-                    if (by < minBy) minBy = by
-                    if (by > maxBy) maxBy = by
-                }
-            }
-        }
-
-        // 2. Crisp 1-HD-Pixel Dark Casing Outline strictly bordering core silhouette (never cascades!)
-        if (minBx <= maxBx && minBy <= maxBy) {
-            const oMinX = Math.max(1, minBx - 1)
-            const oMaxX = Math.min(bufW - 2, maxBx + 1)
-            const oMinY = Math.max(1, minBy - 1)
-            const oMaxY = Math.min(bufH - 2, maxBy + 1)
-            for (let by = oMinY; by <= oMaxY; by++) {
-                const rowOff = by * bufW
-                for (let bx = oMinX; bx <= oMaxX; bx++) {
-                    const idx = rowOff + bx
-                    if (hdCycloneMask[idx] !== 0) continue
-                    // Only outline core funnel body (1) so flying outer spray droplets (2) stay crisp & airy!
-                    if (
-                        hdCycloneMask[idx - 1] === 1 ||
-                        hdCycloneMask[idx + 1] === 1 ||
-                        hdCycloneMask[idx - bufW] === 1 ||
-                        hdCycloneMask[idx + bufW] === 1
-                    ) {
-                        hdCycloneMask[idx] = 3
-                        u32[idx] = CYC_PAL.outline
-                    }
                 }
             }
         }
@@ -25102,101 +28463,131 @@ function drawHdCycloneTempestOverlay(
         const destW = Math.round(bufW * pxPerCycloneBuf)
         const destH = Math.round(bufH * pxPerCycloneBuf)
 
-        // 3. Draw Back-Half Helical Blade-Wind Ribbons (behind the funnel body)
-        const tierCount = 5
         const cWhite = colToCss(CYC_PAL.whiteHot)
         const cPri = colToCss(isEclipseHot ? CYC_PAL.goldCore : CYC_PAL.crest)
+        const cRose = colToCss(isEclipseHot ? CYC_PAL.ember : CYC_PAL.rose)
         const cSec = colToCss(isEclipseHot ? CYC_PAL.goldMid : CYC_PAL.crimson)
-        const cArc = colToCss(isEclipseHot ? CYC_PAL.crimson : CYC_PAL.cyanArc)
-        const cDark = colToCss(CYC_PAL.outline)
+        const cDark = colToCss(CYC_PAL.shadow)
         const cFoam = colToCss(CYC_PAL.foam)
 
         ctx.save()
         ctx.imageSmoothingEnabled = false
+
+        // 2. Soft Atmospheric Blood-Storm Radiance lighting the blood moon sky & sea behind the tornado
+        ctx.globalCompositeOperation = "screen"
+        const glowMidY = toScreenY(maxYArt - spanArtH * 0.52)
+        const glowR = maxRArt * 2.35 * scaleArtToScr
+        const bgGrad = ctx.createRadialGradient(baseScrX, glowMidY, glowR * 0.1, baseScrX, glowMidY, glowR)
+        bgGrad.addColorStop(0, isEclipseHot ? `rgba(255, 110, 80, ${(0.22 * alpha * env).toFixed(3)})` : `rgba(239, 35, 69, ${(0.22 * alpha * env).toFixed(3)})`)
+        bgGrad.addColorStop(0.5, `rgba(120, 12, 36, ${(0.14 * alpha * env).toFixed(3)})`)
+        bgGrad.addColorStop(1, "rgba(0, 0, 0, 0)")
+        ctx.fillStyle = bgGrad
+        ctx.fillRect(baseScrX - glowR, glowMidY - glowR, glowR * 2, glowR * 2)
+        ctx.globalCompositeOperation = "source-over"
+
+        // 3. Depth-sorted Back & Front Sweeping Tapered Wind-Slash Ribbons wrapping around the funnel
+        const ribbonCount = 7
         for (let pass = 0; pass < 2; pass++) {
             const drawFront = pass === 1
             if (drawFront) {
-                // Draw the crisp HD pixel-art Funnel Sprite between Back and Front ribbons!
                 ctx.globalAlpha = Math.max(0, Math.min(1, alpha * env))
                 ctx.drawImage(hdCanvas, 0, 0, bufW, bufH, destX, destY, destW, destH)
             }
-            for (let tier = 0; tier < tierCount; tier++) {
-                const tf = 0.14 + (tier / (tierCount - 1)) * 0.74
+            for (let ri = 0; ri < ribbonCount; ri++) {
+                const tf = 0.08 + (ri / (ribbonCount - 1)) * 0.80
                 const rowYArt = maxYArt - tf * spanArtH
                 const rowCxArt = cxArt + getSpineArtX(tf)
-                const rArt = getHalfWArt(tf) * (1.16 + (tier % 2) * 0.14)
-                const ryArt = Math.max(2.2, rArt * 0.25)
-                const segs = Math.max(24, Math.round((rArt * scaleArtToScr * 4.2) / px))
-                const rotSpd = (14 + tier * 2.8) * spinDir
-                for (let s = 0; s < segs; s++) {
-                    const a = (s / segs) * Math.PI * 2 + phase * rotSpd + tier * 1.15
+                const rArt = getHalfWArt(tf) * (1.14 + (ri % 3) * 0.16)
+                const ryArt = Math.max(2.0, rArt * 0.23)
+                const tiltArt = (ri % 2 === 0 ? 1 : -1) * (1.2 + tf * 1.4)
+                const startAng = phase * (10.5 + (ri % 3) * 3.1) * spinDir + ri * 1.65
+                const arcLen = Math.PI * (0.62 + (ri % 2) * 0.26)
+                const segs = Math.max(16, Math.round((rArt * arcLen * scaleArtToScr * 1.35) / px))
+                for (let s = 0; s <= segs; s++) {
+                    const f = s / segs // 0 = thin trailing tail, 1 = blazing leading head
+                    const a = startAng + f * arcLen * spinDir
                     const sinA = Math.sin(a)
                     const isFront = sinA >= 0
                     if (isFront !== drawFront) continue
-                    // Split into razor wind-shear ribbons with gaps
-                    const ribbonWindow = Math.sin(a * 2 + tier * 1.7 + phase * 3.5)
-                    if (ribbonWindow < -0.18) continue
                     const rx = toScreenX(rowCxArt + Math.cos(a) * rArt)
-                    const ry = toScreenY(rowYArt + sinA * ryArt)
-                    const ribA = alpha * env * (isFront ? 0.94 : 0.42) * (0.65 + 0.35 * Math.max(0, ribbonWindow))
-                    const col = s % 6 === 0 ? cWhite : s % 3 === 0 ? cPri : s % 2 === 0 ? cSec : cArc
-                    plotPx(rx, ry, col, ribA, isFront && ribbonWindow > 0.55 ? 2 : 1)
-                    if (isFront && ribbonWindow > 0.15) {
-                        plotPx(rx, ry + px, cDark, ribA * 0.85, 1)
+                    const ry = toScreenY(rowYArt + sinA * ryArt - (f - 0.5) * tiltArt)
+                    const envF = Math.pow(f, 0.72) * (1 - Math.max(0, f - 0.90) * 6)
+                    const ribA = alpha * env * (isFront ? 0.94 : 0.42) * Math.max(0, envF)
+                    const col = f > 0.82 ? cWhite : f > 0.58 ? cPri : f > 0.30 ? cRose : cSec
+                    plotPx(rx, ry, col, ribA, isFront && f > 0.74 ? 2 : 1)
+                    if (isFront && f > 0.48 && f < 0.92) {
+                        plotPx(rx, ry + px, f > 0.76 ? cRose : cDark, ribA * 0.58, 1)
                     }
                 }
             }
         }
 
-        // 4. Sweeping Foaming Sea-Maelstrom Whirlpool Base + Orbiting Razor Wind-Crescents
+        // 4. Churning Sea-Maelstrom Whirlpool Base + Roaring Upward Splash Plumes
         for (let ring = 0; ring < 3; ring++) {
-            const rwArt = maxRArt * (0.76 + ring * 0.40) * env
-            const segs = Math.max(22, Math.round((rwArt * scaleArtToScr * 3.6) / px))
+            const rwArt = maxRArt * (0.86 + ring * 0.42) * env
+            const segs = Math.max(26, Math.round((rwArt * scaleArtToScr * 3.2) / px))
             for (let s = 0; s < segs; s++) {
-                const a = (s / segs) * Math.PI * 2 + phase * (ring % 2 === 0 ? 11.5 : -8.5) * spinDir + ring * 0.9
-                if (Math.sin(a * 3 + phase * 8) < -0.12) continue
+                const a = (s / segs) * Math.PI * 2 + phase * (ring % 2 === 0 ? 12.5 : -9.0) * spinDir + ring * 0.9
+                const wMod = Math.sin(a * 4 + phase * 9.5 * spinDir)
+                if (wMod < -0.18) continue
                 const wx = toScreenX(cxArt + Math.cos(a) * rwArt)
-                const wy = toScreenY(maxYArt - ring * 0.65 + Math.sin(a) * rwArt * 0.17)
+                const wy = toScreenY(maxYArt - ring * 0.65 + Math.sin(a) * rwArt * 0.16)
                 const front = Math.sin(a) >= 0
-                const col = ring === 0 ? (front ? cFoam : cPri) : ring === 1 ? (front ? cPri : cSec) : cArc
-                plotPx(wx, wy, col, alpha * env * (front ? 0.92 : 0.48), ring === 0 && front && s % 3 === 0 ? 2 : 1)
+                const col = ring === 0 ? (front ? (s % 2 === 0 ? cWhite : cFoam) : cPri) : ring === 1 ? (front ? cFoam : cSec) : cRose
+                plotPx(wx, wy, col, alpha * env * (front ? 0.94 : 0.46), ring === 0 && front && wMod > 0.55 ? 2 : 1)
             }
         }
+        // Upward-torn blood-sea spray shards launching from the base vortex skirt
+        const sprayN = 18
+        for (let sp = 0; sp < sprayN; sp++) {
+            const loop = (phase * 1.4 + sp * (1 / sprayN)) % 1
+            const ang = sp * 2.1 + phase * 6.5 * spinDir
+            const rad = maxRArt * (0.62 + loop * 0.85) * env
+            const sx = toScreenX(cxArt + Math.cos(ang) * rad)
+            const sy = toScreenY(maxYArt - Math.sin(loop * Math.PI) * (5.5 + (sp % 3) * 3.5) * env + Math.sin(ang) * 2.0)
+            const sA = alpha * env * Math.sin(loop * Math.PI) * 0.92
+            plotPx(sx, sy, sp % 3 === 0 ? cWhite : sp % 2 === 0 ? cFoam : cRose, sA, sp % 5 === 0 ? 2 : 1)
+        }
 
-        // 16 Orbiting Razor Pixel Wind-Blades spiraling upward around the Funnel
-        const bladeCount = 16
-        for (let b = 0; b < bladeCount; b++) {
-            const bLoop = (phase * 0.85 + b * (1 / bladeCount)) % 1
-            const bTf = Math.pow(bLoop, 0.86)
+        // 5. Spiraling Razor Wind-Debris, Torn Blood Shards & Hot Embers ascending around the Tornado
+        const shardCount = 22
+        for (let b = 0; b < shardCount; b++) {
+            const bLoop = (phase * (0.78 + (b % 3) * 0.14) + b * (1 / shardCount)) % 1
+            const bTf = Math.pow(bLoop, 0.88)
             const bYArt = maxYArt - bTf * spanArtH
             const bCxArt = cxArt + getSpineArtX(bTf)
-            const bRad = getHalfWArt(bTf) * (1.08 + (b % 3) * 0.15)
-            const bAng = phase * (12.5 + (b % 4) * 2.2) * spinDir + b * 1.1
+            const bRad = getHalfWArt(bTf) * (1.12 + (b % 4) * 0.14)
+            const bAng = phase * (11.5 + (b % 4) * 2.4) * spinDir + b * 1.37
             const bxArt = bCxArt + Math.cos(bAng) * bRad
-            const byArt = bYArt + Math.sin(bAng) * bRad * 0.24
+            const byArt = bYArt + Math.sin(bAng) * bRad * 0.22
             const bAlpha = alpha * env * Math.sin(bLoop * Math.PI) * 0.96
             if (bAlpha <= 0.04) continue
-            const tang = bAng + Math.PI * 0.5 * spinDir
-            const tx = Math.cos(tang)
-            const ty = Math.sin(tang) * 0.42
             const bScrX = toScreenX(bxArt)
             const bScrY = toScreenY(byArt)
-            for (let k = -2; k <= 2; k++) {
-                const kxP = bScrX + tx * k * px * 1.3
-                const kyP = bScrY + ty * k * px * 1.3 - Math.abs(k) * px * 0.45
-                plotPx(kxP, kyP, k === 0 ? cWhite : b % 2 === 0 ? cPri : cArc, bAlpha)
-                plotPx(kxP, kyP + px, cDark, bAlpha * 0.82)
+            if (b % 4 === 0) {
+                // Glowing rising wind-ember / tiny spark fleck
+                plotPx(bScrX, bScrY, isEclipseHot ? colToCss(CYC_PAL.goldCore) : colToCss(CYC_PAL.ember), bAlpha, 1)
+            } else {
+                // Swept tangential razor wind-arc shard
+                const tang = bAng + Math.PI * 0.5 * spinDir
+                const tx = Math.cos(tang)
+                const ty = Math.sin(tang) * 0.36
+                for (let k = -2; k <= 1; k++) {
+                    const kxP = bScrX + tx * k * px * 1.25
+                    const kyP = bScrY + ty * k * px * 1.25 - Math.abs(k) * px * 0.32
+                    plotPx(kxP, kyP, k === 1 ? cWhite : k === 0 ? cPri : b % 2 === 0 ? cRose : cSec, bAlpha * (0.55 + (k + 2) * 0.15))
+                }
             }
         }
 
-        // Crackling Vertical Spiral Storm Lightning jumping along the funnel spine
-        if (env > 0.35) {
+        // 6. Crisp Thin Hairline Spiral Lightning jumping briefly up the storm wall
+        if (env > 0.32 && Math.sin(phase * 19.0) > -0.35) {
             const boltSeeds = [1.4, 5.8]
             for (let bi = 0; bi < boltSeeds.length; bi++) {
-                const bTf0 = 0.06 + bi * 0.25
-                const bTf1 = 0.68 + bi * 0.24
-                const x0 = cxArt + getSpineArtX(bTf0) + Math.sin(phase * 15 + bi * 3.1) * getHalfWArt(bTf0) * 0.85
-                const x1 = cxArt + getSpineArtX(bTf1) + Math.cos(phase * 13 + bi * 2.4) * getHalfWArt(bTf1) * 0.85
+                const bTf0 = 0.08 + bi * 0.22
+                const bTf1 = 0.66 + bi * 0.22
+                const x0 = cxArt + getSpineArtX(bTf0) + Math.sin(phase * 15 + bi * 3.1) * getHalfWArt(bTf0) * 0.72
+                const x1 = cxArt + getSpineArtX(bTf1) + Math.cos(phase * 13 + bi * 2.4) * getHalfWArt(bTf1) * 0.72
                 drawCycLightning(
                     x0,
                     maxYArt - bTf0 * spanArtH,
@@ -25204,9 +28595,9 @@ function drawHdCycloneTempestOverlay(
                     maxYArt - bTf1 * spanArtH,
                     phase * 9 + boltSeeds[bi],
                     CYC_PAL.whiteHot,
-                    isEclipseHot ? CYC_PAL.goldCore : CYC_PAL.cyanArc,
-                    alpha * env * 0.88,
-                    2.6
+                    isEclipseHot ? CYC_PAL.goldCore : CYC_PAL.rose,
+                    alpha * env * 0.86,
+                    2.8
                 )
             }
         }
@@ -26836,6 +30227,7 @@ function drawHdSorceryEncounterOverlay(
             ek !== "sovereign_astral_orrery" &&
             ek !== "sovereign_runic_cataclysm" &&
             ek !== "sovereign_inferno_sweep" &&
+            ek !== "sovereign_fireball_throw" &&
             ek !== "kraken_abyssal_grasp" &&
             ek !== "kraken_void_barrage" &&
             ek !== "kraken_maelstrom_sigil" &&
@@ -27620,28 +31012,230 @@ function drawHdSorceryEncounterOverlay(
         const dist = Math.hypot(dx, dy) || 1
         const nx = -dy / dist
         const ny = dx / dist
-        const hwScr = Math.max(px * 1.6, halfWArt * scaleArtToScr)
-        const steps = Math.max(14, Math.min(72, Math.round(dist / (px * 1.15))))
-        for (let s = 0; s <= steps; s++) {
-            const f = s / steps
-            const pulse = 1 + 0.14 * Math.sin(f * 18 - t * 32 + seed)
+        const hwScr = Math.max(px * 2.2, halfWArt * scaleArtToScr * 1.15)
+        // Dense screen-space stepping (no 72-step cap!) guarantees a 100% solid beam with zero gaps at any angle
+        const pxStep = Math.max(1, px * 0.78)
+        const steps = Math.max(16, Math.min(520, Math.ceil(dist / pxStep)))
+
+        // Draw bands back-to-front so outer crimson edges never overwrite the blazing white inner core on diagonals
+        const passes: ReadonlyArray<{ frac: number; col: string; aMul: number }> = [
+            { frac: 1.32, col: CSS.crimsonDark, aMul: 0.70 },
+            { frac: 1.02, col: accentC, aMul: 0.94 },
+            { frac: 0.66, col: accentB, aMul: 0.96 },
+            { frac: 0.36, col: accentA, aMul: 1.0 },
+        ]
+        for (const pass of passes) {
+            ctx.fillStyle = pass.col
+            ctx.globalAlpha = Math.min(1, alpha * pass.aMul)
+            for (let s = 0; s <= steps; s++) {
+                const f = s / steps
+                const pulse = 1 + 0.12 * Math.sin(f * 20 - t * 32 + seed)
+                const curHw = hwScr * pulse * pass.frac
+                const cxB = sx0 + dx * f
+                const cyB = sy0 + dy * f
+                const limHalf = Math.ceil((curHw * 2) / px)
+                for (let wi = -limHalf; wi <= limHalf; wi++) {
+                    const off = wi * 0.5 * px
+                    if (Math.abs(off) > curHw + px * 0.18) continue
+                    ctx.fillRect(snapScr(cxB + nx * off), snapScr(cyB + ny * off), px, px)
+                }
+            }
+        }
+        // Continuous helical ribbons crackling around the foreground beam shaft
+        const helixSteps = Math.max(20, Math.min(340, Math.ceil(dist / Math.max(1, px * 0.95))))
+        for (let s = 0; s <= helixSteps; s++) {
+            const f = s / helixSteps
+            const pulse = 1 + 0.12 * Math.sin(f * 20 - t * 32 + seed)
             const curHw = hwScr * pulse
             const cxB = sx0 + dx * f
             const cyB = sy0 + dy * f
-            const lim = Math.ceil(curHw / px)
-            for (let w = -lim; w <= lim; w++) {
-                const aw = Math.abs(w * px) / Math.max(px, curHw)
-                if (aw > 1.05) continue
-                const col = aw < 0.34 ? accentA : aw < 0.72 ? accentB : accentC
-                plotPx(cxB + nx * w * px, cyB + ny * w * px, col, alpha * (1 - aw * 0.2))
-            }
-            if (s % 2 === 0) {
-                const hel = Math.sin(f * Math.PI * 5 - t * 28 + seed) * (curHw + px * 1.5)
-                plotPx(cxB + nx * hel, cyB + ny * hel, accentA, alpha * 0.90)
-                plotPx(cxB - nx * hel, cyB - ny * hel, CSS.voidDeep, alpha * 0.80)
+            const wave = Math.sin(f * Math.PI * 5.5 - t * 28 + seed)
+            const hel = wave * (curHw * 1.12 + px * 1.1)
+            if (wave >= -0.1) plotPx(cxB + nx * hel, cyB + ny * hel, accentA, alpha * 0.92)
+            plotPx(cxB - nx * hel, cyB - ny * hel, accentC, alpha * 0.84)
+        }
+        // Blazing muzzle origin core orb + cross flare directly over the eye socket
+        const muzzleR = Math.max(px * 2.4, hwScr * 1.08)
+        const mLim = Math.ceil(muzzleR / px)
+        for (let oy = -mLim; oy <= mLim; oy++) {
+            for (let ox = -mLim; ox <= mLim; ox++) {
+                const md = Math.hypot(ox * px, oy * px) / muzzleR
+                if (md > 1.04) continue
+                const mCol = md < 0.44 ? accentA : md < 0.78 ? accentB : accentC
+                plotPx(sx0 + ox * px, sy0 + oy * px, mCol, alpha * (md < 0.8 ? 0.98 : 0.70))
             }
         }
-        drawHdStar(x0Art, y0Art, halfWArt * 2.2, halfWArt * 1.2, CSS.white, accentB, accentC, alpha * 0.92)
+        drawHdStar(x0Art, y0Art, halfWArt * 2.5, halfWArt * 1.35, CSS.white, accentB, accentC, alpha * 0.96)
+    }
+
+    // Unique Middle-Eye VFX: pulsing crimson arcane aura, nested gothic-diamond halos, expanding shock diamonds,
+    // orbiting rune shards, rising sigil cross/diamond sparks, and directional beam-streamed pixel embers.
+    const drawHdMiddleEyeArcaneAura = (
+        exArt: number,
+        eyArt: number,
+        aimDxArt: number,
+        aimDyArt: number,
+        scaleMul: number,
+        intensity: number,
+        alpha: number,
+        firing: boolean,
+        frontPass = false,
+        seed = 0
+    ) => {
+        if (alpha <= 0.03 || intensity <= 0.02) return
+        const scx = toScreenX(exArt)
+        const scy = toScreenY(eyArt)
+        const unitArt = scale * scaleMul
+        const aLen = Math.hypot(aimDxArt, aimDyArt) || 1
+        const fdx = aimDxArt / aLen
+        const fdy = aimDyArt / aLen
+        const pnx = -fdy
+        const pny = fdx
+        const pulse = 0.88 + 0.16 * Math.sin(t * 14.5 + seed)
+        const fastPulse = 0.82 + 0.24 * Math.sin(t * 23.0 + seed * 1.7)
+        const sigilGold = "#E6C79C"
+
+        if (!frontPass) {
+            // 1. Pixel-dithered radial crimson arcane aura breathing behind the eye beam
+            const auraR = Math.max(px * 4, (firing ? 15.5 : 11.5) * unitArt * scaleArtToScr * pulse * (0.72 + intensity * 0.28))
+            const aLim = Math.ceil(auraR / px)
+            for (let oy = -aLim; oy <= aLim; oy++) {
+                for (let ox = -aLim; ox <= aLim; ox++) {
+                    // Subtle vertical stretch matching the crowned gothic third eye silhouette
+                    const d = Math.hypot(ox * px * 1.06, oy * px * 0.92) / auraR
+                    if (d > 1.02) continue
+                    // Ordered checkerboard dither fades the outer crimson aura cleanly in true pixel-art style
+                    const checker = ((ox + oy) & 1) === 0
+                    const coarse = ((ox & 1) === 0 && (oy & 1) === 0)
+                    if (d > 0.72 && !coarse) continue
+                    if (d > 0.44 && !checker) continue
+                    const col = d < 0.30 ? CSS.crimsonBright : d < 0.62 ? CSS.crimsonMid : CSS.crimsonDark
+                    const aMul = d < 0.30 ? 0.56 : d < 0.62 ? 0.36 : 0.22
+                    plotPx(scx + ox * px, scy + oy * px, col, alpha * aMul * (0.65 + intensity * 0.42))
+                }
+            }
+
+            // 2. Dual nested gothic-diamond rune frames echoing the unique middle eye silhouette
+            for (let layer = 0; layer < 2; layer++) {
+                const radArt = (layer === 0 ? (firing ? 7.8 : 6.4) : (firing ? 12.2 : 9.8)) * unitArt * (layer === 0 ? fastPulse : pulse)
+                const rot = (layer === 0 ? 1 : -1) * t * (firing ? 1.8 : 1.0) + seed * 0.4
+                const cosR = Math.cos(rot)
+                const sinR = Math.sin(rot)
+                const verts = [
+                    { x: 0, y: -1.16 },
+                    { x: 0.92, y: 0 },
+                    { x: 0, y: 1.16 },
+                    { x: -0.92, y: 0 },
+                ].map((v) => ({
+                    x: scx + (v.x * cosR - v.y * sinR) * radArt * scaleArtToScr,
+                    y: scy + (v.x * sinR + v.y * cosR) * radArt * scaleArtToScr,
+                }))
+                const segPts = layer === 0 ? 7 : 10
+                for (let e = 0; e < 4; e++) {
+                    const v0 = verts[e]
+                    const v1 = verts[(e + 1) & 3]
+                    for (let k = 0; k < segPts; k++) {
+                        if (layer === 1 && k % 2 === 1 && !firing) continue
+                        const f = k / segPts
+                        const mx = v0.x + (v1.x - v0.x) * f
+                        const my = v0.y + (v1.y - v0.y) * f
+                        const col = layer === 0 ? (k === 0 ? CSS.white : sigilGold) : k === 0 ? sigilGold : CSS.crimsonBright
+                        plotPx(mx, my, col, alpha * (layer === 0 ? 0.92 : 0.72) * (0.65 + intensity * 0.35))
+                    }
+                    // Accent notch at each gothic-diamond cardinal vertex
+                    plotPx(v0.x, v0.y, layer === 0 ? CSS.white : CSS.crimsonBright, alpha * 0.95)
+                }
+            }
+
+            // 3. Staggered expanding crimson diamond arcane pulse waves
+            const waveCount = firing ? 2 : 1
+            for (let wi = 0; wi < waveCount; wi++) {
+                const wu = (t * (firing ? 2.5 : 1.4) + wi * 0.5 + seed * 0.19) % 1
+                const wRad = (5.0 + easeOutCubic(wu) * (firing ? 15.5 : 11.0)) * unitArt * scaleArtToScr
+                const wAlpha = alpha * (1 - wu) * (firing ? 0.78 : 0.52)
+                const steps = 16 + Math.round(wu * 10)
+                for (let k = 0; k < steps; k++) {
+                    const ang = (k / steps) * Math.PI * 2
+                    // L1 diamond metric radius modulation
+                    const ca = Math.cos(ang)
+                    const sa = Math.sin(ang)
+                    const dNorm = Math.abs(ca) * 1.05 + Math.abs(sa) * 0.90 || 1
+                    const rx = (ca / dNorm) * wRad
+                    const ry = (sa / dNorm) * wRad * 1.08
+                    plotPx(scx + rx, scy + ry, k % 4 === 0 ? sigilGold : CSS.crimsonBright, wAlpha)
+                }
+            }
+
+            // 4. Orbiting rune diamond shards with 1-px crimson trailing afterimages
+            const shardCount = firing ? 6 : 4
+            for (let si = 0; si < shardCount; si++) {
+                const sAng = t * (firing ? 4.2 : 2.6) * (si % 2 === 0 ? 1 : -0.82) + (si / shardCount) * Math.PI * 2 + seed
+                const orbitR = ((firing ? 10.6 : 8.4) + Math.sin(t * 7 + si * 1.8) * 1.8) * unitArt * scaleArtToScr
+                const sx = scx + Math.cos(sAng) * orbitR
+                const sy = scy + Math.sin(sAng) * orbitR * 0.72
+                const prevAng = sAng - 0.24 * (si % 2 === 0 ? 1 : -1)
+                const tx = scx + Math.cos(prevAng) * orbitR
+                const ty = scy + Math.sin(prevAng) * orbitR * 0.72
+                plotPx(tx, ty, CSS.crimsonDark, alpha * 0.70)
+                plotPx((tx + sx) * 0.5, (ty + sy) * 0.5, CSS.crimsonBright, alpha * 0.82)
+                plotPx(sx, sy, si % 3 === 0 ? CSS.white : sigilGold, alpha * 0.96)
+                if (firing) {
+                    plotPx(sx + px, sy, CSS.crimsonBright, alpha * 0.72)
+                    plotPx(sx - px, sy, CSS.crimsonBright, alpha * 0.72)
+                    plotPx(sx, sy + px, CSS.crimsonBright, alpha * 0.72)
+                    plotPx(sx, sy - px, CSS.crimsonBright, alpha * 0.72)
+                }
+            }
+            return
+        }
+
+        // Front pass: crisp escaping pixel-particle emission over the muzzle and beam path
+        // 5. Rising crown-sigil micro-crosses & diamond motes bleeding upward off the eye apex
+        const riseCount = firing ? 12 : 7
+        for (let pi = 0; pi < riseCount; pi++) {
+            const pLife = (t * (firing ? 1.85 : 1.15) + pi * (1 / riseCount) + seed * 0.13) % 1
+            const pFade = (pLife < 0.16 ? pLife / 0.16 : 1 - (pLife - 0.16) / 0.84) * alpha * (0.68 + intensity * 0.34)
+            const hSeed = Math.sin(pi * 12.9898 + seed * 4.1) * 43758.5453
+            const rnd = hSeed - Math.floor(hSeed)
+            const spreadX = (rnd * 2 - 1) * (firing ? 12.5 : 8.5) * unitArt * scaleArtToScr
+            const driftX = spreadX * (0.35 + pLife * 0.95) + Math.sin(t * 9 + pi * 2.1) * px * 1.4
+            const driftY = -(2.0 + pLife * (firing ? 18.0 : 12.5)) * unitArt * scaleArtToScr
+            const mx = scx + driftX
+            const my = scy + driftY
+            const mCol = pLife < 0.25 ? CSS.white : pi % 3 === 0 ? sigilGold : CSS.crimsonBright
+            if (pi % 3 === 0 && pLife < 0.75) {
+                // Signature micro-cross glyph particle unique to the Third Eye
+                plotPx(mx, my, mCol, pFade)
+                plotPx(mx - px, my, CSS.crimsonBright, pFade * 0.78)
+                plotPx(mx + px, my, CSS.crimsonBright, pFade * 0.78)
+                plotPx(mx, my - px, sigilGold, pFade * 0.78)
+                plotPx(mx, my + px, sigilGold, pFade * 0.78)
+            } else {
+                plotPx(mx, my, mCol, pFade)
+                if (pLife < 0.55) plotPx(mx, my + px, CSS.crimsonDark, pFade * 0.58)
+            }
+        }
+
+        // 6. Active-beam directional embers & spiraling rune sparks ripped straight out along the beam vector
+        if (firing) {
+            const streamCount = 14
+            for (let bi = 0; bi < streamCount; bi++) {
+                const bu = (t * 3.1 + bi * (1 / streamCount) + seed * 0.27) % 1
+                const bFade = (bu < 0.10 ? bu / 0.10 : 1 - bu) * alpha * 0.95
+                const distAlong = Math.min(aLen * 0.88, (3.2 + bu * 36.0) * unitArt) * scaleArtToScr
+                const sideWave = Math.sin(bu * Math.PI * 3.2 + bi * 2.4 + t * 14)
+                const lat = sideWave * (2.6 + bu * 7.8) * unitArt * scaleArtToScr * (bi % 2 === 0 ? 1 : -1)
+                const exP = scx + fdx * distAlong + pnx * lat
+                const eyP = scy + fdy * distAlong + pny * lat
+                const eCol = bu < 0.24 ? CSS.white : bi % 3 === 0 ? sigilGold : CSS.crimsonBright
+                plotPx(exP, eyP, eCol, bFade)
+                // Short velocity streak trailing back toward the middle eye
+                plotPx(exP - fdx * px * 1.4, eyP - fdy * px * 1.4, CSS.crimsonBright, bFade * 0.72)
+                if (bu < 0.50 && bi % 4 === 0) {
+                    plotPx(exP - fdx * px * 2.6, eyP - fdy * px * 2.6, CSS.crimsonDark, bFade * 0.52)
+                }
+            }
+        }
     }
 
     const drawHdBeamSplit = (srcX: number, srcY: number, hitX: number, hitY: number, bladeAng: number, beamHwArt: number, sprayLenArt: number, prog: number, alpha: number, seed: number) => {
@@ -29085,6 +32679,715 @@ function drawHdSorceryEncounterOverlay(
                 )
                 ctx.restore()
             }
+        } else if (ek === "sovereign_fireball_throw") {
+            const originNormFb = Math.max(0.22, Math.min(0.78, life.encounterOriginX / Math.max(1, artW)))
+            const anchorFocusNorm = Math.max(0.22, Math.min(0.78, originNormFb + attackDir * 0.16))
+            const anchorKxBase = getKrakenMetrics(artW, artH, scene.waterTop, anchorFocusNorm, 0.08).kx
+            const anchorKx = Math.max(22, Math.min(artW - 22, anchorKxBase * 0.35 + kx * 0.65))
+            const fbState = computeFireballThrowState(
+                life.encounterOriginX,
+                life.encounterOriginY,
+                anchorKx,
+                artW,
+                hzTop,
+                waterY,
+                scale,
+                attackDir,
+                eu,
+                t
+            )
+            const { handX, handY, ballX, ballY, ballR, aimX, aimY, chargeU, isAiming, aimPauseU, windCompress, flightU, impactU, isCharging, isFlight, isImpact, releaseU } = fbState
+            const spUnit = Math.max(0.08, scale * 0.30)
+
+            // Unified Crimson Red Fireball Palette (no multi-stage color switching) + amplified intensity at full charge / aim / flight / impact
+            const powerU = !isCharging ? 1 : chargeU >= 0.78 ? 1 : chargeU <= 0.56 ? 0 : smoothstep01((chargeU - 0.56) / 0.22)
+            const packHex = (hex: string) => {
+                const n = parseInt(hex.slice(1), 16)
+                const r = (n >> 16) & 255
+                const g = (n >> 8) & 255
+                const b = n & 255
+                return (255 << 24) | (b << 16) | (g << 8) | r
+            }
+            const stCss: [string, string, string, string, string] = [
+                powerU > 0.65 ? "#FFFFFF" : "#FFF1F2", // 0: White-hot rose/crimson core
+                powerU > 0.55 ? "#FF3B5C" : "#FF2447", // 1: Incandescent scarlet crimson edge
+                "#DC143C", // 2: Pure blood crimson mid flame
+                "#880D24", // 3: Deep crimson shadow ribbons
+                "#260209", // 4: Dark garnet-crimson hollow pocket
+            ]
+            const stU32 = [
+                packHex(stCss[0]),
+                packHex(stCss[1]),
+                packHex(stCss[2]),
+                packHex(stCss[3]),
+                packHex(stCss[4]),
+            ]
+
+            // Overcharge crimson power surge when the fireball reaches full giant overhead size
+            if (isCharging && chargeU >= 0.74) {
+                const age = chargeU - 0.74
+                if (age < 0.18) {
+                    const pu = age / 0.18
+                    const ringFade = 1 - pu
+                    const expandR = ballR * (1.06 + easeOutCubic(pu) * 1.65)
+                    const stRingSteps = Math.max(24, Math.round(expandR * 2.4))
+                    for (let ri = 0; ri < stRingSteps; ri++) {
+                        const ra = (ri / stRingSteps) * Math.PI * 2
+                        plotArt(
+                            ballX + Math.cos(ra) * expandR,
+                            ballY + Math.sin(ra) * expandR,
+                            ri % 3 === 0 ? "#FFF1F2" : ri % 2 === 0 ? "#FF3B5C" : "#DC143C",
+                            ringFade,
+                            ri % 3 === 0 ? 1.5 : 1
+                        )
+                    }
+                    if (pu < 0.58) {
+                        const starEnv = 1 - pu / 0.58
+                        drawHdStar(ballX, ballY, ballR * 1.62 * starEnv, ballR * 0.78 * starEnv, "#FFFFFF", "#FF3B5C", "#880D24", starEnv)
+                    }
+                }
+            }
+
+            // 1. Inward swirling crimson absorption ribbons & power aura while charging the fireball
+            if (isCharging && chargeU > 0.04) {
+                const intakeCount = powerU > 0.45 ? 18 : 12
+                const pullMul = isAiming ? 0.54 - Math.min(0.24, aimPauseU * 0.24) : 1.0
+                const pullR = ballR * (1.14 + powerU * 0.18) + (14.0 + chargeU * 15.0) * scale * pullMul
+                for (let k = 0; k < intakeCount; k++) {
+                    const p = (t * (1.95 + chargeU * 1.5 + (k % 3) * 0.28) + k / intakeCount) % 1
+                    const ang0 = (k / intakeCount) * Math.PI * 2 + t * (1.3 + chargeU * 1.5) * (k % 2 === 0 ? 1 : -0.8)
+                    const spiralAng = ang0 + p * 1.95 * (k % 2 === 0 ? 1 : -1)
+                    const rad = ballR * 0.45 + (1 - p) * (1 - p) * pullR
+                    const sxA = ballX + Math.cos(spiralAng) * rad
+                    const syA = ballY + Math.sin(spiralAng) * rad * 0.88
+                    const fade = Math.sin(p * Math.PI) * Math.min(1, chargeU * 1.65) * (0.85 + powerU * 0.15)
+                    const col = p > 0.70 ? stCss[0] : k % 2 === 0 ? stCss[1] : stCss[2]
+                    plotArt(sxA, syA, col, fade * 0.96, p > 0.48 && powerU > 0.4 ? 1.5 : p > 0.52 ? 1.3 : 1)
+                    if (p > 0.15) {
+                        const radPrev = ballR * 0.45 + Math.pow(Math.max(0, 1 - (p - 0.09)), 2) * pullR
+                        const angPrev = ang0 + Math.max(0, p - 0.09) * 1.95 * (k % 2 === 0 ? 1 : -1)
+                        plotArt(
+                            ballX + Math.cos(angPrev) * radPrev,
+                            ballY + Math.sin(angPrev) * radPrev * 0.88,
+                            stCss[3],
+                            fade * 0.76,
+                            1
+                        )
+                    }
+                }
+
+                // Tilted crimson compression rune orbits tightening around the growing sphere (doubles up at full charge!)
+                if (chargeU > 0.18) {
+                    const ringEnv = Math.min(1, (chargeU - 0.18) / 0.24) * (1 - windCompress * 0.30)
+                    const ringR = ballR * (1.34 - (isAiming ? aimPauseU * 0.14 : 0) - windCompress * 0.22)
+                    const ringSteps = Math.max(22, Math.round(ringR * 2.3))
+                    for (let ri = 0; ri < ringSteps; ri++) {
+                        if ((ri + Math.floor(t * 24)) % 3 === 0 && chargeU < 0.7) continue
+                        const ra = (ri / ringSteps) * Math.PI * 2 + t * 4.8
+                        const rx = Math.cos(ra) * ringR
+                        const ry = Math.sin(ra) * ringR * 0.42
+                        const rot = -0.35 * fbState.dir
+                        const pxR = ballX + rx * Math.cos(rot) - ry * Math.sin(rot)
+                        const pyR = ballY + rx * Math.sin(rot) + ry * Math.cos(rot)
+                        const rCol = ri % 4 === 0 ? stCss[0] : ri % 2 === 0 ? stCss[1] : stCss[2]
+                        plotArt(pxR, pyR, rCol, ringEnv * 0.90, powerU > 0.5 && ri % 4 === 0 ? 1.4 : 1)
+                    }
+                    if (powerU > 0.35) {
+                        const ringR2 = ballR * (1.56 - windCompress * 0.20)
+                        const r2Steps = Math.max(20, Math.round(ringR2 * 1.9))
+                        for (let ri = 0; ri < r2Steps; ri++) {
+                            if ((ri + Math.floor(t * 20)) % 2 === 0) continue
+                            const ra = (ri / r2Steps) * Math.PI * 2 - t * 3.8
+                            const rx = Math.cos(ra) * ringR2
+                            const ry = Math.sin(ra) * ringR2 * 0.36
+                            const rot = 0.42 * fbState.dir
+                            const pxR = ballX + rx * Math.cos(rot) - ry * Math.sin(rot)
+                            const pyR = ballY + rx * Math.sin(rot) + ry * Math.cos(rot)
+                            plotArt(pxR, pyR, ri % 3 === 0 ? "#FFF1F2" : "#FF3B5C", ringEnv * powerU * 0.78, 1)
+                        }
+                    }
+                }
+
+                // 1b. Crimson Targeting Lock-On Sightline & Converging Reticle on Kraken (0.44..0.60)
+                if (eu >= 0.44 && eu < 0.61) {
+                    const lockIn = smoothstep01(Math.min(1, (eu - 0.44) / 0.05))
+                    const lockFadeOut = eu > 0.57 ? Math.max(0, 1 - (eu - 0.57) / 0.04) : 1
+                    const lockEnv = lockIn * lockFadeOut
+                    const lockEase = easeOutCubic(Math.min(1, (eu - 0.44) / 0.11))
+                    const retR = (11.5 - lockEase * 6.5 + Math.sin(t * 14) * 0.4) * scale
+                    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
+                        const cxR = aimX + sx * retR
+                        const cyR = aimY - 2.0 * scale + sy * retR * 0.72
+                        for (let s = 0; s <= 3; s++) {
+                            const armD = s * 0.85 * scale
+                            plotArt(cxR - sx * armD, cyR, s === 0 ? "#FFF1F2" : "#FF3B5C", lockEnv * 0.94, 1)
+                            plotArt(cxR, cyR - sy * armD * 0.82, s === 0 ? "#DC143C" : "#FF3B5C", lockEnv * 0.90, 1)
+                        }
+                    }
+                    const dots = 10
+                    for (let di = 1; di < dots; di++) {
+                        const df = (di / dots + ((t * 1.6) % (1 / dots))) % 1
+                        if (df < 0.14 || df > 0.90) continue
+                        const lxA = ballX + (aimX - ballX) * df
+                        const lyA = ballY + (aimY - 2.0 * scale - ballY) * df
+                        plotArt(lxA, lyA, di % 2 === 0 ? "#FFF1F2" : "#FF2447", lockEnv * Math.sin(df * Math.PI) * 0.62, 1)
+                    }
+                }
+            }
+
+            // 2. Cel-Shaded Crimson Fireball (Blazing White-Rose Core + Intense Crimson Cowl & Curling Flame Tail)
+            if (isCharging || isFlight) {
+                const startDirX = aimX - handX
+                const startDirY = aimY - handY
+                const throwAng = Math.atan2(startDirY, startDirX)
+
+                const uprightAng = Math.PI * 0.5 - fbState.dir * 0.05
+                const dToThrow = Math.atan2(Math.sin(throwAng - uprightAng), Math.cos(throwAng - uprightAng))
+                let flowAng = uprightAng
+                if (isFlight) {
+                    const arcPitch = -Math.cos(flightU * Math.PI) * 0.16 * fbState.dir
+                    flowAng = throwAng + arcPitch
+                } else if (eu >= 0.44 && eu < 0.57) {
+                    const aimLockRot = smoothstep01(Math.min(1, (eu - 0.44) / 0.10)) * 0.24
+                    flowAng = uprightAng + dToThrow * aimLockRot
+                } else if (eu >= 0.57) {
+                    const rotU = smoothstep01((eu - 0.57) / (0.64 - 0.57))
+                    flowAng = uprightAng + dToThrow * (0.24 + 0.76 * rotU)
+                }
+                const ux = Math.cos(flowAng)
+                const uy = Math.sin(flowAng)
+                const nx = -uy
+                const ny = ux
+
+                const tailLen = isFlight ? (38.0 + Math.sin(flightU * Math.PI) * 13.0) * scale : ballR * (2.55 + powerU * 0.45)
+                const invR = 1 / Math.max(1.5, ballR)
+                const tailLenN = tailLen * invR
+                const flowSpd = isFlight ? 16.5 : 8.5 + chargeU * 5.8
+
+                const padSide = ballR * (1.68 + powerU * 0.18)
+                const tailTipX = ballX - ux * (tailLen + ballR * 1.15)
+                const tailTipY = ballY - uy * (tailLen + ballR * 1.15)
+                const noseTipX = ballX + ux * (ballR * 1.42)
+                const noseTipY = ballY + uy * (ballR * 1.42)
+
+                const minBx = Math.max(0, Math.min(tailTipX, noseTipX, ballX) - padSide)
+                const maxBx = Math.min(artW, Math.max(tailTipX, noseTipX, ballX) + padSide)
+                const minBy = Math.max(0, Math.min(tailTipY, noseTipY, ballY) - padSide)
+                const maxBy = Math.min(artH, Math.min(waterY + 1.5 * scale, Math.max(tailTipY, noseTipY, ballY) + padSide))
+
+                const spanW = Math.max(4, maxBx - minBx)
+                const spanH = Math.max(4, maxBy - minBy)
+                let cellArt = spUnit * 0.92
+                const maxCells = 210
+                if (spanW / cellArt > maxCells) cellArt = spanW / maxCells
+                if (spanH / cellArt > maxCells) cellArt = spanH / maxCells
+                const gW = Math.max(1, Math.min(220, Math.ceil(spanW / cellArt)))
+                const gH = Math.max(1, Math.min(220, Math.ceil(spanH / cellArt)))
+                const fb = getDragonFireBuffer(gW, gH)
+                if (fb) {
+                    const { canvas: fCanvas, ctx: fCtx, imgData: fImg, buf32 } = fb
+
+                    // Crisp chunky detached crimson pixel embers trailing in the wake & kissing the shoulders
+                    const droplets: Array<{ cx: number; cy: number; rx: number; ry: number; colIdx: number }> = []
+                    const dropCount = powerU > 0.4 ? 22 : 16
+                    for (let di = 0; di < dropCount; di++) {
+                        const lifeD = (t * (0.72 + (di % 4) * 0.15) + di * 0.237) % 1
+                        const rowFrac = (((di * 73) % 19) / 18) * 2 - 1
+                        const cx = -(0.62 + lifeD * (tailLenN * 1.2))
+                        const cy =
+                            rowFrac * (0.88 - lifeD * 0.14) +
+                            Math.sin(-cx * 2.2 - t * flowSpd * 0.6 + di) * 0.11
+                        const radScale = (1 - lifeD * 0.40) * (0.075 + ((di * 37) % 5) * 0.018) * (1 + powerU * 0.16)
+                        const colIdx = di % 6 === 0 && powerU > 0.5 ? 0 : di % 5 === 0 ? 3 : di % 3 === 0 ? 2 : 1
+                        droplets.push({ cx, cy, rx: radScale * 1.55, ry: radScale * 0.92, colIdx })
+                    }
+                    for (let ri = 0; ri < 6; ri++) {
+                        const side = ri % 2 === 0 ? 1 : -1
+                        const wobble = (t * (0.9 + ri * 0.18) + ri * 0.31) % 1
+                        const cx = 0.68 - wobble * 1.35
+                        const cy = side * (1.06 + Math.sin(wobble * Math.PI) * 0.18)
+                        const r = (1 - wobble * 0.32) * (ri === 0 ? 0.095 : 0.075)
+                        droplets.push({ cx, cy, rx: r * 1.2, ry: r * 0.95, colIdx: ri === 0 && powerU > 0.5 ? 0 : 1 })
+                    }
+
+                    const cowlCut = 0.77 - powerU * 0.05 // Slightly thicker radiant scarlet cowl when empowered
+                    const rimCurlCut = 0.57 - powerU * 0.04
+                    const coreBoost = 1 + powerU * 0.24
+
+                    for (let gy = 0; gy < gH; gy++) {
+                        const ay = minBy + (gy + 0.5) * cellArt
+                        if (ay > waterY + 1.2 * scale) continue
+                        const rowOff = gy * gW
+                        for (let gx = 0; gx < gW; gx++) {
+                            const ax = minBx + (gx + 0.5) * cellArt
+                            const dx = ax - ballX
+                            const dy = ay - ballY
+                            const xN = (dx * ux + dy * uy) * invR
+                            const yN = (dx * nx + dy * ny) * invR
+                            const frontR = Math.hypot(xN, yN)
+
+                            const waveSpine =
+                                xN < 0.05
+                                    ? Math.sin(-xN * 2.0 - t * flowSpd) * 0.14 * Math.min(1.15, Math.pow(Math.max(0, -xN + 0.05), 0.72))
+                                    : 0
+                            const yRel = yN - waveSpine
+                            const tProg = xN < 0 ? Math.max(0, Math.min(1.0, -xN / Math.max(1.2, tailLenN))) : 0
+
+                            let halfEnv = 0
+                            if (xN >= 0) {
+                                halfEnv = Math.sqrt(Math.max(0, 1.0 - Math.min(1, xN * xN * 0.96))) * 1.0
+                            } else {
+                                halfEnv = 1.0 - Math.pow(tProg, 0.88) * 0.60
+                            }
+
+                            const scrollTop = ((-xN * 2.35 - t * (flowSpd * 0.82) + 0.7) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2)
+                            const scrollBot = ((-xN * 2.35 - t * (flowSpd * 0.82) + 3.4) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2)
+                            const curlCrest =
+                                xN < 0.35 && xN > -tailLenN * 0.95
+                                    ? (yRel >= 0
+                                          ? Math.sin(scrollTop) * 0.19 + Math.sin(scrollTop * 2.0 - 0.8) * 0.09
+                                          : Math.sin(scrollBot) * 0.19 + Math.sin(scrollBot * 2.0 - 0.8) * 0.09) *
+                                      Math.min(1, (0.35 - xN) * 1.4) *
+                                      (1 - tProg * 0.34)
+                                    : 0
+
+                            const nWarp = fbm(xN * 1.45 + t * flowSpd * 0.42, yRel * 1.55, 137)
+                            const tailEdge = halfEnv + curlCrest + (nWarp - 0.47) * (xN >= 0 ? 0.12 + powerU * 0.04 : 0.46 + tProg * 0.38)
+                            const distRel = Math.abs(yRel)
+
+                            const forkCarve =
+                                tProg > 0.38 &&
+                                distRel < 0.24 * (tProg - 0.32) &&
+                                nWarp < 0.46 + tProg * 0.16
+
+                            let pixelIdx = -1
+
+                            if (xN >= -tailLenN && xN <= 1.05 && distRel < tailEdge && !forkCarve) {
+                                const rimFrac = distRel / Math.max(0.20, tailEdge)
+
+                                // 1) Radiant scarlet-crimson outer leading nose cowl
+                                const inNoseCowl = xN > -0.18 && frontR >= cowlCut
+
+                                // 2) Trefoil blazing white-rose inner flame core
+                                const pulse = Math.sin(t * 12.0 + yN * 7.0) * 0.018
+                                const wSpot1 = Math.hypot(xN - 0.49, yN - 0.16) < 0.165 * coreBoost + pulse
+                                const wSpot2 = Math.hypot(xN - 0.49, yN + 0.16) < 0.155 * coreBoost - pulse
+                                const wSpot3 = Math.hypot(xN - 0.61, yN) < 0.15 * coreBoost
+                                const inWhiteCore = frontR < 0.80 && (wSpot1 || wSpot2 || wSpot3)
+
+                                // 3) Cel-shaded dark crimson crescent pocket & jagged flame tongues reaching backward
+                                const fingerOsc =
+                                    Math.sin((yN - waveSpine * 0.35) * 9.5 + xN * 2.4 + t * (flowSpd * 0.55)) * 0.30 +
+                                    (fbm(xN * 1.9 + t * flowSpd * 0.45 + 5.2, yN * 2.15, 179) - 0.45) * 0.65
+                                const darkBackLimit = -0.12 - fingerOsc * 0.65
+                                const sideBite = xN < 0.22 && rimFrac > 0.66
+                                const inFrontBowl =
+                                    !inNoseCowl &&
+                                    !sideBite &&
+                                    xN >= darkBackLimit &&
+                                    Math.hypot((xN - 0.28) * 0.96, yN * 1.04) < 0.78
+                                const inRearDarkFinger =
+                                    xN < 0.15 &&
+                                    xN > -1.05 &&
+                                    rimFrac < 0.64 &&
+                                    fingerOsc > 0.22 + (-xN) * 0.14
+
+                                // 4) Flowing crimson mid & dark blood ribbons weaving backward through the tail
+                                const streamField =
+                                    fbm(xN * 1.4 + t * flowSpd * 0.48 + 3.1, yRel * 2.35, 193) +
+                                    Math.sin(yRel * 7.5 + xN * 2.8 + t * (flowSpd * 0.45)) * 0.14
+
+                                if (inWhiteCore) {
+                                    pixelIdx = 0 // White-hot crimson core
+                                } else if (inNoseCowl) {
+                                    pixelIdx = powerU > 0.5 && xN > 0.64 && frontR > 0.93 ? 0 : 1 // Incandescent scarlet nose rim
+                                } else if (inFrontBowl || inRearDarkFinger) {
+                                    pixelIdx = 4 // Deep garnet-crimson contrast pocket & flame fingers
+                                } else if ((rimFrac > rimCurlCut && tProg < 0.84) || (tProg < 0.62 && streamField > 0.54 - powerU * 0.05)) {
+                                    pixelIdx = 1 // Bright crimson-scarlet shoulder curls
+                                } else if (tProg > 0.22 && streamField < 0.36 + tProg * 0.12) {
+                                    pixelIdx = 3 // Deep blood-crimson flame ribbons
+                                } else {
+                                    pixelIdx = 2 // Rich crimson mid-tone bands
+                                }
+                            } else {
+                                for (let di = 0; di < droplets.length; di++) {
+                                    const dr = droplets[di]
+                                    const ex = (xN - dr.cx) / dr.rx
+                                    const ey = (yN - dr.cy) / dr.ry
+                                    if (ex * ex + ey * ey < 1.0) {
+                                        pixelIdx = dr.colIdx
+                                        break
+                                    }
+                                }
+                            }
+
+                            if (pixelIdx < 0) continue
+                            buf32[rowOff + gx] = stU32[pixelIdx]
+                        }
+                    }
+
+                    fCtx.putImageData(fImg, 0, 0)
+                    ctx.save()
+                    ctx.imageSmoothingEnabled = false
+                    ctx.globalAlpha = 0.99
+                    ctx.drawImage(
+                        fCanvas,
+                        0,
+                        0,
+                        gW,
+                        gH,
+                        Math.round(toScreenX(minBx)),
+                        Math.round(toScreenY(minBy)),
+                        Math.round(gW * cellArt * scaleArtToScr),
+                        Math.round(gH * cellArt * scaleArtToScr)
+                    )
+                    ctx.restore()
+                }
+
+                // Intense radiant heat-flare corona sparks around the final big fireball during overhead hold/aim/flight
+                if (powerU > 0.32) {
+                    const flareA = powerU * 0.88
+                    const rays = 8
+                    for (let r = 0; r < rays; r++) {
+                        const ra = (r / rays) * Math.PI * 2 + t * 3.4
+                        const pulseD = (0.98 + 0.28 * Math.sin(t * 16 + r * 1.7)) * ballR * (1.06 + powerU * 0.18)
+                        plotArt(
+                            ballX + Math.cos(ra) * pulseD,
+                            ballY + Math.sin(ra) * pulseD,
+                            r % 2 === 0 ? "#FFF1F2" : "#FF3B5C",
+                            flareA * (r % 2 === 0 ? 0.95 : 0.82),
+                            r % 2 === 0 ? 1.4 : 1
+                        )
+                    }
+                }
+
+                // Crisp crimson flying flame wake sparks trailing during throw flight
+                if (isFlight) {
+                    for (let ms = -7; ms <= 7; ms++) {
+                        const mf = ms / 7
+                        const ma = Math.atan2(uy, ux) + mf * 0.92
+                        const mr = ballR * 1.18
+                        plotArt(
+                            ballX + Math.cos(ma) * mr,
+                            ballY + Math.sin(ma) * mr,
+                            Math.abs(mf) < 0.28 ? "#FFFFFF" : Math.abs(mf) < 0.62 ? "#FF3B5C" : "#DC143C",
+                            (1 - Math.abs(mf) * 0.58) * 0.95,
+                            Math.abs(mf) < 0.3 ? 1.5 : 1
+                        )
+                    }
+                    for (let sp = 0; sp < 18; sp++) {
+                        const spP = (t * (3.3 + (sp % 4) * 0.5) + sp * 0.15) % 1
+                        const backD = spP * tailLen * 1.24
+                        const sideD = ((sp % 2 === 0 ? 1 : -1) * (0.28 + (sp % 5) * 0.24) + Math.sin(t * 15 + sp) * 0.22) * ballR * (1 - spP * 0.22)
+                        const sxA = ballX - ux * backD + nx * sideD
+                        const syA = Math.min(waterY, ballY - uy * backD + ny * sideD)
+                        plotArt(
+                            sxA,
+                            syA,
+                            sp % 5 === 0 ? "#FFF1F2" : sp % 3 === 0 ? "#FF3B5C" : sp % 2 === 0 ? "#DC143C" : "#880D24",
+                            (1 - spP * 0.58) * 0.96,
+                            sp % 4 === 0 ? 1.5 : 1
+                        )
+                    }
+                }
+            }
+
+            // 3. Crimson Hand Throw Launch Shock Ring snapping off the outstretched palm at release (0.64..0.73)
+            if (releaseU > 0.001 && releaseU < 1) {
+                const startDirX = aimX - handX
+                const startDirY = aimY - handY
+                const dL = Math.max(4, Math.hypot(startDirX, startDirY))
+                const ux = startDirX / dL
+                const uy = startDirY / dL
+                const nx = -uy
+                const ny = ux
+                const ringFade = 1 - Math.pow(releaseU, 0.85)
+                const ringR = (3.8 + easeOutCubic(releaseU) * 16.5) * scale
+                const rSteps = 24
+                for (let ri = 0; ri < rSteps; ri++) {
+                    const ra = (ri / rSteps) * Math.PI * 2
+                    const pxL = handX + ux * 2.5 * scale + nx * Math.cos(ra) * ringR + ux * Math.sin(ra) * ringR * 0.36
+                    const pyL = handY + uy * 2.5 * scale + ny * Math.cos(ra) * ringR + uy * Math.sin(ra) * ringR * 0.36
+                    plotArt(pxL, pyL, ri % 4 === 0 ? "#FFF1F2" : ri % 2 === 0 ? "#FF3B5C" : "#DC143C", ringFade * 0.96, ri % 4 === 0 ? 1.4 : 1)
+                }
+            }
+
+            // 4. Empowered Cataclysmic Crimson Detonation Impact VFX: Screen Flash + Filled Blast Dome & Eruption Pillar + 18-Ray Pixel Starburst + Cel-Shaded Fire/Smoke Billows + Sparks
+            if (isImpact) {
+                const plotBlk = (ax: number, ay: number, colCss: string, a: number, wCells = 1.4, hCells = 1.4) => {
+                    if (a <= 0.025 || ay > waterY + 1.0 * scale) return
+                    ctx.globalAlpha = Math.min(1, a)
+                    ctx.fillStyle = colCss
+                    const sx = snapScr(toScreenX(ax))
+                    const sy = snapScr(toScreenY(ay))
+                    ctx.fillRect(sx, sy, Math.max(px, Math.round(wCells) * px), Math.max(px, Math.round(hCells) * px))
+                }
+                const impBaseY = waterY - 1.2 * scale
+                const impCxS = toScreenX(aimX)
+                const impCyS = toScreenY(waterY - 4.0 * scale)
+
+                // 4a. Blinding Crimson Screen-Flash & Ground-Burst Bloom + Horizon Flare (0.00..0.46)
+                if (impactU < 0.46) {
+                    const gU = impactU / 0.46
+                    const gEnv = gU < 0.08 ? easeOutCubic(gU / 0.08) : Math.pow(Math.max(0, 1 - (gU - 0.08) / 0.92), 1.35)
+                    const flashR = (42 + easeOutCubic(Math.min(1, gU * 1.4)) * 96) * scale * pxPerArt
+                    ctx.save()
+                    ctx.globalCompositeOperation = "screen"
+                    const bg = ctx.createRadialGradient(impCxS, impCyS, 0, impCxS, impCyS, Math.max(8, flashR))
+                    bg.addColorStop(0, `rgba(255, 245, 248, ${(0.94 * gEnv).toFixed(3)})`)
+                    bg.addColorStop(0.24, `rgba(255, 59, 92, ${(0.76 * gEnv).toFixed(3)})`)
+                    bg.addColorStop(0.58, `rgba(190, 18, 60, ${(0.44 * gEnv).toFixed(3)})`)
+                    bg.addColorStop(1, "rgba(0, 0, 0, 0)")
+                    ctx.fillStyle = bg
+                    ctx.fillRect(0, 0, drawX + drawW, drawY + drawH)
+
+                    // Sharp horizontal anime detonation lens cut across the water surface
+                    if (gU < 0.65) {
+                        const lensEnv = gEnv * (1 - gU / 0.65)
+                        const lensW = (34 + easeOutCubic(gU / 0.65) * 68) * scale * pxPerArt
+                        const lensH = Math.max(px * 2, (3.2 - gU * 2.5) * scale * pxPerArt)
+                        ctx.globalAlpha = Math.min(1, lensEnv * 0.85)
+                        ctx.fillStyle = "#FF3B5C"
+                        ctx.fillRect(snapScr(impCxS - lensW), snapScr(impCyS - lensH * 0.5), Math.round(lensW * 2), Math.round(lensH))
+                        ctx.globalAlpha = Math.min(1, lensEnv * 0.95)
+                        ctx.fillStyle = "#FFFFFF"
+                        ctx.fillRect(snapScr(impCxS - lensW * 0.58), snapScr(impCyS - Math.max(px, lensH * 0.24)), Math.round(lensW * 1.16), Math.max(px, Math.round(lensH * 0.48)))
+                    }
+                    ctx.restore()
+                }
+
+                // 4b. Expanding Incandescent Crimson Blast Dome + Towering Eruption Pillar + 18 Jagged Explosion Rays (0.00..0.48)
+                if (impactU < 0.48) {
+                    const bU = impactU / 0.48
+                    const bFade = bU < 0.68 ? 1 : Math.max(0, 1 - (bU - 0.68) / 0.32)
+                    const expand = easeOutCubic(Math.min(1, bU * 1.38))
+
+                    // Towering crimson eruption pillar shooting skyward out of the crater
+                    const pilH = (18 + expand * 40) * scale
+                    const pilWBase = (10.5 + Math.sin(Math.min(1, bU * 1.2) * Math.PI) * 5.0) * scale * bFade
+                    const pilSteps = 20
+                    for (let pyi = 0; pyi <= pilSteps; pyi++) {
+                        const pf = pyi / pilSteps
+                        const py = impBaseY - pf * pilH
+                        const taperW = pilWBase * (1 - Math.pow(pf, 0.82) * 0.72) + Math.sin(pf * 11 + t * 28) * 1.1 * scale
+                        const xSteps = Math.max(2, Math.ceil(taperW / (0.85 * scale)))
+                        for (let xi = -xSteps; xi <= xSteps; xi++) {
+                            const uf = Math.abs(xi) / Math.max(1, xSteps)
+                            const pxA = aimX + xi * (taperW / Math.max(1, xSteps))
+                            const colP =
+                                pf < 0.36 && uf < 0.42 && bU < 0.58
+                                    ? "#FFFFFF"
+                                    : uf < 0.52 && pf < 0.78
+                                      ? "#FFF1F2"
+                                      : uf > 0.82
+                                        ? bU > 0.42 ? "#3B0310" : "#880D24"
+                                        : uf > 0.62
+                                          ? "#DC143C"
+                                          : "#FF3B5C"
+                            plotBlk(pxA, py, colP, bFade * (1 - pf * 0.22), 1.6, 1.8)
+                        }
+                    }
+
+                    // Filled glowing crimson fireball blast dome + hot white core dome
+                    const domeW = (11.5 + expand * 21.0) * scale
+                    const domeH = (10.5 + expand * 18.5) * scale
+                    const dRowSteps = 14
+                    for (let dyi = 0; dyi <= dRowSteps; dyi++) {
+                        const vf = dyi / dRowSteps
+                        const rowW = Math.sqrt(Math.max(0, 1 - vf * vf)) * domeW
+                        const xN = Math.max(2, Math.ceil(rowW / (0.95 * scale)))
+                        for (let xi = -xN; xi <= xN; xi++) {
+                            const uf = Math.abs(xi) / Math.max(1, xN)
+                            const dn = Math.hypot(uf * (rowW / Math.max(1, domeW)), vf)
+                            if (dn > 1.02) continue
+                            const axD = aimX + xi * (rowW / Math.max(1, xN))
+                            const ayD = impBaseY - vf * domeH
+                            const dCol =
+                                dn < 0.42 && bU < 0.56
+                                    ? "#FFFFFF"
+                                    : dn < 0.64 && bU < 0.72
+                                      ? "#FFF1F2"
+                                      : dn < 0.80
+                                        ? "#FF3B5C"
+                                        : dn < 0.93
+                                          ? "#DC143C"
+                                          : "#690E22"
+                            plotBlk(axD, ayD, dCol, bFade * 0.96, 1.6, 1.6)
+                        }
+                    }
+
+                    // 18 Jagged Anime Pixel Explosion Spikes radiating into the night sky
+                    const rayReach = (18 + expand * 28) * scale
+                    const numRays = 18
+                    for (let r = 0; r < numRays; r++) {
+                        const ang = -Math.PI + (r / (numRays - 1)) * Math.PI + Math.sin(r * 4.9) * 0.05
+                        const isMajor = r % 3 === 0
+                        const rLen = rayReach * (isMajor ? 1.18 : 0.74 + (r % 2) * 0.16)
+                        const cosA = Math.cos(ang)
+                        const sinA = Math.sin(ang)
+                        const rSteps = isMajor ? 13 : 9
+                        for (let rs = 1; rs <= rSteps; rs++) {
+                            const rf = rs / rSteps
+                            const rx = aimX + cosA * (rf * rLen)
+                            const ry = impBaseY - 1.5 * scale + sinA * (rf * rLen * 0.94)
+                            if (ry > waterY + 0.5 * scale) continue
+                            const szR = Math.max(1, Math.round((1 - rf * 0.68) * (isMajor ? 2.4 : 1.7)))
+                            const rCol = rf < 0.34 && bU < 0.6 ? "#FFFFFF" : rf < 0.64 ? "#FF3B5C" : "#DC143C"
+                            plotBlk(rx, ry, rCol, bFade * (1 - rf * 0.25), szR, szR)
+                        }
+                    }
+
+                    // Crisp 4-point central starburst flash on initial impact
+                    if (impactU < 0.24) {
+                        const stEnv = 1 - impactU / 0.24
+                        drawHdStar(aimX, waterY - 4.5 * scale, 28.0 * scale * stEnv, 14.0 * scale * stEnv, "#FFFFFF", "#FF3B5C", "#DC143C", stEnv)
+                    }
+                }
+
+                // 4c. Quadruple Expanding Sea Shockwave Rings & Sky-Shatter Streaks (0.00..0.44)
+                if (impactU < 0.44) {
+                    const fU = impactU / 0.44
+                    for (let rIdx = 0; rIdx < 4; rIdx++) {
+                        const delay = rIdx * 0.08
+                        if (fU < delay) continue
+                        const rp = Math.min(1, (fU - delay) / (1 - delay))
+                        const rxArt = (6.5 + easeOutCubic(rp) * (rIdx === 0 ? 44.0 : rIdx === 1 ? 35.0 : rIdx === 2 ? 27.0 : 19.0)) * scale
+                        const ryArt = (1.6 + easeOutCubic(rp) * (rIdx === 0 ? 5.2 : rIdx === 1 ? 4.0 : rIdx === 2 ? 3.2 : 2.3)) * scale
+                        const stepsR = 36
+                        for (let rs = 0; rs < stepsR; rs++) {
+                            const ra = (rs / stepsR) * Math.PI * 2
+                            const rCol =
+                                rIdx === 0
+                                    ? rs % 2 === 0 ? "#FFFFFF" : "#FFF1F2"
+                                    : rIdx === 1
+                                      ? rs % 3 === 0 ? "#FFF1F2" : "#FF3B5C"
+                                      : rs % 2 === 0 ? "#FF2447" : "#DC143C"
+                            plotArt(
+                                aimX + Math.cos(ra) * rxArt,
+                                waterY + 0.2 + Math.sin(ra) * ryArt,
+                                rCol,
+                                (1 - rp) * (rIdx <= 1 ? 0.98 : 0.86),
+                                rIdx === 0 || (rIdx === 1 && rs % 3 === 0) ? 1.6 : 1
+                            )
+                        }
+                    }
+
+                    // 20 High-speed radial Crimson fracture streaks tearing out of the blast
+                    if (impactU < 0.30) {
+                        const sFade = 1 - impactU / 0.30
+                        const sProg = easeOutCubic(impactU / 0.30)
+                        for (let fl = 0; fl < 20; fl++) {
+                            const fang = -Math.PI + (fl / 19) * Math.PI + Math.sin(fl * 3.7) * 0.06
+                            const rStart = (12 + sProg * 20) * scale
+                            const rEnd = rStart + (10 + (fl % 3) * 5) * scale * (1 - sProg * 0.35)
+                            for (let seg = 0; seg < 4; seg++) {
+                                const rr = rStart + (rEnd - rStart) * (seg / 3)
+                                const fxS = aimX + Math.cos(fang) * rr
+                                const fyS = impBaseY + Math.sin(fang) * rr * 0.86
+                                if (fyS > waterY) continue
+                                plotArt(fxS, fyS, seg === 0 ? "#FFFFFF" : fl % 2 === 0 ? "#FF3B5C" : "#DC143C", sFade * (1 - seg * 0.18), seg === 0 ? 1.5 : 1)
+                            }
+                        }
+                    }
+                }
+
+                // 4d. Cel-Shaded Billowing Crimson Fireballs, Anvil Mushroom Crown & Volcanic Smoke Clouds (0.04..0.88)
+                if (impactU > 0.03 && impactU < 0.88) {
+                    const cloudEnv = impactU < 0.10 ? (impactU - 0.03) / 0.07 : Math.max(0, 1 - (impactU - 0.10) / 0.78)
+                    const numBillows = 22
+                    for (let bi = 0; bi < numBillows; bi++) {
+                        const bDelay = (bi % 5) * 0.032
+                        const bu = (impactU - 0.03 - bDelay) / 0.72
+                        if (bu <= 0 || bu >= 1) continue
+                        const bFade = (bu < 0.15 ? bu / 0.15 : Math.max(0, 1 - Math.pow((bu - 0.15) / 0.85, 1.35))) * cloudEnv
+                        if (bFade <= 0.04) continue
+
+                        const isCrown = bi < 8
+                        const sideFrac = (((bi * 41) % 15) / 7) - 1
+                        const spreadX = isCrown
+                            ? sideFrac * (4.5 + easeOutCubic(bu) * 18.0) * scale
+                            : sideFrac * (6.5 + easeOutCubic(bu) * (20.0 + (bi % 4) * 3.5)) * scale
+                        const riseY = isCrown
+                            ? -(9.0 + Math.pow(bu, 0.72) * (22.0 + (bi % 3) * 4.5)) * scale
+                            : -(2.5 + Math.pow(bu, 0.78) * (13.0 + (bi % 4) * 3.2)) * scale
+                        const bcx = aimX + spreadX + Math.sin(t * 2.4 + bi * 1.7) * 1.2 * scale
+                        const bcy = Math.min(waterY - 1.5 * scale, waterY + riseY)
+                        const bRad = ((isCrown ? 5.2 : 4.2) + (bi % 3) * 0.85 - bu * 1.65) * scale
+                        const stepsB = Math.max(2, Math.ceil(bRad / (1.05 * scale)))
+
+                        const isHotFire = impactU < 0.38 || (isCrown && bu < 0.45)
+                        for (let oy = -stepsB; oy <= stepsB; oy++) {
+                            for (let ox = -stepsB; ox <= stepsB; ox++) {
+                                const dn = Math.hypot(ox, oy) / Math.max(1, stepsB)
+                                if (dn > 1.0) continue
+                                const pxC = bcx + ox * (bRad / Math.max(1, stepsB))
+                                const pyC = bcy + oy * (bRad / Math.max(1, stepsB)) * 0.86
+                                if (pyC > waterY + 0.4 * scale) continue
+                                // Top-inner facing blast illumination, dark volcanic crimson/obsidian rim on outer/bottom edge
+                                const toCoreDist = oy * 0.45 + (bcx >= aimX ? ox : -ox) * 0.35
+                                let cCol: string
+                                if (isHotFire) {
+                                    cCol = dn > 0.80
+                                        ? "#1E0207"
+                                        : toCoreDist < -0.35 * stepsB && dn < 0.65
+                                          ? "#FFF1F2"
+                                          : toCoreDist < 0.25 * stepsB
+                                            ? "#FF3B5C"
+                                            : dn > 0.58
+                                              ? "#7F091B"
+                                              : "#DC143C"
+                                } else {
+                                    cCol = dn > 0.82
+                                        ? "#090103"
+                                        : toCoreDist < -0.30 * stepsB
+                                          ? "#DC143C"
+                                          : toCoreDist < 0.15 * stepsB
+                                            ? "#7F091B"
+                                            : "#240208"
+                                }
+                                plotBlk(pxC, pyC, cCol, bFade * (dn > 0.80 ? 0.78 : 0.88), 1.6, 1.6)
+                            }
+                        }
+                    }
+                }
+
+                // 4e. High-Velocity Molten Crimson Fireball Fragments, '+' Cross-Sparks & Ocean Spray (0.00..0.82)
+                if (impactU < 0.82) {
+                    const sparkFade = 1 - impactU / 0.82
+                    for (let sp = 0; sp < 34; sp++) {
+                        const spDelay = (sp % 4) * 0.025
+                        const lu = Math.max(0, Math.min(1, (impactU - spDelay) / 0.64))
+                        if (lu <= 0 || lu >= 1) continue
+                        const sSide = sp % 2 === 0 ? 1 : -1
+                        const vxSp = sSide * (9.5 + (sp % 7) * 5.2) * scale
+                        const vySp = -(15.5 + (sp % 6) * 5.4) * scale
+                        const sxA = aimX + vxSp * lu
+                        const syA = waterY - 2.0 * scale + vySp * lu + 23.0 * scale * lu * lu
+                        if (syA > waterY + 0.8) continue
+                        const isCross = sp % 5 === 0
+                        const isSplash = sp % 6 === 3
+                        const sCol = isSplash
+                            ? "#E0F2FE"
+                            : sp % 4 === 0
+                              ? "#FFFFFF"
+                              : sp % 2 === 0
+                                ? "#FF3B5C"
+                                : "#DC143C"
+                        const aSp = sparkFade * (1 - lu * 0.35)
+                        plotArt(sxA, syA, sCol, aSp, sp % 3 === 0 ? 1.6 : 1.1)
+                        if (isCross && lu < 0.72) {
+                            plotArt(sxA - 0.75 * scale, syA, "#FF3B5C", aSp * 0.8, 1)
+                            plotArt(sxA + 0.75 * scale, syA, "#FF3B5C", aSp * 0.8, 1)
+                            plotArt(sxA, syA - 0.75 * scale, "#FFF1F2", aSp * 0.8, 1)
+                            plotArt(sxA, syA + 0.75 * scale, "#DC143C", aSp * 0.8, 1)
+                        } else if (!isSplash && lu > 0.08) {
+                            // Blazing comet trail behind flying molten chunks
+                            plotArt(sxA - vxSp * 0.032, syA - (vySp + 46 * scale * lu) * 0.032, "#880D24", aSp * 0.72, 1)
+                        }
+                    }
+                }
+            }
         } else if (ek === "kraken_abyssal_grasp") {
             const oppDir = (-attackDir) as 1 | -1
             const kCrownY = Math.max(15, waterY - 16 * scale)
@@ -29389,48 +33692,73 @@ function drawHdSorceryEncounterOverlay(
             }
         } else if (ek === "kraken_sigil_guillotine_snare") {
             const cYTop = Math.max(10, waterY - 32 * scale)
-            const lSealX = Math.max(16, headX - 28 * scale)
-            const rSealX = Math.min(artW - 16, headX + 28 * scale)
-            const sealY = Math.max(12, waterY - 23 * scale)
-            const mainEyeX = Math.max(18, Math.min(artW - 18, headX + (cageX >= headX ? -18 : 18) * scale))
-            const mainEyeY = Math.max(12, cYTop - 7 * scale)
+            const headHArt = Math.max(17, 35 * scale)
+            const headHalfArt = Math.max(8, 15.2 * scale)
+            const midEyeX = headX
+            const midEyeY = Math.round(waterY - headHArt * Math.max(0.08, life.krakenPose.headVis - 0.36))
+            const mainEyeOffX = Math.max(4, Math.round(headHalfArt * 0.44))
+            const lEyeX = headX - mainEyeOffX
+            const rEyeX = headX + mainEyeOffX
+            const twinEyeY = Math.round(waterY - headHArt * Math.max(0.06, life.krakenPose.headVis - 0.598))
             if (eu >= 0.14 && eu < 0.50) {
                 const su = (eu - 0.14) / 0.36
-                const eyeOpen = su < 0.26 ? su / 0.26 : su > 0.84 ? Math.max(0, (1 - su) / 0.16) : 1
-                const eyeCharge = su < 0.36 ? su / 0.36 : su < 0.42 ? 1 : 0
-                const eyeFire = su >= 0.36 && su < 0.86 ? Math.min(1, (su - 0.36) / 0.14) * (su > 0.74 ? Math.max(0, (0.86 - su) / 0.12) : 1) : 0
                 const eyeFade = su > 0.84 ? Math.max(0, (1 - su) / 0.16) : 1
-                drawHdMagicCircle(mainEyeX, mainEyeY, 19 * scale, cageX - mainEyeX, cageY - mainEyeY, 0.56, Math.min(1, su * 3.8), t * 4.4, eyeFade * 0.96, 2.8, true)
-                drawHdSawEye(mainEyeX, mainEyeY, 17.5 * scale, cageX, cageY, eyeOpen, eyeCharge, eyeFire, t * 1.4, eyeFade)
-                if (eu >= 0.27 && eu < 0.48) {
+                const chU = Math.min(1, su / 0.36)
+                const isMidFiring = eu >= 0.27 && eu < 0.48
+                const midIntensity = isMidFiring ? 1.0 : 0.42 + chU * 0.58
+                drawHdMiddleEyeArcaneAura(midEyeX, midEyeY, cageX - midEyeX, cageY - midEyeY, 1.08, midIntensity, eyeFade, isMidFiring, false, 1.7)
+                drawHdMagicCircle(midEyeX, midEyeY, 11.5 * scale, cageX - midEyeX, cageY - midEyeY, 0.56, Math.min(1, su * 3.8), t * 4.4, eyeFade * 0.90, 2.8, true)
+                if (su < 0.38) {
+                    drawHdLightning(midEyeX - 11 * scale, midEyeY - 4 * scale, midEyeX, midEyeY, 4.1 + Math.floor(t * 18), CSS.white, CSS.crimsonBright, chU * eyeFade * 0.92, 1.9)
+                    drawHdLightning(midEyeX + 11 * scale, midEyeY - 4 * scale, midEyeX, midEyeY, 7.3 + Math.floor(t * 18), CSS.white, CSS.crimsonBright, chU * eyeFade * 0.92, 1.9)
+                    const ringR = (10.5 - chU * 8.2) * scale
+                    const rPts = 18
+                    for (let ri = 0; ri < rPts; ri++) {
+                        const ra = (ri / rPts) * Math.PI * 2 + t * 5.2
+                        plotPx(toScreenX(midEyeX + Math.cos(ra) * ringR), toScreenY(midEyeY + Math.sin(ra) * ringR * 0.85), ri % 2 === 0 ? CSS.white : CSS.crimsonBright, chU * eyeFade * 0.92)
+                    }
+                    drawHdStar(midEyeX, midEyeY, (3 + chU * 8.5) * scale, (1.5 + chU * 4.2) * scale, CSS.white, CSS.cyanCore, CSS.crimsonBright, chU * eyeFade * 0.96)
+                }
+                if (isMidFiring) {
                     const bu = (eu - 0.27) / 0.21
                     const reach = Math.min(1, bu * 7.2)
-                    drawHdHyperBeam(mainEyeX, mainEyeY, mainEyeX + (cageX - mainEyeX) * reach, mainEyeY + (cageY - mainEyeY) * reach, 3.3 * scale, eyeFade * 0.98, 3.1)
+                    if (bu < 0.22) {
+                        const muzU = bu / 0.22
+                        const mRad = (2.5 + easeOutCubic(muzU) * 10) * scale
+                        for (let mi = 0; mi < 16; mi++) {
+                            const ma = (mi / 16) * Math.PI * 2
+                            plotPx(toScreenX(midEyeX + Math.cos(ma) * mRad), toScreenY(midEyeY + Math.sin(ma) * mRad * 0.82), mi % 2 === 0 ? CSS.white : CSS.crimsonBright, (1 - muzU) * eyeFade * 0.95)
+                        }
+                    }
+                    drawHdHyperBeam(midEyeX, midEyeY, midEyeX + (cageX - midEyeX) * reach, midEyeY + (cageY - midEyeY) * reach, 3.1 * scale, eyeFade * 0.98, 3.1)
                     if (eu >= 0.405) drawHdBurst(cageX, cageY, (eu - 0.405) / 0.08, 27 * scale, 5.4, 0.99, CSS.cyanCore, CSS.crimsonBright)
                 }
+                drawHdMiddleEyeArcaneAura(midEyeX, midEyeY, cageX - midEyeX, cageY - midEyeY, 1.08, midIntensity, eyeFade, isMidFiring, true, 1.7)
             }
             if (eu >= 0.46 && eu < 0.67) {
                 const vu = (eu - 0.46) / 0.21
-                const twinOpen = vu < 0.22 ? vu / 0.22 : vu > 0.82 ? Math.max(0, (1 - vu) / 0.18) : 1
                 const twinFade = vu > 0.82 ? Math.max(0, (1 - vu) / 0.18) : 1
-                const gPt = life.scytheSummoned ? { x: life.scytheX, y: life.scytheY } : guardPt(fx, fy + 1, headX, sealY, 13.5)
+                const gPt = life.scytheSummoned ? { x: life.scytheX, y: life.scytheY } : guardPt(fx, fy + 1, headX, twinEyeY, 13.5)
                 const scX = Math.round(gPt.x)
                 const scY = Math.round(gPt.y)
-                drawHdMagicCircle(lSealX, sealY, 13.8 * scale, scX - lSealX, scY - sealY, 0.56, Math.min(1, vu * 4.2), -t * 4.6, twinFade * 0.96, 1.9, true)
-                drawHdMagicCircle(rSealX, sealY, 13.8 * scale, scX - rSealX, scY - sealY, 0.56, Math.min(1, vu * 4.2), t * 4.6, twinFade * 0.96, 4.7, true)
-                drawHdSawEye(lSealX, sealY, 12.5 * scale, scX, scY, twinOpen, vu < 0.26 ? vu / 0.26 : 0, vu >= 0.24 ? 1 : 0, -t * 1.65, twinFade)
-                drawHdSawEye(rSealX, sealY, 12.5 * scale, scX, scY, twinOpen, vu < 0.26 ? vu / 0.26 : 0, vu >= 0.24 ? 1 : 0, t * 1.65, twinFade)
+                drawHdMagicCircle(lEyeX, twinEyeY, 6.2 * scale, scX - lEyeX, scY - twinEyeY, 0.56, Math.min(1, vu * 4.2), -t * 4.6, twinFade * 0.86, 1.9, true)
+                drawHdMagicCircle(rEyeX, twinEyeY, 6.2 * scale, scX - rEyeX, scY - twinEyeY, 0.56, Math.min(1, vu * 4.2), t * 4.6, twinFade * 0.86, 4.7, true)
+                if (vu < 0.28) {
+                    const ch2 = vu / 0.28
+                    drawHdStar(lEyeX, twinEyeY, (2 + ch2 * 5.2) * scale, (1 + ch2 * 2.5) * scale, CSS.white, CSS.cyanCore, CSS.crimsonBright, ch2 * twinFade * 0.95)
+                    drawHdStar(rEyeX, twinEyeY, (2 + ch2 * 5.2) * scale, (1 + ch2 * 2.5) * scale, CSS.white, CSS.cyanCore, CSS.crimsonBright, ch2 * twinFade * 0.95)
+                }
                 if (vu >= 0.24) {
                     const b2U = (vu - 0.24) / 0.76
                     const reach = Math.min(1, b2U * 7.2)
                     const fade2 = (b2U < 0.14 ? b2U / 0.14 : b2U > 0.78 ? Math.max(0, (1 - b2U) / 0.22) : 1) * twinFade
-                    drawHdHyperBeam(lSealX, sealY, lSealX + (scX - lSealX) * reach, sealY + (scY - sealY) * reach, 2.6 * scale, fade2 * 0.98, 4.3)
-                    drawHdHyperBeam(rSealX, sealY, rSealX + (scX - rSealX) * reach, sealY + (scY - sealY) * reach, 2.6 * scale, fade2 * 0.98, 7.9)
+                    drawHdHyperBeam(lEyeX, twinEyeY, lEyeX + (scX - lEyeX) * reach, twinEyeY + (scY - twinEyeY) * reach, 2.3 * scale, fade2 * 0.98, 4.3)
+                    drawHdHyperBeam(rEyeX, twinEyeY, rEyeX + (scX - rEyeX) * reach, twinEyeY + (scY - twinEyeY) * reach, 2.3 * scale, fade2 * 0.98, 7.9)
                     if (reach >= 0.94) {
                         const pu = Math.max(0.06, Math.min(0.96, (b2U - 0.12) / 0.88))
                         const bladeAng = life.scytheSummoned ? life.scytheAng : threatDir >= 0 ? -Math.PI * 0.36 : -Math.PI * 0.64
                         if (life.scytheSummoned) drawHdBeamSplit(crownX, cYTop, scX, scY, bladeAng, 2.9 * scale, 36 * scale, pu, fade2 * 0.98, 6.4)
-                        drawHdParryHex(scX, scY, threatDir, pu, 1.0, CSS.cyanCore, CSS.goldBright, headX, sealY)
+                        drawHdParryHex(scX, scY, threatDir, pu, 1.0, CSS.cyanCore, CSS.goldBright, headX, twinEyeY)
                     }
                 }
             }
@@ -30274,7 +34602,7 @@ function drawHdSorceryEncounterOverlay(
                 drawKrakenSignatureCircle(cx, cy, radArt, aimX - cx, aimY - cy, 0.54, Math.min(1, env * 1.4), rot, env * 0.98, cx * 0.13 + cy * 0.09, true, 0.3)
             }
 
-            // Supersonic Pelagic Bone-Ivory Harpoon (razor spearhead + blisteringly long Gatling motion-streak trail)
+            // Upgraded Heavy Abyssal Leviathan Harpoon (wide barbed spearhead, blood fuller, iron collar, thick ringed shaft, swept tail fins, Mach cone & crimson wake)
             const drawPelagicHarpoon = (sxArt: number, syArt: number, dirX: number, dirY: number, tipX: number, tipY: number, fade: number, seed: number) => {
                 if (fade <= 0.03) return
                 const sTipX = toScreenX(tipX)
@@ -30283,41 +34611,193 @@ function drawHdSorceryEncounterOverlay(
                 const sSrcY = toScreenY(syArt)
                 const nx = -dirY
                 const ny = dirX
-                const maxWakeScr = Math.min(Math.hypot(sTipX - sSrcX, sTipY - sSrcY), 46 * scale * scaleArtToScr)
-                const stepPx = 0.85 * px
-                const wSteps = Math.max(16, Math.round(maxWakeScr / stepPx))
-                for (let s = 0; s <= wSteps; s++) {
-                    const f = s / wSteps
-                    const wx = sTipX - dirX * (s * stepPx)
-                    const wy = sTipY - dirY * (s * stepPx)
-                    const hw =
-                        s < 5
-                            ? Math.max(1, Math.round(s * 0.78))
-                            : s < 8
-                              ? 4
-                              : s < 10
-                                ? 2
-                                : Math.max(1, Math.round((1 - (s - 10) / Math.max(1, wSteps - 10)) * 2.6))
-                    plotPx(wx + nx * (hw + 1) * px, wy + ny * (hw + 1) * px, INK_VOID, fade * (1 - f * 0.48) * 0.88)
-                    plotPx(wx - nx * (hw + 1) * px, wy - ny * (hw + 1) * px, INK_VOID, fade * (1 - f * 0.48) * 0.88)
-                    for (let o = -hw; o <= hw; o++) {
-                        const ad = Math.abs(o)
-                        let col: string
-                        if (s < 8) {
-                            col = ad <= 1 ? BONE_BRIGHT : ad <= 2 ? BONE_MAIN : ad === hw ? INK_MID : CRIM_HOT
-                        } else if (s < 10) {
-                            col = CRIM_HOT
-                        } else {
-                            col = ad === 0 ? BONE_BRIGHT : ad === 1 ? BONE_MAIN : ad === hw ? CRIM_DARK : CRIM_HOT
-                        }
-                        plotPx(wx + nx * o * px, wy + ny * o * px, col, fade * (1 - f * 0.56))
+                const distFromSrc = Math.hypot(sTipX - sSrcX, sTipY - sSrcY)
+                if (distFromSrc < px * 2) return
+
+                const unit = Math.max(0.75 * px, scale * scaleArtToScr)
+                // Scale solid weapon lengths cleanly in art-space units converted to screen pixels
+                const headLen = 11.8 * unit
+                const shaftEnd = 30.5 * unit
+                const maxWakeScr = Math.min(distFromSrc, 56 * unit)
+                const bodyLen = Math.min(distFromSrc, shaftEnd)
+
+                // Exact half-width profile (in art-units, NOT including outer ink outline) at distance back from tip uArt
+                const getHarpoonHW = (uArt: number): number => {
+                    // 1. Razor Lance Nose -> Flared Swept Barbs (0 .. 11.8)
+                    if (uArt < 0) return -1
+                    if (uArt <= 6.2) {
+                        // Sleek convex bone-ivory spearhead tapering sharply from tip to wide shoulders
+                        const p = uArt / 6.2
+                        return 0.55 + Math.pow(p, 0.86) * 3.15
                     }
-                    if (s > 7 && s % 3 === 0) {
-                        const hel = Math.sin(s * 0.55 - t * 34 + seed) * (hw + 1.8) * px
-                        plotPx(wx + nx * hel, wy + ny * hel, CRIM_HOT, fade * (1 - f * 0.5) * 0.92)
+                    if (uArt <= 9.6) {
+                        // Iconic swept-back harpoon barbs (flares wide out to 4.45 art-units, notched inward sharply behind!)
+                        const bp = (uArt - 6.2) / 3.4
+                        return bp < 0.42 ? 3.7 + (bp / 0.42) * 0.85 : -1
+                    }
+                    // Inner tang neck behind the swept barbs -> chunky collar guard (9.6 .. 11.8)
+                    if (uArt <= 11.8) {
+                        return uArt > 10.2 ? 2.55 : 1.75
+                    }
+                    // 2. Heavy Fluted Bone-Iron Shaft with 3 binding rings (11.8 .. 26.0)
+                    if (uArt <= 26.0) {
+                        const ring =
+                            Math.abs(uArt - 15.2) < 0.7 ||
+                            Math.abs(uArt - 19.6) < 0.7 ||
+                            Math.abs(uArt - 24.0) < 0.7
+                        return ring ? 1.95 : 1.48
+                    }
+                    // 3. Swept-Back Stabilizer Tail Fins (26.0 .. 30.8)
+                    if (uArt <= 30.8) {
+                        const tp = (uArt - 26.0) / 4.8
+                        return 1.48 + tp * 2.15
+                    }
+                    return -1
+                }
+
+                // 1. Supersonic Crimson-Bone Motion Wake trailing strictly behind the harpoon & twin swirling barb ribbons
+                const wakeStep = Math.max(0.85 * px, 0.75 * unit)
+                const wSteps = Math.max(12, Math.round(maxWakeScr / wakeStep))
+                for (let s = 0; s <= wSteps; s++) {
+                    const dPx = s * wakeStep
+                    if (dPx < 8.0 * unit) continue
+                    const f = Math.max(0, Math.min(1, (dPx - 8.0 * unit) / Math.max(1, maxWakeScr - 8.0 * unit)))
+                    const wx = sTipX - dirX * dPx
+                    const wy = sTipY - dirY * dPx
+                    const wHalf = Math.max(px * 0.8, (1 - f * 0.86) * 2.9 * unit)
+                    const wAlpha = fade * (1 - f * 0.72) * 0.56
+                    plotPx(wx, wy, f < 0.35 ? BONE_BRIGHT : CRIM_HOT, wAlpha * 0.95)
+                    plotPx(wx + nx * wHalf * 0.55, wy + ny * wHalf * 0.55, CRIM_HOT, wAlpha * 0.80)
+                    plotPx(wx - nx * wHalf * 0.55, wy - ny * wHalf * 0.55, CRIM_HOT, wAlpha * 0.80)
+                    plotPx(wx + nx * wHalf, wy + ny * wHalf, CRIM_DARK, wAlpha * 0.62)
+                    plotPx(wx - nx * wHalf, wy - ny * wHalf, CRIM_DARK, wAlpha * 0.62)
+
+                    // Twin trailing spiral energy ribbons whipping cleanly off both barb tips
+                    if (s % 2 === 0 && dPx > 9.5 * unit) {
+                        const hel = Math.sin(dPx * 0.24 / unit - t * 34 + seed) * (1.7 + (1 - f) * 2.4) * unit
+                        plotPx(wx + nx * hel, wy + ny * hel, f < 0.3 ? BONE_BRIGHT : CRIM_HOT, fade * (1 - f * 0.65) * 0.88)
+                        plotPx(wx - nx * hel, wy - ny * hel, CRIM_MAIN, fade * (1 - f * 0.70) * 0.72)
                     }
                 }
-                drawHdStar(tipX, tipY, 5.8 * scale, 2.8 * scale, BONE_BRIGHT, CRIM_HOT, INK_DEEP, fade * 0.94)
+
+                // 2. Crisp Pixel-Grid Solid Harpoon Body (gap-free at ANY firing angle!)
+                const stepU = px
+                const uSteps = Math.ceil(bodyLen / stepU)
+                const outPad = px * 1.15
+                const maxHalfPx = Math.ceil((5.6 * unit) / px)
+                for (let ui = 0; ui <= uSteps; ui++) {
+                    const uPx = ui * stepU
+                    const uArt = uPx / unit
+                    const bx = sTipX - dirX * uPx
+                    const by = sTipY - dirY * uPx
+
+                    for (let vi = -maxHalfPx; vi <= maxHalfPx; vi++) {
+                        const vPx = vi * px
+                        const avArt = Math.abs(vPx) / unit
+                        let isBody = false
+                        let isOutline = false
+                        let col = BONE_MAIN
+
+                        // Main spearhead profile (0 .. 6.2)
+                        if (uArt <= 6.2) {
+                            const hw = 0.55 + Math.pow(uArt / 6.2, 0.86) * 3.15
+                            if (avArt <= hw) {
+                                isBody = true
+                                const frac = avArt / Math.max(0.1, hw)
+                                if (uArt > 1.2 && avArt <= 0.58) {
+                                    col = uArt < 2.2 ? BONE_BRIGHT : CRIM_HOT
+                                } else if (frac < 0.45) {
+                                    col = vPx < 0 ? BONE_BRIGHT : BONE_MAIN
+                                } else if (frac > 0.82) {
+                                    col = BONE_BRIGHT
+                                } else {
+                                    col = vPx < 0 ? BONE_MAIN : BONE_SHAD
+                                }
+                            } else if (avArt <= hw + outPad / unit) {
+                                isOutline = true
+                            }
+                        } else if (uArt <= 10.6) {
+                            // Swept-back barbed flukes (sharp triangular hooks flaring outward behind the spearhead!)
+                            const bp = (uArt - 6.2) / 4.4
+                            const barbOuter = 3.7 + bp * 1.15
+                            const barbInner = 1.65 + bp * 1.85
+                            const inBarb = avArt >= barbInner && avArt <= barbOuter && uArt <= 10.0
+                            const inNeck = avArt <= (uArt > 9.4 ? 2.55 : 1.72)
+                            if (inBarb) {
+                                isBody = true
+                                // Glowing white outer razor edge + bone body + crimson inner serration
+                                col = avArt > barbOuter - 0.58 ? BONE_BRIGHT : avArt < barbInner + 0.48 ? CRIM_HOT : vPx < 0 ? BONE_MAIN : BONE_SHAD
+                            } else if (inNeck) {
+                                isBody = true
+                                col = uArt > 9.4 ? (avArt < 0.8 ? CRIM_HOT : INK_MID) : avArt < 0.55 ? CRIM_HOT : vPx < 0 ? BONE_MAIN : BONE_SHAD
+                            } else if (
+                                (avArt >= barbInner - outPad / unit && avArt <= barbOuter + outPad / unit && uArt <= 10.5) ||
+                                avArt <= (uArt > 9.4 ? 2.55 : 1.72) + outPad / unit
+                            ) {
+                                isOutline = true
+                            }
+                        } else if (uArt <= 12.1) {
+                            // Heavy Forged Iron & Crimson Cross-Collar Guard
+                            const hwCol = 2.65
+                            if (avArt <= hwCol) {
+                                isBody = true
+                                col = Math.abs(uArt - 11.35) < 0.45 ? CRIM_HOT : avArt < 0.9 ? BONE_BRIGHT : vPx < 0 ? INK_MID : INK_DEEP
+                            } else if (avArt <= hwCol + outPad / unit) {
+                                isOutline = true
+                            }
+                        } else if (uArt <= 25.8) {
+                            // Thick Fluted Bone-Iron Shaft with 3 Crimson Binding Rings
+                            const isRing =
+                                Math.abs(uArt - 15.6) < 0.72 ||
+                                Math.abs(uArt - 19.8) < 0.72 ||
+                                Math.abs(uArt - 24.0) < 0.72
+                            const hwSh = getHarpoonHW(uArt)
+                            if (avArt <= hwSh) {
+                                isBody = true
+                                if (isRing) {
+                                    col = avArt < 0.65 ? CRIM_HOT : Math.abs(uArt - 19.8) < 0.35 ? BONE_BRIGHT : INK_MID
+                                } else {
+                                    col = avArt < 0.42 ? BONE_BRIGHT : vPx < 0 ? BONE_MAIN : BONE_SHAD
+                                }
+                            } else if (avArt <= hwSh + outPad / unit) {
+                                isOutline = true
+                            }
+                        } else if (uArt <= 30.8) {
+                            // Swept Twin Tail Stabilizer Fins (hollow V-notch rear silhouette!)
+                            const tp = (uArt - 25.8) / 5.0
+                            const finOuter = 1.50 + tp * 2.25
+                            const finInner = tp > 0.38 ? (tp - 0.38) * 3.15 : 0
+                            if (avArt >= finInner && avArt <= finOuter) {
+                                isBody = true
+                                col = avArt > finOuter - 0.5 ? CRIM_HOT : avArt < finInner + 0.45 ? BONE_BRIGHT : vPx < 0 ? INK_MID : INK_DEEP
+                            } else if (avArt <= finOuter + outPad / unit && avArt >= finInner - outPad / unit) {
+                                isOutline = true
+                            }
+                        }
+
+                        if (isBody) {
+                            plotPx(bx + nx * vPx, by + ny * vPx, col, fade)
+                        } else if (isOutline) {
+                            plotPx(bx + nx * vPx, by + ny * vPx, INK_VOID, fade * 0.94)
+                        }
+                    }
+                }
+
+                // 3. Supersonic Mach Vapor Shock-Cone wrapping right behind the flared barbs!
+                if (distFromSrc > 8.5 * unit) {
+                    const coneBaseX = sTipX - dirX * (headLen * 0.68)
+                    const coneBaseY = sTipY - dirY * (headLen * 0.68)
+                    const coneHalf = 5.6 * unit
+                    for (let ck = -8; ck <= 8; ck++) {
+                        const cf = ck / 8
+                        const cx = coneBaseX + nx * (cf * coneHalf) - dirX * (cf * cf * 3.6 * unit)
+                        const cy = coneBaseY + ny * (cf * coneHalf) - dirY * (cf * cf * 3.6 * unit)
+                        plotPx(cx, cy, Math.abs(ck) <= 2 ? BONE_BRIGHT : CRIM_HOT, fade * (1 - Math.abs(cf) * 0.55) * 0.88)
+                    }
+                }
+
+                // 4. Crisp Spearpoint Gleam Star
+                drawHdStar(tipX, tipY, 7.6 * scale, 3.6 * scale, BONE_BRIGHT, CRIM_HOT, INK_DEEP, fade * 0.96)
             }
 
             // Massive THICK Twin Crossfire Hyper-Beam (wide layered column + jagged plasma borders + twin bone helixes + 3 collars)
@@ -30492,11 +34972,20 @@ function drawHdSorceryEncounterOverlay(
                     const spinA = ricAng + iu * Math.PI * 2.2 * ricDir
                     const rSx = toScreenX(rTipX)
                     const rSy = toScreenY(rTipY)
-                    for (let bs = 0; bs < 5; bs++) {
-                        const bx = rSx - Math.cos(spinA) * bs * 1.1 * px
-                        const by = rSy - Math.sin(spinA) * bs * 1.1 * px
-                        plotPx(bx, by + px, INK_VOID, (1 - iu) * 0.85)
-                        plotPx(bx, by, bs < 2 ? BONE_BRIGHT : CRIM_HOT, (1 - iu) * 0.96)
+                    const rNx = -Math.sin(spinA)
+                    const rNy = Math.cos(spinA)
+                    for (let bs = 0; bs < 8; bs++) {
+                        const bx = rSx - Math.cos(spinA) * bs * 1.15 * px
+                        const by = rSy - Math.sin(spinA) * bs * 1.15 * px
+                        const bHw = bs < 3 ? Math.max(1, bs) : bs < 6 ? 2 : 1
+                        for (let bo = -bHw; bo <= bHw; bo++) {
+                            plotPx(
+                                bx + rNx * bo * px,
+                                by + rNy * bo * px,
+                                Math.abs(bo) === bHw ? INK_VOID : bs < 3 ? BONE_BRIGHT : bs < 5 ? BONE_MAIN : CRIM_HOT,
+                                (1 - iu) * 0.95
+                            )
+                        }
                     }
                     drawHdBurst(hitX, hitY, iu, (12 + (hi % 3) * 3) * scale, 4.3 + hi, 0.96, BONE_BRIGHT, CRIM_HOT)
                     if (iu < 0.45) drawHdStar(hitX, hitY, 10 * scale, 5 * scale, BONE_BRIGHT, CRIM_HOT, INK_DEEP, 1 - iu / 0.45)
@@ -30638,24 +35127,42 @@ function drawHdSorceryEncounterOverlay(
                 const threatDir: 1 | -1 = hasLock ? life.krakenSpellThreatDir : ((headX >= aimX ? 1 : -1) as 1 | -1)
                 if (u >= 0.20 && u < 0.72) {
                     const euSolo = (u - 0.20) / 0.52
-                    const eyeSide: 1 | -1 = hasLock
-                        ? life.krakenSpellEyeSide
-                        : Math.abs(aimX - lSealX) >= Math.abs(aimX - rSealX)
-                          ? -1
-                          : 1
-                    const eyeX = eyeSide < 0 ? lSealX : rSealX
-                    const eyeY = Math.max(12, sideSealY - 7 * scale)
+                    const headHArt = Math.max(17, 35 * scale)
+                    const eyeX = headX
+                    const eyeY = Math.round(waterY - headHArt * Math.max(0.08, life.krakenPose.headVis - 0.36))
                     const gPt = life.scytheSummoned ? { x: life.scytheX, y: life.scytheY } : guardPt(aimX, aimY + 1, eyeX, eyeY, 13.5)
                     const scX = Math.round(gPt.x)
                     const scY = Math.round(gPt.y)
-                    const openU = euSolo < 0.20 ? euSolo / 0.20 : euSolo > 0.84 ? Math.max(0, (1 - euSolo) / 0.16) : 1
                     const eyeAlpha = env * (euSolo > 0.84 ? Math.max(0, (1 - euSolo) / 0.16) : 1)
-                    drawHdMagicCircle(eyeX, eyeY, 16.5 * scale, scX - eyeX, scY - eyeY, 0.56, Math.min(1, euSolo * 4), -t * 4.5, eyeAlpha * 0.94, 4.3, true)
-                    drawHdSawEye(eyeX, eyeY, 15.2 * scale, scX, scY, openU, euSolo < 0.34 ? Math.min(1, euSolo / 0.28) : 0, euSolo >= 0.28 && euSolo < 0.86 ? 1 : 0, t * 1.45, eyeAlpha)
-                    if (euSolo >= 0.28 && euSolo < 0.86) {
+                    const isSoloMidFiring = euSolo >= 0.28 && euSolo < 0.86
+                    const soloChU = Math.min(1, euSolo / 0.28)
+                    const soloIntensity = isSoloMidFiring ? 1.0 : 0.40 + soloChU * 0.60
+                    drawHdMiddleEyeArcaneAura(eyeX, eyeY, scX - eyeX, scY - eyeY, 1.0, soloIntensity, eyeAlpha, isSoloMidFiring, false, 4.3)
+                    // Focused ritual seal hovering right in front of the Kraken's real Middle Eye (no floating saw-eye orb!)
+                    drawHdMagicCircle(eyeX, eyeY, 10.5 * scale, scX - eyeX, scY - eyeY, 0.56, Math.min(1, euSolo * 4), -t * 4.5, eyeAlpha * 0.88, 4.3, true)
+                    if (euSolo < 0.32) {
+                        const chU = soloChU
+                        drawHdLightning(eyeX - 10 * scale, eyeY - 3 * scale, eyeX, eyeY, 3.1 + Math.floor(t * 18), CSS.white, CSS.crimsonBright, chU * eyeAlpha * 0.90, 1.8)
+                        drawHdLightning(eyeX + 10 * scale, eyeY - 3 * scale, eyeX, eyeY, 6.7 + Math.floor(t * 18), CSS.white, CSS.crimsonBright, chU * eyeAlpha * 0.90, 1.8)
+                        const ringR = (9.5 - chU * 7.2) * scale
+                        for (let ri = 0; ri < 16; ri++) {
+                            const ra = (ri / 16) * Math.PI * 2 - t * 5.6
+                            plotPx(toScreenX(eyeX + Math.cos(ra) * ringR), toScreenY(eyeY + Math.sin(ra) * ringR * 0.85), ri % 2 === 0 ? CSS.white : CSS.crimsonBright, chU * eyeAlpha * 0.92)
+                        }
+                        drawHdStar(eyeX, eyeY, (2.6 + chU * 7.8) * scale, (1.3 + chU * 3.8) * scale, CSS.white, CSS.cyanCore, CSS.crimsonBright, chU * eyeAlpha * 0.96)
+                    }
+                    if (isSoloMidFiring) {
                         const bU = (euSolo - 0.28) / 0.58
                         const fadeBeam = bU < 0.12 ? bU / 0.12 : bU > 0.80 ? Math.max(0, (1 - bU) / 0.20) : 1
                         const reach = Math.min(1, bU * 7.2)
+                        if (bU < 0.20) {
+                            const muzU = bU / 0.20
+                            const mRad = (2.2 + easeOutCubic(muzU) * 9.0) * scale
+                            for (let mi = 0; mi < 16; mi++) {
+                                const ma = (mi / 16) * Math.PI * 2
+                                plotPx(toScreenX(eyeX + Math.cos(ma) * mRad), toScreenY(eyeY + Math.sin(ma) * mRad * 0.82), mi % 2 === 0 ? CSS.white : CSS.crimsonBright, (1 - muzU) * eyeAlpha * 0.95)
+                            }
+                        }
                         drawHdHyperBeam(eyeX, eyeY, eyeX + (scX - eyeX) * reach, eyeY + (scY - eyeY) * reach, 2.7 * scale, fadeBeam * eyeAlpha * 0.98, 3.7)
                         if (reach >= 0.94 && bU < 0.88) {
                             const hitP = Math.max(0.08, Math.min(0.95, (bU - 0.22) / 0.66))
@@ -30665,6 +35172,7 @@ function drawHdSorceryEncounterOverlay(
                             drawHdParryHex(scX, scY, threatDir, hitP, 0.99, CSS.cyanCore, CSS.goldBright, eyeX, eyeY)
                         }
                     }
+                    drawHdMiddleEyeArcaneAura(eyeX, eyeY, scX - eyeX, scY - eyeY, 1.0, soloIntensity, eyeAlpha, isSoloMidFiring, true, 4.3)
                 }
                 if (u >= 0.31 && u < 0.85) {
                     const crackEnv = u < 0.40 ? (u - 0.31) / 0.09 : u > 0.74 ? Math.max(0, (0.85 - u) / 0.11) : 1
@@ -30822,11 +35330,12 @@ function drawBloodSkyCreature(
                     (ekRender === "gate_barrage" && euRender >= 0.10 && euRender < 0.88) ||
                     (ekRender === "sovereign_apocalypse" && euRender >= 0.08 && euRender < 0.88) ||
                     (ekRender === "sovereign_scythe_judgement" && euRender >= 0.08 && euRender < 0.88) ||
-                    (ekRender === "sovereign_domain_expansion" && euRender >= 0.04 && euRender < 0.94) ||
+                    (ekRender === "sovereign_domain_expansion" && euRender >= 0.04 && euRender < 0.972) ||
                     (ekRender === "sovereign_astral_orrery" && euRender >= 0.08 && euRender < 0.88) ||
                     (ekRender === "sovereign_runic_cataclysm" && euRender >= 0.08 && euRender < 0.88) ||
                     (ekRender === "sovereign_orb_detonation" && euRender >= 0.05 && euRender < 0.93) ||
                     (ekRender === "sovereign_inferno_sweep" && euRender >= 0.07 && euRender < 0.88) ||
+                    (ekRender === "sovereign_fireball_throw" && euRender >= 0.06 && euRender < 0.90) ||
                     (ekRender === "abyssal_scythe" && euRender >= 0.08 && euRender < 0.86) ||
                     (ekRender === "boomerang_orbit" && euRender >= 0.12 && euRender < 0.84) ||
                     (ekRender === "abyssal_blink_flurry" && euRender >= 0.10 && euRender < 0.86) ||
@@ -30858,11 +35367,12 @@ function drawBloodSkyCreature(
                     (ekRender === "gate_barrage" && euRender >= 0.10 && euRender < 0.88) ||
                     (ekRender === "sovereign_apocalypse" && euRender >= 0.08 && euRender < 0.88) ||
                     (ekRender === "sovereign_scythe_judgement" && euRender >= 0.08 && euRender < 0.88) ||
-                    (ekRender === "sovereign_domain_expansion" && euRender >= 0.04 && euRender < 0.94) ||
+                    (ekRender === "sovereign_domain_expansion" && euRender >= 0.04 && euRender < 0.972) ||
                     (ekRender === "sovereign_astral_orrery" && euRender >= 0.08 && euRender < 0.88) ||
                     (ekRender === "sovereign_runic_cataclysm" && euRender >= 0.08 && euRender < 0.88) ||
                     (ekRender === "sovereign_orb_detonation" && euRender >= 0.05 && euRender < 0.94) ||
                     (ekRender === "sovereign_inferno_sweep" && euRender >= 0.07 && euRender < 0.88) ||
+                    (ekRender === "sovereign_fireball_throw" && euRender >= 0.06 && euRender < 0.90) ||
                     (ekRender === "abyssal_scythe" && euRender >= 0.08 && euRender < 0.86) ||
                     (ekRender === "boomerang_orbit" && euRender >= 0.14 && euRender < 0.84) ||
                     (ekRender === "abyssal_blink_flurry" && euRender >= 0.12 && euRender < 0.86) ||
@@ -31663,6 +36173,7 @@ function drawBloodSkyCreature(
                 (ekAura === "sovereign_runic_cataclysm" && euAura >= 0.08 && euAura < 0.88) ||
                 (ekAura === "sovereign_orb_detonation" && euAura >= 0.05 && euAura < 0.94) ||
                 (ekAura === "sovereign_inferno_sweep" && euAura >= 0.07 && euAura < 0.88) ||
+                (ekAura === "sovereign_fireball_throw" && euAura >= 0.06 && euAura < 0.90) ||
                 (ekAura === "abyssal_scythe" && euAura >= 0.08 && euAura < 0.86) ||
                 (ekAura === "boomerang_orbit" && euAura >= 0.14 && euAura < 0.84) ||
                 (ekAura === "abyssal_blink_flurry" && euAura >= 0.12 && euAura < 0.86) ||
@@ -31724,7 +36235,7 @@ function drawBloodSkyCreature(
                 : euAura > 0.74
                   ? 1 - easeOutCubic((euAura - 0.74) / 0.12)
                   : 1.15
-            : ekAura === "gate_barrage" || ekAura === "sovereign_astral_orrery" || ekAura === "sovereign_runic_cataclysm" || ekAura === "sovereign_inferno_sweep"
+            : ekAura === "gate_barrage" || ekAura === "sovereign_astral_orrery" || ekAura === "sovereign_runic_cataclysm" || ekAura === "sovereign_inferno_sweep" || ekAura === "sovereign_fireball_throw"
               ? euAura < 0.18
                   ? easeOutCubic((euAura - 0.08) / 0.10)
                   : euAura > 0.78
@@ -31772,6 +36283,10 @@ function drawBloodSkyCreature(
                       ? Math.sin(((euAura - 0.54) / 0.30) * Math.PI) * 0.42
                       : hasFlameAura && ekAura === "sovereign_inferno_sweep" && euAura >= 0.18 && euAura < 0.85
                         ? 0.36
+                        : hasFlameAura && ekAura === "sovereign_fireball_throw" && euAura >= 0.32 && euAura < 0.78
+                          ? euAura < 0.64
+                              ? 0.16 + ((euAura - 0.32) / 0.32) * 0.30
+                              : Math.max(0, 1 - (euAura - 0.64) / 0.14) * 0.44
                         : hasFlameAura && ekAura === "sovereign_runic_cataclysm" && euAura >= 0.57 && euAura < 0.92
                         ? euAura < 0.76
                             ? Math.pow((euAura - 0.57) / 0.19, 1.2) * 0.46
@@ -31784,10 +36299,12 @@ function drawBloodSkyCreature(
                       ? Math.sin(((euAura - 0.50) / 0.30) * Math.PI) * 0.46
                       : hasFlameAura && ekAura === "sovereign_scythe_judgement" && euAura >= 0.52 && euAura < 0.84
                         ? Math.sin(((euAura - 0.52) / 0.32) * Math.PI) * 0.48
-                        : hasFlameAura && ekAura === "sovereign_domain_expansion" && ((euAura >= 0.115 && euAura < 0.195) || (euAura >= 0.455 && euAura < 0.725))
+                        : hasFlameAura && ekAura === "sovereign_domain_expansion" && ((euAura >= 0.115 && euAura < 0.195) || (euAura >= 0.365 && euAura < 0.790))
                           ? euAura < 0.195
                               ? Math.sin(((euAura - 0.115) / 0.08) * Math.PI) * 0.24
-                              : Math.sin(((euAura - 0.455) / 0.27) * Math.PI) * 0.42
+                              : euAura < 0.525
+                                ? Math.sin(((euAura - 0.365) / 0.160) * Math.PI) * 0.30
+                                : Math.sin(((euAura - 0.525) / 0.265) * Math.PI) * 0.44
                         : hasFlameAura && ekAura === "abyssal_scythe" && euAura >= 0.42 && euAura < 0.66
                         ? Math.sin(((euAura - 0.42) / 0.24) * Math.PI) * 0.42
                         : hasFlameAura && ekAura === "boomerang_orbit" && euAura >= 0.56 && euAura < 0.78
@@ -33133,7 +37650,7 @@ function drawBloodSkyCreature(
         life.encounterActive &&
         ekAura === "sovereign_domain_expansion" &&
         euAura >= 0.035 &&
-        euAura < 0.945
+        euAura < 0.976
     if (((puTimeline.active && puTimeline.auraEnv > 0.04) || isDomainEclipseAura) && !figureHiddenInRift) {
         const P_GATE = PORTAL_PALETTE
         const R_PAL = RIFT_PALETTE
@@ -33142,8 +37659,8 @@ function drawBloodSkyCreature(
         const domFade = isDomainEclipseAura
             ? euAura < 0.085
                 ? easeOutCubic((euAura - 0.035) / 0.05)
-                : euAura > 0.855
-                  ? Math.max(0, 1 - smoothstep01((euAura - 0.855) / 0.09))
+                : euAura > 0.922
+                  ? Math.max(0, 1 - smoothstep01((euAura - 0.922) / 0.054))
                   : 1
             : 1
         const domUnfold = isDomainEclipseAura
@@ -33151,8 +37668,8 @@ function drawBloodSkyCreature(
                 ? 0
                 : euAura < 0.150
                   ? easeOutCubic((euAura - 0.065) / 0.085)
-                  : euAura > 0.855
-                    ? Math.max(0, 1 - smoothstep01((euAura - 0.855) / 0.09))
+                  : euAura > 0.922
+                    ? Math.max(0, 1 - smoothstep01((euAura - 0.922) / 0.054))
                     : 1
             : 1
         const puAlpha = puTimeline.active ? Math.min(1, puTimeline.auraEnv) : domFade
@@ -33815,6 +38332,7 @@ function drawBloodSkyCreature(
             ekAura === "sovereign_runic_cataclysm" ||
             ekAura === "sovereign_orb_detonation" ||
             ekAura === "sovereign_inferno_sweep" ||
+            ekAura === "sovereign_fireball_throw" ||
             ekAura === "sovereign_domain_expansion" ||
             (hasFlameAura && burstSpike > 0.18) ||
             (puTimeline.active && fuAura >= 0.04 && fuAura < 0.94)
@@ -34041,16 +38559,16 @@ function drawBloodKraken(
                 ? life.encounterAge / life.encounterDur
                 : 0
         const isDomainEntering = domCollapseEu >= 0.110 && domCollapseEu < 0.182 && dMix < 0.992
-        const isDomainCollapsing = domCollapseEu >= 0.892 && dMix < 0.995
+        const isDomainCollapsing = domCollapseEu >= 0.946 && dMix < 0.995
         const collapseProg = isDomainCollapsing ? Math.max(0, Math.min(1, 1 - dMix)) : 0
         const directWrite = dMix >= 0.988 && !isDomainEntering && !isDomainCollapsing
         const domBeamBoost =
-            domCollapseEu >= 0.455 && domCollapseEu < 0.725
-                ? Math.sin(Math.min(1, (domCollapseEu - 0.455) / 0.270) * Math.PI)
+            domCollapseEu >= 0.580 && domCollapseEu < 0.785
+                ? Math.sin(Math.min(1, (domCollapseEu - 0.580) / 0.205) * Math.PI)
                 : 0
         const domChargeGlow =
-            domCollapseEu >= 0.365 && domCollapseEu < 0.455
-                ? (domCollapseEu - 0.365) / 0.090
+            domCollapseEu >= 0.365 && domCollapseEu < 0.580
+                ? (domCollapseEu - 0.365) / 0.215
                 : 0
         const floorGlow = Math.max(domBeamBoost, domChargeGlow * 0.42)
         const sanctCx = Math.round(artW * 0.50)
@@ -34470,8 +38988,7 @@ function drawBloodKraken(
     // Draw mysterious dark silhouette flying creature in the Blood Moon sky behind any towering Kraken tips
     drawBloodSkyCreature(scene, t, life)
 
-    let krakenPlotOverride: ((pxX: number, pxY: number, col: number) => void) | null = null
-    const rawPlot = (pxX: number, pxY: number, col: number) => {
+    const plot = (pxX: number, pxY: number, col: number) => {
         if (pxX < 0 || pxX >= artW || pxY < 0 || pxY >= artH) return
         if (pxY >= waterTop) {
             out[(pxY - waterTop) * artW + pxX] = col
@@ -34480,13 +38997,6 @@ function drawBloodKraken(
         } else if (skyOut) {
             skyOut[pxY * artW + pxX] = col
         }
-    }
-    const plot = (pxX: number, pxY: number, col: number) => {
-        if (krakenPlotOverride) {
-            krakenPlotOverride(pxX, pxY, col)
-            return
-        }
-        rawPlot(pxX, pxY, col)
     }
     const blendGlobalPx = (pxX: number, pxY: number, col: number, alpha: number) => {
         if (pxX < 0 || pxX >= artW || pxY < 0 || pxY >= artH || alpha <= 0.02) return
@@ -34829,22 +39339,22 @@ function drawBloodKraken(
         }
     }
 
+    // Underwater trunk reflections only — above-water Kraken silhouettes render at 3x HD in drawHdKrakenModelOverlay
     const drawTentacle = (
         anchorX: number,
         anchorY: number,
         len: number,
-        bendAmp: number,
-        freq: number,
+        _bendAmp: number,
+        _freq: number,
         phase: number,
-        curlSign: 1 | -1,
+        _curlSign: 1 | -1,
         thickTier: number,
-        hasClub = false,
-        castPulse = 0
+        _hasClub = false,
+        _castPulse = 0
     ) => {
         const wholeLen = Math.round(len)
         if (wholeLen <= 0) return
         const tWeight = Math.max(0, Math.min(1, thickTier - 1))
-        const castAmt = Math.max(0, Math.min(1, castPulse))
 
         // Deep shadowed reflection & underwater trunk mass under tentacle root
         const reflSpan = Math.round(4 + tWeight * 2.5)
@@ -34856,1021 +39366,51 @@ function drawBloodKraken(
                 plot(anchorX + rx + rShift, anchorY + dy, dy <= 2 ? P.reflDark : P.reflMid)
             }
         }
-
-        const baseHalf = Math.max(1, Math.round((2.4 + tWeight * 1.45) * scale))
-        const steps = Math.max(wholeLen * 2 + 4, Math.round(wholeLen * 2.35))
-        const stepDs = wholeLen / Math.max(1, steps)
-
-        type TSpinePt = {
-            px: number
-            py: number
-            nx: number
-            ny: number
-            rad: number
-            frac: number
-            sIdx: number
-            inClub: boolean
-        }
-        const spine: TSpinePt[] = []
-
-        // Integrate organic S-curve + true spiral curl at the distal whip/club
-        let curFx = anchorX
-        let curFy = anchorY
-        const baseTilt = curlSign * Math.min(0.46, (bendAmp / Math.max(8, wholeLen)) * 1.35)
-        for (let i = 0; i <= steps; i++) {
-            const frac = i / Math.max(1, steps)
-            const px = Math.round(curFx)
-            const py = Math.round(curFy)
-
-            const curlProg = frac > 0.68 ? (frac - 0.68) / 0.32 : 0
-            const whipSway = Math.sin(t * freq + phase - frac * 4.2) * (0.34 + frac * 0.56)
-            const sCurve = baseTilt * Math.cos(frac * Math.PI * 1.18)
-            const spiralCurl = curlProg > 0 ? curlSign * Math.pow(curlProg, 1.45) * (1.85 + Math.sin(t * freq * 0.8 + phase) * 0.42) : 0
-            const ang = -Math.PI * 0.5 + sCurve + whipSway * 0.38 + spiralCurl
-
-            const tx = Math.cos(ang)
-            const ty = Math.sin(ang)
-            const nx = -ty * curlSign
-            const ny = tx * curlSign
-
-            if (py >= 0 && py <= anchorY + 2) {
-                const baseFlare = frac < 0.18 ? (1 - frac / 0.18) * 1.05 * scale : 0
-                let taper = baseHalf * (1 - Math.pow(frac, 1.42)) + baseFlare
-                let inClub = false
-                if (hasClub && wholeLen > 14 * scale && frac >= 0.66 && frac <= 0.89) {
-                    const clubU = (frac - 0.66) / 0.23
-                    const clubWave = Math.sin(clubU * Math.PI)
-                    taper += clubWave * (1.75 * scale)
-                    inClub = clubWave > 0.45
-                }
-                const rad = frac < 0.91 ? Math.max(1, Math.round(taper)) : Math.max(0, Math.round(taper))
-                spine.push({ px, py, nx, ny, rad, frac, sIdx: i, inClub })
-            }
-
-            curFx += tx * stepDs
-            curFy += ty * stepDs
-        }
-
-        if (spine.length === 0) return
-
-        // Pass 1: Crisp contiguous silhouette border envelope (clipped cleanly at waterline anchorY)
-        for (let i = 0; i < spine.length; i++) {
-            const pt = spine[i]
-            const oR = pt.rad + 1
-            const oR2 = oR * oR + 0.35
-            for (let oy = -oR; oy <= oR; oy++) {
-                if (pt.py + oy > anchorY) continue
-                for (let ox = -oR; ox <= oR; ox++) {
-                    if (ox * ox + oy * oy <= oR2) {
-                        plot(pt.px + ox, pt.py + oy, P.outline)
-                    }
-                }
-            }
-        }
-
-        // Pass 2: Muscular cephalopod striations, overlapping V-chitin armor seams, specular carapace bevels, glow veins & barnacles
-        for (let i = 0; i < spine.length; i++) {
-            const pt = spine[i]
-            if (pt.rad === 0) {
-                if (pt.py <= anchorY) {
-                    plot(pt.px, pt.py, pt.frac > 0.86 ? P.ivoryTip : pt.sIdx % 3 === 0 ? P.carapaceHi : P.carapaceMid)
-                }
-                continue
-            }
-            const isArmorSeam = pt.sIdx % 8 === 0 && pt.frac > 0.06 && pt.frac < 0.84 && !pt.inClub
-            const isArmorBevel = pt.sIdx % 8 === 1 && pt.frac > 0.06 && pt.frac < 0.84 && !pt.inClub
-            const isArmorRidge = pt.sIdx % 8 === 2 && pt.frac > 0.06 && pt.frac < 0.84 && !pt.inClub
-            const r2 = pt.rad * pt.rad + 0.35
-            for (let oy = -pt.rad; oy <= pt.rad; oy++) {
-                if (pt.py + oy > anchorY) continue
-                for (let ox = -pt.rad; ox <= pt.rad; ox++) {
-                    if (ox * ox + oy * oy > r2) continue
-                    const nProj = ox * pt.nx + oy * pt.ny
-                    const castVeinWave = castAmt > 0.15 && Math.sin(pt.sIdx * 0.48 - t * 14 + phase) > 0.25
-                    let col = P.carapaceMid
-                    if (isArmorSeam && pt.rad >= 2) {
-                        col = nProj < -0.4 ? P.bodyDark : P.crownObsidian
-                    } else if (isArmorBevel && pt.rad >= 2 && nProj < 0.35) {
-                        col = nProj < -0.5 ? P.wetHighlight : nProj < -0.1 ? P.carapaceHi : P.chitinShine
-                    } else if (isArmorRidge && pt.rad >= 2 && nProj > -0.25) {
-                        col = P.chitinRidge
-                    } else if (pt.inClub && Math.abs(nProj) < 0.45) {
-                        col = castVeinWave && pt.sIdx % 3 === 0 ? P.runeCast : pt.sIdx % 4 === 0 ? P.mawMolten : P.chromaSpot
-                    } else if (nProj <= -(pt.rad - 0.55)) {
-                        col = pt.sIdx % 4 === 0 ? P.wetHighlight : P.carapaceHi
-                    } else if (nProj < -0.25) {
-                        col = pt.sIdx % 8 === 5 && pt.rad >= 2 ? P.chitinFacet : P.bodyLight
-                    } else if (nProj >= pt.rad - 0.55) {
-                        col = P.crownObsidian
-                    } else if (nProj > 0.3) {
-                        col = P.bodyDark
-                    } else if (pt.sIdx % 5 === 2 && pt.rad >= 2 && Math.abs(nProj) <= 0.45 && (tWeight > 0.22 || pt.inClub || castAmt > 0.2)) {
-                        col = castAmt > 0.25 && castVeinWave ? (pt.sIdx % 10 === 2 ? P.runeCastCore : P.runeCast) : pt.sIdx % 10 === 2 ? P.mawMolten : P.veinGlow
-                    } else if (pt.sIdx % 7 === 3 && pt.rad >= 2) {
-                        col = castAmt > 0.35 && pt.sIdx % 14 === 3 ? P.runeCast : tWeight > 0.30 && pt.sIdx % 14 === 3 ? P.eyeGlow : P.chromaSpot
-                    } else if (((pt.px + pt.py + ox) & 3) === 0 && pt.rad >= 2) {
-                        col = P.bodyDark
-                    }
-                    plot(pt.px + ox, pt.py + oy, col)
-                }
-            }
-
-            // Encrusted pale deep-sea barnacles clustered on the lower muscular trunk
-            if (pt.rad >= 2 && pt.frac > 0.04 && pt.frac < 0.46 && pt.sIdx % 9 === 4) {
-                const bx = pt.px + Math.round(pt.nx * Math.max(0, pt.rad - 1))
-                const by = pt.py + Math.round(pt.ny * Math.max(0, pt.rad - 1))
-                if (by <= anchorY) {
-                    plot(bx, by, P.barnacleMid)
-                    plot(bx - Math.round(Math.sign(pt.nx) || curlSign), by, P.ivoryTip)
-                    if (by + 1 <= anchorY) plot(bx, by + 1, P.hornBase)
-                }
-            }
-        }
-
-        // Pass 3: Jagged dorsal bone-chitin keel spurs & staggered 3D cupped suckers with curved ivory-gold hooks
-        for (let i = 0; i < spine.length; i++) {
-            const pt = spine[i]
-            if (pt.rad >= 1) {
-                const dirX = Math.round(Math.sign(pt.nx) || curlSign)
-                const dirY = Math.round(Math.sign(pt.ny))
-                const spineInterval = pt.inClub ? 4 : 6
-                if (pt.sIdx % spineInterval === 3 && pt.frac > 0.08 && pt.frac < 0.89) {
-                    const bx0 = pt.px + Math.round(pt.nx * (pt.rad + 1))
-                    const by0 = pt.py + Math.round(pt.ny * (pt.rad + 1))
-                    if (by0 <= anchorY) {
-                        plot(bx0, by0, P.hornBase)
-                        plot(bx0 + dirX, by0 - 1, pt.rad >= 2 ? P.boneLight : P.barnacleMid)
-                        plot(bx0 + dirX, by0, P.outline)
-                        if (pt.rad >= 2 || pt.inClub) {
-                            plot(bx0, by0 - 1, P.hornGroove)
-                            plot(bx0 + dirX * 2, by0 - 1, pt.rad >= 3 || pt.inClub ? P.ivoryTip : P.outline)
-                        }
-                        if (pt.rad >= 3) {
-                            plot(bx0 + dirX * 2, by0 - 2, P.outline)
-                            plot(bx0 + dirX * 3, by0 - 1, P.ivoryTip)
-                            plot(bx0 + dirX * 4, by0 - 1, P.outline)
-                        }
-                    }
-                }
-
-                // Detailed 3D cupped suckers along inner face (dark suction pit + curved chitin hook)
-                const suckerStride = pt.inClub ? 4 : 5
-                if (pt.sIdx % suckerStride === 1 && pt.frac > 0.04 && pt.frac < 0.90) {
-                    const sx = pt.px - Math.round(pt.nx * Math.max(1, pt.rad))
-                    const sy = pt.py - Math.round(pt.ny * Math.max(1, pt.rad))
-                    if (sy <= anchorY) {
-                        const isHooked = pt.inClub || (pt.rad >= 2 && pt.sIdx % 10 === 1)
-                        plot(sx, sy, isHooked ? P.suckerHook : P.sucker)
-                        if (pt.rad >= 2) {
-                            plot(sx - dirX, sy - dirY, isHooked ? P.ivoryTip : P.outline)
-                            plot(sx, sy + 1, P.suckerPit)
-                            plot(sx + dirX, sy, P.suckerDim)
-                            if (pt.rad >= 3 && (pt.inClub || pt.sIdx % 10 === 1)) {
-                                plot(sx + dirX, sy - 1, P.sucker)
-                                plot(sx + dirX, sy, P.suckerPit)
-                                plot(sx + dirX * 2, sy - 1, P.crownObsidian)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // Hooked bone-scythe terminal claw & dripping sea-water droplets
-        if (spine.length > 5 && wholeLen > 6) {
-            const last = spine[spine.length - 1]
-            const dirX = Math.round(Math.sign(last.nx) || curlSign)
-            if (last.py <= anchorY) {
-                plot(last.px, last.py - 1, P.ivoryTip)
-                plot(last.px - dirX, last.py - 1, P.boneLight)
-                plot(last.px - dirX * 2, last.py, P.hornGroove)
-                plot(last.px - dirX, last.py, P.outline)
-                plot(last.px + dirX, last.py - 1, P.ivoryTip)
-                plot(last.px + dirX * 2, last.py - 1, P.outline)
-                plot(last.px, last.py - 2, P.outline)
-                plot(last.px - dirX, last.py - 2, P.outline)
-            }
-
-            if (wholeLen > 14 * scale) {
-                const dripY = last.py + 2 + (Math.floor(t * 7 + phase * 3) % 6)
-                if (dripY < anchorY && dripY >= 0) {
-                    blendGlobalPx(last.px - dirX, dripY, castAmt > 0.3 ? P.runeCast : P.foamLight, 0.82)
-                }
-                if (hasClub && Math.floor(t * 11 + phase * 5) % 3 === 0) {
-                    const sprayX = last.px + dirX * 2
-                    const sprayY = last.py - 2
-                    if (sprayY >= 0 && sprayY < anchorY) {
-                        blendGlobalPx(sprayX, sprayY, castAmt > 0.35 ? P.runeCastCore : P.wetHighlight, 0.74)
-                    }
-                }
-            }
-        }
-
-        drawWaterlineFoam(anchorX, anchorY, baseHalf + 4, 1.0)
-    }
-
-    const drawKrakenRoarEffects = (
-        centerX: number,
-        mouthY: number,
-        roarProg: number,
-        strength: number
-    ) => {
-        if (roarProg <= 0 || roarProg >= 1 || strength <= 0.05) return
-
-        // 1. Expanding multi-crested harmonic acoustic shockwave rings blasting out of the Kraken's gaping maw
-        const maxRad = Math.round(38 * scale * (0.76 + strength * 0.36))
-        for (let w = 0; w < 4; w++) {
-            const wavePhase = roarProg * 3.4 - w * 0.26
-            if (wavePhase <= 0 || wavePhase >= 1.38) continue
-            const wp = wavePhase % 1
-            const radX = Math.max(4, Math.round(4 * scale + wp * maxRad))
-            const radY = Math.max(3, Math.round(radX * 0.78))
-            const waveFade = (1 - wp * 0.72) * strength
-            if (waveFade <= 0.08) continue
-
-            const steps = Math.max(32, Math.round(radX * 5.2))
-            const harmFreq = 12 + w * 2
-            for (let s = 0; s < steps; s++) {
-                const ang = (s / steps) * Math.PI * 2
-                // Break lower underwater half softly while beaming wide across horizon & crimson sky
-                if (Math.sin(ang) > 0.56 && (s & 1) === 0) continue
-
-                const ripple = Math.sin(ang * harmFreq + t * 30 + w * 1.7) * (1.25 * scale * (1 - wp * 0.35))
-                const rX = Math.max(2, radX + ripple)
-                const rY = Math.max(2, radY + ripple * 0.78)
-                const cosA = Math.cos(ang)
-                const sinA = Math.sin(ang)
-
-                const rx = centerX + Math.round(cosA * rX)
-                const ry = mouthY + Math.round(sinA * rY)
-                if (ry > waterY + 2) continue
-
-                const crestPulse = Math.sin(ang * (harmFreq * 0.5) - t * 24 + w)
-                const isGap = wp > 0.52 && (s + Math.floor(t * 24)) % 9 === 0
-                if (isGap) continue
-
-                const col =
-                    wp < 0.22
-                        ? crestPulse > 0.2
-                            ? P.bubbleShine
-                            : P.eyeBright
-                        : wp < 0.50
-                          ? crestPulse > 0.35
-                              ? P.eyeBright
-                              : P.eyeGlow
-                          : wp < 0.78
-                            ? P.foamLight
-                            : P.foamMid
-                blendGlobalPx(rx, ry, col, waveFade * (wp < 0.38 ? 0.96 : 0.80))
-
-                // Bright outer leading edge thickness + dark abyssal pressure wake directly inside the wavefront
-                if (wp < 0.78) {
-                    const ox = centerX + Math.round(cosA * (rX + 1))
-                    const oy = mouthY + Math.round(sinA * (rY + 0.8))
-                    if (oy <= waterY && (s & 1) === 0) {
-                        blendGlobalPx(ox, oy, wp < 0.32 ? P.eyeBright : P.foamLight, waveFade * 0.52)
-                    }
-                    const ix = centerX + Math.round(cosA * Math.max(2, rX - 1.5))
-                    const iy = mouthY + Math.round(sinA * Math.max(2, rY - 1.2))
-                    if (iy <= waterY) {
-                        blendGlobalPx(ix, iy, wp < 0.28 ? P.foamMid : P.reflDark, waveFade * 0.56)
-                    }
-                }
-            }
-        }
-
-        // 2. Radial acoustic refraction rays & conical sound-shear streaks blasting from the maw
-        const rayCount = 10
-        for (let r = 0; r < rayCount; r++) {
-            const rayAng = -Math.PI * 0.90 + (r / (rayCount - 1)) * (Math.PI * 0.80)
-            const rPhase = (roarProg * 3.8 + r * 0.13) % 1
-            const rStart = (5 + rPhase * 12) * scale
-            const rLen = Math.round((5 + (1 - rPhase) * 7) * strength * scale)
-            const rAlpha = (1 - rPhase * 0.8) * strength * 0.86
-            for (let step = 0; step < rLen; step++) {
-                const d = rStart + step
-                const jitter = Math.sin(step * 1.4 + t * 26 + r) * 0.75
-                const px = centerX + Math.round(Math.cos(rayAng) * d - Math.sin(rayAng) * jitter)
-                const py = mouthY + Math.round(Math.sin(rayAng) * d * 0.82 + Math.cos(rayAng) * jitter)
-                if (py <= waterY) {
-                    const col = step >= rLen - 2 ? P.eyeBright : step % 2 === 0 ? P.foamLight : P.eyeGlow
-                    blendGlobalPx(px, py, col, rAlpha * (0.45 + 0.55 * (step / Math.max(1, rLen))))
-                }
-            }
-        }
-
-        // 3. Blasting crimson sonic spray droplets & spittle clusters jetting outward from the maw
-        const sprayCount = 20
-        for (let d = 0; d < sprayCount; d++) {
-            const dPhase = (roarProg * 3.9 + d * 0.14) % 1
-            const arcAng = -Math.PI * 0.88 + (((d * 7) % sprayCount) / (sprayCount - 1)) * (Math.PI * 0.76)
-            const dist = (3 + dPhase * 26 * strength) * scale
-            const sx = centerX + Math.round(Math.cos(arcAng) * dist)
-            const sy = mouthY + Math.round(Math.sin(arcAng) * dist * 0.82 + dPhase * dPhase * 5.5 * scale)
-            if (sy <= waterY + 1) {
-                const dropCol = d % 4 === 0 ? P.bubbleShine : d % 3 === 0 ? P.eyeBright : d % 2 === 0 ? P.foamLight : P.foamMid
-                const dAlpha = (1 - dPhase) * strength * 0.94
-                blendGlobalPx(sx, sy, dropCol, dAlpha)
-                if (d % 4 === 0 && dPhase < 0.65) {
-                    blendGlobalPx(sx, sy - 1, P.foamMid, dAlpha * 0.58)
-                }
-            }
-        }
-
-        // 4. Expanding dual foaming shock-ripples & pressure spray racing left and right along the sea surface
-        for (let waveIdx = 0; waveIdx < 2; waveIdx++) {
-            const rp = (roarProg * 2.6 + waveIdx * 0.48) % 1
-            const rippleSpan = Math.round((7 + rp * 32 * strength) * scale)
-            const rippleAlpha = (1 - rp * 0.68) * strength
-            for (const rSign of [-1, 1] as const) {
-                const rBase = centerX + rSign * rippleSpan
-                blendGlobalPx(rBase, waterY, P.bubbleShine, rippleAlpha)
-                blendGlobalPx(rBase - rSign, waterY, P.foamLight, rippleAlpha * 0.88)
-                blendGlobalPx(rBase - rSign * 2, waterY - 1, P.foamLight, rippleAlpha * 0.80)
-                blendGlobalPx(rBase - rSign * 3, waterY - 1, P.eyeBright, rippleAlpha * 0.60)
-                blendGlobalPx(rBase - rSign * 4, waterY, P.foamMid, rippleAlpha * 0.68)
-                blendGlobalPx(rBase - rSign * 6, waterY, P.foamDark, rippleAlpha * 0.55)
-            }
-        }
     }
 
     const drawHead = (
         cx: number,
         hy: number,
         emergeRatio: number,
-        flareEyes: boolean,
-        lookDir: -1 | 0 | 1,
-        isBlinking: boolean,
+        _flareEyes: boolean,
+        _lookDir: -1 | 0 | 1,
+        _isBlinking: boolean,
         roarLevel = 0,
-        hitFlash = 0,
+        _hitFlash = 0,
         dizzyLevel = 0,
         suppressWaterRefl = false,
         headScaleMul = 1.0,
-        castLevel = 0
+        _castLevel = 0
     ) => {
-        if (emergeRatio <= 0.04) return
+        if (emergeRatio <= 0.04 || suppressWaterRefl) return
 
         const hScale = scale * headScaleMul
         const roar = Math.max(0, Math.min(1, roarLevel))
-        const dmgFlash = Math.max(0, Math.min(1, hitFlash))
         const dizzy = Math.max(0, Math.min(1, dizzyLevel))
-        const castAmt = Math.max(0, Math.min(1, castLevel))
         const headCx =
             cx +
             (roar > 0.12 ? Math.round(Math.sin(t * 48) * roar * 1.1) : 0) +
             (dizzy > 0.05 ? Math.round(Math.sin(t * 7.2) * 2.5 * dizzy) : 0)
 
-        // Towering regal abyssal Kraken mantle + pinched gill collar + streamlined cephalopod bridge tapering into sculpted oral lobes (no visible mouth)
         const headH = Math.max(19, Math.round((40 + roar * 2.8) * hScale))
         const headHalfMax = Math.max(8, Math.round((15.2 + roar * 1.1) * hScale))
         const vr = Math.round(headH * Math.max(0, Math.min(1, emergeRatio)))
         if (vr <= 3) return
 
-        // Colossal abyssal shadow reflection beneath the Kraken's oral collar (skipped inside waterless Pocket Dimension)
-        if (!suppressWaterRefl) {
-            const maxReflW = headHalfMax + 10
-            for (let dy = 1; dy <= Math.round(12 * hScale); dy++) {
-                const wShift = Math.round(Math.sin(t * 2.2 + dy * 1.1) * 1.3)
-                const hw = Math.max(3, maxReflW - Math.floor(dy * 1.02))
-                for (let dx = -hw; dx <= hw; dx++) {
-                    if (((dx + dy + Math.floor(t * 2)) & 3) === 0 && dy >= 4) continue
-                    plot(headCx + dx + wShift, hy + dy, dy <= 3 ? P.reflDark : P.reflMid)
-                }
-            }
-        }
-
-        const headTop = hy - vr
-        const eyeRowTop = Math.round(headH * (0.48 - roar * 0.02))
-        const eyeRowBot = eyeRowTop + Math.max(3, Math.round(4.0 * hScale))
-        const eyeCenter = Math.max(4, Math.round(headHalfMax * 0.44))
-        const eyeHalfW = Math.max(2, Math.round(3.25 * hScale))
-        const subEyeRow = Math.round(headH * (0.37 - roar * 0.02))
-        const subEyeX = Math.max(4, Math.round(headHalfMax * 0.72))
-        const tertEyeRow = Math.round(headH * (0.26 - roar * 0.02))
-        const tertEyeX = Math.max(3, Math.round(headHalfMax * 0.42))
-        const roarPulse = Math.sin(t * 28) > 0
-        const glowPulse = Math.sin(t * 4.2) > 0.35
-
-        // Soft pulsing abyssal dread mist & rising ember motes framing the Kraken mantle
-        if (vr > 10) {
-            const mistAlpha = (0.18 + roar * 0.24 + (flareEyes ? 0.14 : 0)) * Math.min(1, vr / headH)
-            for (let m = 0; m < 12; m++) {
-                const mp = (t * (0.45 + roar * 0.5) + m * 0.15) % 1
-                const mSide = (m & 1) === 0 ? -1 : 1
-                const mx = Math.round(headCx + mSide * (headHalfMax * (0.58 + (m % 3) * 0.25) + Math.sin(t * 2.5 + m) * 2.6))
-                const my = Math.round(hy - mp * (vr + 7 * hScale))
-                if (my >= 1 && my <= hy) {
-                    blendGlobalPx(
-                        mx,
-                        my,
-                        m % 3 === 0 && (roar > 0.2 || flareEyes) ? (castAmt > 0.25 ? P.runeCast : P.mawMolten) : P.crownObsidian,
-                        (1 - mp) * mistAlpha
-                    )
-                    if (m % 2 === 0 && mx + mSide >= 0 && mx + mSide < artW) {
-                        blendGlobalPx(mx + mSide, my, P.chitinDark, (1 - mp) * mistAlpha * 0.65)
-                    }
-                }
-            }
-        }
-
-        // Imperial Bone-Trident Crown Crest & curved obsidian-bone occipital crown blades
-        if (vr > 5) {
-            const crownRise = Math.min(1, (vr - 4) / (headH * 0.28))
-            const spireH = Math.max(4, Math.round(8.8 * hScale * crownRise))
-            for (let sy = 1; sy <= spireH; sy++) {
-                const sw = sy <= 2 ? 3 : sy <= 5 ? 2 : sy <= 7 ? 1 : 0
-                plot(headCx - sw - 1, headTop - sy, P.outline)
-                plot(headCx + sw + 1, headTop - sy, P.outline)
-                for (let dx = -sw; dx <= sw; dx++) {
-                    const isCrownGem = Math.abs(dx) <= (sy === 2 ? 1 : 0) && sy >= 1 && sy <= 4
-                    plot(
-                        headCx + dx,
-                        headTop - sy,
-                        sy === spireH
-                            ? castAmt > 0.25
-                                ? P.runeCastCore
-                                : P.ivoryTip
-                            : sy >= spireH - 1
-                              ? P.boneLight
-                              : isCrownGem && (castAmt > 0.16 || roar > 0.18 || flareEyes || glowPulse)
-                                ? castAmt > 0.22
-                                    ? sy === 2 && dx === 0
-                                        ? P.runeCastCore
-                                        : P.runeCast
-                                    : sy === 2 && dx === 0
-                                      ? P.eyeBright
-                                      : P.mawMolten
-                                : dx === -sw
-                                  ? P.ivoryTip
-                                  : dx === sw
-                                    ? P.crownObsidian
-                                    : sy >= 4
-                                      ? P.barnacleMid
-                                      : sy === 3
-                                        ? P.carapaceHi
-                                        : P.hornBase
-                    )
-                }
-            }
-            plot(headCx, headTop - spireH - 1, P.outline)
-
-            // Flanking curved obsidian-bone occipital crown blades sweeping outward & upward
-            if (vr > 8) {
-                const sideCrestH = Math.max(3, Math.round(5.4 * hScale * crownRise))
-                const crestDx = Math.max(3, Math.round(headHalfMax * 0.36))
-                for (const cSign of [-1, 1] as const) {
-                    const cx0 = headCx + cSign * crestDx
-                    for (let sy = 0; sy < sideCrestH; sy++) {
-                        const sf = sy / Math.max(1, sideCrestH - 1)
-                        const px = cx0 + cSign * Math.round(sf * 2.6 + (sf > 0.6 ? -0.4 : 0))
-                        const py = headTop + Math.round(headH * 0.06) - sy
-                        plot(px - cSign, py, P.outline)
-                        plot(px + cSign * (sf < 0.5 ? 2 : 1), py, P.outline)
-                        plot(px, py - 1, P.outline)
-                        plot(
-                            px,
-                            py,
-                            sy === sideCrestH - 1
-                                ? P.ivoryTip
-                                : sy >= sideCrestH - 2
-                                  ? P.boneLight
-                                  : sy <= 1
-                                    ? P.carapaceHi
-                                    : P.hornGroove
-                        )
-                        if (sf < 0.55) {
-                            plot(px + cSign, py, sy === 0 ? P.crownObsidian : P.hornBase)
-                        }
-                    }
-                }
-            }
-        }
-
-        for (let row = 0; row <= vr && row <= headH; row++) {
-            const py = headTop + row
-            if (py < 0 || py > hy) continue
-            const rf = row / headH
-
-            // Authentic Cephalopod Kraken silhouette: spearhead mantle dome -> pinched siphon collar -> armored brow ridge -> tapered nasal snout flowing seamlessly into the tentacle skirt
-            let hwF = 0
-            if (rf < 0.14) hwF = 0.24 + Math.sin((rf / 0.14) * Math.PI * 0.5) * 0.56
-            else if (rf < 0.35) hwF = 0.80 + Math.sin(((rf - 0.14) / 0.21) * Math.PI * 0.5) * 0.22
-            else if (rf < 0.46) hwF = 1.02 - ((rf - 0.35) / 0.11) * 0.24
-            else if (rf < 0.66) hwF = 0.78 + Math.sin(((rf - 0.46) / 0.20) * Math.PI * 0.5) * (0.20 + roar * 0.05)
-            else hwF = (0.98 + roar * 0.05) - ((rf - 0.66) / 0.34) * 0.24
-
-            const crag = rf > 0.15 && rf < 0.68 && row % 4 === 0 ? 1 : 0
-            const skirtFlare = rf > 0.86 ? Math.round(((rf - 0.86) / 0.14) * 2.2 * hScale) : 0
-            const hw = Math.max(2, Math.round(hwF * headHalfMax) + crag + skirtFlare)
-
-            plot(headCx - hw - 1, py, P.outline)
-            plot(headCx + hw + 1, py, P.outline)
-
-            if (row === 0) {
-                for (let dx = -hw; dx <= hw; dx++) plot(headCx + dx, py, P.outline)
-                continue
-            }
-
-            // Sweeping Leviathan Delta Mantle Fins with arched cartilaginous fin-rays, bone tips, battle notches & pulsing veins (rf = 0.08..0.46)
-            if (rf >= 0.08 && rf <= 0.46) {
-                const finProg = (rf - 0.08) / 0.38
-                const finShape = Math.sin(Math.pow(finProg, 0.52) * Math.PI)
-                const finUndulate = Math.sin(t * 2.8 - finProg * 3.2) * 0.95 * hScale
-                const isRayRow = row % 3 === 0 || Math.abs(finProg - 0.22) < 0.055 || Math.abs(finProg - 0.56) < 0.055
-                const isVeinRow = Math.abs(finProg - 0.34) < 0.045 || Math.abs(finProg - 0.68) < 0.045
-                const isBattleNotch = Math.abs(finProg - 0.44) < 0.045 || Math.abs(finProg - 0.76) < 0.04
-                const raySpur = isRayRow && finProg < 0.88 ? 1 : 0
-                const notchCut = isBattleNotch ? -Math.max(1, Math.round(1.8 * hScale)) : 0
-                const finExt = Math.max(
-                    1,
-                    Math.round(finShape * (12.2 + roar * 2.8) * hScale + finUndulate) + raySpur + notchCut
-                )
-                plot(headCx - hw - finExt - 1, py, P.outline)
-                plot(headCx + hw + finExt + 1, py, P.outline)
-                for (let fx = 1; fx <= finExt; fx++) {
-                    const isTip = fx === finExt
-                    const isSpurTip = isTip && isRayRow && finShape > 0.48 && !isBattleNotch
-                    const finFrac = fx / Math.max(1, finExt)
-                    const showFinGlow =
-                        isVeinRow && fx > 1 && finFrac < 0.86 && (castAmt > 0.18 || roar > 0.2 || flareEyes || glowPulse)
-                    const isWingtipNode = isTip && isVeinRow && (castAmt > 0.24 || roar > 0.22 || flareEyes)
-                    const leftCol = isWingtipNode
-                        ? castAmt > 0.24
-                            ? P.runeCastCore
-                            : P.eyeBright
-                        : isSpurTip
-                          ? P.ivoryTip
-                          : isTip
-                            ? P.carapaceHi
-                            : fx <= 1
-                              ? P.crownObsidian
-                              : showFinGlow
-                                ? castAmt > 0.22
-                                    ? P.runeCast
-                                    : P.veinGlow
-                                : isRayRow
-                                  ? finFrac > 0.66
-                                      ? P.boneLight
-                                      : P.carapaceHi
-                                  : finFrac > 0.74
-                                    ? P.bodyRim
-                                    : fx % 2 === 0
-                                      ? P.carapaceMid
-                                      : P.bodyLight
-                    const rightCol = isWingtipNode
-                        ? castAmt > 0.24
-                            ? P.runeCast
-                            : P.mawMolten
-                        : isSpurTip
-                          ? P.boneLight
-                          : isTip
-                            ? P.bodyRim
-                            : fx <= 1
-                              ? P.crownObsidian
-                              : showFinGlow
-                                ? castAmt > 0.22
-                                    ? P.runeCast
-                                    : P.chromaSpot
-                                : isRayRow
-                                  ? finFrac > 0.66
-                                      ? P.barnacleMid
-                                      : P.chitinEdge
-                                  : finFrac > 0.74
-                                    ? P.carapaceMid
-                                    : fx % 2 === 0
-                                      ? P.bodyDark
-                                      : P.bodyMid
-                    plot(headCx - hw - fx, py, leftCol)
-                    plot(headCx + hw + fx, py, rightCol)
-                }
-            }
-
-            // Paired flared cephalopod mantle siphon / gill vents at the neck collar constriction (rf = 0.41..0.53)
-            if (rf >= 0.41 && rf <= 0.53) {
-                const siphProg = (rf - 0.41) / 0.12
-                const siphExt = Math.max(1, Math.round(Math.sin(siphProg * Math.PI) * 3.5 * hScale))
-                for (const sSign of [-1, 1] as const) {
-                    plot(headCx + sSign * (hw + siphExt + 1), py, P.outline)
-                    for (let sx = 1; sx <= siphExt; sx++) {
-                        plot(
-                            headCx + sSign * (hw + sx),
-                            py,
-                            sx === siphExt
-                                ? castAmt > 0.25
-                                    ? P.runeCast
-                                    : roar > 0.2 || flareEyes
-                                      ? P.gillGlow
-                                      : P.carapaceHi
-                                : sx === 1
-                                  ? P.crownObsidian
-                                  : P.eyeSocket
-                        )
-                    }
-                }
-            }
-
-            // Armored V-chevron carapace plates, bioluminescent chromatophore spots, battle scar & smooth lower cephalopod bridge (mouthless front profile)
-            const plateRow = row % 5 === 0 && rf < 0.64
-            const plateBevel = row % 5 === 1 && rf < 0.64
+        // Colossal abyssal shadow reflection beneath the Kraken's oral collar
+        const maxReflW = headHalfMax + 10
+        for (let dy = 1; dy <= Math.round(12 * hScale); dy++) {
+            const wShift = Math.round(Math.sin(t * 2.2 + dy * 1.1) * 1.3)
+            const hw = Math.max(3, maxReflW - Math.floor(dy * 1.02))
             for (let dx = -hw; dx <= hw; dx++) {
-                const absDx = Math.abs(dx)
-                let col = rf > 0.74 ? P.bodyDark : P.carapaceMid
-
-                if (dx <= -hw + 1 || row <= 2) col = P.carapaceHi
-                else if (dx === -hw + 2 && rf < 0.68) col = P.bodyRim
-                else if (dx >= hw - 1) col = P.crownObsidian
-                else if (dx >= hw - 3) col = P.bodyDark
-                else if (dx > 1) col = ((dx * 3 + row * 5) & 7) === 0 ? P.bodyDeep : P.bodyMid
-                else if (((dx * 3 + row * 5) & 7) === 0) col = P.bodyDark
-
-                // Wet moonlight specular crescent curving along upper-left cranium dome
-                if (rf >= 0.08 && rf <= 0.36 && dx === -Math.round(hw * 0.56)) {
-                    col = row % 2 === 0 ? P.wetHighlight : P.carapaceHi
-                }
-
-                // Overlapping V-shaped chitin armor plates & segmented dorsal spine keel
-                if (rf >= 0.07 && rf <= 0.46) {
-                    const plateDip = Math.round(absDx * 0.38)
-                    if ((row - plateDip) % 5 === 0 && absDx >= 2 && absDx < hw - 1) {
-                        col = absDx === 4 ? P.barnacleMid : P.crownObsidian
-                    } else if ((row - plateDip) % 5 === 1 && absDx >= 2 && absDx < hw - 1) {
-                        col = dx < 0 ? P.carapaceHi : P.chitinShine
-                    } else if ((row - plateDip) % 5 === 2 && absDx >= 2 && absDx < hw - 2) {
-                        col = dx < 0 ? P.chitinEdge : P.chitinRidge
-                    } else if (
-                        absDx >= Math.round(hw * 0.42) &&
-                        absDx <= Math.round(hw * 0.74) &&
-                        Math.abs(dx * 5 + row * 7) % 11 === 0
-                    ) {
-                        col = glowPulse || roar > 0.2 ? P.chromaSpot : P.bodySpot
-                    }
-                    if (absDx <= 1 && row % 3 === 0) col = P.crownObsidian
-                    else if (dx === -1 && row % 3 === 1) col = P.wetHighlight
-                    else if (dx === 0 && row % 3 === 2) col = P.hornGroove
-                } else if (plateRow && absDx > 2 && absDx < hw - 2) {
-                    col = P.crownObsidian
-                } else if (plateBevel && absDx > 2 && absDx < hw - 2) {
-                    col = dx < 0 ? P.carapaceHi : P.chitinRidge
-                }
-
-                // Smooth shaded lower cephalopod mantle bridge & soft cheek muscles (no boxy black vertical bars, no mouth)
-                if (rf >= 0.62) {
-                    const nxLow = dx / Math.max(1, hw)
-                    const absNxLow = Math.abs(nxLow)
-                    if (absNxLow <= 0.20) {
-                        col = dx <= -1 ? P.carapaceHi : dx === 0 ? P.bodyLight : Math.abs(absNxLow - 0.20) < 0.06 ? P.bodyDeep : P.carapaceMid
-                    } else if (absNxLow <= 0.26) {
-                        col = P.crownObsidian
-                    } else if (absNxLow <= 0.60) {
-                        const isInnerLit = dx < 0 && absNxLow < 0.36
-                        col = isInnerLit ? P.bodyRim : absNxLow < 0.44 ? P.carapaceMid : dx > 0 ? P.bodyDark : P.bodyMid
-                    } else if (absNxLow <= 0.66) {
-                        col = P.bodyDeep
-                    } else {
-                        col = dx < 0 ? (absNxLow < 0.84 ? P.bodyMid : P.carapaceHi) : P.bodyDark
-                    }
-                }
-
-                // Glowing crimson / arcane cyan forehead vein-runes & subtle cheek glow vents
-                if (rf >= 0.14 && rf <= 0.44 && absDx === Math.round(hw * 0.34) && row % 3 === 0) {
-                    col =
-                        castAmt > 0.22
-                            ? P.runeCast
-                            : roar > 0.25 || glowPulse || flareEyes
-                              ? P.veinGlow
-                              : P.bodySpot
-                }
-                if (rf >= 0.54 && rf <= 0.78 && absDx >= hw - 3 && absDx <= hw - 1 && row % 2 === 0) {
-                    col =
-                        castAmt > 0.28 && row % 4 === 0
-                            ? P.runeCast
-                            : roar > 0.22
-                              ? roarPulse
-                                  ? P.eyeBright
-                                  : P.mawMolten
-                              : row % 4 === 0
-                                ? P.veinGlow
-                                : P.eyeSocket
-                }
-
-                // Sculpted abyssal forehead third-eye diamond & bone-ribbed nasal bridge above main eyes
-                if (rf >= 0.28 && rf <= 0.41 && absDx <= 2) {
-                    const dyMid = Math.abs(rf - 0.345) / 0.065
-                    const radSum = absDx / 2.2 + dyMid
-                    if (absDx <= 1 && dyMid < 0.52) {
-                        col =
-                            castAmt > 0.22
-                                ? absDx === 0
-                                    ? P.runeCastCore
-                                    : P.runeCast
-                                : roar > 0.25 || flareEyes
-                                  ? absDx === 0
-                                      ? P.eyeBright
-                                      : P.mawMolten
-                                  : glowPulse
-                                    ? P.eyeIris
-                                    : P.eyeGlow
-                    } else if (radSum <= 1.15) {
-                        col = absDx === 2 ? P.crownObsidian : P.scarShadow
-                    }
-                } else if (rf >= 0.42 && rf <= 0.54 && absDx === 0) {
-                    col = row % 2 === 0 ? P.barnacleMid : P.crownObsidian
-                }
-
-                // Diagonal battle scar across left brow & subtle temple barnacle texture
-                if (rf >= 0.25 && rf <= 0.52 && dx === -Math.round(hw * 0.34 + (rf - 0.25) * 5)) {
-                    col = P.scarShadow
-                } else if (rf >= 0.26 && rf <= 0.50 && dx === -Math.round(hw * 0.34 + (rf - 0.25) * 5) + 1) {
-                    col = P.barnacleMid
-                }
-
-                if (rf >= 0.16 && rf <= 0.25 && dx >= Math.round(hw * 0.36) && dx <= Math.round(hw * 0.58) && row % 2 === 0) {
-                    col = (dx + row) % 2 === 0 ? P.ivoryTip : P.barnacleMid
-                }
-
-                const outCol =
-                    dmgFlash > 0.12
-                        ? mixPacked(col, dmgFlash > 0.65 ? P.bubbleShine : P.eyeBright, dmgFlash * 0.68)
-                        : col
-                plot(headCx + dx, py, outCol)
+                if (((dx + dy + Math.floor(t * 2)) & 3) === 0 && dy >= 4) continue
+                plot(headCx + dx + wShift, hy + dy, dy <= 3 ? P.reflDark : P.reflMid)
             }
-
-            // Tertiary upper crown pit-eyes & secondary temple ocelli (6-eyed eldritch terror)
-            if (row >= tertEyeRow && row <= tertEyeRow + 1 && vr > tertEyeRow + 1) {
-                const tCol = isBlinking
-                    ? P.outline
-                    : row === tertEyeRow
-                      ? castAmt > 0.25
-                          ? P.runeCastCore
-                          : roar > 0.25 || flareEyes
-                            ? P.eyeBright
-                            : P.mawMolten
-                      : P.eyeSocket
-                plot(headCx - tertEyeX, py, tCol)
-                plot(headCx + tertEyeX, py, tCol)
-                plot(headCx - tertEyeX - 1, py, P.outline)
-                plot(headCx + tertEyeX + 1, py, P.outline)
-            }
-            if (row >= subEyeRow && row <= subEyeRow + 1 && vr > subEyeRow + 1) {
-                const subCol = isBlinking
-                    ? P.outline
-                    : row === subEyeRow
-                      ? castAmt > 0.25
-                          ? P.runeCastCore
-                          : roar > 0.25 || flareEyes
-                            ? P.eyeBright
-                            : P.mawMolten
-                      : P.eyeSocket
-                plot(headCx - subEyeX, py, subCol)
-                plot(headCx + subEyeX, py, subCol)
-                plot(headCx - subEyeX - 1, py, P.outline)
-                plot(headCx + subEyeX + 1, py, P.outline)
-            }
-
-            // Heavy armored scowling brow plates with bone brow-spurs angling sharply over main eyes
-            if (row >= eyeRowTop - 2 && row <= eyeRowTop && vr >= eyeRowTop) {
-                for (let ex = -eyeHalfW - 1; ex <= eyeHalfW + 1; ex++) {
-                    const browDipL = ex >= 0 ? 1 : 0
-                    const browDipR = ex <= 0 ? 1 : 0
-                    if (row === eyeRowTop - 1 + browDipL || (row === eyeRowTop - 2 && ex <= 0)) {
-                        plot(
-                            headCx - eyeCenter + ex,
-                            py,
-                            ex === -eyeHalfW - 1 ? P.ivoryTip : ex === -eyeHalfW ? P.boneLight : ex === 0 ? P.carapaceHi : P.crownObsidian
-                        )
-                    }
-                    if (row === eyeRowTop - 1 + browDipR || (row === eyeRowTop - 2 && ex >= 0)) {
-                        plot(
-                            headCx + eyeCenter + ex,
-                            py,
-                            ex === eyeHalfW + 1 ? P.boneLight : ex === eyeHalfW ? P.barnacleMid : ex === 0 ? P.chitinEdge : P.crownObsidian
-                        )
-                    }
-                }
-            }
-
-            // Main abyssal predator Kraken eyes: tapered canthus sockets, crimson sclera, molten iris, razor slit & wet corneal glint
-            if (row >= eyeRowTop && row <= eyeRowBot && vr >= eyeRowBot) {
-                for (let ex = -eyeHalfW; ex <= eyeHalfW; ex++) {
-                    if (isBlinking) {
-                        plot(headCx - eyeCenter + ex, py, P.outline)
-                        plot(headCx + eyeCenter + ex, py, P.outline)
-                    } else if (dizzy > 0.22) {
-                        const isTopLid = row === eyeRowTop
-                        const wobbleIdx = Math.sin(t * 9.5) >= 0 ? 1 : -1
-                        const dizzyPupil = ex === wobbleIdx && row > eyeRowTop
-                        const dizzyCol = isTopLid
-                            ? P.outline
-                            : dizzyPupil
-                              ? P.boneLight
-                              : ((row + ex + Math.floor(t * 10)) & 1) === 0
-                                ? P.chitinDark
-                                : P.eyeSocket
-                        plot(headCx - eyeCenter + ex, py, dizzyCol)
-                        plot(headCx + eyeCenter + ex, py, dizzyCol)
-                    } else {
-                        const atOuterCorner = Math.abs(ex) === eyeHalfW && (row === eyeRowTop || row === eyeRowBot)
-                        const isSlit = ex === lookDir && row >= eyeRowTop && row <= eyeRowBot
-                        const isGlint = ex === lookDir - 1 && row === eyeRowTop + 1 && (!flareEyes || castAmt > 0.35)
-                        const isInnerIris = Math.abs(ex - lookDir) === 1 && row > eyeRowTop && row < eyeRowBot
-                        let col = P.eyeGlow
-                        if (atOuterCorner) col = P.crownObsidian
-                        else if (isGlint) col = castAmt > 0.35 ? P.runeCastCore : P.bubbleShine
-                        else if (isSlit) col = castAmt > 0.40 ? P.runeCast : flareEyes || roar > 0.2 ? P.eyeBright : P.eyeSlit
-                        else if (isInnerIris) col = castAmt > 0.40 ? P.runeCastCore : flareEyes || roar > 0.25 ? P.eyeBright : P.mawMolten
-                        plot(headCx - eyeCenter + ex, py, col)
-                        plot(headCx + eyeCenter + ex, py, col)
-                    }
-                }
-            }
-
-            // Under-eye orbital bone ridge & glowing fissure highlight directly beneath eye sockets
-            if (row === eyeRowBot + 1 && vr > eyeRowBot + 1) {
-                for (let ex = -eyeHalfW + 1; ex <= eyeHalfW - 1; ex++) {
-                    const underGlow = (castAmt > 0.22 || flareEyes || roar > 0.25) && ex === 0
-                    plot(
-                        headCx - eyeCenter + ex,
-                        py,
-                        underGlow ? (castAmt > 0.22 ? P.runeCast : P.mawMolten) : ex < 0 ? P.carapaceHi : P.crownObsidian
-                    )
-                    plot(
-                        headCx + eyeCenter + ex,
-                        py,
-                        underGlow ? (castAmt > 0.22 ? P.runeCast : P.mawMolten) : ex > 0 ? P.crownObsidian : P.chitinEdge
-                    )
-                }
-            }
-        }
-
-        // Colossal striated S-curved leviathan horns emerging out of armored collar sockets + temple bone spurs
-        if (vr > 5) {
-            const crownRise = Math.min(1, (vr - 4) / (headH * 0.28))
-            const hornStartY = headTop + Math.max(2, Math.round(headH * 0.30))
-            const hornLen = Math.max(7, Math.round(17.5 * hScale * crownRise))
-            if (hornStartY <= hy - 2) {
-                for (const hSign of [-1, 1] as const) {
-                    const baseOffX = Math.max(3, Math.round(headHalfMax * 0.54))
-                    for (let hs = 0; hs < hornLen; hs++) {
-                        const hf = hs / Math.max(1, hornLen - 1)
-                        const hookIn = hf > 0.64 ? ((hf - 0.64) / 0.36) * 4.8 : 0
-                        const curveOut = (Math.sin(hf * Math.PI * 0.66) * 7.2 + hf * 1.5 - hookIn) * hScale
-                        const curveUp = Math.pow(hf, 1.08) * 15.2 * hScale
-                        const hx = headCx + hSign * (baseOffX + Math.round(curveOut))
-                        const hyPt = hornStartY - Math.round(curveUp)
-                        if (hyPt < 0 || hyPt > hy - 1) continue
-
-                        const halfThick = hf < 0.28 ? 3 : hf < 0.62 ? 2 : hf < 0.86 ? 1 : 0
-                        if (hs === 0) {
-                            for (let st = -halfThick - 1; st <= halfThick + 1; st++) {
-                                plot(hx + hSign * st, hyPt + 1, P.crownObsidian)
-                                plot(hx + hSign * st, hyPt, Math.abs(st) === halfThick + 1 ? P.outline : P.hornBase)
-                            }
-                            continue
-                        }
-                        plot(hx, hyPt - 1, P.outline)
-                        plot(hx, hyPt + 1, P.outline)
-                        plot(hx + hSign * (halfThick + 1), hyPt, P.outline)
-                        plot(hx - hSign * (halfThick + 1), hyPt, P.outline)
-
-                        for (let ht = -halfThick; ht <= halfThick; ht++) {
-                            const px = hx + hSign * ht
-                            const isRingGroove = hs % 3 === 0 && hf < 0.80
-                            const isOuterLit = ht === -halfThick
-                            const isInnerMagma = (roar > 0.22 || flareEyes || castAmt > 0.22) && ht === 0 && hf < 0.48 && hs % 2 === 1
-                            const col =
-                                hf > 0.86
-                                    ? P.ivoryTip
-                                    : hf > 0.68
-                                      ? P.boneLight
-                                      : isInnerMagma
-                                        ? castAmt > 0.25
-                                            ? P.runeCast
-                                            : P.mawMolten
-                                        : isRingGroove
-                                          ? P.hornBase
-                                          : isOuterLit
-                                            ? P.boneLight
-                                            : ht === halfThick
-                                              ? P.crownObsidian
-                                              : hs % 3 === 1
-                                                ? P.barnacleMid
-                                                : P.hornGroove
-                            plot(px, hyPt, col)
-                        }
-                    }
-
-                    // Heavy armored upper temple horn-spur jutting above the eye ridge
-                    const spurY = headTop + Math.max(4, Math.round(headH * 0.41))
-                    if (spurY <= hy - 2) {
-                        const spurRootX = headCx + hSign * Math.max(4, Math.round(headHalfMax * 0.86))
-                        const spurLen = Math.max(3, Math.round(5.8 * hScale * crownRise))
-                        for (let sp = 0; sp < spurLen; sp++) {
-                            const sx = spurRootX + hSign * sp
-                            const sy = spurY - Math.floor(sp * 0.72)
-                            plot(sx, sy - 1, P.outline)
-                            plot(sx, sy + 1, P.outline)
-                            plot(sx + hSign, sy, P.outline)
-                            plot(
-                                sx,
-                                sy,
-                                sp === spurLen - 1
-                                    ? P.ivoryTip
-                                    : sp === spurLen - 2
-                                      ? P.boneLight
-                                      : sp === 0
-                                        ? P.hornBase
-                                        : P.hornGroove
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        // Clean sculpted cephalopod oral lobes below the eyes (smooth thick curving tentacles descending straight down — no mouth, no spiky beard, no noisy bright dots)
-        if (vr >= headH * 0.62) {
-            const lobePairs = [
-                { rootRf: 0.66, offF: 0.22, outF: 0.30, thick: 2.9, swayAmp: 0.42, phaseOff: 0.0, isFront: true },
-                { rootRf: 0.64, offF: 0.56, outF: 0.72, thick: 3.1, swayAmp: 0.55, phaseOff: 1.5, isFront: false },
-            ]
-            const botY = hy + (suppressWaterRefl ? Math.round(1.0 * hScale) : 0)
-            for (const spec of lobePairs) {
-                const startY = headTop + Math.round(headH * spec.rootRf)
-                if (startY >= botY - 1) continue
-                const spanY = Math.max(3, botY - startY)
-                const steps = Math.max(10, Math.round(spanY * 2.0))
-                for (const bSign of [-1, 1] as const) {
-                    const spreadRoar = roar * 1.15 * hScale
-                    const rootX = headCx + bSign * Math.round(headHalfMax * spec.offF)
-                    const sway = Math.sin(t * (2.2 + roar * 4.2) + bSign * 1.1 + spec.phaseOff) * spec.swayAmp * hScale
-                    const endX = headCx + bSign * Math.round(headHalfMax * spec.outF + spreadRoar) + Math.round(sway)
-
-                    type OralLobePt = { px: number; py: number; halfW: number }
-                    const lobePts: OralLobePt[] = []
-                    for (let s = 0; s <= steps; s++) {
-                        const f = s / steps
-                        // Smooth gentle outward arch tapering cleanly downward straight into the water
-                        const arch = Math.sin(f * Math.PI * 0.78) * 0.65 + Math.pow(f, 1.15) * 0.35
-                        const px = Math.round(rootX + (endX - rootX) * arch)
-                        const py = Math.round(startY + spanY * f)
-                        if (py < 0 || py > botY) continue
-                        const halfW = Math.max(1, Math.round(spec.thick * hScale * (1.0 - f * 0.16)))
-                        lobePts.push({ px, py, halfW })
-                    }
-
-                    // Pass 1: Soft dark recessed contour (deep crimson-obsidian instead of flat boxy black stripes)
-                    for (let i = 0; i < lobePts.length; i++) {
-                        const pt = lobePts[i]
-                        for (let oy = -1; oy <= 1; oy++) {
-                            if (pt.py + oy > botY) continue
-                            for (let ox = -(pt.halfW + 1); ox <= pt.halfW + 1; ox++) {
-                                const edgeCol = suppressWaterRefl ? P.crownObsidian : P.outline
-                                plot(pt.px + ox, pt.py + oy, edgeCol)
-                            }
-                        }
-                    }
-
-                    // Pass 2: Smooth cel-shaded crimson mantle lobe (no bright yellow dots or spiky noise)
-                    for (let i = 0; i < lobePts.length; i++) {
-                        const pt = lobePts[i]
-                        const f = i / Math.max(1, lobePts.length - 1)
-                        const isBandSeam = f > 0.2 && f < 0.85 && i === Math.floor(lobePts.length * 0.52)
-                        for (let ox = -pt.halfW; ox <= pt.halfW; ox++) {
-                            const u = ox / Math.max(1, pt.halfW) // -1 (left) .. +1 (right)
-                            let col = spec.isFront ? P.carapaceMid : P.bodyMid
-                            if (isBandSeam) {
-                                col = u < -0.2 ? P.chitinEdge : P.bodyDeep
-                            } else if (bSign < 0) {
-                                // Left lobes catch moonlight cleanly along outer-left ridge
-                                if (u <= -0.68) col = f < 0.28 ? P.wetHighlight : P.carapaceHi
-                                else if (u <= -0.22) col = spec.isFront ? P.bodyRim : P.bodyLight
-                                else if (u <= 0.34) col = spec.isFront ? P.carapaceMid : P.bodyMid
-                                else if (u <= 0.72) col = P.bodyDark
-                                else col = P.bodyDeep
-                            } else {
-                                // Right lobes fall smoothly into rich obsidian-crimson shadow
-                                if (u <= -0.68) col = spec.isFront ? P.bodyRim : P.chitinEdge
-                                else if (u <= -0.18) col = spec.isFront ? P.bodyLight : P.carapaceMid
-                                else if (u <= 0.38) col = P.bodyMid
-                                else if (u <= 0.72) col = P.bodyDark
-                                else col = P.crownObsidian
-                            }
-                            if (f > 0.84) {
-                                col = mixPacked(col, P.bodyDeep, (f - 0.84) / 0.16 * 0.55)
-                            }
-                            plot(pt.px + ox, pt.py, dmgFlash > 0.12 ? mixPacked(col, P.eyeBright, dmgFlash * 0.55) : col)
-                        }
-                    }
-                }
-            }
-        }
-
-        if (!suppressWaterRefl) {
-            drawWaterlineFoam(headCx, hy, headHalfMax + 10, 1.0)
         }
     }
 
 
+    // Underwater reflection + severed sea splash only — above-water tentacle geometry renders at 3x HD
     const drawTargetedTentacle = (
         anchorX: number,
         anchorY: number,
@@ -35882,201 +39422,10 @@ function drawBloodKraken(
         sliceElapsed = -1,
         phase = 0,
         bendScale = 1,
-        thickMul = 1,
-        castPulse = 0
+        _thickMul = 1,
+        _castPulse = 0
     ) => {
         if (reach <= 0.03 && sliceElapsed < 0) return
-        const castAmt = Math.max(0, Math.min(1, castPulse))
-        const ctrlX = (anchorX + tipX) * 0.5 + curlSign * 16 * bendScale * scale
-        const ctrlY = (anchorY + tipY) * 0.5 - 4 * scale
-        const dist = Math.hypot(tipX - anchorX, tipY - anchorY)
-        const steps = Math.max(28, Math.round(dist * 1.5))
-        const effectiveReach = sliceElapsed >= 0 ? 1 : Math.min(1, reach)
-        const maxS = Math.max(2, Math.round(steps * effectiveReach))
-        const baseHalf = Math.max(2, Math.round(3.6 * thickMul * scale))
-
-        type SpinePt = {
-            px: number
-            py: number
-            nx: number
-            ny: number
-            rad: number
-            frac: number
-            sIdx: number
-            inClub: boolean
-        }
-
-        const spine: SpinePt[] = []
-        for (let s = 0; s <= maxS; s++) {
-            const f = s / steps
-            const inv = 1 - f
-            const wave = Math.sin(t * 3.4 + phase - f * 5.0) * (1.2 + f * 2.5) * scale
-            const tremor = tremorAmp > 0 ? Math.sin(t * 34 + phase + f * 9.0) * tremorAmp : 0
-            const fxPos = inv * inv * anchorX + 2 * inv * f * ctrlX + f * f * tipX + wave * 0.45 + tremor
-            const fyPos = inv * inv * anchorY + 2 * inv * f * ctrlY + f * f * tipY
-            const py = Math.round(fyPos)
-            if (py < 0) continue
-
-            const tx = 2 * inv * (ctrlX - anchorX) + 2 * f * (tipX - ctrlX)
-            const ty = 2 * inv * (ctrlY - anchorY) + 2 * f * (tipY - ctrlY)
-            const tLen = Math.hypot(tx, ty) || 1
-            const nx = (-ty / tLen) * curlSign
-            const ny = (tx / tLen) * curlSign
-
-            const localFrac = s / Math.max(1, steps)
-            const baseFlare = localFrac < 0.14 ? (1 - localFrac / 0.14) * 0.90 * scale : 0
-            let taper = (baseHalf * (1 - Math.pow(localFrac, 1.28)) + baseFlare) * Math.min(1, 0.45 + effectiveReach * 0.55)
-            let inClub = false
-            if (localFrac >= 0.68 && localFrac <= 0.90) {
-                const clubWave = Math.sin(((localFrac - 0.68) / 0.22) * Math.PI)
-                taper += clubWave * 1.55 * scale
-                inClub = clubWave > 0.4
-            }
-            const rad = Math.max(0, Math.round(taper))
-            spine.push({
-                px: Math.round(fxPos),
-                py,
-                nx,
-                ny,
-                rad,
-                frac: localFrac,
-                sIdx: s,
-                inClub,
-            })
-        }
-
-        const renderTentacleSegment = (
-            pts: SpinePt[],
-            drawHookTip: boolean,
-            bleedStartCap: boolean,
-            bleedEndCap: boolean
-        ) => {
-            if (pts.length === 0) return
-
-            for (let i = 0; i < pts.length; i++) {
-                const pt = pts[i]
-                const oR = pt.rad + 1
-                const oR2 = oR * oR + 0.35
-                for (let oy = -oR; oy <= oR; oy++) {
-                    if (!bleedStartCap && pt.py + oy > anchorY) continue
-                    for (let ox = -oR; ox <= oR; ox++) {
-                        if (ox * ox + oy * oy <= oR2) {
-                            plot(pt.px + ox, pt.py + oy, P.outline)
-                        }
-                    }
-                }
-            }
-
-            for (let i = 0; i < pts.length; i++) {
-                const pt = pts[i]
-                if (pt.rad === 0) {
-                    if (bleedStartCap || pt.py <= anchorY) {
-                        plot(pt.px, pt.py, pt.frac > 0.85 ? P.ivoryTip : P.carapaceMid)
-                    }
-                    continue
-                }
-                const isArmorSeam = pt.sIdx % 8 === 0 && pt.frac > 0.06 && pt.frac < 0.84 && !pt.inClub
-                const isArmorBevel = pt.sIdx % 8 === 1 && pt.frac > 0.06 && pt.frac < 0.84 && !pt.inClub
-                const isArmorRidge = pt.sIdx % 8 === 2 && pt.frac > 0.06 && pt.frac < 0.84 && !pt.inClub
-                const r2 = pt.rad * pt.rad + 0.35
-                for (let oy = -pt.rad; oy <= pt.rad; oy++) {
-                    if (!bleedStartCap && pt.py + oy > anchorY) continue
-                    for (let ox = -pt.rad; ox <= pt.rad; ox++) {
-                        if (ox * ox + oy * oy > r2) continue
-                        const nProj = ox * pt.nx + oy * pt.ny
-                        const castVeinWave = castAmt > 0.15 && Math.sin(pt.sIdx * 0.45 - t * 14 + phase) > 0.2
-                        let col = P.carapaceMid
-                        if (isArmorSeam && pt.rad >= 2) {
-                            col = nProj < -0.4 ? P.bodyDark : P.crownObsidian
-                        } else if (isArmorBevel && pt.rad >= 2 && nProj < 0.3) {
-                            col = nProj < -0.5 ? P.wetHighlight : nProj < -0.1 ? P.carapaceHi : P.chitinShine
-                        } else if (isArmorRidge && pt.rad >= 2 && nProj > -0.25) {
-                            col = P.chitinRidge
-                        } else if (pt.inClub && Math.abs(nProj) < 0.45) {
-                            col = castVeinWave && pt.sIdx % 3 === 0 ? P.runeCast : pt.sIdx % 4 === 0 ? P.mawMolten : P.chromaSpot
-                        } else if (nProj <= -(pt.rad - 0.55)) {
-                            col = pt.sIdx % 5 === 0 ? P.wetHighlight : P.carapaceHi
-                        } else if (nProj < -0.25) {
-                            col = pt.sIdx % 8 === 4 && pt.rad >= 2 ? P.chitinFacet : P.bodyLight
-                        } else if (nProj >= pt.rad - 0.55) {
-                            col = P.crownObsidian
-                        } else if (nProj > 0.25) {
-                            col = P.bodyDark
-                        } else if (pt.sIdx % 6 === 3 && pt.rad >= 2) {
-                            col = castAmt > 0.22 && castVeinWave ? (pt.sIdx % 12 === 3 ? P.runeCastCore : P.runeCast) : P.mawMolten
-                        } else if (((pt.px + pt.py + ox) & 3) === 0 && pt.rad >= 2) {
-                            col = P.bodyDark
-                        }
-                        plot(pt.px + ox, pt.py + oy, col)
-                    }
-                }
-
-                if (pt.rad >= 2 && pt.frac > 0.05 && pt.frac < 0.45 && pt.sIdx % 9 === 4) {
-                    const bx = pt.px + Math.round(pt.nx * Math.max(0, pt.rad - 1))
-                    const by = pt.py + Math.round(pt.ny * Math.max(0, pt.rad - 1))
-                    plot(bx, by, P.barnacleMid)
-                    plot(bx - curlSign, by, P.ivoryTip)
-                }
-            }
-
-            // Pass 3: Jagged chitinous dorsal barbs & staggered 3D concave hooked suckers
-            for (let i = 0; i < pts.length; i++) {
-                const pt = pts[i]
-                if (pt.rad >= 1) {
-                    if (pt.sIdx % (pt.inClub ? 4 : 6) === 3 && pt.frac > 0.09 && pt.frac < 0.87) {
-                        const bx0 = pt.px + Math.round(pt.nx * (pt.rad + 1))
-                        const by0 = pt.py + Math.round(pt.ny * (pt.rad + 1))
-                        plot(bx0, by0, P.hornBase)
-                        plot(bx0 + curlSign, by0 - 1, pt.rad >= 2 || pt.inClub ? P.ivoryTip : P.barnacleMid)
-                        plot(bx0 + curlSign, by0, P.outline)
-                        if (pt.rad >= 3) {
-                            plot(bx0 + curlSign * 2, by0 - 1, P.ivoryTip)
-                            plot(bx0 + curlSign * 3, by0 - 1, P.outline)
-                        }
-                    }
-                    if (pt.sIdx % (pt.inClub ? 4 : 5) === 1 && pt.frac > 0.05 && pt.frac < 0.88) {
-                        const sx = pt.px - Math.round(pt.nx * Math.max(1, pt.rad))
-                        const sy = pt.py - Math.round(pt.ny * Math.max(1, pt.rad))
-                        plot(sx, sy, pt.inClub || pt.sIdx % 10 === 1 ? P.suckerHook : P.sucker)
-                        if (pt.rad >= 2) {
-                            plot(sx - curlSign, sy, pt.inClub ? P.ivoryTip : P.outline)
-                            plot(sx, sy + 1, P.suckerPit)
-                            plot(sx + curlSign, sy, P.suckerDim)
-                        }
-                    }
-                }
-            }
-
-            if (drawHookTip && pts.length > 4) {
-                const last = pts[pts.length - 1]
-                plot(last.px - curlSign, last.py - 1, P.ivoryTip)
-                plot(last.px - curlSign * 2, last.py, P.hornGroove)
-                plot(last.px - curlSign, last.py, P.outline)
-                plot(last.px + curlSign, last.py - 1, P.ivoryTip)
-                plot(last.px, last.py - 2, P.boneLight)
-            }
-
-            const drawSeveredCap = (capPt: SpinePt, isTopStump: boolean) => {
-                const capR = Math.max(1, capPt.rad)
-                for (let oy = -capR; oy <= capR; oy++) {
-                    for (let ox = -capR; ox <= capR; ox++) {
-                        if (ox * ox + oy * oy > capR * capR + 0.2) continue
-                        const isCore = ox === 0 && oy === 0
-                        plot(capPt.px + ox, capPt.py + oy, isCore ? P.boneLight : ox + oy <= 0 ? P.bodyRim : P.bodySpot)
-                    }
-                }
-                const dripShift = Math.floor(t * 14) % 4
-                plot(capPt.px, capPt.py + (isTopStump ? 2 + dripShift : 1 + dripShift), P.eyeGlow)
-                plot(capPt.px + curlSign, capPt.py + 1 + ((dripShift + 1) % 3), P.bodySpot)
-            }
-
-            if (bleedStartCap && pts.length > 1) {
-                drawSeveredCap(pts[0], false)
-            }
-            if (bleedEndCap && pts.length > 1) {
-                drawSeveredCap(pts[pts.length - 1], true)
-            }
-        }
 
         if (sliceElapsed < 0) {
             for (let dy = 1; dy <= 6; dy++) {
@@ -36086,14 +39435,30 @@ function drawBloodKraken(
                     plot(anchorX + rx + rShift, anchorY + dy, dy <= 2 ? P.reflDark : P.reflMid)
                 }
             }
-            renderTentacleSegment(spine, reach > 0.35, false, false)
-            drawWaterlineFoam(anchorX, anchorY, baseHalf + 4, 1.0)
             return
         }
 
-        // Severed Tentacle Sequence: Clean slice -> bleeding stump recoils + upper clawed piece falls into blood sea!
+        const ctrlX = (anchorX + tipX) * 0.5 + curlSign * 16 * bendScale * scale
+        const ctrlY = (anchorY + tipY) * 0.5 - 4 * scale
+        const dist = Math.hypot(tipX - anchorX, tipY - anchorY)
+        const steps = Math.max(28, Math.round(dist * 1.5))
+
+        const spine: Array<{ px: number; py: number }> = []
+        for (let s = 0; s <= steps; s++) {
+            const f = s / steps
+            const inv = 1 - f
+            const wave = Math.sin(t * 3.4 + phase - f * 5.0) * (1.2 + f * 2.5) * scale
+            const tremor = tremorAmp > 0 ? Math.sin(t * 34 + phase + f * 9.0) * tremorAmp : 0
+            const fxPos = inv * inv * anchorX + 2 * inv * f * ctrlX + f * f * tipX + wave * 0.45 + tremor
+            const fyPos = inv * inv * anchorY + 2 * inv * f * ctrlY + f * f * tipY
+            const py = Math.round(fyPos)
+            if (py < 0) continue
+            spine.push({ px: Math.round(fxPos), py })
+        }
+
+        if (spine.length < 2) return
         const cutIdx = Math.max(6, Math.min(spine.length - 6, Math.round(spine.length * 0.56)))
-        const cutPt = spine[cutIdx]
+        const cutPt = spine[Math.min(spine.length - 1, cutIdx)]
 
         const stumpRetract = Math.max(0, 1 - easeOutCubic(Math.min(1, sliceElapsed / 2.0)))
         const stumpCount = Math.round(cutIdx * stumpRetract)
@@ -36105,66 +39470,14 @@ function drawBloodKraken(
                     plot(anchorX + rx + rShift, anchorY + dy, dy <= 2 ? P.reflDark : P.reflMid)
                 }
             }
-            renderTentacleSegment(spine.slice(0, stumpCount), false, false, true)
-            drawWaterlineFoam(anchorX, anchorY, baseHalf + 4, 1.0)
         }
 
         const fallDropY = 0.5 * 68 * sliceElapsed * sliceElapsed
         const fallKnockX = -curlSign * 9 * Math.min(1.6, sliceElapsed)
-        const rotAng = -curlSign * Math.min(1.55, sliceElapsed * 1.25)
-        const cosR = Math.cos(rotAng)
-        const sinR = Math.sin(rotAng)
-        const upperTransformed: SpinePt[] = []
-        for (let i = cutIdx; i < spine.length; i++) {
-            const orig = spine[i]
-            const dx0 = orig.px - cutPt.px
-            const dy0 = orig.py - cutPt.py
-            const rx = dx0 * cosR - dy0 * sinR
-            const ry = dx0 * sinR + dy0 * cosR
-            const npx = Math.round(cutPt.px + fallKnockX + rx)
-            const npy = Math.round(cutPt.py + fallDropY + ry)
-            if (npy < 0 || npy > anchorY) continue
-            upperTransformed.push({
-                px: npx,
-                py: npy,
-                nx: orig.nx * cosR - orig.ny * sinR,
-                ny: orig.nx * sinR + orig.ny * cosR,
-                rad: orig.rad,
-                frac: orig.frac,
-                sIdx: orig.sIdx,
-                inClub: orig.inClub,
-            })
-        }
-        if (upperTransformed.length >= 2) {
-            renderTentacleSegment(upperTransformed, true, true, false)
-        }
         const cutFallY = cutPt.py + fallDropY
         if (cutFallY >= anchorY - 8 && cutFallY <= anchorY + 14) {
             const sp = Math.max(0.05, Math.min(0.95, (cutFallY - (anchorY - 8)) / 22))
             drawSplash(Math.round(cutPt.px + fallKnockX), anchorY, sp, Math.round(7 * scale))
-        }
-
-        if (sliceElapsed < 0.42) {
-            const slashU = sliceElapsed / 0.42
-            const slashAlpha = 1 - slashU
-            const C = SKY_CREATURE_PALETTE
-            if (sliceElapsed < 0.24) {
-                const sProg = sliceElapsed / 0.24
-                const span = Math.round(9 + sProg * 6)
-                for (let k = -span; k <= span; k++) {
-                    const sx = Math.round(cutPt.px + k * cutPt.nx)
-                    const sy = Math.round(cutPt.py + k * cutPt.ny - Math.cos((k / span) * Math.PI * 0.5) * 2)
-                    blendGlobalPx(sx, sy, Math.abs(k) < span * 0.55 ? C.auraCore : C.auraBright, (1 - sProg) * 0.95)
-                    blendGlobalPx(sx, sy + 1, C.auraMid, (1 - sProg) * 0.6)
-                }
-            }
-            for (let b = 0; b < 10; b++) {
-                const ang = (b / 10) * Math.PI * 2 + 0.35
-                const spd = 18 + (b % 3) * 11
-                const bx0 = Math.round(cutPt.px + Math.cos(ang) * spd * sliceElapsed)
-                const by0 = Math.round(cutPt.py + Math.sin(ang) * spd * sliceElapsed + 0.5 * 42 * sliceElapsed * sliceElapsed)
-                blendGlobalPx(bx0, by0, b % 3 === 0 ? P.eyeGlow : P.bodySpot, slashAlpha * 0.92)
-            }
         }
     }
 
@@ -36174,18 +39487,6 @@ function drawBloodKraken(
         const exitU = Math.max(0, Math.min(1, life.bloodExitAge / Math.max(0.5, life.bloodExitDur)))
         const sinkEnv = Math.max(0, 1 - easeOutCubic(Math.min(1, exitU / 0.56)))
         if (sinkEnv > 0.04) {
-            const exHead = pose.headVis * sinkEnv
-            const exLMid = Math.round(pose.lMidH * sinkEnv * scale)
-            const exRMid = Math.round(pose.rMidH * sinkEnv * scale)
-            const exLOut = Math.round(pose.lOuterH * sinkEnv * scale)
-            const exROut = Math.round(pose.rOuterH * sinkEnv * scale)
-            if (exLOut > 2) drawTentacle(kx + Math.round(pose.lOuterDx * scale), waterY, exLOut, 4.4 * scale, 2.7, 0.5, -1, 2, true)
-            if (exROut > 2) drawTentacle(kx + Math.round(pose.rOuterDx * scale), waterY, exROut, 4.4 * scale, 2.8, 2.3, 1, 2, true)
-            if (exLMid > 2) drawTentacle(kx + Math.round(pose.lMidDx * scale), waterY, exLMid, 3.2 * scale, 2.3, 0.4, -1, pose.lMidThick, false)
-            if (exRMid > 2) drawTentacle(kx + Math.round(pose.rMidDx * scale), waterY, exRMid, 3.2 * scale, 2.5, 2.1, 1, pose.rMidThick, false)
-            if (exHead > 0.04) {
-                drawHead(kx + Math.round(pose.headOffX * scale), waterY, exHead, false, 0, exitU > 0.25)
-            }
             drawWaterlineFoam(kx, waterY, Math.round((5 + sinkEnv * 11) * scale), 0.85 * sinkEnv)
         }
         for (let i = 0; i < life.krakenBubbles.length; i++) {
@@ -36208,373 +39509,16 @@ function drawBloodKraken(
     const fx = Math.round(life.flyerX)
     const fy = Math.round(life.flyerY)
     const grabSide: 1 | -1 = kx >= fx ? -1 : 1
-    const recoilTremor =
-        isEncounter && ek === "tentacle_snare" && eu >= 0.24 && eu < 0.74
-            ? eu < 0.44
-                ? 0.9
-                : (1 - (eu - 0.44) / 0.30) * 2.6
-            : isEncounter &&
-                ek === "abyssal_duel" &&
-                ((eu >= 0.30 && eu < 0.35) ||
-                    (eu >= 0.40 && eu < 0.45) ||
-                    (eu >= 0.53 && eu < 0.57) ||
-                    (eu >= 0.59 && eu < 0.63) ||
-                    (eu >= 0.65 && eu < 0.69) ||
-                    (eu >= 0.71 && eu < 0.75) ||
-                    (eu >= 0.77 && eu < 0.82))
-              ? 2.1
-              : isEncounter && ek === "kraken_ambush" && eu >= 0.58 && eu < 0.80
-                ? (1 - (eu - 0.58) / 0.22) * 2.5
-                : isEncounter && ek === "abyssal_cataclysm" && eu >= 0.48 && eu < 0.84
-                  ? eu >= 0.64
-                      ? 3.0 * (1 - (eu - 0.64) / 0.20)
-                      : 1.9
-                  : isEncounter && ek === "gate_barrage" && eu >= 0.12 && eu < 0.89
-                    ? eu >= 0.77
-                        ? 3.1 * (1 - (eu - 0.77) / 0.12)
-                        : Math.sin(eu * 210) > 0.2
-                          ? 1.7
-                          : 0.5
-                    : isEncounter && ek === "sovereign_astral_orrery" && eu >= 0.30 && eu < 0.88
-                      ? eu >= 0.58
-                          ? 4.4 * (1 - (eu - 0.58) / 0.30)
-                          : 1.5
-                      : isEncounter && ek === "sovereign_runic_cataclysm" && eu >= 0.30 && eu < 0.94
-                        ? eu >= 0.805
-                            ? 5.0 * (1 - (eu - 0.805) / 0.135)
-                            : eu >= 0.57
-                              ? 1.4 + ((eu - 0.57) / 0.235) * 1.8
-                              : Math.sin(eu * 96) > 0.15
-                                ? 2.1
-                                : 0.8
-                        : isEncounter && ek === "sovereign_orb_detonation" && eu >= 0.64 && eu < 0.88
-                          ? 5.2 * (1 - (eu - 0.64) / 0.24)
-                        : isEncounter && ek === "sovereign_apocalypse" && eu >= 0.36 && eu < 0.88
-                      ? eu >= 0.58
-                          ? (eu < 0.65 ? 5.2 : 4.4 * (1 - (eu - 0.58) / 0.30))
-                          : 1.4
-                      : isEncounter && ek === "sovereign_scythe_judgement" && ((eu >= 0.31 && eu < 0.505) || (eu >= 0.645 && eu < 0.88))
-                        ? eu >= 0.645
-                            ? (eu < 0.72 ? 5.4 : 4.2 * (1 - (eu - 0.645) / 0.235))
-                            : 2.3
-                        : isEncounter && ek === "abyssal_scythe" && eu >= 0.54 && eu < 0.86
-                      ? 3.5 * (1 - (eu - 0.54) / 0.32)
-                      : isEncounter && ek === "boomerang_orbit" && eu >= 0.49 && eu < 0.84
-                        ? eu >= 0.58
-                            ? 2.8 * (1 - (eu - 0.58) / 0.26)
-                            : 2.3
-                        : isEncounter && ek === "abyssal_blink_flurry" && eu >= 0.42 && eu < 0.84
-                          ? eu >= 0.68
-                              ? 3.2 * (1 - (eu - 0.68) / 0.16)
-                              : 1.8
-                          : isEncounter && ek === "crimson_eclipse_tempest" && eu >= 0.46 && eu < 0.85
-                            ? eu >= 0.63
-                                ? 3.5 * (1 - (eu - 0.63) / 0.22)
-                                : 1.7
-                            : isEncounter && ek === "kraken_abyssal_grasp" && eu >= 0.67 && eu < 0.78
-                              ? 2.9 * (1 - (eu - 0.67) / 0.11)
-                              : isEncounter && ek === "kraken_void_barrage" && eu >= 0.71 && eu < 0.84
-                                ? 3.3 * (1 - (eu - 0.71) / 0.13)
-                                : isEncounter && ek === "kraken_maelstrom_sigil" && eu >= 0.68 && eu < 0.80
-                                  ? 3.1 * (1 - (eu - 0.68) / 0.12)
-                                  : isEncounter && ek === "kraken_multicast_armageddon" && eu >= 0.70 && eu < 0.84
-                                    ? 3.5 * (1 - (eu - 0.70) / 0.14)
-                                    : isEncounter &&
-                                          (ek === "kraken_blood_monolith_eruption" ||
-                                              ek === "kraken_sigil_guillotine_snare" ||
-                                              ek === "kraken_abyssal_cyclone_phantasm" ||
-                                              ek === "kraken_eldritch_armory_rain") &&
-                                          eu >= 0.67 &&
-                                          eu < 0.83
-                                      ? 3.5 * (1 - (eu - 0.67) / 0.16)
-                                      : isEncounter && ek === "kraken_eldritch_vortex_tempest" && eu >= 0.68 && eu < 0.82
-                                        ? 3.4 * (1 - (eu - 0.68) / 0.14)
-                                        : isEncounter && ek === "kraken_necrotic_prism_cataclysm" && ((eu >= 0.44 && eu < 0.51) || (eu >= 0.70 && eu < 0.84))
-                                          ? eu >= 0.70
-                                              ? 3.6 * (1 - (eu - 0.70) / 0.14)
-                                              : 1.8
-                                          : isEncounter && (ek === "kraken_bloodstorm_orbitals" || ek === "kraken_ink_rune_cataclysm" || ek === "kraken_tentacle_swarm_ring") && eu >= 0.75 && eu < 0.90
-                                            ? 3.5 * (1 - (eu - 0.75) / 0.15)
-                                            : isEncounter && ek === "scythe_triple_combo" &&
-                                        ((eu >= 0.21 && eu < 0.28) ||
-                                            (eu >= 0.36 && eu < 0.44) ||
-                                            (eu >= 0.55 && eu < (life.scytheComboOutcome === "stunned" ? 0.68 : 0.62)))
-                                      ? eu >= 0.55
-                                          ? 3.6 * (1 - (eu - 0.55) / 0.13)
-                                          : 2.3
-                                      : isEncounter && ek === "kraken_combo_strings" && life.krakenComboOutcome === "riposte_stun" && eu >= 0.66 && eu < 0.78
-                                        ? 3.5 * (1 - (eu - 0.66) / 0.12)
-                                        : 0
+    const recoilTremor = getKrakenRecoilTremor(life, isEncounter, ek, eu)
     const moveDir: 1 | -1 = life.krakenDir
     const headX = kx + Math.round(pose.headOffX * scale)
 
     // Hide all Kraken body layers when defeated (calm Blood Moon ocean until the 30-second respawn completes!)
     const isDomainPocket = isEncounter && ek === "sovereign_domain_expansion" && life.domainMix > 0.45
-    const hideDefeatedKraken = life.krakenDefeated && (!isEncounter || (ek === "sovereign_domain_expansion" && eu >= 0.695))
+    const hideDefeatedKraken = life.krakenDefeated && (!isEncounter || (ek === "sovereign_domain_expansion" && eu >= 0.765))
 
-    if (isDomainPocket && !hideDefeatedKraken) {
-        // FULL-BODY UNCLIPPED KRAKEN WITH SYNCHRONIZED STRUGGLE KINEMATICS + COMPACT LOWER THORAX + 10 MASSIVE TENTACLES
-        const P_DOM = PORTAL_PALETTE
-        const { dkX, dkY } = getDomainKrakenKinematics(kx, artH, t, eu, scale)
-        const disProg = Math.max(0, Math.min(1, life.krakenDisintegrateProg))
-
-        // 2. Multi-Band Holy Combustion Disintegration & Incandescent Sear Shader across ALL pixels of the unclipped Kraken
-        const beamSear = eu >= 0.455 && eu < 0.705 ? Math.min(0.84, 0.34 + ((eu - 0.455) / 0.24) * 0.50) : 0
-        const modelTopY = dkY - Math.round(35 * scale)
-        const modelSpanY = Math.max(24, Math.round(108 * scale))
-        krakenPlotOverride = (pxX: number, pxY: number, col: number) => {
-            if (pxX < 0 || pxX >= artW || pxY < 0 || pxY >= artH) return
-            let outCol = col
-            if (disProg > 0.005) {
-                const yNorm = Math.max(0, Math.min(1, (pxY - modelTopY) / modelSpanY))
-                const radialFocus = Math.max(0, 1 - Math.abs(pxX - dkX) / Math.max(12, 62 * scale))
-                const nVal =
-                    hash(pxX, pxY, 73) * 0.44 +
-                    Math.abs(Math.sin(pxX * 0.42 + pxY * 0.28 - t * 3.0)) * 0.18 +
-                    (1 - yNorm) * 0.26 +
-                    (1 - radialFocus) * 0.12
-                const thresh = disProg * 1.24
-                if (thresh > nVal + 0.13) return
-                if (thresh > nVal + 0.04) {
-                    // Vaporizing white-cyan plasma edge
-                    outCol = ((pxX + pxY + Math.floor(t * 24)) & 1) === 0 ? P_DOM.steelEdge : P_DOM.runeCyanCore
-                } else if (thresh > nVal - 0.03) {
-                    // Molten solar gold sear rim
-                    outCol = ((pxX ^ pxY) & 1) === 0 ? P_DOM.goldWhite : P_DOM.goldBright
-                } else if (thresh > nVal - 0.10) {
-                    // Glowing ember fracture zone turning armor into glowing ash
-                    outCol = ((pxX + pxY) & 1) === 0 ? P_DOM.crimsonBright : P_DOM.goldMid
-                }
-            } else if (beamSear > 0.06 && Math.abs(pxX - dkX) < Math.round(28 * scale)) {
-                const isDarkLine = col === P.outline || col === P.abyssBlack
-                const mixFrac = (isDarkLine ? 0.22 : 0.60) * beamSear * (1 - Math.abs(pxX - dkX) / Math.max(6, 29 * scale))
-                outCol = mixPacked(col, P_DOM.steelEdge, mixFrac)
-            }
-            rawPlot(pxX, pxY, outCol)
-        }
-
-        // Helper to draw colossal textured cephalopod tentacles in void space (authentic monstrous length & outward sweep!)
-        const drawVoidTentacle = (
-            ax: number,
-            ay: number,
-            baseAngle: number,
-            totalLen: number,
-            curlDir: 1 | -1,
-            thick: number,
-            phase: number,
-            hasClub: boolean,
-            curveRate = 0.26,
-            sWaveAmp = 0.18,
-            tipCurl = 0.56,
-            pinFrac = 0,
-            landEu = 0.272
-        ) => {
-            const len = Math.max(12, Math.round(totalLen))
-            const steps = Math.max(len * 2 + 4, 34)
-            const ds = len / steps
-            const baseHalf = Math.max(1.6, (2.4 + (thick - 1) * 1.48) * scale)
-            const pts: Array<{ px: number; py: number; nx: number; ny: number; rad: number; frac: number; i: number; inClub: boolean }> = []
-            let fxT = ax
-            let fyT = ay
-            for (let i = 0; i <= steps; i++) {
-                const f = i / steps
-                const ang = evalVoidTentacleAngle(baseAngle, f, curlDir, phase, t, eu, curveRate, sWaveAmp, tipCurl, pinFrac, landEu)
-                const tx = Math.cos(ang)
-                const ty = Math.sin(ang)
-                const nx = -ty * curlDir
-                const ny = tx * curlDir
-                const baseFlare = f < 0.22 ? (1 - f / 0.22) * 2.1 * scale : 0
-                let taper = baseHalf * (1 - Math.pow(f, 1.50)) + baseFlare
-                let inClub = false
-                if (hasClub && f >= 0.60 && f <= 0.88) {
-                    const clubW = Math.sin(((f - 0.60) / 0.28) * Math.PI)
-                    taper += clubW * 1.85 * scale
-                    inClub = clubW > 0.40
-                }
-                const rad = f < 0.92 ? Math.max(1, Math.round(taper)) : Math.max(0, Math.round(taper))
-                pts.push({ px: Math.round(fxT), py: Math.round(fyT), nx, ny, rad, frac: f, i, inClub })
-                fxT += tx * ds
-                fyT += ty * ds
-            }
-
-            // Pass 1: Dark Abyssal Contiguous Outline
-            for (let i = 0; i < pts.length; i++) {
-                const pt = pts[i]
-                const oR = pt.rad + 1
-                const oR2 = oR * oR + 0.35
-                for (let oy = -oR; oy <= oR; oy++) {
-                    for (let ox = -oR; ox <= oR; ox++) {
-                        if (ox * ox + oy * oy <= oR2) {
-                            plot(pt.px + ox, pt.py + oy, P.outline)
-                        }
-                    }
-                }
-            }
-
-            // Pass 2: Segmented Chitin Armor Rings, Specular Carapace Bevels, Bioluminescent Vein Streaks & Barnacles
-            for (let i = 0; i < pts.length; i++) {
-                const pt = pts[i]
-                if (pt.rad === 0) {
-                    plot(pt.px, pt.py, pt.frac > 0.85 ? P.ivoryTip : P.carapaceHi)
-                    continue
-                }
-                const isArmorSeam = pt.i % 8 === 0 && pt.frac > 0.05 && pt.frac < 0.85 && !pt.inClub
-                const isArmorBevel = pt.i % 8 === 1 && pt.frac > 0.05 && pt.frac < 0.85 && !pt.inClub
-                const isArmorRidge = pt.i % 8 === 2 && pt.frac > 0.05 && pt.frac < 0.85 && !pt.inClub
-                const r2 = pt.rad * pt.rad + 0.35
-                for (let oy = -pt.rad; oy <= pt.rad; oy++) {
-                    for (let ox = -pt.rad; ox <= pt.rad; ox++) {
-                        if (ox * ox + oy * oy > r2) continue
-                        const nProj = ox * pt.nx + oy * pt.ny
-                        let col = P.carapaceMid
-                        if (isArmorSeam && pt.rad >= 2) {
-                            col = nProj < -0.4 ? P.bodyDark : P.crownObsidian
-                        } else if (isArmorBevel && pt.rad >= 2 && nProj < 0.35) {
-                            col = nProj < -0.45 ? P.wetHighlight : P.carapaceHi
-                        } else if (isArmorRidge && pt.rad >= 2 && nProj > -0.2) {
-                            col = P.chitinRidge
-                        } else if (pt.inClub && Math.abs(nProj) < 0.5) {
-                            col = pt.i % 4 === 0 ? P.mawMolten : P.chromaSpot
-                        } else if (nProj <= -(pt.rad - 0.65)) {
-                            col = pt.i % 4 === 0 ? P.wetHighlight : P.carapaceHi
-                        } else if (nProj < -0.22) {
-                            col = P.bodyLight
-                        } else if (nProj >= pt.rad - 0.65) {
-                            col = P.crownObsidian
-                        } else if (nProj > 0.32) {
-                            col = P.bodyDark
-                        } else if (pt.i % 5 === 2 && pt.rad >= 2 && Math.abs(nProj) <= 0.48) {
-                            col = pt.i % 10 === 2 ? P.mawMolten : P.veinGlow
-                        } else if (((pt.px + pt.py + ox) & 3) === 0 && pt.rad >= 2) {
-                            col = P.bodyDark
-                        }
-                        plot(pt.px + ox, pt.py + oy, col)
-                    }
-                }
-
-                // Encrusted Deep-Sea Barnacle Clusters on thick muscular proximal segments
-                if (pt.rad >= 2 && pt.frac > 0.04 && pt.frac < 0.46 && pt.i % 9 === 4) {
-                    const bx = pt.px + Math.round(pt.nx * Math.max(1, pt.rad - 1))
-                    const by = pt.py + Math.round(pt.ny * Math.max(1, pt.rad - 1))
-                    plot(bx, by, P.barnacleMid)
-                    plot(bx + 1, by, P.ivoryTip)
-                    plot(bx, by + 1, P.hornBase)
-                }
-
-                // Multi-pixel Ventral Sucker Cups with Dark Suction Pits & Razor Chitin Hooks
-                if (pt.rad >= 1 && pt.i % 5 === 2 && pt.frac > 0.05 && pt.frac < 0.89) {
-                    const sx = pt.px - Math.round(pt.nx * Math.max(1, pt.rad))
-                    const sy = pt.py - Math.round(pt.ny * Math.max(1, pt.rad))
-                    plot(sx, sy, P.sucker)
-                    if (pt.rad >= 2) {
-                        plot(sx, sy + 1, P.suckerPit)
-                        plot(sx - Math.round(pt.nx), sy - Math.round(pt.ny), P.suckerDim)
-                        if (pt.i % 10 === 2) {
-                            plot(sx - Math.round(pt.nx * 2), sy - Math.round(pt.ny * 2), P.suckerHook)
-                        }
-                    }
-                }
-
-                // Jagged Dorsal Bone Spurs along outer armor spine
-                if (pt.rad >= 2 && pt.i % 6 === 3 && pt.frac > 0.08 && pt.frac < 0.86) {
-                    const spx = pt.px + Math.round(pt.nx * (pt.rad + 1))
-                    const spy = pt.py + Math.round(pt.ny * (pt.rad + 1))
-                    plot(spx, spy, pt.i % 12 === 3 ? P.ivoryTip : P.boneLight)
-                    if (pt.rad >= 3) {
-                        plot(spx + Math.round(pt.nx), spy + Math.round(pt.ny), P.ivoryTip)
-                    }
-                }
-            }
-        }
-
-        const renderPair = (pairIdx: 0 | 1 | 2 | 3 | 4) => {
-            for (const side of [-1, 1] as const) {
-                const sp = getVoidTentacleSpec(pairIdx, side, dkX, dkY, scale, eu)
-                drawVoidTentacle(sp.ax, sp.ay, sp.baseAngle, sp.totalLen, sp.curlDir, sp.thick, sp.phase, sp.hasClub, sp.curveRate, sp.sWaveAmp, sp.tipCurl, sp.pinFrac, sp.landEu)
-            }
-        }
-
-        // Pairs 1..3 behind thorax (untethered draped -> yanked wide sequentially as each chain lands!)
-        renderPair(0)
-        renderPair(1)
-        renderPair(2)
-
-        // Continuous anatomical cephalopod muscular umbrella skirt & interbrachial webbing bridging head smoothly into all 10 radial tentacle roots
-        const neckHW = Math.max(8, Math.round(10.2 * scale))
-        const umbrellaHW = Math.max(11, Math.round(13.2 * scale))
-        const lowerH = Math.max(9, Math.round(11.4 * scale))
-        for (let row = 0; row <= lowerH; row++) {
-            const rf = row / lowerH
-            // Flared muscular chalice silhouette: matches head width at collar -> flares smoothly out over radial tentacle roots -> curves cleanly down into center belly
-            const silhouetteHW =
-                rf < 0.46
-                    ? neckHW + (umbrellaHW - neckHW) * Math.sin((rf / 0.46) * Math.PI * 0.5)
-                    : umbrellaHW * Math.cos(((rf - 0.46) / 0.54) * Math.PI * 0.42)
-            const hw = Math.max(3, Math.round(silhouetteHW))
-            const py = dkY + row - Math.round(2 * scale)
-            plot(dkX - hw - 1, py, P.outline)
-            plot(dkX + hw + 1, py, P.outline)
-
-            for (let dx = -hw; dx <= hw; dx++) {
-                const absDx = Math.abs(dx)
-                const nxU = dx / Math.max(1, hw)
-                const absNxU = Math.abs(nxU)
-                // Curved radial muscle ribs radiating cleanly down toward the 5 tentacle pairs (no gaps or harsh sawtooth!)
-                const ribWave = Math.cos(absNxU * Math.PI * 4.0)
-                const isBottomLip = row >= lowerH - 1 || (rf > 0.88 && ribWave < -0.35)
-
-                let col = P.carapaceMid
-                if (isBottomLip) {
-                    col = P.outline
-                } else if (dx <= -hw + 2 && rf < 0.82) {
-                    col = dx === -hw + 1 && (row & 1) === 0 ? P.wetHighlight : P.carapaceHi
-                } else if (dx >= hw - 2) {
-                    col = P.crownObsidian
-                } else if (dx >= hw - 4) {
-                    col = P.bodyDeep
-                } else if (rf < 0.22) {
-                    // Deep collar fold seamlessly tucked under the head chin
-                    col = absDx < hw * 0.5 ? P.bodyDark : P.bodyDeep
-                } else if (ribWave > 0.55) {
-                    // Raised muscular ridge flowing directly into each tentacle root
-                    col = dx <= 0 ? P.bodyLight : P.carapaceMid
-                } else if (ribWave < -0.55) {
-                    // Dark webbed valley between adjacent arm roots
-                    col = P.webbingDark
-                } else {
-                    col = dx <= 0 ? P.carapaceMid : P.bodyMid
-                }
-
-                // Subtle glowing sternum mark centered on the muscular mantle hub
-                if (rf >= 0.30 && rf <= 0.48 && absDx <= 1) {
-                    col = absDx === 0 ? P.eyeBright : P.mawMolten
-                }
-                plot(dkX + dx, py, col)
-            }
-        }
-
-        // Streamlined Compact Kraken Mantle Head flashing briefly on chain impacts and beam strike!
-        const krakenFlare = eu >= 0.08 && eu < 0.56
-        let hitFlash = 0
-        for (let idx = 0; idx < 10; idx++) {
-            const st = getVoidChainStep(idx, eu)
-            if (st.impactU >= 0 && st.impactU < 0.65) {
-                hitFlash = Math.max(hitFlash, Math.sin((st.impactU / 0.65) * Math.PI) * 0.60)
-            }
-        }
-        const krakenBlink = hitFlash > 0.38 || (eu >= 0.455 && eu < 0.56)
-        const beamFlash = eu >= 0.455 && eu < 0.705 ? Math.min(1, 0.35 + ((eu - 0.455) / 0.24) * 0.65) : 0
-        const krakenFlash = Math.max(hitFlash, beamFlash)
-        const domainCastLevel = eu >= 0.185 && eu < 0.295 ? Math.sin(((eu - 0.185) / 0.11) * Math.PI) * 0.92 : 0
-        drawHead(dkX, dkY, 1.0, krakenFlare, 0, krakenBlink, pose.roar, krakenFlash, 0, true, 0.68, domainCastLevel)
-
-        // Pair 4 (first to get snagged & yanked open) & Pair 5 (unchained & free-writhing)
-        renderPair(3)
-        renderPair(4)
-
-        // Restore raw plot so subsequent VFX and Front-Pass Divine Chains do not inherit Kraken dissolve/sear
-        krakenPlotOverride = null
-    } else if (!hideDefeatedKraken) {
+    // Domain pocket Kraken now renders exclusively via 3x HD drawHdKrakenModelOverlay; ocean pass handles water reflections & splashes
+    if (!isDomainPocket && !hideDefeatedKraken) {
 
     const krakenCastLevel = !hideDefeatedKraken ? getKrakenCastLevel(life) : 0
 
@@ -36614,39 +39558,6 @@ function drawBloodKraken(
         }
     }
 
-    // 1B. Basal Abyssal Flesh Webbing connecting the Kraken's tentacle roots & collar along the waterline
-    const webSpanRaw = Math.max(pose.lOuterH, pose.rOuterH, pose.lMidH, pose.rMidH, pose.headVis * 18)
-    if (webSpanRaw > 4.5) {
-        const webEnv = Math.min(1, webSpanRaw / 14)
-        const webHalf = Math.round((16 + webEnv * 11) * scale)
-        const webPeakH = Math.max(2, Math.round((4.5 + pose.roar * 2.2) * scale * webEnv))
-        for (let wx = -webHalf; wx <= webHalf; wx++) {
-            const wf = Math.abs(wx) / Math.max(1, webHalf)
-            // Twin scalloped webbing arches between outer-mid and mid-head roots
-            const arch = Math.max(0.18, Math.abs(Math.sin(wf * Math.PI * 2.2)))
-            const hCol = Math.max(1, Math.round(webPeakH * (1 - wf * 0.45) * arch))
-            const topY = waterY - hCol
-            if (topY >= 1) plot(kx + wx, topY, P.outline)
-            for (let wy = 0; wy < hCol; wy++) {
-                const py = waterY - wy
-                if (py < 1) continue
-                const isRib = Math.abs(wx) % 5 === 0
-                const isRuneNode = krakenCastLevel > 0.25 && isRib && wy === Math.floor(hCol * 0.5)
-                const col = isRuneNode
-                    ? P.runeCast
-                    : isRib
-                      ? wy === hCol - 1
-                          ? P.chitinFacet
-                          : P.chitinRidge
-                      : wy === hCol - 1
-                        ? P.velumEdge
-                        : wy === hCol - 2
-                          ? P.webbingMid
-                          : P.webbingDark
-                plot(kx + wx, py, col)
-            }
-        }
-    }
 
     // 2. Back-layer towering Kraken feeding-club tentacles & lower flanking arch coils
     if (pose.cArmH > 1.5) {
@@ -37818,6 +40729,73 @@ function drawBloodKraken(
             }
             if (eu >= 0.87 && eu < 0.96) {
                 drawSplash(kx, waterY, (eu - 0.87) / 0.09, Math.round(7 * scale))
+            }
+        } else if (ek === "sovereign_fireball_throw") {
+            const originNormFb = Math.max(0.22, Math.min(0.78, life.encounterOriginX / Math.max(1, artW)))
+            const anchorFocusNorm = Math.max(0.22, Math.min(0.78, originNormFb + life.encounterDashDir * 0.16))
+            const anchorKxBase = getKrakenMetrics(artW, artH, waterTop, anchorFocusNorm, 0.08).kx
+            const anchorKx = Math.max(22, Math.min(artW - 22, anchorKxBase * 0.35 + kx * 0.65))
+            const fbW = computeFireballThrowState(life.encounterOriginX, life.encounterOriginY, anchorKx, artW, hzTop, waterY, scale, life.encounterDashDir, eu, t)
+            if (eu < 0.14) {
+                drawSplash(kx, waterY, eu / 0.14, Math.round(7 * scale))
+            }
+            if ((fbW.isCharging && fbW.chargeU > 0.35) || fbW.isFlight) {
+                // Shimmering unified crimson fireball reflection across water (intensifies when full-charged & in flight)
+                const refX = Math.round(fbW.ballX)
+                const refEnv = fbW.isFlight ? 1.0 : (fbW.chargeU - 0.35) / 0.65
+                const cFireCore = pack(fbW.isFlight || fbW.chargeU >= 0.72 ? "#FFF1F2" : "#FDA4AF")
+                const cFireMid = pack("#FF2447")
+                const cFireRed = pack("#880D24")
+                const rwSpan = Math.round((4 + refEnv * 8) * scale)
+                for (let ox = -rwSpan; ox <= rwSpan; ox++) {
+                    for (let ry = 1; ry <= 4; ry++) {
+                        if (((refX + ox + ry + Math.floor(t * 14)) & 1) === 0) continue
+                        const ax = refX + ox + Math.round(Math.sin(t * 9 + ry + ox * 0.5) * 1.1)
+                        const ay = waterY + ry
+                        if (ax < 1 || ax >= artW - 1 || ay >= artH) continue
+                        const colRef = ry === 1 && Math.abs(ox) <= 3 ? cFireCore : ry <= 2 ? cFireMid : cFireRed
+                        blendGlobalPx(ax, ay, colRef, refEnv * (1 - ry * 0.19) * 0.72)
+                    }
+                }
+            }
+            if (eu >= 0.75 && eu < 0.96) {
+                const spU = (eu - 0.75) / 0.21
+                const blastX = Math.max(24, Math.min(artW - 24, Math.round(fbW.aimX)))
+                if (spU < 0.82) {
+                    const cPhase = spU / 0.82
+                    const cHalf = Math.max(5, Math.round((7.0 + Math.sin(Math.min(1, cPhase * 1.28) * Math.PI) * 19) * scale))
+                    const cDepth = Math.max(1, Math.round((1 - cPhase) * 5.2 * scale))
+                    const cAlpha = (1 - Math.pow(cPhase, 1.35)) * 0.96
+                    drawOrganicSeaCrater(blastX, waterY, cHalf, cDepth, cAlpha, P.bubbleShine, P.foamLight, P.outline)
+                }
+                if (spU < 0.90) {
+                    const wPhase = spU / 0.90
+                    const plumeArc = Math.sin(Math.pow(wPhase, 0.48) * Math.PI)
+                    const plumeAlpha = (wPhase < 0.10 ? wPhase / 0.10 : 1 - Math.pow((wPhase - 0.10) / 0.90, 1.22)) * 0.94
+                    const peakH = Math.max(4, Math.round(plumeArc * 25 * scale))
+                    const baseSplit = (5.5 + easeOutCubic(wPhase) * 16.5) * scale
+                    for (const sgn of [-1, 1] as const) {
+                        drawCurlingWavePlume(
+                            blastX,
+                            waterY,
+                            sgn,
+                            baseSplit,
+                            Math.round(14.5 * scale),
+                            peakH,
+                            7.2 * scale,
+                            plumeAlpha,
+                            P.bubbleShine,
+                            P.foamLight,
+                            P.foamMid,
+                            P.reflDark,
+                            961 + sgn,
+                        )
+                    }
+                }
+                const pushOut = easeOutCubic(Math.min(1, spU * 1.3))
+                drawSplash(blastX, waterY, Math.min(0.99, spU * 1.15), Math.round(21 * scale))
+                drawSplash(blastX - Math.round((14 + pushOut * 20) * scale), waterY, spU, Math.round(14 * scale))
+                drawSplash(blastX + Math.round((14 + pushOut * 20) * scale), waterY, spU, Math.round(14 * scale))
             }
         } else if (ek === "abyssal_scythe") {
             if (eu < 0.20) {
@@ -39453,28 +42431,26 @@ function drawBloodKraken(
             const aimY = Math.max(12, Math.min(waterY - 10, Math.round(hasLock ? life.krakenSpellAimY : fy)))
             const threatDir: 1 | -1 = hasLock ? life.krakenSpellThreatDir : ((headX >= aimX ? 1 : -1) as 1 | -1)
 
-            // 1. Summoned Giant Eldritch Saw-Eye Orb with Focused Ritual Seal -> Charges -> Fires Kraken Hyper-Beam into Scythe Guard! (u=0.20..0.72)
+            // 1. Middle-Eye Focused Ritual Seal -> Charges -> Fires Kraken Hyper-Beam directly from the Kraken's Third Eye! (u=0.20..0.72)
             if (u >= 0.20 && u < 0.72) {
                 const euSolo = (u - 0.20) / 0.52
-                const eyeSide: 1 | -1 = hasLock
-                    ? life.krakenSpellEyeSide
-                    : Math.abs(aimX - lSealX) >= Math.abs(aimX - rSealX)
-                      ? -1
-                      : 1
-                const eyeX = eyeSide < 0 ? lSealX : rSealX
-                const eyeY = Math.max(12, sideSealY - Math.round(7 * scale))
+                const headHArt = Math.max(17, 35 * scale)
+                const eyeX = headX
+                const eyeY = Math.round(waterY - headHArt * Math.max(0.08, life.krakenPose.headVis - 0.36))
                 const scX = Math.round(life.scytheSummoned ? life.scytheX : aimX + threatDir * 14)
                 const scY = Math.round(life.scytheSummoned ? life.scytheY : aimY + 1)
-                const openU = euSolo < 0.20 ? euSolo / 0.20 : euSolo > 0.84 ? Math.max(0, (1 - euSolo) / 0.16) : 1
-                const chargeU = euSolo < 0.28 ? euSolo / 0.28 : euSolo < 0.34 ? 1 : 0
-                const fireU = euSolo >= 0.28 && euSolo < 0.86 ? Math.min(1, (euSolo - 0.28) / 0.14) * (euSolo > 0.76 ? Math.max(0, (0.86 - euSolo) / 0.10) : 1) : 0
                 const eyeAlpha = env * (euSolo > 0.84 ? Math.max(0, (1 - euSolo) / 0.16) : 1)
-                drawKrakenMagicCircle(eyeX, eyeY, 16.5 * scale, scX - eyeX, scY - eyeY, 0.56, Math.min(1, euSolo * 4.0), -t * 4.5, eyeAlpha * 0.94, 4.3, true)
-                drawEldritchSawEyeOrb(eyeX, eyeY, 15.2 * scale, scX, scY, openU, chargeU, fireU, t * 1.45, eyeAlpha)
+                drawKrakenMagicCircle(eyeX, eyeY, 10.5 * scale, scX - eyeX, scY - eyeY, 0.56, Math.min(1, euSolo * 4.0), -t * 4.5, eyeAlpha * 0.88, 4.3, true)
                 if (euSolo < 0.30) {
                     const chU = Math.min(1, euSolo / 0.28)
-                    drawClashLightning(headX, waterY - 2, eyeX, eyeY, 3.1 + Math.floor(t * 18), P_GATE_SHARED.runeCyanCore, P_GATE_SHARED.crimsonBright, chU * eyeAlpha * 0.84, 2.5)
-                    drawHitStar(eyeX, eyeY, Math.round((4 + chU * 8) * scale), P_GATE_SHARED.goldWhite, P_GATE_SHARED.runeCyanCore, chU * eyeAlpha * 0.92)
+                    drawClashLightning(eyeX - 10 * scale, eyeY - 3 * scale, eyeX, eyeY, 3.1 + Math.floor(t * 18), P_GATE_SHARED.runeCyanCore, P_GATE_SHARED.crimsonBright, chU * eyeAlpha * 0.88, 2.2)
+                    drawClashLightning(eyeX + 10 * scale, eyeY - 3 * scale, eyeX, eyeY, 6.7 + Math.floor(t * 18), P_GATE_SHARED.runeCyanCore, P_GATE_SHARED.crimsonBright, chU * eyeAlpha * 0.88, 2.2)
+                    const ringR = (9.5 - chU * 7.2) * scale
+                    for (let ri = 0; ri < 16; ri++) {
+                        const ra = (ri / 16) * Math.PI * 2 - t * 5.6
+                        blendGlobalPx(Math.round(eyeX + Math.cos(ra) * ringR), Math.round(eyeY + Math.sin(ra) * ringR * 0.85), ri % 2 === 0 ? P_GATE_SHARED.goldWhite : P_GATE_SHARED.runeCyanCore, chU * eyeAlpha * 0.92)
+                    }
+                    drawHitStar(eyeX, eyeY, Math.round((3 + chU * 7.5) * scale), P_GATE_SHARED.goldWhite, P_GATE_SHARED.runeCyanCore, chU * eyeAlpha * 0.95)
                 }
                 if (euSolo >= 0.28 && euSolo < 0.86) {
                     const bU = (euSolo - 0.28) / 0.58
@@ -39489,7 +42465,7 @@ function drawBloodKraken(
                         const byD = (scY - eyeY) / dLen
                         const pX = -byD
                         const pY = bxD
-                        const mRad = (4.5 + easeOutCubic(muzU) * 9.5) * scale
+                        const mRad = (2.5 + easeOutCubic(muzU) * 9.0) * scale
                         for (let s = 0; s < 16; s++) {
                             const ma = (s / 16) * Math.PI * 2
                             const mpx = Math.round(eyeX + pX * Math.cos(ma) * mRad + bxD * Math.sin(ma) * mRad * 0.48)
@@ -39497,7 +42473,9 @@ function drawBloodKraken(
                             blendGlobalPx(mpx, mpy, s % 2 === 0 ? P_GATE_SHARED.goldWhite : P_GATE_SHARED.runeCyanCore, (1 - muzU) * eyeAlpha * 0.94)
                         }
                     }
-                    drawHyperVoidBeam(eyeX, eyeY, beamEndX, beamEndY, 2.7 * scale, fadeBeam * eyeAlpha * 0.98, 3.7, reach < 0.96)
+                    if (!(!scene.isDay && scene.isBlood && life.bloodTransDone)) {
+                        drawHyperVoidBeam(eyeX, eyeY, beamEndX, beamEndY, 2.7 * scale, fadeBeam * eyeAlpha * 0.98, 3.7, reach < 0.96)
+                    }
                     if (reach >= 0.94 && bU < 0.88) {
                         const hitP = Math.max(0.08, Math.min(0.95, (bU - 0.22) / 0.66))
                         const bladeAng = life.scytheSummoned ? life.scytheAng : threatDir >= 0 ? -Math.PI * 0.36 : -Math.PI * 0.64
@@ -44563,11 +47541,14 @@ function drawBloodKraken(
             const crownY = Math.max(10, waterY - Math.round(32 * scale))
             const cageX = Math.round(life.encounterOriginX)
             const cageY = Math.max(14, Math.min(hzTop - 14, Math.round(life.encounterOriginY)))
-            const lSealX = Math.max(16, headX - Math.round(28 * scale))
-            const rSealX = Math.min(artW - 16, headX + Math.round(28 * scale))
-            const sealY = Math.max(12, waterY - Math.round(23 * scale))
-            const mainEyeX = Math.max(18, Math.min(artW - 18, Math.round(headX + (cageX >= headX ? -18 : 18) * scale)))
-            const mainEyeY = Math.max(12, Math.round(crownY - 7 * scale))
+            const headHArt = Math.max(17, 35 * scale)
+            const headHalfArt = Math.max(8, 15.2 * scale)
+            const mainEyeX = headX
+            const mainEyeY = Math.round(waterY - headHArt * Math.max(0.08, life.krakenPose.headVis - 0.36))
+            const mainEyeOffX = Math.max(4, Math.round(headHalfArt * 0.44))
+            const lSealX = headX - mainEyeOffX
+            const rSealX = headX + mainEyeOffX
+            const sealY = Math.round(waterY - headHArt * Math.max(0.06, life.krakenPose.headVis - 0.598))
 
             if (eu >= 0.10 && eu < 0.68) {
                 const env = eu < 0.20 ? easeOutCubic((eu - 0.10) / 0.10) : eu > 0.60 ? Math.max(0, (0.68 - eu) / 0.08) : 1
@@ -44575,24 +47556,22 @@ function drawBloodKraken(
                 drawKrakenMagicCircle(crownX, waterY - 1, 18.0 * scale, 0, -1, 0.26, Math.min(1, (eu - 0.10) / 0.12), -t * 3.8, env * 0.92, 4.2, true)
             }
 
-            // Phase 1: Giant Great Saw-Eye Summon inside Grand Magic Seal -> Charges -> Fires Hyper-Beam into Decoy! (eu=0.14..0.50)
+            // Phase 1: Kraken Middle Eye Charges inside Focused Ritual Seal -> Fires Hyper-Beam into Decoy! (eu=0.14..0.50)
             if (eu >= 0.14 && eu < 0.50) {
                 const su = (eu - 0.14) / 0.36
-                const eyeOpen = su < 0.26 ? su / 0.26 : su > 0.84 ? Math.max(0, (1 - su) / 0.16) : 1
-                const eyeCharge = su < 0.36 ? su / 0.36 : su < 0.42 ? 1 : 0
-                const eyeFire = su >= 0.36 && su < 0.86 ? Math.min(1, (su - 0.36) / 0.14) * (su > 0.74 ? Math.max(0, (0.86 - su) / 0.12) : 1) : 0
                 const eyeFade = su > 0.84 ? Math.max(0, (1 - su) / 0.16) : 1
-                drawKrakenMagicCircle(mainEyeX, mainEyeY, 19.0 * scale, cageX - mainEyeX, cageY - mainEyeY, 0.56, Math.min(1, su * 3.8), t * 4.4, eyeFade * 0.96, 2.8, true)
-                if (Math.sin(t * 24) > -0.35) {
-                    drawClashLightning(crownX, waterY - 2, mainEyeX, mainEyeY, 3.2 + Math.floor(t * 16), P_GATE.runeCyanCore, P_GATE.crimsonBright, eyeFade * 0.76, 2.4)
-                }
-                drawEldritchSawEyeOrb(mainEyeX, mainEyeY, 18.0 * scale, cageX, cageY, eyeOpen, eyeCharge, eyeFire, t * 1.38, eyeFade)
+                drawKrakenMagicCircle(mainEyeX, mainEyeY, 11.5 * scale, cageX - mainEyeX, cageY - mainEyeY, 0.56, Math.min(1, su * 3.8), t * 4.4, eyeFade * 0.90, 2.8, true)
 
                 if (su < 0.38) {
                     const chU = Math.min(1, su / 0.36)
-                    drawClashLightning(mainEyeX - 13 * scale, mainEyeY + 5, mainEyeX, mainEyeY, 4.1 + Math.floor(t * 20), P_GATE.runeCyanCore, P_GATE.crimsonBright, chU * eyeFade * 0.90, 2.7)
-                    drawClashLightning(mainEyeX + 13 * scale, mainEyeY + 5, mainEyeX, mainEyeY, 7.3 + Math.floor(t * 20), P_GATE.runeCyanCore, P_GATE.crimsonBright, chU * eyeFade * 0.90, 2.7)
-                    drawHitStar(mainEyeX, mainEyeY, Math.round((5 + chU * 10) * scale), P_GATE.goldWhite, P_GATE.runeCyanCore, chU * eyeFade * 0.95)
+                    drawClashLightning(mainEyeX - 11 * scale, mainEyeY - 4 * scale, mainEyeX, mainEyeY, 4.1 + Math.floor(t * 20), P_GATE.runeCyanCore, P_GATE.crimsonBright, chU * eyeFade * 0.90, 2.3)
+                    drawClashLightning(mainEyeX + 11 * scale, mainEyeY - 4 * scale, mainEyeX, mainEyeY, 7.3 + Math.floor(t * 20), P_GATE.runeCyanCore, P_GATE.crimsonBright, chU * eyeFade * 0.90, 2.3)
+                    const ringR = (10.5 - chU * 8.2) * scale
+                    for (let ri = 0; ri < 18; ri++) {
+                        const ra = (ri / 18) * Math.PI * 2 + t * 5.2
+                        blendGlobalPx(Math.round(mainEyeX + Math.cos(ra) * ringR), Math.round(mainEyeY + Math.sin(ra) * ringR * 0.85), ri % 2 === 0 ? P_GATE.goldWhite : P_GATE.runeCyanCore, chU * eyeFade * 0.92)
+                    }
+                    drawHitStar(mainEyeX, mainEyeY, Math.round((4 + chU * 9) * scale), P_GATE.goldWhite, P_GATE.runeCyanCore, chU * eyeFade * 0.95)
                 }
 
                 if (eu >= 0.27 && eu < 0.48) {
@@ -44608,7 +47587,7 @@ function drawBloodKraken(
                         const byD = (cageY - mainEyeY) / dLen
                         const pX = -byD
                         const pY = bxD
-                        const mRad = (5 + easeOutCubic(muzU) * 11) * scale
+                        const mRad = (3 + easeOutCubic(muzU) * 10) * scale
                         for (let s = 0; s < 16; s++) {
                             const ma = (s / 16) * Math.PI * 2
                             const mpx = Math.round(mainEyeX + pX * Math.cos(ma) * mRad + bxD * Math.sin(ma) * mRad * 0.48)
@@ -44616,7 +47595,9 @@ function drawBloodKraken(
                             blendGlobalPx(mpx, mpy, s % 2 === 0 ? P_GATE.goldWhite : P_GATE.runeCyanCore, (1 - muzU) * eyeFade * 0.96)
                         }
                     }
-                    drawHyperVoidBeam(mainEyeX, mainEyeY, curX, curY, 3.3 * scale, beamFade * 0.98, 3.1, reach < 0.96)
+                    if (!(!scene.isDay && scene.isBlood && life.bloodTransDone)) {
+                        drawHyperVoidBeam(mainEyeX, mainEyeY, curX, curY, 3.1 * scale, beamFade * 0.98, 3.1, reach < 0.96)
+                    }
                     if (eu >= 0.405) {
                         const hitU = (eu - 0.405) / 0.08
                         drawClashBurst(cageX, cageY, hitU, 26 * scale, 5.4, 0.99)
@@ -44628,27 +47609,18 @@ function drawBloodKraken(
                 }
             }
 
-            // Phase 2: Twin Sentinel Saw-Eyes snap open on Kraken's flanks inside Linked Focused Seals & fire Hyper-Beams -> Split Off Scythe! (eu=0.46..0.67)
+            // Phase 2: Kraken's Twin Main Eyes fire converging Hyper-Beams -> Split Off Scythe! (eu=0.46..0.67)
             if (eu >= 0.46 && eu < 0.67) {
                 const vu = (eu - 0.46) / 0.21
-                const twinOpen = vu < 0.22 ? vu / 0.22 : vu > 0.82 ? Math.max(0, (1 - vu) / 0.18) : 1
-                const twinCharge = vu < 0.26 ? vu / 0.26 : 0
-                const twinFire = vu >= 0.24 ? Math.min(1, (vu - 0.24) / 0.16) * (vu > 0.80 ? Math.max(0, (1 - vu) / 0.20) : 1) : 0
                 const twinFade = vu > 0.82 ? Math.max(0, (1 - vu) / 0.18) : 1
                 const scX = Math.round(life.scytheSummoned ? life.scytheX : fx + threatDir * 15)
                 const scY = Math.round(life.scytheSummoned ? life.scytheY : fy + 1.5)
-                drawKrakenMagicCircle(lSealX, sealY, 13.8 * scale, scX - lSealX, scY - sealY, 0.56, Math.min(1, vu * 4.2), -t * 4.6, twinFade * 0.96, 1.9, true)
-                drawKrakenMagicCircle(rSealX, sealY, 13.8 * scale, scX - rSealX, scY - sealY, 0.56, Math.min(1, vu * 4.2), t * 4.6, twinFade * 0.96, 4.7, true)
-                if (Math.sin(t * 24) > -0.35) {
-                    drawClashLightning(crownX, waterY - 2, lSealX, sealY, 2.1 + Math.floor(t * 16), P_GATE.runeCyanCore, P_GATE.crimsonBright, twinFade * 0.78, 2.2)
-                    drawClashLightning(crownX, waterY - 2, rSealX, sealY, 6.4 + Math.floor(t * 16), P_GATE.runeCyanCore, P_GATE.crimsonBright, twinFade * 0.78, 2.2)
-                }
-                drawEldritchSawEyeOrb(lSealX, sealY, 12.8 * scale, scX, scY, twinOpen, twinCharge, twinFire, -t * 1.65, twinFade)
-                drawEldritchSawEyeOrb(rSealX, sealY, 12.8 * scale, scX, scY, twinOpen, twinCharge, twinFire, t * 1.65 + 1.2, twinFade)
+                drawKrakenMagicCircle(lSealX, sealY, 6.2 * scale, scX - lSealX, scY - sealY, 0.56, Math.min(1, vu * 4.2), -t * 4.6, twinFade * 0.86, 1.9, true)
+                drawKrakenMagicCircle(rSealX, sealY, 6.2 * scale, scX - rSealX, scY - sealY, 0.56, Math.min(1, vu * 4.2), t * 4.6, twinFade * 0.86, 4.7, true)
                 if (vu < 0.26) {
                     const ch2 = vu / 0.26
-                    drawHitStar(lSealX, sealY, Math.round((4 + ch2 * 6) * scale), P_GATE.goldWhite, P_GATE.runeCyanCore, ch2 * twinFade * 0.92)
-                    drawHitStar(rSealX, sealY, Math.round((4 + ch2 * 6) * scale), P_GATE.goldWhite, P_GATE.runeCyanCore, ch2 * twinFade * 0.92)
+                    drawHitStar(lSealX, sealY, Math.round((3 + ch2 * 5) * scale), P_GATE.goldWhite, P_GATE.runeCyanCore, ch2 * twinFade * 0.92)
+                    drawHitStar(rSealX, sealY, Math.round((3 + ch2 * 5) * scale), P_GATE.goldWhite, P_GATE.runeCyanCore, ch2 * twinFade * 0.92)
                 }
                 if (vu >= 0.24) {
                     const b2U = (vu - 0.24) / 0.76
@@ -44662,7 +47634,7 @@ function drawBloodKraken(
                             const byD = (scY - sealY) / dL
                             const pX = -byD
                             const pY = bxD
-                            const mRad = (4 + easeOutCubic(muzU) * 8) * scale
+                            const mRad = (2.5 + easeOutCubic(muzU) * 7) * scale
                             for (let s = 0; s < 14; s++) {
                                 const ma = (s / 14) * Math.PI * 2
                                 const mpx = Math.round(sxE + pX * Math.cos(ma) * mRad + bxD * Math.sin(ma) * mRad * 0.48)
@@ -44671,8 +47643,10 @@ function drawBloodKraken(
                             }
                         }
                     }
-                    drawHyperVoidBeam(lSealX, sealY, lSealX + (scX - lSealX) * reach, sealY + (scY - sealY) * reach, 2.6 * scale, fade2 * 0.98, 4.3, reach < 0.96)
-                    drawHyperVoidBeam(rSealX, sealY, rSealX + (scX - rSealX) * reach, sealY + (scY - sealY) * reach, 2.6 * scale, fade2 * 0.98, 7.9, reach < 0.96)
+                    if (!(!scene.isDay && scene.isBlood && life.bloodTransDone)) {
+                        drawHyperVoidBeam(lSealX, sealY, lSealX + (scX - lSealX) * reach, sealY + (scY - sealY) * reach, 2.3 * scale, fade2 * 0.98, 4.3, reach < 0.96)
+                        drawHyperVoidBeam(rSealX, sealY, rSealX + (scX - rSealX) * reach, sealY + (scY - sealY) * reach, 2.3 * scale, fade2 * 0.98, 7.9, reach < 0.96)
+                    }
                     if (reach >= 0.94) {
                         const pu = Math.max(0.06, Math.min(0.96, (b2U - 0.12) / 0.88))
                         const bladeAng = life.scytheSummoned ? life.scytheAng : threatDir >= 0 ? -Math.PI * 0.36 : -Math.PI * 0.64
@@ -45288,50 +48262,12 @@ function drawBloodKraken(
                 }
             }
 
-            // Act 1B (0.195..0.290): Defiant Kraken Fires Pre-Chain Void Orbs & Abyssal Spire Inside Pocket Dimension -> Sovereign Guards & Blinks!
-            if (eu >= 0.195 && eu < 0.290) {
-                const dCU = (eu - 0.195) / 0.095
-                const dFade = Math.sin(dCU * Math.PI) * 0.96
-                const threatDir = (dkX >= fx ? 1 : -1) as 1 | -1
-                const kHeadDomY = Math.max(18, dkY - Math.round(10 * scale))
-                drawKrakenMagicCircle(dkX, kHeadDomY, 13.5 * scale, fx - dkX, fy - kHeadDomY, 0.54, Math.min(1, dCU * 3.0), t * 3.8, dFade, 6.1, true)
-                drawAbyssalCrystalSpire(
-                    dkX - threatDir * Math.round(12 * scale),
-                    dkY + Math.round(6 * scale),
-                    Math.round((dkX + fx) * 0.52),
-                    Math.max(14, fy + 6),
-                    3.2 * scale,
-                    Math.min(1, dCU * 1.45),
-                    t * 3.0,
-                    dFade,
-                    3
-                )
-                const domOrbs = [0.20, 0.235]
-                for (let b = 0; b < domOrbs.length; b++) {
-                    const fu = (eu - domOrbs[b]) / 0.028
-                    if (fu < 0 || fu >= 2.6) continue
-                    const txD = Math.max(18, Math.min(artW - 18, fx + threatDir * 10))
-                    const tyD = fy + 1 - b * 2
-                    const dxD = txD - dkX
-                    const dyD = tyD - kHeadDomY
-                    const lenD = Math.hypot(dxD, dyD) || 1
-                    if (fu < 1.0) {
-                        const accelU = Math.pow(fu, 1.35)
-                        drawEldritchVoidOrb(dkX + dxD * accelU, kHeadDomY + dyD * accelU, dxD / lenD, dyD / lenD, 2.5 * scale, 18 * scale, t + b, 0.98)
-                    } else {
-                        const pu = (fu - 1.0) / 1.6
-                        drawParryGuardVfx(txD, tyD, threatDir, Math.min(0.98, pu), 1.0, 7.2 + b * 1.9)
-                        drawClashBurst(txD, tyD, Math.min(0.98, pu), 15 * scale, 4.7 + b, 0.96)
-                    }
-                }
-            }
-
-            // Act 3 (0.365..0.755): Multi-Layer Celestial Magic Circles -> Pre-Strike Aiming -> Colossal Divine Beam
-            if (eu >= 0.365 && eu < 0.755) {
+            // Act 3 (0.515..0.825): Multi-Layer Celestial Magic Circles -> Pre-Strike Aiming -> Colossal Divine Beam
+            if (eu >= 0.515 && eu < 0.825) {
                 const zenY = Math.max(9, Math.round(artH * 0.085))
-                const crownY = Math.max(zenY + Math.round(13 * scale), dkY - Math.round(22 * scale))
+                const crownY = Math.max(zenY + Math.round(13 * scale), dkY - Math.round(52 * scale))
                 const impBaseY = artH - 5
-                const gateOpen = eu < 0.410 ? easeOutCubic((eu - 0.365) / 0.045) : eu > 0.710 ? Math.max(0, 1 - (eu - 0.710) / 0.045) : 1
+                const gateOpen = eu < 0.550 ? easeOutCubic((eu - 0.515) / 0.035) : eu > 0.785 ? Math.max(0, 1 - (eu - 0.785) / 0.040) : 1
                 const gateRad = (36 + gateOpen * 19) * scale
 
                 // 1. Grand Zenith Gate Circle with Wing Flanks + Inner Focus Ring
@@ -45346,27 +48282,27 @@ function drawBloodKraken(
                         blendGlobalPx(wx, wy + 1, P_DOM.goldBright, gateOpen * (1 - fU * 0.35) * 0.78)
                     }
                 }
-                if (eu >= 0.380 && eu < 0.750) {
-                    const innerOpen = eu < 0.420 ? easeOutCubic((eu - 0.380) / 0.040) : eu > 0.705 ? Math.max(0, 1 - (eu - 0.705) / 0.045) : 1
+                if (eu >= 0.525 && eu < 0.820) {
+                    const innerOpen = eu < 0.558 ? easeOutCubic((eu - 0.525) / 0.033) : eu > 0.780 ? Math.max(0, 1 - (eu - 0.780) / 0.040) : 1
                     drawDivineSummonCircle(dkX, zenY + Math.round(5 * scale), gateRad * 0.54, 0, 1, 0.32, innerOpen, -t * 3.1, innerOpen * 0.88, false)
                 }
 
                 // 2. Kraken Crown Binding Seal Circle hovering just above Kraken's horns
-                if (eu >= 0.392 && eu < 0.745) {
-                    const crownOpen = eu < 0.432 ? easeOutCubic((eu - 0.392) / 0.040) : eu > 0.700 ? Math.max(0, 1 - (eu - 0.700) / 0.045) : 1
+                if (eu >= 0.534 && eu < 0.816) {
+                    const crownOpen = eu < 0.566 ? easeOutCubic((eu - 0.534) / 0.032) : eu > 0.776 ? Math.max(0, 1 - (eu - 0.776) / 0.040) : 1
                     drawDivineSummonCircle(dkX, crownY, (26 + crownOpen * 8) * scale, 0, 1, 0.32, crownOpen, -t * 3.4, crownOpen * 0.92, false)
                 }
 
                 // 3. Abyss Floor Impact Seal Circle beneath Kraken
-                if (eu >= 0.408 && eu < 0.738) {
-                    const floorOpen = eu < 0.445 ? easeOutCubic((eu - 0.408) / 0.037) : eu > 0.695 ? Math.max(0, 1 - (eu - 0.695) / 0.043) : 1
-                    const beamRampFloor = eu >= 0.455 ? smoothstep01(Math.min(1, (eu - 0.455) / 0.225)) : 0
+                if (eu >= 0.545 && eu < 0.810) {
+                    const floorOpen = eu < 0.576 ? easeOutCubic((eu - 0.545) / 0.031) : eu > 0.772 ? Math.max(0, 1 - (eu - 0.772) / 0.038) : 1
+                    const beamRampFloor = eu >= 0.580 ? smoothstep01(Math.min(1, (eu - 0.580) / 0.175)) : 0
                     drawDivineSummonCircle(dkX, impBaseY - 1, (31 + floorOpen * 6 + beamRampFloor * 19) * scale, 0, 1, 0.28, floorOpen, -t * 2.8, floorOpen * 0.95, true)
                 }
 
-                // 4. Pre-Strike Celestial Targeting Needle & Spiraling Focus Threads snap down through all 3 circles (0.435..0.460)
-                if (eu >= 0.435 && eu < 0.460) {
-                    const aimU = (eu - 0.435) / 0.025
+                // 4. Pre-Strike Celestial Targeting Needle & Spiraling Focus Threads snap down through all 3 circles (0.562..0.585)
+                if (eu >= 0.562 && eu < 0.585) {
+                    const aimU = (eu - 0.562) / 0.023
                     const dropY = Math.round(zenY + easeOutCubic(Math.min(1, aimU * 1.25)) * (impBaseY - zenY))
                     const aimA = aimU < 0.8 ? 0.94 : (1 - (aimU - 0.8) / 0.2) * 0.94
                     for (let py = zenY; py <= dropY; py++) {
@@ -45380,11 +48316,11 @@ function drawBloodKraken(
                     }
                 }
 
-                // 5. Colossal 16-Bit Divine Punishment Beam erupts AFTER the magic circles charge & lock (0.455..0.725)
-                if (eu >= 0.455 && eu < 0.725) {
-                    const rampU = eu < 0.680 ? smoothstep01((eu - 0.455) / 0.225) : 1
-                    const flareBoost = eu < 0.490 ? Math.sin(((eu - 0.455) / 0.035) * Math.PI) * 5.2 : 0
-                    const beamFade = eu < 0.478 ? (eu - 0.455) / 0.023 : eu > 0.682 ? Math.max(0, 1 - (eu - 0.682) / 0.043) : 1
+                // 5. Colossal 16-Bit Divine Punishment Beam erupts AFTER the magic circles charge & lock (0.580..0.785)
+                if (eu >= 0.580 && eu < 0.785) {
+                    const rampU = eu < 0.748 ? smoothstep01((eu - 0.580) / 0.168) : 1
+                    const flareBoost = eu < 0.610 ? Math.sin(((eu - 0.580) / 0.030) * Math.PI) * 5.2 : 0
+                    const beamFade = eu < 0.600 ? (eu - 0.580) / 0.020 : eu > 0.748 ? Math.max(0, 1 - (eu - 0.748) / 0.037) : 1
                     const coreHW = (10.5 + rampU * 16.5 + flareBoost) * scale
                     const outerHW = coreHW * 1.58
                     const beamStartY = Math.max(0, zenY - 2)
@@ -45397,7 +48333,7 @@ function drawBloodKraken(
                         const edgeStep = Math.round(Math.sin(py * 0.30 - t * 44) * 1.6 + Math.cos(py * 0.17 - t * 28) * 1.1)
                         const activeCoreHW = Math.max(4, coreHW * funnel + edgeStep * 0.55)
                         const wLim = activeCoreHW * 1.54
-                        const overKraken = py >= dkY - Math.round(30 * scale) && py <= dkY + Math.round(48 * scale) && eu < 0.63
+                        const overKraken = py >= dkY - Math.round(62 * scale) && py <= dkY + Math.round(6 * scale) && eu < 0.63
                         const coreOpacityScale = overKraken ? 0.82 : 0.99
 
                         for (let ox = -ceilBeam; ox <= ceilBeam; ox++) {
@@ -45538,26 +48474,26 @@ function drawBloodKraken(
                     }
 
                     if (Math.sin(t * 26) > -0.55) {
-                        drawClashLightning(dkX - Math.round(coreHW * 0.85), beamStartY + 2, dkX + Math.round(coreHW * 0.75), dkY + Math.round(36 * scale), 11.4, P_DOM.steelEdge, P_DOM.runeCyanCore, beamFade * 0.96, 4.2)
-                        drawClashLightning(dkX + Math.round(coreHW * 0.85), beamStartY + 2, dkX - Math.round(coreHW * 0.75), dkY + Math.round(40 * scale), 15.8, P_DOM.divineIvory, P_DOM.goldBright, beamFade * 0.92, 4.0)
+                        drawClashLightning(dkX - Math.round(coreHW * 0.85), beamStartY + 2, dkX + Math.round(coreHW * 0.75), dkY - Math.round(14 * scale), 11.4, P_DOM.steelEdge, P_DOM.runeCyanCore, beamFade * 0.96, 4.2)
+                        drawClashLightning(dkX + Math.round(coreHW * 0.85), beamStartY + 2, dkX - Math.round(coreHW * 0.75), dkY - Math.round(10 * scale), 15.8, P_DOM.divineIvory, P_DOM.goldBright, beamFade * 0.92, 4.0)
                         drawClashLightning(dkX, beamStartY + 4, dkX + Math.round(Math.sin(t * 19) * coreHW * 0.9), artH - 8, 23.1, P_DOM.steelEdge, P_DOM.goldWhite, beamFade * 0.88, 3.6)
                     }
-                    drawHitStar(dkX, dkY + Math.round(2 * scale), Math.round(coreHW * 1.85), P_DOM.steelEdge, P_DOM.runeCyanCore, beamFade * 0.88)
+                    drawHitStar(dkX, dkY - Math.round(24 * scale), Math.round(coreHW * 1.85), P_DOM.steelEdge, P_DOM.runeCyanCore, beamFade * 0.88)
                     drawHitStar(dkX, impBaseY - 2, Math.round(coreHW * 1.65), P_DOM.steelEdge, P_DOM.goldBright, beamFade * 0.84)
                 }
             }
 
-            // Kraken Disintegration Vapor Sparks & Haunting Ash Embers fading into the silent dark Void pause (0.500..0.855)
-            if (eu >= 0.500 && eu < 0.855) {
+            // Kraken Disintegration Vapor Sparks & Haunting Ash Embers fading into the silent dark Void pause (0.610..0.865)
+            if (eu >= 0.610 && eu < 0.865) {
                 const ashCount = 148
-                const isAftermathOnly = eu >= 0.695
-                const ashWindow = eu < 0.555 ? (eu - 0.500) / 0.055 : eu > 0.760 ? Math.max(0, 1 - (eu - 0.760) / 0.095) : 1
+                const isAftermathOnly = eu >= 0.765
+                const ashWindow = eu < 0.655 ? (eu - 0.610) / 0.045 : eu > 0.790 ? Math.max(0, 1 - (eu - 0.790) / 0.075) : 1
                 for (let a = 0; a < ashCount; a++) {
                     const h1 = hash(a, 11, 5)
                     const h2 = hash(a, 29, 9)
                     const seedX = (h1 - 0.5) * (isAftermathOnly ? 92 : 114) * scale
                     const seedY = (h2 - 0.30) * (isAftermathOnly ? 86 : 96) * scale
-                    const lifeP = ((eu - 0.500) * (isAftermathOnly ? 1.35 : 2.35 + (a % 3) * 0.45) + hash(a, 3, 17)) % 1
+                    const lifeP = ((eu - 0.610) * (isAftermathOnly ? 1.35 : 2.35 + (a % 3) * 0.45) + hash(a, 3, 17)) % 1
                     const swirl = Math.sin(t * (isAftermathOnly ? 2.6 : 5.2) + a * 1.4) * (2.6 + lifeP * 8.5)
                     const radialDrift = Math.sign(seedX || 1) * lifeP * 9.5 * scale
                     const ax = Math.round(dkX + seedX + swirl + radialDrift)
@@ -45597,8 +48533,8 @@ function drawBloodKraken(
                         }
                     }
                 }
-                if (eu >= 0.690 && eu < 0.790) {
-                    const ghostU = (eu - 0.690) / 0.100
+                if (eu >= 0.760 && eu < 0.840) {
+                    const ghostU = (eu - 0.760) / 0.080
                     const ghostA = (1 - ghostU) * 0.72
                     for (let g = 0; g < 22; g++) {
                         const ga = (g / 22) * Math.PI * 2 + t * 1.4
@@ -45610,11 +48546,11 @@ function drawBloodKraken(
                 }
             }
 
-            // Act 4 (0.942..0.992): Sovereign Reality-Snap Platinum & Crimson Ash Dispersal
-            if (eu >= 0.942 && eu < 0.992) {
+            // Act 4 (0.972..0.996): Sovereign Reality-Snap Platinum & Crimson Ash Dispersal
+            if (eu >= 0.972 && eu < 0.996) {
                 const cCx = Math.round(fx)
                 const cCy = Math.round(fy)
-                const snapU = (eu - 0.942) / 0.050
+                const snapU = (eu - 0.972) / 0.024
                 const snapAlpha = (1 - snapU) * 0.94
                 for (let em = 0; em < 48; em++) {
                     const eAng = hash(em, 41, 7) * Math.PI * 2
@@ -46004,6 +48940,8 @@ export default function PixelArtNight(props: any) {
         const hdGateCtx = hdGateCanvas.getContext("2d")
         const hdCycloneCanvas = document.createElement("canvas")
         const hdCycloneCtx = hdCycloneCanvas.getContext("2d")
+        const hdKrakenCanvas = document.createElement("canvas")
+        const hdKrakenCtx = hdKrakenCanvas.getContext("2d")
 
         const initIsBlood = liveRef.current.mode !== "day" && liveRef.current.variant === "blood"
         const initSkipBlood = Boolean(liveRef.current.skipBloodTransition)
@@ -47476,10 +50414,10 @@ export default function PixelArtNight(props: any) {
                                 skyLife.domainMix = 0
                             } else if (eu < 0.182) {
                                 skyLife.domainMix = smoothstep01((eu - 0.110) / 0.072)
-                            } else if (eu < 0.892) {
-                                skyLife.domainMix = 1
                             } else if (eu < 0.946) {
-                                skyLife.domainMix = Math.max(0, 1 - smoothstep01((eu - 0.892) / 0.054))
+                                skyLife.domainMix = 1
+                            } else if (eu < 0.976) {
+                                skyLife.domainMix = Math.max(0, 1 - smoothstep01((eu - 0.946) / 0.030))
                             } else {
                                 skyLife.domainMix = 0
                             }
@@ -47487,15 +50425,15 @@ export default function PixelArtNight(props: any) {
                                 skyLife.krakenBubbles = []
                             }
 
-                            if (eu < 0.500) {
+                            if (eu < 0.610) {
                                 skyLife.krakenDisintegrateProg = 0
-                            } else if (eu < 0.695) {
-                                skyLife.krakenDisintegrateProg = smoothstep01((eu - 0.500) / 0.195)
+                            } else if (eu < 0.765) {
+                                skyLife.krakenDisintegrateProg = smoothstep01((eu - 0.610) / 0.155)
                             } else {
                                 skyLife.krakenDisintegrateProg = 1
                             }
 
-                            if (prevEu < 0.695 && eu >= 0.695) {
+                            if (prevEu < 0.765 && eu >= 0.765) {
                                 skyLife.krakenDefeated = true
                                 skyLife.krakenRespawnTimer = 30.0
                                 skyLife.krakenDisintegrateProg = 1
@@ -47507,29 +50445,36 @@ export default function PixelArtNight(props: any) {
                             const chainStruggle =
                                 eu >= 0.195 && eu < 0.315
                                     ? 1.95 + Math.abs(Math.sin(t * 22)) * 1.15
-                                    : eu >= 0.315 && eu < 0.435
+                                    : eu >= 0.315 && eu < 0.365
                                       ? 1.25
                                       : 0
+                            const siphonShake =
+                                eu >= 0.365 && eu < 0.535
+                                    ? eu < 0.505
+                                        ? 1.4 + ((eu - 0.365) / 0.140) * 2.8 + Math.abs(Math.sin(t * 24)) * 0.9
+                                        : 5.4 * Math.max(0, 1 - (eu - 0.505) / 0.030)
+                                    : 0
                             const holyBeamShake =
-                                eu >= 0.455 && eu < 0.725
-                                    ? eu < 0.490
-                                        ? 8.4 * (1 - (eu - 0.455) / 0.035) + 3.6
-                                        : eu < 0.680
-                                          ? 4.0 + ((eu - 0.490) / 0.190) * 5.2
-                                          : 8.6 * (1 - (eu - 0.680) / 0.045)
+                                eu >= 0.580 && eu < 0.785
+                                    ? eu < 0.610
+                                        ? 8.4 * (1 - (eu - 0.580) / 0.030) + 3.6
+                                        : eu < 0.748
+                                          ? 4.0 + ((eu - 0.610) / 0.138) * 5.2
+                                          : 8.6 * (1 - (eu - 0.748) / 0.037)
                                     : 0
                             const collapseShake =
-                                eu >= 0.855 && eu < 0.976
-                                    ? eu < 0.892
-                                        ? 1.1 + ((eu - 0.855) / 0.037) * 1.3
-                                        : eu < 0.942
-                                          ? 2.4 + ((eu - 0.892) / 0.050) * 2.2
-                                          : 7.2 * (1 - (eu - 0.942) / 0.034)
+                                eu >= 0.922 && eu < 0.992
+                                    ? eu < 0.946
+                                        ? 1.1 + ((eu - 0.922) / 0.024) * 1.3
+                                        : eu < 0.972
+                                          ? 2.4 + ((eu - 0.946) / 0.026) * 2.2
+                                          : 7.2 * (1 - (eu - 0.972) / 0.020)
                                     : 0
                             skyLife.screenShakeAmp = Math.max(
                                 mudraHum,
                                 pullBlast,
                                 chainStruggle,
+                                siphonShake,
                                 holyBeamShake,
                                 collapseShake,
                                 Math.max(0, skyLife.screenShakeAmp - realDt * 4.5)
@@ -47538,7 +50483,7 @@ export default function PixelArtNight(props: any) {
                             if (prevEu < 0.075 && eu >= 0.075) {
                                 spawnKrakenBubbleBurst(skyLife, scene.artW, scene.artH, scene.waterTop, 14, true)
                             }
-                            if (eu >= 0.515 && eu < 0.705) {
+                            if (eu >= 0.625 && eu < 0.775) {
                                 skyLife.encounterSmokeAcc += realDt
                                 while (skyLife.encounterSmokeAcc >= 0.07) {
                                     skyLife.encounterSmokeAcc -= 0.07
@@ -47928,6 +50873,13 @@ export default function PixelArtNight(props: any) {
                                 dodgeOffX = eu < 0.62 ? ad * 14 : ad * 14 * (1 - smoothstep01((eu - 0.62) / 0.06))
                             }
 
+                            // During the Grand Finale (0.60..0.95), glide Sovereign out to a commanding side vantage so they never get covered by the giant sword or magic circle!
+                            let finaleFlankX = 0
+                            if (eu >= 0.60 && eu < 0.95) {
+                                const flankIn = Math.min(1, (eu - 0.60) / 0.075)
+                                const flankOut = eu > 0.90 ? Math.max(0, (0.95 - eu) / 0.05) : 1
+                                finaleFlankX = -ad * 34 * smoothstep01(flankIn) * flankOut
+                            }
                             const ascend = eu >= 0.08 && eu < 0.88 ? Math.sin(((eu - 0.08) / 0.80) * Math.PI) * -4.2 : 0
                             const grandCmdY =
                                 eu >= 0.66 && eu < 0.75
@@ -47936,7 +50888,7 @@ export default function PixelArtNight(props: any) {
                                       ? -1.8 + smoothstep01(Math.min(1, (eu - 0.75) / 0.07)) * 2.6
                                       : 0
                             const gateOffsetX = Math.sin(t * 1.8) * 1.4
-                            skyLife.flyerX = Math.max(22, Math.min(scene.artW - 22, skyLife.encounterOriginX + dodgeOffX + gateOffsetX))
+                            skyLife.flyerX = Math.max(22, Math.min(scene.artW - 22, skyLife.encounterOriginX + dodgeOffX + finaleFlankX + gateOffsetX))
                             skyLife.flyerY = Math.max(24, Math.min(scene.hzTop - 22, skyLife.encounterOriginY + ascend + grandCmdY + Math.cos(t * 2.4) * 0.5))
                         } else if (ek === "sovereign_astral_orrery") {
                             // Scythe unsummoned -> Astrolabe weave & evasive warp-dodges against Kraken sky-whips -> Synchronized 5-beam Astral Nova!
@@ -48261,6 +51213,72 @@ export default function PixelArtNight(props: any) {
                             }
                             if (prevEu < 0.86 && eu >= 0.86) {
                                 spawnKrakenBubbleBurst(skyLife, scene.artW, scene.artH, scene.waterTop, 12, true)
+                            }
+                        } else if (ek === "sovereign_fireball_throw") {
+                            // CHARGED GIANT BLACK FIREBALL THROW: Charge in hand -> Lift overhead -> Aim Lock Pause -> Pull back & Whip Throw -> Meteor Impact Explosion!
+                            const chargeHum = eu >= 0.34 && eu < 0.64 ? ((eu - 0.34) / 0.30) * 0.92 : 0
+                            const throwSnap = eu >= 0.64 && eu < 0.695 ? 1.8 * (1 - (eu - 0.64) / 0.055) : 0
+                            const expQuake =
+                                eu >= 0.75 && eu < 0.93
+                                    ? eu < 0.80
+                                        ? 6.2
+                                        : 5.4 * Math.max(0, 1 - (eu - 0.80) / 0.13)
+                                    : 0
+                            skyLife.screenShakeAmp = Math.max(
+                                chargeHum,
+                                throwSnap,
+                                expQuake,
+                                Math.max(0, skyLife.screenShakeAmp - realDt * 4.8)
+                            )
+
+                            const originNormFb = Math.max(0.22, Math.min(0.78, skyLife.encounterOriginX / Math.max(1, scene.artW)))
+                            const anchorFocusNorm = Math.max(0.22, Math.min(0.78, originNormFb + skyLife.encounterDashDir * 0.16))
+                            const anchorMetrics = getKrakenMetrics(scene.artW, scene.artH, scene.waterTop, anchorFocusNorm, 0.08)
+                            const fbState = computeFireballThrowState(
+                                skyLife.encounterOriginX,
+                                skyLife.encounterOriginY,
+                                anchorMetrics.kx,
+                                scene.artW,
+                                scene.hzTop,
+                                anchorMetrics.baseWaterY,
+                                anchorMetrics.scale,
+                                skyLife.encounterDashDir,
+                                eu,
+                                t
+                            )
+                            skyLife.flyerX = fbState.figX
+                            skyLife.flyerY = fbState.figY
+                            skyLife.flyerDir = fbState.dir
+
+                            if (eu < 0.75) {
+                                skyLife.krakenTargetX = anchorFocusNorm
+                                skyLife.krakenTargetY = 0.08
+                            } else if (eu < 0.89) {
+                                skyLife.krakenTargetX = Math.max(0.16, Math.min(0.84, anchorFocusNorm + skyLife.encounterDashDir * 0.04))
+                                skyLife.krakenTargetY = 0.28
+                            } else {
+                                skyLife.krakenTargetX = anchorFocusNorm >= 0.5 ? 0.18 : 0.82
+                                skyLife.krakenTargetY = 0.58
+                            }
+
+                            if (prevEu < 0.08 && eu >= 0.08) {
+                                spawnKrakenBubbleBurst(skyLife, scene.artW, scene.artH, scene.waterTop, 10, true)
+                            }
+                            if (prevEu < 0.64 && eu >= 0.64) {
+                                skyLife.cloakLiftVel -= 10.5
+                                skyLife.cloakTrailVel -= skyLife.encounterDashDir * 9.5
+                            }
+                            if (prevEu < 0.75 && eu >= 0.75) {
+                                spawnKrakenSmokeBurst(skyLife, scene.artW, scene.artH, scene.waterTop, 18, 22, true)
+                                spawnKrakenBubbleBurst(skyLife, scene.artW, scene.artH, scene.waterTop, 22, true)
+                                skyLife.cloakLiftVel -= 10.0
+                            }
+                            if (eu >= 0.76 && eu < 0.92) {
+                                skyLife.encounterSmokeAcc += realDt
+                                while (skyLife.encounterSmokeAcc >= 0.11) {
+                                    skyLife.encounterSmokeAcc -= 0.11
+                                    spawnKrakenSmokeBurst(skyLife, scene.artW, scene.artH, scene.waterTop, 3, 16, false)
+                                }
                             }
                         } else if (ek === "abyssal_scythe") {
                             // Scythe summoning -> Kraken counter-orbs vs Sovereign Warp-Dodge -> Scythe Clash-Stop -> Water-Splitting Cleave!
@@ -49907,6 +52925,7 @@ export default function PixelArtNight(props: any) {
                                 ek === "sovereign_runic_cataclysm" ||
                                 ek === "sovereign_orb_detonation" ||
                                 ek === "sovereign_inferno_sweep" ||
+                                ek === "sovereign_fireball_throw" ||
                                 ek === "abyssal_scythe" ||
                                 ek === "boomerang_orbit" ||
                                 ek === "abyssal_blink_flurry" ||
@@ -51361,6 +54380,11 @@ export default function PixelArtNight(props: any) {
             } else if (upKind === "sovereign_inferno_sweep") {
                 upgradedPeak = 0
                 upgradedTintGold = false
+            } else if (upKind === "sovereign_fireball_throw") {
+                if (upEu >= 0.75 && upEu < 0.94) {
+                    upgradedPeak = Math.pow(1 - (upEu - 0.75) / 0.19, 1.2) * 1.14
+                    upgradedTintGold = false
+                }
             } else if (upKind === "abyssal_cataclysm" || upKind === "abyssal_scythe") {
                 const impT = upKind === "abyssal_cataclysm" ? 0.62 : 0.552
                 if (upEu >= impT && upEu < impT + 0.16) {
@@ -51450,10 +54474,12 @@ export default function PixelArtNight(props: any) {
                     ? Math.sin(((domEu - 0.110) / 0.052) * Math.PI) * 1.18
                     : domEu >= 0.162 && domEu < 0.198
                       ? Math.sin(((domEu - 0.162) / 0.036) * Math.PI) * 0.72
-                    : domEu >= 0.455 && domEu < 0.505
-                      ? Math.sin(((domEu - 0.455) / 0.050) * Math.PI) * 1.04
-                      : domEu >= 0.940 && domEu < 0.980
-                        ? Math.sin(((domEu - 0.940) / 0.040) * Math.PI) * 1.24
+                    : domEu >= 0.515 && domEu < 0.550
+                      ? Math.sin(((domEu - 0.515) / 0.035) * Math.PI) * 0.62
+                    : domEu >= 0.580 && domEu < 0.630
+                      ? Math.sin(((domEu - 0.580) / 0.050) * Math.PI) * 1.04
+                      : domEu >= 0.970 && domEu < 0.994
+                        ? Math.sin(((domEu - 0.970) / 0.024) * Math.PI) * 1.24
                         : 0
             )
             const puScreen =
@@ -51569,6 +54595,8 @@ export default function PixelArtNight(props: any) {
             if (!hideSprites) {
                 drawHdKrakenModelOverlay(
                     ctx,
+                    hdKrakenCanvas,
+                    hdKrakenCtx,
                     skyLife,
                     scene,
                     adv,
@@ -51576,8 +54604,7 @@ export default function PixelArtNight(props: any) {
                     drawX,
                     drawY,
                     drawW,
-                    drawH,
-                    texPx
+                    drawH
                 )
 
                 drawHdFlyerTrailOverlay(
