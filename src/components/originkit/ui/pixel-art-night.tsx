@@ -21380,24 +21380,36 @@ function drawHdCloneSwarmOverlay(
             }
         }
 
-        // Crimson-red electric plasma palette matching the reference GIF (deep blood glow -> scarlet -> hot rose -> white-hot core)
+        // High-contrast crimson-red energy aura palette (dark obsidian-blood rim -> abyssal crimson -> burning scarlet -> luminous coral-rose -> white-hot core)
+        const E_RIM = "#1F0309"
+        const E_SMOKE = "#450A0A"
         const E_DEEP = "#7F1D1D"
         const E_EDGE = "#B91C1C"
         const E_GLOW = "#FF1E42"
-        const E_ICE = "#FF6B8B"
+        const E_BRIGHT = "#FF3B5C"
+        const E_ICE = "#FF8FA3"
         const E_WHITE = "#FFF1F2"
-        const shockCharge = eu >= 0.51 && eu < 0.56 ? clamp01((eu - 0.51) / 0.05) : 0
-        const shockFull = eu >= 0.55 && eu < 0.76 ? 1 : eu >= 0.76 && eu < 0.84 ? Math.max(0, 1 - (eu - 0.76) / 0.08) : 0
-        const shockEnv = Math.max(shockCharge * 0.82, shockFull)
-        const shockTick = Math.floor(t * 28)
-        const shockBeat = shockFull > 0.1 ? (shockTick % 3 === 0 ? 1.0 : shockTick % 3 === 1 ? 0.82 : 0.52) : shockCharge * 0.68
+
+        // Aura Channel Timeline:
+        //   0.50..0.57: Crimson energy ignites in magic circles & flows smoothly down the whips to the Kraken bind collars
+        //   0.57..0.74: Full crimson aura coating wraps every whip & charges the Kraken restraints with building pressure
+        //   0.74..0.90: Synchronized detonation! Massive layered crimson energy explosion erupts on the Kraken
+        const auraIgnite = eu >= 0.50 ? clamp01((eu - 0.50) / 0.05) : 0
+        const auraFlowU = eu >= 0.51 && eu < 0.585 ? easeOutCubic(clamp01((eu - 0.51) / 0.075)) : eu >= 0.585 ? 1 : 0
+        const auraBuild = eu >= 0.585 && eu < 0.74 ? clamp01((eu - 0.585) / 0.155) : eu >= 0.74 ? 1 : 0
+        const auraDetFlash = eu >= 0.74 && eu < 0.81 ? Math.pow(1 - clamp01((eu - 0.74) / 0.07), 1.3) : 0
+        const auraFadeOut = eu >= 0.77 ? Math.max(0, 1 - (eu - 0.77) / 0.085) : 1
+        const auraEnv = auraIgnite * auraFadeOut
+        const auraPressure = Math.max(auraBuild, auraDetFlash)
+        const auraPulse = 0.84 + 0.16 * Math.sin(t * (12 + auraPressure * 10))
+        const auraTick = Math.floor(t * 24)
 
         const hash01 = (n: number) => {
-            const x = Math.sin(n * 127.1 + shockTick * 311.7) * 43758.5453
+            const x = Math.sin(n * 127.1 + auraTick * 311.7) * 43758.5453
             return x - Math.floor(x)
         }
 
-        // Crisp multi-layer Tao Mandala: platinum silver normally, shifting straight to burning CRIMSON RED while channeling electric shock!
+        // Crisp multi-layer Tao Mandala: platinum silver normally, shifting smoothly to burning CRIMSON AURA while channeling energy!
         const drawEldritchMandala = (
             cxS: number,
             cyS: number,
@@ -21406,34 +21418,36 @@ function drawHdCloneSwarmOverlay(
             alpha: number,
             tiltX: number,
             surge: number,
-            elecOvercharge = 0
+            auraOvercharge = 0
         ) => {
             if (alpha <= 0.03 || baseR < 2) return
-            const isCrimsonMode = elecOvercharge > 0.14
-            const r = baseR * (1 + surge * 0.20 + elecOvercharge * 0.10)
+            const isCrimsonMode = auraOvercharge > 0.12
+            const r = baseR * (1 + surge * 0.18 + auraOvercharge * 0.12)
             const rx = r * tiltX
             const ry = r
             const outerRingA = isCrimsonMode ? E_DEEP : W_OUTER
             const outerRingB = isCrimsonMode ? E_EDGE : W_HOT
-            const cRingA = isCrimsonMode ? (elecOvercharge > 0.58 ? E_WHITE : E_ICE) : (surge > 0.35 ? "#FFFFFF" : W_GOLD_HI)
+            const cRingA = isCrimsonMode ? (auraOvercharge > 0.62 ? E_WHITE : E_ICE) : (surge > 0.35 ? "#FFFFFF" : W_GOLD_HI)
             const cRingB = isCrimsonMode ? E_GLOW : (surge > 0.35 ? W_GOLD : W_HOT)
-            const innerRingA = isCrimsonMode ? (elecOvercharge > 0.52 ? "#FFFFFF" : E_ICE) : W_CORE
+            const innerRingA = isCrimsonMode ? (auraOvercharge > 0.50 ? "#FFFFFF" : E_ICE) : W_CORE
 
-            // Burning crimson outer plasma corona when the mandala switches to shock-channeling mode
+            // Smooth billowing crimson aura halo radiating around active channeling mandalas
             if (isCrimsonMode) {
-                drawRingPx(cxS, cyS, rx * 1.36, ry * 1.36, 18, E_GLOW, E_DEEP, alpha * Math.min(1, elecOvercharge * 0.85) * 0.72, rot * 1.8, 1)
+                const haloR = 1.34 + 0.12 * Math.sin(t * 14 + rot * 0.4) + auraOvercharge * 0.14
+                drawRingPx(cxS, cyS, rx * (haloR + 0.14), ry * (haloR + 0.14), 16, E_DEEP, E_EDGE, alpha * Math.min(1, auraOvercharge) * 0.46, -rot * 1.1, 1)
+                drawRingPx(cxS, cyS, rx * haloR, ry * haloR, 20, E_GLOW, E_ICE, alpha * Math.min(1, auraOvercharge * 0.9) * 0.68, rot * 1.6, 1)
             }
-            drawRingPx(cxS, cyS, rx * 1.18, ry * 1.18, 14, outerRingA, outerRingB, alpha * (isCrimsonMode ? 0.78 : 0.48), -rot * 0.8, 1)
+            drawRingPx(cxS, cyS, rx * 1.18, ry * 1.18, 14, outerRingA, outerRingB, alpha * (isCrimsonMode ? 0.80 : 0.48), -rot * 0.8, 1)
             drawRingPx(cxS, cyS, rx, ry, 24, cRingA, cRingB, alpha * 0.98, rot, 1)
-            drawRingPx(cxS, cyS, rx * 0.58, ry * 0.58, 14, innerRingA, cRingB, alpha * 0.90, -rot * 1.4, 1)
+            drawRingPx(cxS, cyS, rx * 0.58, ry * 0.58, 14, innerRingA, cRingB, alpha * 0.92, -rot * 1.4, 1)
 
             const sqR = 0.84
             for (let sq = 0; sq < 2; sq++) {
                 const a0 = rot * (sq === 0 ? 0.9 : -0.9) + sq * (Math.PI * 0.25)
                 const colSq = isCrimsonMode
-                    ? (sq === 0 ? (elecOvercharge > 0.55 ? "#FFFFFF" : E_ICE) : E_GLOW)
+                    ? (sq === 0 ? (auraOvercharge > 0.58 ? "#FFFFFF" : E_ICE) : E_GLOW)
                     : (sq === 0 ? (surge > 0.3 ? "#FFFFFF" : W_GOLD_HI) : W_HOT)
-                const aSq = alpha * (sq === 0 ? 0.90 : 0.78)
+                const aSq = alpha * (sq === 0 ? 0.92 : 0.80)
                 for (let v = 0; v < 4; v++) {
                     const angA = a0 + (v * Math.PI) / 2
                     const angB = a0 + ((v + 1) * Math.PI) / 2
@@ -21448,7 +21462,7 @@ function drawHdCloneSwarmOverlay(
                 }
             }
 
-            // Forged handle core igniting scarlet-white right inside the closed gauntlet fist during shock channeling
+            // Glowing crimson energy focus inside the closed gauntlet fist during aura channeling
             plotPx(cxS - px, cyS, isCrimsonMode ? E_GLOW : W_GOLD, alpha * 0.95, 1)
             plotPx(cxS + px, cyS, isCrimsonMode ? E_GLOW : W_GOLD, alpha * 0.95, 1)
             drawSparkX(cxS, cyS, surge > 0.3 || isCrimsonMode ? 3 : 2, "#FFFFFF", isCrimsonMode ? E_GLOW : W_GOLD, alpha * (0.94 + surge * 0.06))
@@ -21482,9 +21496,9 @@ function drawHdCloneSwarmOverlay(
                 prevX = bx
                 prevY = by
 
-                // Synchronized traveling platinum-white voltage pulse racing hand -> Kraken
-                const wavePhase = u * 9 - t * 20 + seed * 0.35
-                const isPulse = shockFull > 0.08 ? Math.sin(wavePhase) > 0.78 : Math.sin(wavePhase * 0.8) > 0.82
+                // Synchronized traveling platinum-white / crimson-energy pulse racing hand -> Kraken
+                const wavePhase = u * 9 - t * 18 + seed * 0.35
+                const isPulse = auraEnv > 0.08 ? Math.sin(wavePhase) > 0.72 : Math.sin(wavePhase * 0.8) > 0.82
                 const nearHandle = u < 0.15
                 const isTip = k >= steps - 1
                 const band = isYankGlow || isCrownWhip || thickBoost > 0.35 ? 2 : nearHandle || u < 0.7 ? 1 : 0
@@ -21510,11 +21524,11 @@ function drawHdCloneSwarmOverlay(
                 const cMain = isYankGlow || isPulse || nearHandle ? E_WHITE : u < 0.4 ? W_GOLD_HI : W_GOLD
                 plotPx(bx, by, isTip ? E_WHITE : cMain, alpha * (isPulse || nearHandle ? 1.0 : 0.95))
 
-                // 4. Sparse crisp silver spark drifting off the shaft
-                if (k > 2 && k < steps - 2 && ((k + shockTick + Math.floor(seed * 3)) % 27 === 0)) {
+                // 4. Sparse crisp spark drifting off the shaft
+                if (k > 2 && k < steps - 2 && ((k + auraTick + Math.floor(seed * 3)) % 29 === 0)) {
                     const shedSide = ((k * 7) & 1) === 0 ? 1 : -1
                     const shedOff = px * (1.7 + hash01(k + seed) * 1.2) * shedSide
-                    plotPx(bx + nx * shedOff, by + ny * shedOff - px * 0.35, isPulse ? E_WHITE : W_GOLD_HI, alpha * 0.65)
+                    plotPx(bx + nx * shedOff, by + ny * shedOff - px * 0.35, auraEnv > 0.2 ? E_ICE : isPulse ? E_WHITE : W_GOLD_HI, alpha * 0.65)
                 }
 
                 if (isTip && tipFlare > 0.1) {
@@ -21617,18 +21631,23 @@ function drawHdCloneSwarmOverlay(
                 const nx = -(tyS - hyS) / Math.max(1, dist)
                 const ny = (txS - hxS) / Math.max(1, dist)
                 const tensionBow = (1 - yankPhase) * Math.min(9 * px, dist * 0.025) * (seed % 2 > 1 ? 1 : 0.6)
-                const humAmp = (1 - yankPhase) * (shockFull > 0.1 ? 0.42 : 0.28) * px
+                const humAmp = (1 - yankPhase) * (auraEnv > 0.1 ? 0.34 + auraPressure * 0.22 : 0.24) * px
+                const holdGetPt = (u: number): [number, number] => {
+                    const arch = Math.sin(u * Math.PI)
+                    const hum = Math.sin(u * 18 - t * 34 + seed) * humAmp * arch
+                    return [
+                        hxS + (txS - hxS) * u + nx * hum,
+                        hyS + (tyS - hyS) * u + tensionBow * arch + ny * hum,
+                    ]
+                }
+                // Sleek crimson energy aura coating drawn around the platinum-silver whip shaft so the silver core stays gleaming inside!
+                if (auraEnv > 0.04 && auraFlowU > 0.02) {
+                    drawWhipCrimsonAuraCoating(hxS, hyS, holdGetPt, dist, aW * auraEnv, seed, isCrownWhip)
+                }
                 drawWhipShaftPx(
                     hxS,
                     hyS,
-                    (u) => {
-                        const arch = Math.sin(u * Math.PI)
-                        const hum = Math.sin(u * 18 - t * 40 + seed) * humAmp * arch
-                        return [
-                            hxS + (txS - hxS) * u + nx * hum,
-                            hyS + (tyS - hyS) * u + tensionBow * arch + ny * hum,
-                        ]
-                    },
+                    holdGetPt,
                     dist,
                     aW * 0.96,
                     seed,
@@ -21643,174 +21662,211 @@ function drawHdCloneSwarmOverlay(
                         drawRingPx(txS, tyS, (3 + crU * 11) * px, (2 + crU * 6.5) * px, 12, E_WHITE, W_GOLD, aW * crackPop * 0.85, t * 6, 1)
                     }
                     drawSparkX(txS, tyS, crackPop > 0.5 ? 4 : 3, E_WHITE, W_GOLD, aW * crackPop)
-                } else if (yankPhase > 0.2 || Math.sin(t * 24 + seed) > 0.55) {
-                    drawSparkX(txS, tyS, yankPhase > 0.25 ? 4 : 2, E_WHITE, E_GLOW, aW * (yankPhase > 0.25 ? 0.94 : 0.68))
+                } else if (auraEnv > 0.2 && auraFlowU > 0.88) {
+                    drawSparkX(txS, tyS, auraDetFlash > 0.2 || auraBuild > 0.72 ? 4 : 2, "#FFFFFF", E_GLOW, aW * auraEnv * (0.72 + auraPressure * 0.28))
+                } else if (yankPhase > 0.2) {
+                    drawSparkX(txS, tyS, 4, E_WHITE, E_GLOW, aW * 0.92)
                 }
             }
         }
 
-        // Razor-crisp angular crimson-red electric arc bolt (deep blood aura -> bright scarlet -> hot rose -> blinding white spine)
-        const drawBoltPx = (
-            x0: number,
-            y0: number,
-            x1: number,
-            y1: number,
-            ampPx: number,
-            segs: number,
-            alpha: number,
-            seed: number,
-            drawRim = true,
-            allowFork = false
+        // Solid continuous layered pixel-art ellipse ring (replaces sparse dotted circles on aura domes & shockwaves!)
+        const drawSolidEllipsePx = (
+            cxS: number,
+            cyS: number,
+            rxS: number,
+            ryS: number,
+            bandPx: number,
+            colOuter: string,
+            colMid: string,
+            colCore: string,
+            alpha: number
         ) => {
-            if (alpha <= 0.03) return
-            const dist = Math.hypot(x1 - x0, y1 - y0)
-            if (dist < 2) return
-            const nx = -(y1 - y0) / dist
-            const ny = (x1 - x0) / dist
-            let prevX = x0
-            let prevY = y0
-            for (let s = 1; s <= segs; s++) {
-                const f = s / segs
-                const side = (s & 1) === 0 ? 1 : -1
-                const mag = 0.45 + hash01(seed * 19.3 + s * 7.1) * 0.62
-                const jag = s === segs ? 0 : side * mag * ampPx * Math.sin(f * Math.PI)
-                const curX = x0 + (x1 - x0) * f + nx * jag
-                const curY = y0 + (y1 - y0) * f + ny * jag
-                const subSteps = Math.max(2, Math.ceil(Math.hypot(curX - prevX, curY - prevY) / Math.max(1, px)))
-                for (let k = 0; k <= subSteps; k++) {
-                    const sf = k / subSteps
-                    const pxX = prevX + (curX - prevX) * sf
-                    const pxY = prevY + (curY - prevY) * sf
-                    if (drawRim) {
-                        plotPx(pxX + nx * px * 1.8, pxY + ny * px * 1.8, E_DEEP, alpha * 0.42)
-                        plotPx(pxX - nx * px * 1.8, pxY - ny * px * 1.8, E_DEEP, alpha * 0.42)
-                        plotPx(pxX + nx * px * 0.95, pxY + ny * px * 0.95, E_GLOW, alpha * 0.88)
-                        plotPx(pxX - nx * px * 0.95, pxY - ny * px * 0.95, E_GLOW, alpha * 0.88)
-                    }
-                    plotPx(pxX, pxY, k % 4 === 0 ? E_ICE : "#FFFFFF", alpha)
+            if (alpha <= 0.03 || rxS <= 2 || ryS <= 2) return
+            const perim = Math.PI * (3 * (rxS + ryS) - Math.sqrt((3 * rxS + ryS) * (rxS + 3 * ryS)))
+            const segs = Math.max(24, Math.min(220, Math.ceil((perim / Math.max(1, px)) * 1.15)))
+            const halfBand = Math.max(0.5, bandPx * 0.5)
+            for (let i = 0; i < segs; i++) {
+                const ang = (i / segs) * Math.PI * 2
+                const ca = Math.cos(ang)
+                const sa = Math.sin(ang)
+                const bx = cxS + ca * rxS
+                const by = cyS + sa * ryS
+                if (halfBand >= 1.2) {
+                    plotPx(cxS + ca * (rxS + px * halfBand), cyS + sa * (ryS + px * halfBand), colOuter, alpha * 0.56)
+                    plotPx(cxS + ca * (rxS - px * halfBand), cyS + sa * (ryS - px * halfBand), colOuter, alpha * 0.48)
                 }
-                if (allowFork && s > 1 && s < segs - 1 && hash01(seed * 31.7 + s * 11.3) > 0.68) {
-                    const fSide = hash01(seed + s * 5.9) > 0.5 ? 1 : -1
-                    const fLen = dist * (0.10 + hash01(seed * 2.3 + s) * 0.09)
-                    drawBoltPx(
-                        curX,
-                        curY,
-                        curX + (x1 - x0) * 0.06 + nx * fSide * fLen,
-                        curY + (y1 - y0) * 0.06 + ny * fSide * fLen,
-                        ampPx * 0.52,
-                        2,
-                        alpha * 0.82,
-                        seed + s * 17.4,
-                        true,
-                        false
-                    )
-                }
-                prevX = curX
-                prevY = curY
+                plotPx(cxS + ca * (rxS + px * 0.55), cyS + sa * (ryS + px * 0.55), colMid, alpha * 0.84)
+                plotPx(cxS + ca * (rxS - px * 0.55), cyS + sa * (ryS - px * 0.55), colMid, alpha * 0.78)
+                plotPx(bx, by, colCore, alpha * 0.98)
             }
         }
 
-        // GIF-faithful crawling crimson electric shock hugging tightly around the platinum whip shaft!
-        // Replicates the 8-frame surge cycle: quiet -> handle ignite -> tight crawling red tendrils -> blinding white-hot peak + whisker sparks & floating embers
-        const drawWhipRedElectricCycle = (
+        // Helper: soft pixel-art filled energy orb / blast puff (deep outer rim -> burning scarlet -> luminous rose -> white-hot speck)
+        const drawAuraPuff = (
+            cxS: number,
+            cyS: number,
+            rPx: number,
+            colOuter: string,
+            colMid: string,
+            colCore: string,
+            alpha: number,
+            dither = false
+        ) => {
+            if (alpha <= 0.03 || rPx < 0.6) return
+            const rad = Math.ceil(rPx)
+            const r2 = rPx * rPx
+            for (let oy = -rad; oy <= rad; oy++) {
+                for (let ox = -rad; ox <= rad; ox++) {
+                    const d2 = ox * ox + oy * oy
+                    if (d2 > r2) continue
+                    const f = Math.sqrt(d2) / Math.max(0.5, rPx)
+                    if (dither && f > 0.72 && ((ox + oy) & 1) !== 0) continue
+                    const col = f < 0.34 ? colCore : f < 0.70 ? colMid : colOuter
+                    const aMul = f > 0.82 ? 0.58 : f > 0.55 ? 0.88 : 1.0
+                    plotPx(cxS + ox * px, cyS + oy * px, col, alpha * aMul, 1)
+                }
+            }
+        }
+
+        // High-impact burning crimson energy aura coating wrapped SOLIDLY around the exact curved platinum whip shaft!
+        // Features: dark-blood edge separation vs red sky, continuous gap-free scarlet sheath, smooth flame-wave tongues,
+        //           traveling perpendicular plasma surge collars racing hand -> Kraken, and glowing comet ignition front.
+        const drawWhipCrimsonAuraCoating = (
             hxS: number,
             hyS: number,
-            txS: number,
-            tyS: number,
+            getPt: (u: number) => [number, number],
+            dist: number,
             alpha: number,
             seed: number,
             isCrown = false
         ) => {
-            if (alpha <= 0.03) return
-            const dist = Math.hypot(txS - hxS, tyS - hyS)
-            if (dist < 6) return
-            const nx = -(tyS - hyS) / dist
-            const ny = (txS - hxS) / dist
-
-            // Smooth 8-frame pulsing surge cycle (staggered per whip so waves ripple alive across the swarm)
-            const cyc = ((t * 1.9 + seed * 0.13) % 1)
-            const tri = cyc < 0.5 ? cyc * 2 : (1 - cyc) * 2 // 0 -> 1 -> 0
-            const rawPow = Math.max(0, (tri - 0.14) / 0.86)
-            const cycPower = isCrown
-                ? Math.max(0.72, Math.min(1.0, rawPow * 1.25))
-                : yankPhase > 0.25
-                  ? Math.max(0.68, rawPow)
-                  : Math.max(0.28, rawPow * 1.12)
-            const peakWhite = cycPower > 0.62
-
-            const segs = Math.max(8, Math.min(20, Math.round(dist / (px * 10))))
-            const hugAmp = px * (isCrown ? (2.2 + cycPower * 2.2) : (1.5 + cycPower * 1.9))
-            // Progressive ignition traveling handle -> tip during build, then full-shaft crackle at peak
-            const reachU = isCrown || cycPower > 0.52 ? 1.0 : Math.min(1.0, 0.28 + cycPower * 1.25)
-            const maxSeg = Math.max(2, Math.ceil(segs * reachU))
-
-            // Primary tight crawling crimson-white lightning spine weaving side-to-side around the platinum shaft
+            if (alpha <= 0.03 || dist < 6) return
+            const reachU = auraFlowU
+            const maxStepDist = dist * reachU
+            const steps = Math.max(12, Math.ceil((maxStepDist / Math.max(1, px)) * 1.12))
+            const chargeBoost = 1 + auraBuild * 0.44 + auraDetFlash * 0.58
+            const baseW = (isCrown ? 2.15 : 1.55) * chargeBoost
             let prevX = hxS
             let prevY = hyS
-            for (let s = 1; s <= maxSeg; s++) {
-                const u = s / segs
-                const taper = Math.sin(u * Math.PI)
-                const side = ((s + Math.floor(seed * 2)) & 1) === 0 ? 1 : -1
-                const jag = s === segs ? 0 : side * (0.45 + hash01(seed * 17.3 + s * 6.7) * 0.65) * hugAmp * (0.45 + 0.55 * taper)
-                const curX = hxS + (txS - hxS) * u + nx * jag
-                const curY = hyS + (tyS - hyS) * u + ny * jag
 
-                const subSteps = Math.max(2, Math.ceil(Math.hypot(curX - prevX, curY - prevY) / Math.max(1, px)))
-                for (let k = 0; k <= subSteps; k++) {
-                    const sf = k / subSteps
-                    const bx = prevX + (curX - prevX) * sf
-                    const by = prevY + (curY - prevY) * sf
-                    // Blood-crimson outer glow sheathing the tight arc so it jumps right off the platinum whip
-                    plotPx(bx + nx * px * 1.2, by + ny * px * 1.2, E_DEEP, alpha * cycPower * 0.48)
-                    plotPx(bx - nx * px * 1.2, by - ny * px * 1.2, E_DEEP, alpha * cycPower * 0.48)
-                    plotPx(bx + nx * px * 0.62, by + ny * px * 0.62, E_GLOW, alpha * cycPower * 0.88)
-                    plotPx(bx - nx * px * 0.62, by - ny * px * 0.62, E_GLOW, alpha * cycPower * 0.88)
-                    // Hot rose core normally, blinding white-hot flash on peak frames (matching GIF frames 4 & 5!)
-                    plotPx(bx, by, peakWhite ? (k % 3 === 0 ? E_ICE : "#FFFFFF") : E_ICE, alpha * Math.min(1, 0.72 + cycPower * 0.35))
+            for (let k = 0; k <= steps; k++) {
+                const u = (k / steps) * reachU
+                const [bx, by] = getPt(u)
+                const sdx = k === 0 ? 1 : bx - prevX
+                const sdy = k === 0 ? 0 : by - prevY
+                const sLen = Math.max(0.001, Math.hypot(sdx, sdy))
+                const nx = -sdy / sLen
+                const ny = sdx / sLen
+                prevX = bx
+                prevY = by
+
+                // Smooth breathing energy sheath + directional flame-wave licking lobes (organic burning aura, zero lightning zig-zags!)
+                const swell = 0.86 + 0.24 * Math.sin(u * 12 - t * (14 + auraBuild * 8) + seed * 0.9)
+                const endTaper = 0.62 + 0.38 * Math.sin(Math.min(1, u * 1.08) * Math.PI)
+                const lickA = Math.max(0, Math.sin(u * 26 - t * 19 + seed * 1.7)) * Math.max(0, Math.sin(u * 9 - t * 10 + seed * 0.4))
+                const lickB = Math.max(0, Math.sin(u * 24 - t * 17 + seed * 2.9 + 2.1)) * Math.max(0, Math.cos(u * 8 - t * 9 + seed * 0.8))
+
+                const halfSlots = Math.max(1, Math.round(baseW * swell * endTaper))
+                const extraTop = Math.round(lickA * (isCrown ? 2.3 : 1.35) * (0.75 + auraBuild * 0.45))
+                const extraBot = Math.round(lickB * (isCrown ? 2.1 : 1.25) * (0.75 + auraBuild * 0.45))
+
+                const isLeadingEdge = reachU < 0.985 && Math.abs(u - reachU) < 0.085
+                const hotFlash = auraDetFlash > 0.25 || isLeadingEdge
+                const flowWave = Math.sin(u * 12 - t * (22 + auraBuild * 10) + seed * 0.45)
+                const isFlowCrest = flowWave > (auraBuild > 0.65 ? 0.28 : 0.56)
+
+                // 1. Solid gap-free crimson flame cross-section across both sides of the platinum whip shaft
+                for (let s = 1; s <= halfSlots + extraTop; s++) {
+                    const edge = s === halfSlots + extraTop
+                    const inner = s === 1
+                    const col = hotFlash
+                        ? (edge ? E_GLOW : inner ? "#FFFFFF" : E_ICE)
+                        : edge
+                          ? (auraBuild > 0.72 ? E_DEEP : E_RIM)
+                          : inner
+                            ? (isFlowCrest ? "#FFFFFF" : E_ICE)
+                            : s === 2
+                              ? (isFlowCrest ? E_ICE : E_BRIGHT)
+                              : E_GLOW
+                    const aMul = edge ? 0.72 : inner ? 0.96 : 0.88 - (s / Math.max(2, halfSlots + extraTop)) * 0.24
+                    plotPx(bx + nx * px * s, by + ny * px * s, col, alpha * auraPulse * aMul)
+                }
+                for (let s = 1; s <= halfSlots + extraBot; s++) {
+                    const edge = s === halfSlots + extraBot
+                    const inner = s === 1
+                    const col = hotFlash
+                        ? (edge ? E_GLOW : inner ? "#FFFFFF" : E_ICE)
+                        : edge
+                          ? (auraBuild > 0.72 ? E_DEEP : E_RIM)
+                          : inner
+                            ? (isFlowCrest ? "#FFFFFF" : E_ICE)
+                            : s === 2
+                              ? (isFlowCrest ? E_ICE : E_BRIGHT)
+                              : E_GLOW
+                    const aMul = edge ? 0.72 : inner ? 0.96 : 0.88 - (s / Math.max(2, halfSlots + extraBot)) * 0.24
+                    plotPx(bx - nx * px * s, by - ny * px * s, col, alpha * auraPulse * aMul)
                 }
 
-                // Short snapping crimson whisker-arcs peeling just off sharp elbows (signature detail from the GIF!)
-                if (s > 1 && s < maxSeg && cycPower > 0.48 && hash01(seed * 29.1 + s * 11.7) > (isCrown ? 0.52 : 0.70)) {
-                    const wSide = side * (hash01(seed + s * 4.1) > 0.3 ? 1 : -1)
-                    const wLen = px * (3.2 + hash01(seed * 3.7 + s) * (isCrown ? 5.2 : 3.6))
-                    const wEndX = curX + (txS - hxS) * 0.045 + nx * wSide * wLen
-                    const wEndY = curY + (tyS - hyS) * 0.045 + ny * wSide * wLen
-                    drawBoltPx(curX, curY, wEndX, wEndY, 1.5 * px, 2, alpha * cycPower * 0.90, seed + s * 13.7, false, false)
-                    // Floating crimson micro-ember right off the whisker tip
-                    plotPx(wEndX + nx * wSide * px * 1.6, wEndY + ny * wSide * px * 1.6 - px * 0.6, peakWhite ? E_WHITE : E_GLOW, alpha * cycPower * 0.85, 1)
+                // 2. Crisp spiraling rose-white plasma ribbon weaving smoothly around the Sovereign's twin command whips
+                if (isCrown && u > 0.04 && u < 0.96) {
+                    const rOff = Math.sin(u * 20 - t * 18 + seed) * px * (halfSlots + 0.9)
+                    plotPx(bx + nx * rOff, by + ny * rOff, isFlowCrest || hotFlash ? "#FFFFFF" : E_ICE, alpha * 0.94)
                 }
 
-                // Sparse detached crimson spark particles drifting around the charged whip (matching GIF frames 3–6)
-                if (s > 0 && s < maxSeg && cycPower > 0.55 && hash01(seed * 41.3 + s * 5.3) > 0.68) {
-                    const spSide = hash01(seed + s * 8.9) > 0.5 ? 1 : -1
-                    const spOff = px * (2.6 + hash01(seed * 2.1 + s * 9.3) * 3.4) * spSide
-                    plotPx(curX + nx * spOff, curY + ny * spOff - px * 0.7, hash01(s + seed) > 0.5 ? E_GLOW : E_ICE, alpha * cycPower * 0.78, 1)
+                // 3. Soft drifting crimson flame embers rising cleanly upward from the aura sheath
+                const wispMod = isCrown ? 8 : 22
+                if (k > 2 && k < steps - 1 && ((k + Math.floor(t * 14) + Math.floor(seed * 5)) % wispMod === 0)) {
+                    const drift = ((t * 1.9 + k * 0.17 + seed) % 1)
+                    const sideS = ((k * 3) & 1) === 0 ? 1 : -1
+                    const offS = px * (halfSlots + 0.8 + drift * 1.4) * sideS
+                    const riseY = -drift * px * (isCrown ? 5.0 : 3.2)
+                    plotPx(
+                        bx + nx * offS,
+                        by + ny * offS + riseY,
+                        drift < 0.28 ? (hotFlash ? "#FFFFFF" : E_ICE) : drift < 0.65 ? E_GLOW : E_EDGE,
+                        alpha * (1 - drift) * (isCrown ? 0.90 : 0.64),
+                        1
+                    )
                 }
-
-                prevX = curX
-                prevY = curY
             }
 
-            // Secondary thinner counter-tendril hugging opposite side on the real Sovereign's twin whips & peak surge frames
-            if (isCrown || (peakWhite && yankPhase > 0.22)) {
-                let p2x = hxS
-                let p2y = hyS
-                for (let s = 1; s <= maxSeg; s++) {
-                    const u = s / segs
-                    const side = ((s + Math.floor(seed * 2)) & 1) === 0 ? -1 : 1
-                    const jag = s === segs ? 0 : side * (0.35 + hash01(seed * 23.9 + s * 9.1) * 0.55) * hugAmp * 0.85 * Math.sin(u * Math.PI)
-                    const c2x = hxS + (txS - hxS) * u + nx * jag
-                    const c2y = hyS + (tyS - hyS) * u + ny * jag
-                    drawLinePx(p2x, p2y, c2x, c2y, peakWhite ? E_GLOW : E_EDGE, alpha * cycPower * 0.86)
-                    p2x = c2x
-                    p2y = c2y
+            // 4. Traveling perpendicular crimson-white plasma surge rings gliding HAND -> KRAKEN along every whip!
+            if (reachU > 0.22) {
+                const collarCount = isCrown ? 4 : 2
+                for (let ci = 0; ci < collarCount; ci++) {
+                    const cu = ((t * (1.25 + auraBuild * 0.55) + ci / collarCount + seed * 0.11) % 1) * reachU
+                    if (cu < 0.06 || cu > 0.96) continue
+                    const [cxP, cyP] = getPt(cu)
+                    const [c2X, c2Y] = getPt(Math.min(1, cu + 0.02))
+                    const cdx = c2X - cxP
+                    const cdy = c2Y - cyP
+                    const cLen = Math.max(0.001, Math.hypot(cdx, cdy))
+                    const cnx = -cdy / cLen
+                    const cny = cdx / cLen
+                    const ringSpan = px * (isCrown ? 3.8 : 2.7) * (0.9 + auraBuild * 0.35)
+                    const fadeEnd = Math.sin(cu * Math.PI)
+                    const colA = auraDetFlash > 0.2 || auraBuild > 0.7 ? "#FFFFFF" : E_ICE
+                    // Angled sweeping energy collar hugging around the whip
+                    for (let r = -2; r <= 2; r++) {
+                        const rf = r / 2
+                        const pxR = cxP + cnx * ringSpan * rf - (cdx / cLen) * Math.abs(rf) * px * 1.4
+                        const pyR = cyP + cny * ringSpan * rf - (cdy / cLen) * Math.abs(rf) * px * 1.4
+                        plotPx(pxR, pyR, r === 0 ? "#FFFFFF" : Math.abs(r) === 1 ? colA : E_GLOW, alpha * (0.55 + 0.45 * fadeEnd), 1)
+                    }
                 }
             }
 
-            // Bright crimson-white ignition flare right at the whip handle exiting the crimson mandala
-            if (cycPower > 0.36) {
-                drawSparkX(hxS + (txS - hxS) * 0.05, hyS + (tyS - hyS) * 0.05, peakWhite ? 3 : 2, "#FFFFFF", E_GLOW, alpha * cycPower)
+            // 5. Blazing comet ignition head ripping down the platinum whip during the coating sweep (eu = 0.51 -> 0.585)
+            if (reachU > 0.04 && reachU < 0.985) {
+                const [fx, fy] = getPt(reachU)
+                drawAuraPuff(fx, fy, isCrown ? 3.0 : 2.1, E_GLOW, E_ICE, "#FFFFFF", alpha * 0.98, true)
+                drawSparkX(fx, fy, isCrown ? 4 : 3, "#FFFFFF", E_GLOW, alpha * 0.95)
             }
+
+            // 6. Glowing crimson energy collar feeding straight out of the magic circle grip
+            const [gX, gY] = getPt(Math.min(0.05, reachU * 0.5))
+            drawSparkX(gX, gY, isCrown || auraBuild > 0.5 ? 4 : 2, "#FFFFFF", E_GLOW, alpha * (0.82 + auraBuild * 0.18))
         }
 
         // Solid continuous 3D-wrapped forged platinum restraint band curving tightly around the Kraken's head/tentacles
@@ -21821,20 +21877,20 @@ function drawHdCloneSwarmOverlay(
             ryS: number,
             alpha: number,
             thicknessPx = 1,
-            elecMix = 0
+            auraMix = 0
         ) => {
             if (alpha <= 0.03 || rxS <= 2) return
             const steps = Math.max(24, Math.ceil((rxS * 3.6) / Math.max(1, px)))
-            const hotCore = elecMix > 0.42 || yankPhase > 0.25 ? "#FFFFFF" : W_CORE
-            const mainCol = elecMix > 0.65 ? E_ICE : W_GOLD
-            const rimCol = elecMix > 0.42 ? E_GLOW : W_HOT
-            const shadowCol = "#090D16"
+            const hotCore = auraMix > 0.38 || yankPhase > 0.25 ? "#FFFFFF" : W_CORE
+            const mainCol = auraMix > 0.55 ? E_ICE : auraMix > 0.25 ? E_GLOW : W_GOLD
+            const rimCol = auraMix > 0.25 ? E_GLOW : W_HOT
+            const shadowCol = auraMix > 0.45 ? E_DEEP : "#090D16"
 
             for (let i = 0; i <= Math.floor(steps * 0.35); i++) {
                 const aL = Math.PI + (i / (steps * 0.35)) * 0.32
                 const aR = Math.PI * 2 - (i / (steps * 0.35)) * 0.32
-                plotPx(cxS + Math.cos(aL) * rxS, cyS + Math.sin(aL) * ryS, rimCol, alpha * 0.58)
-                plotPx(cxS + Math.cos(aR) * rxS, cyS + Math.sin(aR) * ryS, rimCol, alpha * 0.58)
+                plotPx(cxS + Math.cos(aL) * rxS, cyS + Math.sin(aL) * ryS, rimCol, alpha * 0.62)
+                plotPx(cxS + Math.cos(aR) * rxS, cyS + Math.sin(aR) * ryS, rimCol, alpha * 0.62)
             }
 
             for (let i = 0; i <= steps; i++) {
@@ -21842,12 +21898,15 @@ function drawHdCloneSwarmOverlay(
                 const bx = cxS + Math.cos(ang) * rxS
                 const by = cyS + Math.sin(ang) * ryS
                 const edgeFade = Math.sin(ang)
+                if (auraMix > 0.22) {
+                    plotPx(bx, by - px * 1.55, E_DEEP, alpha * auraMix * 0.56)
+                }
                 plotPx(bx, by + px * (1.25 + thicknessPx * 0.45), shadowCol, alpha * 0.72)
                 plotPx(bx, by - px * 0.95, rimCol, alpha * (0.78 + edgeFade * 0.2))
                 if (thicknessPx >= 1) {
                     plotPx(bx, by + px * 0.85, rimCol, alpha * (0.82 + edgeFade * 0.18))
                 }
-                const isPulse = Math.sin(ang * 6 - t * 16) > 0.48
+                const isPulse = Math.sin(ang * 6 - t * 16) > 0.45
                 plotPx(bx, by, isPulse ? hotCore : mainCol, alpha * 0.98)
             }
         }
@@ -21859,7 +21918,7 @@ function drawHdCloneSwarmOverlay(
             halfLen: number,
             tilt: number,
             alpha: number,
-            elecMix = 0
+            auraMix = 0
         ) => {
             if (alpha <= 0.03) return
             const dx = Math.cos(tilt) * halfLen
@@ -21867,45 +21926,40 @@ function drawHdCloneSwarmOverlay(
             const nx = -Math.sin(tilt)
             const ny = Math.cos(tilt)
             const steps = Math.max(8, Math.ceil((halfLen * 2.2) / Math.max(1, px)))
-            const coreC = elecMix > 0.42 ? "#FFFFFF" : W_CORE
-            const midC = elecMix > 0.65 ? E_ICE : W_GOLD
-            const rimC = elecMix > 0.38 ? E_GLOW : W_HOT
+            const coreC = auraMix > 0.35 ? "#FFFFFF" : W_CORE
+            const midC = auraMix > 0.55 ? E_ICE : auraMix > 0.25 ? E_GLOW : W_GOLD
+            const rimC = auraMix > 0.22 ? E_GLOW : W_HOT
             for (let i = 0; i <= steps; i++) {
                 const f = i / steps
                 const bx = cxS - dx + dx * 2 * f
                 const by = cyS - dy + dy * 2 * f + Math.sin(f * Math.PI) * px * 1.15
-                plotPx(bx + nx * px * 1.35, by + ny * px * 1.35, "#090D16", alpha * 0.68)
+                plotPx(bx + nx * px * 1.35, by + ny * px * 1.35, auraMix > 0.45 ? E_DEEP : "#090D16", alpha * 0.68)
                 plotPx(bx - nx * px * 0.85, by - ny * px * 0.85, rimC, alpha * 0.90)
                 plotPx(bx, by, i % 2 === 0 ? coreC : midC, alpha * 0.98)
             }
-            drawSparkX(cxS, cyS + px * 0.8, elecMix > 0.4 ? 3 : 2, "#FFFFFF", elecMix > 0.35 ? E_GLOW : midC, alpha * 0.98)
+            drawSparkX(cxS, cyS + px * 0.8, auraMix > 0.4 ? 3 : 2, "#FFFFFF", auraMix > 0.25 ? E_GLOW : midC, alpha * 0.98)
         }
 
-        // Crisp crimson corner crackle snapping off active mandalas
-        const drawMandalaLightning = (cxS: number, cyS: number, mR: number, seed: number, alpha: number, arcs = 1) => {
+        // Smooth orbiting crimson energy aura wisps peeling around active channeling mandalas (no jagged bolts!)
+        const drawMandalaAuraCorona = (cxS: number, cyS: number, mR: number, seed: number, alpha: number, wisps = 3) => {
             if (alpha <= 0.04) return
-            for (let a = 0; a < arcs; a++) {
-                const a0 = hash01(seed * 3.1 + a * 7.7) * Math.PI * 2
-                const a1 = a0 + 0.8 + hash01(seed * 5.7 + a * 4.3) * 1.05
-                drawBoltPx(
-                    cxS + Math.cos(a0) * mR * 1.02,
-                    cyS + Math.sin(a0) * mR * 1.02,
-                    cxS + Math.cos(a1) * mR * 1.26,
-                    cyS + Math.sin(a1) * mR * 1.26,
-                    2.6 * px,
-                    4,
-                    alpha,
-                    seed + 11.3 + a * 5.1,
-                    true,
-                    false
-                )
+            for (let w = 0; w < wisps; w++) {
+                const ang = t * (4.6 + auraBuild * 4.5) + seed * 1.3 + (w / wisps) * Math.PI * 2
+                const rr = mR * (1.28 + 0.14 * Math.sin(t * 9 + w * 2.1 + seed))
+                const wx = cxS + Math.cos(ang) * rr * 0.9
+                const wy = cyS + Math.sin(ang) * rr
+                plotPx(wx, wy, w === 0 ? E_WHITE : E_ICE, alpha * 0.90, 1)
+                const angTail = ang - 0.34
+                plotPx(cxS + Math.cos(angTail) * rr * 0.9, cyS + Math.sin(angTail) * rr, E_GLOW, alpha * 0.68, 1)
+                const angTail2 = ang - 0.62
+                plotPx(cxS + Math.cos(angTail2) * rr * 0.92, cyS + Math.sin(angTail2) * rr, E_EDGE, alpha * 0.44, 1)
             }
         }
 
-        // First conjure spinning platinum-silver Mandalas (turning CRIMSON RED as shock channels!), then coil & crack real bullwhips into the Kraken
+        // First conjure spinning platinum-silver Mandalas (turning CRIMSON AURA as energy channels!), then coil & crack coated bullwhips into the Kraken
         if (circleActive) {
-            const spinRate = 2.8 + (isSwingPhase ? 5.2 : isHoldPhase ? 2.4 : 0) + shockFull * 3.8 + yankPhase * 5.4
-            const mandalaSurge = Math.max(circleCharge * 0.9, crackPop * 0.8, shockFull * 0.78 * shockBeat, yankPhase)
+            const spinRate = 2.8 + (isSwingPhase ? 5.2 : isHoldPhase ? 2.4 : 0) + auraEnv * (3.6 + auraBuild * 2.8) + yankPhase * 5.2
+            const mandalaSurge = Math.max(circleCharge * 0.9, crackPop * 0.8, auraEnv * (0.65 + auraBuild * 0.35) * auraPulse, yankPhase)
 
             for (let sIdx = 0; sIdx < slots.length; sIdx++) {
                 const sl = slots[sIdx]
@@ -21913,10 +21967,10 @@ function drawHdCloneSwarmOverlay(
                 const hyS = toScreenY(sl.handY)
                 const aC = Math.min(1, sl.alpha * 1.04) * circleFade
                 const mR = Math.max(5, 5.8 * texPx * sl.scale * (0.35 + 0.65 * circleIn) * (0.45 + 0.55 * circleFade))
-                drawEldritchMandala(hxS, hyS, mR, t * spinRate * sl.flip + sl.seed, aC * 0.96, 0.84, mandalaSurge, shockEnv * shockBeat)
+                drawEldritchMandala(hxS, hyS, mR, t * spinRate * sl.flip + sl.seed, aC * 0.96, 0.84, mandalaSurge, auraEnv * (0.55 + auraPressure * 0.45))
 
-                if (shockEnv > 0.1 && (sIdx + shockTick) % 2 === 0) {
-                    drawMandalaLightning(hxS, hyS, mR, sl.seed, aC * shockEnv * 0.96, 1)
+                if (auraEnv > 0.12 && (sIdx % 2 === 0 || auraBuild > 0.6)) {
+                    drawMandalaAuraCorona(hxS, hyS, mR, sl.seed, aC * auraEnv * 0.88, 2)
                 }
 
                 if (eu >= 0.345) {
@@ -21934,28 +21988,22 @@ function drawHdCloneSwarmOverlay(
                         0,
                         false
                     )
-
-                    // GIF-style tight crawling crimson electric arcs sizzling along every platinum-silver whip!
-                    if (shockFull > 0.08 && whipFade > 0.05) {
-                        const aE = Math.min(1, sl.alpha) * shockFull * whipFade
-                        drawWhipRedElectricCycle(hxS, hyS, txS, tyS, aE, sl.seed, false)
-                    }
                 }
             }
         }
 
-        // Twin grand Mandalas (turning burning crimson during shock!) & braided crown bullwhips locked pixel-for-pixel in the real Sovereign's hands
+        // Twin grand Mandalas (blazing crimson aura during channel!) & braided crown bullwhips locked pixel-for-pixel in the real Sovereign's hands
         if (circleActive) {
-            const spinRate = 3.0 + (isSwingPhase ? 5.4 : isHoldPhase ? 2.6 : 0) + shockFull * 4.2 + yankPhase * 5.8
-            const mandalaSurge = Math.max(circleCharge * 0.95, crackPop * 0.85, shockFull * 0.88 * shockBeat, yankPhase)
+            const spinRate = 3.0 + (isSwingPhase ? 5.4 : isHoldPhase ? 2.6 : 0) + auraEnv * (4.0 + auraBuild * 3.0) + yankPhase * 5.6
+            const mandalaSurge = Math.max(circleCharge * 0.95, crackPop * 0.85, auraEnv * (0.78 + auraBuild * 0.25) * auraPulse, yankPhase)
             for (const side of [-1, 1] as const) {
                 const hxS = toScreenX(origX + side * dualHandLocalX)
                 const hyS = toScreenY(origY + dualHandLocalY)
                 const mR = Math.max(6, 7.2 * texPx * (0.35 + 0.65 * circleIn) * (0.45 + 0.55 * circleFade))
-                drawEldritchMandala(hxS, hyS, mR, t * spinRate * side, 0.99 * circleFade, 0.88, mandalaSurge, shockEnv * shockBeat)
+                drawEldritchMandala(hxS, hyS, mR, t * spinRate * side, 0.99 * circleFade, 0.88, mandalaSurge, auraEnv * (0.68 + auraPressure * 0.32))
 
-                if (shockEnv > 0.08) {
-                    drawMandalaLightning(hxS, hyS, mR * 1.14, side * 9.3, 0.99 * circleFade * shockEnv, 2)
+                if (auraEnv > 0.10) {
+                    drawMandalaAuraCorona(hxS, hyS, mR * 1.12, side * 9.3, 0.98 * circleFade * auraEnv, 4)
                 }
 
                 if (eu >= 0.345) {
@@ -21963,21 +22011,18 @@ function drawHdCloneSwarmOverlay(
                     const txS = toScreenX(anchor.x + side * -1.4 * kScale)
                     const tyS = toScreenY(anchor.y + 0.4 * kScale)
                     drawRealWhipForHand(hxS, hyS, txS, tyS, -side as 1 | -1, 1.08, 1.0, side * 3.1, 0.65, true)
-
-                    if (shockFull > 0.08 && whipFade > 0.05) {
-                        const aE = shockFull * whipFade
-                        drawWhipRedElectricCycle(hxS, hyS, txS, tyS, aE, side * 3.1, true)
-                    }
                 }
             }
         }
 
-        // Solid 3D-wrapped forged platinum Kraken Restraint Bind Collars & Tentacle Cuffs (snug on live mantle contour — framing middle eye!)
-        if (eu >= 0.48 && eu < 0.87 && whipFade > 0.03) {
+        // Solid 3D-wrapped forged platinum Kraken Restraint Bind Collars & Tentacle Cuffs — glowing crimson & building explosive pressure!
+        if (eu >= 0.48 && eu < 0.86 && whipFade > 0.03) {
             const bindIn = easeOutCubic(clamp01((eu - 0.48) / 0.065))
             const aB = bindIn * whipFade
             const kCxS = toScreenX(kHeadCx)
-            const elecStr = shockFull * shockBeat
+            const kCyMidS = toScreenY(Math.min(waterY - 5, kCollarWaistY + 2 * kScale))
+            const auraHitKraken = eu >= 0.555 ? clamp01((eu - 0.555) / 0.045) * auraFadeOut : 0
+            const auraStr = auraHitKraken * (0.38 + auraPressure * 0.62)
             const kScaleScr = (drawW / Math.max(1, scene.artW)) * kScale
             const waterYS = toScreenY(waterY)
 
@@ -21989,7 +22034,7 @@ function drawHdCloneSwarmOverlay(
                 Math.max(px * 2.1, 3.1 * kScaleScr),
                 aB * 0.96,
                 1,
-                elecStr
+                auraStr
             )
             // 2. Tight sculpted mid-waist collar strap (cleanly BELOW the middle eye)
             drawSolidBindBand(
@@ -21999,7 +22044,7 @@ function drawHdCloneSwarmOverlay(
                 Math.max(px * 2.4, 3.8 * kScaleScr),
                 aB * 0.98,
                 1.2,
-                elecStr > 0.48 ? 0.92 : elecStr * 0.6
+                auraStr > 0.35 ? Math.min(1, auraStr * 1.15) : auraStr
             )
             // 3. Heavy lower mantle collar strap grounding the silhouette
             drawSolidBindBand(
@@ -22009,113 +22054,173 @@ function drawHdCloneSwarmOverlay(
                 Math.max(px * 2.5, 4.1 * kScaleScr),
                 aB * 0.92,
                 1,
-                elecStr
+                auraStr
             )
 
             // 4. Crisp solid platinum cuffs wrapped tightly around BOTH outer and mid raised tentacles
-            drawTentacleCuff(toScreenX(bindAnchors[0].x), toScreenY(bindAnchors[0].y), Math.max(px * 3.8, 5.2 * kScaleScr), -0.35, aB * 0.96, elecStr)
-            drawTentacleCuff(toScreenX(bindAnchors[1].x), toScreenY(bindAnchors[1].y), Math.max(px * 3.4, 4.6 * kScaleScr), -0.22, aB * 0.96, elecStr)
-            drawTentacleCuff(toScreenX(bindAnchors[4].x), toScreenY(bindAnchors[4].y), Math.max(px * 3.4, 4.6 * kScaleScr), 0.22, aB * 0.96, elecStr)
-            drawTentacleCuff(toScreenX(bindAnchors[5].x), toScreenY(bindAnchors[5].y), Math.max(px * 3.8, 5.2 * kScaleScr), 0.35, aB * 0.96, elecStr)
+            drawTentacleCuff(toScreenX(bindAnchors[0].x), toScreenY(bindAnchors[0].y), Math.max(px * 3.8, 5.2 * kScaleScr), -0.35, aB * 0.96, auraStr)
+            drawTentacleCuff(toScreenX(bindAnchors[1].x), toScreenY(bindAnchors[1].y), Math.max(px * 3.4, 4.6 * kScaleScr), -0.22, aB * 0.96, auraStr)
+            drawTentacleCuff(toScreenX(bindAnchors[4].x), toScreenY(bindAnchors[4].y), Math.max(px * 3.4, 4.6 * kScaleScr), 0.22, aB * 0.96, auraStr)
+            drawTentacleCuff(toScreenX(bindAnchors[5].x), toScreenY(bindAnchors[5].y), Math.max(px * 3.8, 5.2 * kScaleScr), 0.35, aB * 0.96, auraStr)
 
             // Knot flare clasps locking the real Sovereign's twin whips onto the crown strap
-            drawSparkX(toScreenX(bindAnchors[2].x), toScreenY(bindAnchors[2].y), elecStr > 0.38 ? 4 : 2, "#FFFFFF", elecStr > 0.38 ? E_GLOW : W_GOLD, aB)
-            drawSparkX(toScreenX(bindAnchors[3].x), toScreenY(bindAnchors[3].y), elecStr > 0.38 ? 4 : 2, "#FFFFFF", elecStr > 0.38 ? E_GLOW : W_GOLD, aB)
+            drawSparkX(toScreenX(bindAnchors[2].x), toScreenY(bindAnchors[2].y), auraStr > 0.35 ? 4 : 2, "#FFFFFF", auraStr > 0.25 ? E_GLOW : W_GOLD, aB)
+            drawSparkX(toScreenX(bindAnchors[3].x), toScreenY(bindAnchors[3].y), auraStr > 0.35 ? 4 : 2, "#FFFFFF", auraStr > 0.25 ? E_GLOW : W_GOLD, aB)
 
-            // 5. High-voltage Crimson Kraken Electrocution: 6 razor-sharp scarlet-white arcs snapping between cuffs + 3 grounding strikes into the sea
-            if (shockFull > 0.08) {
-                const aS = shockFull * whipFade
-                const arcPairs: ReadonlyArray<[number, number]> = [
-                    [0, 1],
-                    [1, 2],
-                    [2, 3],
-                    [3, 4],
-                    [4, 5],
-                    [1, 4],
-                ]
-                for (let ai = 0; ai < arcPairs.length; ai++) {
-                    if (ai === 2 || ai === 5 || (ai + shockTick) % 2 === 0) {
-                        const a = bindAnchors[arcPairs[ai][0]]
-                        const b = bindAnchors[arcPairs[ai][1]]
-                        drawBoltPx(toScreenX(a.x), toScreenY(a.y), toScreenX(b.x), toScreenY(b.y), 3.4 * px, 6, aS, 40 + ai * 5.7, true, ai === 2)
+            // 5. Pressurized Crimson Energy Containment Aura & Implosion Charge Rings leading right into the detonation!
+            if (auraHitKraken > 0.06 && eu < 0.75) {
+                const aP = auraHitKraken * whipFade
+                const pScale = 1 + auraBuild * 0.32 + Math.sin(t * 20) * 0.06
+                const domeRx = (kBaseHalfW * 1.48 * pScale) * (drawW / Math.max(1, scene.artW))
+                const domeRy = (kHeadH * 0.56 * pScale) * (drawH / Math.max(1, scene.artH))
+
+                // Solid orbiting crimson aura containment bands hugging tightly around the Kraken silhouette
+                drawSolidEllipsePx(kCxS, kCyMidS, domeRx * 1.12, domeRy * 0.88, 2.2, E_RIM, E_EDGE, E_GLOW, aP * (0.58 + auraBuild * 0.30))
+                drawSolidEllipsePx(kCxS, kCyMidS, domeRx * 0.94, domeRy * 0.70, 1.8, E_DEEP, E_GLOW, E_ICE, aP * (0.72 + auraBuild * 0.26))
+
+                // Classic anime anticipation: solid shrinking high-pressure crimson charge rings pulling INWARD right before explosion (eu = 0.63 -> 0.74)!
+                if (eu >= 0.63) {
+                    const chargeU = clamp01((eu - 0.63) / 0.11)
+                    const inR = domeRx * (1.88 - chargeU * 1.32)
+                    const inRy = domeRy * (1.48 - chargeU * 0.98)
+                    drawSolidEllipsePx(
+                        kCxS,
+                        kCyMidS,
+                        inR,
+                        inRy,
+                        2.6,
+                        E_EDGE,
+                        chargeU > 0.68 ? E_ICE : E_GLOW,
+                        chargeU > 0.68 ? "#FFFFFF" : E_ICE,
+                        aP * (0.62 + chargeU * 0.38)
+                    )
+                    if (chargeU > 0.42) {
+                        const coreR = (1.8 + (chargeU - 0.42) * 7.8) * kScale
+                        drawAuraPuff(kCxS, kCyMidS, coreR * 1.18, E_RIM, E_GLOW, E_ICE, aP * (chargeU - 0.32) * 0.85, true)
+                        drawAuraPuff(kCxS, kCyMidS, coreR * 0.76, E_GLOW, E_ICE, "#FFFFFF", aP * (chargeU - 0.32) * 0.98, false)
                     }
                 }
-                // Three bold grounding crimson lightning strikes slamming down from the cuffs into the ocean
-                for (const gi of [0, 2, 5]) {
-                    const ba = bindAnchors[gi]
-                    const gx0 = toScreenX(ba.x)
-                    const gy0 = toScreenY(ba.y)
-                    const gx1 = gx0 + (hash01(gi * 13.7) - 0.5) * 16 * kScaleScr
-                    drawBoltPx(gx0, gy0, gx1, waterYS, 3.2 * px, 6, aS * 0.96, 70 + gi * 9.1, true, gi !== 2)
-                    const rPulse = ((t * 3.8 + gi * 0.19) % 1)
-                    drawRingPx(gx1, waterYS, (4 + rPulse * 16) * px, (1.4 + rPulse * 3.4) * px, 12, E_ICE, E_GLOW, aS * (1 - rPulse) * 0.85, 0, 1)
-                    drawSparkX(gx1, waterYS, 3, "#FFFFFF", E_GLOW, aS * 0.96)
+
+                // Swirling crimson aura embers rising smoothly from the charged restraints & cuffs
+                const emberCount = 16
+                for (let ei = 0; ei < emberCount; ei++) {
+                    const ep = (t * (1.6 + (ei % 3) * 0.35) + ei * 0.17) % 1
+                    const ang = (ei / emberCount) * Math.PI * 2 + ep * 1.9
+                    const ex = kCxS + Math.cos(ang) * domeRx * (0.60 + (1 - ep) * 0.46)
+                    const ey = waterYS - ep * domeRy * (1.22 + auraBuild * 0.62)
+                    plotPx(ex, ey, ep < 0.30 ? E_WHITE : ep < 0.68 ? E_ICE : E_GLOW, aP * Math.sin(ep * Math.PI) * 0.94, 1)
+                    plotPx(ex, ey + px, E_EDGE, aP * Math.sin(ep * Math.PI) * 0.56, 1)
                 }
-                // Sharp crimson-white plasma crackle skimming the waterline right beneath the Kraken
-                for (let rw = -2; rw <= 2; rw++) {
-                    const rxS = kCxS + rw * 11 * kScaleScr + Math.sin(t * 36 + rw * 1.4) * 4 * px
-                    plotPx(rxS, waterYS + (rw & 1) * px, rw === 0 ? "#FFFFFF" : E_GLOW, aS * 0.88, 1.2)
+
+                // Solid pulsing crimson heat ripples expanding across the ocean waterline beneath the bound Kraken
+                for (let ri = 0; ri < 2; ri++) {
+                    const rPulse = ((t * 2.4 + ri * 0.5) % 1)
+                    drawSolidEllipsePx(
+                        kCxS,
+                        waterYS,
+                        domeRx * (0.72 + rPulse * 1.28),
+                        Math.max(px * 1.8, (2.6 + rPulse * 5.8) * kScaleScr),
+                        1.4,
+                        E_DEEP,
+                        E_GLOW,
+                        E_ICE,
+                        aP * (1 - rPulse) * (0.62 + auraBuild * 0.34)
+                    )
                 }
             }
         }
 
-        // Grand Converging Platinum-Silver & Crimson Electric Yank Shockwave (eu = 0.74 -> 0.89)
-        if (eu >= 0.74 && eu < 0.89) {
-            const bU = (eu - 0.74) / 0.15
-            const bFade = Math.pow(1 - bU, 1.12)
+        // CATACLYSMIC CRIMSON ENERGY EXPLOSION (eu = 0.74 -> 0.91)
+        // Triggered right as the Sovereign & 24 clones yank the fully coated whips!
+        if (eu >= 0.74 && eu < 0.91) {
+            const bU = clamp01((eu - 0.74) / 0.17)
+            const bEase = easeOutCubic(Math.min(1, bU * 1.25))
+            const bFade = Math.pow(1 - bU, 1.04)
             const kCxS = toScreenX(kHeadCx)
             const kCyS = toScreenY(Math.min(waterY - 5, kCollarWaistY + 2 * kScale))
-            const maxR = (30 + bU * 62) * kScale * texPx * 0.95
-            drawRingPx(kCxS, kCyS, maxR, maxR * 0.54, 44, "#FFFFFF", E_GLOW, bFade * 0.98, t * 2.5, 1)
-            drawRingPx(kCxS, kCyS, maxR * 0.74, maxR * 0.40, 36, W_GOLD_HI, W_HOT, bFade * 0.88, -t * 3.8, 1)
+            const waterYS = toScreenY(waterY)
+            const maxR = (30 + bEase * 72) * kScale * texPx * 0.95
 
-            // 6 bold radial crimson-white lightning bolts exploding outward from impact
-            if (bU < 0.70) {
-                const lFade = (1 - bU / 0.70)
-                for (let lb = 0; lb < 6; lb++) {
-                    const ang = (lb / 6) * Math.PI * 2 + 0.35 + (lb & 1) * 0.14
-                    const lLen = maxR * (0.98 + (lb % 2) * 0.24)
-                    drawBoltPx(
-                        kCxS,
-                        kCyS,
-                        kCxS + Math.cos(ang) * lLen,
-                        kCyS + Math.sin(ang) * lLen * 0.72,
-                        3.6 * px,
-                        6,
-                        lFade * 0.98,
-                        90 + lb * 11.3,
-                        true,
-                        lb % 2 === 0
-                    )
-                }
+            // 1. Expanding blinding white-to-crimson ignition core flash sphere (0.0 -> 0.44)
+            if (bU < 0.44) {
+                const cU = bU / 0.44
+                const cFade = Math.pow(1 - cU, 1.22)
+                const coreRad = (4.2 + easeOutCubic(cU) * 16.0) * kScale
+                drawAuraPuff(kCxS, kCyS - bU * 6 * px, coreRad * 1.26, E_RIM, E_EDGE, E_GLOW, cFade * 0.88, true)
+                drawAuraPuff(kCxS, kCyS - bU * 6 * px, coreRad * 0.96, E_GLOW, E_ICE, "#FFFFFF", cFade * 0.98, false)
             }
 
-            // 12 crisp alternating platinum-silver & crimson-white starburst spikes
-            const spikeLen = maxR * 1.16
-            for (let r = 0; r < 12; r++) {
-                const ang = (r / 12) * Math.PI * 2 + 0.15
+            // 2. Billowing multi-cluster crimson explosion fireball plume expanding outward & soaring upward!
+            const puffCount = 16
+            for (let pf = 0; pf < puffCount; pf++) {
+                const delay = (pf % 4) * 0.042
+                const pU = clamp01((bU - delay) / (1 - delay))
+                if (pU <= 0.01 || pU >= 0.98) continue
+                const pEase = easeOutCubic(pU)
+                const pFade = Math.pow(1 - pU, 1.16)
+                const ang = (pf / puffCount) * Math.PI * 2 + (pf % 3) * 0.28 - Math.PI * 0.5
+                const distMul = pf < 6 ? 0.28 : pf < 11 ? 0.58 : 0.86
+                const pxC = kCxS + Math.cos(ang) * maxR * distMul * pEase
+                const pyC = kCyS + Math.sin(ang) * maxR * distMul * 0.62 * pEase - pEase * (12 + (pf % 3) * 9) * px
+                const pRad = (3.2 + Math.sin(pU * Math.PI) * (pf < 6 ? 9.0 : pf < 11 ? 6.8 : 4.8)) * kScale
+                const colOut = pU > 0.58 ? E_SMOKE : E_RIM
+                const colMid = pU > 0.56 ? E_EDGE : E_GLOW
+                const colCore = pU < 0.28 ? "#FFFFFF" : pU < 0.54 ? E_ICE : E_BRIGHT
+                drawAuraPuff(pxC, pyC, pRad, colOut, colMid, colCore, pFade * 0.94, true)
+            }
+
+            // 3. Solid triple staggered elliptical crimson-white shockwave rings ripping over the ocean & sky
+            for (let rw = 0; rw < 3; rw++) {
+                const rDelay = rw * 0.10
+                const rU = clamp01((bU - rDelay) / (1 - rDelay))
+                if (rU <= 0.01 || rU >= 0.98) continue
+                const rFade = Math.pow(1 - rU, 1.12)
+                const rRad = (24 + easeOutCubic(rU) * (76 + rw * 20)) * kScale * texPx * 0.98
+                const cOut = rw === 0 ? E_EDGE : rw === 1 ? E_DEEP : E_RIM
+                const cMid = rw === 0 ? E_GLOW : rw === 1 ? E_BRIGHT : E_EDGE
+                const cCore = rw === 0 ? "#FFFFFF" : rw === 1 ? E_ICE : E_GLOW
+                drawSolidEllipsePx(kCxS, kCyS, rRad, rRad * (0.48 - rw * 0.05), 3.4 - rw * 0.6, cOut, cMid, cCore, rFade * (0.98 - rw * 0.14))
+            }
+
+            // Solid supersonic shockwave ring skimming fiercely across the water surface
+            const wRad = maxR * 1.28
+            drawSolidEllipsePx(kCxS, waterYS, wRad, Math.max(px * 2.8, wRad * 0.14), 3.0, E_DEEP, E_GLOW, "#FFFFFF", bFade * 0.96)
+
+            // 4. 14 wide sculpted tapered crimson-to-white energy flare rays erupting radially outward
+            const spikeLen = maxR * 1.24
+            for (let r = 0; r < 14; r++) {
+                const ang = (r / 14) * Math.PI * 2 + 0.12 + (r & 1) * 0.07
                 const ca = Math.cos(ang)
                 const sa = Math.sin(ang)
-                const len = r % 3 === 0 ? spikeLen : spikeLen * 0.7
-                const steps = Math.max(4, Math.ceil(len / px))
+                const naX = -sa
+                const naY = ca
+                const len = r % 2 === 0 ? spikeLen : spikeLen * 0.68
+                const steps = Math.max(5, Math.ceil(len / px))
                 for (let k = 2; k <= steps; k++) {
                     const f = k / steps
-                    const col = f < 0.42 ? "#FFFFFF" : (r & 1) === 0 ? (f < 0.74 ? W_GOLD_HI : W_HOT) : (f < 0.74 ? E_ICE : E_GLOW)
-                    plotPx(kCxS + ca * k * px, kCyS + sa * k * px * 0.78, col, bFade * (1 - f * 0.58), 1)
+                    const bxR = kCxS + ca * k * px
+                    const byR = kCyS + sa * k * px * 0.74 - bU * 4 * px
+                    const wRay = f < 0.45 ? 1 : 0
+                    const col = f < 0.30 ? "#FFFFFF" : f < 0.58 ? E_ICE : f < 0.80 ? E_GLOW : E_EDGE
+                    if (wRay >= 1) {
+                        plotPx(bxR + naX * px, byR + naY * px, E_GLOW, bFade * (1 - f * 0.55) * 0.72, 1)
+                        plotPx(bxR - naX * px, byR - naY * px, E_GLOW, bFade * (1 - f * 0.55) * 0.72, 1)
+                    }
+                    plotPx(bxR, byR, col, bFade * (1 - f * 0.52), 1)
                 }
             }
 
-            // Flying white / rose / scarlet / platinum ember shower
-            for (let p = 0; p < 26; p++) {
-                const ang = (p / 26) * Math.PI * 2 + p * 0.37
-                const dR = (8 + bU * (40 + (p % 4) * 15)) * kScale * texPx * 0.82
-                plotPx(
-                    kCxS + Math.cos(ang) * dR,
-                    kCyS + Math.sin(ang) * dR * 0.68 - bU * 14 * px,
-                    p % 4 === 0 ? "#FFFFFF" : p % 3 === 0 ? E_GLOW : p % 2 === 0 ? W_GOLD_HI : E_EDGE,
-                    bFade * 0.96,
-                    1
-                )
+            // 5. Dense soaring crimson-and-white ember shower with luminous comet tails
+            for (let p = 0; p < 40; p++) {
+                const ang = (p / 40) * Math.PI * 2 + p * 0.41
+                const dR = (9 + bEase * (38 + (p % 5) * 14)) * kScale * texPx * 0.88
+                const driftUp = bU * (18 + (p % 4) * 10) * px
+                const exP = kCxS + Math.cos(ang) * dR
+                const eyP = kCyS + Math.sin(ang) * dR * 0.62 - driftUp
+                const eCol = p % 5 === 0 ? "#FFFFFF" : p % 3 === 0 ? E_ICE : p % 2 === 0 ? E_GLOW : E_BRIGHT
+                plotPx(exP, eyP, eCol, bFade * (0.78 + (p % 2) * 0.22), p % 6 === 0 ? 1.3 : 1)
+                // Short glowing tail trailing back toward blast origin
+                plotPx(exP - Math.cos(ang) * px * 1.4, eyP - Math.sin(ang) * px * 0.9 + px * 0.6, E_EDGE, bFade * 0.54, 1)
             }
         }
     }
