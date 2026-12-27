@@ -6525,15 +6525,15 @@ function stepKrakenPose(life: SkyLifeState, dt: number, t: number) {
             targetJawArmH = rise * Math.max(0, 7 * (1 - blastHit * 0.85))
             targetShadow = eu >= 0.72 && eu < 0.88 ? Math.sin(((eu - 0.72) / 0.16) * Math.PI) * 0.92 : eu >= 0.90 ? smoothstep01((eu - 0.90) / 0.10) * 0.85 : 0
         } else if (kind === "sovereign_clone_swarm") {
-            // IMAGES OF IKONN CLONE SWARM: Kraken roars watching clones fan out -> violently bound & thrashes against 14 simultaneous eldritch whips (0.43..0.74) -> yanked/slammed hard on 0.74!
+            // IMAGES OF IKONN CLONE SWARM: Kraken roars & raises 6 towering tentacles high in battle stance (0.12..0.48) -> bound on its raised tentacles by 26 whips (0.48..0.74) -> yanked/slammed hard on 0.74!
             slamStrikeFast = eu >= 0.41 && eu < 0.78
             const rise = eu < 0.14 ? easeOutCubic(eu / 0.14) : eu > 0.90 ? Math.max(0, 1 - smoothstep01((eu - 0.90) / 0.10)) : 1
-            const brace = eu >= 0.24 && eu < 0.43 ? smoothstep01((eu - 0.24) / 0.14) : 0
+            const brace = eu >= 0.16 && eu < 0.48 ? smoothstep01((eu - 0.16) / 0.16) : 0
             const bound = eu >= 0.48 && eu < 0.74 ? smoothstep01(Math.min(1, (eu - 0.48) / 0.06)) : 0
             const shockOn = eu >= 0.55 && eu < 0.74 ? 1 : 0
             const yankSlam = eu >= 0.74 && eu < 0.92 ? smoothstep01(Math.min(1, (eu - 0.74) / 0.055)) : 0
-            const thrash = eu >= 0.48 && eu < 0.74 ? Math.sin(t * (shockOn ? 58 : 28)) * (shockOn ? 4.6 : 3.2) * bound : 0
-            targetHead = rise * Math.max(0.18, 0.96 + brace * 0.06 - bound * 0.16 - yankSlam * 0.68)
+            const thrash = eu >= 0.48 && eu < 0.74 ? Math.sin(t * (shockOn ? 58 : 28)) * (shockOn ? 3.6 : 2.5) * bound : 0
+            targetHead = rise * Math.max(0.18, 0.96 + brace * 0.06 - bound * 0.14 - yankSlam * 0.68)
             targetOffX =
                 eu >= 0.74 && eu < 0.88
                     ? Math.sin(t * 64) * (1 - (eu - 0.74) / 0.14) * 4.5
@@ -6541,24 +6541,24 @@ function stepKrakenPose(life: SkyLifeState, dt: number, t: number) {
                       ? (shockOn ? Math.sin(t * 78) * 3.1 : Math.sin(t * 34) * 1.9) * bound
                       : 0
             targetRoar =
-                eu >= 0.10 && eu < 0.26
-                    ? Math.sin(((eu - 0.10) / 0.16) * Math.PI) * 0.88
+                eu >= 0.10 && eu < 0.28
+                    ? Math.sin(((eu - 0.10) / 0.18) * Math.PI) * 0.90
                     : eu >= 0.48 && eu < 0.74
                       ? (shockOn ? 0.82 + Math.sin(t * 48) * 0.18 : 0.62 + Math.sin(t * 22) * 0.2)
                       : 0
-            const reach = eu >= 0.22 && eu < 0.74 ? smoothstep01(Math.min(1, (eu - 0.22) / 0.12)) : 0
-            targetLOuterH = rise * Math.max(3, 28 + reach * 14 + thrash - yankSlam * 28)
-            targetLOuterDx = -24 - brace * 4 + bound * 5 - yankSlam * 8
-            targetROuterH = rise * Math.max(3, 28 + reach * 14 - thrash - yankSlam * 28)
-            targetROuterDx = 24 + brace * 4 - bound * 5 + yankSlam * 8
-            targetLMidH = rise * Math.max(3, 19 + reach * 15 - yankSlam * 20)
-            targetLMidDx = -18 + bound * 6 - yankSlam * 6
-            targetLMidThick = 1.82
-            targetRMidH = rise * Math.max(3, 19 + reach * 15 - yankSlam * 20)
-            targetRMidDx = 18 - bound * 6 + yankSlam * 6
-            targetRMidThick = 1.82
-            targetCArmH = rise * Math.max(0, reach * 22 - yankSlam * 22)
-            targetJawArmH = rise * Math.max(0, 10 * (1 - yankSlam * 0.82))
+            // Keep lower waterline coils compact so the 6 towering raised targeted tentacles define the Kraken's high-stance silhouette cleanly
+            targetLOuterH = rise * Math.max(2, 16 + thrash * 0.4 - yankSlam * 14)
+            targetLOuterDx = -29 + bound * 3 - yankSlam * 6
+            targetROuterH = rise * Math.max(2, 16 - thrash * 0.4 - yankSlam * 14)
+            targetROuterDx = 29 - bound * 3 + yankSlam * 6
+            targetLMidH = rise * Math.max(2, 11 - yankSlam * 9)
+            targetLMidDx = -22 + bound * 2 - yankSlam * 4
+            targetLMidThick = 1.65
+            targetRMidH = rise * Math.max(2, 11 - yankSlam * 9)
+            targetRMidDx = 22 - bound * 2 + yankSlam * 4
+            targetRMidThick = 1.65
+            targetCArmH = 0
+            targetJawArmH = rise * Math.max(0, 7 * (1 - yankSlam * 0.82))
             targetShadow = eu >= 0.85 ? smoothstep01((eu - 0.85) / 0.15) * 0.94 : 0
         } else if (kind === "abyssal_scythe") {
             // Kraken fires counter Crystal Spires & Void Orbs during setup -> Cross-Arm Guard clash-stop on Plunge -> cleaved & shattered!
@@ -7879,6 +7879,117 @@ function getKrakenMetrics(artW: number, artH: number, waterTop: number, normX: n
     const maxWaterY = Math.max(minWaterY, artH - 12)
     const baseWaterY = Math.round(minWaterY + (maxWaterY - minWaterY) * cy)
     return { kx, minX, maxX, minWaterY, maxWaterY, baseWaterY, scale }
+}
+
+type CloneSwarmKrakenArmSpec = {
+    side: -1 | 1
+    tier: 0 | 1 | 2
+    ax: number
+    ay: number
+    tx: number
+    ty: number
+    curl: 1 | -1
+    phase: number
+    bend: number
+    thick: number
+    reach: number
+    tremorAmp: number
+}
+
+function getCloneSwarmKrakenTentacles(
+    life: SkyLifeState,
+    kx: number,
+    headX: number,
+    waterY: number,
+    scale: number,
+    eu: number,
+    t: number,
+    recoilTremor: number
+): CloneSwarmKrakenArmSpec[] {
+    if (eu < 0.12 || eu >= 0.90) return []
+    const reachEnv =
+        eu < 0.28
+            ? easeOutCubic((eu - 0.12) / 0.16)
+            : eu >= 0.78
+              ? Math.max(0, 1 - smoothstep01((eu - 0.78) / 0.12))
+              : 1
+    if (reachEnv <= 0.02) return []
+
+    const prepRise = eu >= 0.26 && eu < 0.48 ? smoothstep01(Math.min(1, (eu - 0.26) / 0.10)) : eu >= 0.48 && eu < 0.74 ? 1 : 0
+    const boundActive = eu >= 0.48 && eu < 0.74 ? smoothstep01(Math.min(1, (eu - 0.48) / 0.05)) : 0
+    const yankU = eu >= 0.74 ? smoothstep01(Math.min(1, (eu - 0.74) / 0.085)) : 0
+    const blowDrop = yankU * 27 * scale
+    const safeMinTipY = Math.max(12, Math.round(life.flyerY + 13 * scale))
+
+    const defs: Array<{
+        side: -1 | 1
+        tier: 0 | 1 | 2
+        axOff: number
+        txOff: number
+        prepIn: number
+        yankOut: number
+        hBase: number
+        hPrep: number
+        topPad: number
+        bend: number
+        thick: number
+        phase: number
+        swayMul: number
+        strainMul: number
+    }> = [
+        { side: -1, tier: 0, axOff: -27, txOff: -40, prepIn: -2, yankOut: -11, hBase: 36, hPrep: 4, topPad: 11, bend: 1.04, thick: 1.08, phase: 2.5, swayMul: 1.0, strainMul: 1.0 },
+        { side: -1, tier: 1, axOff: -20, txOff: -28, prepIn: 2, yankOut: -9, hBase: 44, hPrep: 5, topPad: 5, bend: 0.90, thick: 1.06, phase: 0.9, swayMul: 0.85, strainMul: 0.82 },
+        { side: -1, tier: 2, axOff: -14.5, txOff: -14, prepIn: 2, yankOut: -7, hBase: 50, hPrep: 5, topPad: 0, bend: 0.74, thick: 1.02, phase: 1.8, swayMul: 0.65, strainMul: 0.62 },
+        { side: 1, tier: 2, axOff: 14.5, txOff: 14, prepIn: -2, yankOut: 7, hBase: 50, hPrep: 5, topPad: 0, bend: 0.74, thick: 1.02, phase: 3.2, swayMul: 0.65, strainMul: 0.62 },
+        { side: 1, tier: 1, axOff: 20, txOff: 28, prepIn: -2, yankOut: 9, hBase: 44, hPrep: 5, topPad: 5, bend: 0.90, thick: 1.06, phase: 4.1, swayMul: 0.85, strainMul: 0.82 },
+        { side: 1, tier: 0, axOff: 27, txOff: 40, prepIn: 2, yankOut: 11, hBase: 36, hPrep: 4, topPad: 11, bend: 1.04, thick: 1.08, phase: 5.3, swayMul: 1.0, strainMul: 1.0 },
+    ]
+
+    return defs.map((d, idx) => {
+        const prepSway = boundActive < 0.5 ? Math.sin(t * 3.6 + d.phase) * 1.4 * d.swayMul * scale * (1 - boundActive) : 0
+        const strainX = boundActive > 0 ? Math.sin(t * (eu >= 0.55 ? 26 : 19) + idx * 1.4) * 2.4 * d.strainMul * scale * boundActive : 0
+        const rawTy = waterY - Math.round((d.hBase + prepRise * d.hPrep) * scale) + blowDrop
+        const tx = Math.round(headX + (d.txOff + prepRise * d.prepIn + yankU * d.yankOut) * scale + prepSway + strainX)
+        const ty = Math.min(waterY - Math.round(5 * scale), Math.max(safeMinTipY + Math.round(d.topPad * scale), rawTy))
+        return {
+            side: d.side,
+            tier: d.tier,
+            ax: kx + Math.round(d.axOff * scale),
+            ay: waterY,
+            tx,
+            ty,
+            curl: d.side,
+            phase: d.phase,
+            bend: d.bend,
+            thick: d.thick,
+            reach: reachEnv,
+            tremorAmp: recoilTremor,
+        }
+    })
+}
+
+function evalCloneSwarmArmPoint(arm: CloneSwarmKrakenArmSpec, scale: number, frac: number, t: number) {
+    const f = Math.max(0, Math.min(1, frac * Math.min(1, arm.reach)))
+    const inv = 1 - f
+    const ctrlX = (arm.ax + arm.tx) * 0.5 + arm.curl * 16 * arm.bend * scale
+    const ctrlY = (arm.ay + arm.ty) * 0.5 - 4 * scale
+    const wave = Math.sin(t * 3.4 + arm.phase - f * 5.0) * (1.2 + f * 2.5) * scale
+    const tremor = arm.tremorAmp > 0 ? Math.sin(t * 34 + arm.phase + f * 9.0) * arm.tremorAmp : 0
+    const x = inv * inv * arm.ax + 2 * inv * f * ctrlX + f * f * arm.tx + wave * 0.45 + tremor
+    const y = inv * inv * arm.ay + 2 * inv * f * ctrlY + f * f * arm.ty
+    const tx = 2 * inv * (ctrlX - arm.ax) + 2 * f * (arm.tx - ctrlX)
+    const ty = 2 * inv * (ctrlY - arm.ay) + 2 * f * (arm.ty - ctrlY)
+    let pxDir = -ty
+    let pyDir = tx
+    if (pxDir < 0) {
+        pxDir = -pxDir
+        pyDir = -pyDir
+    }
+    const perpTilt = Math.max(-0.85, Math.min(0.85, Math.atan2(pyDir, Math.max(0.001, pxDir))))
+    const baseHalfArt = Math.max(1.2, 3.6 * arm.thick * scale)
+    const clubWave = f >= 0.68 && f <= 0.90 ? Math.sin(((f - 0.68) / 0.22) * Math.PI) * 1.55 * scale : 0
+    const radArt = (baseHalfArt * (1 - Math.pow(f, 1.28)) + clubWave) * Math.min(1, 0.45 + arm.reach * 0.55)
+    return { x, y, perpTilt, radArt }
 }
 
 function getBloodstormOrbitalLayout(artW: number, originX: number, adOrd: 1 | -1, scale: number) {
@@ -9791,7 +9902,7 @@ function getFigureCombatPoseState(life: SkyLifeState, _t: number): FigureCombatP
             return makeCombatPoseState("idle")
         }
         if (phase === "dive" && fu < 0.78) {
-            return makeCombatPoseState("lunge", true)
+            return makeCombatPoseState("idle", false, 1, 0)
         }
         if (phase === "scythe_play" && (!life.scytheSummoned || fu < 0.25 || life.scytheRiftOpen > 0.08)) {
             return makeCombatPoseState("cast")
@@ -10093,7 +10204,7 @@ function resetFlyerCloak(life: SkyLifeState) {
     life.flyerPrevX = life.flyerX
     life.flyerPrevY = life.flyerY
     life.flyerVx = 0
-    life.flyerYaw = life.flyerPhase === "hover" ? 0 : d
+    life.flyerYaw = life.flyerPhase === "hover" ? 0 : d * 0.58
     life.flyerYawVel = 0
     life.cloakTrail = -d * 3.8
     life.cloakTrailVel = 0
@@ -10403,7 +10514,7 @@ function stepCloakPhysics(life: SkyLifeState, dt: number, t: number) {
                 ? playYawBias
                 : isFrontIdle
                   ? 0
-                  : d
+                  : (d as number) * 0.58
 
     // Age and prune short motion-blur path trail samples
     for (let i = life.flyerTrail.length - 1; i >= 0; i--) {
@@ -10546,7 +10657,7 @@ function stepCloakPhysics(life: SkyLifeState, dt: number, t: number) {
                 yaw: life.flyerYaw,
                 cloakTrail: life.cloakTrail,
                 cloakLift: life.cloakLift,
-                isDive,
+                isDive: combatPose.dashDive,
                 stance: combatPose.stance,
                 leanX: combatPose.leanX,
                 age: 0,
@@ -16177,20 +16288,11 @@ function drawHdKrakenModelOverlay(
                 const grandGuard = eu >= 0.735 && eu < 0.788 ? 1 : 0
                 drawHdTargetedTentacle(kx - Math.round(25 * scale), waterY, grandGuard ? headX - Math.round(7 * scale) : fx - 15, grandGuard ? Math.max(14, waterY - Math.round(25 * scale)) : Math.min(waterY - 12, fy + 16), counterEnv, recoilTremor, -1, -1, 0.8, 1.3, 1.08)
                 drawHdTargetedTentacle(kx + Math.round(25 * scale), waterY, grandGuard ? headX + Math.round(7 * scale) : fx + 15, grandGuard ? Math.max(14, waterY - Math.round(25 * scale)) : Math.min(waterY - 12, fy + 16), counterEnv, recoilTremor, 1, -1, 2.9, 1.3, 1.08)
-            } else if (ek === "sovereign_clone_swarm" && eu >= 0.24 && eu < 0.90) {
-                const reachEnv = eu < 0.36 ? easeOutCubic((eu - 0.24) / 0.12) : eu >= 0.74 ? Math.max(0, 1 - smoothstep01((eu - 0.74) / 0.16)) : 1
-                const blowDrop = eu >= 0.74 ? smoothstep01(Math.min(1, (eu - 0.74) / 0.08)) * 22 : 0
-                const strainX = eu >= 0.43 && eu < 0.74 ? Math.sin(t * 22) * 3.2 * scale : 0
-                const satY = Math.max(14, waterY - Math.round(23 * scale))
-                const arms = [
-                    { ax: kx - Math.round(26 * scale), tx: headX - Math.round(30 * scale) + strainX, ty: Math.min(waterY - 7, satY + 4 + blowDrop), curl: -1 as const, bend: 1.35 },
-                    { ax: kx - Math.round(14 * scale), tx: headX - Math.round(18 * scale) - strainX * 0.6, ty: Math.min(waterY - 9, satY - Math.round(6 * scale) + blowDrop), curl: 1 as const, bend: 1.15 },
-                    { ax: kx + Math.round(14 * scale), tx: headX + Math.round(18 * scale) + strainX * 0.6, ty: Math.min(waterY - 9, satY - Math.round(6 * scale) + blowDrop), curl: -1 as const, bend: 1.15 },
-                    { ax: kx + Math.round(26 * scale), tx: headX + Math.round(30 * scale) - strainX, ty: Math.min(waterY - 7, satY + 4 + blowDrop), curl: 1 as const, bend: 1.35 },
-                ]
+            } else if (ek === "sovereign_clone_swarm" && eu >= 0.12 && eu < 0.90) {
+                const arms = getCloneSwarmKrakenTentacles(life, kx, headX, waterY, scale, eu, t, recoilTremor)
                 for (let c = 0; c < arms.length; c++) {
                     const arm = arms[c]
-                    drawHdTargetedTentacle(arm.ax, waterY, arm.tx, Math.max(12, arm.ty), reachEnv, recoilTremor, arm.curl, -1, c * 1.5, arm.bend, 1.02)
+                    drawHdTargetedTentacle(arm.ax, arm.ay, arm.tx, arm.ty, arm.reach, arm.tremorAmp, arm.curl, -1, arm.phase, arm.bend, arm.thick)
                 }
             } else if (ek === "sovereign_astral_orrery" && eu >= 0.20 && eu < 0.84) {
                 const reachEnv = eu < 0.32 ? easeOutCubic((eu - 0.20) / 0.12) : eu >= 0.58 ? Math.max(0, 1 - smoothstep01((eu - 0.58) / 0.24)) : 1
@@ -16957,7 +17059,7 @@ function drawHdFloatingFigureOverlay(
     const absYaw = Math.min(1, Math.abs(yaw))
     const sYaw = absYaw * absYaw * (3 - 2 * absYaw)
     const turnDir: 1 | -1 = Math.abs(yaw) < 0.008 ? d : yaw >= 0 ? 1 : -1
-    const isDive = poseDefault.dashDive || (!life.encounterActive && phase === "dive" && fuAura < 0.78)
+    const isDive = poseDefault.dashDive
     const diveBodyActive = isDive && absYaw >= 0.45
 
     const isCloneSwarmWhipPose = life.encounterActive && ekAura === "sovereign_clone_swarm" && euAura >= 0.05 && euAura < 0.95
@@ -16979,7 +17081,7 @@ function drawHdFloatingFigureOverlay(
         : (stanceVal === "lunge" ? Math.max(1, poseDefault.leanX) : stanceVal === "windup" || stanceVal === "recoil" ? -1 : poseDefault.leanX) +
           floatAnim.headDx
     const cxShift = hx * 0.45
-    const movingFast = phase === "enter" || phase === "exit" || phase === "circle"
+    const movingFast = phase === "enter" || phase === "exit" || phase === "circle" || phase === "dive"
     const profLean = hx !== 0 ? hx : movingFast ? 1 : 0
     const pChest = profLean * 0.45
 
@@ -17033,11 +17135,17 @@ function drawHdFloatingFigureOverlay(
     let auraMaxGy = -1
     if (recordAuraSil) hdFigSilMask.fill(0)
 
-    const plotArt = (ax: number, ay: number, col: string, a: number, sz = 1) => {
+    const figScrX = snapScr(toScreenX(figBx))
+    const figScrY = snapScr(toScreenY(figBy))
+    const scaleArtToScrX = drawW / Math.max(1, scene.artW)
+    const scaleArtToScrY = drawH / Math.max(1, scene.artH)
+    const symSnap = (v: number) => (v < 0 ? -Math.round(-v / px) * px : Math.round(v / px) * px)
+
+    const plotArt = (ax: number, ay: number, col: string, a: number, sz = 1, customSx?: number, customSy?: number) => {
         const finalA = a * effAlpha
         if (finalA <= 0.025 || !canPlotArt(ax, ay)) return
-        const sx = snapScr(toScreenX(ax))
-        const sy = snapScr(toScreenY(ay))
+        const sx = customSx !== undefined ? customSx : snapScr(toScreenX(ax))
+        const sy = customSy !== undefined ? customSy : snapScr(toScreenY(ay))
         ctx.globalAlpha = Math.min(1, finalA)
         ctx.fillStyle = col
         const s = px * sz
@@ -17068,18 +17176,22 @@ function drawHdFloatingFigureOverlay(
     const plotLocal = (lx: number, ly: number, col: string, a: number, sz = 1) => {
         if (diveBodyActive) {
             // True orthogonal 18° forward rigid-body rotation (det = 1.0, zero shear or stretching!)
-            const gX = lx * GLIDE_COS - ly * GLIDE_SIN
+            const gX = (lx * GLIDE_COS - ly * GLIDE_SIN) * turnDir
             const gY = lx * GLIDE_SIN + ly * GLIDE_COS
-            plotArt(figBx + gX * turnDir, figBy + gY, col, a, sz)
+            plotArt(figBx + gX, figBy + gY, col, a, sz, figScrX + symSnap(gX * scaleArtToScrX), figScrY + symSnap(gY * scaleArtToScrY))
             return
         }
         const upperFrac = Math.max(0, Math.min(1, (4 - ly) / 18))
+        const relX = (lx + (isCloneSwarmWhipPose ? velLean * upperFrac * 0.72 : 0)) * turnDir + (isCloneSwarmWhipPose ? 0 : velLean * upperFrac * 0.65)
+        const relY = ly + hoverBreath * 0.45
         plotArt(
-            figBx + (lx + (isCloneSwarmWhipPose ? velLean * upperFrac * 0.72 : 0)) * turnDir + (isCloneSwarmWhipPose ? 0 : velLean * upperFrac * 0.65),
-            figBy + ly + hoverBreath * 0.45,
+            figBx + relX,
+            figBy + relY,
             col,
             a,
-            sz
+            sz,
+            figScrX + symSnap(relX * scaleArtToScrX),
+            figScrY + symSnap(relY * scaleArtToScrY)
         )
     }
 
@@ -17665,69 +17777,133 @@ function drawHdFloatingFigureOverlay(
         spurs: number,
         elbowSpur: boolean,
         barbSign: -1 | 1 = outerSign,
+        isForearm = false,
     ) => {
-        const s = 0.34
+        const s = isForearm ? 0.30 : 0.32
         const len = Math.max(0.5, Math.hypot(x1 - x0, y1 - y0))
         const ux = (x1 - x0) / len
         const uy = (y1 - y0) / len
         const nx = -uy
         const ny = ux
-        const steps = Math.max(4, Math.ceil(len / s))
+        const steps = Math.max(5, Math.ceil(len / s))
         const hiCol = shadeMul < 0.9 ? steelMidHex : steelBrightHex
         const midCol = shadeMul < 0.9 ? steelSubtleEdgeHex : steelMidHex
         const plateFill = shadeMul < 0.9 ? steelPlateHex : steelSubtleEdgeHex
 
-        // Solid socket cap at start joint (locks upper arm inside pauldron / forearm inside elbow)
-        drawHdJointCap(x0, y0, halfR * 0.98, shadeMul)
+        // Solid socket cap at start joint (locks upper arm inside pauldron / forearm inside elbow couter)
+        drawHdJointCap(x0, y0, halfR * (isForearm ? 0.84 : 0.96), shadeMul)
 
-        for (let i = 0; i <= steps; i++) {
-            const u = i / steps
-            const cx = x0 + (x1 - x0) * u
-            const cy = y0 + (y1 - y0) * u
-            const segWave = (u * 3.0) % 1
-            const isJointSeam = segWave > 0.78 && u > 0.14 && u < 0.86
-            const curR = halfR * (0.96 - u * 0.16 + (u > 0.84 ? 0.12 : 0))
-            for (let w = -curR; w <= curR; w += s) {
-                const pxX = cx + nx * w
-                const pxY = cy + ny * w
-                const edgeProximity = Math.abs(w) / Math.max(0.25, curR)
-                const isOuterHighlight = (pxX - cx) * outerSign > 0.06 && edgeProximity > 0.36
-                let col = steelShadowHex
-                let a = 0.92
-                if (isJointSeam || edgeProximity > 0.86) {
-                    col = steelDarkHex
-                    a = 0.94
-                } else if (isOuterHighlight) {
-                    col = u > 0.68 || edgeProximity > 0.56 ? hiCol : midCol
-                    a = 0.96
-                } else if (edgeProximity < 0.48) {
-                    col = plateFill
-                    a = 0.92
+        if (isForearm) {
+            // Sculpted Gothic Vambrace / Bracer + Pointed Armored Gauntlet (matching leg greaves detail)
+            for (let i = 0; i <= steps; i++) {
+                const u = i / steps
+                const cx = x0 + (x1 - x0) * u
+                const cy = y0 + (y1 - y0) * u
+                const curR =
+                    u < 0.16
+                        ? halfR * (0.78 + (u / 0.16) * 0.26)
+                        : u < 0.72
+                          ? halfR * (1.04 - ((u - 0.16) / 0.56) * 0.20)
+                          : u < 0.82
+                            ? halfR * 0.78
+                            : halfR * Math.max(0.36, 0.86 - ((u - 0.82) / 0.18) * 0.50)
+                const isWristSeam = u >= 0.72 && u <= 0.81
+                for (let w = -curR; w <= curR; w += s) {
+                    const pxX = cx + nx * w
+                    const pxY = cy + ny * w
+                    const outerFace = (pxX - cx) * outerSign
+                    const edgeDist = curR - Math.abs(w)
+                    const chev = (((u * len * 1.15 - Math.abs(w) * 0.45) % 0.92) + 0.92) % 0.92
+                    const isChevGroove = chev > 0.64 && u > 0.12 && u < 0.72
+                    const isChevRidge = chev < 0.32 && u > 0.08 && u < 0.72
+                    let col = steelShadowHex
+                    let a = 0.94
+                    if (edgeDist < 0.22 || isWristSeam || isChevGroove) {
+                        col = steelDarkHex
+                        a = 0.95
+                    } else if (u > 0.81) {
+                        // Sculpted gauntlet knuckles tapering toward finger tips
+                        col = outerFace > 0.04 ? hiCol : Math.abs(w) < curR * 0.42 ? midCol : plateFill
+                        a = 0.96
+                    } else if (isChevRidge) {
+                        col = outerFace > 0.06 || Math.abs(w) < curR * 0.26 ? hiCol : midCol
+                        a = 0.97
+                    } else if (outerFace > 0.08) {
+                        col = midCol
+                        a = 0.95
+                    } else if (outerFace > -curR * 0.32) {
+                        col = plateFill
+                        a = 0.92
+                    }
+                    plotLocal(pxX, pxY, col, a * shadeMul, 1)
                 }
-                plotLocal(pxX, pxY, col, a * shadeMul, 1)
+            }
+            // Embedded crimson vambrace rune crest framed cleanly inside upper bracer plate
+            const crestU = 0.45
+            const crestX = x0 + (x1 - x0) * crestU + nx * (outerSign * halfR * 0.18)
+            const crestY = y0 + (y1 - y0) * crestU + ny * (outerSign * halfR * 0.18)
+            plotLocal(crestX, crestY - 0.26, hiCol, 0.95 * shadeMul, 1)
+            plotLocal(crestX, crestY + 0.04, crimsonMidHex, 0.88 * shadeMul, 1)
+
+            // Attached upward-swept serrated vambrace barbs hugging the bracer outer edge
+            for (let sp = 0; sp < spurs; sp++) {
+                const su = 0.36 + sp * 0.24
+                const bx = x0 + (x1 - x0) * su + barbSign * (halfR * 0.84)
+                const by = y0 + (y1 - y0) * su
+                plotLocal(bx, by, steelDarkHex, 0.92 * shadeMul, 1)
+                plotLocal(bx + barbSign * 0.32, by - 0.32, midCol, 0.95 * shadeMul, 1)
+                plotLocal(bx + barbSign * 0.62, by - 0.62, hiCol, 0.98 * shadeMul, 1)
+            }
+        } else {
+            for (let i = 0; i <= steps; i++) {
+                const u = i / steps
+                const cx = x0 + (x1 - x0) * u
+                const cy = y0 + (y1 - y0) * u
+                const segWave = (u * 3.0) % 1
+                const isJointSeam = segWave > 0.76 && u > 0.16 && u < 0.84
+                const curR = halfR * (0.98 - u * 0.14 + (u > 0.82 ? 0.10 : 0))
+                for (let w = -curR; w <= curR; w += s) {
+                    const pxX = cx + nx * w
+                    const pxY = cy + ny * w
+                    const outerFace = (pxX - cx) * outerSign
+                    const edgeProximity = Math.abs(w) / Math.max(0.25, curR)
+                    const isOuterHighlight = outerFace > 0.04 && edgeProximity > 0.28
+                    let col = steelShadowHex
+                    let a = 0.92
+                    if (isJointSeam || edgeProximity > 0.84) {
+                        col = steelDarkHex
+                        a = 0.94
+                    } else if (isOuterHighlight) {
+                        col = u > 0.66 || edgeProximity > 0.54 ? hiCol : midCol
+                        a = 0.96
+                    } else if (edgeProximity < 0.52) {
+                        col = plateFill
+                        a = 0.92
+                    }
+                    plotLocal(pxX, pxY, col, a * shadeMul, 1)
+                }
+            }
+            // Sculpted elbow couter cap
+            drawHdJointCap(x1, y1, halfR * 0.88, shadeMul)
+
+            // Razor elbow blade spur (full combat wing OR subtle beveled couter tip when resting)
+            if (elbowSpur) {
+                plotLocal(x1 + barbSign * 0.48, y1 - 0.08, steelDarkHex, 0.92, 1)
+                plotLocal(x1 + barbSign * 0.84, y1 - 0.42, midCol, 0.94 * shadeMul, 1)
+                plotLocal(x1 + barbSign * 1.18, y1 - 0.76, hiCol, 0.98 * shadeMul, 1)
+            } else {
+                plotLocal(x1 + barbSign * 0.42, y1 - 0.12, midCol, 0.94 * shadeMul, 1)
+                plotLocal(x1 + barbSign * 0.68, y1 - 0.36, hiCol, 0.96 * shadeMul, 1)
+            }
+            // Upper rerebrace outer ridge
+            for (let sp = 0; sp < spurs; sp++) {
+                const su = 0.42 + sp * 0.26
+                const bx = x0 + (x1 - x0) * su + barbSign * (halfR * 0.88)
+                const by = y0 + (y1 - y0) * su
+                plotLocal(bx, by, plateFill, 0.92 * shadeMul, 1)
+                plotLocal(bx + barbSign * 0.30, by - 0.30, midCol, 0.95 * shadeMul, 1)
             }
         }
-        // Solid cap at end joint (elbow or gauntlet cuff)
-        drawHdJointCap(x1, y1, halfR * 0.90, shadeMul)
-
-        // Razor elbow blade spur (anchored at elbow joint x1, y1 — sweeps backward in side view)
-        if (elbowSpur) {
-            plotLocal(x1 + barbSign * 0.48, y1 - 0.08, steelDarkHex, 0.92, 1)
-            plotLocal(x1 + barbSign * 0.84, y1 - 0.42, midCol, 0.94 * shadeMul, 1)
-            plotLocal(x1 + barbSign * 1.18, y1 - 0.76, hiCol, 0.98 * shadeMul, 1)
-        }
-        // Upward-angled serrated forearm barbs matching leg greaves
-        for (let sp = 0; sp < spurs; sp++) {
-            const su = 0.34 + sp * 0.30
-            const bx = x0 + (x1 - x0) * su + barbSign * (halfR + 0.12)
-            const by = y0 + (y1 - y0) * su
-            plotLocal(bx, by, plateFill, 0.92 * shadeMul, 1)
-            plotLocal(bx + barbSign * 0.34, by - 0.34, midCol, 0.94 * shadeMul, 1)
-            plotLocal(bx + barbSign * 0.66, by - 0.66, hiCol, 0.98 * shadeMul, 1)
-        }
-        // Clawed gauntlet knuckle crest + subtle crimson cuff jewel
-        plotLocal(x1 + outerSign * 0.32, y1 + 0.20, hiCol, 0.94 * shadeMul, 1)
-        plotLocal(x1 - outerSign * 0.12, y1 - 0.18, crimsonMidHex, 0.78 * shadeMul, 1)
     }
 
     const drawGothicLegArmor = (
@@ -17971,18 +18147,21 @@ function drawHdFloatingFigureOverlay(
                 const pHalf = (1.18 + Math.sin(su * Math.PI) * 0.88) * sc
                 for (let dx = -pHalf; dx <= pHalf; dx += s) {
                     const lx = sx + dx
-                    const lame = (((ly + dx * 0.24) % 0.88) + 0.88) % 0.88
+                    const lame = (((ly + Math.abs(dx) * 0.24) % 0.88) + 0.88) % 0.88
                     const isRim = Math.abs(dx) > pHalf - 0.26
+                    const isUpperRune = Math.abs(dx) <= 0.20 * sc && su >= 0.30 && su <= 0.45
                     const col =
-                        isRim || lame > 0.60
+                        isRim || lame > 0.58
                             ? steelDarkHex
-                            : dx < -0.28 * sc && su > 0.54
+                            : isUpperRune
                               ? crimsonMidHex
-                              : dx > 0.14 * sc && su < 0.64
-                                ? dim < 0.9
-                                    ? steelMidHex
-                                    : steelBrightHex
-                                : steelSubtleEdgeHex
+                              : dx < -0.28 * sc && su > 0.52
+                                ? steelShadowHex
+                                : dx > 0.14 * sc && su < 0.64
+                                  ? dim < 0.9
+                                      ? steelMidHex
+                                      : steelBrightHex
+                                  : steelSubtleEdgeHex
                     plotLocal(lx, ly + syOff, col, 0.95 * dim, 1)
                 }
             }
@@ -18174,18 +18353,26 @@ function drawHdFloatingFigureOverlay(
         const pDy = floatAnim.pauldronDy
 
         // Smooth anatomically true 3D yaw rig (0 = front -> 1 = side profile):
-        // Near side (-4.75 -> -0.85) always stays on -X; Far side (+4.75 -> +1.45) always stays on +X (ZERO arm/shoulder cross-over!)
+        // Near side (-4.90 -> -0.85) always stays on -X; Far side (+4.90 -> +1.45) always stays on +X (ZERO arm/shoulder cross-over!)
         const chestCx = cxShift + (pChest - cxShift) * sYaw * 0.45 + sYaw * 0.35
         const torsoWScale = lerpN(1.0, 0.84, sYaw)
         const nearShoulderScale = lerpN(1.0, 0.96, sYaw)
         const farShoulderScale = lerpN(1.0, 0.62, sYaw)
-        const nearSpBase = chestCx + lerpN(-4.75, -0.85, sYaw)
-        const farSpBase = chestCx + lerpN(4.75, 1.45, sYaw)
+        const nearSpBase = chestCx + lerpN(-4.90, -0.85, sYaw)
+        const farSpBase = chestCx + lerpN(4.90, 1.45, sYaw)
         const farDim = lerpN(1.0, 0.68, sYaw)
 
-        const nearSocketX = nearSpBase + lerpN(0.35, 0.0, sYaw)
-        const farSocketX = farSpBase - lerpN(0.35, 0.15, sYaw)
-        const socketY = -6.05 + pDy * 0.65
+        const nearSocketX = nearSpBase + lerpN(0.45, 0.0, sYaw)
+        const farSocketX = farSpBase - lerpN(0.45, 0.15, sYaw)
+        const socketY = -6.00 + pDy * 0.65
+
+        const sampleSymDx = (halfW: number, onPt: (dx: number) => void) => {
+            onPt(0)
+            for (let ax = s; ax <= halfW; ax += s) {
+                onPt(-ax)
+                onPt(ax)
+            }
+        }
 
         const drawShoulderWingSet = (
             sx: number,
@@ -18197,23 +18384,28 @@ function drawHdFloatingFigureOverlay(
             if (part !== "blades") {
                 for (let ly = -8.9; ly <= -5.6; ly += s) {
                     const su = (ly + 8.9) / 3.3
-                    const pHalf = (1.18 + Math.sin(su * Math.PI) * 0.88) * sc * (dir === -1 ? lerpN(1.0, 0.94, sYaw) : 1.0)
-                    for (let dx = -pHalf; dx <= pHalf; dx += s) {
+                    const pHalf = (1.16 + Math.sin(su * Math.PI) * 0.84) * sc * (dir === -1 ? lerpN(1.0, 0.94, sYaw) : 1.0)
+                    sampleSymDx(pHalf, (dx) => {
                         const lx = sx + dx * dir
-                        const lame = (((ly + dx * 0.25) % 0.86) + 0.86) % 0.86
+                        const lame = (((ly + Math.abs(dx) * 0.25) % 0.86) + 0.86) % 0.86
                         const isRim = Math.abs(dx) > pHalf - 0.26
+                        const isUpperRune = Math.abs(dx) <= 0.20 * sc && su >= 0.30 && su <= 0.45
                         const col =
                             isRim || lame > 0.58
                                 ? steelDarkHex
-                                : dx < -0.30 * sc && su > 0.55
+                                : isUpperRune
                                   ? crimsonMidHex
-                                  : dx > 0.15 * sc && su < 0.62
-                                    ? dim < 0.9
+                                  : dx < -0.25 * sc && su > 0.52
+                                    ? steelShadowHex
+                                    : dx > 0.10 * sc && su < 0.64
+                                      ? dim < 0.9
+                                          ? steelMidHex
+                                          : steelBrightHex
+                                      : su < 0.46 && Math.abs(dx) < 0.65 * sc
                                         ? steelMidHex
-                                        : steelBrightHex
-                                    : steelSubtleEdgeHex
-                        plotLocal(lx, ly + pDy, col, 0.94 * dim, 1)
-                    }
+                                        : steelSubtleEdgeHex
+                        plotLocal(lx, ly + pDy, col, 0.95 * dim, 1)
+                    })
                 }
             }
             if (part !== "bell") {
@@ -18235,8 +18427,10 @@ function drawHdFloatingFigureOverlay(
             }
         }
 
-        // PASS 1 (DEPTH BACK): Far Pauldron (+1) + Far Arm (+1)
-        drawShoulderWingSet(farSpBase, 1, farShoulderScale, farDim, "full")
+        // PASS 1 (DEPTH BACK): Far Pauldron (+1 when turned >= 0.22 so torso occludes it in 3/4 & side view) + Far Arm (+1)
+        if (sYaw >= 0.22) {
+            drawShoulderWingSet(farSpBase, 1, farShoulderScale, farDim, "full")
+        }
 
         const drawTwoSegArm = (
             side: -1 | 1,
@@ -18248,12 +18442,13 @@ function drawHdFloatingFigureOverlay(
             upperR = 0.60,
             foreR = 0.54,
             foreSpurs = 2,
+            hasElbowSpur = true,
         ) => {
             // side = -1 is near arm (-X shoulder), side = +1 is far arm (+X shoulder)
             const sx = side === -1 ? nearSocketX : farSocketX
             const barbDir: -1 | 1 = sYaw > 0.45 ? -1 : side
-            drawHdArmSegment(sx, socketY, elX, elY, upperR, side, shadeMul, 1, true, barbDir)
-            drawHdArmSegment(elX, elY, haX, haY, foreR, side, shadeMul, foreSpurs, false, barbDir)
+            drawHdArmSegment(sx, socketY, elX, elY, upperR, side, shadeMul, 1, hasElbowSpur, barbDir, false)
+            drawHdArmSegment(elX, elY, haX, haY, foreR, side, shadeMul, foreSpurs, false, barbDir, true)
             if (side === -1) rigLeftHand = [haX, haY]
             else rigRightHand = [haX, haY]
         }
@@ -18263,8 +18458,8 @@ function drawHdFloatingFigureOverlay(
         const isFireballThrowPose = life.encounterActive && ekAura === "sovereign_fireball_throw" && euAura >= 0.04 && euAura < 0.68
 
         // Resolve both arm joint targets before depth-sorted rendering (farArm attaches to +1 right/far shoulder, nearArm attaches to -1 left/near shoulder)
-        let farArmParams: [number, number, number, number, number, number, number, number]
-        let nearArmParams: [number, number, number, number, number, number, number, number]
+        let farArmParams: [number, number, number, number, number, number, number, number, boolean?]
+        let nearArmParams: [number, number, number, number, number, number, number, number, boolean?]
 
         if (isCloneSwarmWhipPose && cloneSwarmPose) {
             farArmParams = [cloneSwarmPose.fElX, cloneSwarmPose.fElY, cloneSwarmPose.fHaX, cloneSwarmPose.fHaY, 1.0, 0.60, 0.54, 2]
@@ -18328,17 +18523,17 @@ function drawHdFloatingFigureOverlay(
             farArmParams = [fElX, fElY, fHaX, fHaY, 0.94, 0.60, 0.54, 2]
             nearArmParams = [bElX, bElY, bHaX, bHaY, 1.0, 0.58, 0.52, 2]
         } else if (stanceVal === "idle") {
-            // Consistent 3D turn: near (-X) stays -4.75 -> -0.85 with aft elbow (-3.45) & forward hip hand (+2.35); far (+X) stays +4.75 -> +1.45 with forward arm (+2.75 -> +4.75)!
-            const fElX = chestCx + lerpN(7.2, 2.75 - moveSweep * 0.85, sYaw)
-            const fElY = lerpN(-3.0, -3.15, sYaw) + armL * lerpN(1.0, 0.75, sYaw)
-            const fHaX = chestCx + lerpN(7.4, 4.75 - moveSweep * 1.15, sYaw)
-            const fHaY = lerpN(0.1, -0.85 - moveSweep * 0.20, sYaw) + armL * lerpN(1.0, 0.75, sYaw)
-            const nElX = chestCx + lerpN(-7.2, -3.45 - moveSweep * 1.15, sYaw)
-            const nElY = lerpN(-3.0, -2.15, sYaw) + armL
-            const nHaX = chestCx + lerpN(-7.4, 2.35 - moveSweep * 1.35, sYaw)
-            const nHaY = lerpN(0.1, 0.45 - moveSweep * 0.30, sYaw) + armL
-            farArmParams = [fElX, fElY, fHaX, fHaY, farDim, lerpN(0.62, 0.52, sYaw), lerpN(0.56, 0.48, sYaw), sYaw > 0.65 ? 1 : 2]
-            nearArmParams = [nElX, nElY, nHaX, nHaY, 1.0, lerpN(0.62, 0.60, sYaw), lerpN(0.56, 0.54, sYaw), 2]
+            // Natural poised knight stance: gently bowed elbow (±6.15, -3.05) with bracer tucked subtly inward toward hip (±5.65, 0.45)
+            const fElX = chestCx + lerpN(6.15, 2.75 - moveSweep * 0.65, sYaw)
+            const fElY = lerpN(-3.05, -3.15, sYaw) + armL * lerpN(1.0, 0.75, sYaw)
+            const fHaX = chestCx + lerpN(5.65, 4.35 - moveSweep * 0.90, sYaw)
+            const fHaY = lerpN(0.45, -0.70 - moveSweep * 0.25, sYaw) + armL * lerpN(1.0, 0.75, sYaw)
+            const nElX = chestCx + lerpN(-6.15, -3.10 - moveSweep * 0.90, sYaw)
+            const nElY = lerpN(-3.05, -2.25, sYaw) + armL
+            const nHaX = chestCx + lerpN(-5.65, 1.45 - moveSweep * 1.40, sYaw)
+            const nHaY = lerpN(0.45, 0.45 - moveSweep * 0.25, sYaw) + armL
+            farArmParams = [fElX, fElY, fHaX, fHaY, farDim, lerpN(0.68, 0.58, sYaw), lerpN(0.72, 0.62, sYaw), 1, false]
+            nearArmParams = [nElX, nElY, nHaX, nHaY, 1.0, lerpN(0.68, 0.62, sYaw), lerpN(0.72, 0.66, sYaw), 1, false]
         } else if (stanceVal === "cast" || stanceVal === "gate_raise") {
             const topY = stanceVal === "gate_raise" ? -10.8 : -9.8
             const fX = chestCx + lerpN(9.2, 6.8, sYaw)
@@ -18422,13 +18617,6 @@ function drawHdFloatingFigureOverlay(
         drawHdRazorBlade(colCx - 2.3 * torsoWScale, colY - 0.1, colCx - lerpN(3.3, 2.8, sYaw), colY - 1.5, 0.38, 1.0, -1)
         drawHdRazorBlade(colCx + 2.3 * torsoWScale, colY - 0.1, colCx + lerpN(3.3, 1.4, sYaw), colY - 1.5, 0.38, lerpN(1.0, 0.90, sYaw), -1)
 
-        const sampleSymDx = (halfW: number, onPt: (dx: number) => void) => {
-            onPt(0)
-            for (let ax = s; ax <= halfW; ax += s) {
-                onPt(-ax)
-                onPt(ax)
-            }
-        }
         for (let ly = -8.0; ly <= -0.1; ly += s) {
             const tu = (ly + 8.0) / 7.9
             const waistPinch = Math.exp(-Math.pow((tu - 0.74) / 0.24, 2)) * lerpN(1.45, 1.05, sYaw)
@@ -18459,7 +18647,7 @@ function drawHdFloatingFigureOverlay(
                     if (isOuterRim || isPlateBevel) {
                         col = normV > 0.94 ? "#09060C" : steelDarkHex
                     } else if (isRibProng) {
-                        col = normV < 0.70 ? "#FECDD3" : fRelDx < 0 && sYaw < 0.5 ? steelMidHex : steelBrightHex
+                        col = normV < 0.70 ? "#FECDD3" : ribCurve < 0.18 || (sYaw >= 0.45 && fRelDx > 0) ? steelBrightHex : steelMidHex
                     } else {
                         const uRise = 1 - fu
                         const flameCurl =
@@ -18478,13 +18666,13 @@ function drawHdFloatingFigureOverlay(
                         else col = normV > 0.84 ? "#18050D" : neckTipDarkHex
                     }
                 } else if (inFurnaceY && absFRel <= furnaceHalf + 0.34 * furnaceWScale) {
-                    col = isRibSeam ? steelDarkHex : sYaw < 0.5 && fRelDx < 0 ? steelMidHex : steelBrightHex
+                    col = isRibSeam ? steelDarkHex : fRelDx >= 0 || ribCurve < 0.18 ? steelBrightHex : steelMidHex
                 } else if (isOuterRim || isRibSeam) {
                     col = steelDarkHex
                 } else if (isDorsalBack) {
                     col = dx < -halfW * 0.72 ? (isRibCrest ? steelMidHex : steelShadowHex) : isRibCrest ? steelMidHex : steelPlateHex
-                } else if (absDx > halfW * 0.42 && absDx < halfW * 0.84 && isRibCrest && tu < 0.72) {
-                    col = dx < 0 && sYaw < 0.5 ? steelMidHex : steelBrightHex
+                } else if (absDx > halfW * 0.38 && absDx < halfW * 0.86 && isRibCrest && tu < 0.74) {
+                    col = ribCurve < 0.17 || (sYaw >= 0.45 && dx > 0) ? steelBrightHex : steelMidHex
                 } else if (absDx < halfW * 0.78) {
                     col = isRibCrest ? steelMidHex : steelSubtleEdgeHex
                 }
@@ -18513,8 +18701,11 @@ function drawHdFloatingFigureOverlay(
             }
         }
 
-        // PASS 4 (DEPTH FRONT): Near Arm (-1) + Near Pauldron (-1) sealing shoulder socket cleanly
+        // PASS 4 (DEPTH FRONT): Near Arm (-1) + Near Pauldron (-1) + symmetric Far Pauldron (+1 when front-facing sYaw < 0.22)
         drawTwoSegArm(-1, ...nearArmParams)
+        if (sYaw < 0.22) {
+            drawShoulderWingSet(farSpBase, 1, farShoulderScale, farDim, "full")
+        }
         drawShoulderWingSet(nearSpBase, -1, nearShoulderScale, 1.0, "full")
     }
 
@@ -18534,8 +18725,7 @@ function drawHdFloatingFigureOverlay(
         plotLocal(rigRightHand[0], rigRightHand[1], steelBrightHex, 0.90, 1)
         plotLocal(rigLeftHand[0], rigLeftHand[1], steelBrightHex, 0.84, 1)
     } else if (stanceVal === "idle") {
-        plotLocal(rigRightHand[0], rigRightHand[1], steelBrightHex, 0.90, 1)
-        plotLocal(rigLeftHand[0], rigLeftHand[1], steelBrightHex, 0.84, 1)
+        // Resting gauntlets already render crisp silver-steel knuckle plates in drawHdArmSegment
     } else if (isCloneSwarmWhipPose && cloneSwarmPose) {
         // Illuminated gripping gauntlets synced pixel-for-pixel to the spinning magic circles & whip handles (no stray palm fireball!)
         plotLocal(cloneSwarmPose.fHaX, cloneSwarmPose.fHaY, euAura >= 0.245 && euAura < 0.88 ? "#FFF7ED" : eyeCoreHex, handAlpha, 1)
@@ -20980,7 +21170,7 @@ function drawHdCloneSwarmOverlay(
     if (scene.isDay || !scene.isBlood || !life.bloodTransDone) return
     if (!life.encounterActive || life.encounterKind !== "sovereign_clone_swarm") return
     const eu = Math.max(0, Math.min(1, life.encounterAge / Math.max(0.5, life.encounterDur)))
-    if (eu < 0.11 || eu >= 0.96) return
+    if (eu < 0.11 || eu >= 0.975) return
 
     const toScreenX = (ax: number) => drawX + (ax / Math.max(1, scene.artW)) * drawW
     const toScreenY = (ay: number) => drawY + (ay / Math.max(1, scene.artH)) * drawH
@@ -21018,6 +21208,80 @@ function drawHdCloneSwarmOverlay(
         }
     }
 
+    const W_OUTER = "#1E293B"
+    const W_HOT = "#64748B"
+    const W_GOLD = "#CBD5E1"
+    const W_GOLD_HI = "#E2E8F0"
+    const W_CORE = "#F8FAFC"
+
+    const E_RIM = "#1F0309"
+    const E_SMOKE = "#450A0A"
+    const E_DEEP = "#7F1D1D"
+    const E_EDGE = "#B91C1C"
+    const E_GLOW = "#FF1E42"
+    const E_BRIGHT = "#FF3B5C"
+    const E_ICE = "#FF8FA3"
+    const E_WHITE = "#FFF1F2"
+
+    // Solid continuous layered pixel-art ellipse ring (replaces sparse dotted circles on aura domes & shockwaves!)
+    const drawSolidEllipsePx = (
+        cxS: number,
+        cyS: number,
+        rxS: number,
+        ryS: number,
+        bandPx: number,
+        colOuter: string,
+        colMid: string,
+        colCore: string,
+        alpha: number
+    ) => {
+        if (alpha <= 0.03 || rxS <= 2 || ryS <= 2) return
+        const perim = Math.PI * (3 * (rxS + ryS) - Math.sqrt((3 * rxS + ryS) * (rxS + 3 * ryS)))
+        const segs = Math.max(24, Math.min(220, Math.ceil((perim / Math.max(1, px)) * 1.15)))
+        const halfBand = Math.max(0.5, bandPx * 0.5)
+        for (let i = 0; i < segs; i++) {
+            const ang = (i / segs) * Math.PI * 2
+            const ca = Math.cos(ang)
+            const sa = Math.sin(ang)
+            const bx = cxS + ca * rxS
+            const by = cyS + sa * ryS
+            if (halfBand >= 1.2) {
+                plotPx(cxS + ca * (rxS + px * halfBand), cyS + sa * (ryS + px * halfBand), colOuter, alpha * 0.56)
+                plotPx(cxS + ca * (rxS - px * halfBand), cyS + sa * (ryS - px * halfBand), colOuter, alpha * 0.48)
+            }
+            plotPx(cxS + ca * (rxS + px * 0.55), cyS + sa * (ryS + px * 0.55), colMid, alpha * 0.84)
+            plotPx(cxS + ca * (rxS - px * 0.55), cyS + sa * (ryS - px * 0.55), colMid, alpha * 0.78)
+            plotPx(bx, by, colCore, alpha * 0.98)
+        }
+    }
+
+    // Helper: soft pixel-art filled energy orb / blast puff (deep outer rim -> burning scarlet -> luminous rose -> white-hot speck)
+    const drawAuraPuff = (
+        cxS: number,
+        cyS: number,
+        rPx: number,
+        colOuter: string,
+        colMid: string,
+        colCore: string,
+        alpha: number,
+        dither = false
+    ) => {
+        if (alpha <= 0.03 || rPx < 0.6) return
+        const rad = Math.ceil(rPx)
+        const r2 = rPx * rPx
+        for (let oy = -rad; oy <= rad; oy++) {
+            for (let ox = -rad; ox <= rad; ox++) {
+                const d2 = ox * ox + oy * oy
+                if (d2 > r2) continue
+                const f = Math.sqrt(d2) / Math.max(0.5, rPx)
+                if (dither && f > 0.72 && ((ox + oy) & 1) !== 0) continue
+                const col = f < 0.34 ? colCore : f < 0.70 ? colMid : colOuter
+                const aMul = f > 0.82 ? 0.58 : f > 0.55 ? 0.88 : 1.0
+                plotPx(cxS + ox * px, cyS + oy * px, col, alpha * aMul, 1)
+            }
+        }
+    }
+
     const { baseWaterY, scale: kScale } = getKrakenMetrics(scene.artW, scene.artH, scene.waterTop, life.krakenNormX, life.krakenNormY)
     const omega = (2 * Math.PI) / Math.max(0.1, adv.periodMs / 1000)
     const waterY = baseWaterY + Math.round(Math.sin(omega * t * 0.45) * 0.7)
@@ -21052,9 +21316,9 @@ function drawHdCloneSwarmOverlay(
             for (let attempt = 0; attempt < 42; attempt++) {
                 const candX = minX + Math.random() * (maxX - minX)
                 const candY = skyMinY + Math.random() * Math.max(10, skyMaxY - skyMinY)
-                // Keep a clean pocket right around the real Sovereign figure and the Kraken's center face
+                // Keep a clean pocket right around the real Sovereign figure and the Kraken's raised tentacles
                 if (Math.hypot((candX - origNormX) / 24, (candY - origNormY) / 20) < 1.0) continue
-                if (Math.abs(candX - scene.artW * 0.5) < 26 && candY > skyMaxY - 14) continue
+                if (Math.abs(candX - scene.artW * 0.5) < 34 && candY > skyMaxY - 22) continue
 
                 const minDist = attempt < 24 ? 1.0 : attempt < 34 ? 0.78 : 0.62
                 let ok = true
@@ -21132,29 +21396,57 @@ function drawHdCloneSwarmOverlay(
     const maxX = Math.max(minX + 10, scene.artW - padX)
 
     const kPose = life.krakenPose
-    const kHeadCx = getKrakenMetrics(scene.artW, scene.artH, scene.waterTop, life.krakenNormX, life.krakenNormY).kx + kPose.headOffX * kScale
+    const kMetrics = getKrakenMetrics(scene.artW, scene.artH, scene.waterTop, life.krakenNormX, life.krakenNormY)
+    const kHeadCx = kMetrics.kx + kPose.headOffX * kScale
     const kRoar = kPose.roar || 0
     const kHeadH = (35 + kRoar * 2.5) * kScale
     const kHeadHalfMax = (15.2 + kRoar * 1.1) * kScale
-    const kVisRatio = Math.max(0.22, Math.min(1, kPose.headVis || 0.82))
-    const kHeadTopY = waterY - kHeadH * kVisRatio
-    const kCollarCrownY = kHeadTopY + kHeadH * 0.19
-    const kCollarWaistY = Math.min(waterY - 5 * kScale, kHeadTopY + kHeadH * 0.56)
-    const kCollarBaseY = Math.min(waterY - 3 * kScale, kHeadTopY + kHeadH * 0.80)
-    const kCrownHalfW = kHeadHalfMax * 0.94
-    const kWaistHalfW = kHeadHalfMax * 0.82
     const kBaseHalfW = kHeadHalfMax * 0.95
-    // Tentacle cuff anchors aligned cleanly to the Kraken's raised left & right arms (framing the middle eye!)
-    const kMidArmY = Math.max(kHeadTopY + 6 * kScale, waterY - Math.max(10, (kPose.lMidH || 20) * 0.62) * kScale)
-    const kOuterArmY = Math.max(kHeadTopY + 9 * kScale, waterY - Math.max(9, (kPose.lOuterH || 24) * 0.52) * kScale)
-    const bindAnchors: ReadonlyArray<{ x: number; y: number }> = [
-        { x: kHeadCx - kBaseHalfW * 1.62, y: kOuterArmY }, // 0: left outer tentacle cuff
-        { x: kHeadCx - kWaistHalfW * 1.32, y: kMidArmY },  // 1: left mid tentacle cuff
-        { x: kHeadCx - kCrownHalfW * 0.86, y: kCollarCrownY + 1 * kScale }, // 2: left crown strap knot
-        { x: kHeadCx + kCrownHalfW * 0.86, y: kCollarCrownY + 1 * kScale }, // 3: right crown strap knot
-        { x: kHeadCx + kWaistHalfW * 1.32, y: kMidArmY },  // 4: right mid tentacle cuff
-        { x: kHeadCx + kBaseHalfW * 1.62, y: kOuterArmY }, // 5: right outer tentacle cuff
-    ]
+
+    // Bind directly onto the 6 towering raised tentacles (2 spaced cuffs per tentacle = 12 cuffs, zero head binds!)
+    const swarmTremor = getKrakenRecoilTremor(life, true, "sovereign_clone_swarm", eu)
+    const swarmArms = getCloneSwarmKrakenTentacles(life, kMetrics.kx, kHeadCx, waterY, kScale, eu, t, swarmTremor)
+    type TentacleBindCuff = {
+        x: number
+        y: number
+        perpTilt: number
+        radArt: number
+        isUpper: boolean
+        side: -1 | 1
+    }
+    const bindCuffs: TentacleBindCuff[] = []
+    if (swarmArms.length === 6) {
+        const armFracs: ReadonlyArray<[number, number]> = [
+            [0.48, 0.76], // 0: left outer
+            [0.50, 0.78], // 1: left mid
+            [0.52, 0.80], // 2: left inner-high (upper cuff bound by Sovereign left command whip)
+            [0.52, 0.80], // 3: right inner-high (upper cuff bound by Sovereign right command whip)
+            [0.50, 0.78], // 4: right mid
+            [0.48, 0.76], // 5: right outer
+        ]
+        for (let aIdx = 0; aIdx < 6; aIdx++) {
+            const arm = swarmArms[aIdx]
+            const [midF, upF] = armFracs[aIdx]
+            const pMid = evalCloneSwarmArmPoint(arm, kScale, midF, t)
+            const pUp = evalCloneSwarmArmPoint(arm, kScale, upF, t)
+            bindCuffs.push({ x: pMid.x, y: pMid.y, perpTilt: pMid.perpTilt, radArt: pMid.radArt, isUpper: false, side: arm.side })
+            bindCuffs.push({ x: pUp.x, y: pUp.y, perpTilt: pUp.perpTilt, radArt: pUp.radArt, isUpper: true, side: arm.side })
+        }
+    } else {
+        const fallbackOffsets = [-36, -39, -24, -27, -14, -14, 14, 14, 24, 27, 36, 39]
+        const fallbackHeights = [19, 30, 23, 36, 26, 41, 26, 41, 23, 36, 19, 30]
+        for (let c = 0; c < 12; c++) {
+            const sd: -1 | 1 = c < 6 ? -1 : 1
+            bindCuffs.push({
+                x: kHeadCx + fallbackOffsets[c] * kScale,
+                y: Math.max(14, waterY - fallbackHeights[c] * kScale),
+                perpTilt: sd * 0.18,
+                radArt: ((c & 1) === 0 ? 3.1 : 2.5) * kScale,
+                isUpper: (c & 1) === 1,
+                side: sd,
+            })
+        }
+    }
 
     for (let i = 0; i < cloneSwarmSeeds.length; i++) {
         const cs = cloneSwarmSeeds[i]
@@ -21174,26 +21466,34 @@ function drawHdCloneSwarmOverlay(
         const dirX = tx - origX
         const dirY = ty - origY
         const dLen = Math.max(1, Math.hypot(dirX, dirY))
+        const perpX = -dirY / dLen
+        const perpY = dirX / dLen
+        const mergeArc = Math.sin(mergeU * Math.PI) * cs.sag * 3.6
         const ux = origX + dirX * eSpread
         const uy = origY + dirY * eSpread + arcLift + bobY
-        const cx = ux + (origX - ux) * eMerge + (dirX / dLen) * yankPhase * 4.4
-        const cy = Math.min(skyMaxY + 2, Math.max(skyMinY - 4, uy + (origY - uy) * eMerge + (dirY / dLen) * yankPhase * 2.4))
+        const cx = ux + (origX - ux) * eMerge + perpX * mergeArc + (dirX / dLen) * yankPhase * 4.4
+        const cy = Math.min(skyMaxY + 2, Math.max(skyMinY - 4, uy + (origY - uy) * eMerge + perpY * mergeArc + (dirY / dLen) * yankPhase * 2.4))
 
         const flip: 1 | -1 = cx <= headX ? 1 : -1
         // Full original height & size (scale = 1.0 once fanned out — no baby clones!)
-        const sc = 0.82 + 0.18 * eSpread - eMerge * 0.25
-        const vis = Math.min(1, spreadU * 2.4) * (1 - Math.pow(mergeU, 1.35))
+        const sc = (0.82 + 0.18 * eSpread) * (1 - eMerge * 0.36)
+        const vis = Math.min(1, spreadU * 2.4) * (1 - Math.pow(mergeU, 1.50))
 
-        // Snap every whip cleanly onto a REAL physical bind collar knot (never randomly poking the middle eye or air!)
+        // Map each clone whip naturally onto a matching-angle cuff on the raised tentacles (zero whips hitting the Kraken's head!)
         const relY = (cy - skyMinY) / Math.max(1, skyMaxY - skyMinY)
-        let anchorIdx: number
+        const dyK = Math.max(8 * kScale, waterY - cy)
+        const latRatio = Math.abs(cx - kHeadCx) / dyK
+        const isUpperCuff = relY < 0.50 || (i & 1) === 1
+        let cuffIdx: number
         if (flip === 1) {
-            anchorIdx = relY > 0.62 ? 0 : relY > 0.30 ? 1 : 2
+            const armSlot = latRatio >= 1.05 ? 0 : latRatio >= 0.45 ? 1 : 2
+            cuffIdx = armSlot * 2 + (isUpperCuff ? 1 : 0)
         } else {
-            anchorIdx = relY > 0.62 ? 5 : relY > 0.30 ? 4 : 3
+            const armSlot = latRatio < 0.45 ? 3 : latRatio < 1.05 ? 4 : 5
+            cuffIdx = armSlot * 2 + (isUpperCuff ? 1 : 0)
         }
-        const ba = bindAnchors[anchorIdx]
-        const jitterAlong = ((i % 3) - 1) * 1.35 * kScale
+        const bc = bindCuffs[cuffIdx]
+        const jitterAlong = ((i % 3) - 1) * 0.65 * kScale
 
         slots.push({
             idx: i,
@@ -21201,8 +21501,8 @@ function drawHdCloneSwarmOverlay(
             y: cy,
             handX: cx + flip * cloneHandLocalX * sc,
             handY: cy + cloneHandLocalY * sc,
-            targetX: ba.x + jitterAlong,
-            targetY: Math.min(waterY - 2, ba.y + ((i & 1) === 0 ? -0.6 : 0.6) * kScale),
+            targetX: bc.x + Math.cos(bc.perpTilt) * jitterAlong,
+            targetY: Math.min(waterY - 2, bc.y + Math.sin(bc.perpTilt) * jitterAlong + ((i & 1) === 0 ? -0.35 : 0.35) * kScale),
             scale: sc,
             alpha: cs.alpha * vis,
             flip,
@@ -21257,30 +21557,71 @@ function drawHdCloneSwarmOverlay(
                     const sl = slots[sIdx]
                     const cxS = toScreenX(sl.x)
                     const cyS = toScreenY(sl.y - 4)
+                    const oxS = toScreenX(origX)
+                    const oyS = toScreenY(origY - 5)
                     const drawSW = baseSpriteScrW * sl.scale
                     const drawSH = baseSpriteScrH * sl.scale
 
-                    // Shimmering platinum-crimson split/merge echo ring around spawning or dissolving clones
-                    if (sl.spreadU < 0.90 || sl.mergeU > 0.08) {
-                        const ringEnv = sl.spreadU < 0.90 ? Math.sin(sl.spreadU * Math.PI) : Math.sin(sl.mergeU * Math.PI)
+                    // Shimmering platinum-silver split rings around spawning clones; clones returning to Sovereign shed spirit embers without rings
+                    if (sl.spreadU < 0.90) {
+                        const ringEnv = Math.sin(sl.spreadU * Math.PI)
                         const rr = (10 + (1 - ringEnv) * 8) * texPx * 0.48 * sl.scale
-                        drawRingPx(cxS, cyS, rr, rr * 1.15, 16, "#E2E8F0", "#94A3B8", ringEnv * 0.68, t * 4 + sl.idx, 1)
+                        drawRingPx(cxS, cyS, rr, rr * 1.15, 16, W_GOLD_HI, W_HOT, ringEnv * 0.68, t * 4 + sl.idx, 1)
+                    } else if (sl.mergeU > 0.02 && sl.mergeU < 0.82) {
+                        const dissolveEnv = Math.sin(clamp01(sl.mergeU / 0.82) * Math.PI)
+
+                        // Crimson & silver spirit embers shedding behind the dissolving clone
+                        for (let ep = 0; ep < 5; ep++) {
+                            const ang = sl.seed * 2.1 + ep * ((Math.PI * 2) / 5) + t * 5.2
+                            const spreadR = (2.5 + sl.mergeU * 7.5 + (ep & 1) * 2.2) * px
+                            plotPx(
+                                cxS + Math.cos(ang) * spreadR,
+                                cyS + Math.sin(ang) * spreadR * 0.85 - sl.mergeU * 3.5 * px,
+                                ep === 0 ? E_WHITE : ep % 2 === 0 ? E_ICE : E_GLOW,
+                                dissolveEnv * 0.88,
+                                1
+                            )
+                        }
                     }
 
-                    // Faint mystical streak connecting splitting/merging clone back toward the Sovereign
-                    if ((sl.spreadU < 0.80 || sl.mergeU > 0.05) && sl.alpha > 0.08) {
-                        const oxS = toScreenX(origX)
-                        const oyS = toScreenY(origY - 4)
+                    // Faint split streak (eu < 0.25) OR dramatic curved crimson-platinum return ribbon & spirit comet streaking into Sovereign!
+                    if (sl.spreadU < 0.80 && sl.alpha > 0.08) {
                         const steps = 8
-                        const trEnv = sl.spreadU < 0.80 ? (1 - sl.spreadU) * 0.50 : sl.mergeU * 0.62
+                        const trEnv = (1 - sl.spreadU) * 0.50
                         for (let k = 1; k < steps; k++) {
                             const f = k / steps
                             plotPx(
                                 oxS + (cxS - oxS) * f,
                                 oyS + (cyS - oyS) * f,
-                                k % 2 === 0 ? "#F8FAFC" : "#94A3B8",
+                                k % 2 === 0 ? W_CORE : W_HOT,
                                 trEnv * (1 - f * 0.4) * sl.alpha
                             )
+                        }
+                    } else if (sl.mergeU > 0.02) {
+                        const rdx = oxS - cxS
+                        const rdy = oyS - cyS
+                        const rDist = Math.hypot(rdx, rdy)
+                        if (rDist > px * 1.5 && sl.mergeU > 0.08 && sl.mergeU < 0.78 && sl.alpha > 0.12) {
+                            const rnx = -rdy / rDist
+                            const rny = rdx / rDist
+                            const curveOff = Math.min(28 * px, rDist * 0.26) * sl.sag * (1 - sl.mergeU * 0.55)
+                            const ctrlX = (cxS + oxS) * 0.5 + rnx * curveOff
+                            const ctrlY = (cyS + oyS) * 0.5 + rny * curveOff - Math.min(10 * px, rDist * 0.10)
+
+                            // 2 kinetic ghost dash echoes trailing smoothly behind the accelerating clone (no tether ribbon lines)
+                            for (let g = 1; g <= 2; g++) {
+                                const backF = -g * 0.10 * (1 - sl.mergeU * 0.5)
+                                const invG = 1 - backF
+                                const gxS = invG * invG * cxS + 2 * invG * backF * ctrlX + backF * backF * oxS
+                                const gyS = invG * invG * cyS + 2 * invG * backF * ctrlY + backF * backF * oyS
+                                const gSc = sl.scale * (1 - g * 0.08)
+                                ctx.save()
+                                ctx.translate(Math.round(gxS), Math.round(gyS))
+                                ctx.scale(sl.flip * origTurnDir, 1)
+                                ctx.globalAlpha = Math.min(0.45, sl.alpha * (g === 1 ? 0.34 : 0.17))
+                                ctx.drawImage(hdCloneSpriteCanvas, -(baseSpriteScrW * gSc) * 0.5, -(baseSpriteScrH * gSc) * 0.5, baseSpriteScrW * gSc, baseSpriteScrH * gSc)
+                                ctx.restore()
+                            }
                         }
                     }
 
@@ -21300,13 +21641,7 @@ function drawHdCloneSwarmOverlay(
         //   -> Overhead bullwhip swing with real traveling U-loop crack wave straight into the Kraken (0.425..0.485)
         //   -> Taut braced hold with subtle high-tension hum (0.485..0.74)
         //   -> Grand synchronized two-handed yank & slam (0.74..0.85)
-        // Platinum-silver palette matching the Sovereign's lunar knight armor (razor contrast vs crimson sky & teal Kraken)
-        const W_OUTER = "#1E293B"
-        const W_HOT = "#64748B"
-        const W_GOLD = "#CBD5E1"
-        const W_GOLD_HI = "#E2E8F0"
-        const W_CORE = "#F8FAFC"
-
+        //   -> Enhanced Clone Return Convergence & Re-Absorption Shockwave on Sovereign (0.82..0.974)
         const circleIn = eu >= 0.245 ? easeOutCubic(clamp01((eu - 0.245) / 0.075)) : 0
         const circleCharge = eu >= 0.305 && eu < 0.36 ? Math.sin(clamp01((eu - 0.305) / 0.055) * Math.PI) : 0
         const circleFade = eu >= 0.84 ? Math.max(0, 1 - (eu - 0.84) / 0.075) : 1
@@ -21328,16 +21663,6 @@ function drawHdCloneSwarmOverlay(
                 plotPx(x0 + (x1 - x0) * f, y0 + (y1 - y0) * f, col, a)
             }
         }
-
-        // High-contrast crimson-red energy aura palette (dark obsidian-blood rim -> abyssal crimson -> burning scarlet -> luminous coral-rose -> white-hot core)
-        const E_RIM = "#1F0309"
-        const E_SMOKE = "#450A0A"
-        const E_DEEP = "#7F1D1D"
-        const E_EDGE = "#B91C1C"
-        const E_GLOW = "#FF1E42"
-        const E_BRIGHT = "#FF3B5C"
-        const E_ICE = "#FF8FA3"
-        const E_WHITE = "#FFF1F2"
 
         // Aura Channel Timeline:
         //   0.50..0.57: Crimson energy ignites in magic circles & flows smoothly down the whips to the Kraken bind collars
@@ -21619,65 +21944,6 @@ function drawHdCloneSwarmOverlay(
             }
         }
 
-        // Solid continuous layered pixel-art ellipse ring (replaces sparse dotted circles on aura domes & shockwaves!)
-        const drawSolidEllipsePx = (
-            cxS: number,
-            cyS: number,
-            rxS: number,
-            ryS: number,
-            bandPx: number,
-            colOuter: string,
-            colMid: string,
-            colCore: string,
-            alpha: number
-        ) => {
-            if (alpha <= 0.03 || rxS <= 2 || ryS <= 2) return
-            const perim = Math.PI * (3 * (rxS + ryS) - Math.sqrt((3 * rxS + ryS) * (rxS + 3 * ryS)))
-            const segs = Math.max(24, Math.min(220, Math.ceil((perim / Math.max(1, px)) * 1.15)))
-            const halfBand = Math.max(0.5, bandPx * 0.5)
-            for (let i = 0; i < segs; i++) {
-                const ang = (i / segs) * Math.PI * 2
-                const ca = Math.cos(ang)
-                const sa = Math.sin(ang)
-                const bx = cxS + ca * rxS
-                const by = cyS + sa * ryS
-                if (halfBand >= 1.2) {
-                    plotPx(cxS + ca * (rxS + px * halfBand), cyS + sa * (ryS + px * halfBand), colOuter, alpha * 0.56)
-                    plotPx(cxS + ca * (rxS - px * halfBand), cyS + sa * (ryS - px * halfBand), colOuter, alpha * 0.48)
-                }
-                plotPx(cxS + ca * (rxS + px * 0.55), cyS + sa * (ryS + px * 0.55), colMid, alpha * 0.84)
-                plotPx(cxS + ca * (rxS - px * 0.55), cyS + sa * (ryS - px * 0.55), colMid, alpha * 0.78)
-                plotPx(bx, by, colCore, alpha * 0.98)
-            }
-        }
-
-        // Helper: soft pixel-art filled energy orb / blast puff (deep outer rim -> burning scarlet -> luminous rose -> white-hot speck)
-        const drawAuraPuff = (
-            cxS: number,
-            cyS: number,
-            rPx: number,
-            colOuter: string,
-            colMid: string,
-            colCore: string,
-            alpha: number,
-            dither = false
-        ) => {
-            if (alpha <= 0.03 || rPx < 0.6) return
-            const rad = Math.ceil(rPx)
-            const r2 = rPx * rPx
-            for (let oy = -rad; oy <= rad; oy++) {
-                for (let ox = -rad; ox <= rad; ox++) {
-                    const d2 = ox * ox + oy * oy
-                    if (d2 > r2) continue
-                    const f = Math.sqrt(d2) / Math.max(0.5, rPx)
-                    if (dither && f > 0.72 && ((ox + oy) & 1) !== 0) continue
-                    const col = f < 0.34 ? colCore : f < 0.70 ? colMid : colOuter
-                    const aMul = f > 0.82 ? 0.58 : f > 0.55 ? 0.88 : 1.0
-                    plotPx(cxS + ox * px, cyS + oy * px, col, alpha * aMul, 1)
-                }
-            }
-        }
-
         // High-impact burning crimson energy aura coating wrapped SOLIDLY around the exact curved platinum whip shaft!
         // Features: dark-blood edge separation vs red sky, continuous gap-free scarlet sheath, smooth flame-wave tongues,
         //           traveling perpendicular plasma surge collars racing hand -> Kraken, and glowing comet ignition front.
@@ -21694,8 +21960,8 @@ function drawHdCloneSwarmOverlay(
             const reachU = auraFlowU
             const maxStepDist = dist * reachU
             const steps = Math.max(12, Math.ceil((maxStepDist / Math.max(1, px)) * 1.12))
-            const chargeBoost = 1 + auraBuild * 0.44 + auraDetFlash * 0.58
-            const baseW = (isCrown ? 2.15 : 1.55) * chargeBoost
+            const chargeBoost = 1 + auraBuild * 0.36 + auraDetFlash * 0.48
+            const baseW = (isCrown ? 1.85 : 1.35) * chargeBoost
             let prevX = hxS
             let prevY = hyS
 
@@ -21710,15 +21976,15 @@ function drawHdCloneSwarmOverlay(
                 prevX = bx
                 prevY = by
 
-                // Smooth breathing energy sheath + directional flame-wave licking lobes (organic burning aura, zero lightning zig-zags!)
-                const swell = 0.86 + 0.24 * Math.sin(u * 12 - t * (14 + auraBuild * 8) + seed * 0.9)
-                const endTaper = 0.62 + 0.38 * Math.sin(Math.min(1, u * 1.08) * Math.PI)
+                // Tight crimson energy sheath so sprouting briar thorns pop razor-sharp along the branch
+                const swell = 0.88 + 0.20 * Math.sin(u * 12 - t * (14 + auraBuild * 8) + seed * 0.9)
+                const endTaper = 0.65 + 0.35 * Math.sin(Math.min(1, u * 1.08) * Math.PI)
                 const lickA = Math.max(0, Math.sin(u * 26 - t * 19 + seed * 1.7)) * Math.max(0, Math.sin(u * 9 - t * 10 + seed * 0.4))
                 const lickB = Math.max(0, Math.sin(u * 24 - t * 17 + seed * 2.9 + 2.1)) * Math.max(0, Math.cos(u * 8 - t * 9 + seed * 0.8))
 
                 const halfSlots = Math.max(1, Math.round(baseW * swell * endTaper))
-                const extraTop = Math.round(lickA * (isCrown ? 2.3 : 1.35) * (0.75 + auraBuild * 0.45))
-                const extraBot = Math.round(lickB * (isCrown ? 2.1 : 1.25) * (0.75 + auraBuild * 0.45))
+                const extraTop = Math.round(lickA * (isCrown ? 1.45 : 0.85) * (0.75 + auraBuild * 0.4))
+                const extraBot = Math.round(lickB * (isCrown ? 1.35 : 0.8) * (0.75 + auraBuild * 0.4))
 
                 const isLeadingEdge = reachU < 0.985 && Math.abs(u - reachU) < 0.085
                 const hotFlash = auraDetFlash > 0.25 || isLeadingEdge
@@ -21738,7 +22004,7 @@ function drawHdCloneSwarmOverlay(
                             : s === 2
                               ? (isFlowCrest ? E_ICE : E_BRIGHT)
                               : E_GLOW
-                    const aMul = edge ? 0.72 : inner ? 0.96 : 0.88 - (s / Math.max(2, halfSlots + extraTop)) * 0.24
+                    const aMul = edge ? 0.78 : inner ? 0.96 : 0.88 - (s / Math.max(2, halfSlots + extraTop)) * 0.24
                     plotPx(bx + nx * px * s, by + ny * px * s, col, alpha * auraPulse * aMul)
                 }
                 for (let s = 1; s <= halfSlots + extraBot; s++) {
@@ -21753,7 +22019,7 @@ function drawHdCloneSwarmOverlay(
                             : s === 2
                               ? (isFlowCrest ? E_ICE : E_BRIGHT)
                               : E_GLOW
-                    const aMul = edge ? 0.72 : inner ? 0.96 : 0.88 - (s / Math.max(2, halfSlots + extraBot)) * 0.24
+                    const aMul = edge ? 0.78 : inner ? 0.96 : 0.88 - (s / Math.max(2, halfSlots + extraBot)) * 0.24
                     plotPx(bx - nx * px * s, by - ny * px * s, col, alpha * auraPulse * aMul)
                 }
 
@@ -21780,7 +22046,122 @@ function drawHdCloneSwarmOverlay(
                 }
             }
 
-            // 4. Traveling perpendicular crimson-white plasma surge rings gliding HAND -> KRAKEN along every whip!
+            // 4. Organic Thorny-Branch Spikes erupting along the energized whip behind the advancing crimson wave!
+            const thornCount = isCrown ? 11 : 7
+            const uMin = isCrown ? 0.08 : 0.10
+            const uMax = isCrown ? 0.92 : 0.90
+            for (let ti = 0; ti < thornCount; ti++) {
+                const stagger = Math.sin(seed * 2.7 + ti * 3.1) * 0.022
+                const uThorn = Math.max(0.05, Math.min(0.95, uMin + (ti / Math.max(1, thornCount - 1)) * (uMax - uMin) + stagger))
+                if (reachU <= uThorn + 0.01) continue
+
+                const sproutU = easeOutCubic(clamp01((reachU - uThorn) / 0.07))
+                const [bx, by] = getPt(uThorn)
+                const [bx2, by2] = getPt(Math.min(1, uThorn + 0.02))
+                const tdx = bx2 - bx
+                const tdy = by2 - by
+                const tLen = Math.max(0.001, Math.hypot(tdx, tdy))
+                const txU = tdx / tLen
+                const tyU = tdy / tLen
+                const nxU = -tyU
+                const nyU = txU
+
+                const sideBase = (ti & 1) === 0 ? 1 : -1
+                const side = Math.sin(seed * 1.9 + ti * 4.3) > 0.78 ? -sideBase : sideBase
+                const anchorOff = px * (isCrown ? 1.45 : 1.05) * side
+                const ax = bx + nxU * anchorOff
+                const ay = by + nyU * anchorOff
+
+                // Briar branch angle: swept forward or hooked back with organic claw curvature
+                const fwdTilt = (ti % 3 === 1 ? -0.46 : 0.74) + Math.sin(seed * 1.3 + ti * 2.9) * 0.28
+                const outX = nxU * side * 1.05 + txU * fwdTilt
+                const outY = nyU * side * 1.05 + tyU * fwdTilt
+                const outLen = Math.max(0.001, Math.hypot(outX, outY))
+                const dirX = outX / outLen
+                const dirY = outY / outLen
+                const perpX = -dirY
+                const perpY = dirX
+
+                const hashV = Math.abs(Math.sin(seed * 7.3 + ti * 5.7))
+                const endFactor = 0.78 + 0.28 * Math.sin(uThorn * Math.PI)
+                const thornLen =
+                    px *
+                    ((isCrown ? 5.8 : 3.9) + (ti % 3) * (isCrown ? 1.25 : 0.85) + hashV * 1.1) *
+                    endFactor *
+                    sproutU *
+                    (0.76 + auraBuild * 0.38 + auraDetFlash * 0.28)
+                const hookAmt = (ti % 2 === 0 ? -1 : 0.85) * thornLen * 0.24
+                const spikeSteps = Math.max(4, Math.ceil(thornLen / Math.max(1, px * 0.82)))
+                const isPulseHere = Math.sin(uThorn * 12 - t * (22 + auraBuild * 10) + seed * 0.45) > 0.35 || auraDetFlash > 0.22
+
+                // Dark thorny collar node anchoring the briar spike cleanly to the whip shaft
+                plotPx(ax - txU * px * 0.8, ay - tyU * px * 0.8, E_RIM, alpha * 0.90, 1)
+                plotPx(ax + txU * px * 0.8, ay + tyU * px * 0.8, E_DEEP, alpha * 0.88, 1)
+
+                let branchPtX = ax
+                let branchPtY = ay
+                let tipX = ax
+                let tipY = ay
+                for (let sk = 0; sk <= spikeSteps; sk++) {
+                    const f = sk / spikeSteps
+                    const curve = f * f * hookAmt
+                    const sx = ax + dirX * thornLen * f + perpX * curve
+                    const sy = ay + dirY * thornLen * f + perpY * curve
+                    if (Math.abs(f - 0.42) < 0.14) {
+                        branchPtX = sx
+                        branchPtY = sy
+                    }
+                    if (sk === spikeSteps) {
+                        tipX = sx
+                        tipY = sy
+                    }
+
+                    // Crisp dark underside rim for razor readability against crimson sky
+                    if (f < 0.72) {
+                        plotPx(sx - perpX * px * 0.85, sy - perpY * px * 0.85, f < 0.32 ? E_RIM : E_DEEP, alpha * 0.82, 1)
+                    }
+                    if (f < 0.38) {
+                        plotPx(sx + perpX * px * 0.72, sy + perpY * px * 0.72, E_EDGE, alpha * 0.86, 1)
+                    }
+
+                    const coreCol =
+                        f >= 0.78
+                            ? "#FFFFFF"
+                            : f >= 0.54
+                              ? E_ICE
+                              : isPulseHere && f >= 0.28
+                                ? E_BRIGHT
+                                : f < 0.22
+                                  ? E_EDGE
+                                  : E_GLOW
+                    plotPx(sx, sy, coreCol, alpha * (f >= 0.68 ? 1.0 : 0.94) * auraPulse, 1)
+                }
+
+                // Secondary forked briar thornlet offshoot on major/crown spikes
+                if ((isCrown || ti % 2 === 0) && sproutU > 0.55 && (isCrown || auraBuild > 0.22)) {
+                    const subSign = ti % 2 === 0 ? 1 : -1
+                    const bOutX = dirX * 0.72 + (txU * 0.65 + nxU * side * 0.25) * subSign * 0.68
+                    const bOutY = dirY * 0.72 + (tyU * 0.65 + nyU * side * 0.25) * subSign * 0.68
+                    const bLen = Math.max(0.001, Math.hypot(bOutX, bOutY))
+                    const subDirX = bOutX / bLen
+                    const subDirY = bOutY / bLen
+                    const subLen = thornLen * 0.46
+                    const subSteps = Math.max(2, Math.ceil(subLen / Math.max(1, px * 0.85)))
+                    for (let sb = 1; sb <= subSteps; sb++) {
+                        const sf = sb / subSteps
+                        const bsx = branchPtX + subDirX * subLen * sf
+                        const bsy = branchPtY + subDirY * subLen * sf
+                        plotPx(bsx, bsy, sf >= 0.72 ? "#FFFFFF" : sf >= 0.4 ? E_ICE : E_GLOW, alpha * 0.94 * auraPulse, 1)
+                    }
+                }
+
+                // Bright energy spark when a briar thorn snaps outward behind the wave front
+                if (sproutU > 0.16 && sproutU < 0.84) {
+                    drawSparkX(tipX, tipY, isCrown ? 2 : 1, "#FFFFFF", E_GLOW, alpha * (1 - sproutU * 0.45) * 0.85)
+                }
+            }
+
+            // 5. Traveling perpendicular crimson-white plasma surge rings gliding HAND -> KRAKEN along every whip!
             if (reachU > 0.22) {
                 const collarCount = isCrown ? 4 : 2
                 for (let ci = 0; ci < collarCount; ci++) {
@@ -21806,58 +22187,16 @@ function drawHdCloneSwarmOverlay(
                 }
             }
 
-            // 5. Blazing comet ignition head ripping down the platinum whip during the coating sweep (eu = 0.51 -> 0.585)
+            // 6. Blazing comet ignition head ripping down the platinum whip during the coating sweep (eu = 0.51 -> 0.585)
             if (reachU > 0.04 && reachU < 0.985) {
                 const [fx, fy] = getPt(reachU)
                 drawAuraPuff(fx, fy, isCrown ? 3.0 : 2.1, E_GLOW, E_ICE, "#FFFFFF", alpha * 0.98, true)
                 drawSparkX(fx, fy, isCrown ? 4 : 3, "#FFFFFF", E_GLOW, alpha * 0.95)
             }
 
-            // 6. Glowing crimson energy collar feeding straight out of the magic circle grip
+            // 7. Glowing crimson energy collar feeding straight out of the magic circle grip
             const [gX, gY] = getPt(Math.min(0.05, reachU * 0.5))
             drawSparkX(gX, gY, isCrown || auraBuild > 0.5 ? 4 : 2, "#FFFFFF", E_GLOW, alpha * (0.82 + auraBuild * 0.18))
-        }
-
-        // Solid continuous 3D-wrapped forged platinum restraint band curving tightly around the Kraken's head/tentacles
-        const drawSolidBindBand = (
-            cxS: number,
-            cyS: number,
-            rxS: number,
-            ryS: number,
-            alpha: number,
-            thicknessPx = 1,
-            auraMix = 0
-        ) => {
-            if (alpha <= 0.03 || rxS <= 2) return
-            const steps = Math.max(24, Math.ceil((rxS * 3.6) / Math.max(1, px)))
-            const hotCore = auraMix > 0.38 || yankPhase > 0.25 ? "#FFFFFF" : W_CORE
-            const mainCol = auraMix > 0.55 ? E_ICE : auraMix > 0.25 ? E_GLOW : W_GOLD
-            const rimCol = auraMix > 0.25 ? E_GLOW : W_HOT
-            const shadowCol = auraMix > 0.45 ? E_DEEP : "#090D16"
-
-            for (let i = 0; i <= Math.floor(steps * 0.35); i++) {
-                const aL = Math.PI + (i / (steps * 0.35)) * 0.32
-                const aR = Math.PI * 2 - (i / (steps * 0.35)) * 0.32
-                plotPx(cxS + Math.cos(aL) * rxS, cyS + Math.sin(aL) * ryS, rimCol, alpha * 0.62)
-                plotPx(cxS + Math.cos(aR) * rxS, cyS + Math.sin(aR) * ryS, rimCol, alpha * 0.62)
-            }
-
-            for (let i = 0; i <= steps; i++) {
-                const ang = (i / steps) * Math.PI
-                const bx = cxS + Math.cos(ang) * rxS
-                const by = cyS + Math.sin(ang) * ryS
-                const edgeFade = Math.sin(ang)
-                if (auraMix > 0.22) {
-                    plotPx(bx, by - px * 1.55, E_DEEP, alpha * auraMix * 0.56)
-                }
-                plotPx(bx, by + px * (1.25 + thicknessPx * 0.45), shadowCol, alpha * 0.72)
-                plotPx(bx, by - px * 0.95, rimCol, alpha * (0.78 + edgeFade * 0.2))
-                if (thicknessPx >= 1) {
-                    plotPx(bx, by + px * 0.85, rimCol, alpha * (0.82 + edgeFade * 0.18))
-                }
-                const isPulse = Math.sin(ang * 6 - t * 16) > 0.45
-                plotPx(bx, by, isPulse ? hotCore : mainCol, alpha * 0.98)
-            }
         }
 
         // Solid forged platinum diagonal cuff wrapped tightly around a raised Kraken tentacle
@@ -21956,82 +22295,69 @@ function drawHdCloneSwarmOverlay(
                 }
 
                 if (eu >= 0.345) {
-                    const anchor = bindAnchors[side === -1 ? 2 : 3]
-                    const txS = toScreenX(anchor.x + side * -1.4 * kScale)
-                    const tyS = toScreenY(anchor.y + 0.4 * kScale)
+                    const cuff = bindCuffs[side === -1 ? 5 : 7]
+                    const txS = toScreenX(cuff.x)
+                    const tyS = toScreenY(cuff.y)
                     drawRealWhipForHand(hxS, hyS, txS, tyS, -side as 1 | -1, 1.08, 1.0, side * 3.1, 0.65, true)
                 }
             }
         }
 
-        // Solid 3D-wrapped forged platinum Kraken Restraint Bind Collars & Tentacle Cuffs — glowing crimson & building explosive pressure!
+        // Solid 3D-wrapped forged platinum Tentacle Restraint Cuffs — binding ALL 6 raised tentacles (zero head straps!)
+        const blastCenterY = Math.max(14, waterY - 29 * kScale)
         if (eu >= 0.48 && eu < 0.86 && whipFade > 0.03) {
             const bindIn = easeOutCubic(clamp01((eu - 0.48) / 0.065))
             const aB = bindIn * whipFade
             const kCxS = toScreenX(kHeadCx)
-            const kCyMidS = toScreenY(Math.min(waterY - 5, kCollarWaistY + 2 * kScale))
+            const kCyMidS = toScreenY(blastCenterY)
             const auraHitKraken = eu >= 0.555 ? clamp01((eu - 0.555) / 0.045) * auraFadeOut : 0
             const auraStr = auraHitKraken * (0.38 + auraPressure * 0.62)
-            const kScaleScr = (drawW / Math.max(1, scene.artW)) * kScale
+            const artToScrX = drawW / Math.max(1, scene.artW)
+            const kScaleScr = artToScrX * kScale
             const waterYS = toScreenY(waterY)
 
-            // 1. Upper cranium crown strap (cleanly ABOVE the glowing red middle eye)
-            drawSolidBindBand(
-                kCxS,
-                toScreenY(kCollarCrownY),
-                kCrownHalfW * (drawW / Math.max(1, scene.artW)) * (0.76 + 0.24 * bindIn),
-                Math.max(px * 2.1, 3.1 * kScaleScr),
-                aB * 0.96,
-                1,
-                auraStr
-            )
-            // 2. Tight sculpted mid-waist collar strap (cleanly BELOW the middle eye)
-            drawSolidBindBand(
-                kCxS,
-                toScreenY(kCollarWaistY),
-                kWaistHalfW * (drawW / Math.max(1, scene.artW)) * (0.76 + 0.24 * bindIn),
-                Math.max(px * 2.4, 3.8 * kScaleScr),
-                aB * 0.98,
-                1.2,
-                auraStr > 0.35 ? Math.min(1, auraStr * 1.15) : auraStr
-            )
-            // 3. Heavy lower mantle collar strap grounding the silhouette
-            drawSolidBindBand(
-                kCxS,
-                toScreenY(kCollarBaseY),
-                kBaseHalfW * (drawW / Math.max(1, scene.artW)) * (0.76 + 0.24 * bindIn),
-                Math.max(px * 2.5, 4.1 * kScaleScr),
-                aB * 0.92,
-                1,
-                auraStr
-            )
+            // Dual spaced platinum/crimson restraint cuffs wrapped tightly around each of the 6 raised tentacles
+            for (let ci = 0; ci < bindCuffs.length; ci++) {
+                const c = bindCuffs[ci]
+                const cxC = toScreenX(c.x)
+                const cyC = toScreenY(c.y)
+                const halfLenScr = Math.max(px * 3.0, (c.radArt + 1.25 * kScale) * artToScrX)
+                drawTentacleCuff(cxC, cyC, halfLenScr, c.perpTilt, aB * 0.98, auraStr)
+                // Secondary tight coil band right beside the primary upper cuff for unmistakable multi-wrap tentacle shackles
+                if (c.isUpper) {
+                    const tanX = Math.sin(c.perpTilt)
+                    const tanY = -Math.cos(c.perpTilt)
+                    drawTentacleCuff(cxC - tanX * px * 2.4, cyC - tanY * px * 2.4, halfLenScr * 0.92, c.perpTilt, aB * 0.88, auraStr)
+                }
+                if (c.isUpper || auraStr > 0.25) {
+                    const sparkArm = ci === 5 || ci === 7 ? (auraStr > 0.35 ? 4 : 3) : (auraStr > 0.35 ? 3 : 2)
+                    drawSparkX(cxC, cyC, sparkArm, "#FFFFFF", auraStr > 0.25 ? E_GLOW : W_GOLD, aB)
+                }
+            }
 
-            // 4. Crisp solid platinum cuffs wrapped tightly around BOTH outer and mid raised tentacles
-            drawTentacleCuff(toScreenX(bindAnchors[0].x), toScreenY(bindAnchors[0].y), Math.max(px * 3.8, 5.2 * kScaleScr), -0.35, aB * 0.96, auraStr)
-            drawTentacleCuff(toScreenX(bindAnchors[1].x), toScreenY(bindAnchors[1].y), Math.max(px * 3.4, 4.6 * kScaleScr), -0.22, aB * 0.96, auraStr)
-            drawTentacleCuff(toScreenX(bindAnchors[4].x), toScreenY(bindAnchors[4].y), Math.max(px * 3.4, 4.6 * kScaleScr), 0.22, aB * 0.96, auraStr)
-            drawTentacleCuff(toScreenX(bindAnchors[5].x), toScreenY(bindAnchors[5].y), Math.max(px * 3.8, 5.2 * kScaleScr), 0.35, aB * 0.96, auraStr)
-
-            // Knot flare clasps locking the real Sovereign's twin whips onto the crown strap
-            drawSparkX(toScreenX(bindAnchors[2].x), toScreenY(bindAnchors[2].y), auraStr > 0.35 ? 4 : 2, "#FFFFFF", auraStr > 0.25 ? E_GLOW : W_GOLD, aB)
-            drawSparkX(toScreenX(bindAnchors[3].x), toScreenY(bindAnchors[3].y), auraStr > 0.35 ? 4 : 2, "#FFFFFF", auraStr > 0.25 ? E_GLOW : W_GOLD, aB)
-
-            // 5. Pressurized Crimson Energy Containment Aura & Implosion Charge Rings leading right into the detonation!
+            // Pressurized Crimson Energy Containment Aura & Implosion Charge Rings wrapping the bound tentacles & Kraken!
             if (auraHitKraken > 0.06 && eu < 0.75) {
                 const aP = auraHitKraken * whipFade
-                const pScale = 1 + auraBuild * 0.32 + Math.sin(t * 20) * 0.06
-                const domeRx = (kBaseHalfW * 1.48 * pScale) * (drawW / Math.max(1, scene.artW))
-                const domeRy = (kHeadH * 0.56 * pScale) * (drawH / Math.max(1, scene.artH))
+                const pScale = 1 + auraBuild * 0.30 + Math.sin(t * 20) * 0.05
+                const domeRx = (kBaseHalfW * 2.25 * pScale) * artToScrX
+                const domeRy = (kHeadH * 0.74 * pScale) * (drawH / Math.max(1, scene.artH))
 
-                // Solid orbiting crimson aura containment bands hugging tightly around the Kraken silhouette
-                drawSolidEllipsePx(kCxS, kCyMidS, domeRx * 1.12, domeRy * 0.88, 2.2, E_RIM, E_EDGE, E_GLOW, aP * (0.58 + auraBuild * 0.30))
-                drawSolidEllipsePx(kCxS, kCyMidS, domeRx * 0.94, domeRy * 0.70, 1.8, E_DEEP, E_GLOW, E_ICE, aP * (0.72 + auraBuild * 0.26))
+                // Per-tentacle crackling crimson aura halos localized around the bound upper tentacle cuffs
+                for (let ci = 1; ci < bindCuffs.length; ci += 2) {
+                    const c = bindCuffs[ci]
+                    const rHalo = (4.2 + auraBuild * 2.2 + Math.sin(t * 18 + ci) * 0.7) * kScaleScr
+                    drawRingPx(toScreenX(c.x), toScreenY(c.y), rHalo, rHalo * 0.78, 12, E_ICE, E_GLOW, aP * (0.62 + auraBuild * 0.34), t * 6 * c.side + ci, 1)
+                }
 
-                // Classic anime anticipation: solid shrinking high-pressure crimson charge rings pulling INWARD right before explosion (eu = 0.63 -> 0.74)!
+                // Wide crimson aura containment rings encompassing the 6 bound raised tentacles
+                drawSolidEllipsePx(kCxS, kCyMidS, domeRx * 1.10, domeRy * 0.88, 2.2, E_RIM, E_EDGE, E_GLOW, aP * (0.56 + auraBuild * 0.30))
+                drawSolidEllipsePx(kCxS, kCyMidS, domeRx * 0.92, domeRy * 0.72, 1.8, E_DEEP, E_GLOW, E_ICE, aP * (0.70 + auraBuild * 0.26))
+
+                // Classic anime anticipation: shrinking high-pressure crimson charge rings pulling INWARD right before explosion (eu = 0.63 -> 0.74)!
                 if (eu >= 0.63) {
                     const chargeU = clamp01((eu - 0.63) / 0.11)
-                    const inR = domeRx * (1.88 - chargeU * 1.32)
-                    const inRy = domeRy * (1.48 - chargeU * 0.98)
+                    const inR = domeRx * (1.75 - chargeU * 1.24)
+                    const inRy = domeRy * (1.40 - chargeU * 0.92)
                     drawSolidEllipsePx(
                         kCxS,
                         kCyMidS,
@@ -22050,13 +22376,13 @@ function drawHdCloneSwarmOverlay(
                     }
                 }
 
-                // Swirling crimson aura embers rising smoothly from the charged restraints & cuffs
-                const emberCount = 16
+                // Swirling crimson aura embers rising smoothly from the charged tentacle cuffs
+                const emberCount = 18
                 for (let ei = 0; ei < emberCount; ei++) {
                     const ep = (t * (1.6 + (ei % 3) * 0.35) + ei * 0.17) % 1
                     const ang = (ei / emberCount) * Math.PI * 2 + ep * 1.9
-                    const ex = kCxS + Math.cos(ang) * domeRx * (0.60 + (1 - ep) * 0.46)
-                    const ey = waterYS - ep * domeRy * (1.22 + auraBuild * 0.62)
+                    const ex = kCxS + Math.cos(ang) * domeRx * (0.58 + (1 - ep) * 0.42)
+                    const ey = waterYS - ep * domeRy * (1.35 + auraBuild * 0.62)
                     plotPx(ex, ey, ep < 0.30 ? E_WHITE : ep < 0.68 ? E_ICE : E_GLOW, aP * Math.sin(ep * Math.PI) * 0.94, 1)
                     plotPx(ex, ey + px, E_EDGE, aP * Math.sin(ep * Math.PI) * 0.56, 1)
                 }
@@ -22086,7 +22412,7 @@ function drawHdCloneSwarmOverlay(
             const bEase = easeOutCubic(Math.min(1, bU * 1.25))
             const bFade = Math.pow(1 - bU, 1.04)
             const kCxS = toScreenX(kHeadCx)
-            const kCyS = toScreenY(Math.min(waterY - 5, kCollarWaistY + 2 * kScale))
+            const kCyS = toScreenY(blastCenterY)
             const waterYS = toScreenY(waterY)
             const maxR = (30 + bEase * 72) * kScale * texPx * 0.95
 
@@ -22170,6 +22496,72 @@ function drawHdCloneSwarmOverlay(
                 plotPx(exP, eyP, eCol, bFade * (0.78 + (p % 2) * 0.22), p % 6 === 0 ? 1.3 : 1)
                 // Short glowing tail trailing back toward blast origin
                 plotPx(exP - Math.cos(ang) * px * 1.4, eyP - Math.sin(ang) * px * 0.9 + px * 0.6, E_EDGE, bFade * 0.54, 1)
+            }
+        }
+
+        // SOVEREIGN RE-ABSORPTION CONVERGENCE & RE-UNIFICATION SHOCKWAVE (eu = 0.815 -> 0.974)
+        // Draws inward spirit vortex, per-clone arrival flashes, and a crisp crimson-platinum burst as all 24 clones fuse back into the body
+        if (eu >= 0.815 && eu < 0.974) {
+            const origCxS = toScreenX(origX)
+            const origCyS = toScreenY(origY - 5)
+            const convIn = easeOutCubic(clamp01((eu - 0.815) / 0.045))
+            const convOut = eu >= 0.935 ? Math.max(0, 1 - (eu - 0.935) / 0.039) : 1
+            const convEnv = convIn * convOut
+
+            // 1. Inward-spiraling crimson/silver vortex wisps feeding into the chest furnace (no energy rings)
+            if (eu < 0.945 && convEnv > 0.04) {
+                const contract = 1 - clamp01((eu - 0.82) / 0.12) * 0.42
+                const rOuter = (15.5 * contract + Math.sin(t * 16) * 0.8) * texPx * 0.56
+
+                for (let va = 0; va < 8; va++) {
+                    const phase = (t * 2.6 + va * 0.125) % 1
+                    const ang0 = (va / 8) * Math.PI * 2 - t * 4.5
+                    const rSp = rOuter * (1.28 - phase * 0.95)
+                    const aSp = Math.sin(phase * Math.PI) * convEnv * 0.86
+                    plotPx(origCxS + Math.cos(ang0) * rSp, origCyS + Math.sin(ang0) * rSp * 0.82, va % 2 === 0 ? E_ICE : W_CORE, aSp, 1)
+                    plotPx(origCxS + Math.cos(ang0 + 0.30) * rSp * 1.12, origCyS + Math.sin(ang0 + 0.30) * rSp * 0.92, E_GLOW, aSp * 0.66, 1)
+                }
+            }
+
+            // 2. Crisp kinetic impact spark flashes each time a clone arrives & fuses into the Sovereign (mergeU = 0.72..0.99)
+            for (let sIdx = 0; sIdx < slots.length; sIdx++) {
+                const sl = slots[sIdx]
+                if (sl.mergeU < 0.72 || sl.mergeU > 0.99) continue
+                const arrU = (sl.mergeU - 0.72) / 0.27
+                const arrEnv = Math.sin(arrU * Math.PI)
+                const jAng = sl.seed * 2.4
+                const ix = origCxS + Math.cos(jAng) * px * 2.4 * (1 - arrU)
+                const iy = origCyS + Math.sin(jAng) * px * 1.8 * (1 - arrU)
+                drawSparkX(ix, iy, arrEnv > 0.65 ? 3 : 2, "#FFFFFF", sIdx % 2 === 0 ? E_GLOW : W_GOLD_HI, arrEnv * 0.94)
+            }
+
+            // 3. Grand Re-Unification Core Flash & Soaring Spirit Embers (eu = 0.875 -> 0.974, zero energy rings)
+            if (eu >= 0.875) {
+                const reunU = clamp01((eu - 0.875) / 0.098)
+
+                // Radiant crimson-to-white chest/crown unification flash
+                if (reunU < 0.62) {
+                    const flashU = reunU / 0.62
+                    const flashEnv = Math.sin(flashU * Math.PI * 0.5) * Math.pow(1 - flashU, 1.18)
+                    drawAuraPuff(origCxS, origCyS, 2.2 + easeOutCubic(flashU) * 4.2, E_EDGE, E_GLOW, "#FFFFFF", flashEnv * 0.95, true)
+                    drawSparkX(origCxS, origCyS, flashU < 0.45 ? 5 : 4, "#FFFFFF", E_ICE, flashEnv * 0.98)
+                }
+
+                // 24 soaring crimson & platinum spirit embers erupting upward off the Sovereign's armor
+                for (let eIdx = 0; eIdx < 24; eIdx++) {
+                    const delay = (eIdx % 4) * 0.06
+                    const eU = clamp01((reunU - delay) / (1 - delay))
+                    if (eU <= 0.01 || eU >= 0.97) continue
+                    const ang = (eIdx / 24) * Math.PI * 2 + eIdx * 0.37
+                    const latR = (5 + easeOutCubic(eU) * (15 + (eIdx % 3) * 5)) * px
+                    const riseY = easeOutCubic(eU) * (12 + (eIdx % 4) * 4) * px
+                    const ex = origCxS + Math.cos(ang) * latR
+                    const ey = origCyS + Math.sin(ang) * latR * 0.48 - riseY
+                    const eCol = eIdx % 5 === 0 ? "#FFFFFF" : eIdx % 3 === 0 ? E_ICE : eIdx % 2 === 0 ? E_GLOW : W_GOLD_HI
+                    const eFade = Math.sin(eU * Math.PI)
+                    plotPx(ex, ey, eCol, eFade * 0.94, 1)
+                    plotPx(ex, ey + px * 1.1, E_EDGE, eFade * 0.52, 1)
+                }
             }
         }
     }
@@ -37844,30 +38236,22 @@ function drawBloodSkyCreature(
                     [-4, -5, C.core], [-5, -5, C.obsidianMetal], [-6, -4, C.armorHighlight], [-7, -4, C.boneTip],
                 ]
             }
-            // Idle Dark Knight silhouette synced to smooth sYaw kinematics (never jumps/crosses on 3/4 turn)
+            // Idle Dark Knight under-silhouette tucked cleanly inside gently bent resting HD arms & bracers
             const lDy = floatAnim.leftArmDy
-            const lBridge: ReadonlyArray<[number, number, number]> = lDy > 0 ? [[-6, -3, C.core]] : []
-            const rBridge: ReadonlyArray<[number, number, number]> = lDy > 0 ? [[6, -3, C.core]] : []
             if (view === "front") {
                 return [
-                    [-5, -5, C.armorPlate], [-5, -4, C.obsidianMetal], [-6, -4, C.armorBevel],
-                    ...lBridge,
-                    [-6, -3 + lDy, C.armorPlate], [-7, -3 + lDy, C.obsidianMetal],
-                    [-6, -2 + lDy, C.core], [-7, -2 + lDy, C.obsidianMetal],
-                    [-7, -1 + lDy, C.obsidianMetal],
-                    [-7, 0 + lDy, C.core],
-                    [5, -5, C.armorPlate], [5, -4, C.obsidianMetal], [6, -4, C.armorBevel],
-                    ...rBridge,
-                    [6, -3 + lDy, C.armorPlate], [7, -3 + lDy, C.obsidianMetal],
-                    [6, -2 + lDy, C.core], [7, -2 + lDy, C.obsidianMetal],
-                    [7, -1 + lDy, C.obsidianMetal],
-                    [7, 0 + lDy, C.core],
+                    [-4, -5, C.armorPlate], [-5, -5, C.obsidianMetal], [-5, -4, C.core],
+                    [-6, -3 + lDy, C.obsidianMetal], [-6, -2 + lDy, C.core], [-5, -1 + lDy, C.obsidianMetal],
+                    [-5, 0 + lDy, C.core],
+                    [4, -5, C.armorPlate], [5, -5, C.obsidianMetal], [5, -4, C.core],
+                    [6, -3 + lDy, C.obsidianMetal], [6, -2 + lDy, C.core], [5, -1 + lDy, C.obsidianMetal],
+                    [5, 0 + lDy, C.core],
                 ]
             }
             const tqElN = Math.round(-6 + (-3 + 6) * sYaw)
-            const tqHaN = Math.round(-7 + (2 + 7) * sYaw)
-            const tqElF = Math.round(6 + (3 - 6) * sYaw)
-            const tqHaF = Math.round(7 + (4 - 7) * sYaw)
+            const tqHaN = Math.round(-5 + (1 + 5) * sYaw)
+            const tqElF = Math.round(6 + (2.5 - 6) * sYaw)
+            const tqHaF = Math.round(5 + (4 - 5) * sYaw)
             return view === "tq"
                 ? [
                       [-4, -5, C.core], [tqElN, -3 + lDy, C.obsidianMetal], [tqHaN, 0 + lDy, C.core],
@@ -38068,7 +38452,7 @@ function drawBloodSkyCreature(
                 putPx(bx + tqLimbs[i][0] * turnDir, by + tqLimbs[i][1], pickCol(tqLimbs[i][2]))
             }
         } else {
-            const movingFast = phase === "enter" || phase === "exit" || phase === "circle"
+            const movingFast = phase === "enter" || phase === "exit" || phase === "circle" || phase === "dive"
             const lean = hx !== 0 ? hx : movingFast ? 1 : 0
             const pChest = Math.round(lean * 0.5)
             const uprightPts: ReadonlyArray<[number, number, number]> = [
@@ -38443,7 +38827,7 @@ function drawBloodSkyCreature(
     const absYaw = Math.min(1, Math.abs(yaw))
     const sYaw = absYaw * absYaw * (3 - 2 * absYaw)
     const turnDir: 1 | -1 = Math.abs(yaw) < 0.008 ? d : yaw >= 0 ? 1 : -1
-    const isDive = poseDefault.dashDive || (!life.encounterActive && phase === "dive" && life.flyerAge / Math.max(0.5, life.flyerDur) < 0.78)
+    const isDive = poseDefault.dashDive
     const figBy = by + (isDive ? 0 : poseDefault.bodyOffY)
     const auraPower = Math.min(1.35, auraEnv + burstSpike)
 
@@ -42210,16 +42594,12 @@ function drawBloodKraken(
                 1.3,
                 1.08
             )
-        } else if (ek === "sovereign_clone_swarm" && eu >= 0.24 && eu < 0.90) {
-            const reachEnv =
-                eu < 0.36 ? easeOutCubic((eu - 0.24) / 0.12) : eu >= 0.74 ? Math.max(0, 1 - smoothstep01((eu - 0.74) / 0.16)) : 1
-            const blowDrop = eu >= 0.74 ? smoothstep01(Math.min(1, (eu - 0.74) / 0.08)) * 22 : 0
-            const strainX = eu >= 0.43 && eu < 0.74 ? Math.sin(t * 22) * 3.2 * scale : 0
-            const satY = Math.max(14, waterY - Math.round(23 * scale))
-            drawTargetedTentacle(kx - Math.round(26 * scale), waterY, headX - Math.round(30 * scale) + strainX, Math.min(waterY - 7, satY + 4 + blowDrop), reachEnv, recoilTremor, -1, -1, 0.9, 1.35, 1.02)
-            drawTargetedTentacle(kx - Math.round(14 * scale), waterY, headX - Math.round(18 * scale) - strainX * 0.6, Math.min(waterY - 9, satY - Math.round(6 * scale) + blowDrop), reachEnv, recoilTremor, 1, -1, 2.2, 1.15, 1.02)
-            drawTargetedTentacle(kx + Math.round(14 * scale), waterY, headX + Math.round(18 * scale) + strainX * 0.6, Math.min(waterY - 9, satY - Math.round(6 * scale) + blowDrop), reachEnv, recoilTremor, -1, -1, 3.6, 1.15, 1.02)
-            drawTargetedTentacle(kx + Math.round(26 * scale), waterY, headX + Math.round(30 * scale) - strainX, Math.min(waterY - 7, satY + 4 + blowDrop), reachEnv, recoilTremor, 1, -1, 4.9, 1.35, 1.02)
+        } else if (ek === "sovereign_clone_swarm" && eu >= 0.12 && eu < 0.90) {
+            const arms = getCloneSwarmKrakenTentacles(life, kx, headX, waterY, scale, eu, t, recoilTremor)
+            for (let c = 0; c < arms.length; c++) {
+                const arm = arms[c]
+                drawTargetedTentacle(arm.ax, arm.ay, arm.tx, arm.ty, arm.reach, arm.tremorAmp, arm.curl, -1, arm.phase, arm.bend, arm.thick)
+            }
         } else if (ek === "sovereign_astral_orrery" && eu >= 0.20 && eu < 0.84) {
             // 4 Tentacles straining against Astral Satellites + 2 Skyward Kraken Counter-Whips lunging at Sovereign's evasive flanks!
             const reachEnv =
