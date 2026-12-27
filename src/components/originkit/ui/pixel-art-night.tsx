@@ -2212,18 +2212,18 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
             }
         }
 
-        // Act 3: Sleek traveling rim-light sheen gliding from crescent spine out to both curved horns
+        // Act 3: Contained inner-rim sheen sweeping strictly within the crescent silhouette to sharpen the curve
         if (lockSnapEnv > 0.04 && carvedLit > 0) {
-            if (carvedLit < 0.16) {
-                const snapRim = (1 - carvedLit / 0.16) * lockSnapEnv
-                baseMoonCol = mixPacked(baseMoonCol, cCrescCore, snapRim * 0.55)
+            if (carvedLit < 0.14) {
+                const snapRim = (1 - carvedLit / 0.14) * lockSnapEnv
+                baseMoonCol = mixPacked(baseMoonCol, cCrescCore, snapRim * 0.62)
             }
             if (hornWaveU >= 0) {
                 const uArc = Math.min(1, angWrapDiff(Math.atan2(dy, dx), auraAngle0) / 2.66)
                 const waveDist = Math.abs(uArc - hornWaveU)
-                if (waveDist < 0.22) {
-                    const wPulse = (1 - waveDist / 0.22) * lockSnapEnv
-                    baseMoonCol = mixPacked(baseMoonCol, waveDist < 0.09 ? cCrescRim : cCrescCore, wPulse * 0.78)
+                if (waveDist < 0.20) {
+                    const wPulse = (1 - waveDist / 0.20) * lockSnapEnv
+                    baseMoonCol = mixPacked(baseMoonCol, waveDist < 0.08 ? cCrescRim : cCrescCore, wPulse * 0.84)
                 }
             }
         }
@@ -2752,143 +2752,83 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
             skyOut[p] = mixPacked(skyOut[p], col, Math.min(1, a))
         }
 
-        // Act 1: Crimson corona halo + 8 delicate tapered celestial needles & inward shadow summon wisps
+        // Act 1: Soft dithered crimson-rose corona mist & approaching umbral shadow veil (zero spiky rays)
         if (totalityEnv > 0.05) {
-            const haloSteps = 36
-            for (let s = 0; s < haloSteps; s++) {
-                const ang = (s / haloSteps) * Math.PI * 2 + t * 0.45
-                for (let ringOff = 1; ringOff <= 4; ringOff++) {
-                    const hr = moonR + ringOff * 1.05
-                    const a = totalityEnv * (ringOff === 1 ? 0.68 : ringOff === 2 ? 0.42 : ringOff === 3 ? 0.24 : 0.12)
-                    const hCol = ringOff === 1 ? cTransFlare : ringOff === 2 ? cCrescCoral : cRingIn
-                    plotTransPx(Math.round(mx + Math.cos(ang) * hr), Math.round(my + Math.sin(ang) * hr), hCol, a, false)
-                }
-            }
-            const rayCount = 8
-            for (let r = 0; r < rayCount; r++) {
-                const rAng = (r / rayCount) * Math.PI * 2 + t * 0.35 + 0.22
-                const rayLen = Math.round((r % 2 === 0 ? 5.8 + moonR * 0.24 : 3.8 + moonR * 0.16) * totalityEnv)
-                for (let st = 1; st <= rayLen; st++) {
-                    const f = 1 - st / (rayLen + 0.6)
-                    const rr = moonR + 0.6 + st
-                    const rCol = st <= 2 ? cTransFlare : f > 0.45 ? cCrescCoral : cRing
-                    plotTransPx(Math.round(mx + Math.cos(rAng) * rr), Math.round(my + Math.sin(rAng) * rr), rCol, f * totalityEnv * 0.78, false)
-                }
-            }
-            if (transU >= 0.20) {
-                const pullU = Math.min(1, (transU - 0.20) / 0.14)
-                for (let w = 0; w < 6; w++) {
-                    const wSign = w % 2 === 0 ? 1 : -1
-                    const wOff = (Math.floor(w / 2) + 0.4) * 0.28 * wSign
-                    const wAng = biteAng + wOff * (1 - pullU * 0.75)
-                    const wR = moonR + (1 - pullU) * (5.5 + moonR * 0.28) + 0.8
-                    const wx = Math.round(mx + Math.cos(wAng) * wR)
-                    const wy = Math.round(my + Math.sin(wAng) * wR)
-                    const wAlpha = Math.sin(pullU * Math.PI) * 0.78
-                    plotTransPx(wx, wy, cCrescCoral, wAlpha, false)
-                    plotTransPx(Math.round(mx + Math.cos(wAng + wSign * 0.06) * (wR + 1.1)), Math.round(my + Math.sin(wAng + wSign * 0.06) * (wR + 1.1)), cCrescRed, wAlpha * 0.58, false)
-                }
-            }
-        }
-
-        // Act 2: Tangent cusp glints, 5 curling comet embers with tails & subtle curved plasma ripples
-        if (hasMovingCusps && morphActiveEnv > 0.06) {
-            const cuspAngles = [cuspAngA, cuspAngB]
-            for (let c = 0; c < cuspAngles.length; c++) {
-                const cAng = cuspAngles[c]
-                const tangAng = cAng + (c === 0 ? Math.PI * 0.5 : -Math.PI * 0.5)
-                const cx = Math.round(mx + Math.cos(cAng) * moonR)
-                const cy = Math.round(my + Math.sin(cAng) * moonR)
-                plotTransPx(cx, cy, cCrescRim, morphActiveEnv * 0.95, true)
-                for (let ts = -2; ts <= 2; ts++) {
-                    if (ts === 0) continue
-                    const tx = Math.round(mx + Math.cos(cAng) * (moonR + 0.4) + Math.cos(tangAng) * ts * 1.1)
-                    const ty = Math.round(my + Math.sin(cAng) * (moonR + 0.4) + Math.sin(tangAng) * ts * 1.1)
-                    plotTransPx(tx, ty, Math.abs(ts) === 1 ? cTransFlare : cCrescCoral, morphActiveEnv * (Math.abs(ts) === 1 ? 0.78 : 0.45), true)
-                }
-                for (let sp = 0; sp < 5; sp++) {
-                    const spLife = (t * (0.85 + sp * 0.16) + sp * 0.21 + c * 0.48) % 1
-                    const tangDir = c === 0 ? 1 : -1
-                    const spAng = cAng + tangDir * spLife * 0.46
-                    const spR = moonR + 0.9 + spLife * (4.6 + moonR * 0.24)
-                    const spAlpha = Math.sin(spLife * Math.PI) * morphActiveEnv * 0.82
-                    if (spAlpha > 0.08) {
-                        plotTransPx(
-                            Math.round(mx + Math.cos(spAng) * spR),
-                            Math.round(my + Math.sin(spAng) * spR),
-                            sp === 0 ? cCrescRim : sp % 2 === 0 ? cCrescCore : cCrescCoral,
-                            spAlpha,
-                            false
-                        )
-                        const tailAng = spAng - tangDir * 0.08
-                        const tailR = Math.max(moonR + 0.6, spR - 1.1)
-                        plotTransPx(
-                            Math.round(mx + Math.cos(tailAng) * tailR),
-                            Math.round(my + Math.sin(tailAng) * tailR),
-                            cCrescRed,
-                            spAlpha * 0.52,
-                            false
-                        )
+            const mistMaxR = Math.round(moonR + 7.5 * totalityEnv)
+            const xMinM = Math.max(0, Math.floor(mx - mistMaxR - 1))
+            const xMaxM = Math.min(artW - 1, Math.ceil(mx + mistMaxR + 1))
+            const yMinM = Math.max(0, Math.floor(my - mistMaxR - 1))
+            const yMaxM = Math.min(hzTop - 1, Math.ceil(my + mistMaxR + 1))
+            for (let py = yMinM; py <= yMaxM; py++) {
+                for (let px = xMinM; px <= xMaxM; px++) {
+                    const dM = Math.hypot(px + 0.5 - mx, py + 0.5 - my)
+                    if (dM <= moonR + 0.2 || dM > mistMaxR) continue
+                    const f = 1 - (dM - moonR) / Math.max(1, mistMaxR - moonR)
+                    const bD = BAYER[(px & 1) + ((py & 1) << 1)]
+                    const mistA = f * f * totalityEnv * 0.62
+                    if (mistA > bD * 0.14) {
+                        const mCol = f > 0.66 ? cTransFlare : f > 0.34 ? cCrescCoral : cRingIn
+                        plotTransPx(px, py, mCol, mistA, false)
                     }
                 }
             }
-            // Subtle curved crimson eclipse plasma arcs peeling off the darkening limb
-            for (let arcIdx = 0; arcIdx < 3; arcIdx++) {
-                const arcLife = (morphSweep * 1.85 + arcIdx * 0.34) % 1
-                const arcFade = Math.sin(arcLife * Math.PI) * morphActiveEnv * 0.56
-                if (arcFade <= 0.08) continue
-                const arcR = moonR + 1.4 + arcLife * (3.8 + moonR * 0.18)
-                for (let k = -4; k <= 4; k++) {
-                    const ka = biteAng + (k / 4) * (0.58 - arcLife * 0.22)
-                    const kFall = 1 - Math.abs(k) / 5.2
-                    plotTransPx(
-                        Math.round(mx + Math.cos(ka) * arcR),
-                        Math.round(my + Math.sin(ka) * arcR),
-                        arcIdx === 0 ? cCrescCoral : cRing,
-                        arcFade * kFall,
-                        false
-                    )
+        }
+
+        // Act 2: Contained crescent-carve glow, drifting upward eclipse ash motes & curved shadow-hollow veil (zero spikes/plumes)
+        if (morphActiveEnv > 0.05) {
+            // Soft outer glow hugging ONLY the lit portion of the moon as it carves
+            const rimSteps = 28
+            for (let ri = 0; ri < rimSteps; ri++) {
+                const rAng = auraAngle0 + ((ri / (rimSteps - 1)) - 0.5) * 4.4
+                const rxN = Math.cos(rAng)
+                const ryN = Math.sin(rAng)
+                const dShRim = Math.hypot(rxN + cresDirX * shShift, ryN + cresDirY * shShift)
+                if (dShRim > shR + 0.02) {
+                    const rimStrength = Math.min(1, (dShRim - shR) * 2.2) * morphActiveEnv
+                    for (let layer = 1; layer <= 2; layer++) {
+                        const lr = moonR + layer * 0.95
+                        const la = rimStrength * (layer === 1 ? 0.52 : 0.24)
+                        plotTransPx(Math.round(mx + rxN * lr), Math.round(my + ryN * lr), layer === 1 ? cCrescCoral : cRing, la, false)
+                    }
                 }
+            }
+
+            // Quiet drifting crimson embers rising slowly off the dark carved hollow
+            const ashCount = 12
+            for (let aIdx = 0; aIdx < ashCount; aIdx++) {
+                const seedA = hash(aIdx, 43, 89)
+                const seedB = hash(aIdx, 97, 17)
+                const life = (t * (0.48 + seedA * 0.25) + seedB * 3.7) % 1
+                const aFade = Math.sin(life * Math.PI) * morphActiveEnv * 0.72
+                if (aFade <= 0.08) continue
+                const startAng = biteAng + (seedA - 0.5) * 1.9
+                const startDist = moonR * (0.42 + seedB * 0.52)
+                const ax = mx + Math.cos(startAng) * startDist + Math.sin(t * 1.8 + aIdx) * 1.4 - cresDirX * life * 4.5
+                const ay = my + Math.sin(startAng) * startDist - life * (5.0 + moonR * 0.22)
+                const aCol = life < 0.35 ? cCrescCoral : life < 0.70 ? cCrescRed : cCrescShadow
+                plotTransPx(Math.round(ax), Math.round(ay), aCol, aFade, true)
             }
         }
 
-        // Act 3: Twin scythe-arc horn ignition plumes, dual-layer rim sheen & tangent tip glints
+        // Act 3: Clean contained crescent rim shimmer (strictly hugging the curve, zero sticking-out horn plumes)
         if (lockSnapEnv > 0.04) {
-            const hornAngs = [auraAngle0 - 2.66, auraAngle0 + 2.66]
-            for (let h = 0; h < hornAngs.length; h++) {
-                const hAng = hornAngs[h]
-                const dir = h === 0 ? -1 : 1
-                const hx = Math.round(mx + Math.cos(hAng) * (moonR + 0.2))
-                const hy = Math.round(my + Math.sin(hAng) * (moonR + 0.2))
-                plotTransPx(hx, hy, cCrescRim, lockSnapEnv * 0.96, true)
-                for (let pStep = 1; pStep <= 6; pStep++) {
-                    const pf = 1 - pStep / 6.8
-                    const pAng = hAng + dir * pStep * 0.065
-                    const pR = moonR + 0.3 + pStep * 0.55
-                    plotTransPx(
-                        Math.round(mx + Math.cos(pAng) * pR),
-                        Math.round(my + Math.sin(pAng) * pR),
-                        pStep <= 2 ? cCrescRim : pStep <= 4 ? cCrescCore : cCrescCoral,
-                        lockSnapEnv * pf * 0.88,
-                        false
-                    )
-                }
-            }
             for (let sIdx = -18; sIdx <= 18; sIdx++) {
                 const u = sIdx / 18
-                const sAng = auraAngle0 + u * 2.66
+                const sAng = auraAngle0 + u * 2.60
                 const waveBoost =
-                    hornWaveU >= 0 && Math.abs(Math.abs(u) - hornWaveU) < 0.24
-                        ? 1 - Math.abs(Math.abs(u) - hornWaveU) / 0.24
+                    hornWaveU >= 0 && Math.abs(Math.abs(u) - hornWaveU) < 0.22
+                        ? 1 - Math.abs(Math.abs(u) - hornWaveU) / 0.22
                         : 0
-                const arcAlpha = Math.min(0.94, lockSnapEnv * (0.32 + waveBoost * 0.62))
+                const arcAlpha = Math.min(0.76, lockSnapEnv * (0.18 + waveBoost * 0.54))
                 if (arcAlpha > 0.08) {
-                    const sR = moonR + 0.9
-                    plotTransPx(Math.round(mx + Math.cos(sAng) * sR), Math.round(my + Math.sin(sAng) * sR), waveBoost > 0.40 ? cCrescRim : cCrescCore, arcAlpha, false)
-                    if (waveBoost > 0.15) {
-                        const sR2 = moonR + 2.0
-                        plotTransPx(Math.round(mx + Math.cos(sAng) * sR2), Math.round(my + Math.sin(sAng) * sR2), cCrescCoral, arcAlpha * waveBoost * 0.62, false)
-                    }
+                    const sR = moonR + 0.65
+                    plotTransPx(
+                        Math.round(mx + Math.cos(sAng) * sR),
+                        Math.round(my + Math.sin(sAng) * sR),
+                        waveBoost > 0.45 ? cCrescCore : cCrescCoral,
+                        arcAlpha,
+                        false
+                    )
                 }
             }
         }
@@ -58082,60 +58022,49 @@ export default function PixelArtNight(props: any) {
                     const shShift = 1.58 - 1.31 * swFrac
                     const shR = 0.58 + 0.18 * swFrac
                     const morphAct = swFrac > 0.02 && swFrac < 0.98 ? Math.sin(swFrac * Math.PI) : 0
-                    if (morphAct > 0.06 && shShift > 1 - shR + 0.02 && shShift < 1 + shR - 0.02) {
-                        const biteAng = cAng0 + Math.PI
-                        const halfSp = Math.acos(Math.max(-1, Math.min(1, (1 + shShift * shShift - shR * shR) / (2 * shShift))))
-                        const cusps = [biteAng + halfSp, biteAng - halfSp]
-                        for (let ci = 0; ci < cusps.length; ci++) {
-                            const ca = cusps[ci]
-                            const cxS = moonCx + Math.cos(ca) * moonScrR
-                            const cyS = moonCy + Math.sin(ca) * moonScrR
-                            const cR = moonScrR * (0.34 + 0.16 * morphAct)
-                            const cg = ctx.createRadialGradient(cxS, cyS, 0, cxS, cyS, cR)
-                            cg.addColorStop(0, `rgba(255, 241, 242, ${(0.68 * morphAct).toFixed(3)})`)
-                            cg.addColorStop(0.35, `rgba(251, 113, 133, ${(0.42 * morphAct).toFixed(3)})`)
-                            cg.addColorStop(1, "rgba(0, 0, 0, 0)")
-                            ctx.fillStyle = cg
-                            ctx.beginPath()
-                            ctx.arc(cxS, cyS, cR, 0, Math.PI * 2)
-                            ctx.fill()
-                            const tangA = ca + Math.PI * 0.5
-                            const needleL = moonScrR * (0.38 * morphAct)
-                            ctx.strokeStyle = `rgba(255, 241, 242, ${(0.72 * morphAct).toFixed(3)})`
-                            ctx.lineWidth = Math.max(1, texPx * 0.75)
-                            ctx.beginPath()
-                            ctx.moveTo(cxS - Math.cos(tangA) * needleL, cyS - Math.sin(tangA) * needleL)
-                            ctx.lineTo(cxS + Math.cos(tangA) * needleL, cyS + Math.sin(tangA) * needleL)
-                            ctx.stroke()
-                        }
+                    // Subtle atmospheric crimson backlight centered slightly behind the illuminated crescent belly (no pointy flares or horn plumes)
+                    if (morphAct > 0.05) {
+                        const litCx = moonCx + cDirX * moonScrR * 0.38
+                        const litCy = moonCy + cDirY * moonScrR * 0.38
+                        const litR = moonScrR * (1.85 + 0.35 * morphAct)
+                        const lg = ctx.createRadialGradient(litCx, litCy, moonScrR * 0.25, litCx, litCy, litR)
+                        lg.addColorStop(0, `rgba(251, 113, 133, ${(0.28 * morphAct).toFixed(3)})`)
+                        lg.addColorStop(0.50, `rgba(225, 29, 72, ${(0.18 * morphAct).toFixed(3)})`)
+                        lg.addColorStop(1, "rgba(0, 0, 0, 0)")
+                        ctx.fillStyle = lg
+                        ctx.beginPath()
+                        ctx.arc(litCx, litCy, litR, 0, Math.PI * 2)
+                        ctx.fill()
+                        // Soft internal shadow-terminator glow hugging the carving edge cleanly
+                        const shCx = moonCx - cDirX * shShift * moonScrR
+                        const shCy = moonCy - cDirY * shShift * moonScrR
+                        const shRadScr = shR * moonScrR
+                        ctx.save()
+                        ctx.beginPath()
+                        ctx.arc(moonCx, moonCy, moonScrR * 1.02, 0, Math.PI * 2)
+                        ctx.clip()
+                        ctx.strokeStyle = `rgba(255, 228, 230, ${(0.34 * morphAct).toFixed(3)})`
+                        ctx.lineWidth = Math.max(1.5, texPx * 1.2)
+                        ctx.beginPath()
+                        ctx.arc(shCx, shCy, shRadScr, 0, Math.PI * 2)
+                        ctx.stroke()
+                        ctx.restore()
                     }
+                    // Clean circular eclipse shockwave ring on crescent settle (zero protruding horn plumes)
                     if (cresLockBloom > 0.04) {
                         const lockProg = Math.min(1, Math.max(0, (transU - 0.82) / 0.16))
-                        const ringScrR = moonScrR * (1.02 + easeOutCubic(lockProg) * 1.95)
-                        ctx.strokeStyle = `rgba(251, 113, 133, ${(0.46 * cresLockBloom).toFixed(3)})`
-                        ctx.lineWidth = Math.max(1.5, texPx * 1.35)
+                        const ringScrR = moonScrR * (1.02 + easeOutCubic(lockProg) * 2.15)
+                        ctx.strokeStyle = `rgba(251, 113, 133, ${(0.42 * cresLockBloom).toFixed(3)})`
+                        ctx.lineWidth = Math.max(1.5, texPx * 1.4)
                         ctx.beginPath()
-                        ctx.arc(moonCx, moonCy, ringScrR, cAng0 - 2.68, cAng0 + 2.68)
+                        ctx.arc(moonCx, moonCy, ringScrR, 0, Math.PI * 2)
                         ctx.stroke()
-                        const horns = [cAng0 - 2.66, cAng0 + 2.66]
-                        for (let hi = 0; hi < horns.length; hi++) {
-                            const ha = horns[hi]
-                            const dir = hi === 0 ? -1 : 1
-                            const hx = moonCx + Math.cos(ha) * moonScrR
-                            const hy = moonCy + Math.sin(ha) * moonScrR
-                            const hR = moonScrR * 0.36
-                            const hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, hR)
-                            hg.addColorStop(0, `rgba(255, 241, 242, ${(0.72 * cresLockBloom).toFixed(3)})`)
-                            hg.addColorStop(0.45, `rgba(251, 113, 133, ${(0.34 * cresLockBloom).toFixed(3)})`)
-                            hg.addColorStop(1, "rgba(0, 0, 0, 0)")
-                            ctx.fillStyle = hg
+                        if (lockProg > 0.12) {
+                            const ring2ScrR = moonScrR * (1.02 + easeOutCubic(Math.min(1, (lockProg - 0.12) / 0.88)) * 1.55)
+                            ctx.strokeStyle = `rgba(255, 228, 230, ${(0.28 * cresLockBloom).toFixed(3)})`
+                            ctx.lineWidth = Math.max(1, texPx * 0.9)
                             ctx.beginPath()
-                            ctx.arc(hx, hy, hR, 0, Math.PI * 2)
-                            ctx.fill()
-                            ctx.strokeStyle = `rgba(255, 241, 242, ${(0.68 * cresLockBloom).toFixed(3)})`
-                            ctx.lineWidth = Math.max(1, texPx * 0.85)
-                            ctx.beginPath()
-                            ctx.arc(moonCx, moonCy, moonScrR * 1.04, ha, ha + dir * 0.42 * cresLockBloom, dir < 0)
+                            ctx.arc(moonCx, moonCy, ring2ScrR, 0, Math.PI * 2)
                             ctx.stroke()
                         }
                     }
