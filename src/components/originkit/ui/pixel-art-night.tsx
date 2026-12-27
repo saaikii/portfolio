@@ -154,9 +154,19 @@ function mixPacked(cA: number, cB: number, t: number): number {
 }
 
 const BAYER = [0.125, 0.625, 0.875, 0.375]
+const BAYER4 = [
+    1 / 32, 17 / 32, 5 / 32, 21 / 32,
+    25 / 32, 9 / 32, 29 / 32, 13 / 32,
+    7 / 32, 23 / 32, 3 / 32, 19 / 32,
+    31 / 32, 15 / 32, 27 / 32, 11 / 32,
+]
+
+function bayer4(x: number, y: number): number {
+    return BAYER4[(x & 3) + ((y & 3) << 2)]
+}
 
 function quant(l: number, x: number, y: number): number {
-    const q = Math.floor(l + BAYER[(x & 1) + ((y & 1) << 1)])
+    const q = Math.floor(l + bayer4(x, y))
     return q < 0 ? 0 : q > 3 ? 3 : q
 }
 
@@ -200,6 +210,8 @@ type TwinkleStar = {
     kind: "dot" | "sparkle"
     phase: number
     speed: number
+    tint: number
+    layer: number
 }
 
 type ConstellationNode = {
@@ -788,6 +800,12 @@ type Scene = {
     skyBase: Uint32Array
     skyMask: Uint8Array
     cloudTile: Uint8Array
+    cirrusTile: Uint8Array
+    lighthouseOrigin: { x: number; y: number } | null
+    horizonLights: Array<{ x: number; y: number; kind: number }>
+    seaStacks: Array<{ x: number; y: number; rx: number; ry: number }>
+    foreH: Int16Array
+    seed: number
     stars: TwinkleStar[]
     constellationNodes: ConstellationNode[]
     constellationLinks: ConstellationLink[]
@@ -954,7 +972,7 @@ function bakeScene(
     const moonBoxH = Math.max(1, moonBoxY1 - moonBoxY0 + 1)
     const moonTerrain = !isDay ? new Float32Array(moonBoxW * moonBoxH) : null
 
-    // Seamless horizontally tileable clean stratified pixel clouds (sparse, calm silhouettes)
+    // Seamless horizontally tileable clean stratified pixel clouds + slower upper-sky parallax cirrus wisps
     const periodX = 18
     const tileW = Math.max(artW, Math.round(periodX / (k * 0.03)))
     const uScale = periodX / tileW
@@ -962,10 +980,21 @@ function bakeScene(
         fbmP(x * uScale, y * k * 0.115, seed + 3, periodX) + cloudBias((y / artH) * skyScale) - (cloudTh + 0.042)
 
     const cloudVal = new Float32Array(Math.max(1, hzTop * tileW))
+    const cirrusTile = new Uint8Array(Math.max(1, hzTop * tileW))
     for (let y = 0; y < hzTop; y++) {
         const ro = y * tileW
+        const yNorm = y / Math.max(1, hzTop - 1)
+        const cirrusBelt = Math.exp(-Math.pow((yNorm - 0.34) / 0.28, 2))
         for (let x = 0; x < tileW; x++) {
             cloudVal[ro + x] = cloudAt(x, y)
+            if (cirrusBelt > 0.08) {
+                const cNoise =
+                    fbmP(x * uScale * 0.68, y * k * 0.26, seed + 409, periodX) * 0.68 +
+                    vnoiseP(x * uScale * 1.45, y * k * 0.42, seed + 433, periodX) * 0.32
+                const cVal = cNoise * cirrusBelt
+                if (cVal > 0.56) cirrusTile[ro + x] = 2
+                else if (cVal > 0.45) cirrusTile[ro + x] = 1
+            }
         }
     }
 
@@ -982,9 +1011,9 @@ function bakeScene(
             const cloudAbove2 = y > 1 ? cloudVal[roUp2 + x] > 0 : false
             const cloudBelow = y + 1 < hzTop ? cloudVal[roDn1 + x] > 0 : false
             if (cloud) {
-                if (!cloudAbove || (!cloudAbove2 && cn > 0.014 && ((x + y) & 1) === 0)) {
+                if (!cloudAbove || (!cloudAbove2 && cn > 0.012 && ((x + y) & 1) === 0)) {
                     cloudTile[ro + x] = 1
-                } else if (!cloudBelow && cn > 0.012) {
+                } else if (!cloudBelow && cn > 0.010) {
                     cloudTile[ro + x] = 3
                 } else {
                     cloudTile[ro + x] = 2
@@ -995,44 +1024,122 @@ function bakeScene(
         }
     }
 
-    const cFarHill = isDay ? pack("#075985") : isBlood ? pack("#1E0308") : mixPacked(nVoid, nDeep, 0.56)
-    const nFarHill = mixPacked(nVoid, nDeep, 0.56)
-    const cFarRim = isDay ? pack("#0284C7") : isBlood ? pack("#3A060E") : mixPacked(nDeep, nMid, 0.36)
-    const nFarRim = mixPacked(nDeep, nMid, 0.36)
-    const cForeRim = isDay ? pack("#075985") : isBlood ? pack("#1B0206") : mixPacked(nVoid, nDeep, 0.34)
-    const nForeRim = mixPacked(nVoid, nDeep, 0.34)
+    const cFarHill = isDay ? pack("#0284C7") : isBlood ? pack("#1F0309") : mixPacked(nVoid, nDeep, 0.58)
+    const nFarHill = mixPacked(nVoid, nDeep, 0.58)
+    const cFarRim = isDay ? pack("#38BDF8") : isBlood ? pack("#520814") : mixPacked(nDeep, nMid, 0.44)
+    const nFarRim = mixPacked(nDeep, nMid, 0.44)
+    const cFarMist = isDay ? pack("#BAE6FD") : isBlood ? pack("#31050D") : mixPacked(nDeep, nLight, 0.28)
+    const nFarMist = mixPacked(nDeep, nLight, 0.28)
+    const cForeRim = isDay ? pack("#64748B") : isBlood ? pack("#2D040B") : mixPacked(nVoid, nMid, 0.34)
+    const nForeRim = mixPacked(nVoid, nMid, 0.34)
 
-    // Precompute layered coastal headland & distant mountain ridge silhouettes across the horizon
+    // Daytime sun-lit emerald pine & warm sandstone/slate coastal headland shades
+    const cDayPineDark = pack("#064E3B")
+    const cDayPineMid = pack("#047857")
+    const cDayPineLit = pack("#10B981")
+    const cDayCliffBase = pack("#1E293B")
+    const cDayCliffWarm = pack("#475569")
+    const cDayCliffLit = pack("#94A3B8")
+    const cDayHaze = pack("#E0F2FE")
+    const cDayRoofRed = pack("#DC2626")
+    const cDayWallCream = pack("#F8FAFC")
+
+    // Galactic Milky Way & Crimson Storm Rift intermediate colors (night mode only)
+    const nGalEdge = mixPacked(nDeep, nMid, 0.48)
+    const nGalCore = mixPacked(nMid, pack("#4338CA"), 0.54)
+    const nGalGlow = mixPacked(nLight, pack("#818CF8"), 0.52)
+    const bStormEdge = mixPacked(cDeep, pack("#4C0519"), 0.55)
+    const bStormCore = mixPacked(cMid, pack("#881337"), 0.48)
+    const bStormGlow = mixPacked(cLight, pack("#BE123C"), 0.42)
+
+    // Precompute layered coastal headland, multi-tier alpine peaks & sculpted pine silhouettes across the horizon
     const foreH = new Int16Array(artW)
     const farH = new Int16Array(artW)
+    const pineTopH = new Int16Array(artW)
     for (let x = 0; x < artW; x++) {
         const refX = x * k
         const nx = x / Math.max(1, artW - 1)
 
-        // Distant undulating craggy mountain range (dips softly across the center bay so Moon & Kraken remain prominent)
-        const ridge1 = 1 - Math.abs(vnoise(refX * 0.022, 1.7, seed + 101) * 2 - 1)
-        const ridge2 = 1 - Math.abs(vnoise(refX * 0.056, 4.3, seed + 137) * 2 - 1)
-        const crag = fbm(refX * 0.125, 2.1, seed + 173)
-        const centerDip = 1 - 0.66 * Math.exp(-Math.pow((nx - 0.50) / 0.19, 2))
-        const edgeRise = 0.74 + 0.44 * Math.pow(Math.abs(nx - 0.5) * 2, 1.32)
-        const farRef = Math.max(1.4, (2.0 + ridge1 * 8.2 + ridge2 * 3.5 + (crag - 0.45) * 2.6) * centerDip * edgeRise)
+        // Distant undulating alpine mountain range (low open center bay, taller flanking twilight peaks)
+        const ridge1 = 1 - Math.abs(vnoise(refX * 0.020, 1.7, seed + 101) * 2 - 1)
+        const ridge2 = 1 - Math.abs(vnoise(refX * 0.052, 4.3, seed + 137) * 2 - 1)
+        const crag = fbm(refX * 0.115, 2.1, seed + 173)
+        const centerDip = 1 - 0.72 * Math.exp(-Math.pow((nx - 0.50) / 0.21, 2))
+        const edgeRise = 0.76 + 0.68 * Math.pow(Math.abs(nx - 0.5) * 2, 1.28)
+        const farRef = Math.max(1.4, (2.2 + ridge1 * 10.6 + ridge2 * 4.4 + (crag - 0.45) * 2.8) * centerDip * edgeRise)
 
-        // Foreground rugged coastal headlands, cliff bluffs, tiny windswept pines & offshore rocky islets
-        const leftFlank = Math.pow(Math.max(0, 1 - nx / 0.29), 1.42)
-        const rightFlank = Math.pow(Math.max(0, 1 - (1 - nx) / 0.31), 1.36)
-        const isletL = Math.max(0, 1 - Math.abs(nx - 0.34) / 0.032)
-        const isletR = Math.max(0, 1 - Math.abs(nx - 0.67) / 0.036)
-        const cliffShape = 0.65 + 0.54 * (1 - Math.abs(vnoise(refX * 0.044, 7.1, seed + 211) * 2 - 1))
-        const rxInt = Math.floor(refX)
-        const treeTeeth =
-            (rxInt % 3 === 0 ? 1.45 : rxInt % 2 === 0 ? 0.65 : 0) * (hash(rxInt, 19, seed + 251) > 0.4 ? 1 : 0)
-        const isletTex = 0.65 + 0.5 * vnoise(refX * 0.22, 3.3, seed + 263)
-        const foreBase = Math.max(leftFlank * 19.5, rightFlank * 21.0) * cliffShape + Math.max(isletL * 4.6, isletR * 5.4) * isletTex
-        const foreRef = foreBase > 1.2 ? foreBase + treeTeeth * Math.min(1, foreBase / 6) : 0
+        // Foreground rugged coastal headlands, cliff bluffs & offshore rocky islets
+        const leftFlank = Math.pow(Math.max(0, 1 - nx / 0.30), 1.38)
+        const rightFlank = Math.pow(Math.max(0, 1 - (1 - nx) / 0.32), 1.34)
+        const isletL = Math.max(0, 1 - Math.abs(nx - 0.345) / 0.032)
+        const isletR = Math.max(0, 1 - Math.abs(nx - 0.665) / 0.035)
+        const cliffShape = 0.68 + 0.52 * (1 - Math.abs(vnoise(refX * 0.042, 7.1, seed + 211) * 2 - 1))
+        const isletTex = 0.66 + 0.48 * vnoise(refX * 0.22, 3.3, seed + 263)
+        const foreBase = Math.max(leftFlank * 19.5, rightFlank * 21.5) * cliffShape + Math.max(isletL * 4.8, isletR * 5.6) * isletTex
 
         farH[x] = Math.round(farRef / k)
-        foreH[x] = Math.round(foreRef / k)
+        foreH[x] = foreBase > 1.1 ? Math.round(foreBase / k) : 0
     }
+
+    // Stamp authentic multi-pixel conical tiered pixel pines onto flanking headlands (instead of jagged 1px noise)
+    if (hzTop > 26 && artW > 60) {
+        const lhReserveX = Math.round(artW * 0.135)
+        for (let pxTree = 4; pxTree < artW - 4; pxTree += 4) {
+            const nx = pxTree / Math.max(1, artW - 1)
+            if (nx > 0.25 && nx < 0.74) continue
+            if (Math.abs(pxTree - lhReserveX) <= 5) continue
+            const baseH = foreH[pxTree]
+            if (baseH < 4 || hash(pxTree, 73, seed + 277) < 0.28) continue
+            const treeH = 4 + Math.floor(hash(pxTree, 89, seed + 281) * 4)
+            for (let dx = -2; dx <= 2; dx++) {
+                const tx = pxTree + dx
+                if (tx < 0 || tx >= artW) continue
+                const absD = Math.abs(dx)
+                const localCone = absD === 0 ? treeH : absD === 1 ? Math.max(2, treeH - 2) : Math.max(0, treeH - 4)
+                if (localCone > 0) {
+                    const topHere = baseH + localCone
+                    if (topHere > pineTopH[tx]) pineTopH[tx] = topHere
+                    if (topHere > foreH[tx]) foreH[tx] = topHere
+                }
+            }
+        }
+    }
+
+    // Cliffside coastal lighthouse & tiny harbor/settlement glints nestled on the flanking rocky shores
+    const horizonLights: Array<{ x: number; y: number; kind: number }> = []
+    let lighthouseOrigin: { x: number; y: number } | null = null
+    let lighthouseInfo: { x: number; topY: number; baseY: number } | null = null
+    if (hzTop > 28 && artW > 80) {
+        const lhX = Math.max(8, Math.min(Math.round(artW * 0.135), artW - 10))
+        const cliffTop = foreH[lhX]
+        if (cliffTop >= 3) {
+            const towerBaseH = cliffTop
+            const towerH = Math.max(7, Math.round(0.055 * artH))
+            for (let dx = -2; dx <= 2; dx++) {
+                const xPos = lhX + dx
+                if (xPos < 0 || xPos >= artW) continue
+                const colH = dx === 0 ? towerBaseH + towerH + 2 : Math.abs(dx) === 1 ? towerBaseH + towerH : towerBaseH + 2
+                if (colH > foreH[xPos]) foreH[xPos] = colH
+            }
+            const lanternY = Math.max(4, hzTop - (towerBaseH + towerH - 1))
+            lighthouseOrigin = { x: lhX, y: lanternY }
+            lighthouseInfo = { x: lhX, topY: hzTop - (towerBaseH + towerH + 2), baseY: hzTop - towerBaseH }
+            horizonLights.push({ x: lhX, y: lanternY, kind: 0 })
+        }
+
+        // Tiny scattered warm harbor & cliff-cottage lantern pinpricks on left & right promontories
+        const harborFracs = [0.055, 0.088, 0.215, 0.795, 0.875, 0.935]
+        for (let i = 0; i < harborFracs.length; i++) {
+            const hx = Math.round(artW * harborFracs[i])
+            if (hx < 2 || hx >= artW - 2) continue
+            const baseRock = foreH[hx]
+            if (baseRock >= 3) {
+                const hy = Math.min(hzTop - 1, hzTop - Math.max(2, Math.round(baseRock * (0.32 + hash(i, 41, seed) * 0.35))))
+                horizonLights.push({ x: hx, y: hy, kind: 1 })
+            }
+        }
+    }
+
     const hillH = (x: number) => {
         const xi = Math.max(0, Math.min(artW - 1, Math.round(x)))
         return Math.max(foreH[xi], farH[xi])
@@ -1046,6 +1153,7 @@ function bakeScene(
     for (let y = 0; y < waterTop; y++) {
         const vs = (y / artH) * skyScale
         const base = profile(SKY_KEYS, vs)
+        const ySkyNorm = y / Math.max(1, hzTop)
         for (let x = 0; x < artW; x++) {
             const p = y * artW + x
             let col: number
@@ -1055,25 +1163,70 @@ function bakeScene(
             const dFore = hzTop - y
             const fH = foreH[x]
             const rH = farH[x]
+            const nxScreen = x / Math.max(1, artW - 1)
             if (y >= hzTop || dFore <= fH) {
-                col = cHill
-                nCol = nVoid
-                skyBgCol = col
-                mask = 0
-                if (y < hzTop && dFore >= Math.max(1, fH - 1)) {
-                    const edgeTex = vnoise(x * k * 0.22, y * k * 0.22, seed + 307)
-                    if ((x < mx && edgeTex > 0.54) || (x >= mx && edgeTex > 0.64)) {
-                        col = cForeRim
-                        nCol = nForeRim
+                if (isDay && y < hzTop) {
+                    const isLighthouseCol = lighthouseInfo && Math.abs(x - lighthouseInfo.x) <= 2 && y >= lighthouseInfo.topY && y <= lighthouseInfo.baseY
+                    if (isLighthouseCol && lighthouseInfo) {
+                        if (lighthouseOrigin && y <= lighthouseOrigin.y + 1 && Math.abs(x - lighthouseOrigin.x) <= 1) {
+                            col = y < lighthouseOrigin.y ? cDayRoofRed : pack("#FEF08A")
+                        } else {
+                            const stripeBand = Math.floor((y - lighthouseInfo.topY) / 2) & 1
+                            col = Math.abs(x - lighthouseInfo.x) === 2 ? cDayCliffWarm : stripeBand === 0 ? cDayWallCream : cDayRoofRed
+                        }
+                    } else if (pineTopH[x] > 0 && dFore > fH - 5) {
+                        const facingSun = x < mx ? 1 : -1
+                        const canopyEdge = dFore >= fH
+                        if (canopyEdge) {
+                            col = ((x + y + facingSun) & 1) === 0 ? cDayPineLit : cDayPineMid
+                        } else {
+                            const canopyVar = vnoise(x * 0.45, y * 0.45, seed + 293)
+                            col = canopyVar > 0.54 ? cDayPineMid : cDayPineDark
+                        }
+                    } else {
+                        const rockNoise = vnoise(x * k * 0.24, y * k * 0.24, seed + 307)
+                        const facingSun = x < mx ? rockNoise > 0.42 : rockNoise > 0.56
+                        if (dFore >= Math.max(1, fH - 1)) {
+                            col = facingSun ? cDayCliffLit : cDayCliffWarm
+                        } else {
+                            col = rockNoise > 0.62 ? cDayCliffWarm : rockNoise > 0.26 ? cDayCliffBase : cHill
+                        }
+                    }
+                    nCol = nVoid
+                    skyBgCol = col
+                } else {
+                    col = cHill
+                    nCol = nVoid
+                    skyBgCol = col
+                    if (y < hzTop) {
+                        if (pineTopH[x] > 0 && dFore > fH - 3) {
+                            const isEdge = dFore >= fH
+                            const litSide = x < mx ? 1 : -1
+                            if (isEdge && ((x + y + litSide) & 1) === 0) {
+                                col = cForeRim
+                                nCol = nForeRim
+                            }
+                        } else if (dFore >= Math.max(1, fH - 1)) {
+                            const edgeTex = vnoise(x * k * 0.22, y * k * 0.22, seed + 307)
+                            if ((x < mx && edgeTex > 0.50) || (x >= mx && edgeTex > 0.62)) {
+                                col = cForeRim
+                                nCol = nForeRim
+                            }
+                        }
                         skyBgCol = col
                     }
                 }
+                mask = 0
             } else if (dFore <= rH) {
                 const isCrest = dFore >= rH
                 const facingMoon = x < mx ? farH[Math.min(artW - 1, x + 1)] <= rH : farH[Math.max(0, x - 1)] <= rH
+                const baseMistBlend = dFore <= (isDay ? 4 : 2) && bayer4(x, y) > (isDay ? 0.35 : 0.45)
                 if (isCrest && (facingMoon || ((x + y) & 1) === 0)) {
                     col = cFarRim
                     nCol = nFarRim
+                } else if (baseMistBlend) {
+                    col = cFarMist
+                    nCol = nFarMist
                 } else {
                     col = cFarHill
                     nCol = nFarHill
@@ -1084,8 +1237,47 @@ function bakeScene(
                 const l = base + (fbm(x * k * 0.02, y * k * 0.2, seed) - 0.5) * skyVar
                 const ql = quant(l, x, y)
                 col = skyPal[ql]
-                skyBgCol = col
                 nCol = nSkyPal[ql]
+
+                // Crisp daytime sunlit horizon aerial scattering haze
+                if (isDay && ySkyNorm > 0.68) {
+                    const hazeU = (ySkyNorm - 0.68) / 0.32
+                    if (hazeU * 0.62 > bayer4(x, y)) {
+                        col = mixPacked(col, cDayHaze, 0.42 + hazeU * 0.36)
+                    }
+                }
+
+                // Galactic Milky Way diagonal starlight band in Normal Night + Crimson Storm Rift in Blood Night
+                if (!isDay) {
+                    const mwAxis = (ySkyNorm * 1.15 - (1 - nxScreen) * 0.72 - 0.14)
+                    const mwWobble = (vnoise(x * k * 0.036, y * k * 0.042, seed + 353) - 0.5) * 0.16
+                    const mwBand = Math.exp(-Math.pow((mwAxis + mwWobble) / 0.22, 2))
+                    if (mwBand > 0.18) {
+                        const dustTex = fbm(x * k * 0.075, y * k * 0.085, seed + 379)
+                        const mwStrength = mwBand * (0.45 + 0.55 * dustTex)
+                        const bv4 = bayer4(x, y)
+                        if (mwStrength > 0.54 + bv4 * 0.22) {
+                            nCol = mixPacked(nCol, nGalGlow, 0.52)
+                        } else if (mwStrength > 0.34 + bv4 * 0.24) {
+                            nCol = mixPacked(nCol, nGalCore, 0.56)
+                        } else if (mwStrength > 0.20 + bv4 * 0.22) {
+                            nCol = mixPacked(nCol, nGalEdge, 0.44)
+                        }
+                        if (isBlood) {
+                            if (mwStrength > 0.54 + bv4 * 0.22) {
+                                col = mixPacked(col, bStormGlow, 0.48)
+                            } else if (mwStrength > 0.34 + bv4 * 0.24) {
+                                col = mixPacked(col, bStormCore, 0.52)
+                            } else if (mwStrength > 0.20 + bv4 * 0.22) {
+                                col = mixPacked(col, bStormEdge, 0.40)
+                            }
+                        } else {
+                            col = nCol
+                        }
+                    }
+                }
+
+                skyBgCol = col
                 mask = 1
                 const dx = x + 0.5 - mx
                 const dy = y + 0.5 - my
@@ -1139,30 +1331,41 @@ function bakeScene(
                             moonTerrain[(y - moonBoxY0) * moonBoxW + (x - moonBoxX0)] = terrain
                         }
 
-                        // Sculpted Full Silver-Indigo Night Moon lit gently from upper-left with crater relief & earthshine
+                        // Sculpted Full Silver-Indigo Night Moon with Tycho Highland Crater Rays, Basalt Maria & Earthshine
                         const dotL = nx * -0.58 + ny * -0.48 + nz * 0.65
                         const nightRimGlow = Math.max(0, -nx * 0.58 - ny * 0.48)
-                        const isNightRim = d > R - (1.0 + 0.42 * nightRimGlow)
-                        const bvMoon = BAYER[(x & 1) + ((y & 1) << 1)]
+                        const isNightRim = d > R - (1.0 + 0.46 * nightRimGlow)
+                        const bvMoon = bayer4(x, y)
+                        const tychoDx = nx - 0.14
+                        const tychoDy = ny - 0.34
+                        const tychoD = Math.hypot(tychoDx, tychoDy)
+                        const tychoAng = Math.atan2(tychoDy, tychoDx)
+                        const tychoRay =
+                            tychoD > 0.08 && tychoD < 0.62
+                                ? Math.max(0, Math.pow(Math.abs(Math.sin(tychoAng * 5.0 + 0.4)), 4) * (1 - tychoD / 0.62)) * 0.55
+                                : 0
+                        const isTychoBright = tychoD < 0.11
                         if (isNightRim) {
-                            if (dotL > 0.25) {
+                            if (dotL > 0.22) {
                                 nCol = ((x ^ y) & 1) === 0 ? nightLunarPal[5] : nRing
                             } else if (dotL > -0.15) {
-                                nCol = terrain > 0.1 || ((x + y) & 1) === 0 ? nRingIn : nightLunarPal[3]
+                                nCol = terrain > 0.08 || ((x + y) & 1) === 0 ? nRingIn : nightLunarPal[3]
                             } else {
-                                nCol = terrain > 0.18 ? nightLunarPal[2] : nightLunarPal[1]
+                                nCol = terrain > 0.16 ? nightLunarPal[2] : nightLunarPal[1]
                             }
                         } else {
                             const craterBump =
-                                craterNoise > 0.68 && dotL > 0.0
-                                    ? 0.55
-                                    : craterNoise < 0.28
-                                      ? -0.36
-                                      : 0
-                            const nShade = 1.85 + dotL * 2.55 + terrain * 0.72 + craterBump
+                                isTychoBright
+                                    ? 0.92
+                                    : craterNoise > 0.68 && dotL > 0.0
+                                      ? 0.58
+                                      : craterNoise < 0.28
+                                        ? -0.38
+                                        : 0
+                            const nShade = 1.92 + dotL * 2.55 + terrain * 0.72 + craterBump + tychoRay
                             const nIdx = Math.max(0, Math.min(5, Math.floor(nShade + bvMoon)))
                             nCol =
-                                dotL > 0.32 && craterNoise > 0.74 && d < R * 0.88 && ((x + y) & 3) === 0
+                                (dotL > 0.30 && craterNoise > 0.74 && d < R * 0.88 && ((x + y) & 3) === 0) || (isTychoBright && tychoD < 0.07)
                                     ? nightLunarPal[5]
                                     : nightLunarPal[nIdx]
                         }
@@ -1191,7 +1394,27 @@ function bakeScene(
         }
     }
 
-    // animated blinking pixel stars (dark/night mode only)
+    // Stamp miniature terracotta-roofed coastal settlement details in Day Time near harbor cottages
+    if (isDay && horizonLights.length > 0) {
+        for (let hi = 0; hi < horizonLights.length; hi++) {
+            const hl = horizonLights[hi]
+            if (hl.kind !== 1 || hl.x < 2 || hl.x >= artW - 2 || hl.y < 2 || hl.y >= hzTop - 1) continue
+            const wallP = hl.y * artW + hl.x
+            const roofP = (hl.y - 1) * artW + hl.x
+            skyBase[wallP] = cDayWallCream
+            skyBase[roofP] = cDayRoofRed
+            px[wallP] = cDayWallCream
+            px[roofP] = cDayRoofRed
+            if (hl.x + 1 < artW) {
+                skyBase[wallP + 1] = cDayCliffLit
+                skyBase[roofP + 1] = cDayRoofRed
+                px[wallP + 1] = cDayCliffLit
+                px[roofP + 1] = cDayRoofRed
+            }
+        }
+    }
+
+    // animated blinking multi-color spectral pixel stars & galactic star dust (dark/night mode only)
     const stars: TwinkleStar[] = []
     if (!isDay) {
         const canPlaceStar = (sx: number, sy: number) => {
@@ -1203,41 +1426,58 @@ function bakeScene(
             const dy = yi + 0.5 - my
             return dx * dx + dy * dy > (R + 3) * (R + 3)
         }
-        const addStar = (sx: number, sy: number, kind: "dot" | "sparkle", idx: number) => {
+        const addStar = (sx: number, sy: number, kind: "dot" | "sparkle", idx: number, layer = 0) => {
             if (!canPlaceStar(sx, sy)) return
+            const tRoll = hash(idx, 97, seed + 13)
+            const tint = tRoll < 0.34 ? 0 : tRoll < 0.66 ? 1 : tRoll < 0.84 ? 2 : 3
             stars.push({
                 x: Math.round(sx),
                 y: Math.round(sy),
                 kind,
                 phase: hash(idx, 31, seed) * Math.PI * 2,
-                speed: 0.7 + hash(idx, 47, seed) * 1.15,
+                speed: (layer === 1 ? 0.55 : 0.7) + hash(idx, 47, seed) * 1.15,
+                tint,
+                layer,
             })
         }
 
         // Hero signature cross stars
-        addStar(mx + 0.215 * artH, 0.032 * artH, "sparkle", 101)
-        addStar(mx - 0.186 * artH, 0.077 * artH, "sparkle", 102)
+        addStar(mx + 0.215 * artH, 0.032 * artH, "sparkle", 101, 0)
+        addStar(mx - 0.186 * artH, 0.077 * artH, "sparkle", 102, 0)
 
         // Secondary 4-point blinking pixel sparkle stars across upper night sky
-        const sparkleCount = 8
+        const sparkleCount = 10
         for (let i = 0; i < sparkleCount; i++) {
             addStar(
                 (0.05 + hash(i, 13, seed + 5) * 0.9) * artW,
-                (0.04 + hash(i, 17, seed + 5) * 0.34) * artH,
+                (0.04 + hash(i, 17, seed + 5) * 0.38) * artH,
                 "sparkle",
-                200 + i
+                200 + i,
+                0
             )
         }
 
-        // Scatter twinkling 1-pixel stars across the night sky
-        const dotCount = Math.max(24, Math.round(adv.starCount) * 4)
+        // General twinkling 1-pixel stars across the night sky
+        const dotCount = Math.max(40, Math.round(adv.starCount) * 7)
         for (let i = 0; i < dotCount; i++) {
             addStar(
                 (0.02 + hash(i, 1, seed + 19) * 0.96) * artW,
-                (0.02 + hash(i, 2, seed + 19) * 0.44) * artH,
+                (0.02 + hash(i, 2, seed + 19) * 0.49) * artH,
                 "dot",
-                300 + i
+                300 + i,
+                0
             )
+        }
+
+        // Subtle clustered Milky Way star-dust pinpricks along the diagonal galactic band
+        const mwCount = Math.max(24, Math.round(adv.starCount) * 5)
+        for (let i = 0; i < mwCount; i++) {
+            const nxS = 0.03 + hash(i, 71, seed + 37) * 0.94
+            const centerY = (1 - nxS) * 0.62 + 0.14
+            const syFrac = centerY + (hash(i, 79, seed + 41) - 0.5) * 0.22
+            if (syFrac > 0.02 && syFrac < 0.88) {
+                addStar(nxS * artW, syFrac * hzTop, "dot", 500 + i, 1)
+            }
         }
     }
 
@@ -1336,14 +1576,27 @@ function bakeScene(
     const dl = Math.max(1, Math.round(adv.dashLength))
     const rockX = mx - 0.29 * artH
     const rockY = 0.81 * artH
+    const rock2X = Math.min(artW - 6, mx + 0.44 * artH)
+    const rock2Y = 0.75 * artH
+    const seaStacks: Array<{ x: number; y: number; rx: number; ry: number }> = [
+        { x: Math.round(rockX), y: Math.round(rockY), rx: Math.max(3, Math.round(0.036 * artH)), ry: Math.max(2, Math.round(0.024 * artH)) },
+    ]
+    if (artW > 96) {
+        seaStacks.push({ x: Math.round(rock2X), y: Math.round(rock2Y), rx: Math.max(2, Math.round(0.026 * artH)), ry: Math.max(2, Math.round(0.018 * artH)) })
+    }
+    const cRockShade = isDay ? pack("#475569") : isBlood ? pack("#2D040B") : mixPacked(nVoid, nDeep, 0.72)
+    const nRockShade = mixPacked(nVoid, nDeep, 0.72)
+    const cRockLit = isDay ? pack("#E2E8F0") : isBlood ? pack("#6E0F1D") : mixPacked(nMid, nRingIn, 0.40)
+    const nRockLit = mixPacked(nMid, nRingIn, 0.40)
     for (let r = 0; r < rows; r++) {
         const y = waterTop + r
         const dv = r / Math.max(1, rows - 1)
-        const base = profile(WATER_KEYS, dv)
-        const rowDark = r & 1 ? 0.45 : 0
+        const base = profile(WATER_KEYS, dv) + (r <= 2 ? (2 - r) * 0.14 : 0)
+        const rowDark = r & 1 ? 0.42 : 0
         const rowOff = Math.floor(hash(y, 1, seed) * dl)
         for (let x = 0; x < artW; x++) {
-            let l = base + (vnoise(x * k * 0.07, y + 0.5, seed + 5) - 0.5) * waterVar - rowDark
+            const facetWave = Math.sin(x * 0.24 + y * 0.9) * (isDay ? 0.14 : 0.16)
+            let l = base + (vnoise(x * k * 0.07, y + 0.5, seed + 5) - 0.5) * waterVar + facetWave - rowDark
             const ex = (x + 0.5 - mx) / rxE
             const ey = (y + 0.5 - ry0) / ryE
             const e = Math.sqrt(ex * ex + ey * ey)
@@ -1351,11 +1604,26 @@ function bakeScene(
             const qw = quant(l, x, y)
             let col = waterPal[qw]
             let nCol = nSkyPal[qw]
-            const rx = (x - rockX) / (0.03 * artH)
-            const ry = (y - rockY) / (0.035 * artH)
-            if (rx * rx + ry * ry < 1) {
-                col = cHill
-                nCol = nVoid
+            // Sculpted asymmetric dual-spire left sea-stack + right craggy reef rock
+            const r1dx = (x - rockX) / (0.036 * artH)
+            const r1dy = (y - rockY) / (0.042 * artH)
+            const r1Tex = 0.78 + 0.42 * vnoise(x * 0.35, y * 0.35, seed + 503)
+            const inRock1 = r1dx * r1dx + (r1dy + (r1dx > 0.15 ? 0.22 : 0)) * (r1dy + (r1dx > 0.15 ? 0.22 : 0)) < 0.95 * r1Tex
+            const r2dx = (x - rock2X) / (0.024 * artH)
+            const r2dy = (y - rock2Y) / (0.026 * artH)
+            const inRock2 = artW > 96 && r2dx * r2dx + r2dy * r2dy < 0.92 * (0.76 + 0.42 * vnoise(x * 0.4, y * 0.4, seed + 521))
+            if (inRock1 || inRock2) {
+                const isLitEdge = inRock1 ? (r1dy < -0.25 && r1dx > -0.2) || r1dx > 0.45 : (r2dy < -0.20 && r2dx < 0.2)
+                if (isLitEdge) {
+                    col = cRockLit
+                    nCol = nRockLit
+                } else if ((x + y) & 1) {
+                    col = cRockShade
+                    nCol = nRockShade
+                } else {
+                    col = isDay ? pack("#1E293B") : cHill
+                    nCol = nVoid
+                }
             } else if (e < 1.02) {
                 if (isDay) {
                     // Mirrored radiant Day Sun reflection in sparkling ocean ripples
@@ -1542,6 +1810,12 @@ function bakeScene(
         skyBase,
         skyMask,
         cloudTile,
+        cirrusTile,
+        lighthouseOrigin,
+        horizonLights,
+        seaStacks,
+        foreH,
+        seed,
         stars,
         constellationNodes,
         constellationLinks,
@@ -1626,6 +1900,11 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
         skyBase,
         skyMask,
         cloudTile,
+        cirrusTile,
+        lighthouseOrigin,
+        horizonLights,
+        foreH,
+        seed,
         stars,
         constellationNodes,
         constellationLinks,
@@ -1651,6 +1930,7 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
     const transTick = isTransitioning ? Math.floor(transU * 240) : isExitingBlood ? 1000 + Math.floor(exitU * 180) : -1
 
     const shift = ((Math.floor(t * 4.5) % tileW) + tileW) % tileW
+    const cirrusShift = ((Math.floor(t * 1.9) % tileW) + tileW) % tileW
     const starTick = isDay ? 0 : Math.floor(t * 4)
     const motionTick = isDay ? Math.floor(t * 10) : isBlood || isExitingBlood || life.meteors.length > 0 ? Math.floor(t * (isTransitioning ? 28 : 16)) : Math.floor(t * 8)
     if (
@@ -1694,52 +1974,43 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
     const cUmbra2 = pack("#2B040D")
     const umbraMoonPal = [cUmbra0, cUmbra1, cUmbra2]
 
-    // Staged Night -> Blood Moon eclipse metrics
+    // Staged 3-Act Night -> Blood Moon Eclipse & Crescent Sifting metrics
     const cTransFlare = pack("#FFE4E6")
     const cTransRose = pack("#FB7185")
-    const waveFront = isTransitioning ? ((transU - 0.14) / 0.72) * 1.24 : 2.0
-    const waveFront2 = isTransitioning ? ((transU - 0.28) / 0.64) * 1.18 : 2.0
-    const moonMorph = isTransitioning ? Math.max(0, Math.min(1, (transU - 0.04) / 0.36)) : 1.0
+    const waveFront = isTransitioning ? ((transU - 0.14) / 0.68) * 1.26 : 2.0
+    const waveFront2 = isTransitioning ? ((transU - 0.26) / 0.64) * 1.20 : 2.0
+    const moonMorph = isTransitioning ? Math.max(0, Math.min(1, (transU - 0.03) / 0.25)) : 1.0
     const totalityEnv =
-        isTransitioning && transU >= 0.14 && transU < 0.58
-            ? Math.sin(((transU - 0.14) / 0.44) * Math.PI)
+        isTransitioning && transU >= 0.14 && transU < 0.34
+            ? Math.sin(((transU - 0.14) / 0.20) * Math.PI)
             : 0
     const globalFade = isTransitioning
-        ? transU * transU * (3 - 2 * transU) * 0.72
+        ? transU * transU * (3 - 2 * transU) * 0.56
         : 1.0
     const eclipseRingR =
-        isTransitioning && transU >= 0.12 && transU < 0.74
-            ? moonR + easeOutCubic(Math.min(1, (transU - 0.12) / 0.62)) * maxTransDist * 0.82
+        isTransitioning && transU >= 0.14 && transU < 0.72
+            ? moonR + easeOutCubic(Math.min(1, (transU - 0.14) / 0.58)) * maxTransDist * 0.86
             : -10
     const eclipseRing2R =
-        isTransitioning && transU >= 0.24 && transU < 0.86
-            ? moonR + easeOutCubic(Math.min(1, (transU - 0.24) / 0.62)) * maxTransDist * 0.72
+        isTransitioning && transU >= 0.24 && transU < 0.84
+            ? moonR + easeOutCubic(Math.min(1, (transU - 0.24) / 0.60)) * maxTransDist * 0.74
             : -10
     const morphSweep = isBlood ? Math.max(0, Math.min(1, phaseAngle / BLOOD_CRESCENT_PHASE)) : 1
     const morphActiveEnv = isTransitioning && morphSweep > 0.01 && morphSweep < 0.99 ? Math.sin(morphSweep * Math.PI) : 0
-    const biteGatherEnv = isTransitioning && transU >= 0.02 && transU < 0.25 ? Math.sin(((transU - 0.02) / 0.23) * Math.PI) : 0
-    const implodeShadowR =
-        isTransitioning && transU >= 0.02 && transU < 0.24
-            ? moonR * (2.42 - 1.48 * easeOutCubic((transU - 0.02) / 0.22))
-            : -10
     const lockSnapEnv =
-        isTransitioning && transU >= 0.74 && transU < 0.99
-            ? Math.sin(((transU - 0.74) / 0.25) * Math.PI)
+        isTransitioning && transU >= 0.82 && transU < 0.98
+            ? Math.sin(((transU - 0.82) / 0.16) * Math.PI)
             : 0
     const hornWaveU =
-        isTransitioning && transU >= 0.74 && transU < 0.96
-            ? (transU - 0.74) / 0.22
+        isTransitioning && transU >= 0.82 && transU < 0.96
+            ? (transU - 0.82) / 0.14
             : -1
     const crescentLockRingR =
-        isTransitioning && transU >= 0.75 && transU < 0.99
-            ? moonR + easeOutCubic(Math.min(1, (transU - 0.75) / 0.24)) * (moonR * 2.6 + 20)
+        isTransitioning && transU >= 0.83 && transU < 0.985
+            ? moonR + easeOutCubic(Math.min(1, (transU - 0.83) / 0.155)) * (moonR * 2.4 + 20)
             : -10
-    const crescentLockRing2R =
-        isTransitioning && transU >= 0.80 && transU < 0.995
-            ? moonR + easeOutCubic(Math.min(1, (transU - 0.80) / 0.195)) * (moonR * 3.1 + 24)
-            : -10
-    const shShift = 2.05 - 1.78 * morphSweep
-    const shR = 0.76
+    const shShift = 1.58 - 1.31 * morphSweep
+    const shR = 0.58 + 0.18 * morphSweep
     const biteAng = auraAngle0 + Math.PI
     const hasMovingCusps = isTransitioning && shShift > 1 - shR + 0.02 && shShift < 1 + shR - 0.02
     const cuspHalfSpan = hasMovingCusps
@@ -1811,11 +2082,11 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
             terrain = mTerrain[(y - mBoxY0) * mBoxW + (x - mBoxX0)]
         }
 
-        // Deeply curved umbral shadow disc sweeps smoothly across the full moon (0 = Full Blood Moon -> 1 = ~313 deg nearly-closed C-Crescent)
+        // Smooth expanding umbral shadow disc starts right at limb kiss (1.58 - 0.58 = 1.00) and glides cleanly into the ~313 deg C-Crescent (0.27, 0.76)
         const exitPhaseAng = Math.max(0, isExitingBlood ? life.moonPhase : phaseAngle)
         const sweepFrac = Math.max(0, Math.min(1, exitPhaseAng / BLOOD_CRESCENT_PHASE))
-        const shadowShift = 2.05 - 1.78 * sweepFrac
-        const shadowR = 0.76
+        const shadowShift = 1.58 - 1.31 * sweepFrac
+        const shadowR = 0.58 + 0.18 * sweepFrac
         const sdx = nx + cresDirX * shadowShift
         const sdy = ny + cresDirY * shadowShift
         const dShadow = Math.hypot(sdx, sdy)
@@ -1840,27 +2111,23 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
 
         if (maskVal === 3) {
             const rimAng = Math.atan2(dy, dx)
-            // Twin diamond-ring cusp hotspots riding the moving shadow intersection points
-            if (hasMovingCusps || lockSnapEnv > 0.06) {
+            // Subtle diamond-tip glints riding the moving intersection points
+            if (hasMovingCusps || lockSnapEnv > 0.08) {
                 const cuspNear = hasMovingCusps
                     ? Math.min(angWrapDiff(rimAng, cuspAngA), angWrapDiff(rimAng, cuspAngB))
-                    : Math.min(angWrapDiff(rimAng, auraAngle0 - 2.70), angWrapDiff(rimAng, auraAngle0 + 2.70))
-                const cuspFocus = Math.max(morphActiveEnv, lockSnapEnv * 1.15)
-                if (cuspNear < 0.28 && cuspFocus > 0.08) {
-                    const cGlow = (1 - cuspNear / 0.28) * Math.min(1, cuspFocus)
-                    if (cGlow > 0.62) return cCrescRim
-                    if (cGlow > 0.34) return cTransFlare
-                    return cCrescCoral
+                    : Math.min(angWrapDiff(rimAng, auraAngle0 - 2.66), angWrapDiff(rimAng, auraAngle0 + 2.66))
+                const cuspFocus = Math.max(morphActiveEnv * 0.85, lockSnapEnv)
+                if (cuspNear < 0.20 && cuspFocus > 0.10) {
+                    const cGlow = (1 - cuspNear / 0.20) * Math.min(1, cuspFocus)
+                    return mixPacked(cCrescCoral, cCrescRim, Math.min(1, cGlow * 1.15))
                 }
             }
-            // Dynamic outer limb rim: blazing scarlet/diamond-rose flare on eclipse totality during transition
-            if (totalityEnv > 0.15) {
-                const flareWave = 0.5 + 0.5 * Math.sin(t * 14 + rimAng * 4)
-                return totalityEnv > 0.68 && flareWave > 0.55 ? cTransFlare : totalityEnv > 0.42 ? mRing : mRingIn
+            // Smooth full-eclipse limb glow during Act 1 (zero strobing)
+            if (totalityEnv > 0.12) {
+                return mixPacked(mRingIn, cTransFlare, Math.min(0.85, totalityEnv * 0.72))
             }
             if (coolEclipseEnv > 0.15) {
-                const flareWave = 0.5 + 0.5 * Math.sin(t * 12 + rimAng * 4)
-                return coolEclipseEnv > 0.56 && flareWave > 0.5 ? cCoolFlare : mRing
+                return mixPacked(mRing, cCoolFlare, Math.min(0.80, coolEclipseEnv * 0.65))
             }
             if (carvedLit > 0.28) return ((x ^ y) & 1) === 0 ? cCrescRim : cCrescCore
             if (carvedLit > 0.06) return ((x ^ y) & 1) === 0 || carvedLit > 0.16 ? cCrescCoral : cCrescRed
@@ -1908,53 +2175,55 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
             baseMoonCol = umbraMoonPal[uIdx]
         }
 
-        // Act 1: Shadow-bite darkening & scarlet ignition seam on the dark-side limb before the carve sweep
-        if (isTransitioning && transU < 0.26) {
+        // Act 1: Smooth dark-limb shadow anticipation kiss right before the eclipse sweep enters
+        if (isTransitioning && transU >= 0.16 && transU < 0.32) {
             const biteBias = Math.max(0, -(nx * cresDirX + ny * cresDirY))
-            const umbProg = Math.min(1, transU / 0.24)
-            if (biteBias > 0.22) {
-                const gatherAmt = Math.min(1, (biteBias - 0.22) / 0.68) * umbProg
-                baseMoonCol = mixPacked(baseMoonCol, mMoonPal[0], gatherAmt * 0.72)
-                if (biteBias > 0.64 && d > rSafe * 0.78 && umbProg > 0.28) {
-                    const edgeSpark = (biteBias - 0.64) / 0.36
-                    baseMoonCol = mixPacked(baseMoonCol, ((x ^ y) & 1) === 0 ? cTransFlare : cCrescCoral, edgeSpark * umbProg * 0.92)
+            const umbProg = Math.sin(((transU - 0.16) / 0.16) * Math.PI)
+            if (biteBias > 0.36) {
+                const gatherAmt = Math.min(1, (biteBias - 0.36) / 0.64) * umbProg
+                baseMoonCol = mixPacked(baseMoonCol, mMoonPal[0], gatherAmt * 0.68)
+                if (biteBias > 0.68 && d > rSafe * 0.82) {
+                    const edgeGlow = (biteBias - 0.68) / 0.32
+                    baseMoonCol = mixPacked(baseMoonCol, cCrescCoral, edgeGlow * umbProg * 0.52)
                 }
             }
         }
 
-        // Act 2: Molten-crimson eclipse terminator blade & inner ember lip (clean geometric curve, zero wavy trails)
-        if (isTransitioning && sweepFrac > 0.02 && transU < 0.94) {
+        // Act 2: Radiant molten rose-scarlet terminator rim & velvety crimson umbra cooling
+        if (isTransitioning && sweepFrac > 0.01 && transU < 0.94) {
             const termEnv =
-                transU < 0.78
-                    ? Math.min(1, 0.28 + Math.sin(Math.min(1, sweepFrac) * Math.PI) * 0.85)
-                    : Math.max(0, 1 - (transU - 0.78) / 0.16)
-            if (termEnv > 0.05) {
-                if (carvedClear > -0.026 && carvedClear < 0.0) {
-                    const innerEmber = (1 - Math.abs(carvedClear) / 0.026) * termEnv
-                    baseMoonCol = mixPacked(baseMoonCol, ((x + y) & 1) === 0 ? cCrescMid : cCrescShadow, innerEmber * 0.72)
-                } else if (carvedClear >= 0.0 && carvedClear < 0.022) {
-                    const coreMix = (1 - carvedClear / 0.022) * termEnv
-                    baseMoonCol = mixPacked(baseMoonCol, ((x ^ y) & 1) === 0 ? cCrescRim : cTransFlare, Math.min(0.95, 0.52 + coreMix * 0.45))
-                } else if (carvedClear >= 0.022 && carvedClear < 0.076) {
-                    const fNorm = 1 - (carvedClear - 0.022) / 0.054
-                    const fCol = fNorm > 0.62 ? cCrescCore : fNorm > 0.28 ? cCrescCoral : cCrescRed
-                    baseMoonCol = mixPacked(baseMoonCol, fCol, fNorm * termEnv * 0.82)
+                transU < 0.82
+                    ? Math.min(1, 0.34 + Math.sin(Math.min(1, sweepFrac) * Math.PI) * 0.76)
+                    : Math.max(0, 1 - (transU - 0.82) / 0.12)
+            if (termEnv > 0.04) {
+                if (carvedClear > -0.095 && carvedClear < 0.0) {
+                    const coolU = 1 - Math.abs(carvedClear) / 0.095
+                    const coolSmooth = coolU * coolU
+                    const coolCol = coolSmooth > 0.62 ? cCrescRed : coolSmooth > 0.30 ? cCrescMid : cCrescShadow
+                    baseMoonCol = mixPacked(baseMoonCol, coolCol, coolSmooth * termEnv * 0.82)
+                } else if (carvedClear >= 0.0 && carvedClear < 0.034) {
+                    const rimU = 1 - carvedClear / 0.034
+                    baseMoonCol = mixPacked(baseMoonCol, rimU > 0.40 ? cCrescRim : cTransFlare, Math.min(0.96, (0.58 + rimU * 0.40) * termEnv))
+                } else if (carvedClear >= 0.034 && carvedClear < 0.105) {
+                    const fNorm = 1 - (carvedClear - 0.034) / 0.071
+                    const fCol = fNorm > 0.58 ? cCrescCore : fNorm > 0.24 ? cCrescCoral : cCrescRed
+                    baseMoonCol = mixPacked(baseMoonCol, fCol, fNorm * termEnv * 0.78)
                 }
             }
         }
 
-        // Act 3: Traveling Horn Ignition Pulse racing from crescent spine out to both curved tips as shape locks
-        if (lockSnapEnv > 0.05 && carvedLit > 0) {
-            if (carvedLit < 0.18) {
-                const snapRim = (1 - carvedLit / 0.18) * lockSnapEnv
-                baseMoonCol = mixPacked(baseMoonCol, ((x ^ y) & 1) === 0 ? cCrescRim : cCrescCore, snapRim * 0.82)
+        // Act 3: Sleek traveling rim-light sheen gliding from crescent spine out to both curved horns
+        if (lockSnapEnv > 0.04 && carvedLit > 0) {
+            if (carvedLit < 0.16) {
+                const snapRim = (1 - carvedLit / 0.16) * lockSnapEnv
+                baseMoonCol = mixPacked(baseMoonCol, cCrescCore, snapRim * 0.55)
             }
             if (hornWaveU >= 0) {
                 const uArc = Math.min(1, angWrapDiff(Math.atan2(dy, dx), auraAngle0) / 2.66)
                 const waveDist = Math.abs(uArc - hornWaveU)
-                if (waveDist < 0.24) {
-                    const wPulse = (1 - waveDist / 0.24) * lockSnapEnv
-                    baseMoonCol = mixPacked(baseMoonCol, waveDist < 0.10 ? cCrescRim : cTransFlare, wPulse * 0.90)
+                if (waveDist < 0.22) {
+                    const wPulse = (1 - waveDist / 0.22) * lockSnapEnv
+                    baseMoonCol = mixPacked(baseMoonCol, waveDist < 0.09 ? cCrescRim : cCrescCore, wPulse * 0.78)
                 }
             }
         }
@@ -1966,35 +2235,112 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
     const cNightHaloCyan = pack("#818CF8")
     const cNightHaloSilver = pack("#C7D2FE")
     const cNightRimWhite = pack("#F8FAFC")
+    const cAuroraEmerald = pack("#34D399")
+    const cAuroraTeal = pack("#2DD4BF")
+    const cAuroraCyan = pack("#38BDF8")
+    const cAuroraViolet = pack("#A78BFA")
+    const cNightCirrus1 = mixPacked(nCloud2, nLight, 0.36)
+    const cNightCirrus2 = mixPacked(nMid, nRingIn, 0.34)
+    const cBloodCirrus1 = mixPacked(cCloud2, cMid, 0.42)
+    const cBloodCirrus2 = mixPacked(cMid, cLight, 0.46)
+    const cDayCirrus1 = pack("#E0F2FE")
+    const cDayCirrus2 = pack("#FFFFFF")
+    const cDayCrestGold = pack("#FFFBEB")
+    const cDayCloudBase = pack("#7DD3FC")
+    const cDayRayGold = pack("#FEF9C3")
+    const cDayPrismRose = pack("#FBCFE8")
+    const cDayPrismGold = pack("#FDE68A")
+    const cBloodZapCore = pack("#FFE4E6")
+    const cBloodZapRed = pack("#EF4444")
 
-    const sampleNightPx = (x: number, y: number, p: number, ct: number, m: number): number => {
+    // Blood Moon atmospheric crimson storm lightning cadence (double-flicker on alternating left/right flanks)
+    const stormCycle = (t * 0.29 + 0.22) % 1
+    const isBloodFlash =
+        isBlood &&
+        !isTransitioning &&
+        ((stormCycle > 0.80 && stormCycle < 0.855) || (stormCycle > 0.875 && stormCycle < 0.945))
+    const stormSeed = Math.floor(t * 0.29 + 0.22)
+    const flashSide = (stormSeed & 1) === 0 ? -1 : 1
+    const flashCenterX = (flashSide < 0 ? 0.16 + hash(stormSeed, 17, seed + 601) * 0.12 : 0.72 + hash(stormSeed, 17, seed + 601) * 0.12) * artW
+    const flashCenterY = (0.14 + hash(stormSeed, 29, seed + 613) * 0.20) * hzTop
+
+    const sampleAuroraMix = (x: number, y: number, baseCol: number, strengthScale: number): number => {
+        if (y >= hzTop * 0.70 || strengthScale <= 0.02) return baseCol
+        const bandBase =
+            hzTop *
+            (0.32 +
+                0.085 * Math.sin(x * 0.032 - t * 0.24) +
+                0.045 * Math.cos(x * 0.056 + t * 0.16))
+        // Asymmetric curtain profile: crisp bright emerald lower edge, rising vertical pillars fading smoothly upward
+        const distUp = bandBase - y
+        let ribbonEnv = 0
+        if (distUp >= -3.5 && distUp <= hzTop * 0.34) {
+            ribbonEnv =
+                distUp < 0
+                    ? Math.max(0, 1 + distUp / 3.5)
+                    : Math.pow(Math.max(0, 1 - distUp / (hzTop * 0.34)), 1.35)
+        }
+        const band2Base = bandBase - hzTop * 0.11 + 2.8 * Math.sin(x * 0.044 + t * 0.21 + 1.4)
+        const distUp2 = band2Base - y
+        let ribbonEnv2 = 0
+        if (distUp2 >= -2.5 && distUp2 <= hzTop * 0.22) {
+            ribbonEnv2 =
+                distUp2 < 0
+                    ? Math.max(0, 1 + distUp2 / 2.5)
+                    : Math.pow(Math.max(0, 1 - distUp2 / (hzTop * 0.22)), 1.45)
+        }
+        const foldMod = 0.58 + 0.42 * Math.sin(x * 0.048 - t * 0.30 + Math.sin(x * 0.019) * 1.8)
+        const rayPillars = 0.68 + 0.32 * Math.sin(x * 0.34 + t * 0.48 + Math.sin(x * 0.07) * 2.1)
+        const raw = Math.max(ribbonEnv * foldMod, ribbonEnv2 * 0.72) * rayPillars
+        if (raw <= 0.10) return baseCol
+        const str = Math.min(0.68, (raw - 0.10) * 0.76 * strengthScale)
+        if (str <= bayer4(x, y) * 0.14) return baseCol
+        const isLowerRim = distUp >= -3.5 && distUp < 3.5 && ribbonEnv >= ribbonEnv2 * 0.9
+        const aCol = isLowerRim
+            ? cAuroraEmerald
+            : distUp > hzTop * 0.16 || ribbonEnv2 > ribbonEnv
+              ? cAuroraViolet
+              : rayPillars > 0.78
+                ? cAuroraCyan
+                : cAuroraTeal
+        return mixPacked(baseCol, aCol, str)
+    }
+
+    const sampleNightPx = (x: number, y: number, p: number, ct: number, cir: number, m: number): number => {
         if (!nightSkyBase) return skyBase[p]
         if (m === 0) return nightSkyBase[p]
         if (m === 1) {
-            const baseSkyC = ct === 1 ? nCloud1 : ct === 2 ? nCloud2 : ct === 3 ? nCloud3 : nightSkyBase[p]
+            let baseSkyC = ct === 1 ? nCloud1 : ct === 2 ? nCloud2 : ct === 3 ? nCloud3 : nightSkyBase[p]
+            if (ct === 0 && cir > 0) {
+                baseSkyC = mixPacked(baseSkyC, cir === 2 ? cNightCirrus2 : cNightCirrus1, cir === 2 ? 0.36 : 0.20)
+            }
+            if (ct === 0 || ct === 4) {
+                baseSkyC = sampleAuroraMix(x, y, baseSkyC, isTransitioning ? 1 - transU : 1)
+            }
             const adx = x + 0.5 - mx
             const ady = y + 0.5 - my
-            const maxAuraBox = moonR + 15
+            const maxAuraBox = moonR + 18
             if (Math.abs(adx) <= maxAuraBox && Math.abs(ady) <= maxAuraBox) {
                 const dOrb = Math.hypot(adx, ady)
-                if (dOrb > moonR - 0.5 && dOrb <= moonR + 14.5) {
+                if (dOrb > moonR - 0.5 && dOrb <= moonR + 17.5) {
                     const rimAlign = (adx / dOrb) * -0.58 + (ady / dOrb) * -0.48
-                    const faceBias = Math.max(0.25, Math.min(1, (rimAlign + 0.72) / 1.45))
-                    const localReach = 5.5 + 6.5 * faceBias + auraBreath * 1.4
+                    const faceBias = Math.max(0.28, Math.min(1, (rimAlign + 0.78) / 1.48))
+                    const localReach = 6.5 + 7.5 * faceBias + auraBreath * 1.6
                     const distFall = Math.max(0, 1 - (dOrb - moonR) / localReach)
-                    const bDith = BAYER[(x & 1) + ((y & 1) << 1)]
-                    const cloudMul = ct === 0 ? 0.52 : ct === 1 ? 0.76 : ct === 4 ? 0.58 : ct === 2 ? 0.32 : 0.16
-                    const glowStr = distFall * (0.28 + 0.72 * faceBias) * cloudMul
-                    if (glowStr > 0.05 && glowStr + (0.5 - bDith) * 0.20 > 0.10) {
+                    const bDith = bayer4(x, y)
+                    const cloudMul = ct === 0 ? 0.58 : ct === 1 ? 0.88 : ct === 4 ? 0.66 : ct === 2 ? 0.38 : 0.20
+                    const crossGlow = (Math.abs(adx) <= 1.2 || Math.abs(ady) <= 1.2) && dOrb < moonR + 9 ? 0.14 : 0
+                    const glowStr = Math.min(0.84, distFall * (0.30 + 0.70 * faceBias) * cloudMul + crossGlow * distFall)
+                    if (glowStr > 0.05 && glowStr + (0.5 - bDith) * 0.18 > 0.09) {
                         const auraCol =
                             ct === 1
-                                ? distFall > 0.45 ? cNightHaloSilver : cNightHaloCyan
-                                : distFall > 0.58
-                                  ? cNightHaloCyan
-                                  : distFall > 0.30
-                                    ? cNightHaloMid
+                                ? distFall > 0.40 ? cNightRimWhite : cNightHaloSilver
+                                : distFall > 0.60
+                                  ? cNightHaloSilver
+                                  : distFall > 0.34
+                                    ? cNightHaloCyan
                                     : cNightHaloDeep
-                        return mixPacked(baseSkyC, auraCol, Math.min(0.68, glowStr))
+                        return mixPacked(baseSkyC, auraCol, Math.min(0.76, glowStr))
                     }
                 }
             }
@@ -2002,8 +2348,8 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
         }
         if (ct === 1 || ct === 2 || ct === 3) {
             const cCol = ct === 1 ? nCloud1 : ct === 2 ? nCloud2 : nCloud3
-            const tintAmt = ct === 1 ? 0.58 : ct === 2 ? 0.26 : 0.10
-            return mixPacked(cCol, ct === 1 ? cNightHaloSilver : cNightHaloCyan, tintAmt)
+            const tintAmt = ct === 1 ? 0.64 : ct === 2 ? 0.30 : 0.12
+            return mixPacked(cCol, ct === 1 ? cNightRimWhite : cNightHaloCyan, tintAmt)
         }
         if (ct === 4 && ((x ^ y) & 1) === 0) return nOrbWisp
         return nightSkyBase[p]
@@ -2017,23 +2363,29 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
             const dx = x + 0.5 - mx
             const dy = y + 0.5 - my
             const radialOut = Math.hypot(dx, dy) / Math.max(1, moonR)
-            const threshold = moonMorph * 1.38 - 0.18
+            const threshold = moonMorph * 1.42 - 0.18
             const dVal = threshold - (1.0 - radialOut * 0.88)
-            const band = Math.max(0, Math.min(1, (dVal + 0.16) / 0.32))
+            const band = Math.max(0, Math.min(1, (dVal + 0.15) / 0.30))
             const smoothBand = band * band * (3 - 2 * band)
-            const dithered = Math.max(0, Math.min(1, smoothBand * 0.86 + (0.5 - b) * 0.18))
-            const spark = Math.abs(dVal) < 0.032 && hash(x, y, starTick + 31) < 0.52
-            return { alpha: Math.max(globalFade * 0.55, dithered), spark, wake: false }
+            const dithered = Math.max(0, Math.min(1, smoothBand * 0.88 + (0.5 - b) * 0.16))
+            const spark = Math.abs(dVal) < 0.036 && hash(x, y, starTick + 31) < 0.58
+            return { alpha: Math.max(globalFade * 0.45, dithered), spark, wake: false }
         }
-        const nd = Math.hypot(x - mx, (y - my) * 1.12) / maxTransDist
+        const dx = x - mx
+        const dy = (y - my) * 1.12
+        const ang = Math.atan2(dy, dx)
+        const coronaWarp =
+            Math.sin(ang * 7 - t * 3.8) * 0.036 +
+            Math.cos(ang * 13 + t * 2.9) * 0.022
+        const nd = Math.hypot(dx, dy) / maxTransDist + coronaWarp
         const diff = waveFront - nd
         const diff2 = waveFront2 - nd
-        const band = Math.max(0, Math.min(1, (diff + 0.14) / 0.28))
+        const band = Math.max(0, Math.min(1, (diff + 0.12) / 0.24))
         const smoothBand = band * band * (3 - 2 * band)
-        const dithered = band <= 0 ? 0 : band >= 1 ? 1 : Math.max(0, Math.min(1, smoothBand * 0.85 + (0.5 - b) * 0.20))
-        const alpha = Math.max(globalFade * 0.44, dithered)
-        const spark = Math.abs(diff) < 0.018 && hash(x, y, motionTick + 17) < 0.48
-        const wake = Math.abs(diff2) < 0.014 && hash(x, y, motionTick + 53) < 0.36
+        const dithered = band <= 0 ? 0 : band >= 1 ? 1 : Math.max(0, Math.min(1, smoothBand * 0.88 + (0.5 - b) * 0.18))
+        const alpha = Math.max(globalFade * 0.35, dithered)
+        const spark = Math.abs(diff) < 0.022 && hash(x, y, motionTick + 17) < 0.62
+        const wake = Math.abs(diff2) < 0.016 && hash(x, y, motionTick + 53) < 0.44
         return { alpha, spark, wake }
     }
 
@@ -2044,36 +2396,48 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
             const p = rowSky + x
             const m = skyMask[p]
             const sx = x >= shift ? x - shift : x - shift + tileW
+            const sxCir = x >= cirrusShift ? x - cirrusShift : x - cirrusShift + tileW
             const ct = cloudTile[rowTile + sx]
+            const cir = cirrusTile[rowTile + sxCir]
 
             if (isBlood) {
                 let skyLitCol = skyBase[p]
                 if (m === 1) {
-                    const baseSkyC =
+                    let baseSkyC =
                         ct === 1 ? cCloud1 : ct === 2 ? cCloud2 : ct === 3 ? cCloud3 : skyBase[p]
+                    if (ct === 0 && cir > 0) {
+                        baseSkyC = mixPacked(baseSkyC, cir === 2 ? cBloodCirrus2 : cBloodCirrus1, cir === 2 ? 0.36 : 0.20)
+                    }
+                    if (isBloodFlash && (ct === 1 || ct === 2 || ct === 3)) {
+                        const lDist = Math.hypot((x - flashCenterX) * 0.65, y - flashCenterY)
+                        if (lDist < 32) {
+                            const lStrength = (1 - lDist / 32) * (hash(x, y, stormSeed + 31) > 0.35 ? 0.82 : 0.48)
+                            baseSkyC = mixPacked(baseSkyC, lDist < 10 ? cBloodZapCore : cBloodZapRed, lStrength)
+                        }
+                    }
                     skyLitCol = baseSkyC
                     const adx = x + 0.5 - mx
                     const ady = y + 0.5 - my
-                    const maxAuraBox = moonR + 17
+                    const maxAuraBox = moonR + 18
                     if (Math.abs(adx) <= maxAuraBox && Math.abs(ady) <= maxAuraBox) {
                         const dOrb = Math.hypot(adx, ady)
-                        if (dOrb > moonR - 0.5 && dOrb <= moonR + 16.5) {
+                        if (dOrb > moonR - 0.5 && dOrb <= moonR + 17.5) {
                             const ang = Math.atan2(ady, adx)
                             const rimAlign = (adx / dOrb) * cresDirX + (ady / dOrb) * cresDirY
-                            const phaseBias = phaseAngle < 0.25 ? 1 : Math.max(0, Math.min(1, (rimAlign + 0.56) / 1.02))
+                            const phaseBias = phaseAngle < 0.25 ? 1 : Math.max(0, Math.min(1, (rimAlign + 0.58) / 1.04))
                             const wispWave =
                                 Math.sin(ang * 5 - t * 2.5 + dOrb * 0.34) * 0.55 +
                                 Math.sin(ang * 9 + t * 3.3 - dOrb * 0.45) * 0.45
                             const localReach =
-                                5.2 +
-                                9.2 * phaseBias +
+                                5.5 +
+                                9.8 * phaseBias +
                                 auraBreath * (1.2 + 1.8 * phaseBias) +
                                 wispWave * (1.1 + 1.6 * phaseBias)
                             const distFromOrb = dOrb - moonR
                             const distFall = Math.max(0, 1 - distFromOrb / Math.max(3.5, localReach))
-                            const bDith = BAYER[(x & 1) + ((y & 1) << 1)]
-                            const cloudMul = ct === 0 ? 0.60 : ct === 1 ? 0.78 : ct === 4 ? 0.64 : ct === 2 ? 0.34 : 0.16
-                            let glowStr = distFall * (0.16 + 0.84 * phaseBias) * cloudMul
+                            const bDith = bayer4(x, y)
+                            const cloudMul = ct === 0 ? 0.62 : ct === 1 ? 0.86 : ct === 4 ? 0.68 : ct === 2 ? 0.36 : 0.18
+                            let glowStr = distFall * (0.18 + 0.82 * phaseBias) * cloudMul
 
                             const pulseBand = Math.abs(dOrb - auraPulseR)
                             if (pulseBand < 1.5 && phaseBias > 0.15) {
@@ -2085,13 +2449,13 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
                                 glowStr = Math.max(glowStr, ringAmt)
                             }
 
-                            if (glowStr > 0.05 && glowStr + (0.5 - bDith) * 0.20 > 0.10) {
-                                const auraTone = distFall * (0.35 + 0.65 * phaseBias) + (0.5 - bDith) * 0.14
+                            if (glowStr > 0.05 && glowStr + (0.5 - bDith) * 0.18 > 0.09) {
+                                const auraTone = distFall * (0.35 + 0.65 * phaseBias) + (0.5 - bDith) * 0.12
                                 const auraCol =
                                     ct === 1
-                                        ? auraTone > 0.56
-                                            ? cCrescCoral
-                                            : cCrescRed
+                                        ? auraTone > 0.52
+                                            ? cCrescCore
+                                            : cCrescCoral
                                         : ct >= 2 && ct <= 3
                                           ? cCrescMid
                                           : auraTone > 0.72
@@ -2099,7 +2463,7 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
                                             : auraTone > 0.42
                                               ? cCrescMid
                                               : cAuraDeep
-                                skyLitCol = mixPacked(baseSkyC, auraCol, Math.min(0.72, glowStr))
+                                skyLitCol = mixPacked(baseSkyC, auraCol, Math.min(0.76, glowStr))
                             }
                         }
                     }
@@ -2117,36 +2481,28 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
                 }
 
                 const { alpha, spark, wake } = computeBloodMixAt(x, y, m)
-                const nightCol = sampleNightPx(x, y, p, ct, m)
+                const nightCol = sampleNightPx(x, y, p, ct, cir, m)
                 let col = alpha >= 0.99 ? bloodCol : alpha <= 0.01 ? nightCol : mixPacked(nightCol, bloodCol, alpha)
 
                 if (spark) {
                     col = mixPacked(col, ((x ^ y) & 1) === 0 ? cTransFlare : cRing, 0.85)
                 } else if (wake) {
                     col = mixPacked(col, cRingIn, 0.62)
-                } else if (eclipseRingR > 0 || implodeShadowR > 0 || crescentLockRingR > 0 || crescentLockRing2R > 0) {
+                } else if (eclipseRingR > 0 || eclipseRing2R > 0 || crescentLockRingR > 0) {
                     const distFromMoon = Math.hypot(x + 0.5 - mx, y + 0.5 - my)
                     const ringDist = eclipseRingR > 0 ? Math.abs(distFromMoon - eclipseRingR) : 99
                     const ring2Dist = eclipseRing2R > 0 ? Math.abs(distFromMoon - eclipseRing2R) : 99
-                    const impDist = implodeShadowR > 0 ? Math.abs(distFromMoon - implodeShadowR) : 99
                     const lockDist = crescentLockRingR > 0 ? Math.abs(distFromMoon - crescentLockRingR) : 99
-                    const lock2Dist = crescentLockRing2R > 0 ? Math.abs(distFromMoon - crescentLockRing2R) : 99
                     if (ringDist <= 1.35) {
                         const ringStrength = 0.88
                         const ringCol = ringDist < 0.55 ? cTransFlare : cRing
                         col = mixPacked(col, ringCol, ringStrength * (1 - ringDist / 1.5))
                     } else if (ring2Dist <= 1.10) {
                         col = mixPacked(col, cRingIn, 0.72 * (1 - ring2Dist / 1.2))
-                    } else if (impDist <= 1.25 && biteGatherEnv > 0.04) {
-                        const impStr = (1 - impDist / 1.25) * biteGatherEnv * 0.86
-                        col = mixPacked(col, impDist < 0.48 ? cCrescCoral : cUmbra2, impStr)
-                    } else if (lockDist <= 1.40 && lockSnapEnv > 0.03) {
-                        const lDirBias = Math.max(0.30, ((x + 0.5 - mx) / Math.max(1, distFromMoon)) * cresDirX + ((y + 0.5 - my) / Math.max(1, distFromMoon)) * cresDirY + 0.70)
-                        const lStr = (1 - lockDist / 1.40) * Math.min(1, lockSnapEnv * 1.18) * Math.min(1, lDirBias) * 0.92
-                        col = mixPacked(col, lockDist < 0.52 ? cCrescRim : cCrescCoral, lStr)
-                    } else if (lock2Dist <= 1.10 && lockSnapEnv > 0.03) {
-                        const l2Str = (1 - lock2Dist / 1.10) * Math.min(1, lockSnapEnv) * 0.65
-                        col = mixPacked(col, cCrescRed, l2Str)
+                    } else if (lockDist <= 1.25 && lockSnapEnv > 0.03) {
+                        const lDirBias = Math.max(0.32, ((x + 0.5 - mx) / Math.max(1, distFromMoon)) * cresDirX + ((y + 0.5 - my) / Math.max(1, distFromMoon)) * cresDirY + 0.68)
+                        const lStr = (1 - lockDist / 1.25) * lockSnapEnv * Math.min(1, lDirBias) * 0.68
+                        col = mixPacked(col, lockDist < 0.45 ? cCrescCore : cCrescCoral, lStr)
                     }
                 }
 
@@ -2163,15 +2519,47 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
                 if (m === 0) {
                     nightCol = skyBase[p]
                 } else if (m === 1) {
-                    const baseSkyC =
-                        ct === 1 ? cCloud1 : ct === 2 ? cCloud2 : ct === 3 ? cCloud3 : skyBase[p]
+                    let baseSkyC = isDay
+                        ? ct === 1
+                            ? cDayCrestGold
+                            : ct === 2
+                              ? cCloud1
+                              : ct === 3
+                                ? mixPacked(cCloud3, cDayCloudBase, 0.42)
+                                : skyBase[p]
+                        : ct === 1 ? cCloud1 : ct === 2 ? cCloud2 : ct === 3 ? cCloud3 : skyBase[p]
+                    if (isDay && ct === 0 && cir > 0) {
+                        baseSkyC = mixPacked(baseSkyC, cir === 2 ? cDayCirrus2 : cDayCirrus1, cir === 2 ? 0.56 : 0.34)
+                    } else if (!isDay && ct === 0 && cir > 0) {
+                        baseSkyC = mixPacked(baseSkyC, cir === 2 ? cNightCirrus2 : cNightCirrus1, cir === 2 ? 0.36 : 0.20)
+                    }
+                    if (!isDay && (ct === 0 || ct === 4)) {
+                        baseSkyC = sampleAuroraMix(x, y, baseSkyC, isExitingBlood ? exitU : 1)
+                    }
                     nightCol = baseSkyC
                     if (isDay) {
                         const adx = x + 0.5 - mx
                         const ady = y + 0.5 - my
+                        const dOrb = Math.hypot(adx, ady)
+                        // Soft diagonal golden crepuscular god-rays + delicate 22-deg sun-dog prism in clear upper air
+                        if (ct === 0 && dOrb > moonR + 1.5 && ady > -moonR * 0.6) {
+                            const godRayWave =
+                                Math.sin(Math.atan2(ady, adx) * 7.0 + t * 0.14) * 0.6 +
+                                Math.cos(Math.atan2(ady, adx) * 11.0 - t * 0.09) * 0.4
+                            const rayDistFade = Math.max(0, 1 - dOrb / (moonR + 44))
+                            const shaftAmt = Math.max(0, (godRayWave - 0.15) * 0.34 * rayDistFade)
+                            if (shaftAmt > 0.04 && shaftAmt > bayer4(x, y) * 0.26) {
+                                nightCol = mixPacked(nightCol, cDayRayGold, Math.min(0.32, shaftAmt))
+                            }
+                            if (cir > 0 && dOrb >= moonR + 11 && dOrb <= moonR + 16 && Math.abs(ady) < 5.5) {
+                                const prismCol = dOrb < moonR + 13.5 ? cDayPrismRose : cDayPrismGold
+                                if (bayer4(x, y) < 0.55) {
+                                    nightCol = mixPacked(nightCol, prismCol, 0.36)
+                                }
+                            }
+                        }
                         const maxAuraBox = moonR + 18
                         if (Math.abs(adx) <= maxAuraBox && Math.abs(ady) <= maxAuraBox) {
-                            const dOrb = Math.hypot(adx, ady)
                             if (dOrb > moonR - 0.5 && dOrb <= moonR + 17.5) {
                                 const ang = Math.atan2(ady, adx)
                                 const rayWave =
@@ -2194,52 +2582,53 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
                                                 : distFall > 0.36
                                                   ? pack("#FDE68A")
                                                   : pack("#BAE6FD")
-                                    nightCol = mixPacked(baseSkyC, coronaCol, Math.min(0.74, glowStr))
+                                    nightCol = mixPacked(nightCol, coronaCol, Math.min(0.74, glowStr))
                                 }
                             }
                         }
                     } else {
                         const adx = x + 0.5 - mx
                         const ady = y + 0.5 - my
-                        const maxAuraBox = moonR + 15
+                        const maxAuraBox = moonR + 18
                         if (Math.abs(adx) <= maxAuraBox && Math.abs(ady) <= maxAuraBox) {
                             const dOrb = Math.hypot(adx, ady)
-                            if (dOrb > moonR - 0.5 && dOrb <= moonR + 14.5) {
+                            if (dOrb > moonR - 0.5 && dOrb <= moonR + 17.5) {
                                 const ang = Math.atan2(ady, adx)
                                 const rimAlign = (adx / dOrb) * -0.58 + (ady / dOrb) * -0.48
-                                const faceBias = Math.max(0.24, Math.min(1, (rimAlign + 0.72) / 1.45))
+                                const faceBias = Math.max(0.28, Math.min(1, (rimAlign + 0.78) / 1.48))
                                 const wispWave =
                                     Math.sin(ang * 4 - t * 1.4 + dOrb * 0.28) * 0.55 +
                                     Math.sin(ang * 7 + t * 2.1 - dOrb * 0.35) * 0.45
                                 const localReach =
-                                    5.2 +
-                                    6.8 * faceBias +
-                                    auraBreath * (1.0 + 1.4 * faceBias) +
+                                    6.2 +
+                                    7.8 * faceBias +
+                                    auraBreath * (1.1 + 1.5 * faceBias) +
                                     wispWave * 0.9
                                 const distFall = Math.max(0, 1 - (dOrb - moonR) / Math.max(3.5, localReach))
-                                const bDith = BAYER[(x & 1) + ((y & 1) << 1)]
-                                const cloudMul = ct === 0 ? 0.52 : ct === 1 ? 0.78 : ct === 4 ? 0.58 : ct === 2 ? 0.34 : 0.16
-                                let glowStr = distFall * (0.28 + 0.72 * faceBias) * cloudMul
+                                const bDith = bayer4(x, y)
+                                const cloudMul = ct === 0 ? 0.58 : ct === 1 ? 0.88 : ct === 4 ? 0.66 : ct === 2 ? 0.38 : 0.20
+                                const crossGlow = (Math.abs(adx) <= 1.2 || Math.abs(ady) <= 1.2) && dOrb < moonR + 9 ? 0.14 : 0
+                                let glowStr = Math.min(0.84, distFall * (0.30 + 0.70 * faceBias) * cloudMul + crossGlow * distFall)
                                 const pulseBand = Math.abs(dOrb - auraPulseR)
                                 if (pulseBand < 1.35 && faceBias > 0.35) {
                                     glowStr = Math.max(
                                         glowStr,
-                                        (1 - pulseBand / 1.35) * auraPulseEnv * faceBias * (ct <= 1 ? 0.28 : 0.12)
+                                        (1 - pulseBand / 1.35) * auraPulseEnv * faceBias * (ct <= 1 ? 0.30 : 0.14)
                                     )
                                 }
-                                if (glowStr > 0.05 && glowStr + (0.5 - bDith) * 0.20 > 0.10) {
-                                    const auraTone = distFall * (0.35 + 0.65 * faceBias) + (0.5 - bDith) * 0.14
+                                if (glowStr > 0.05 && glowStr + (0.5 - bDith) * 0.18 > 0.09) {
+                                    const auraTone = distFall * (0.35 + 0.65 * faceBias) + (0.5 - bDith) * 0.12
                                     const auraCol =
                                         ct === 1
-                                            ? auraTone > 0.48 ? cNightHaloSilver : cNightHaloCyan
+                                            ? auraTone > 0.40 ? cNightRimWhite : cNightHaloSilver
                                             : ct >= 2 && ct <= 3
                                               ? cNightHaloMid
-                                              : auraTone > 0.68
+                                              : auraTone > 0.64
                                                 ? cNightHaloSilver
-                                                : auraTone > 0.38
+                                                : auraTone > 0.36
                                                   ? cNightHaloCyan
                                                   : cNightHaloDeep
-                                    nightCol = mixPacked(baseSkyC, auraCol, Math.min(0.68, glowStr))
+                                    nightCol = mixPacked(baseSkyC, auraCol, Math.min(0.76, glowStr))
                                 }
                             }
                         }
@@ -2257,8 +2646,8 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
                         }
                     } else if (ct === 1 || ct === 2 || ct === 3) {
                         const cCol = ct === 1 ? cCloud1 : ct === 2 ? cCloud2 : cCloud3
-                        const tintAmt = ct === 1 ? 0.56 : ct === 2 ? 0.24 : 0.08
-                        nightCol = mixPacked(cCol, ct === 1 ? cNightHaloSilver : cNightHaloCyan, tintAmt)
+                        const tintAmt = ct === 1 ? 0.64 : ct === 2 ? 0.28 : 0.10
+                        nightCol = mixPacked(cCol, ct === 1 ? cNightRimWhite : cNightHaloCyan, tintAmt)
                     } else if (ct === 4 && ((x ^ y) & 1) === 0) {
                         nightCol = cOrbWisp
                     } else {
@@ -2349,7 +2738,7 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
         skyOut[p] = col
     }
 
-    // Eclipse totality cross-flare starburst + 8-point corona spurs & crescent-carving VFX during Night -> Blood Moon transition
+    // Clean Eclipse Corona Glow, Delicate Cusp Embers & Sleek Crescent Rim Sheen during Night -> Blood Moon transition
     if (isTransitioning) {
         const plotTransPx = (pxX: number, pxY: number, col: number, alpha: number, allowOrb: boolean) => {
             if (pxX < 0 || pxY < 0 || pxX >= artW || pxY >= hzTop) return
@@ -2363,166 +2752,144 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
             skyOut[p] = mixPacked(skyOut[p], col, Math.min(1, a))
         }
 
-        if (totalityEnv > 0.04) {
-            const flareLen = Math.round((moonR * 1.45 + 15) * totalityEnv)
-            const flareVert = Math.round((moonR * 1.0 + 10) * totalityEnv)
-            const flareDiag = Math.round((moonR * 0.72 + 7) * totalityEnv)
-            for (let step = Math.max(1, Math.round(moonR * 0.88)); step <= flareLen; step++) {
-                const fNorm = 1 - (step - moonR * 0.88) / Math.max(1, flareLen - moonR * 0.88)
-                const flareCol = fNorm > 0.62 ? cTransFlare : fNorm > 0.3 ? cRing : cRingIn
-                const a = fNorm * totalityEnv * 0.84
-                for (const sgn of [-1, 1] as const) {
-                    const hx = Math.round(mx + sgn * step)
-                    const hy = Math.round(my)
-                    if (hx >= 0 && hx < artW && hy >= 0 && hy < hzTop && skyMask[hy * artW + hx] === 1) {
-                        skyOut[hy * artW + hx] = mixPacked(skyOut[hy * artW + hx], flareCol, a)
-                        if (step < flareLen * 0.5 && hy > 0 && hy + 1 < hzTop) {
-                            skyOut[(hy - 1) * artW + hx] = mixPacked(skyOut[(hy - 1) * artW + hx], cRingIn, a * 0.45)
-                            skyOut[(hy + 1) * artW + hx] = mixPacked(skyOut[(hy + 1) * artW + hx], cRingIn, a * 0.45)
-                        }
-                    }
+        // Act 1: Crimson corona halo + 8 delicate tapered celestial needles & inward shadow summon wisps
+        if (totalityEnv > 0.05) {
+            const haloSteps = 36
+            for (let s = 0; s < haloSteps; s++) {
+                const ang = (s / haloSteps) * Math.PI * 2 + t * 0.45
+                for (let ringOff = 1; ringOff <= 4; ringOff++) {
+                    const hr = moonR + ringOff * 1.05
+                    const a = totalityEnv * (ringOff === 1 ? 0.68 : ringOff === 2 ? 0.42 : ringOff === 3 ? 0.24 : 0.12)
+                    const hCol = ringOff === 1 ? cTransFlare : ringOff === 2 ? cCrescCoral : cRingIn
+                    plotTransPx(Math.round(mx + Math.cos(ang) * hr), Math.round(my + Math.sin(ang) * hr), hCol, a, false)
                 }
             }
-            for (let step = Math.max(1, Math.round(moonR * 0.88)); step <= flareVert; step++) {
-                const fNorm = 1 - (step - moonR * 0.88) / Math.max(1, flareVert - moonR * 0.88)
-                const flareCol = fNorm > 0.55 ? cTransFlare : cRing
-                const a = fNorm * totalityEnv * 0.74
-                for (const sgn of [-1, 1] as const) {
-                    const vx = Math.round(mx)
-                    const vy = Math.round(my + sgn * step)
-                    if (vx >= 0 && vx < artW && vy >= 0 && vy < hzTop && skyMask[vy * artW + vx] === 1) {
-                        skyOut[vy * artW + vx] = mixPacked(skyOut[vy * artW + vx], flareCol, a)
-                    }
+            const rayCount = 8
+            for (let r = 0; r < rayCount; r++) {
+                const rAng = (r / rayCount) * Math.PI * 2 + t * 0.35 + 0.22
+                const rayLen = Math.round((r % 2 === 0 ? 5.8 + moonR * 0.24 : 3.8 + moonR * 0.16) * totalityEnv)
+                for (let st = 1; st <= rayLen; st++) {
+                    const f = 1 - st / (rayLen + 0.6)
+                    const rr = moonR + 0.6 + st
+                    const rCol = st <= 2 ? cTransFlare : f > 0.45 ? cCrescCoral : cRing
+                    plotTransPx(Math.round(mx + Math.cos(rAng) * rr), Math.round(my + Math.sin(rAng) * rr), rCol, f * totalityEnv * 0.78, false)
                 }
             }
-            for (let step = Math.max(1, Math.round(moonR * 0.90)); step <= flareDiag; step++) {
-                const fNorm = 1 - (step - moonR * 0.90) / Math.max(1, flareDiag - moonR * 0.90)
-                const dStep = step * 0.7071
-                const a = fNorm * totalityEnv * 0.60
-                const dCol = fNorm > 0.55 ? cCrescCore : cCrescCoral
-                for (const sxgn of [-1, 1] as const) {
-                    for (const sygn of [-1, 1] as const) {
-                        plotTransPx(Math.round(mx + sxgn * dStep), Math.round(my + sygn * dStep), dCol, a, false)
-                    }
+            if (transU >= 0.20) {
+                const pullU = Math.min(1, (transU - 0.20) / 0.14)
+                for (let w = 0; w < 6; w++) {
+                    const wSign = w % 2 === 0 ? 1 : -1
+                    const wOff = (Math.floor(w / 2) + 0.4) * 0.28 * wSign
+                    const wAng = biteAng + wOff * (1 - pullU * 0.75)
+                    const wR = moonR + (1 - pullU) * (5.5 + moonR * 0.28) + 0.8
+                    const wx = Math.round(mx + Math.cos(wAng) * wR)
+                    const wy = Math.round(my + Math.sin(wAng) * wR)
+                    const wAlpha = Math.sin(pullU * Math.PI) * 0.78
+                    plotTransPx(wx, wy, cCrescCoral, wAlpha, false)
+                    plotTransPx(Math.round(mx + Math.cos(wAng + wSign * 0.06) * (wR + 1.1)), Math.round(my + Math.sin(wAng + wSign * 0.06) * (wR + 1.1)), cCrescRed, wAlpha * 0.58, false)
                 }
             }
         }
 
-        // Act 1: Inward-spiraling shadow-ember sparks drawn into the dark-side lunar limb before the carve sweep
-        if (biteGatherEnv > 0.05) {
-            const pProg = Math.max(0, Math.min(1, (transU - 0.02) / 0.22))
-            for (let s = 0; s < 20; s++) {
-                const spinDir = s % 2 === 0 ? 1 : -1
-                const ang = biteAng + (hash(s, 17, 31) - 0.5) * 1.55 + spinDir * (1 - pProg) * 0.42
-                const startR = moonR * (1.92 + hash(s, 23, 41) * 1.05)
-                const curR = startR - (startR - moonR * 0.92) * easeOutCubic(pProg)
-                const pxX = Math.round(mx + Math.cos(ang) * curR)
-                const pxY = Math.round(my + Math.sin(ang) * curR)
-                const col = s % 3 === 0 ? cTransFlare : s % 2 === 0 ? cCrescCoral : cCrescRed
-                plotTransPx(pxX, pxY, col, biteGatherEnv * 0.88, false)
-            }
-        }
-
-        // Act 2: Twin moving Diamond-Ring Cusp Flares, orbiting cusp sparks & Baily's bead rim glints
-        if (hasMovingCusps && (morphActiveEnv > 0.04 || lockSnapEnv > 0.04)) {
-            const cuspEnv = Math.min(1, morphActiveEnv * 1.2 + lockSnapEnv * 0.95)
+        // Act 2: Tangent cusp glints, 5 curling comet embers with tails & subtle curved plasma ripples
+        if (hasMovingCusps && morphActiveEnv > 0.06) {
             const cuspAngles = [cuspAngA, cuspAngB]
             for (let c = 0; c < cuspAngles.length; c++) {
                 const cAng = cuspAngles[c]
+                const tangAng = cAng + (c === 0 ? Math.PI * 0.5 : -Math.PI * 0.5)
                 const cx = Math.round(mx + Math.cos(cAng) * moonR)
                 const cy = Math.round(my + Math.sin(cAng) * moonR)
-                const armMax = Math.max(2, Math.round((3.8 + moonR * 0.30) * cuspEnv))
-                plotTransPx(cx, cy, cCrescRim, cuspEnv, true)
-                for (let step = 1; step <= armMax; step++) {
-                    const f = 1 - step / (armMax + 0.5)
-                    const aCol = step === 1 ? cTransFlare : f > 0.45 ? cCrescCoral : cCrescRed
-                    const armA = cuspEnv * f * 0.94
-                    plotTransPx(cx + step, cy, aCol, armA, true)
-                    plotTransPx(cx - step, cy, aCol, armA, true)
-                    plotTransPx(cx, cy + step, aCol, armA, true)
-                    plotTransPx(cx, cy - step, aCol, armA, true)
+                plotTransPx(cx, cy, cCrescRim, morphActiveEnv * 0.95, true)
+                for (let ts = -2; ts <= 2; ts++) {
+                    if (ts === 0) continue
+                    const tx = Math.round(mx + Math.cos(cAng) * (moonR + 0.4) + Math.cos(tangAng) * ts * 1.1)
+                    const ty = Math.round(my + Math.sin(cAng) * (moonR + 0.4) + Math.sin(tangAng) * ts * 1.1)
+                    plotTransPx(tx, ty, Math.abs(ts) === 1 ? cTransFlare : cCrescCoral, morphActiveEnv * (Math.abs(ts) === 1 ? 0.78 : 0.45), true)
                 }
-                // Crisp diagonal glint spurs around each diamond cusp
-                const diagMax = Math.max(1, Math.floor(armMax * 0.48))
-                for (let dStep = 1; dStep <= diagMax; dStep++) {
-                    const dA = cuspEnv * (1 - dStep / (diagMax + 0.6)) * 0.68
-                    plotTransPx(cx + dStep, cy + dStep, cCrescCoral, dA, true)
-                    plotTransPx(cx - dStep, cy - dStep, cCrescCoral, dA, true)
-                    plotTransPx(cx + dStep, cy - dStep, cCrescCoral, dA, true)
-                    plotTransPx(cx - dStep, cy + dStep, cCrescCoral, dA, true)
-                }
-                // Shed corona sparks drifting outward from each carved cusp vertex
-                for (let sp = 0; sp < 4; sp++) {
-                    const spLife = (t * (0.9 + sp * 0.22) + sp * 0.27 + c * 0.45) % 1
+                for (let sp = 0; sp < 5; sp++) {
+                    const spLife = (t * (0.85 + sp * 0.16) + sp * 0.21 + c * 0.48) % 1
                     const tangDir = c === 0 ? 1 : -1
-                    const spAng = cAng + tangDir * spLife * 0.48
-                    const spR = moonR + 1.2 + spLife * (4.5 + moonR * 0.25)
-                    const spAlpha = Math.sin(spLife * Math.PI) * cuspEnv * 0.85
+                    const spAng = cAng + tangDir * spLife * 0.46
+                    const spR = moonR + 0.9 + spLife * (4.6 + moonR * 0.24)
+                    const spAlpha = Math.sin(spLife * Math.PI) * morphActiveEnv * 0.82
                     if (spAlpha > 0.08) {
                         plotTransPx(
                             Math.round(mx + Math.cos(spAng) * spR),
                             Math.round(my + Math.sin(spAng) * spR),
-                            sp === 0 ? cCrescRim : sp % 2 === 0 ? cCrescCoral : cCrescRed,
+                            sp === 0 ? cCrescRim : sp % 2 === 0 ? cCrescCore : cCrescCoral,
                             spAlpha,
+                            false
+                        )
+                        const tailAng = spAng - tangDir * 0.08
+                        const tailR = Math.max(moonR + 0.6, spR - 1.1)
+                        plotTransPx(
+                            Math.round(mx + Math.cos(tailAng) * tailR),
+                            Math.round(my + Math.sin(tailAng) * tailR),
+                            cCrescRed,
+                            spAlpha * 0.52,
                             false
                         )
                     }
                 }
             }
-
-            // Crisp pinpoint Baily's bead glints seated cleanly along the terminator arc
-            const shCx = mx - cresDirX * shShift * moonR
-            const shCy = my - cresDirY * shShift * moonR
-            const shRadPx = shR * moonR
-            const beadCount = 10
-            for (let bIdx = 0; bIdx < beadCount; bIdx++) {
-                const bSeed = hash(bIdx, 59, 97)
-                const spanAng = Math.max(0.25, Math.min(2.5, cuspHalfSpan * 0.92 + 0.25))
-                const bAng = auraAngle0 + (bSeed - 0.5) * spanAng * 2
-                const lifePh = (t * (0.85 + bSeed * 0.6) + bSeed * 3.1) % 1
-                const bx = shCx + Math.cos(bAng) * (shRadPx + 0.2)
-                const by = shCy + Math.sin(bAng) * (shRadPx + 0.2)
-                if (Math.hypot(bx - mx, by - my) <= moonR + 1.2) {
-                    const bFade = Math.sin(lifePh * Math.PI) * cuspEnv
-                    const bCol = bIdx % 3 === 0 ? cCrescRim : bIdx % 2 === 0 ? cCrescCoral : cCrescRed
-                    plotTransPx(Math.round(bx), Math.round(by), bCol, bFade * 0.85, true)
+            // Subtle curved crimson eclipse plasma arcs peeling off the darkening limb
+            for (let arcIdx = 0; arcIdx < 3; arcIdx++) {
+                const arcLife = (morphSweep * 1.85 + arcIdx * 0.34) % 1
+                const arcFade = Math.sin(arcLife * Math.PI) * morphActiveEnv * 0.56
+                if (arcFade <= 0.08) continue
+                const arcR = moonR + 1.4 + arcLife * (3.8 + moonR * 0.18)
+                for (let k = -4; k <= 4; k++) {
+                    const ka = biteAng + (k / 4) * (0.58 - arcLife * 0.22)
+                    const kFall = 1 - Math.abs(k) / 5.2
+                    plotTransPx(
+                        Math.round(mx + Math.cos(ka) * arcR),
+                        Math.round(my + Math.sin(ka) * arcR),
+                        arcIdx === 0 ? cCrescCoral : cRing,
+                        arcFade * kFall,
+                        false
+                    )
                 }
             }
         }
 
-        // Act 3: Crescent Horn Ignition Wave & Double-Horn Starburst when the C-Crescent snaps sharp
+        // Act 3: Twin scythe-arc horn ignition plumes, dual-layer rim sheen & tangent tip glints
         if (lockSnapEnv > 0.04) {
-            const hornAngs = [auraAngle0 - 2.66, auraAngle0 + 2.66, auraAngle0]
+            const hornAngs = [auraAngle0 - 2.66, auraAngle0 + 2.66]
             for (let h = 0; h < hornAngs.length; h++) {
                 const hAng = hornAngs[h]
-                const hx = Math.round(mx + Math.cos(hAng) * (moonR + 0.3))
-                const hy = Math.round(my + Math.sin(hAng) * (moonR + 0.3))
-                const hReach = Math.max(2, Math.round((h < 2 ? 4.8 + moonR * 0.32 : 3.4 + moonR * 0.22) * lockSnapEnv))
-                plotTransPx(hx, hy, cCrescRim, lockSnapEnv, true)
-                for (let step = 1; step <= hReach; step++) {
-                    const f = 1 - step / (hReach + 0.5)
-                    const hCol = step === 1 ? cCrescRim : f > 0.45 ? cCrescCoral : cCrescRed
-                    const hAlpha = lockSnapEnv * f * 0.95
-                    plotTransPx(hx + step, hy, hCol, hAlpha, true)
-                    plotTransPx(hx - step, hy, hCol, hAlpha, true)
-                    plotTransPx(hx, hy + step, hCol, hAlpha, true)
-                    plotTransPx(hx, hy - step, hCol, hAlpha, true)
+                const dir = h === 0 ? -1 : 1
+                const hx = Math.round(mx + Math.cos(hAng) * (moonR + 0.2))
+                const hy = Math.round(my + Math.sin(hAng) * (moonR + 0.2))
+                plotTransPx(hx, hy, cCrescRim, lockSnapEnv * 0.96, true)
+                for (let pStep = 1; pStep <= 6; pStep++) {
+                    const pf = 1 - pStep / 6.8
+                    const pAng = hAng + dir * pStep * 0.065
+                    const pR = moonR + 0.3 + pStep * 0.55
+                    plotTransPx(
+                        Math.round(mx + Math.cos(pAng) * pR),
+                        Math.round(my + Math.sin(pAng) * pR),
+                        pStep <= 2 ? cCrescRim : pStep <= 4 ? cCrescCore : cCrescCoral,
+                        lockSnapEnv * pf * 0.88,
+                        false
+                    )
                 }
             }
-            // Traveling luminous wave racing from crescent belly to both sharp horns along outer rim
-            for (let sIdx = -16; sIdx <= 16; sIdx++) {
-                const u = sIdx / 16
-                const sAng = auraAngle0 + u * 2.64
-                const sR = moonR + 1.2 + (1 - Math.abs(u)) * 1.2
-                const sxP = Math.round(mx + Math.cos(sAng) * sR)
-                const syP = Math.round(my + Math.sin(sAng) * sR)
+            for (let sIdx = -18; sIdx <= 18; sIdx++) {
+                const u = sIdx / 18
+                const sAng = auraAngle0 + u * 2.66
                 const waveBoost =
-                    hornWaveU >= 0 && Math.abs(Math.abs(u) - hornWaveU) < 0.26
-                        ? 1 - Math.abs(Math.abs(u) - hornWaveU) / 0.26
+                    hornWaveU >= 0 && Math.abs(Math.abs(u) - hornWaveU) < 0.24
+                        ? 1 - Math.abs(Math.abs(u) - hornWaveU) / 0.24
                         : 0
-                const arcCol = waveBoost > 0.45 ? cCrescRim : Math.abs(u) > 0.72 ? cCrescCore : cCrescCoral
-                const arcAlpha = Math.min(1, lockSnapEnv * (0.48 + 0.38 * (1 - Math.abs(u)) + waveBoost * 0.45))
-                plotTransPx(sxP, syP, arcCol, arcAlpha, false)
+                const arcAlpha = Math.min(0.94, lockSnapEnv * (0.32 + waveBoost * 0.62))
+                if (arcAlpha > 0.08) {
+                    const sR = moonR + 0.9
+                    plotTransPx(Math.round(mx + Math.cos(sAng) * sR), Math.round(my + Math.sin(sAng) * sR), waveBoost > 0.40 ? cCrescRim : cCrescCore, arcAlpha, false)
+                    if (waveBoost > 0.15) {
+                        const sR2 = moonR + 2.0
+                        plotTransPx(Math.round(mx + Math.cos(sAng) * sR2), Math.round(my + Math.sin(sAng) * sR2), cCrescCoral, arcAlpha * waveBoost * 0.62, false)
+                    }
+                }
             }
         }
 
@@ -2950,9 +3317,9 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
             const dy = lk.y2 - lk.y1
             const steps = Math.max(Math.abs(dx), Math.abs(dy))
             if (steps < 2) continue
-            const stride = glow > 0.35 ? 2 : 3
-            const pulse = 0.5 + 0.5 * Math.sin(t * 2.1 + lk.group * 1.7)
-            const lineAlpha = (0.22 + pulse * 0.14 + glow * 0.52) * constFade
+            const stride = glow > 0.25 ? 1 : 2
+            const pulse = 0.5 + 0.5 * Math.sin(t * 1.9 + lk.group * 1.7)
+            const lineAlpha = (0.38 + pulse * 0.14 + glow * 0.48) * constFade
             for (let s = 2; s <= steps - 2; s += stride) {
                 const lx = Math.round(lk.x1 + (dx * s) / steps)
                 const ly = Math.round(lk.y1 + (dy * s) / steps)
@@ -2961,34 +3328,38 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
                 if (skyMask[p] !== 1) continue
                 const sx = lx >= shift ? lx - shift : lx - shift + tileW
                 if (cloudTile[ly * tileW + sx] !== 0) continue
-                const lineCol = isTransitioning && transU > 0.25 ? cTransRose : glow > 0.55 ? constGlow : constDim
+                const lineCol = isTransitioning && transU > 0.25 ? cTransRose : glow > 0.40 ? constGlow : constDim
                 skyOut[p] = mixPacked(skyOut[p], lineCol, lineAlpha)
             }
         }
         for (let i = 0; i < constellationNodes.length; i++) {
             const nd = constellationNodes[i]
             const glow = Math.max(0, Math.min(1, life.constellationGlow[nd.group] ?? 0))
-            const pulse = 0.5 + 0.5 * Math.sin(t * 2.8 + i * 1.1 + nd.group)
+            const pulse = 0.5 + 0.5 * Math.sin(t * 2.4 + i * 1.1 + nd.group)
             const starCol =
                 isTransitioning && transU > 0.25
                     ? mixPacked(constBright, cTransFlare, Math.min(1, (transU - 0.25) / 0.35))
-                    : glow > 0.4 || pulse > 0.72
+                    : glow > 0.25 || pulse > 0.52
                       ? constBright
                       : constGlow
             if ((!isTransitioning && !isExitingBlood) || constFade > 0.25 || ((i + motionTick) & 1) === 0) {
                 plotClear(nd.x, nd.y, starCol)
-                if (glow > 0.28 || pulse > 0.8) {
-                    plotClear(nd.x - 1, nd.y, isTransitioning ? cRing : constGlow)
-                    plotClear(nd.x + 1, nd.y, isTransitioning ? cRing : constGlow)
-                    plotClear(nd.x, nd.y - 1, isTransitioning ? cRing : constGlow)
-                    plotClear(nd.x, nd.y + 1, isTransitioning ? cRing : constGlow)
+                if (glow > 0.18 || pulse > 0.62) {
+                    const armCol = isTransitioning ? cRing : glow > 0.35 ? constGlow : constDim
+                    plotClear(nd.x - 1, nd.y, armCol)
+                    plotClear(nd.x + 1, nd.y, armCol)
+                    plotClear(nd.x, nd.y - 1, armCol)
+                    plotClear(nd.x, nd.y + 1, armCol)
                 }
             }
         }
     }
 
-    // Blinking pixel stars + periodic shooting stars in Dark Mode only
+    // Blinking multi-color spectral pixel stars, coastal lighthouse beacon & shooting stars in Dark Mode only
     if (!isDay) {
+        const starTintSapphire = pack("#93C5FD")
+        const starTintGold = pack("#FDE68A")
+        const starTintAmethyst = pack("#DDD6FE")
         if (stars.length > 0) {
             const eclipseFlareBoost = isTransitioning && transU < 0.48 ? 1 + Math.sin((transU / 0.48) * Math.PI) * 0.45 : 1
             for (let i = 0; i < stars.length; i++) {
@@ -3016,10 +3387,25 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
                 const bRing = exitBloodScene ? exitBloodScene.cRing : cRing
                 const sMid = starMix >= 0.99 ? bMid : starMix <= 0.01 ? (isExitingBlood ? cMid : nMid) : mixPacked(isExitingBlood ? cMid : nMid, bMid, starMix)
                 const sLight = starMix >= 0.99 ? bLight : starMix <= 0.01 ? (isExitingBlood ? cLight : nLight) : mixPacked(isExitingBlood ? cLight : nLight, bLight, starMix)
-                const sRingIn = starMix >= 0.99 ? bRingIn : starMix <= 0.01 ? (isExitingBlood ? cRingIn : nRingIn) : mixPacked(isExitingBlood ? cRingIn : nRingIn, bRingIn, starMix)
-                const sRing = starMix >= 0.99 ? bRing : starMix <= 0.01 ? (isExitingBlood ? cRing : nRing) : mixPacked(isExitingBlood ? cRing : nRing, bRing, starMix)
+                const sRingInBase = starMix >= 0.99 ? bRingIn : starMix <= 0.01 ? (isExitingBlood ? cRingIn : nRingIn) : mixPacked(isExitingBlood ? cRingIn : nRingIn, bRingIn, starMix)
+                const sRingBase = starMix >= 0.99 ? bRing : starMix <= 0.01 ? (isExitingBlood ? cRing : nRing) : mixPacked(isExitingBlood ? cRing : nRing, bRing, starMix)
+                const tintCol = s.tint === 0 ? starTintSapphire : s.tint === 2 ? starTintGold : s.tint === 3 ? starTintAmethyst : sRingBase
+                const sRingIn = starMix > 0.35 ? sRingInBase : mixPacked(sRingInBase, tintCol, 0.55 * (1 - starMix / 0.35))
+                const sRing = starMix > 0.35 ? sRingBase : mixPacked(sRingBase, tintCol, 0.42 * (1 - starMix / 0.35))
 
                 if (s.kind === "dot") {
+                    if (s.layer === 1) {
+                        if (w < 0.30) continue
+                        const dustCol = w > 0.72 ? sLight : sMid
+                        const pD = s.y * artW + s.x
+                        if (s.x >= 0 && s.x < artW && s.y >= 0 && s.y < hzTop && skyMask[pD] === 1) {
+                            const sxD = s.x >= shift ? s.x - shift : s.x - shift + tileW
+                            if (cloudTile[s.y * tileW + sxD] === 0) {
+                                skyOut[pD] = mixPacked(skyOut[pD], dustCol, 0.42 + w * 0.36)
+                            }
+                        }
+                        continue
+                    }
                     if (w < 0.16) continue
                     const col = w < 0.38 ? sMid : w < 0.65 ? sLight : w < 0.86 ? sRingIn : sRing
                     plotClear(s.x, s.y, col)
@@ -3051,7 +3437,58 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
             }
         }
 
-        // Animated pixel shooting stars with stepped pixel tail & cloud occlusion
+        // Cliffside Lighthouse Rotating Beam & Coastal Harbor Lantern Glints
+        const cBeaconGold = pack("#FEF3C7")
+        const cBeaconAmber = pack("#F59E0B")
+        const cBeaconBlood = pack("#EF4444")
+        const cBeaconCoral = pack("#FB7185")
+        const bloodToneAmt = isBlood ? (isTransitioning ? transU : 1) : isExitingBlood ? 1 - exitU : 0
+
+        if (lighthouseOrigin) {
+            const lx0 = lighthouseOrigin.x
+            const ly0 = lighthouseOrigin.y
+            const beamLen = Math.max(18, Math.round(artW * 0.25))
+            const sweepAng = Math.sin(t * 0.48) * 0.36 - 0.08
+            const cosB = Math.cos(sweepAng)
+            const sinB = Math.sin(sweepAng)
+            const beamCol = bloodToneAmt > 0.45 ? cBeaconBlood : cBeaconGold
+            for (let by = Math.max(2, ly0 - 10); by < hzTop; by++) {
+                const dyB = by - ly0
+                for (let bx = lx0 + 1; bx <= Math.min(artW - 2, lx0 + beamLen); bx++) {
+                    const dxB = bx - lx0
+                    const along = dxB * cosB + dyB * sinB
+                    if (along <= 1 || along > beamLen) continue
+                    const perp = Math.abs(-dxB * sinB + dyB * cosB)
+                    const halfW = 0.8 + along * 0.145
+                    if (perp > halfW) continue
+                    const pB = by * artW + bx
+                    if (skyMask[pB] !== 1) continue
+                    const sxB = bx >= shift ? bx - shift : bx - shift + tileW
+                    if (cloudTile[by * tileW + sxB] >= 2) continue
+                    const lenFade = 1 - along / beamLen
+                    const edgeFade = 1 - perp / halfW
+                    const beamA = lenFade * lenFade * edgeFade * (bloodToneAmt > 0.45 ? 0.24 : 0.34)
+                    if (beamA > bayer4(bx, by) * 0.22) {
+                        skyOut[pB] = mixPacked(skyOut[pB], beamCol, Math.min(0.45, beamA))
+                    }
+                }
+            }
+        }
+        for (let hi = 0; hi < horizonLights.length; hi++) {
+            const hl = horizonLights[hi]
+            if (hl.x < 0 || hl.x >= artW || hl.y < 0 || hl.y >= hzTop) continue
+            const pH = hl.y * artW + hl.x
+            const pulse = 0.65 + 0.35 * Math.sin(t * (hl.kind === 0 ? 2.4 : 3.1) + hi * 1.9)
+            const nGlowCol = hl.kind === 0 ? cBeaconGold : cBeaconAmber
+            const bGlowCol = hl.kind === 0 ? cBeaconCoral : cBeaconBlood
+            const hCol = bloodToneAmt > 0.45 ? bGlowCol : mixPacked(nGlowCol, bGlowCol, bloodToneAmt)
+            skyOut[pH] = mixPacked(skyOut[pH], hCol, hl.kind === 0 ? 0.96 : 0.72 * pulse)
+            if (hl.kind === 0 && hl.x + 1 < artW) {
+                skyOut[pH + 1] = mixPacked(skyOut[pH + 1], hCol, 0.56 * pulse)
+            }
+        }
+
+        // Animated pixel shooting stars with glowing coma, ionized tail & trailing micro-sparks
         for (let i = 0; i < life.meteors.length; i++) {
             const m = life.meteors[i]
             const u = Math.max(0, Math.min(1, m.age / m.duration))
@@ -3063,31 +3500,216 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
             const dy = m.vy / speedMag
             const hx = Math.round(m.x)
             const hy = Math.round(m.y)
-            const currTail = Math.max(3, Math.round(m.tailLen * env))
+            const currTail = Math.max(4, Math.round((m.tailLen + 2) * env))
+            const coreWhite = pack("#FFFFFF")
+            const ionBlue = isBlood ? cBeaconCoral : pack("#7DD3FC")
 
             for (let step = currTail; step >= 0; step--) {
                 const tx = Math.round(hx - dx * step)
                 const ty = Math.round(hy - dy * step)
                 const col =
-                    step <= 1
-                        ? cRing
-                        : step <= 4
-                          ? cRingIn
-                          : step <= 8
-                            ? cLight
-                            : cMid
+                    step === 0
+                        ? coreWhite
+                        : step <= 2
+                          ? cRing
+                          : step <= 5
+                            ? ionBlue
+                            : step <= 9
+                              ? cLight
+                              : cMid
                 plotClear(tx, ty, col)
+                if (step >= 3 && step <= currTail - 2 && (step + motionTick) % 4 === 0) {
+                    const sparkY = ty + ((step & 1) === 0 ? 1 : -1)
+                    if (sparkY >= 0 && sparkY < hzTop) plotClear(tx, sparkY, ionBlue)
+                }
             }
 
             // Head twinkle cross-glint
-            if (env > 0.45 && (m.burst || (motionTick & 1) === 0)) {
+            if (env > 0.40 && (m.burst || (motionTick & 1) === 0)) {
                 plotClear(hx - 1, hy, cRingIn)
                 plotClear(hx + 1, hy, cRingIn)
                 plotClear(hx, hy - 1, cRingIn)
                 plotClear(hx, hy + 1, cRingIn)
             }
         }
-    } else if (!hideSprites && life.birds.length > 0) {
+
+        // Night Pixel unique signature: Twilight forest fireflies drifting softly over & in front of coastal pines
+        if (bloodToneAmt < 0.72 && hzTop > 26 && foreH.length === artW) {
+            const ffEnv = 1 - bloodToneAmt / 0.72
+            const cFireflyWarm = pack("#FEF08A")
+            const cFireflyCore = pack("#D9F99D")
+            const cFireflyTeal = pack("#34D399")
+            for (let fi = 0; fi < 20; fi++) {
+                const isLeft = fi < 10
+                const fracX = isLeft ? 0.02 + hash(fi, 11, seed + 701) * 0.24 : 0.74 + hash(fi, 13, seed + 709) * 0.24
+                const fx = Math.max(2, Math.min(artW - 3, Math.round(fracX * artW + Math.sin(t * 0.75 + fi * 1.7) * 2.2)))
+                const pineY = hzTop - Math.max(2, foreH[fx])
+                const fy = Math.max(
+                    3,
+                    Math.min(
+                        hzTop - 2,
+                        Math.round(pineY + 2 - hash(fi, 23, seed + 719) * 8 + Math.cos(t * 0.92 + fi * 2.1) * 1.6)
+                    )
+                )
+                const glow = 0.5 + 0.5 * Math.sin(t * (1.2 + hash(fi, 31, seed) * 0.9) + fi * 2.4)
+                if (glow > 0.22) {
+                    const pF = fy * artW + fx
+                    if (skyMask[pF] === 1 || skyMask[pF] === 0) {
+                        const a = ((glow - 0.22) / 0.78) * 0.95 * ffEnv
+                        const coreCol = fi % 4 === 0 ? cFireflyTeal : fi % 2 === 0 ? cFireflyWarm : cFireflyCore
+                        skyOut[pF] = mixPacked(skyOut[pF], coreCol, a)
+                        const haloCol = fi % 4 === 0 ? cFireflyTeal : cFireflyCore
+                        if (glow > 0.52) {
+                            const ha = a * 0.36
+                            if (fx > 1 && (skyMask[pF - 1] === 1 || skyMask[pF - 1] === 0)) skyOut[pF - 1] = mixPacked(skyOut[pF - 1], haloCol, ha)
+                            if (fx + 1 < artW && (skyMask[pF + 1] === 1 || skyMask[pF + 1] === 0)) skyOut[pF + 1] = mixPacked(skyOut[pF + 1], haloCol, ha)
+                            if (fy > 1 && (skyMask[pF - artW] === 1 || skyMask[pF - artW] === 0)) skyOut[pF - artW] = mixPacked(skyOut[pF - artW], haloCol, ha)
+                        }
+                    }
+                }
+            }
+        }
+
+        // Blood Moon unique signatures: Jagged storm lightning bolts, towering cursed obsidian spires & bright rising cinder embers
+        if (bloodToneAmt > 0.08 && hzTop > 26) {
+            // 1. Crisp forked crimson-white lightning bolt striking down the active storm flank
+            if (isBloodFlash && bloodToneAmt > 0.65) {
+                const boltStartX = Math.round(flashCenterX)
+                const boltStartY = Math.max(2, Math.round(flashCenterY * 0.45))
+                const boltEndY = Math.min(hzTop - 4, boltStartY + Math.max(14, Math.round(hzTop * 0.56)))
+                let bx = boltStartX
+                for (let by = boltStartY; by <= boltEndY; by++) {
+                    const stepHash = hash(by, stormSeed, seed + 641)
+                    if (stepHash < 0.34) bx -= 1
+                    else if (stepHash > 0.66) bx += 1
+                    bx = Math.max(3, Math.min(artW - 4, bx))
+                    const pBolt = by * artW + bx
+                    if (skyMask[pBolt] === 1) {
+                        skyOut[pBolt] = cBloodZapCore
+                        if (bx > 1 && skyMask[pBolt - 1] === 1) skyOut[pBolt - 1] = mixPacked(skyOut[pBolt - 1], cCrescCoral, 0.78)
+                        if (bx + 1 < artW && skyMask[pBolt + 1] === 1) skyOut[pBolt + 1] = mixPacked(skyOut[pBolt + 1], cBloodZapRed, 0.68)
+                    }
+                    // Secondary jagged branch mid-bolt
+                    if (by === Math.round((boltStartY + boltEndY) * 0.52)) {
+                        let fx = bx
+                        for (let fb = 1; fb <= 6; fb++) {
+                            const fy = by + fb
+                            fx += flashSide > 0 ? -1 : 1
+                            if (fx > 1 && fx < artW - 2 && fy < hzTop - 2 && skyMask[fy * artW + fx] === 1) {
+                                skyOut[fy * artW + fx] = fb <= 2 ? cCrescCoral : cBloodZapRed
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 2. Sculpted ruined Abyssal Obsidian Spires with scarlet rim + floating crimson soul-flames flanking the bay
+            const spireXs = [Math.round(artW * 0.255), Math.round(artW * 0.745)]
+            const cObsidian = pack("#090002")
+            const cSpireRim = pack("#DC2626")
+            const cRuneCore = pack("#FFF1F2")
+            const cRuneGlow = pack("#FB7185")
+            for (let mi = 0; mi < spireXs.length; mi++) {
+                const sxSpire = spireXs[mi]
+                if (sxSpire < 8 || sxSpire >= artW - 8) continue
+                const spireH = mi === 0 ? 13 : 11
+                const spireBaseY = hzTop - Math.max(0, foreH[sxSpire] > 6 ? 2 : 0)
+                const rimSide = sxSpire < mx ? 1 : -1
+                for (let dy = 0; dy < spireH; dy++) {
+                    const pyS = spireBaseY - dy
+                    if (pyS < 4 || pyS >= hzTop) continue
+                    const halfW = dy < 3 ? 2 : dy < 8 ? 1 : 0
+                    for (let dx = -halfW; dx <= halfW; dx++) {
+                        const pxS = sxSpire + dx
+                        const pS = pyS * artW + pxS
+                        const isRim = dx === rimSide * halfW && dy >= 2
+                        const colS = isRim ? cSpireRim : cObsidian
+                        skyOut[pS] = mixPacked(skyOut[pS], colS, Math.min(0.96, bloodToneAmt))
+                    }
+                }
+                // Broken gothic side horns on crown (dy = spireH - 3)
+                const crownY = spireBaseY - (spireH - 3)
+                if (crownY >= 3 && crownY < hzTop) {
+                    const leftHornP = crownY * artW + (sxSpire - 1)
+                    const rightHornP = crownY * artW + (sxSpire + 1)
+                    skyOut[leftHornP] = mixPacked(skyOut[leftHornP], cSpireRim, bloodToneAmt * 0.90)
+                    skyOut[rightHornP] = mixPacked(skyOut[rightHornP], cSpireRim, bloodToneAmt * 0.90)
+                }
+                // Floating pulsing crimson soul-crystal & flame hovering cleanly above spire tip
+                const floatY = spireBaseY - spireH - 2 + Math.round(Math.sin(t * 2.5 + mi * 2.1) * 0.6)
+                if (floatY >= 2 && floatY < hzTop - 1) {
+                    const pCrystal = floatY * artW + sxSpire
+                    skyOut[pCrystal] = mixPacked(skyOut[pCrystal], cRuneCore, bloodToneAmt * 0.95)
+                    const haloPts: Array<[number, number, number]> = [
+                        [-1, 0, cRuneGlow],
+                        [1, 0, cRuneGlow],
+                        [0, 1, cSpireRim],
+                        [0, -1, ((motionTick + mi) & 1) === 0 ? cRuneCore : cRuneGlow],
+                        [0, -2, cBloodZapRed],
+                    ]
+                    for (let hp = 0; hp < haloPts.length; hp++) {
+                        const hxP = sxSpire + haloPts[hp][0]
+                        const hyP = floatY + haloPts[hp][1]
+                        if (hxP >= 1 && hxP < artW - 1 && hyP >= 1 && hyP < hzTop) {
+                            const pH = hyP * artW + hxP
+                            skyOut[pH] = mixPacked(skyOut[pH], haloPts[hp][2], bloodToneAmt * 0.78)
+                        }
+                    }
+                }
+            }
+
+            // 3. Vivid ascending eclipse cinders with hot coral-white cores + trailing sparks
+            const cAshHot = pack("#FFF1F2")
+            const cAshBright = pack("#FB7185")
+            const cAshRed = pack("#EF4444")
+            const emberTotal = 28
+            for (let ei = 0; ei < emberTotal; ei++) {
+                const spd = 0.12 + hash(ei, 43, seed + 811) * 0.11
+                const prog = (t * spd + hash(ei, 59, seed + 823)) % 1
+                const exBase = (0.04 + hash(ei, 67, seed + 827) * 0.92) * artW
+                const ex = Math.round(exBase + Math.sin(t * 1.5 + ei * 1.9) * 2.8)
+                const ey = Math.round(hzTop - 2 - prog * hzTop * 0.80)
+                if (ex < 1 || ex >= artW - 1 || ey < 2 || ey >= hzTop - 1) continue
+                const pE = ey * artW + ex
+                if (skyMask[pE] !== 1) continue
+                const fade = Math.sin(prog * Math.PI) * bloodToneAmt
+                if (fade > 0.14) {
+                    const eCol = ei % 3 === 0 ? cAshHot : ei % 2 === 0 ? cAshBright : cAshRed
+                    skyOut[pE] = mixPacked(skyOut[pE], eCol, Math.min(0.96, 0.35 + fade * 0.62))
+                    if (ey + 1 < hzTop && skyMask[(ey + 1) * artW + ex] === 1 && ei % 2 === 0) {
+                        skyOut[(ey + 1) * artW + ex] = mixPacked(skyOut[(ey + 1) * artW + ex], cAshRed, fade * 0.55)
+                    }
+                }
+            }
+        }
+    } else {
+        // Day Time unique sky signatures: sunlit brass lighthouse cupola glint + coastal pine golden pollen breeze
+        if (lighthouseOrigin) {
+            const cupPulse = 0.55 + 0.45 * Math.sin(t * 2.2)
+            const pCup = lighthouseOrigin.y * artW + lighthouseOrigin.x
+            if (lighthouseOrigin.y >= 1 && lighthouseOrigin.y < hzTop) {
+                skyOut[pCup] = mixPacked(skyOut[pCup], pack("#FFFFFF"), 0.55 + 0.40 * cupPulse)
+            }
+        }
+        if (hzTop > 26 && foreH.length === artW) {
+            const cPollenGold = pack("#FEF9C3")
+            const cPollenWarm = pack("#FDE68A")
+            for (let pi = 0; pi < 12; pi++) {
+                const isLeft = pi < 6
+                const fracX = isLeft ? 0.04 + hash(pi, 19, seed + 907) * 0.21 : 0.75 + hash(pi, 23, seed + 911) * 0.21
+                const pxMote = Math.max(2, Math.min(artW - 3, Math.round(fracX * artW + Math.sin(t * 0.75 + pi * 1.4) * 2.2)))
+                const pineY = hzTop - Math.max(2, foreH[pxMote])
+                const pyMote = Math.max(2, Math.min(hzTop - 2, Math.round(pineY - 1 - hash(pi, 29, seed + 919) * 5 + Math.cos(t * 0.9 + pi * 1.8) * 1.1)))
+                const shimmer = 0.5 + 0.5 * Math.sin(t * 1.8 + pi * 2.2)
+                if (shimmer > 0.35) {
+                    const pM = pyMote * artW + pxMote
+                    if (skyMask[pM] === 1) {
+                        skyOut[pM] = mixPacked(skyOut[pM], pi % 2 === 0 ? cPollenGold : cPollenWarm, 0.45 + 0.35 * shimmer)
+                    }
+                }
+            }
+        }
+        if (!hideSprites && life.birds.length > 0) {
         // Light Mode: Consistent directional pixel-art gulls across distant and coastal layers
         const cGullBody = pack("#1E293B")
         const cGullShade = pack("#475569")
@@ -3171,6 +3793,7 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
                 }
             }
         }
+        }
     }
 
     if (scene.skyClean) {
@@ -3199,23 +3822,19 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
                         col = mixPacked(col, ((x ^ y) & 1) === 0 ? cTransFlare : cRing, 0.85)
                     } else if (wake) {
                         col = mixPacked(col, cRingIn, 0.62)
-                    } else if (eclipseRingR > 0 || eclipseRing2R > 0 || crescentLockRingR > 0 || crescentLockRing2R > 0) {
+                    } else if (eclipseRingR > 0 || eclipseRing2R > 0 || crescentLockRingR > 0) {
                         const distFromMoon = Math.hypot(x + 0.5 - mx, y + 0.5 - my)
                         const ringDist = eclipseRingR > 0 ? Math.abs(distFromMoon - eclipseRingR) : 99
                         const ring2Dist = eclipseRing2R > 0 ? Math.abs(distFromMoon - eclipseRing2R) : 99
                         const lockDist = crescentLockRingR > 0 ? Math.abs(distFromMoon - crescentLockRingR) : 99
-                        const lock2Dist = crescentLockRing2R > 0 ? Math.abs(distFromMoon - crescentLockRing2R) : 99
                         if (ringDist <= 1.35) {
                             col = mixPacked(col, ringDist < 0.55 ? cTransFlare : cRing, 0.88 * (1 - ringDist / 1.5))
                         } else if (ring2Dist <= 1.10) {
                             col = mixPacked(col, cRingIn, 0.72 * (1 - ring2Dist / 1.2))
-                        } else if (lockDist <= 1.40 && lockSnapEnv > 0.03) {
-                            const lDirBias = Math.max(0.30, ((x + 0.5 - mx) / Math.max(1, distFromMoon)) * cresDirX + ((y + 0.5 - my) / Math.max(1, distFromMoon)) * cresDirY + 0.70)
-                            const lStr = (1 - lockDist / 1.40) * Math.min(1, lockSnapEnv * 1.18) * Math.min(1, lDirBias) * 0.92
-                            col = mixPacked(col, lockDist < 0.52 ? cCrescRim : cCrescCoral, lStr)
-                        } else if (lock2Dist <= 1.10 && lockSnapEnv > 0.03) {
-                            const l2Str = (1 - lock2Dist / 1.10) * Math.min(1, lockSnapEnv) * 0.65
-                            col = mixPacked(col, cCrescRed, l2Str)
+                        } else if (lockDist <= 1.25 && lockSnapEnv > 0.03) {
+                            const lDirBias = Math.max(0.32, ((x + 0.5 - mx) / Math.max(1, distFromMoon)) * cresDirX + ((y + 0.5 - my) / Math.max(1, distFromMoon)) * cresDirY + 0.68)
+                            const lStr = (1 - lockDist / 1.25) * lockSnapEnv * Math.min(1, lDirBias) * 0.68
+                            col = mixPacked(col, lockDist < 0.45 ? cCrescCore : cCrescCoral, lStr)
                         }
                     }
                     hzClean[rowHz + x] = col
@@ -9321,28 +9940,28 @@ const RIFT_PALETTE = {
     whiteHot: pack("#F8FAFC"),
 }
 
-const DIM_CRACK_HALF_H = 27
+const DIM_CRACK_HALF_H = 30
 
 function getDimensionalCrackSpineDx(dy: number): number {
     const clamped = Math.max(-DIM_CRACK_HALF_H, Math.min(DIM_CRACK_HALF_H, dy))
     const yn = clamped / DIM_CRACK_HALF_H
-    // Crisp piecewise glass-fault zigzag rather than mushy micro-sine noise
+    // Sharp piecewise crystalline fault-line spine with crisp angular inflection points
     const knots: ReadonlyArray<[number, number]> = [
-        [-1.0, -0.5],
-        [-0.68, 2.3],
-        [-0.28, -2.5],
-        [0.04, 1.8],
-        [0.42, -2.2],
-        [0.74, 1.9],
-        [1.0, -0.4],
+        [-1.0, -0.45],
+        [-0.82, 1.55],
+        [-0.54, -2.55],
+        [-0.22, 2.15],
+        [0.08, -2.05],
+        [0.42, 2.35],
+        [0.74, -1.65],
+        [1.0, 0.35],
     ]
     for (let i = 0; i < knots.length - 1; i++) {
         const [y0, x0] = knots[i]
         const [y1, x1] = knots[i + 1]
         if (yn <= y1 || i === knots.length - 2) {
             const f = (yn - y0) / Math.max(0.001, y1 - y0)
-            const kink = Math.sin(f * Math.PI) * (i % 2 === 0 ? 0.55 : -0.55)
-            return x0 + (x1 - x0) * f + kink
+            return x0 + (x1 - x0) * f
         }
     }
     return 0
@@ -9354,18 +9973,24 @@ function getDimensionalRiftLips(dy: number, openW: number): [number, number] {
     if (yAbs >= 1 || openW <= 0.005) {
         return [spine, spine]
     }
-    const tearEnvelope = Math.pow(Math.max(0, 1 - Math.pow(yAbs, 1.36)), 0.72)
-    const steppedShard = Math.round(Math.sin(dy * 0.42 + 0.35) * 1.45) * 0.75
-    const cavityW = tearEnvelope * (9.2 + steppedShard) * openW
-    const toothL =
-        (Math.round(Math.sin(dy * 0.88 + 0.5) * 1.65) * 0.55 + Math.cos(dy * 1.45 - 0.7) * 0.42) *
-        openW *
-        (1 - yAbs * 0.72)
-    const toothR =
-        (Math.round(Math.sin(dy * 0.82 + 2.1) * 1.65) * 0.55 + Math.cos(dy * 1.38 + 1.0) * 0.42) *
-        openW *
-        (1 - yAbs * 0.72)
-    return [spine - Math.max(0.3, cavityW + toothL), spine + Math.max(0.3, cavityW + toothR)]
+    // Needle-pointed mandorla spear envelope tapering sharply into upper & lower dimensional tips
+    const needleTaper = Math.pow(Math.max(0, 1 - Math.pow(yAbs, 1.20)), 0.94)
+    // Asymmetric jagged triangle-wave & stepped obsidian glass fangs
+    const tri = (p: number) => {
+        const u = ((p % 1) + 1) % 1
+        return 1 - Math.abs(u * 2 - 1) * 2
+    }
+    const saw = (p: number) => {
+        const u = ((p % 1) + 1) % 1
+        return u < 0.72 ? (u / 0.72) * 2 - 1 : 1 - ((u - 0.72) / 0.28) * 2
+    }
+    const mainFacetL = tri(dy * 0.112 + 0.14) * 1.65 + saw(dy * 0.24 - 0.19) * 0.78
+    const mainFacetR = tri(dy * 0.106 + 0.61) * 1.65 + saw(-dy * 0.22 + 0.37) * 0.78
+    const waistW = needleTaper * 10.6 * openW
+    const toothAmp = openW * Math.max(0.14, 1 - yAbs * 0.84)
+    const lOff = Math.max(0.24, waistW + mainFacetL * toothAmp)
+    const rOff = Math.max(0.24, waistW + mainFacetR * toothAmp)
+    return [spine - lOff, spine + rOff]
 }
 
 function getDimensionalRiftTimeline(life: SkyLifeState, t: number) {
@@ -9381,64 +10006,74 @@ function getDimensionalRiftTimeline(life: SkyLifeState, t: number) {
     let crackAlpha = 0
 
     if (isRiftEnter) {
-        if (fuPhase < 0.15) {
-            crackDrawProg = easeOutCubic(Math.min(1, fuPhase / 0.13))
-            crackAlpha = Math.min(1, fuPhase / 0.045)
+        // Act 1 (0.00..0.28): Reality cracks slash and spread outward first while portal stays sealed
+        if (fuPhase < 0.28) {
+            crackDrawProg = easeOutCubic(Math.min(1, fuPhase / 0.23))
+            crackAlpha = Math.min(1, fuPhase / 0.05)
             riftOpenW = 0
-        } else if (fuPhase < 0.30) {
+        // Act 2 (0.28..0.52): Cracks slowly pry apart to reveal the open abyssal portal
+        } else if (fuPhase < 0.52) {
             crackDrawProg = 1
             crackAlpha = 1
-            riftOpenW = easeOutCubic((fuPhase - 0.15) / 0.15)
-        } else if (fuPhase < 0.64) {
+            riftOpenW = smoothstep01((fuPhase - 0.28) / 0.24)
+        // Act 3 (0.52..0.76): Portal stays wide open as the figure steps cleanly through
+        } else if (fuPhase < 0.76) {
             crackDrawProg = 1
-            crackAlpha = 0.94 + Math.sin(t * 9) * 0.06
+            crackAlpha = 0.94 + Math.sin(t * 8) * 0.06
             riftOpenW = 1
-        } else if (fuPhase < 0.80) {
+        // Act 4a (0.76..0.90): Open jaws slowly draw shut
+        } else if (fuPhase < 0.90) {
             crackDrawProg = 1
-            crackAlpha = 0.95
-            const closeU = (fuPhase - 0.64) / 0.16
+            crackAlpha = 0.96
+            const closeU = (fuPhase - 0.76) / 0.14
             riftOpenW = Math.max(0, 1 - Math.pow(closeU, 1.38))
+        // Act 4b (0.90..1.00): Sealed hairline cracks heal back into the night
         } else {
             crackDrawProg = 1
-            const healU = (fuPhase - 0.80) / 0.20
+            const healU = (fuPhase - 0.90) / 0.10
             crackAlpha = Math.max(0, 1 - Math.pow(healU, 1.25))
             riftOpenW = 0
         }
     } else if (isRiftExit) {
-        if (fuPhase < 0.14) {
-            crackDrawProg = easeOutCubic(Math.min(1, fuPhase / 0.12))
-            crackAlpha = Math.min(1, fuPhase / 0.04)
+        // Act 1 (0.00..0.27): Sovereign channels gauntlet seal & spreads fracture cracks ahead first
+        if (fuPhase < 0.27) {
+            crackDrawProg = easeOutCubic(Math.max(0, Math.min(1, (fuPhase - 0.03) / 0.21)))
+            crackAlpha = fuPhase < 0.03 ? 0 : Math.min(1, (fuPhase - 0.03) / 0.05)
             riftOpenW = 0
-        } else if (fuPhase < 0.28) {
+        // Act 2 (0.27..0.50): Cracks slowly pry wide into the open doorway (scythe recalls inside)
+        } else if (fuPhase < 0.50) {
             crackDrawProg = 1
             crackAlpha = 1
-            riftOpenW = easeOutCubic((fuPhase - 0.14) / 0.14)
-        } else if (fuPhase < 0.66) {
+            riftOpenW = smoothstep01((fuPhase - 0.27) / 0.23)
+        // Act 3 (0.50..0.77): Portal holds open while Sovereign steps inside and vanishes
+        } else if (fuPhase < 0.77) {
             crackDrawProg = 1
-            crackAlpha = 0.95 + Math.sin(t * 10) * 0.05
+            crackAlpha = 0.95 + Math.sin(t * 9) * 0.05
             riftOpenW = 1
-        } else if (fuPhase < 0.80) {
+        // Act 4a (0.77..0.90): Portal jaws smoothly close
+        } else if (fuPhase < 0.90) {
             crackDrawProg = 1
             crackAlpha = 0.96
-            const closeU = (fuPhase - 0.66) / 0.14
-            riftOpenW = Math.max(0, 1 - Math.pow(closeU, 1.48))
+            const closeU = (fuPhase - 0.77) / 0.13
+            riftOpenW = Math.max(0, 1 - Math.pow(closeU, 1.42))
+        // Act 4b (0.90..1.00): Residual hairline fractures dissolve cleanly
         } else {
             crackDrawProg = 1
-            const healU = (fuPhase - 0.80) / 0.20
+            const healU = (fuPhase - 0.90) / 0.10
             crackAlpha = Math.max(0, 1 - Math.pow(healU, 1.25))
             riftOpenW = 0
         }
     }
 
     const figureHiddenInRift =
-        (isRiftEnter && fuPhase < 0.22) || (isRiftExit && fuPhase >= 0.66)
+        (isRiftEnter && fuPhase < 0.48) || (isRiftExit && fuPhase >= 0.76)
     const figureSteppedFree =
-        (isRiftEnter && fuPhase >= 0.54) || (isRiftExit && fuPhase < 0.28)
+        (isRiftEnter && fuPhase >= 0.74) || (isRiftExit && fuPhase < 0.48)
 
     const emergeProg = isRiftEnter
-        ? Math.max(0, Math.min(1, (fuPhase - 0.22) / 0.32))
+        ? Math.max(0, Math.min(1, (fuPhase - 0.48) / 0.26))
         : isRiftExit
-          ? Math.max(0, Math.min(1, (fuPhase - 0.28) / 0.38))
+          ? Math.max(0, Math.min(1, (fuPhase - 0.48) / 0.28))
           : 0
 
     const strikeEnv = isRiftEnter
@@ -9446,28 +10081,38 @@ function getDimensionalRiftTimeline(life: SkyLifeState, t: number) {
             ? Math.sin((fuPhase / 0.16) * Math.PI)
             : 0
         : isRiftExit
-          ? fuPhase < 0.15
-              ? Math.sin((fuPhase / 0.15) * Math.PI)
+          ? fuPhase >= 0.03 && fuPhase < 0.18
+              ? Math.sin(((fuPhase - 0.03) / 0.15) * Math.PI)
+              : 0
+          : 0
+
+    const pressurizeEnv = isRiftEnter
+        ? fuPhase >= 0.14 && fuPhase < 0.31
+            ? Math.sin(((fuPhase - 0.14) / 0.17) * Math.PI)
+            : 0
+        : isRiftExit
+          ? fuPhase >= 0.14 && fuPhase < 0.30
+              ? Math.sin(((fuPhase - 0.14) / 0.16) * Math.PI)
               : 0
           : 0
 
     const tearImpactEnv = isRiftEnter
-        ? fuPhase >= 0.14 && fuPhase < 0.34
-            ? Math.sin(((fuPhase - 0.14) / 0.20) * Math.PI)
+        ? fuPhase >= 0.27 && fuPhase < 0.49
+            ? Math.sin(((fuPhase - 0.27) / 0.22) * Math.PI)
             : 0
         : isRiftExit
-          ? fuPhase >= 0.13 && fuPhase < 0.31
-              ? Math.sin(((fuPhase - 0.13) / 0.18) * Math.PI)
+          ? fuPhase >= 0.26 && fuPhase < 0.48
+              ? Math.sin(((fuPhase - 0.26) / 0.22) * Math.PI)
               : 0
           : 0
 
     const snapCloseEnv = isRiftEnter
-        ? fuPhase >= 0.635 && fuPhase < 0.825
-            ? Math.sin(((fuPhase - 0.635) / 0.19) * Math.PI)
+        ? fuPhase >= 0.755 && fuPhase < 0.915
+            ? Math.sin(((fuPhase - 0.755) / 0.16) * Math.PI)
             : 0
         : isRiftExit
-          ? fuPhase >= 0.645 && fuPhase < 0.835
-              ? Math.sin(((fuPhase - 0.645) / 0.19) * Math.PI)
+          ? fuPhase >= 0.765 && fuPhase < 0.915
+              ? Math.sin(((fuPhase - 0.765) / 0.15) * Math.PI)
               : 0
           : 0
 
@@ -9485,6 +10130,7 @@ function getDimensionalRiftTimeline(life: SkyLifeState, t: number) {
         figureSteppedFree,
         emergeProg,
         strikeEnv,
+        pressurizeEnv,
         tearImpactEnv,
         snapCloseEnv,
     }
@@ -10241,7 +10887,7 @@ function stepCloakPhysics(life: SkyLifeState, dt: number, t: number) {
 
     const isRiftRitualBurst =
         (!life.encounterActive && life.flyerPhase === "scythe_play" && (!life.scytheSummoned || diveAgeRatio < 0.26)) ||
-        (!life.encounterActive && life.flyerPhase === "exit" && diveAgeRatio < 0.66) ||
+        (!life.encounterActive && life.flyerPhase === "exit" && diveAgeRatio < 0.76) ||
         life.scytheRiftOpen > 0.14
     const isAuraBurst =
         isRiftRitualBurst ||
@@ -10317,9 +10963,9 @@ function stepCloakPhysics(life: SkyLifeState, dt: number, t: number) {
 
     // Hold a crisp sideways profile while stepping out of or into a dimensional rift, then turn smoothly front
     const riftTurnBias =
-        !life.encounterActive && life.flyerPhase === "enter" && diveAgeRatio < 0.72
+        !life.encounterActive && life.flyerPhase === "enter" && diveAgeRatio < 0.82
             ? 0.92 * d
-            : !life.encounterActive && life.flyerPhase === "exit" && diveAgeRatio < 0.86
+            : !life.encounterActive && life.flyerPhase === "exit" && diveAgeRatio < 0.90
               ? 0.92 * d
               : null
 
@@ -14025,30 +14671,41 @@ function stepCompanionScythe(
         const fu = Math.max(0, Math.min(1, life.flyerAge / Math.max(0.2, life.flyerDur)))
         const riftMouthX = life.flyerTargetX - life.flyerDir * 1.5
         const riftMouthY = life.flyerTargetY - 3
-        if (fu < 0.16) {
-            // Sweep in a crisp recall arc aiming cleanly into the opening dimensional rift
-            const arcU = smoothstep01(fu / 0.16)
-            const liftArc = -Math.sin(arcU * Math.PI) * 8.5
-            targetX = guardX + (riftMouthX - guardX) * (arcU * 0.72)
-            targetY = guardY + (riftMouthY - guardY) * (arcU * 0.72) + liftArc
+        if (fu < 0.27) {
+            // Stay poised in guard orbit while Sovereign spreads the dimensional fracture cracks ahead
+            targetX = guardX
+            targetY = guardY
+            targetFlip = guardSide
+            targetAng = guardWorldAng
+            summonProg = 1
+            alpha = 1
+            glow = 0.34 + (fu / 0.27) * 0.32
+            followRate = 14
+            angFollowRate = 14
+        } else if (fu < 0.38) {
+            // Sweep in a crisp recall arc once the dimensional rift begins opening
+            const arcU = smoothstep01((fu - 0.27) / 0.11)
+            const liftArc = -Math.sin(arcU * Math.PI) * 8.0
+            targetX = guardX + (riftMouthX - guardX) * (arcU * 0.68)
+            targetY = guardY + (riftMouthY - guardY) * (arcU * 0.68) + liftArc
             targetFlip = life.flyerDir
             const aimAng = Math.atan2(riftMouthY - targetY, riftMouthX - targetX)
             targetAng = lerpAngleShort(guardWorldAng, aimAng, arcU)
             summonProg = 1
             alpha = 1
-            glow = 0.45 + arcU * 0.48
+            glow = 0.66 + arcU * 0.30
             followRate = 22
             angFollowRate = 24
             wantGhosts = arcU > 0.25
             ghostThreshold = 14
         } else {
-            // Dive blade-first directly into the roaring dimensional rift mouth before Sovereign steps in!
-            const diveU = Math.min(1, (fu - 0.16) / 0.21)
+            // Dive blade-first directly into the widening dimensional portal before Sovereign enters!
+            const diveU = Math.min(1, (fu - 0.38) / 0.14)
             const diveEase = easeOutCubic(diveU)
             const entryX = riftMouthX + life.flyerDir * 3.5
             const entryY = riftMouthY
-            targetX = (guardX * 0.28 + riftMouthX * 0.72) + (entryX - (guardX * 0.28 + riftMouthX * 0.72)) * diveEase
-            targetY = (guardY * 0.28 + riftMouthY * 0.72) + (entryY - (guardY * 0.28 + riftMouthY * 0.72)) * diveEase
+            targetX = (guardX * 0.32 + riftMouthX * 0.68) + (entryX - (guardX * 0.32 + riftMouthX * 0.68)) * diveEase
+            targetY = (guardY * 0.32 + riftMouthY * 0.68) + (entryY - (guardY * 0.32 + riftMouthY * 0.68)) * diveEase
             targetFlip = life.flyerDir
             targetAng = life.flyerDir >= 0 ? 0.08 : Math.PI - 0.08
             summonProg = Math.max(0, 1 - diveEase)
@@ -14058,13 +14715,13 @@ function stepCompanionScythe(
             angFollowRate = 28
             wantGhosts = diveU < 0.55
             ghostThreshold = 12
-            if (fu < 0.39) {
+            if (fu < 0.54) {
                 life.scytheRiftX = Math.round(life.flyerTargetX)
                 life.scytheRiftY = Math.round(life.flyerTargetY - 2)
                 life.scytheRiftReturn = true
                 life.scytheRiftOpen = Math.sin(diveU * Math.PI) * 0.95
             }
-            if (fu >= 0.37) {
+            if (fu >= 0.52) {
                 life.scytheSummoned = false
             }
         }
@@ -17031,7 +17688,7 @@ function drawHdFloatingFigureOverlay(
     const isRitualAura =
         !life.encounterActive &&
         ((phase === "scythe_play" && (!life.scytheSummoned || fuAura < 0.25)) ||
-            (phase === "exit" && fuAura >= 0.03 && fuAura < 0.65) ||
+            (phase === "exit" && fuAura >= 0.03 && fuAura < 0.76) ||
             life.scytheRiftOpen > 0.10)
     const hasFlameAura =
         isRitualAura ||
@@ -17128,7 +17785,7 @@ function drawHdFloatingFigureOverlay(
     const px = Math.max(2, Math.round(texPx * 0.36))
     const snapScr = (v: number) => Math.round(v / px) * px
     const travelDir = life.flyerDir
-    const exitRiftFade = riftTl.isRiftExit && riftTl.fuPhase >= 0.45 ? Math.max(0, 1 - (riftTl.fuPhase - 0.45) / 0.21) : 1
+    const exitRiftFade = riftTl.isRiftExit && riftTl.fuPhase >= 0.62 ? Math.max(0, 1 - (riftTl.fuPhase - 0.62) / 0.14) : 1
     const effAlpha = overallAlpha * exitRiftFade
     if (effAlpha <= 0.03) return
 
@@ -17141,8 +17798,7 @@ function drawHdFloatingFigureOverlay(
             if (riftTl.isRiftEnter) {
                 if (travelDir >= 0 ? relX < leftLip - 0.35 : relX > rightLip + 0.35) return false
             } else if (riftTl.isRiftExit) {
-                const emergeProg = Math.max(0, Math.min(1, (riftTl.fuPhase - 0.28) / 0.38))
-                if (emergeProg > 0.12 && (travelDir >= 0 ? relX > rightLip + 0.35 : relX < leftLip - 0.35)) return false
+                if (riftTl.emergeProg > 0.10 && (travelDir >= 0 ? relX > rightLip + 0.35 : relX < leftLip - 0.35)) return false
             }
         }
         return true
@@ -25870,11 +26526,14 @@ function drawHdDimensionalRiftOverlay(
     drawY: number,
     drawW: number,
     drawH: number,
-    texPx: number
+    texPx: number,
+    layer: "back" | "front" = "front"
 ) {
     if (scene.isDay || !scene.isBlood || !life.bloodTransDone) return
     const rt = getDimensionalRiftTimeline(life, t)
     if (!rt.isRiftActive || (rt.crackAlpha <= 0.02 && rt.snapCloseEnv <= 0.02)) return
+    const isBack = layer === "back"
+    const isFront = layer === "front"
 
     const artW = scene.artW
     const artH = scene.artH
@@ -25888,11 +26547,11 @@ function drawHdDimensionalRiftOverlay(
         return s - Math.floor(s)
     }
 
-    const plotS = (sx: number, sy: number, col: string, a: number) => {
+    const plotS = (sx: number, sy: number, col: string, a: number, mul = 1) => {
         if (a <= 0.02) return
         ctx.fillStyle = col
         ctx.globalAlpha = Math.min(1, a)
-        ctx.fillRect(snap(sx), snap(sy), px, px)
+        ctx.fillRect(snap(sx), snap(sy), px * mul, px * mul)
     }
 
     const drawSegS = (
@@ -25903,14 +26562,20 @@ function drawHdDimensionalRiftOverlay(
         colA: string,
         colB: string,
         a: number,
-        stepScale = 1.0
+        stepScale = 1.15,
+        shadowBacked = false
     ) => {
         if (a <= 0.02) return
         const dist = Math.hypot(x1 - x0, y1 - y0)
-        const steps = Math.max(2, Math.ceil((dist / px) * stepScale))
+        const steps = Math.max(1, Math.ceil((dist / px) * stepScale))
         for (let i = 0; i <= steps; i++) {
             const f = i / steps
-            plotS(x0 + (x1 - x0) * f, y0 + (y1 - y0) * f, i % 3 === 0 ? colA : colB, a)
+            const rx = x0 + (x1 - x0) * f
+            const ry = y0 + (y1 - y0) * f
+            if (shadowBacked && f < 0.82) {
+                plotS(rx + px, ry + px, "#040508", a * 0.72)
+            }
+            plotS(rx, ry, i % 3 === 0 ? colA : colB, a)
         }
     }
 
@@ -25920,7 +26585,7 @@ function drawHdDimensionalRiftOverlay(
         plotS(cx, cy, coreCol, a)
         for (let i = 1; i <= steps; i++) {
             const f = 1 - i / (steps + 1)
-            const c = i <= Math.max(1, Math.floor(steps * 0.45)) ? coreCol : rimCol
+            const c = i <= Math.max(1, Math.floor(steps * 0.48)) ? coreCol : rimCol
             plotS(cx + i * px, cy, c, a * f)
             plotS(cx - i * px, cy, c, a * f)
             plotS(cx, cy + i * px, c, a * f)
@@ -25932,47 +26597,116 @@ function drawHdDimensionalRiftOverlay(
     const riftSy = toScreenY(rt.riftY)
     const figSx = toScreenX(life.flyerX)
     const figSy = toScreenY(life.flyerY)
+    const activeClipSide: -1 | 1 = (rt.isRiftEnter ? -life.flyerDir : life.flyerDir) >= 0 ? 1 : -1
 
-    // Keep HD background stars/swirls clear of Sovereign's exposed body/face
-    const inExposedFigureBox = (sx: number, sy: number) => {
-        if (rt.figureHiddenInRift) return false
-        const padX = (rt.figureSteppedFree ? 9.5 : 7.5) * pxPerArt
-        const padTop = 14.5 * pxPerArt
-        const padBot = 12.5 * pxPerArt
-        return Math.abs(sx - figSx) < padX && sy >= figSy - padTop && sy <= figSy + padBot
+    // 0. Subtle Atmospheric Reality-Tear Crimson & Platinum Rim Bloom (behind figure silhouette)
+    const bloomStrength = Math.max(rt.riftOpenW * 0.36, rt.pressurizeEnv * 0.42, rt.tearImpactEnv * 0.56, rt.snapCloseEnv * 0.52) * rt.crackAlpha
+    if (isBack && bloomStrength > 0.03) {
+        ctx.save()
+        ctx.globalCompositeOperation = "screen"
+        const auraRx = (14 + rt.riftOpenW * 20 + rt.pressurizeEnv * 8 + rt.tearImpactEnv * 14) * pxPerArt
+        const auraRy = (DIM_CRACK_HALF_H + 14) * pxPerArt
+        ctx.translate(riftSx, riftSy)
+        ctx.scale(1, auraRy / Math.max(1, auraRx))
+        const rGrad = ctx.createRadialGradient(0, 0, px * 2, 0, 0, auraRx)
+        rGrad.addColorStop(0, `rgba(255, 42, 66, ${(0.22 * bloomStrength).toFixed(3)})`)
+        rGrad.addColorStop(0.45, `rgba(159, 18, 57, ${(0.14 * bloomStrength).toFixed(3)})`)
+        rGrad.addColorStop(0.82, `rgba(105, 14, 34, ${(0.05 * bloomStrength).toFixed(3)})`)
+        rGrad.addColorStop(1, "rgba(0, 0, 0, 0)")
+        ctx.fillStyle = rGrad
+        ctx.beginPath()
+        ctx.arc(0, 0, auraRx, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.restore()
     }
 
     ctx.save()
     ctx.imageSmoothingEnabled = false
     ctx.globalCompositeOperation = "source-over"
 
-    // 1. Crisp Vertical Reality Cleave (no blinding flash)
-    if (rt.strikeEnv > 0.04) {
-        const sA = rt.strikeEnv
-        const cleaveHalf = DIM_CRACK_HALF_H * rt.crackDrawProg * pxPerArt
+    // 1. Razor-Sharp Platinum & Crimson Reality Cleave Slash + Sealed Pressure Fault Seam (Act 1 before portal opens)
+    if (isBack && rt.crackDrawProg > 0.02 && (rt.strikeEnv > 0.03 || rt.riftOpenW <= 0.14)) {
+        const seamA = Math.max(rt.strikeEnv, rt.crackAlpha * (1 - rt.riftOpenW / 0.14))
+        const cleaveHalf = (DIM_CRACK_HALF_H + (rt.strikeEnv > 0.05 ? 6 : 1)) * rt.crackDrawProg * pxPerArt
+        const tremor = rt.pressurizeEnv > 0.05 ? Math.sin(t * 58) * px * 0.45 * rt.pressurizeEnv : 0
         for (let dyS = -cleaveHalf; dyS <= cleaveHalf; dyS += px) {
-            const tDy = (dyS / Math.max(1, cleaveHalf)) * DIM_CRACK_HALF_H * rt.crackDrawProg
-            const cxS = riftSx + getDimensionalCrackSpineDx(tDy) * pxPerArt
-            const fade = (1 - Math.abs(dyS) / Math.max(1, cleaveHalf + px)) * sA
-            plotS(cxS, riftSy + dyS, fade > 0.55 ? "#FFF1F2" : "#FDA4AF", fade)
+            const tDy = Math.max(
+                -DIM_CRACK_HALF_H,
+                Math.min(DIM_CRACK_HALF_H, (dyS / Math.max(1, cleaveHalf)) * DIM_CRACK_HALF_H * rt.crackDrawProg)
+            )
+            const cxS = riftSx + getDimensionalCrackSpineDx(tDy) * pxPerArt + tremor * ((Math.round(dyS / px) & 1) === 0 ? 1 : -0.6)
+            const fade = (1 - Math.abs(dyS) / Math.max(1, cleaveHalf + px)) * seamA
+            plotS(cxS - px * 1.4, riftSy + dyS, "#040508", fade * 0.85)
+            plotS(cxS + px * 1.2, riftSy + dyS, "#FF2A42", fade * (0.62 + rt.pressurizeEnv * 0.36))
+            const isPressureBead = rt.pressurizeEnv > 0.12 && Math.sin(dyS * 0.35 - t * 14) > 0.55
+            plotS(
+                cxS,
+                riftSy + dyS,
+                isPressureBead || rt.strikeEnv > 0.35 ? "#FFFFFF" : "#CBD5E1",
+                Math.min(1, fade * (0.85 + rt.pressurizeEnv * 0.30))
+            )
+        }
+        // Horizontal spatial-cut pressure flash & diamond cross-flare at cleave origin
+        if (rt.strikeEnv > 0.04 && rt.crackDrawProg < 0.85) {
+            const flashRatio = 1 - rt.crackDrawProg / 0.85
+            const hSpan = (7 + flashRatio * 18) * pxPerArt
+            for (let dxS = -hSpan; dxS <= hSpan; dxS += px) {
+                const hf = 1 - Math.abs(dxS) / Math.max(1, hSpan)
+                plotS(riftSx + dxS, riftSy, hf > 0.48 ? "#FFFFFF" : "#FB7185", hf * rt.strikeEnv * 0.92)
+            }
+            drawDiamondStarS(riftSx, riftSy, px * (3.2 + flashRatio * 3.8), "#FFFFFF", "#FF2A42", rt.strikeEnv * 0.92)
+        }
+        // Pulsing crimson-silver ignition nodes at center & upper/lower tips right before jaws wrench apart
+        if (rt.pressurizeEnv > 0.08 && rt.riftOpenW <= 0.12) {
+            const pScale = 2.0 + rt.pressurizeEnv * 2.6
+            drawDiamondStarS(riftSx, riftSy, px * pScale, "#FFFFFF", "#FF2A42", rt.pressurizeEnv * 0.92)
+            drawDiamondStarS(riftSx, riftSy - DIM_CRACK_HALF_H * 0.82 * pxPerArt, px * (pScale * 0.55), "#F8FAFC", "#FB7185", rt.pressurizeEnv * 0.78)
+            drawDiamondStarS(riftSx, riftSy + DIM_CRACK_HALF_H * 0.82 * pxPerArt, px * (pScale * 0.55), "#F8FAFC", "#FB7185", rt.pressurizeEnv * 0.78)
         }
     }
 
-    // 2. Fine HD Hairline Secondary Crystalline Glass Fractures
-    const hairlineProg = Math.max(0, Math.min(1, (rt.crackDrawProg - 0.18) / 0.82))
-    if (hairlineProg > 0.04 && rt.crackAlpha > 0.04) {
-        const hairSpecs: ReadonlyArray<{ dy: number; side: -1 | 0 | 1; dx1: number; dy1: number; dx2: number; dy2: number }> = [
-            { dy: -22, side: 0, dx1: -4.2, dy1: -31, dx2: -8.5, dy2: -36.5 },
-            { dy: -18, side: 0, dx1: 4.8, dy1: -27, dx2: 7.4, dy2: -33.0 },
-            { dy: 21, side: 0, dx1: 4.4, dy1: 30, dx2: 8.0, dy2: 36.0 },
-            { dy: -12, side: -1, dx1: -12.5, dy1: -19, dx2: -19.5, dy2: -24.5 },
-            { dy: -9, side: 1, dx1: 13.0, dy1: -16, dx2: 20.0, dy2: -21.0 },
-            { dy: 3, side: -1, dx1: -14.0, dy1: 8, dx2: -21.5, dy2: 12.0 },
-            { dy: 8, side: 1, dx1: 13.0, dy1: 15, dx2: 19.5, dy2: 21.5 },
-            { dy: 16, side: -1, dx1: -10.5, dy1: 24, dx2: -14.5, dy2: 29.0 },
+    // 2. Unified Multi-Tier HD Crystalline Reality Fracture Web (always behind Sovereign figure!)
+    const hairlineProg = Math.max(0, Math.min(1, (rt.crackDrawProg - 0.12) / 0.88))
+    if (isBack && hairlineProg > 0.04 && rt.crackAlpha > 0.04) {
+        const hairSpecs: ReadonlyArray<{
+            dy: number
+            side: -1 | 0 | 1
+            dx1: number
+            dy1: number
+            dx2: number
+            dy2: number
+            dx3?: number
+            dy3?: number
+            spurDx?: number
+            spurDy?: number
+            hot?: boolean
+        }> = [
+            // Crown & Root Vertical Spear Fractures
+            { dy: -DIM_CRACK_HALF_H + 1, side: 0, dx1: -1.9, dy1: -DIM_CRACK_HALF_H - 7.2, dx2: -4.6, dy2: -DIM_CRACK_HALF_H - 14.2, dx3: -6.2, dy3: -DIM_CRACK_HALF_H - 19.5, spurDx: 1.8, spurDy: -DIM_CRACK_HALF_H - 11.4, hot: true },
+            { dy: -DIM_CRACK_HALF_H + 4, side: 0, dx1: 3.6, dy1: -DIM_CRACK_HALF_H - 4.0, dx2: 6.8, dy2: -DIM_CRACK_HALF_H - 9.8, spurDx: 3.9, spurDy: -DIM_CRACK_HALF_H - 10.5 },
+            { dy: DIM_CRACK_HALF_H - 1, side: 0, dx1: 2.1, dy1: DIM_CRACK_HALF_H + 7.2, dx2: 4.8, dy2: DIM_CRACK_HALF_H + 14.0, dx3: 6.5, dy3: DIM_CRACK_HALF_H + 19.0, spurDx: -1.9, spurDy: DIM_CRACK_HALF_H + 11.0, hot: true },
+            { dy: DIM_CRACK_HALF_H - 4, side: 0, dx1: -3.7, dy1: DIM_CRACK_HALF_H + 3.8, dx2: -6.9, dy2: DIM_CRACK_HALF_H + 9.2, spurDx: -4.0, spurDy: DIM_CRACK_HALF_H + 10.2 },
+            // Left Torn-Glass Radial Faults
+            { dy: -19, side: -1, dx1: -11.4, dy1: -24.0, dx2: -18.5, dy2: -29.0, spurDx: -13.6, spurDy: -30.5 },
+            { dy: -13, side: -1, dx1: -13.5, dy1: -16.8, dx2: -21.8, dy2: -21.4, dx3: -27.2, dy3: -24.0, spurDx: -16.8, spurDy: -22.8, hot: true },
+            { dy: -4, side: -1, dx1: -15.2, dy1: -6.2, dx2: -23.6, dy2: -9.8, spurDx: -19.2, spurDy: -2.0 },
+            { dy: 5, side: -1, dx1: -15.4, dy1: 8.4, dx2: -24.2, dy2: 12.6, dx3: -29.2, dy3: 15.2, spurDx: -18.5, spurDy: 16.5, hot: true },
+            { dy: 16, side: -1, dx1: -12.0, dy1: 21.8, dx2: -17.6, dy2: 28.4, spurDx: -14.2, spurDy: 29.8 },
+            // Right Torn-Glass Radial Faults
+            { dy: -18, side: 1, dx1: 11.6, dy1: -23.4, dx2: 18.8, dy2: -28.0, spurDx: 14.0, spurDy: -29.6 },
+            { dy: -12, side: 1, dx1: 13.8, dy1: -16.2, dx2: 22.0, dy2: -20.8, dx3: 27.6, dy3: -23.5, spurDx: 17.2, spurDy: -22.4, hot: true },
+            { dy: -3, side: 1, dx1: 15.0, dy1: -5.2, dx2: 23.4, dy2: -8.6, spurDx: 19.0, spurDy: -1.4 },
+            { dy: 6, side: 1, dx1: 15.0, dy1: 10.6, dx2: 23.8, dy2: 15.4, dx3: 28.8, dy3: 18.2, spurDx: 18.0, spurDy: 19.2, hot: true },
+            { dy: 17, side: 1, dx1: 11.6, dy1: 22.8, dx2: 17.0, dy2: 28.8, spurDx: 13.6, spurDy: 30.2 },
         ]
+        const boltTick = Math.floor(t * 22)
         for (let h = 0; h < hairSpecs.length; h++) {
             const sp = hairSpecs[h]
+            // Inner radial faults awaken before outer upper/lower faults during Act 1 propagation
+            const centerBias = Math.min(1, Math.abs(sp.dy) / DIM_CRACK_HALF_H)
+            const localProg = Math.max(0, Math.min(1, (hairlineProg - centerBias * 0.22) / 0.78))
+            if (localProg <= 0.02) continue
+
             const [lLip, rLip] = getDimensionalRiftLips(sp.dy, rt.riftOpenW)
             const ancAx =
                 sp.side === 0
@@ -25987,199 +26721,340 @@ function drawHdDimensionalRiftOverlay(
             const x2 = toScreenX(rt.riftX + sp.dx2)
             const y2 = toScreenY(rt.riftY + sp.dy2)
 
-            const p1 = Math.min(1, hairlineProg * 1.45)
-            const p2 = Math.max(0, (hairlineProg - 0.45) / 0.55)
-            const hA = rt.crackAlpha * 0.86
-            drawSegS(x0, y0, x0 + (xm - x0) * p1, y0 + (ym - y0) * p1, "#FFF1F2", "#FB7185", hA, 0.9)
-            if (p2 > 0.05) {
-                drawSegS(xm, ym, xm + (x2 - xm) * p2, ym + (y2 - ym) * p2, "#FB7185", "#9F1239", hA * 0.72, 0.85)
+            const p1 = Math.min(1, localProg * 1.55)
+            const p2 = Math.max(0, Math.min(1, (localProg - 0.34) / 0.44))
+            const p3 = Math.max(0, (localProg - 0.68) / 0.32)
+            const sparkLive = sp.hot && (hash(h, boltTick, 5) > 0.56 || rt.strikeEnv > 0.25 || rt.pressurizeEnv > 0.35 || rt.tearImpactEnv > 0.25)
+            const hA = rt.crackAlpha * (sparkLive ? 0.98 : 0.88)
+            const cA = sparkLive ? "#FFFFFF" : sp.hot ? "#F8FAFC" : "#CBD5E1"
+            const cB = sparkLive ? "#FF4D6D" : sp.hot ? "#FF2A42" : "#9F1239"
+            drawSegS(x0, y0, x0 + (xm - x0) * p1, y0 + (ym - y0) * p1, cA, cB, hA, 1.15, true)
+            if (p2 > 0.04) {
+                drawSegS(xm, ym, xm + (x2 - xm) * p2, ym + (y2 - ym) * p2, sparkLive ? "#F8FAFC" : "#FB7185", "#7F1D1D", hA * 0.84, 1.05, true)
+                if (sp.spurDx !== undefined && sp.spurDy !== undefined) {
+                    const sxSp = toScreenX(rt.riftX + sp.spurDx)
+                    const sySp = toScreenY(rt.riftY + sp.spurDy)
+                    drawSegS(xm, ym, xm + (sxSp - xm) * p2, ym + (sySp - ym) * p2, "#CBD5E1", "#9F1239", hA * 0.74, 0.95, false)
+                }
+            }
+            if (p3 > 0.05 && sp.dx3 !== undefined && sp.dy3 !== undefined) {
+                const x3 = toScreenX(rt.riftX + sp.dx3)
+                const y3 = toScreenY(rt.riftY + sp.dy3)
+                drawSegS(x2, y2, x2 + (x3 - x2) * p3, y2 + (y3 - y2) * p3, "#FF4D6D", "#580814", hA * 0.66, 0.95, false)
             }
         }
     }
 
-    // 3. Expanding Spatial Tear Shockwave Ring when jaws pry apart
-    if (rt.tearImpactEnv > 0.03) {
+    // 3. Expanding Platinum-Crimson Spatial Fracture Rings & Splinter Shards as the portal slowly wrenches open
+    if (isBack && rt.tearImpactEnv > 0.03) {
         const wProg = rt.isRiftEnter
-            ? Math.max(0, Math.min(1, (rt.fuPhase - 0.14) / 0.20))
-            : Math.max(0, Math.min(1, (rt.fuPhase - 0.13) / 0.18))
+            ? Math.max(0, Math.min(1, (rt.fuPhase - 0.27) / 0.22))
+            : Math.max(0, Math.min(1, (rt.fuPhase - 0.26) / 0.22))
         const wEase = easeOutCubic(wProg)
-        const wFade = (1 - wProg) * rt.tearImpactEnv
         for (let rIdx = 0; rIdx < 2; rIdx++) {
-            const lag = rIdx === 0 ? wEase : Math.max(0, wEase - 0.18) / 0.82
+            const lag = rIdx === 0 ? wEase : Math.max(0, wEase - 0.16) / 0.84
             if (lag <= 0.02) continue
-            const rx = (6 + lag * (19 - rIdx * 4)) * pxPerArt
-            const ry = (11 + lag * (28 - rIdx * 6)) * pxPerArt
-            const steps = Math.max(32, Math.round((rx + ry) * 1.2 / px))
-            const ringA = (1 - lag) * (rIdx === 0 ? 0.88 : 0.55) * rt.tearImpactEnv
+            const rx = (5.5 + lag * (22.5 - rIdx * 4.5)) * pxPerArt
+            const ry = (12.0 + lag * (33.0 - rIdx * 6.5)) * pxPerArt
+            const steps = Math.max(40, Math.round(((rx + ry) * 1.55) / px))
+            const ringA = (1 - lag) * (rIdx === 0 ? 0.92 : 0.60) * rt.tearImpactEnv
             for (let k = 0; k < steps; k++) {
                 const ang = (k / steps) * Math.PI * 2
                 const sx = riftSx + Math.cos(ang) * rx
                 const sy = riftSy + Math.sin(ang) * ry
-                if (inExposedFigureBox(sx, sy)) continue
-                const col = k % 4 === 0 ? "#FFF1F2" : k % 2 === 0 ? "#FB7185" : "#BE123C"
+                const col = rIdx === 0 ? (k % 3 === 0 ? "#FFFFFF" : k % 2 === 0 ? "#CBD5E1" : "#FF2A42") : k % 2 === 0 ? "#FB7185" : "#9F1239"
                 plotS(sx, sy, col, ringA)
             }
         }
+        // Bursting micro glass splinters fleeing the prying jaws
+        for (let sp = 0; sp < 14; sp++) {
+            const ang = (sp / 14) * Math.PI * 2 + 0.21
+            const dist = (4.5 + wEase * (15 + (sp % 3) * 4.5)) * pxPerArt
+            const sx = riftSx + Math.cos(ang) * dist * 0.78
+            const sy = riftSy + Math.sin(ang) * dist * 1.18
+            const spA = (1 - wEase) * rt.tearImpactEnv * 0.95
+            plotS(sx, sy, sp % 3 === 0 ? "#FFFFFF" : sp % 2 === 0 ? "#CBD5E1" : "#FF4D6D", spA)
+        }
     }
 
-    // 4. Open Rift Interior Parallax Stars, Edge Arcs, Mirror Glass Shards & 3D Doorway Ripples
+    // 4. Open Rift Continuous HD Beveled Crystal Jaws, Tearing Void Membrane Filaments, Shards & Anchors
     if (rt.riftOpenW > 0.04) {
-        const envAlpha = Math.min(1, rt.riftOpenW * 1.08)
+        const envAlpha = Math.min(1, rt.riftOpenW * 1.12)
 
-        // 4A. Interior Abyssal Cosmic Stars & Deep Vortex Arcs (respecting 3D figure occlusion!)
-        for (let st = 0; st < 18; st++) {
-            const yNorm = (hash(st, 3, 19) * 2 - 1) * 0.82
-            const dy = yNorm * DIM_CRACK_HALF_H
-            const [lLip, rLip] = getDimensionalRiftLips(dy, rt.riftOpenW)
-            const span = Math.max(0.2, rLip - lLip - 2.4)
-            if (span <= 0.4) continue
-            const xNorm = hash(st, 7, 29) * 2 - 1
-            const driftX = Math.sin(t * (1.8 + (st % 3) * 0.5) + st * 1.9) * span * 0.14
-            const ax = rt.riftX + (lLip + rLip) * 0.5 + xNorm * span * 0.42 + driftX
-            const ay = rt.riftY + dy
-            const sx = toScreenX(ax)
-            const sy = toScreenY(ay)
-            if (inExposedFigureBox(sx, sy)) continue
-            const twinkle = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * (5 + (st % 4) * 1.4) + st * 2.1))
-            if (st % 6 === 0) {
-                drawDiamondStarS(sx, sy, px * 2.1, "#FFF1F2", "#FDA4AF", twinkle * envAlpha * 0.85)
-            } else {
-                plotS(sx, sy, st % 2 === 0 ? "#FDA4AF" : "#CBD5E1", twinkle * envAlpha * 0.88)
+        // 4A. Interior Abyssal Pinpoints, Void Stars, Stretching Opening Filaments & Embers (back layer)
+        if (isBack) {
+            // Stretching luminous crimson-silver space-time membrane strands tearing apart while jaws slowly pry open
+            if (rt.riftOpenW > 0.05 && rt.riftOpenW < 0.78) {
+                const tearFade = Math.sin(Math.min(1, (rt.riftOpenW - 0.05) / 0.73) * Math.PI)
+                for (let f = 0; f < 7; f++) {
+                    const fDy = (-0.64 + (f / 6) * 1.28) * DIM_CRACK_HALF_H
+                    const [lLip, rLip] = getDimensionalRiftLips(fDy, rt.riftOpenW)
+                    const lxS = toScreenX(rt.riftX + lLip)
+                    const rxS = toScreenX(rt.riftX + rLip)
+                    const yS = toScreenY(rt.riftY + fDy)
+                    const bowY = Math.sin(t * 24 + f * 1.9) * px * 1.4
+                    const midXS = (lxS + rxS) * 0.5
+                    const fA = tearFade * 0.88
+                    drawSegS(lxS, yS, midXS, yS + bowY, f % 2 === 0 ? "#FFFFFF" : "#FF4D6D", "#9F1239", fA, 1.0, false)
+                    drawSegS(midXS, yS + bowY, rxS, yS, "#CBD5E1", "#FF2A42", fA, 1.0, false)
+                }
             }
-        }
 
-        // 4B. Crackling Edge Plasma Filaments racing smoothly up/down the torn aperture lips
-        for (const side of [-1, 1] as const) {
-            for (let arc = 0; arc < 2; arc++) {
-                const arcPhase = (t * (1.6 + arc * 0.55) + (side > 0 ? 0.37 : 0.0) + arc * 0.5) % 1
-                const centerYNorm = (arcPhase * 2 - 1) * 0.72
-                const arcA = Math.sin(arcPhase * Math.PI) * envAlpha * 0.92
-                if (arcA <= 0.05) continue
-                for (let seg = -3; seg <= 3; seg++) {
-                    const dy = (centerYNorm + seg * 0.06) * DIM_CRACK_HALF_H
-                    if (Math.abs(dy) >= DIM_CRACK_HALF_H - 1) continue
-                    const [lLip, rLip] = getDimensionalRiftLips(dy, rt.riftOpenW)
-                    const lipAx = rt.riftX + (side < 0 ? lLip : rLip) + side * 0.35
-                    const sx = toScreenX(lipAx)
-                    const sy = toScreenY(rt.riftY + dy)
-                    const segFade = 1 - Math.abs(seg) / 4
-                    plotS(sx, sy, Math.abs(seg) <= 1 ? "#FFF1F2" : "#FB7185", arcA * segFade)
+            for (let st = 0; st < 20; st++) {
+                const yNorm = (hash(st, 3, 19) * 2 - 1) * 0.80
+                const dy = yNorm * DIM_CRACK_HALF_H
+                const [lLip, rLip] = getDimensionalRiftLips(dy, rt.riftOpenW)
+                const span = Math.max(0.2, rLip - lLip - 2.0)
+                if (span <= 0.5) continue
+                const xNorm = hash(st, 7, 29) * 2 - 1
+                const driftX = Math.sin(t * (1.8 + (st % 3) * 0.45) + st * 1.9) * span * 0.14
+                const ax = rt.riftX + (lLip + rLip) * 0.5 + xNorm * span * 0.38 + driftX
+                const ay = rt.riftY + dy
+                const sx = toScreenX(ax)
+                const sy = toScreenY(ay)
+                const twinkle = 0.38 + 0.62 * (0.5 + 0.5 * Math.sin(t * (5.2 + (st % 4) * 1.4) + st * 2.1))
+                if (st % 5 === 0) {
+                    drawDiamondStarS(sx, sy, px * 2.2, "#FFFFFF", "#FF2A42", twinkle * envAlpha * 0.88)
+                } else {
+                    plotS(sx, sy, st % 2 === 0 ? "#FB7185" : "#E2E8F0", twinkle * envAlpha * 0.84)
+                }
+            }
+
+            // Directional crimson-silver abyssal sparks drifting outward (enter) or pulled inward (exit)
+            if (rt.riftOpenW > 0.25) {
+                for (let em = 0; em < 12; em++) {
+                    const rawU = (t * 0.65 + em * 0.083) % 1
+                    const flowU = rt.isRiftExit ? 1 - rawU : rawU
+                    const side: -1 | 1 = em % 2 === 0 ? -1 : 1
+                    const dyBase = (hash(em, 17, 43) * 2 - 1) * DIM_CRACK_HALF_H * 0.72
+                    const [lLip, rLip] = getDimensionalRiftLips(dyBase, rt.riftOpenW)
+                    const lipAx = rt.riftX + (side < 0 ? lLip : rLip)
+                    const spanOut = (0.4 + flowU * (8.5 + (em % 3) * 2.5)) * side
+                    const ex = toScreenX(lipAx + spanOut)
+                    const ey = toScreenY(rt.riftY + dyBase - flowU * 3.2 + Math.sin(rawU * Math.PI * 2 + em) * 1.3)
+                    const eA = Math.sin(rawU * Math.PI) * envAlpha * 0.88
+                    plotS(ex, ey, em % 3 === 0 ? "#FFFFFF" : "#FF4D6D", eA)
+                    plotS(ex - side * px * 0.9, ey + px * 0.4, "#9F1239", eA * 0.62)
                 }
             }
         }
 
-        // 4C. 3D Threshold Ripples on the active doorway overlap lip when Sovereign steps through
-        if (!rt.figureHiddenInRift && !rt.figureSteppedFree) {
-            const clipSide: -1 | 1 = (rt.isRiftEnter ? -life.flyerDir : life.flyerDir) >= 0 ? 1 : -1
-            for (let rp = 0; rp < 5; rp++) {
-                const rpU = (t * 2.6 + rp * 0.21) % 1
-                const dy = -12 + rp * 6 + Math.sin(t * 7 + rp) * 1.5
+        // 4B. Continuous Razor-Crisp HD Crystal Jaw Bevels (front doorway lip over figure during pass-through; all other lips in back!)
+        const isDoorwayActive = !rt.figureHiddenInRift && !rt.figureSteppedFree
+        const stepDy = Math.max(0.45, (px / pxPerArt) * 1.05)
+        let prevY = -DIM_CRACK_HALF_H
+        const [initL, initR] = getDimensionalRiftLips(prevY, rt.riftOpenW)
+        let prevLx = toScreenX(rt.riftX + initL)
+        let prevRx = toScreenX(rt.riftX + initR)
+        let prevSy = toScreenY(rt.riftY + prevY)
+
+        for (let dy = -DIM_CRACK_HALF_H + stepDy; dy <= DIM_CRACK_HALF_H + 0.01; dy += stepDy) {
+            const cDy = Math.min(DIM_CRACK_HALF_H, dy)
+            const [lLip, rLip] = getDimensionalRiftLips(cDy, rt.riftOpenW)
+            const yFrac = Math.abs(cDy) / DIM_CRACK_HALF_H
+            const curSy = toScreenY(rt.riftY + cDy)
+
+            for (const side of [-1, 1] as const) {
+                const curSx = toScreenX(rt.riftX + (side < 0 ? lLip : rLip))
+                const prevSx = side < 0 ? prevLx : prevRx
+                const isFrontDoorwayLip = isDoorwayActive && side === activeClipSide
+
+                if ((isFront && isFrontDoorwayLip) || (isBack && !isFrontDoorwayLip)) {
+                    const pulseWave = Math.sin(cDy * 0.85 - t * 10.2 * side)
+                    const outerRimCol = yFrac > 0.70 || pulseWave > 0.42 ? "#FFFFFF" : side < 0 ? "#E2E8F0" : "#CBD5E1"
+                    const innerGlowCol = pulseWave > 0.20 ? "#FF2A42" : "#9F1239"
+
+                    // Outer dark obsidian glass depth frame
+                    drawSegS(prevSx + side * px * 1.5, prevSy, curSx + side * px * 1.5, curSy, "#040508", "#0A0D14", envAlpha * 0.84, 1.0, false)
+                    // Razor-bright platinum-silver continuous bevel rim
+                    drawSegS(prevSx, prevSy, curSx, curSy, "#FFFFFF", outerRimCol, envAlpha * (isFrontDoorwayLip ? 1.0 : 0.96), 1.1, false)
+                    // Inner crimson reality-tear plasma lining
+                    drawSegS(prevSx - side * px, prevSy, curSx - side * px, curSy, innerGlowCol, "#690E22", envAlpha * 0.90, 1.0, false)
+
+                    // Mirror-glass triangular refraction gleam on prominent outward crystal fang peaks
+                    const fangSpan = side < 0 ? -(curSx - toScreenX(rt.riftX)) : curSx - toScreenX(rt.riftX)
+                    if (fangSpan > 5 * pxPerArt && Math.abs(cDy) < DIM_CRACK_HALF_H * 0.78 && Math.abs(pulseWave) > 0.86) {
+                        plotS(curSx - side * px * 2.0, curSy, "#460B1A", envAlpha * 0.65)
+                    }
+                }
+
+                if (side < 0) prevLx = curSx
+                else prevRx = curSx
+            }
+            prevSy = curSy
+        }
+
+        // 4C. Needle-Tip Spatial Anchor Diamonds, Axis Spires & Sovereign Seal Brackets flanking the waist (back layer)
+        if (isBack) {
+            const tipBreath = 0.80 + 0.20 * Math.sin(t * 5.6)
+            for (const tSign of [-1, 1] as const) {
+                const tipDy = tSign * DIM_CRACK_HALF_H
+                const tipAx = rt.riftX + getDimensionalCrackSpineDx(tipDy)
+                const tx = toScreenX(tipAx)
+                const ty = toScreenY(rt.riftY + tipDy)
+                const anchorScale = Math.min(1, rt.riftOpenW * 1.25)
+                drawDiamondStarS(tx, ty, px * 3.4 * anchorScale, "#FFFFFF", "#FF2A42", envAlpha * tipBreath)
+                drawSegS(tx, ty, tx, ty + tSign * (5.5 * anchorScale) * pxPerArt, "#FFFFFF", "#9F1239", envAlpha * tipBreath * 0.78, 1.0, false)
+            }
+            if (rt.riftOpenW > 0.40) {
+                const sealA = ((rt.riftOpenW - 0.40) / 0.60) * envAlpha * 0.82
+                for (const bSide of [-1, 1] as const) {
+                    const [lMid, rMid] = getDimensionalRiftLips(0, rt.riftOpenW)
+                    const waistEdge = bSide < 0 ? lMid : rMid
+                    const bx = toScreenX(rt.riftX + waistEdge + bSide * 4.0)
+                    const by = riftSy
+                    const chevH = 6.2 * pxPerArt
+                    drawSegS(bx, by - chevH, bx + bSide * 2.5 * pxPerArt, by, "#FFFFFF", "#FF2A42", sealA, 1.05, true)
+                    drawSegS(bx + bSide * 2.5 * pxPerArt, by, bx, by + chevH, "#CBD5E1", "#9F1239", sealA, 1.05, true)
+                    drawDiamondStarS(bx + bSide * 4.2 * pxPerArt, by, px * 2.0, "#FFFFFF", "#FF2A42", sealA * 0.92)
+                }
+            }
+        }
+
+        // 4D. 3D Doorway Threshold Membrane Slice Sparks when Sovereign steps through the portal (front layer)
+        if (isFront && isDoorwayActive) {
+            for (let rp = 0; rp < 10; rp++) {
+                const rpU = (t * 3.1 + rp * 0.10) % 1
+                const dy = -15 + rp * 3.3 + Math.sin(t * 8.2 + rp) * 1.1
                 const [lLip, rLip] = getDimensionalRiftLips(dy, rt.riftOpenW)
-                const lipAx = rt.riftX + (clipSide < 0 ? lLip : rLip)
-                const sx = toScreenX(lipAx + clipSide * (0.4 + rpU * 2.2))
+                const lipAx = rt.riftX + (activeClipSide < 0 ? lLip : rLip)
+                const sx = toScreenX(lipAx + activeClipSide * (0.1 + rpU * 2.6))
                 const sy = toScreenY(rt.riftY + dy)
-                const rA = Math.sin(rpU * Math.PI) * envAlpha * 0.86
-                plotS(sx, sy, rp % 2 === 0 ? "#FFF1F2" : "#FDA4AF", rA)
-                plotS(sx + clipSide * px, sy + px, "#BE123C", rA * 0.58)
+                const rA = Math.sin(rpU * Math.PI) * envAlpha * 0.96
+                plotS(sx, sy, rp % 2 === 0 ? "#FFFFFF" : "#FF4D6D", rA)
+                plotS(sx + activeClipSide * px, sy + px * 0.5, "#9F1239", rA * 0.70)
             }
         }
 
-        // 4D. 10 Faceted Reality-Mirror Obsidian Shards peeling & orbiting along the outer tear rim
-        for (let sh = 0; sh < 10; sh++) {
-            const lifeU = (t * 0.42 + sh * 0.13) % 1
-            const side: -1 | 1 = sh % 2 === 0 ? -1 : 1
-            const dyBase = (hash(sh, 11, 7) * 2 - 1) * (DIM_CRACK_HALF_H * 0.78)
-            const [lLip, rLip] = getDimensionalRiftLips(dyBase, rt.riftOpenW)
-            const edgeAx = rt.riftX + (side < 0 ? lLip : rLip)
-            const driftOut = 2.8 + lifeU * (6.2 + (sh % 3) * 1.8)
-            const cx = toScreenX(edgeAx + side * driftOut)
-            const cy = toScreenY(rt.riftY + dyBase + Math.sin(lifeU * Math.PI * 2 + sh) * 2.2 - lifeU * 2.5)
-            if (inExposedFigureBox(cx, cy)) continue
+        // 4E. 14 Faceted Obsidian-Silver Mirror Glass Shards peeling off the torn portal rim (back layer)
+        if (isBack) {
+            for (let sh = 0; sh < 14; sh++) {
+                const lifeU = (t * 0.40 + sh * 0.092) % 1
+                const side: -1 | 1 = sh % 2 === 0 ? -1 : 1
+                const dyBase = (hash(sh, 11, 7) * 2 - 1) * (DIM_CRACK_HALF_H * 0.80)
+                const [lLip, rLip] = getDimensionalRiftLips(dyBase, rt.riftOpenW)
+                const edgeAx = rt.riftX + (side < 0 ? lLip : rLip)
+                const driftOut = 2.2 + lifeU * (7.8 + (sh % 3) * 2.0)
+                const cx = toScreenX(edgeAx + side * driftOut)
+                const cy = toScreenY(rt.riftY + dyBase + Math.sin(lifeU * Math.PI * 2 + sh) * 2.1 - lifeU * 3.0)
 
-            const shAlpha = Math.sin(lifeU * Math.PI) * envAlpha * 0.92
-            if (shAlpha <= 0.05) continue
-            const rot = sh * 1.3 + t * (side * 2.1 + (sh % 3) * 0.5)
-            const sRad = (1.9 + (sh % 3) * 0.75) * pxPerArt
-            const v0x = cx + Math.cos(rot) * sRad * 1.25
-            const v0y = cy + Math.sin(rot) * sRad * 1.25
-            const v1x = cx + Math.cos(rot + 2.2) * sRad * 0.85
-            const v1y = cy + Math.sin(rot + 2.2) * sRad * 0.85
-            const v2x = cx + Math.cos(rot - 2.1) * sRad * 0.95
-            const v2y = cy + Math.sin(rot - 2.1) * sRad * 0.95
+                const shAlpha = Math.sin(lifeU * Math.PI) * envAlpha * 0.95
+                if (shAlpha <= 0.05) continue
+                const rot = sh * 1.3 + t * (side * 2.0 + (sh % 3) * 0.45)
+                const sRad = (1.7 + (sh % 3) * 0.78) * pxPerArt
+                const v0x = cx + Math.cos(rot) * sRad * 1.42
+                const v0y = cy + Math.sin(rot) * sRad * 1.42
+                const v1x = cx + Math.cos(rot + 2.05) * sRad * 0.82
+                const v1y = cy + Math.sin(rot + 2.05) * sRad * 0.82
+                const v2x = cx + Math.cos(rot - 2.18) * sRad * 0.98
+                const v2y = cy + Math.sin(rot - 2.18) * sRad * 0.98
 
-            ctx.globalAlpha = shAlpha * 0.86
-            ctx.fillStyle = sh % 3 === 0 ? "#06070A" : "#181C22"
-            ctx.beginPath()
-            ctx.moveTo(snap(v0x), snap(v0y))
-            ctx.lineTo(snap(v1x), snap(v1y))
-            ctx.lineTo(snap(v2x), snap(v2y))
-            ctx.closePath()
-            ctx.fill()
+                ctx.globalAlpha = shAlpha * 0.92
+                ctx.fillStyle = sh % 3 === 0 ? "#05070B" : "#111722"
+                ctx.beginPath()
+                ctx.moveTo(snap(v0x), snap(v0y))
+                ctx.lineTo(snap(v1x), snap(v1y))
+                ctx.lineTo(snap(v2x), snap(v2y))
+                ctx.closePath()
+                ctx.fill()
 
-            const edgeCol = sh % 3 === 0 ? "#FFF1F2" : "#FB7185"
-            drawSegS(v0x, v0y, v1x, v1y, edgeCol, "#9F1239", shAlpha, 0.95)
-            drawSegS(v1x, v1y, v2x, v2y, "#BE123C", edgeCol, shAlpha * 0.75, 0.9)
-            drawSegS(v2x, v2y, v0x, v0y, "#FFF1F2", edgeCol, shAlpha, 0.95)
+                drawSegS(v0x, v0y, v1x, v1y, "#FFFFFF", "#CBD5E1", shAlpha, 1.0, false)
+                drawSegS(v1x, v1y, v2x, v2y, "#9F1239", "#690E22", shAlpha * 0.82, 0.9, false)
+                drawSegS(v2x, v2y, v0x, v0y, "#F8FAFC", "#FF2A42", shAlpha, 1.0, false)
+            }
         }
     }
 
-    // 5. Exit Summoning Rune Ring & Spiraling Abyssal Pull Trails
+    // 5. Exit Dual Counter-Rotating Summon Mandala, Braided Fracture Tethers & Gravity Pull Ribbons
     if (rt.isRiftExit) {
-        if (rt.fuPhase < 0.36) {
-            const sumA = Math.sin(Math.min(1, rt.fuPhase / 0.36) * Math.PI) * 0.92
+        if (isFront && rt.fuPhase < 0.50) {
+            const sumA = Math.sin(Math.min(1, rt.fuPhase / 0.50) * Math.PI) * 0.98
             const d: 1 | -1 = life.flyerDir >= 0 ? 1 : -1
-            const handSx = figSx + d * 4.5 * pxPerArt
-            const handSy = figSy - 3.5 * pxPerArt
-            const ringR = (3.4 + Math.sin(t * 9) * 0.35) * pxPerArt
-            for (let k = 0; k < 16; k++) {
-                const ang = (k / 16) * Math.PI * 2 + t * 4.8
-                plotS(
-                    handSx + Math.cos(ang) * ringR,
-                    handSy + Math.sin(ang) * ringR,
-                    k % 4 === 0 ? "#FFF1F2" : k % 2 === 0 ? "#FB7185" : "#BE123C",
-                    sumA * 0.85
+            const handSx = figSx + d * 4.8 * pxPerArt
+            const handSy = figSy - 3.6 * pxPerArt
+            const outerR = (4.6 + Math.sin(t * 9) * 0.35) * pxPerArt
+            const innerR = (2.8 + Math.cos(t * 9) * 0.25) * pxPerArt
+            // Outer rotating platinum-crimson diamond frame + inner counter-rotating crimson square seal
+            for (let k = 0; k < 4; k++) {
+                const a0 = (k / 4) * Math.PI * 2 + t * 3.8
+                const a1 = ((k + 1) / 4) * Math.PI * 2 + t * 3.8
+                drawSegS(
+                    handSx + Math.cos(a0) * outerR,
+                    handSy + Math.sin(a0) * outerR,
+                    handSx + Math.cos(a1) * outerR,
+                    handSy + Math.sin(a1) * outerR,
+                    "#FFFFFF",
+                    "#CBD5E1",
+                    sumA * 0.92,
+                    1.0,
+                    false
+                )
+                const b0 = (k / 4) * Math.PI * 2 - t * 4.5 + Math.PI * 0.25
+                const b1 = ((k + 1) / 4) * Math.PI * 2 - t * 4.5 + Math.PI * 0.25
+                drawSegS(
+                    handSx + Math.cos(b0) * innerR,
+                    handSy + Math.sin(b0) * innerR,
+                    handSx + Math.cos(b1) * innerR,
+                    handSy + Math.sin(b1) * innerR,
+                    "#FF4D6D",
+                    "#9F1239",
+                    sumA * 0.88,
+                    1.0,
+                    false
                 )
             }
-            drawDiamondStarS(handSx, handSy, px * 2.8, "#FFF1F2", "#FB7185", sumA)
+            drawDiamondStarS(handSx, handSy, px * 3.2, "#FFFFFF", "#FF4D6D", sumA)
+            // Twin braided dimensional tethers snapping from gauntlet seal to spread fracture cracks & pry the portal open
+            if (rt.fuPhase >= 0.03) {
+                const tProg = Math.min(1, (rt.fuPhase - 0.03) / 0.14)
+                const targX = handSx + (riftSx - handSx) * tProg
+                const targY = handSy + (riftSy - handSy) * tProg
+                const midX = (handSx + targX) * 0.5
+                const midY = (handSy + targY) * 0.5 + Math.sin(t * 28) * 2.4 * pxPerArt
+                const midY2 = (handSy + targY) * 0.5 - Math.cos(t * 24) * 2.0 * pxPerArt
+                drawSegS(handSx, handSy, midX, midY, "#FFFFFF", "#CBD5E1", sumA * 0.92, 1.15, false)
+                drawSegS(midX, midY, targX, targY, "#F8FAFC", "#FF2A42", sumA * 0.92, 1.15, false)
+                drawSegS(handSx, handSy, midX, midY2, "#FF4D6D", "#9F1239", sumA * 0.72, 1.0, false)
+                drawSegS(midX, midY2, targX, targY, "#FF2A42", "#CBD5E1", sumA * 0.72, 1.0, false)
+            }
         }
-        if (rt.fuPhase >= 0.25 && rt.fuPhase < 0.68) {
-            const vacU = (rt.fuPhase - 0.25) / 0.43
-            const vacA = Math.sin(vacU * Math.PI) * 0.90
-            for (let p = 0; p < 14; p++) {
-                const pp = (t * 2.1 + p * 0.143) % 1
-                const a0 = (p / 14) * Math.PI * 2 + pp * 2.4
-                const rad = (1 - easeOutCubic(pp)) * 22 * pxPerArt
-                const sx = riftSx + Math.cos(a0) * rad * 0.86
-                const sy = riftSy + Math.sin(a0) * rad * 1.15
-                if (inExposedFigureBox(sx, sy)) continue
-                const tailRad = Math.min(24 * pxPerArt, rad + 3.2 * pxPerArt)
-                const tx = riftSx + Math.cos(a0 - 0.16) * tailRad * 0.86
-                const ty = riftSy + Math.sin(a0 - 0.16) * tailRad * 1.15
+        if (isBack && rt.fuPhase >= 0.45 && rt.fuPhase < 0.78) {
+            const vacU = (rt.fuPhase - 0.45) / 0.33
+            const vacA = Math.sin(vacU * Math.PI) * 0.95
+            for (let p = 0; p < 18; p++) {
+                const pp = (t * 2.25 + p * 0.111) % 1
+                const a0 = (p / 18) * Math.PI * 2 + pp * 2.6
+                const rad = (1 - easeOutCubic(pp)) * 24 * pxPerArt
+                const sx = riftSx + Math.cos(a0) * rad * 0.82
+                const sy = riftSy + Math.sin(a0) * rad * 1.18
+                const tailRad = Math.min(26 * pxPerArt, rad + 4.2 * pxPerArt)
+                const tx = riftSx + Math.cos(a0 - 0.21) * tailRad * 0.82
+                const ty = riftSy + Math.sin(a0 - 0.21) * tailRad * 1.18
                 const mA = Math.sin(pp * Math.PI) * vacA
-                drawSegS(tx, ty, sx, sy, p % 3 === 0 ? "#FFF1F2" : "#FB7185", "#9F1239", mA * 0.88, 0.9)
+                drawSegS(tx, ty, sx, sy, p % 3 === 0 ? "#FFFFFF" : p % 2 === 0 ? "#FF4D6D" : "#CBD5E1", "#9F1239", mA * 0.90, 0.95, false)
             }
         }
     }
 
-    // 6. Contracting Void Collapse Ring (clean seal without blinding flash lines)
-    if (rt.snapCloseEnv > 0.03) {
+    // 6. Contracting Diamond Spatial Seal Collapse & Vertical Singularity Afterimage (always behind figure)
+    if (isBack && rt.snapCloseEnv > 0.03) {
         const snapP = rt.isRiftEnter
-            ? Math.max(0, Math.min(1, (rt.fuPhase - 0.635) / 0.19))
-            : Math.max(0, Math.min(1, (rt.fuPhase - 0.645) / 0.19))
-        const collapseR = (1 - easeOutCubic(snapP)) * 14 * pxPerArt
-        const cA = rt.snapCloseEnv * 0.85
-        if (collapseR > px * 1.5) {
-            const cSteps = Math.max(18, Math.round((collapseR * 6.2) / px))
-            for (let k = 0; k < cSteps; k++) {
-                const ang = (k / cSteps) * Math.PI * 2 + snapP * 2.2
-                plotS(
-                    riftSx + Math.cos(ang) * collapseR * 0.88,
-                    riftSy + Math.sin(ang) * collapseR * 1.15,
-                    k % 3 === 0 ? "#FDA4AF" : "#BE123C",
-                    cA * 0.80
-                )
-            }
+            ? Math.max(0, Math.min(1, (rt.fuPhase - 0.755) / 0.16))
+            : Math.max(0, Math.min(1, (rt.fuPhase - 0.765) / 0.15))
+        const easeSnap = easeOutCubic(snapP)
+        const collapseRx = (1 - easeSnap) * 13 * pxPerArt
+        const collapseRy = (1 - easeSnap) * 20 * pxPerArt
+        const cA = rt.snapCloseEnv * 0.96
+        if (collapseRx > px * 1.2) {
+            drawSegS(riftSx, riftSy - collapseRy, riftSx + collapseRx, riftSy, "#FFFFFF", "#FF2A42", cA, 1.0, false)
+            drawSegS(riftSx + collapseRx, riftSy, riftSx, riftSy + collapseRy, "#CBD5E1", "#9F1239", cA, 1.0, false)
+            drawSegS(riftSx, riftSy + collapseRy, riftSx - collapseRx, riftSy, "#FFFFFF", "#FF2A42", cA, 1.0, false)
+            drawSegS(riftSx - collapseRx, riftSy, riftSx, riftSy - collapseRy, "#CBD5E1", "#9F1239", cA, 1.0, false)
         }
+        // Lingering vertical suture afterimage scar & final pinpoint flash as reality seals shut
+        const scarH = (1 - easeSnap * 0.65) * DIM_CRACK_HALF_H * 0.85 * pxPerArt
+        drawSegS(riftSx, riftSy - scarH, riftSx, riftSy + scarH, "#FFFFFF", "#FF2A42", cA * 0.72, 1.0, false)
+        drawDiamondStarS(riftSx, riftSy, px * (2.8 + (1 - snapP) * 3.0), "#FFFFFF", "#FF2A42", cA * (0.72 + snapP * 0.28))
     }
 
     ctx.restore()
@@ -39114,170 +39989,58 @@ function drawBloodSkyCreature(
     const getCrackSpineDx = getDimensionalCrackSpineDx
     const getRiftLips = getDimensionalRiftLips
 
-    // 6 sleek, well-spaced reality fracture branches so thin cracks never clump into pixel mush
-    const CRACK_BRANCHES: ReadonlyArray<{
-        anchorDy: number
-        side: -1 | 0 | 1
-        tipDx: number
-        tipDy: number
-        seed: number
-        hot: boolean
-    }> = [
-        { anchorDy: -CRACK_HALF_H + 3, side: 0, tipDx: -2.4, tipDy: -CRACK_HALF_H - 8.5, seed: 1.4, hot: true },
-        { anchorDy: CRACK_HALF_H - 3, side: 0, tipDx: 2.2, tipDy: CRACK_HALF_H + 8.5, seed: 2.9, hot: true },
-        { anchorDy: -13, side: -1, tipDx: -14.0, tipDy: -21.5, seed: 4.3, hot: true },
-        { anchorDy: -10, side: 1, tipDx: 14.5, tipDy: -18.0, seed: 5.7, hot: false },
-        { anchorDy: 4, side: -1, tipDx: -15.5, tipDy: 10.5, seed: 7.4, hot: true },
-        { anchorDy: 9, side: 1, tipDx: 14.0, tipDy: 18.5, seed: 9.8, hot: false },
-    ]
-
-    const drawCrackSegment = (
-        x0: number,
-        y0: number,
-        x1: number,
-        y1: number,
-        seed: number,
-        prog: number,
-        alpha: number,
-        glowHot: boolean
-    ) => {
-        if (prog <= 0.02 || alpha <= 0.02) return
-        const R = RIFT_PALETTE
-        const steps = Math.max(4, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.4))
-        const maxS = Math.max(1, Math.round(steps * Math.min(1, prog)))
-        let prevX = Math.round(x0)
-        let prevY = Math.round(y0)
-        for (let s = 1; s <= maxS; s++) {
-            const f = s / steps
-            const env = Math.sin(f * Math.PI)
-            const jitter =
-                (Math.sin(f * 10.5 + seed * 2.1) * 1.15 + Math.cos(f * 19.0 - seed * 1.4) * 0.55) * env
-            const nx = Math.round(x0 + (x1 - x0) * f + jitter)
-            const ny = Math.round(y0 + (y1 - y0) * f + Math.sin(f * 7.5 + seed) * 0.50 * env)
-            const spanSteps = Math.max(1, Math.abs(nx - prevX), Math.abs(ny - prevY))
-            for (let k = 0; k <= spanSteps; k++) {
-                const kf = k / spanSteps
-                const px = Math.round(prevX + (nx - prevX) * kf)
-                const py = Math.round(prevY + (ny - prevY) * kf)
-                const segAlpha = alpha * (1 - f * 0.56)
-                if (f < 0.72) {
-                    blendSkyPx(px + 1, py + 1, R.abyssCore, segAlpha * 0.42)
-                }
-                const lineCol =
-                    glowHot && f < 0.42
-                        ? R.whiteHot
-                        : f < 0.65
-                          ? R.roseSpark
-                          : f < 0.85
-                            ? R.abyssMagenta
-                            : R.abyssViolet
-                blendSkyPx(px, py, lineCol, segAlpha)
-            }
-            prevX = nx
-            prevY = ny
-        }
-    }
-
     const drawDimensionalRiftBack = () => {
         if (!isRiftActive || crackAlpha <= 0.02) return
         const R = RIFT_PALETTE
 
-        // 1. Central space-time fracture spine when cleaving open or healing shut
-        if (riftOpenW < 0.96) {
+        // Subtle dark space-time cleave shadow before the jaws pry open (crisp HD cut draws on top)
+        if (riftOpenW <= 0.02) {
             const spineSpan = Math.round(CRACK_HALF_H * crackDrawProg)
             for (let dy = -spineSpan; dy <= spineSpan; dy++) {
                 const sx = Math.round(riftX + getCrackSpineDx(dy))
                 const py = riftY + dy
-                const tipDist = Math.abs(dy) / (CRACK_HALF_H + 2)
-                const tipFade = 1 - tipDist * 0.48
-                const cAlpha = crackAlpha * tipFade
-                blendSkyPx(sx - 1, py, R.abyssCore, cAlpha * 0.68)
-                blendSkyPx(sx + 1, py, tipDist < 0.55 ? R.abyssMagenta : R.abyssViolet, cAlpha * 0.55)
-                blendSkyPx(sx, py, tipDist < 0.48 ? R.whiteHot : tipDist < 0.80 ? R.rimHot : R.roseSpark, cAlpha)
+                const tipFade = 1 - Math.abs(dy) / (CRACK_HALF_H + 2)
+                blendSkyPx(sx, py, R.voidDeep, crackAlpha * tipFade * 0.82)
             }
+            return
         }
 
-        // 2. Crisp branching fractures snapping from the torn aperture lips
-        const branchProg = Math.max(0, Math.min(1, (crackDrawProg - 0.16) / 0.84))
-        if (branchProg > 0.02) {
-            for (const br of CRACK_BRANCHES) {
-                const [lLip, rLip] = getRiftLips(br.anchorDy, riftOpenW)
-                const anchorX =
-                    br.side === 0
-                        ? riftX + getCrackSpineDx(br.anchorDy)
-                        : br.side < 0
-                          ? riftX + lLip
-                          : riftX + rLip
-                const anchorY = riftY + br.anchorDy
-                const tipX = riftX + br.tipDx
-                const tipY = riftY + br.tipDy
-                drawCrackSegment(anchorX, anchorY, tipX, tipY, br.seed, branchProg, crackAlpha * 0.88, br.hot)
-            }
-        }
-
-        if (riftOpenW <= 0.02) return
-
-        // 3. Dimensional tear cavity: razor-bright bevel lip -> swirling crimson-violet tunnel -> starlit obsidian void
-        const envAlpha = Math.min(1, Math.max(riftOpenW * 1.18, crackAlpha * 0.85))
-        const starPhase = Math.floor(t * 4.5)
+        // Deep abyssal singularity core & smooth crimson event-horizon edges behind the Sovereign figure
+        const envAlpha = Math.min(1, Math.max(riftOpenW * 1.15, crackAlpha * 0.85))
         for (let dy = -CRACK_HALF_H; dy <= CRACK_HALF_H; dy++) {
             const py = riftY + dy
             const [leftLip, rightLip] = getRiftLips(dy, riftOpenW)
             const halfSpan = Math.max(0.5, (rightLip - leftLip) * 0.5)
             const midX = (leftLip + rightLip) * 0.5
-            const yFrac = Math.abs(dy) / CRACK_HALF_H
             const yN = dy / CRACK_HALF_H
 
-            const scanMin = Math.floor(leftLip - 4)
-            const scanMax = Math.ceil(rightLip + 4)
+            const scanMin = Math.floor(leftLip - 2.2)
+            const scanMax = Math.ceil(rightLip + 2.2)
             for (let dx = scanMin; dx <= scanMax; dx++) {
                 const px = riftX + dx
                 const edgeDist = Math.min(dx - leftLip, rightLip - dx)
 
                 if (edgeDist < 0) {
-                    // Tight outer dark amethyst warp distortion hugging the torn glass boundary
                     const outDist = -edgeDist
-                    if (outDist <= 3.0) {
-                        const waveBand = Math.sin(outDist * 2.4 - t * 8.5 + dy * 0.35)
-                        if (waveBand > -0.15) {
-                            const auraFade = (1 - outDist / 3.0) * envAlpha * riftOpenW
-                            blendSkyPx(
-                                px,
-                                py,
-                                outDist < 1.5 ? R.abyssViolet : R.rippleOuter,
-                                auraFade * (outDist < 1.5 ? 0.64 : 0.38)
-                            )
-                        }
+                    if (outDist <= 2.0) {
+                        const haloFade = (1 - outDist / 2.0) * envAlpha * riftOpenW
+                        blendSkyPx(px, py, R.voidDeep, haloFade * 0.56)
                     }
                     continue
                 }
 
-                const lipWidth = 0.95 + Math.max(0, 0.45 - yFrac) * 0.45
-                if (edgeDist <= lipWidth) {
-                    const isHotEdge = edgeDist <= 0.68 || yFrac > 0.78 || Math.sin(dy * 1.35 + t * 14) > 0.58
-                    blendSkyPx(px, py, isHotEdge ? R.whiteHot : R.rimHot, envAlpha * 0.98)
-                } else if (edgeDist <= lipWidth + 1.0) {
-                    const isMagentaRidge = Math.cos(dy * 1.1 - t * 9) > 0.35
-                    blendSkyPx(px, py, isMagentaRidge ? R.abyssMagenta : R.rimMain, envAlpha * 0.90)
-                } else {
-                    const nxVoid = (dx - midX) / Math.max(1, halfSpan)
-                    const radialDist = Math.min(1.2, Math.hypot(nxVoid, yN * 0.85))
-                    const swirlAng = Math.atan2(yN, nxVoid)
-                    const swirlBand = Math.sin(swirlAng * 3.0 + radialDist * 6.5 - t * 6.8)
-                    const starCell = ((dx * 17 + dy * 31 + 11) & 31)
-                    const twinkle = starCell === 0 && radialDist < 0.70 && ((dx + dy + starPhase) & 3) === 0
-                    let col = R.abyssCore
-                    if (twinkle) {
-                        col = (dx & 1) === 0 ? R.rimHot : R.roseSpark
-                    } else if (radialDist < 0.44) {
-                        col = swirlBand > 0.72 ? R.abyssViolet : R.abyssCore
-                    } else if (radialDist < 0.76) {
-                        col = swirlBand > 0.35 ? R.abyssPlum : swirlBand > -0.25 ? R.abyssViolet : R.voidDeep
-                    } else {
-                        col = swirlBand > 0.18 ? R.magMid : R.abyssPlum
-                    }
-                    blendSkyPx(px, py, col, envAlpha * 0.97)
+                const nxVoid = (dx - midX) / Math.max(1, halfSpan)
+                const radialDist = Math.min(1.1, Math.hypot(nxVoid, yN * 0.90))
+                const streak = Math.sin(Math.atan2(yN, nxVoid) * 5.0 - t * 5.2 + radialDist * 4.5)
+                let col = R.voidDeep
+                if (edgeDist <= 1.25) {
+                    col = R.magDark
+                } else if (radialDist > 0.72) {
+                    col = streak > 0.35 ? R.magMid : R.abyssPlum
+                } else if (radialDist > 0.45) {
+                    col = streak > 0.58 ? R.abyssPlum : R.abyssCore
                 }
+                blendSkyPx(px, py, col, envAlpha * 0.99)
             }
         }
     }
@@ -39287,25 +40050,24 @@ function drawBloodSkyCreature(
         const R = RIFT_PALETTE
         const envAlpha = Math.min(1, riftOpenW * 1.1)
 
-        // Draw crisp occluding front lip ONLY on the side the figure passes behind (true 3D doorway overlap)
+        // Occlude the doorway plane with dark abyssal shadow on the back half while HD bevel draws crisp on top
         if (!figureHiddenInRift && !figureSteppedFree) {
             const clipSide: -1 | 1 = (isRiftEnter ? -life.flyerDir : life.flyerDir) >= 0 ? 1 : -1
             for (let dy = -CRACK_HALF_H + 2; dy <= CRACK_HALF_H - 2; dy++) {
                 const [leftLip, rightLip] = getRiftLips(dy, riftOpenW)
                 const lipX = Math.round(riftX + (clipSide < 0 ? leftLip : rightLip))
                 const py = riftY + dy
-                const yFrac = Math.abs(dy) / CRACK_HALF_H
-                blendSkyPx(lipX, py, yFrac > 0.65 ? R.rimHot : R.whiteHot, envAlpha * 0.96)
-                blendSkyPx(lipX + clipSide, py, R.roseSpark, envAlpha * 0.68)
+                blendSkyPx(lipX, py, R.whiteHot, envAlpha * 0.90)
+                blendSkyPx(lipX + clipSide, py, R.voidDeep, envAlpha * 0.70)
             }
         }
     }
 
     drawDimensionalRiftBack()
 
-    // Roaring crimson neck-flame flare igniting inside the abyssal tear right before the headless Dullahan steps through
-    if (isRiftEnter && fuPhase >= 0.16 && fuPhase < 0.28 && riftOpenW > 0.15) {
-        const flameFlash = Math.sin(((fuPhase - 0.16) / 0.12) * Math.PI)
+    // Roaring crimson neck-flame flare igniting inside the wide-open abyssal portal right before Sovereign steps through
+    if (isRiftEnter && fuPhase >= 0.41 && fuPhase < 0.52 && riftOpenW > 0.35) {
+        const flameFlash = Math.sin(((fuPhase - 0.41) / 0.11) * Math.PI)
         const fBaseY = Math.round(riftY - 9)
         const fShift = life.flyerDir
         blendSkyPx(riftX + fShift, fBaseY, C.eyeBlaze, flameFlash)
@@ -39322,8 +40084,8 @@ function drawBloodSkyCreature(
         ? 0
         : isRiftActive
           ? isRiftEnter
-              ? Math.max(0, Math.min(1, (fuPhase - 0.36) / 0.24))
-              : Math.max(0, Math.min(1, (0.48 - fuPhase) / 0.24))
+              ? Math.max(0, Math.min(1, (fuPhase - 0.58) / 0.20))
+              : Math.max(0, Math.min(1, (0.64 - fuPhase) / 0.20))
           : hasFlameAura
             ? Math.max(0, 1 - auraEnv * 2.4)
             : 1
@@ -40181,11 +40943,7 @@ function drawBloodSkyCreature(
     // 2. Render Crisp Foreground Figure & Cloak (3D doorway clipping cleanly through the jagged space-time lips)
     if (!figureHiddenInRift) {
         const travelDir = life.flyerDir
-        const emergeProg = isRiftEnter
-            ? Math.max(0, Math.min(1, (fuPhase - 0.22) / 0.32))
-            : isRiftExit
-              ? Math.max(0, Math.min(1, (fuPhase - 0.28) / 0.38))
-              : 0
+        const emergeProg = riftTl.emergeProg
 
         const putFigurePx = (pxX: number, pxY: number, col: number) => {
             if (isRiftActive && !figureSteppedFree) {
@@ -40210,7 +40968,7 @@ function drawBloodSkyCreature(
                 } else if (isRiftExit) {
                     // Moving into rift along travelDir: clip leading pixels that crossed past the far lip
                     const pastFarLip = travelDir >= 0 ? relX > rightLip + 0.35 : relX < leftLip - 0.35
-                    if (pastFarLip && emergeProg > 0.12) return
+                    if (pastFarLip && emergeProg > 0.10) return
 
                     // Sink smoothly into void darkness + ether dither as the figure steps deep into the rift
                     if (emergeProg > 0.62) {
@@ -40257,40 +41015,23 @@ function drawBloodSkyCreature(
         blendSkyPx(hX, hY - 1, C.auraBright, rAlpha * 0.82)
     }
     if (isRiftExit) {
-        if (fuPhase < 0.36) {
-            const sumAlpha = Math.sin(Math.min(1, fuPhase / 0.36) * Math.PI) * 0.96
-            const frontHandX = figBx + poseDefault.frontHand[0] * turnDir
-            const frontHandY = figBy + poseDefault.frontHand[1]
-            const backHandX = figBx + poseDefault.backHand[0] * turnDir
-            const backHandY = figBy + poseDefault.backHand[1]
-            drawPixelLightning(frontHandX, frontHandY, riftX, riftY - 2, 9.4, RIFT_PALETTE.whiteHot, RIFT_PALETTE.roseSpark, sumAlpha * 0.92, 1.8)
-            drawPixelLightning(backHandX, backHandY, riftX, riftY + 3, 14.1, RIFT_PALETTE.rimHot, RIFT_PALETTE.abyssViolet, sumAlpha * 0.68, 1.5)
-            blendSkyPx(frontHandX, frontHandY, RIFT_PALETTE.whiteHot, sumAlpha)
-            blendSkyPx(frontHandX + life.flyerDir, frontHandY - 1, RIFT_PALETTE.rimMain, sumAlpha * 0.88)
-        }
-        if (fuPhase >= 0.28 && fuPhase < 0.68) {
-            // Converging abyssal shadow-crimson wisps vacuumed inward into the open dimensional maw
-            const vacU = (fuPhase - 0.28) / 0.40
-            const vacAlpha = Math.sin(vacU * Math.PI) * 0.88
-            for (let v = 0; v < 12; v++) {
+        // Subtle vacuum ember motes drawn inward (crisp summon mandala, tether & collapse seal render in HD overlay)
+        if (fuPhase >= 0.45 && fuPhase < 0.78) {
+            const vacU = (fuPhase - 0.45) / 0.33
+            const vacAlpha = Math.sin(vacU * Math.PI) * 0.72
+            for (let v = 0; v < 8; v++) {
                 const vp = (t * 2.3 + v * 0.17) % 1
-                const ang = (v / 12) * Math.PI * 2 + vp * 2.0
-                const rad = (1 - vp) * 16.5
+                const ang = (v / 8) * Math.PI * 2 + vp * 2.0
+                const rad = (1 - vp) * 15.5
                 const wx = Math.round(riftX + Math.cos(ang) * rad * 0.85)
                 const wy = Math.round(riftY + Math.sin(ang) * rad * 1.15)
                 blendSkyPx(
                     wx,
                     wy,
-                    v % 3 === 0 ? RIFT_PALETTE.whiteHot : v % 2 === 0 ? RIFT_PALETTE.roseSpark : RIFT_PALETTE.abyssViolet,
+                    v % 2 === 0 ? RIFT_PALETTE.roseSpark : RIFT_PALETTE.rimHot,
                     Math.sin(vp * Math.PI) * vacAlpha
                 )
             }
-        }
-        if (fuPhase >= 0.65 && fuPhase < 0.82) {
-            // Subtle closing seal shimmer without horizontal flash flare
-            const snapU = (fuPhase - 0.65) / 0.17
-            const snapFade = (1 - snapU) * 0.45
-            blendSkyPx(riftX, riftY, RIFT_PALETTE.rimMain, snapFade)
         }
     }
 
@@ -40302,7 +41043,7 @@ function drawBloodSkyCreature(
             ? Math.sin(((euAura - 0.18) / 0.62) * Math.PI) * 0.92
             : 0
     if (!figureHiddenInRift && ((hasFlameAura && auraEnv > 0.08) || standoffGlow > 0.08)) {
-        const effEyeGlow = Math.max(auraEnv, standoffGlow) * (isRiftExit && fuPhase >= 0.45 ? Math.max(0, 1 - (fuPhase - 0.45) / 0.21) : 1)
+        const effEyeGlow = Math.max(auraEnv, standoffGlow) * (isRiftExit && fuPhase >= 0.62 ? Math.max(0, 1 - (fuPhase - 0.62) / 0.14) : 1)
         const leanShift = poseDefault.stance === "lunge" ? Math.max(1, poseDefault.leanX) : poseDefault.stance === "windup" || poseDefault.stance === "recoil" ? -1 : poseDefault.leanX
         if (effEyeGlow > 0.05) {
             if (isDive) {
@@ -50687,28 +51428,24 @@ function drawWater(
         life.bloodExitScene.rows === rows &&
         life.bloodExitScene.artW === artW
     const exitU = isExitingBlood ? Math.max(0, Math.min(1, life.bloodExitAge / Math.max(0.5, life.bloodExitDur))) : 1
-    const waveFront = isTransitioning ? ((transU - 0.14) / 0.72) * 1.24 : 2.0
-    const waveFront2 = isTransitioning ? ((transU - 0.28) / 0.64) * 1.18 : 2.0
-    const globalFade = isTransitioning ? transU * transU * (3 - 2 * transU) * 0.72 : 1.0
+    const waveFront = isTransitioning ? ((transU - 0.14) / 0.68) * 1.26 : 2.0
+    const waveFront2 = isTransitioning ? ((transU - 0.26) / 0.64) * 1.20 : 2.0
+    const globalFade = isTransitioning ? transU * transU * (3 - 2 * transU) * 0.56 : 1.0
     const eclipseRingR =
-        isTransitioning && transU >= 0.12 && transU < 0.74
-            ? moonR + easeOutCubic(Math.min(1, (transU - 0.12) / 0.62)) * maxTransDist * 0.82
+        isTransitioning && transU >= 0.14 && transU < 0.72
+            ? moonR + easeOutCubic(Math.min(1, (transU - 0.14) / 0.58)) * maxTransDist * 0.86
             : -10
     const eclipseRing2R =
-        isTransitioning && transU >= 0.24 && transU < 0.86
-            ? moonR + easeOutCubic(Math.min(1, (transU - 0.24) / 0.62)) * maxTransDist * 0.72
+        isTransitioning && transU >= 0.24 && transU < 0.84
+            ? moonR + easeOutCubic(Math.min(1, (transU - 0.24) / 0.60)) * maxTransDist * 0.74
             : -10
     const lockSnapEnv =
-        isTransitioning && transU >= 0.74 && transU < 0.99
-            ? Math.sin(((transU - 0.74) / 0.25) * Math.PI)
+        isTransitioning && transU >= 0.82 && transU < 0.98
+            ? Math.sin(((transU - 0.82) / 0.16) * Math.PI)
             : 0
     const crescentLockRingR =
-        isTransitioning && transU >= 0.75 && transU < 0.99
-            ? moonR + easeOutCubic(Math.min(1, (transU - 0.75) / 0.24)) * (moonR * 2.6 + 20)
-            : -10
-    const crescentLockRing2R =
-        isTransitioning && transU >= 0.80 && transU < 0.995
-            ? moonR + easeOutCubic(Math.min(1, (transU - 0.80) / 0.195)) * (moonR * 3.1 + 24)
+        isTransitioning && transU >= 0.83 && transU < 0.985
+            ? moonR + easeOutCubic(Math.min(1, (transU - 0.83) / 0.155)) * (moonR * 2.4 + 20)
             : -10
     const cresDirX = -0.8192
     const cresDirY = 0.5736
@@ -50766,10 +51503,14 @@ function drawWater(
                 const g = (x - pxp) / width
                 s *= 1 + boost * Math.exp(-g * g)
             }
-            const nd = isTransitioning || isExitingBlood ? Math.hypot(x - mx, (y - my) * 1.12) / maxTransDist : 0
+            const dxW = x - mx
+            const dyW = (y - my) * 1.12
+            const angW = isTransitioning || isExitingBlood ? Math.atan2(dyW, dxW) : 0
+            const tideWarp = isTransitioning ? Math.sin(angW * 7 - t * 3.8) * 0.036 + Math.cos(angW * 13 + t * 2.9) * 0.022 : 0
+            const nd = isTransitioning || isExitingBlood ? Math.hypot(dxW, dyW) / maxTransDist + tideWarp : 0
             const diff = isTransitioning ? waveFront - nd : isExitingBlood ? coolWave - nd : 1
             if ((isTransitioning || isExitingBlood) && Math.abs(diff) < 0.095) {
-                s += Math.sin((diff / 0.095) * Math.PI) * 2.1 * (0.45 + 0.55 * depth)
+                s += Math.sin((diff / 0.095) * Math.PI) * 2.4 * (0.45 + 0.55 * depth)
             }
             let orbCrestTint = 0
             if (isOrbTension) {
@@ -50843,23 +51584,19 @@ function drawWater(
                     col = mixPacked(col, edgeCol, 0.85)
                 } else if (Math.abs(diff2) < 0.014 && hash(x, y, Math.floor(t * 16) + 29) < 0.40) {
                     col = mixPacked(col, cRingIn, 0.62)
-                } else if (eclipseRingR > 0 || eclipseRing2R > 0 || crescentLockRingR > 0 || crescentLockRing2R > 0) {
+                } else if (eclipseRingR > 0 || eclipseRing2R > 0 || crescentLockRingR > 0) {
                     const distFromMoon = Math.hypot(x + 0.5 - mx, y + 0.5 - my)
                     const ringDist = eclipseRingR > 0 ? Math.abs(distFromMoon - eclipseRingR) : 99
                     const ring2Dist = eclipseRing2R > 0 ? Math.abs(distFromMoon - eclipseRing2R) : 99
                     const lockDist = crescentLockRingR > 0 ? Math.abs(distFromMoon - crescentLockRingR) : 99
-                    const lock2Dist = crescentLockRing2R > 0 ? Math.abs(distFromMoon - crescentLockRing2R) : 99
                     if (ringDist <= 1.35) {
                         col = mixPacked(col, ringDist < 0.55 ? cTidePeak : cRing, 0.84 * (1 - ringDist / 1.5))
                     } else if (ring2Dist <= 1.10) {
                         col = mixPacked(col, cRingIn, 0.68 * (1 - ring2Dist / 1.2))
-                    } else if (lockDist <= 1.40 && lockSnapEnv > 0.03) {
-                        const lDirBias = Math.max(0.30, ((x + 0.5 - mx) / Math.max(1, distFromMoon)) * cresDirX + ((y + 0.5 - my) / Math.max(1, distFromMoon)) * cresDirY + 0.70)
-                        const lStr = (1 - lockDist / 1.40) * Math.min(1, lockSnapEnv * 1.18) * Math.min(1, lDirBias) * 0.92
-                        col = mixPacked(col, lockDist < 0.52 ? cCrescRim : cCrescCoral, lStr)
-                    } else if (lock2Dist <= 1.10 && lockSnapEnv > 0.03) {
-                        const l2Str = (1 - lock2Dist / 1.10) * Math.min(1, lockSnapEnv) * 0.65
-                        col = mixPacked(col, cCrescRed, l2Str)
+                    } else if (lockDist <= 1.25 && lockSnapEnv > 0.03) {
+                        const lDirBias = Math.max(0.32, ((x + 0.5 - mx) / Math.max(1, distFromMoon)) * cresDirX + ((y + 0.5 - my) / Math.max(1, distFromMoon)) * cresDirY + 0.68)
+                        const lStr = (1 - lockDist / 1.25) * lockSnapEnv * Math.min(1, lDirBias) * 0.68
+                        col = mixPacked(col, lockDist < 0.45 ? cCrescRim : cCrescCoral, lStr)
                     }
                 }
                 out[ro + x] = col
@@ -50903,6 +51640,199 @@ function drawWater(
                     col = mixPacked(col, foamCol, Math.min(0.94, orbCrestTint))
                 }
                 out[ro + x] = col
+            }
+        }
+    }
+
+    // Dynamic Night Ocean Surface Shimmer: live Moonpath glitter column, horizon mist & calm sea-stack surf foam
+    if (!scene.isDay && rows > 4) {
+        const bloodToneW = scene.isBlood ? (isTransitioning ? transU : 1) : isExitingBlood ? 1 - exitU : 0
+        const moonSpecNight = pack("#E0E7FF")
+        const moonSpecSky = pack("#93C5FD")
+        const foamNight = pack("#BAE6FD")
+        const foamBlood = pack("#9F1239")
+        const moonSpecCol = bloodToneW > 0.45 ? cCrescCoral : mixPacked(moonSpecNight, cCrescCoral, bloodToneW)
+        const moonSpecPeak = bloodToneW > 0.45 ? cTidePeak : mixPacked(moonSpecSky, cCrescRim, bloodToneW)
+        const surfFoamCol = bloodToneW > 0.45 ? foamBlood : mixPacked(foamNight, foamBlood, bloodToneW)
+        const shimmerTick = Math.floor(t * 2.6)
+
+        for (let r = 0; r < rows; r++) {
+            const y = waterTop + r
+            const depth = r / Math.max(1, rows - 1)
+            const ro = r * artW
+            const waveCrest = Math.sin(y * k1 * 1.15 + wt * 1.1)
+
+            // 1. Subtle horizon twilight mist shimmer along the top 2 water rows
+            if (r <= 1) {
+                const mistA = r === 0 ? 0.22 : 0.10
+                const mistCol = bloodToneW > 0.45 ? cRingIn : moonSpecSky
+                for (let x = 0; x < artW; x++) {
+                    if (((x + r) & 1) === 0) out[ro + x] = mixPacked(out[ro + x], mistCol, mistA)
+                }
+            }
+
+            // 2. Live animated Moonpath glitter dashes dancing along swells below the Moon
+            if (waveCrest > 0.22) {
+                const colSpan = Math.max(6, Math.round(scene.moonR * (0.85 + depth * 0.95)))
+                const xStart = Math.max(0, Math.round(mx - colSpan))
+                const xEnd = Math.min(artW - 1, Math.round(mx + colSpan))
+                const waveRowPhase = Math.floor(t * 2.4 + r * 0.7)
+                for (let x = xStart; x <= xEnd; x++) {
+                    const ux = Math.abs(x - mx) / Math.max(1, colSpan)
+                    const centerBias = Math.exp(-ux * ux * 2.8)
+                    const dashSeg = Math.floor((x + waveRowPhase * 2) / 3)
+                    if (hash(dashSeg, y, 711 + (shimmerTick % 5)) < centerBias * 0.30 * (0.45 + 0.55 * waveCrest)) {
+                        const isCore = ux < 0.32 && waveCrest > 0.55
+                        out[ro + x] = mixPacked(out[ro + x], isCore ? moonSpecPeak : moonSpecCol, 0.48 + 0.42 * centerBias)
+                    }
+                }
+            }
+        }
+
+        // 3. Calm animated lapping pixel surf foam around sea stacks
+        if (scene.seaStacks.length > 0) {
+            const surfPulse = 0.5 + 0.5 * Math.sin(t * 1.8)
+            for (let si = 0; si < scene.seaStacks.length; si++) {
+                const st = scene.seaStacks[si]
+                const foamRx = st.rx + (surfPulse > 0.5 ? 2 : 1)
+                const foamY = Math.round(st.y + st.ry * 1.65)
+                if (foamY >= waterTop && foamY < scene.artH) {
+                    const rowOff = (foamY - waterTop) * artW
+                    for (let dx = -foamRx; dx <= foamRx; dx++) {
+                        const fx = st.x + dx
+                        if (fx < 0 || fx >= artW) continue
+                        const edgeFade = 1 - Math.abs(dx) / (foamRx + 0.5)
+                        if (edgeFade > 0.18 && (dx & 1) === 0) {
+                            const alphaF = bloodToneW < 0.35 ? (0.34 + 0.18 * surfPulse) * edgeFade : 0.40 * edgeFade
+                            out[rowOff + fx] = mixPacked(out[rowOff + fx], surfFoamCol, alphaF)
+                        }
+                    }
+                }
+            }
+        }
+    } else if (scene.isDay && rows > 4) {
+        // Dynamic Day Time Ocean Surface Shimmer + Signature Day Coastal Life
+        const cSunGlintWhite = pack("#FFFFFF")
+        const cSunGlintGold = pack("#FEF08A")
+        const cDayMistHorizon = pack("#E0F2FE")
+        const cDayFoam = pack("#F8FAFC")
+        const cHullCedar = pack("#78350F")
+        const cHullDark = pack("#451A03")
+        const cSailCream = pack("#FFFBEB")
+        const cPennantRed = pack("#EF4444")
+        const cDolphinSilver = pack("#E2E8F0")
+        const cDolphinSlate = pack("#475569")
+        const dayTick = Math.floor(t * 6.0)
+
+        for (let r = 0; r < rows; r++) {
+            const y = waterTop + r
+            const depth = r / Math.max(1, rows - 1)
+            const ro = r * artW
+            const waveCrest = Math.sin(y * k1 * 1.15 + wt * 1.1)
+
+            // 1. Crisp sunlit cyan-ivory horizon mist band
+            if (r <= 1) {
+                const mistA = r === 0 ? 0.30 : 0.14
+                for (let x = 0; x < artW; x++) {
+                    if (((x + r) & 1) === 0) out[ro + x] = mixPacked(out[ro + x], cDayMistHorizon, mistA)
+                }
+            }
+
+            // 2. Live sparkling white-gold Sunpath diamond glints below the Day Sun
+            if (waveCrest > 0.20) {
+                const colSpan = Math.max(8, Math.round(scene.moonR * (1.05 + depth * 1.15)))
+                const xStart = Math.max(0, Math.round(mx - colSpan))
+                const xEnd = Math.min(artW - 1, Math.round(mx + colSpan))
+                const rowDrift = Math.floor(t * 4.4 + r * 0.8)
+                for (let x = xStart; x <= xEnd; x++) {
+                    const ux = Math.abs(x - mx) / Math.max(1, colSpan)
+                    const centerBias = Math.exp(-ux * ux * 2.4)
+                    const seg = Math.floor((x + rowDrift * 2) / 3)
+                    if (hash(seg, y, 607 + (dayTick % 6)) < centerBias * 0.34 * (0.45 + 0.55 * waveCrest)) {
+                        const isCore = ux < 0.36 && waveCrest > 0.52
+                        out[ro + x] = mixPacked(out[ro + x], isCore ? cSunGlintWhite : cSunGlintGold, 0.58 + 0.36 * centerBias)
+                    }
+                }
+            }
+        }
+
+        // 3. Lapping crisp white surf foam around both Day offshore sea stacks
+        if (scene.seaStacks.length > 0) {
+            const surfPulse = 0.5 + 0.5 * Math.sin(t * 2.4)
+            for (let si = 0; si < scene.seaStacks.length; si++) {
+                const st = scene.seaStacks[si]
+                const foamRx = st.rx + (surfPulse > 0.5 ? 2 : 1)
+                const foamY = Math.round(st.y + st.ry * 1.65)
+                if (foamY >= waterTop && foamY < scene.artH) {
+                    const rowOff = (foamY - waterTop) * artW
+                    for (let dx = -foamRx; dx <= foamRx; dx++) {
+                        const fx = st.x + dx
+                        if (fx < 0 || fx >= artW) continue
+                        const edgeFade = 1 - Math.abs(dx) / (foamRx + 0.5)
+                        if (((fx + dayTick) & 1) === 0 && edgeFade > 0.12) {
+                            out[rowOff + fx] = mixPacked(out[rowOff + fx], cDayFoam, 0.56 + 0.36 * surfPulse)
+                        }
+                    }
+                }
+            }
+        }
+
+        // Helper for safe water surface plotting
+        const plotWaterPx = (wx: number, wy: number, col: number, alpha = 1) => {
+            if (wx < 0 || wx >= artW || wy < waterTop || wy >= scene.artH) return
+            const idx = (wy - waterTop) * artW + wx
+            out[idx] = alpha >= 0.99 ? col : mixPacked(out[idx], col, alpha)
+        }
+
+        // 4. Distant sunlit white-sailed Schooner cruising calmly along the far-left open horizon
+        if (artW > 70 && rows > 8) {
+            const shipSpan = Math.max(12, Math.round(artW * 0.16))
+            const shipMinX = Math.max(14, Math.round(artW * 0.25))
+            const shipU = (t * 0.018) % 1
+            const sxPos = Math.round(shipMinX + shipU * shipSpan)
+            const syBase = waterTop + 3 + Math.round(Math.sin(t * 1.4) * 0.4)
+            // Sparkling wake + keel hull
+            plotWaterPx(sxPos - 3, syBase + 1, cDayFoam, 0.65)
+            plotWaterPx(sxPos - 2, syBase + 1, cDayFoam, 0.78)
+            for (let dx = -2; dx <= 2; dx++) {
+                plotWaterPx(sxPos + dx, syBase, Math.abs(dx) === 2 ? cHullDark : cHullCedar, 1)
+            }
+            // White mainsail & cream foresail + crimson masthead pennant
+            plotWaterPx(sxPos, syBase - 1, cSunGlintWhite, 1)
+            plotWaterPx(sxPos - 1, syBase - 1, cSailCream, 1)
+            plotWaterPx(sxPos + 1, syBase - 1, cSailCream, 1)
+            plotWaterPx(sxPos, syBase - 2, cSunGlintWhite, 1)
+            plotWaterPx(sxPos - 1, syBase - 2, cSailCream, 0.85)
+            plotWaterPx(sxPos, syBase - 3, cSunGlintWhite, 1)
+            plotWaterPx(sxPos - 1, syBase - 3, (dayTick & 1) === 0 ? cPennantRed : cSunGlintGold, 0.95)
+        }
+
+        // 5. Bobbing red-and-white harbor channel buoy moored off the left headland cove
+        if (artW > 64 && rows > 10) {
+            const buoyX = Math.round(artW * 0.21)
+            const buoyY = Math.min(scene.artH - 3, waterTop + Math.min(rows - 4, 8) + Math.round(Math.sin(t * 2.1 + 0.8) * 0.5))
+            const beaconPulse = 0.5 + 0.5 * Math.sin(t * 3.0)
+            plotWaterPx(buoyX - 1, buoyY + 1, cDayFoam, 0.65)
+            plotWaterPx(buoyX + 1, buoyY + 1, cDayFoam, 0.65)
+            plotWaterPx(buoyX, buoyY, cPennantRed, 1)
+            plotWaterPx(buoyX, buoyY - 1, cSunGlintWhite, 1)
+            plotWaterPx(buoyX, buoyY - 2, beaconPulse > 0.45 ? cSunGlintGold : cPennantRed, 0.95)
+        }
+
+        // 6. Occasional leaping silver dolphin / flying fish arc in open mid-left bay
+        if (artW > 80 && rows > 14) {
+            const jumpCycle = (t * 0.14 + 0.25) % 1
+            if (jumpCycle < 0.24) {
+                const jU = jumpCycle / 0.24
+                const arcX = Math.round(artW * 0.34 + jU * 9)
+                const arcH = Math.sin(jU * Math.PI)
+                const arcY = Math.round(waterTop + Math.min(rows - 4, 10) - arcH * 4.2)
+                plotWaterPx(arcX, arcY, cDolphinSilver, 1)
+                plotWaterPx(arcX - 1, arcY + (jU < 0.5 ? 1 : -1), cDolphinSlate, 0.92)
+                if (jU < 0.25 || jU > 0.75) {
+                    plotWaterPx(arcX - 1, waterTop + Math.min(rows - 4, 10), cSunGlintWhite, 0.82)
+                    plotWaterPx(arcX + 1, waterTop + Math.min(rows - 4, 10), cSunGlintWhite, 0.82)
+                }
             }
         }
     }
@@ -51140,7 +52070,7 @@ export default function PixelArtNight(props: any) {
             moonPhase: 0,
             moonPhaseTarget: 0,
             bloodTransAge: 0,
-            bloodTransDur: 4.6,
+            bloodTransDur: 4.8,
             bloodTransDone: !initIsBlood || initSkipBlood,
             bloodTransBubbleAt55: false,
             bloodTransAwakened: initIsBlood && initSkipBlood,
@@ -51478,12 +52408,12 @@ export default function PixelArtNight(props: any) {
                             const enterDir: 1 | -1 = rx < 0.5 ? 1 : -1
                             skyLife.flyerPhase = "enter"
                             skyLife.flyerAge = 0
-                            skyLife.flyerDur = 3.2
+                            skyLife.flyerDur = 5.0
                             skyLife.flyerStartX = rxPos
                             skyLife.flyerStartY = ryPos
                             skyLife.flyerX = rxPos
                             skyLife.flyerY = ryPos
-                            skyLife.flyerTargetX = Math.max(26, Math.min(scene.artW - 26, rxPos + enterDir * 6))
+                            skyLife.flyerTargetX = Math.max(26, Math.min(scene.artW - 26, rxPos + enterDir * 10))
                             skyLife.flyerTargetY = ryPos
                             skyLife.flyerDir = enterDir
                             skyLife.flyerStep = 0
@@ -51749,7 +52679,7 @@ export default function PixelArtNight(props: any) {
 
                 const shouldSkipBlood = Boolean(live.skipBloodTransition)
                 skyLife.bloodTransAge = 0
-                skyLife.bloodTransDur = 4.6
+                skyLife.bloodTransDur = 4.8
                 skyLife.bloodTransDone = !scene.isBlood || shouldSkipBlood
                 skyLife.bloodTransBubbleAt55 = false
                 skyLife.bloodTransAwakened = scene.isBlood && shouldSkipBlood
@@ -51785,17 +52715,17 @@ export default function PixelArtNight(props: any) {
                     skyLife.krakenSmoke = []
                     skyLife.voidWaterFlames = []
                     const fDir: 1 | -1 = Math.random() < 0.5 ? 1 : -1
-                    const fStartX = fDir === 1 ? -18 : scene.artW + 18
-                    const fStartY = Math.max(18, scene.hzTop * 0.36)
+                    const fStartX = scene.artW * (fDir === 1 ? 0.34 : 0.66)
+                    const fStartY = Math.max(24, scene.hzTop * 0.42)
                     skyLife.flyerPhase = "enter"
                     skyLife.flyerAge = 0
-                    skyLife.flyerDur = 3.6
+                    skyLife.flyerDur = 5.2
                     skyLife.flyerX = fStartX
                     skyLife.flyerY = fStartY
                     skyLife.flyerStartX = fStartX
                     skyLife.flyerStartY = fStartY
-                    skyLife.flyerTargetX = scene.artW * (fDir === 1 ? 0.36 : 0.64)
-                    skyLife.flyerTargetY = Math.max(20, scene.hzTop * 0.42)
+                    skyLife.flyerTargetX = fStartX + fDir * 11
+                    skyLife.flyerTargetY = fStartY
                     skyLife.flyerDir = fDir
                     skyLife.flyerMoveDir = fDir
                     skyLife.flyerStep = 0
@@ -51872,16 +52802,11 @@ export default function PixelArtNight(props: any) {
                     }
                 }
                 if (scene.isBlood) {
-                    // Single transition phase-change sweep from Full Eclipse -> Blood Crescent, then hold Crescent for entire Blood Moon
+                    // Staged Act 1 Full Blood Moon (0..0.30) -> Act 2 Smooth Umbral Eclipse Carve (0.30..0.84) -> Act 3 Rim Sheen Lock (0.82..0.98)
                     if (!skyLife.bloodTransDone) {
                         const tuMoon = Math.max(0, Math.min(1, skyLife.bloodTransAge / Math.max(0.5, skyLife.bloodTransDur)))
-                        const rawSw = tuMoon <= 0.14 ? 0 : tuMoon >= 0.78 ? 1 : (tuMoon - 0.14) / 0.64
-                        const sweepU =
-                            rawSw <= 0
-                                ? 0
-                                : rawSw >= 1
-                                  ? 1
-                                  : smoothstep01(rawSw) * 0.72 + Math.pow(rawSw, 1.35) * 0.28
+                        const rawSw = tuMoon <= 0.30 ? 0 : tuMoon >= 0.84 ? 1 : (tuMoon - 0.30) / 0.54
+                        const sweepU = rawSw <= 0 ? 0 : rawSw >= 1 ? 1 : smoothstep01(rawSw)
                         skyLife.moonPhase = BLOOD_CRESCENT_PHASE * sweepU
                         skyLife.moonPhaseTarget = skyLife.moonPhase
                     } else {
@@ -51895,24 +52820,24 @@ export default function PixelArtNight(props: any) {
                         skyLife.bloodTransAge += realDt
                         const tu = Math.max(0, Math.min(1, skyLife.bloodTransAge / Math.max(0.5, skyLife.bloodTransDur)))
 
-                        // Tri-pulse tremor on eclipse totality, crimson shockwave horizon impact, & crescent horn snap-lock
-                        const totalityShake = tu >= 0.20 && tu < 0.40 ? 0.95 * Math.sin(((tu - 0.20) / 0.20) * Math.PI) : 0
-                        const waveShake = tu >= 0.42 && tu < 0.62 ? 0.65 * Math.sin(((tu - 0.42) / 0.20) * Math.PI) : 0
-                        const lockShake = tu >= 0.77 && tu < 0.91 ? 0.78 * Math.sin(((tu - 0.77) / 0.14) * Math.PI) : 0
+                        // Tri-pulse tremor on eclipse totality, crimson shockwave horizon impact, & crescent lock
+                        const totalityShake = tu >= 0.16 && tu < 0.34 ? 0.88 * Math.sin(((tu - 0.16) / 0.18) * Math.PI) : 0
+                        const waveShake = tu >= 0.44 && tu < 0.62 ? 0.58 * Math.sin(((tu - 0.44) / 0.18) * Math.PI) : 0
+                        const lockShake = tu >= 0.82 && tu < 0.96 ? 0.68 * Math.sin(((tu - 0.82) / 0.14) * Math.PI) : 0
                         skyLife.screenShakeAmp = Math.max(
                             Math.max(totalityShake, Math.max(waveShake, lockShake)),
                             Math.max(0, skyLife.screenShakeAmp - realDt * 4)
                         )
 
-                        // Crimson meteor streaks burst out across the sky on eclipse ignition, shockwave crest & crescent lock
-                        if (prevTu < 0.24 && tu >= 0.24) {
+                        // Crimson meteor streaks burst out across the sky on eclipse ignition, umbral carve & crescent lock
+                        if (prevTu < 0.22 && tu >= 0.22) {
                             spawnMeteor(scene.mx - scene.moonR * 1.1, Math.max(4, scene.my - scene.moonR * 0.4), true)
                             spawnMeteor(scene.mx + scene.moonR * 1.1, Math.max(4, scene.my + scene.moonR * 0.2), true)
                         }
-                        if (prevTu < 0.48 && tu >= 0.48) {
+                        if (prevTu < 0.54 && tu >= 0.54) {
                             spawnMeteor(scene.artW * 0.28, scene.hzTop * 0.16, true)
                         }
-                        if (prevTu < 0.78 && tu >= 0.78) {
+                        if (prevTu < 0.84 && tu >= 0.84) {
                             spawnMeteor(scene.mx - scene.moonR * 0.95, Math.max(4, scene.my - scene.moonR * 0.7), true)
                         }
 
@@ -51953,12 +52878,12 @@ export default function PixelArtNight(props: any) {
                                 const fStartY = Math.max(24, scene.hzTop * 0.42)
                                 skyLife.flyerPhase = "enter"
                                 skyLife.flyerAge = 0
-                                skyLife.flyerDur = 3.5
+                                skyLife.flyerDur = 5.2
                                 skyLife.flyerX = fStartX
                                 skyLife.flyerY = fStartY
                                 skyLife.flyerStartX = fStartX
                                 skyLife.flyerStartY = fStartY
-                                skyLife.flyerTargetX = fStartX + fDir * 6
+                                skyLife.flyerTargetX = fStartX + fDir * 11
                                 skyLife.flyerTargetY = fStartY
                                 skyLife.flyerDir = fDir
                                 skyLife.flyerMoveDir = fDir
@@ -55434,14 +56359,15 @@ export default function PixelArtNight(props: any) {
                                 skyLife.flyerPrevX = initX
                                 skyLife.flyerPrevY = initY
                             }
-                            if (fu < 0.24) {
-                                const emergeEnv = smoothstep01(fu / 0.22)
+                            if (fu < 0.48) {
+                                // Hold Sovereign poised behind the closed cracks -> slowly opening portal until doorway clears wide
                                 skyLife.flyerX = skyLife.flyerStartX
-                                skyLife.flyerY = skyLife.flyerStartY + Math.sin(t * 2.1) * 0.45 * emergeEnv
+                                skyLife.flyerY = skyLife.flyerStartY
                             } else {
-                                const stepU = Math.min(1, (fu - 0.24) / 0.46)
+                                // Emerge smoothly through the open portal lips into calm mid-air poise
+                                const stepU = Math.min(1, (fu - 0.48) / 0.30)
                                 const easeS = smoothstep01(stepU)
-                                const settleEnv = smoothstep01((fu - 0.56) / 0.44)
+                                const settleEnv = smoothstep01((fu - 0.72) / 0.28)
                                 skyLife.flyerX =
                                     skyLife.flyerStartX +
                                     (skyLife.flyerTargetX - skyLife.flyerStartX) * easeS +
@@ -55449,7 +56375,7 @@ export default function PixelArtNight(props: any) {
                                 skyLife.flyerY =
                                     skyLife.flyerStartY +
                                     (skyLife.flyerTargetY - skyLife.flyerStartY) * easeS +
-                                    Math.sin(stepU * Math.PI) * -1.5 +
+                                    Math.sin(stepU * Math.PI) * -1.4 +
                                     Math.sin(t * 2.1) * 0.75 * settleEnv
                             }
                         } else if (skyLife.flyerPhase === "idle") {
@@ -55570,20 +56496,20 @@ export default function PixelArtNight(props: any) {
                             const swoopArc = Math.pow(Math.sin(divePhase * Math.PI), 1.65)
                             skyLife.flyerY = skyLife.flyerStartY + (skyLife.flyerTargetY - skyLife.flyerStartY) * swoopArc
                         } else if (skyLife.flyerPhase === "exit") {
-                            // Recall scythe & tear open a dimensional rift ahead, then ascend smoothly inside & vanish
-                            if (fu < 0.30) {
-                                const riseU = smoothstep01(Math.min(1, fu / 0.24))
-                                const holdBob = Math.sin((fu / 0.30) * Math.PI) * 0.45
+                            // Act 1-2: Sovereign channels cracks first & slowly opens portal ahead while recalling scythe; Act 3: steps smoothly inside
+                            if (fu < 0.48) {
+                                const riseU = smoothstep01(Math.min(1, fu / 0.36))
+                                const holdBob = Math.sin((fu / 0.48) * Math.PI) * 0.45
                                 skyLife.flyerX = skyLife.flyerStartX
-                                skyLife.flyerY = skyLife.flyerStartY - riseU * 2.4 - holdBob
+                                skyLife.flyerY = skyLife.flyerStartY - riseU * 2.2 - holdBob
                             } else {
-                                const stepU = smoothstep01(Math.min(1, (fu - 0.30) / 0.38))
+                                const stepU = smoothstep01(Math.min(1, (fu - 0.48) / 0.29))
                                 skyLife.flyerX = skyLife.flyerStartX + (skyLife.flyerTargetX - skyLife.flyerStartX) * stepU
                                 skyLife.flyerY =
                                     skyLife.flyerStartY -
-                                    2.4 * (1 - stepU) +
+                                    2.2 * (1 - stepU) +
                                     (skyLife.flyerTargetY - skyLife.flyerStartY) * stepU -
-                                    Math.sin(stepU * Math.PI) * 1.1
+                                    Math.sin(stepU * Math.PI) * 1.0
                             }
                         }
 
@@ -55598,13 +56524,13 @@ export default function PixelArtNight(props: any) {
                             skyLife.flyerAge = 0
                             const cur = skyLife.flyerPhase
                             if (cur === "absent") {
-                                // Tear open a dimensional crack in the open sky and step forward into the night
+                                // Spread reality cracks first, slowly open the portal, then step forward into the night
                                 const enterLeft = Math.random() < 0.5
                                 const sx = scene.artW * (0.28 + Math.random() * 0.44)
                                 const sy = Math.max(24, scene.hzTop * (0.28 + Math.random() * 0.24))
                                 const enterDir: 1 | -1 = enterLeft ? 1 : -1
                                 skyLife.flyerPhase = "enter"
-                                skyLife.flyerDur = 3.8 + Math.random() * 0.4
+                                skyLife.flyerDur = 5.2 + Math.random() * 0.4
                                 skyLife.flyerStartX = sx
                                 skyLife.flyerStartY = sy
                                 skyLife.flyerX = sx
@@ -55625,12 +56551,12 @@ export default function PixelArtNight(props: any) {
                                 skyLife.flyerStep = 1
                             } else if (cur === "hover") {
                                 if (skyLife.flyerStep >= 9) {
-                                    // Recall scythe and tear open a dimensional crack ahead of the figure before stepping into it
+                                    // Spread reality cracks ahead first, slowly pry open the doorway, recall scythe & step inside
                                     const exitDir: 1 | -1 = skyLife.flyerX < scene.artW * 0.5 ? 1 : -1
                                     const riftTargetX = Math.max(26, Math.min(scene.artW - 26, skyLife.flyerX + exitDir * 13))
                                     const riftTargetY = Math.max(24, Math.min(scene.hzTop - 22, skyLife.flyerY))
                                     skyLife.flyerPhase = "exit"
-                                    skyLife.flyerDur = 4.3 + Math.random() * 0.4
+                                    skyLife.flyerDur = 5.4 + Math.random() * 0.4
                                     skyLife.flyerDir = exitDir
                                     skyLife.flyerStartX = skyLife.flyerX
                                     skyLife.flyerStartY = skyLife.flyerY
@@ -56670,27 +57596,27 @@ export default function PixelArtNight(props: any) {
                     : 0
             )
             const cresLockPulse =
-                isTransFx && transU >= 0.76 && transU < 0.89
-                    ? Math.sin(((transU - 0.76) / 0.13) * Math.PI) * 0.56
+                isTransFx && transU >= 0.82 && transU < 0.96
+                    ? Math.sin(((transU - 0.82) / 0.14) * Math.PI) * 0.36
                     : 0
             const splitPulse = Math.max(
                 apocSplitPulse,
                 cresLockPulse,
-                isTransFx && transU >= 0.18 && transU < 0.58
-                    ? Math.sin(((transU - 0.18) / 0.40) * Math.PI) * (0.85 + 0.15 * Math.sin(t * 26))
+                isTransFx && transU >= 0.14 && transU < 0.38
+                    ? Math.sin(((transU - 0.14) / 0.24) * Math.PI) * 0.62
                     : isExitFx && exitU >= 0.14 && exitU < 0.54
                       ? Math.sin(((exitU - 0.14) / 0.40) * Math.PI) * (0.68 + 0.12 * Math.sin(t * 22))
                       : 0
             )
             const cresLockBloom =
-                isTransFx && transU >= 0.74 && transU < 0.98
-                    ? Math.sin(((transU - 0.74) / 0.24) * Math.PI)
+                isTransFx && transU >= 0.82 && transU < 0.98
+                    ? Math.sin(((transU - 0.82) / 0.16) * Math.PI)
                     : 0
             const bloomEnv = Math.max(
-                isTransFx && transU >= 0.14 && transU < 0.78
-                    ? Math.sin(((transU - 0.14) / 0.64) * Math.PI)
+                isTransFx && transU >= 0.14 && transU < 0.72
+                    ? Math.sin(((transU - 0.14) / 0.58) * Math.PI) * 0.78
                     : 0,
-                cresLockBloom * 0.88
+                cresLockBloom * 0.55
             )
             const coolBloomEnv =
                 isExitFx && exitU >= 0.12 && exitU < 0.80
@@ -56795,6 +57721,19 @@ export default function PixelArtNight(props: any) {
                     drawH,
                     texPx,
                     "clones"
+                )
+
+                drawHdDimensionalRiftOverlay(
+                    ctx,
+                    skyLife,
+                    scene,
+                    t,
+                    drawX,
+                    drawY,
+                    drawW,
+                    drawH,
+                    texPx,
+                    "back"
                 )
 
                 drawHdFloatingFigureOverlay(
@@ -56935,7 +57874,8 @@ export default function PixelArtNight(props: any) {
                     drawY,
                     drawW,
                     drawH,
-                    texPx
+                    texPx,
+                    "front"
                 )
 
                 drawHdWarpBlinkOverlay(
@@ -57135,38 +58075,68 @@ export default function PixelArtNight(props: any) {
                 ctx.fillRect(0, 0, cw, ch)
                 if (isTransFx && coolBloomEnv <= bloomEnv) {
                     const moonScrR = (scene.moonR / Math.max(1, artW)) * drawW
-                    const cAng0 = Math.atan2(0.5736, -0.8192)
-                    const mSweep = Math.max(0, Math.min(1, skyLife.moonPhase / BLOOD_CRESCENT_PHASE))
-                    const shS = 2.05 - 1.78 * mSweep
-                    const shRad = 0.76
-                    if (mSweep > 0.02 && mSweep < 0.99 && shS > 1 - shRad + 0.02 && shS < 1 + shRad - 0.02) {
-                        const cEnv = Math.sin(mSweep * Math.PI)
-                        const hSpan = Math.acos(Math.max(-1, Math.min(1, (1 + shS * shS - shRad * shRad) / (2 * shS))))
-                        const bAng = cAng0 + Math.PI
-                        const cAngs = [bAng + hSpan, bAng - hSpan]
-                        for (let ci = 0; ci < cAngs.length; ci++) {
-                            const cxS = Math.round((moonCx + Math.cos(cAngs[ci]) * moonScrR) / texPx) * texPx
-                            const cyS = Math.round((moonCy + Math.sin(cAngs[ci]) * moonScrR) / texPx) * texPx
-                            const gRad = moonScrR * (0.45 + 0.36 * cEnv)
-                            const cg = ctx.createRadialGradient(cxS, cyS, 0, cxS, cyS, gRad)
-                            cg.addColorStop(0, `rgba(255, 241, 242, ${(0.58 * cEnv).toFixed(3)})`)
-                            cg.addColorStop(0.42, `rgba(251, 113, 133, ${(0.30 * cEnv).toFixed(3)})`)
+                    const cDirX = -0.8192
+                    const cDirY = 0.5736
+                    const cAng0 = Math.atan2(cDirY, cDirX)
+                    const swFrac = Math.max(0, Math.min(1, skyLife.moonPhase / BLOOD_CRESCENT_PHASE))
+                    const shShift = 1.58 - 1.31 * swFrac
+                    const shR = 0.58 + 0.18 * swFrac
+                    const morphAct = swFrac > 0.02 && swFrac < 0.98 ? Math.sin(swFrac * Math.PI) : 0
+                    if (morphAct > 0.06 && shShift > 1 - shR + 0.02 && shShift < 1 + shR - 0.02) {
+                        const biteAng = cAng0 + Math.PI
+                        const halfSp = Math.acos(Math.max(-1, Math.min(1, (1 + shShift * shShift - shR * shR) / (2 * shShift))))
+                        const cusps = [biteAng + halfSp, biteAng - halfSp]
+                        for (let ci = 0; ci < cusps.length; ci++) {
+                            const ca = cusps[ci]
+                            const cxS = moonCx + Math.cos(ca) * moonScrR
+                            const cyS = moonCy + Math.sin(ca) * moonScrR
+                            const cR = moonScrR * (0.34 + 0.16 * morphAct)
+                            const cg = ctx.createRadialGradient(cxS, cyS, 0, cxS, cyS, cR)
+                            cg.addColorStop(0, `rgba(255, 241, 242, ${(0.68 * morphAct).toFixed(3)})`)
+                            cg.addColorStop(0.35, `rgba(251, 113, 133, ${(0.42 * morphAct).toFixed(3)})`)
                             cg.addColorStop(1, "rgba(0, 0, 0, 0)")
                             ctx.fillStyle = cg
-                            ctx.fillRect(cxS - gRad, cyS - gRad, gRad * 2, gRad * 2)
+                            ctx.beginPath()
+                            ctx.arc(cxS, cyS, cR, 0, Math.PI * 2)
+                            ctx.fill()
+                            const tangA = ca + Math.PI * 0.5
+                            const needleL = moonScrR * (0.38 * morphAct)
+                            ctx.strokeStyle = `rgba(255, 241, 242, ${(0.72 * morphAct).toFixed(3)})`
+                            ctx.lineWidth = Math.max(1, texPx * 0.75)
+                            ctx.beginPath()
+                            ctx.moveTo(cxS - Math.cos(tangA) * needleL, cyS - Math.sin(tangA) * needleL)
+                            ctx.lineTo(cxS + Math.cos(tangA) * needleL, cyS + Math.sin(tangA) * needleL)
+                            ctx.stroke()
                         }
                     }
-                    if (cresLockBloom > 0.06) {
+                    if (cresLockBloom > 0.04) {
+                        const lockProg = Math.min(1, Math.max(0, (transU - 0.82) / 0.16))
+                        const ringScrR = moonScrR * (1.02 + easeOutCubic(lockProg) * 1.95)
+                        ctx.strokeStyle = `rgba(251, 113, 133, ${(0.46 * cresLockBloom).toFixed(3)})`
+                        ctx.lineWidth = Math.max(1.5, texPx * 1.35)
+                        ctx.beginPath()
+                        ctx.arc(moonCx, moonCy, ringScrR, cAng0 - 2.68, cAng0 + 2.68)
+                        ctx.stroke()
                         const horns = [cAng0 - 2.66, cAng0 + 2.66]
                         for (let hi = 0; hi < horns.length; hi++) {
-                            const hx = Math.round((moonCx + Math.cos(horns[hi]) * moonScrR) / texPx) * texPx
-                            const hy = Math.round((moonCy + Math.sin(horns[hi]) * moonScrR) / texPx) * texPx
-                            const arm = Math.max(texPx * 3, Math.round((moonScrR * 0.72 * cresLockBloom) / texPx) * texPx)
-                            ctx.fillStyle = `rgba(255, 228, 230, ${(0.76 * cresLockBloom).toFixed(3)})`
-                            ctx.fillRect(hx - arm, hy, arm * 2 + texPx, texPx)
-                            ctx.fillRect(hx, hy - arm, texPx, arm * 2 + texPx)
-                            ctx.fillStyle = `rgba(251, 113, 133, ${(0.45 * cresLockBloom).toFixed(3)})`
-                            ctx.fillRect(hx - texPx, hy - texPx, texPx * 3, texPx * 3)
+                            const ha = horns[hi]
+                            const dir = hi === 0 ? -1 : 1
+                            const hx = moonCx + Math.cos(ha) * moonScrR
+                            const hy = moonCy + Math.sin(ha) * moonScrR
+                            const hR = moonScrR * 0.36
+                            const hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, hR)
+                            hg.addColorStop(0, `rgba(255, 241, 242, ${(0.72 * cresLockBloom).toFixed(3)})`)
+                            hg.addColorStop(0.45, `rgba(251, 113, 133, ${(0.34 * cresLockBloom).toFixed(3)})`)
+                            hg.addColorStop(1, "rgba(0, 0, 0, 0)")
+                            ctx.fillStyle = hg
+                            ctx.beginPath()
+                            ctx.arc(hx, hy, hR, 0, Math.PI * 2)
+                            ctx.fill()
+                            ctx.strokeStyle = `rgba(255, 241, 242, ${(0.68 * cresLockBloom).toFixed(3)})`
+                            ctx.lineWidth = Math.max(1, texPx * 0.85)
+                            ctx.beginPath()
+                            ctx.arc(moonCx, moonCy, moonScrR * 1.04, ha, ha + dir * 0.42 * cresLockBloom, dir < 0)
+                            ctx.stroke()
                         }
                     }
                 }
