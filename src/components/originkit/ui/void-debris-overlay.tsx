@@ -158,16 +158,16 @@ void main() {
 
     if (dist > 0.04) discard;
 
-    // Obsidian void core with vibrant violet / magenta / crimson geometric edge glow
-    vec3 colObsidian = vec3(0.03, 0.004, 0.04);
-    vec3 colViolet = vec3(0.576, 0.200, 0.918);   // #9333EA
-    vec3 colMagenta = vec3(0.910, 0.475, 0.976);  // #E879F9
-    vec3 colCrimson = vec3(0.937, 0.137, 0.235);  // #EF233C
-    vec3 colWhiteHot = vec3(1.0, 0.945, 0.949);   // #FFF1F2
+    // Obsidian void core with blood-crimson, garnet, ember-rose & incandescent gold edge glow
+    vec3 colObsidian = vec3(0.020, 0.004, 0.010);
+    vec3 colGarnet = vec3(0.560, 0.055, 0.165);    // #8F0E2A
+    vec3 colEmberRose = vec3(0.984, 0.443, 0.340); // #FB7157
+    vec3 colCrimson = vec3(0.882, 0.114, 0.282);   // #E11D48
+    vec3 colWhiteHot = vec3(1.0, 0.925, 0.800);    // #FFEC CC warm incandescent tip
 
     vec3 rimPalette = vColorMix < 0.34
-        ? colViolet
-        : (vColorMix < 0.72 ? colMagenta : colCrimson);
+        ? colGarnet
+        : (vColorMix < 0.72 ? colCrimson : colEmberRose);
 
     float coreMask = smoothstep(-0.08, -0.02, dist);
     float detHeat = vDetonate > 0.005 ? (1.0 - smoothstep(0.0, 0.42, vDetonate)) * 1.15 : 0.0;
@@ -227,10 +227,10 @@ void main() {
     float rayNoise = pow(max(0.0, sin(ang * 24.0 + sin(ang * 7.0) * 1.8)), 6.0);
     float rayBand = (1.0 - smoothstep(0.0, 0.14, d1)) * step(r, wave1R + 0.02) * rayNoise;
 
-    vec3 colWhite = vec3(1.0, 0.945, 0.949);
-    vec3 colMagenta = vec3(0.910, 0.475, 0.976);
-    vec3 colViolet = vec3(0.576, 0.200, 0.918);
-    vec3 colVoid = vec3(0.02, 0.002, 0.03);
+    vec3 colWhite = vec3(1.0, 0.945, 0.855);
+    vec3 colMagenta = vec3(0.984, 0.443, 0.340);
+    vec3 colViolet = vec3(0.624, 0.071, 0.224);
+    vec3 colVoid = vec3(0.02, 0.004, 0.01);
 
     vec3 col = mix(colViolet, colMagenta, ring2 * 0.75 + rayBand * 0.5);
     col = mix(col, colWhite, clamp(ring1 * 1.15 + rayBand * 0.85, 0.0, 1.0));
