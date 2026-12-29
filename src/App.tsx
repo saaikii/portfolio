@@ -2628,6 +2628,86 @@ export default function App() {
     prevCurvedMenuOpenRef.current = isCurvedMenuOpen;
   }, [isCurvedMenuOpen]);
 
+  const FOOTER_BLOOD_MOON_DWELL_MS = 30000;
+  const footerDwellAccumulatedRef = useRef(0);
+
+  useEffect(() => {
+    if (!isFooterInView || !isDarkMode || isBloodMoonActive) {
+      footerDwellAccumulatedRef.current = 0;
+      return;
+    }
+
+    const isBlockedByOverlay =
+      isCurvedMenuOpen ||
+      isCompactMenuOpen ||
+      isProjectModalActive ||
+      isResumeOpen ||
+      isContactModalOpen ||
+      isGameOverOpen;
+    if (isBlockedByOverlay) {
+      return;
+    }
+
+    let timer: number | null = null;
+    let activeStartMs: number | null = null;
+
+    const pauseTracking = () => {
+      if (activeStartMs !== null) {
+        footerDwellAccumulatedRef.current += Math.max(0, performance.now() - activeStartMs);
+        activeStartMs = null;
+      }
+      if (timer !== null) {
+        window.clearTimeout(timer);
+        timer = null;
+      }
+    };
+
+    const startTracking = () => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      if (activeStartMs !== null) return;
+      const remainingMs = Math.max(0, FOOTER_BLOOD_MOON_DWELL_MS - footerDwellAccumulatedRef.current);
+      if (remainingMs <= 0) {
+        footerDwellAccumulatedRef.current = 0;
+        setHasPlayedBloodTransition(false);
+        setIsRareBloodMoon(true);
+        return;
+      }
+      activeStartMs = performance.now();
+      timer = window.setTimeout(() => {
+        footerDwellAccumulatedRef.current = 0;
+        activeStartMs = null;
+        timer = null;
+        setHasPlayedBloodTransition(false);
+        setIsRareBloodMoon(true);
+      }, remainingMs);
+    };
+
+    const handleVisibilityChange = () => {
+      if (typeof document !== "undefined" && document.hidden) {
+        pauseTracking();
+      } else {
+        startTracking();
+      }
+    };
+
+    startTracking();
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      pauseTracking();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [
+    isFooterInView,
+    isDarkMode,
+    isBloodMoonActive,
+    isCurvedMenuOpen,
+    isCompactMenuOpen,
+    isProjectModalActive,
+    isResumeOpen,
+    isContactModalOpen,
+    isGameOverOpen,
+  ]);
+
   useEffect(() => {
     if (!isDarkMode) {
       if (footerBloodReady) setFooterBloodReady(false);
