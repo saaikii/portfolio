@@ -1333,7 +1333,19 @@ export default function App() {
   }, [alwaysBloodMoon]);
 
   const toggleAlwaysBloodMoon = useCallback(() => {
+    if (isRareBloodMoon) {
+      setIsRareBloodMoon(false);
+      setAlwaysBloodMoon(false);
+      return;
+    }
     setAlwaysBloodMoon((prev) => !prev);
+  }, [isRareBloodMoon]);
+
+  const resetBloodMoonToNight = useCallback(() => {
+    setAlwaysBloodMoon(false);
+    setIsRareBloodMoon(false);
+    setFooterBloodReady(false);
+    setHasPlayedBloodTransition(false);
   }, []);
 
   useEffect(() => {
@@ -3836,6 +3848,8 @@ export default function App() {
                 size={isMobileDevice ? 84 : 116}
                 skipBloodTransition={hasPlayedBloodTransition}
                 onBloodTransitionComplete={() => setHasPlayedBloodTransition(true)}
+                onToggleBloodMoon={toggleAlwaysBloodMoon}
+                onResetToNight={resetBloodMoonToNight}
                 style={{ minWidth: 0, minHeight: 0, width: "100%", height: "100%" }}
               />
             </Suspense>
