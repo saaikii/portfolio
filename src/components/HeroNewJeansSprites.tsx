@@ -1838,6 +1838,11 @@ function smoothAndResampleTrail(
   return out;
 }
 
+function smootherstep01(u: number): number {
+  const c = Math.max(0, Math.min(1, u));
+  return c * c * c * (c * (c * 6 - 15) + 10);
+}
+
 interface MemberRuntime {
   phase: "waiting" | "entering" | "idle" | "flying" | "dancing" | "encounter";
   x: number;
@@ -1847,6 +1852,12 @@ interface MemberRuntime {
   hoverVx: number;
   hoverVy: number;
   flyElapsed: number;
+  flightStartX: number;
+  flightStartY: number;
+  flightCtrlX: number;
+  flightCtrlY: number;
+  flightDur: number;
+  idleBlend: number;
   swoopSign: 1 | -1;
   homeX: number;
   homeY: number;
@@ -2043,6 +2054,12 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
       hoverVx: 0,
       hoverVy: 0,
       flyElapsed: 0,
+      flightStartX: m.entrySide === "left" ? -90 - idx * 28 : 1600,
+      flightStartY: 260 + (idx % 3) * 70,
+      flightCtrlX: 160 + idx * 110,
+      flightCtrlY: 260 + (idx % 3) * 70,
+      flightDur: 1.4,
+      idleBlend: 0,
       swoopSign: idx % 2 === 0 ? 1 : -1,
       homeX: 160 + idx * 110,
       homeY: 500,
@@ -2221,6 +2238,12 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
       rt.hoverVx = 0;
       rt.hoverVy = 0;
       rt.flyElapsed = 0;
+      rt.flightStartX = rt.x;
+      rt.flightStartY = rt.y;
+      rt.flightCtrlX = (rt.x + slot.x) * 0.5;
+      rt.flightCtrlY = (rt.y + slot.y) * 0.5;
+      rt.flightDur = 1.45;
+      rt.idleBlend = 0;
       rt.swoopSign = idx % 2 === 0 ? 1 : -1;
       rt.facing = m.entrySide === "left" ? 1 : -1;
       rt.pitchDeg = 0;
@@ -2439,39 +2462,55 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
         const el = itemRefs.current[idx];
         const hairEl = hairSvgRefs.current[idx];
         const shadowEl = shadowRefs.current[idx];
-        let hoverX = 0;
-        let hoverY = 0;
-        let idleSwayDeg = 0;
-        if (rt.phase === "entering" || rt.phase === "flying") {
-          hoverY = Math.sin(clock * 5.2 + idx * 1.4) * 2.2;
-          rt.hoverVx = 0;
-          rt.hoverVy = Math.cos(clock * 5.2 + idx * 1.4) * 2.2 * 5.2;
-        } else if (dancingNow && rt.phase === "dancing") {
-          hoverY = danceIdx === 1 ? -2 : danceIdx === 3 ? -8 : -4;
-          rt.hoverVx = 0;
-          rt.hoverVy = 0;
-        } else if (rt.phase === "idle" || rt.phase === "encounter") {
-          hoverX = Math.cos(clock * 1.35 + idx * 1.7) * 1.8;
-          hoverY = Math.sin(clock * 2.0 + idx * 1.35) * 3.8;
-          idleSwayDeg = Math.sin(clock * 1.45 + idx * 1.15) * 1.6;
-          rt.hoverVx = -Math.sin(clock * 1.35 + idx * 1.7) * 1.8 * 1.35;
-          rt.hoverVy = Math.cos(clock * 2.0 + idx * 1.35) * 3.8 * 2.0;
-        } else {
-          rt.hoverVx = 0;
-          rt.hoverVy = 0;
-        }
+
+        // Smooth C1-continuous harmonic levitation-breathing cycle (shared across all states via idleBlend)
+        const omega = 1.85;
+        const phase = clock * omega + idx * 1.25;
+        const breathWave = Math.sin(phase);
+        const followWave = Math.sin(phase - 0.65);
+        const driftWave = Math.cos(clock * 1.12 + idx * 1.75);
+        const slowFloatWave = Math.sin(clock * 0.68 + idx * 2.1);
+        const swayWave = Math.sin(clock * 1.22 + idx * 1.15);
+
+        const idleHoverX = driftWave * 2.4 + slowFloatWave * 1.1;
+        const idleHoverY = breathWave * 4.2 + followWave * 0.9;
+        const idleSwayDeg = swayWave * 1.75;
+
+        const idleHoverVx = -Math.sin(clock * 1.12 + idx * 1.75) * 2.4 * 1.12 + Math.cos(clock * 0.68 + idx * 2.1) * 1.1 * 0.68;
+        const idleHoverVy = Math.cos(phase) * 4.2 * omega + Math.cos(phase - 0.65) * 0.9 * omega;
+
+        const flightWaveY = Math.sin(clock * 3.0 + idx * 1.4) * 1.9;
+        const flightWaveVy = Math.cos(clock * 3.0 + idx * 1.4) * 1.9 * 3.0;
+
+        const wIdle = Math.max(0, Math.min(1, rt.idleBlend));
+        const danceLift =
+          dancingNow && rt.phase === "dancing"
+            ? danceIdx === 1
+              ? -1.6
+              : danceIdx === 3
+                ? -6.0
+                : -3.0
+            : 0;
+        const flyWeight = dancingNow && rt.phase === "dancing" ? 0.25 : 1 - wIdle;
+
+        const hoverX = idleHoverX * wIdle;
+        const hoverY = idleHoverY * wIdle + flightWaveY * flyWeight + danceLift;
+        const swayDeg = idleSwayDeg * wIdle;
+
+        rt.hoverVx = idleHoverVx * wIdle;
+        rt.hoverVy = idleHoverVy * wIdle + flightWaveVy * flyWeight;
 
         const totalX = rt.x + hoverX;
         const totalY = rt.y + rt.hopY + hoverY;
-        const visualPitch = rt.pitchDeg + idleSwayDeg;
+        const visualPitch = rt.pitchDeg + swayDeg;
 
         if (el) {
-          el.style.transform = `translate3d(${totalX.toFixed(1)}px, ${totalY.toFixed(1)}px, 0) rotate(${visualPitch.toFixed(1)}deg)`;
+          el.style.transform = `translate3d(${totalX.toFixed(3)}px, ${totalY.toFixed(3)}px, 0) rotate(${visualPitch.toFixed(3)}deg)`;
         }
 
         if (hairEl) {
           const lagDeg = Math.max(-3.0, Math.min(3.0, -rt.hairLagX * 1.1));
-          hairEl.style.transform = `translate3d(${rt.hairLagX.toFixed(2)}px, ${rt.hairLagY.toFixed(2)}px, 0) rotate(${lagDeg.toFixed(2)}deg) scaleX(${rt.hairScaleX})`;
+          hairEl.style.transform = `translate3d(${rt.hairLagX.toFixed(3)}px, ${rt.hairLagY.toFixed(3)}px, 0) rotate(${lagDeg.toFixed(3)}deg) scaleX(${rt.hairScaleX})`;
         }
 
         // Sample body-center trail anchor rotated smoothly behind the tilted torso/feet
@@ -2505,7 +2544,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
         if (shadowEl) {
           const heightAboveFloor = Math.max(0, maxY - rt.y);
           const floorFade = Math.max(0, 1 - heightAboveFloor / 85);
-          shadowEl.style.opacity = floorFade.toFixed(2);
+          shadowEl.style.opacity = floorFade.toFixed(3);
         }
       });
 
@@ -2668,10 +2707,12 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
 
               initRt.phase = "encounter";
               partnerRt.phase = "encounter";
+              initRt.targetX = Math.max(bounds.minX, Math.min(bounds.maxX, initRt.x + initRt.vx * 0.08));
+              initRt.targetY = Math.max(bounds.minY, Math.min(bounds.maxY, initRt.y + initRt.vy * 0.08));
+              partnerRt.targetX = Math.max(bounds.minX, Math.min(bounds.maxX, partnerRt.x + partnerRt.vx * 0.08));
+              partnerRt.targetY = Math.max(bounds.minY, Math.min(bounds.maxY, partnerRt.y + partnerRt.vy * 0.08));
               initRt.facing = partnerCenter >= initCenter ? 1 : -1;
               partnerRt.facing = -initRt.facing as 1 | -1;
-              initRt.pitchDeg = 0;
-              partnerRt.pitchDeg = 0;
               initRt.encounterUntil = now + 2300;
               partnerRt.encounterUntil = now + 2300;
               initRt.encounterFlyAfter = true;
@@ -2705,9 +2746,9 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
       runtimeRef.current.forEach((rt, idx) => {
         const spec = MEMBERS[idx];
 
-        // Vertical jump physics (on click / wave / encounter)
+        // Vertical jump physics (on click / wave / encounter) with cushioned landing
         if (rt.hopY < 0 || rt.hopVel < 0) {
-          rt.hopVel += 820 * dt;
+          rt.hopVel += 640 * dt;
           rt.hopY += rt.hopVel * dt;
           if (rt.hopY >= 0) {
             rt.hopY = 0;
@@ -2728,72 +2769,95 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
         }
 
         const easePitch = (targetDeg: number) => {
-          rt.pitchDeg += (targetDeg - rt.pitchDeg) * Math.min(1, dt * 7.5);
+          rt.pitchDeg += (targetDeg - rt.pitchDeg) * (1 - Math.exp(-5.8 * dt));
+        };
+
+        const beginSmoothFlight = (
+          destX: number,
+          destY: number,
+          baseSpeed: number,
+          swoopSign: 1 | -1,
+          allowArc: boolean
+        ) => {
+          rt.targetX = destX;
+          rt.targetY = destY;
+          rt.flightStartX = rt.x;
+          rt.flightStartY = rt.y;
+          rt.swoopSign = swoopSign;
+          const dx = destX - rt.x;
+          const dy = destY - rt.y;
+          const dist = Math.hypot(dx, dy);
+          let ctrlX = (rt.x + destX) * 0.5;
+          let ctrlY = (rt.y + destY) * 0.5;
+          if (allowArc && dist > 36) {
+            const amp = Math.min(110, dist * 0.24) * swoopSign;
+            const invDist = 1 / dist;
+            ctrlX += -dy * invDist * amp;
+            ctrlY += dx * invDist * amp;
+            ctrlY = Math.max(bounds.minY - 22, Math.min(bounds.maxY + 10, ctrlY));
+          }
+          rt.flightCtrlX = ctrlX;
+          rt.flightCtrlY = ctrlY;
+          rt.flightDur = Math.max(0.75, Math.min(2.35, dist / Math.max(115, baseSpeed)));
+          rt.flyElapsed = 0;
         };
 
         const steerToward = (
-          tx: number,
-          ty: number,
-          baseSpeed: number,
-          allowArc: boolean
+          _tx: number,
+          _ty: number,
+          _baseSpeed: number,
+          _allowArc: boolean
         ) => {
-          const dx = tx - rt.x;
-          const dy = ty - rt.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist <= 3.0) {
-            return true;
-          }
           rt.flyElapsed += dt;
-          const rampUp = Math.min(1, rt.flyElapsed / 0.28);
-          const slowDown = dist < 72 ? 0.34 + 0.66 * (dist / 72) : 1;
-          const targetSpeed = baseSpeed * (0.4 + 0.6 * rampUp) * slowDown;
+          const u = Math.min(1, rt.flyElapsed / Math.max(0.3, rt.flightDur));
+          const s = smootherstep01(u);
+          const inv = 1 - s;
+          const goalX =
+            inv * inv * rt.flightStartX +
+            2 * inv * s * rt.flightCtrlX +
+            s * s * rt.targetX;
+          const goalY =
+            inv * inv * rt.flightStartY +
+            2 * inv * s * rt.flightCtrlY +
+            s * s * rt.targetY;
 
-          let dirX = dx / dist;
-          let dirY = dy / dist;
-          if (allowArc && dist > 64) {
-            const arcStrength = Math.sin(Math.min(1, dist / 280) * Math.PI) * 0.32;
-            const perpX = -dirY * rt.swoopSign * arcStrength;
-            const perpY = dirX * rt.swoopSign * arcStrength;
-            const norm = Math.hypot(dirX + perpX, dirY + perpY) || 1;
-            dirX = (dirX + perpX) / norm;
-            dirY = (dirY + perpY) / norm;
-          }
+          // Critically damped spring so position and velocity are C1/C2 smooth with zero snaps
+          const omega = 10.5;
+          const stiffness = omega * omega;
+          const damping = 2 * omega;
+          const ax = (goalX - rt.x) * stiffness - rt.vx * damping;
+          const ay = (goalY - rt.y) * stiffness - rt.vy * damping;
+          rt.vx += ax * dt;
+          rt.vy += ay * dt;
+          rt.x += rt.vx * dt;
+          rt.y += rt.vy * dt;
 
-          const desVx = dirX * targetSpeed;
-          const desVy = dirY * targetSpeed;
-          const blend = 1 - Math.exp(-6.5 * dt);
-          rt.vx += (desVx - rt.vx) * blend;
-          rt.vy += (desVy - rt.vy) * blend;
-
-          const stepX = rt.vx * dt;
-          const stepY = rt.vy * dt;
-          if (Math.hypot(stepX, stepY) >= dist && dist < 14) {
-            return true;
-          }
-
-          rt.x += stepX;
-          rt.y += stepY;
+          const remDist = Math.hypot(rt.targetX - rt.x, rt.targetY - rt.y);
+          const curSpd = Math.hypot(rt.vx, rt.vy);
 
           if (Math.abs(rt.vx) > 16) {
             rt.lastMoveVx = rt.vx >= 0 ? 1 : -1;
           }
-          if (Math.abs(rt.vx) > 42 && dist > 40) {
+          if (Math.abs(rt.vx) > 36 && u < 0.9 && remDist > 28) {
             rt.facing = rt.vx > 0 ? 1 : -1;
           }
-          // Compute world-space aerodynamic bank angle from true 2D flight trajectory (vy < 0 tilts nose UP, vy > 0 tilts nose DOWN)
-          const horizRef = Math.max(58, Math.abs(rt.vx));
+
+          // Continuous aerodynamic bank weighted gently by speed & eased back smoothly before hover
+          const horizRef = Math.max(64, Math.abs(rt.vx));
           const slopeDeg = (Math.atan2(rt.vy, horizRef) * 180) / Math.PI;
-          const localForwardTilt = Math.max(-28, Math.min(32, 6 + slopeDeg * 0.56));
-          const arrivalEase = dist < 64 ? dist / 64 : 1;
-          const targetWorldPitch = localForwardTilt * arrivalEase * rt.facing;
+          const localForwardTilt = Math.max(-24, Math.min(28, 5 + slopeDeg * 0.52));
+          const speedWeight = Math.min(1, curSpd / 85);
+          const arrivalEase = u > 0.72 ? Math.max(0, 1 - (u - 0.72) / 0.28) : 1;
+          const targetWorldPitch = localForwardTilt * speedWeight * arrivalEase * rt.facing;
           easePitch(targetWorldPitch);
 
           rt.flyAccum += dt;
-          if (rt.flyAccum >= 0.13) {
+          if (rt.flyAccum >= 0.15) {
             rt.flyAccum = 0;
             rt.flyIdx = (rt.flyIdx + 1) % FLY_CYCLE.length;
           }
-          return false;
+
+          return u >= 1 && remDist < 2.2 && curSpd < 14;
         };
 
         if (rt.phase === "waiting") {
@@ -2801,61 +2865,49 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
           easePitch(0);
           if (rt.waitElapsedMs >= spec.entryDelayMs) {
             rt.phase = "entering";
-            rt.flyElapsed = 0;
-            rt.vx = rt.facing * 95;
+            rt.facing = spec.entrySide === "left" ? 1 : -1;
+            rt.vx = rt.facing * 55;
             rt.vy = 0;
             rt.trail = [];
+            beginSmoothFlight(rt.homeX, rt.homeY, dancingNow ? 265 : 215, idx % 2 === 0 ? 1 : -1, true);
             if (!nextEntered[idx]) {
               nextEntered[idx] = true;
               enteredChanged = true;
             }
           }
         } else if (rt.phase === "entering") {
-          // Crisp curved 2D Powerpuff superhero zoom onto the hero stage!
-          const speed = dancingNow ? 280 : 225;
+          // Silky C2-continuous curved zoom onto the hero stage without velocity snapping
+          const speed = dancingNow ? 265 : 215;
           if (steerToward(rt.homeX, rt.homeY, speed, true)) {
-            rt.x = rt.homeX;
-            rt.y = rt.homeY;
-            rt.vx = 0;
-            rt.vy = 0;
             rt.facing = spec.baseFacing;
-            rt.pitchDeg = 0;
             rt.brakeUntil = now + 260;
             rt.phase = dancingNow ? "dancing" : "idle";
-            rt.roamCooldown = 2.0 + idx * 0.75 + Math.random() * 1.4;
+            rt.roamCooldown = 2.2 + idx * 0.75 + Math.random() * 1.4;
           }
         } else if (dancingNow) {
-          // Fly smoothly back into synchronized 5-member choreography formation when vinyl plays
           const dist = Math.hypot(rt.homeX - rt.x, rt.homeY - rt.y);
           if (dist > 4 && rt.phase !== "dancing") {
             if (rt.phase !== "flying") {
               rt.phase = "flying";
-              rt.flyElapsed = 0;
+              beginSmoothFlight(rt.homeX, rt.homeY, 200, idx % 2 === 0 ? 1 : -1, true);
             }
-            if (steerToward(rt.homeX, rt.homeY, 210, true)) {
-              rt.x = rt.homeX;
-              rt.y = rt.homeY;
-              rt.vx = 0;
-              rt.vy = 0;
+            if (steerToward(rt.homeX, rt.homeY, 200, true)) {
               rt.facing = spec.baseFacing;
-              easePitch(0);
               rt.brakeUntil = now + 240;
               rt.phase = "dancing";
             }
-          } else if (dist > 6) {
+          } else if (dist > 8) {
             rt.phase = "flying";
-            rt.flyElapsed = 0;
-            rt.swoopSign = idx % 2 === 0 ? 1 : -1;
             if (Math.abs(rt.homeX - rt.x) > 12) {
               rt.facing = rt.homeX >= rt.x ? 1 : -1;
             }
-            rt.targetX = rt.homeX;
-            rt.targetY = rt.homeY;
+            beginSmoothFlight(rt.homeX, rt.homeY, 200, idx % 2 === 0 ? 1 : -1, true);
           } else {
-            rt.x = rt.homeX;
-            rt.y = rt.homeY;
-            rt.vx = 0;
-            rt.vy = 0;
+            const settleRate = 1 - Math.exp(-8.5 * dt);
+            rt.x += (rt.homeX - rt.x) * settleRate;
+            rt.y += (rt.homeY - rt.y) * settleRate;
+            rt.vx *= Math.exp(-8.5 * dt);
+            rt.vy *= Math.exp(-8.5 * dt);
             rt.facing = spec.baseFacing;
             easePitch(0);
             rt.phase = "dancing";
@@ -2863,82 +2915,93 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
         } else {
           if (rt.phase === "dancing") {
             rt.phase = "idle";
-            rt.roamCooldown = 2.0 + Math.random() * 2.2;
+            rt.targetX = rt.x;
+            rt.targetY = rt.y;
+            rt.roamCooldown = 2.2 + Math.random() * 2.2;
           }
 
           if (rt.phase === "encounter") {
-            rt.vx *= Math.exp(-10 * dt);
-            rt.vy *= Math.exp(-10 * dt);
+            const settleOmega = 6.5;
+            const settleK = settleOmega * settleOmega;
+            const settleD = 2 * settleOmega;
+            rt.vx += ((rt.targetX - rt.x) * settleK - rt.vx * settleD) * dt;
+            rt.vy += ((rt.targetY - rt.y) * settleK - rt.vy * settleD) * dt;
+            rt.x += rt.vx * dt;
+            rt.y += rt.vy * dt;
             easePitch(0);
             if (now >= rt.encounterUntil) {
               if (rt.encounterFlyAfter) {
                 const nextT = pickRoamTarget(idx, rt.x, rt.y, bounds);
-                rt.targetX = nextT.x;
-                rt.targetY = nextT.y;
                 if (Math.abs(nextT.x - rt.x) > 12) {
                   rt.facing = nextT.x >= rt.x ? 1 : -1;
                 }
                 rt.phase = "flying";
-                rt.flyElapsed = 0;
-                rt.swoopSign = Math.random() < 0.5 ? 1 : -1;
                 rt.flyAccum = 0;
+                beginSmoothFlight(nextT.x, nextT.y, 165 + (idx % 3) * 14, Math.random() < 0.5 ? 1 : -1, true);
               } else {
                 rt.phase = "idle";
-                rt.roamCooldown = 2.2 + Math.random() * 2.4;
+                rt.targetX = rt.x;
+                rt.targetY = rt.y;
+                rt.roamCooldown = 2.4 + Math.random() * 2.4;
               }
             }
           } else if (rt.phase === "idle") {
-            rt.vx *= Math.exp(-10 * dt);
-            rt.vy *= Math.exp(-10 * dt);
+            // Soft spring settles residual flight momentum cleanly without freezing abruptly
+            const settleOmega = 6.5;
+            const settleK = settleOmega * settleOmega;
+            const settleD = 2 * settleOmega;
+            rt.vx += ((rt.targetX - rt.x) * settleK - rt.vx * settleD) * dt;
+            rt.vy += ((rt.targetY - rt.y) * settleK - rt.vy * settleD) * dt;
+            rt.x += rt.vx * dt;
+            rt.y += rt.vy * dt;
             easePitch(0);
 
-            // Calm ~2.4fps gentle breathing & hover cycle
+            // Calm expressive idle breathing / blinking cadence
             rt.idleMoodTimer -= dt;
             if (rt.idleMoodTimer <= 0) {
               const pool = IDLE_POSES_BY_MEMBER[spec.id];
               rt.idlePoseIdx = (rt.idlePoseIdx + 1) % pool.length;
-              rt.idleMoodTimer = 0.42 + (idx % 3) * 0.04;
+              rt.idleMoodTimer = 0.58 + (idx % 3) * 0.05;
             }
 
             if (!rt.hovered && !rt.focused) {
               rt.roamCooldown -= dt;
               if (rt.roamCooldown <= 0) {
                 const nextT = pickRoamTarget(idx, rt.x, rt.y, bounds);
-                rt.targetX = nextT.x;
-                rt.targetY = nextT.y;
                 if (Math.abs(nextT.x - rt.x) > 12) {
                   rt.facing = nextT.x >= rt.x ? 1 : -1;
                 }
                 rt.phase = "flying";
-                rt.flyElapsed = 0;
-                rt.swoopSign = Math.random() < 0.5 ? 1 : -1;
                 rt.flyAccum = 0;
+                beginSmoothFlight(nextT.x, nextT.y, 165 + (idx % 3) * 14, Math.random() < 0.5 ? 1 : -1, true);
               }
             }
           } else if (rt.phase === "flying") {
             if (rt.hovered || rt.focused) {
+              // Gentle airy coast when hovered mid-flight instead of instant stop
               rt.phase = "idle";
-              rt.roamCooldown = 2.2 + Math.random() * 2.4;
+              rt.targetX = Math.max(bounds.minX, Math.min(bounds.maxX, rt.x + rt.vx * 0.1));
+              rt.targetY = Math.max(bounds.minY, Math.min(bounds.maxY, rt.y + rt.vy * 0.1));
+              rt.roamCooldown = 2.4 + Math.random() * 2.4;
               rt.brakeUntil = now + 260;
               easePitch(0);
             } else {
-              const flySpeed = 178 + (idx % 3) * 16;
+              const flySpeed = 165 + (idx % 3) * 14;
               if (steerToward(rt.targetX, rt.targetY, flySpeed, true)) {
-                rt.x = rt.targetX;
-                rt.y = rt.targetY;
-                rt.vx = 0;
-                rt.vy = 0;
                 rt.facing = rt.x < (bounds.minX + bounds.maxX) / 2 ? 1 : -1;
-                easePitch(0);
                 rt.brakeUntil = now + 260;
                 rt.phase = "idle";
-                rt.roamCooldown = 2.6 + Math.random() * 3.4;
+                rt.roamCooldown = 2.8 + Math.random() * 3.4;
               }
             }
           }
         }
 
-        // Realistic 2D spring-damper hair physics projected cleanly into rotated sprite coordinates
+        // Smooth blend factor between flying hover and serene harmonic levitation
+        const targetIdleBlend = rt.phase === "idle" || rt.phase === "encounter" ? 1 : 0;
+        rt.idleBlend += (targetIdleBlend - rt.idleBlend) * (1 - Math.exp(-3.6 * dt));
+
+        // Critically damped 2D spring hair physics projected smoothly into rotated sprite space
         const totalHeadVx = rt.vx + rt.hoverVx;
         const totalHeadVy = rt.vy + rt.hoverVy + rt.hopVel;
         const pRad = (rt.pitchDeg * Math.PI) / 180;
@@ -2946,11 +3009,10 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
         const pSin = Math.sin(pRad);
         const localHeadVx = totalHeadVx * pCos + totalHeadVy * pSin;
         const localHeadVy = -totalHeadVx * pSin + totalHeadVy * pCos;
-        const windJitter = Math.hypot(rt.vx, rt.vy) > 40 ? Math.sin(beatClock * 13 + idx * 2.1) * 0.35 : 0;
         const targetLagX = Math.max(-1.6, Math.min(1.6, -localHeadVx * 0.009));
-        const targetLagY = Math.max(-1.5, Math.min(1.5, -localHeadVy * 0.009 + windJitter));
-        const stiffness = 62;
-        const damping = 10.5;
+        const targetLagY = Math.max(-1.5, Math.min(1.5, -localHeadVy * 0.009));
+        const stiffness = 48;
+        const damping = 13.8;
         const ax = (targetLagX - rt.hairLagX) * stiffness - rt.hairVelX * damping;
         const ay = (targetLagY - rt.hairLagY) * stiffness - rt.hairVelY * damping;
         rt.hairVelX += ax * dt;
@@ -2958,17 +3020,17 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
         rt.hairLagX = Math.max(-2.0, Math.min(2.0, rt.hairLagX + rt.hairVelX * dt));
         rt.hairLagY = Math.max(-1.8, Math.min(1.8, rt.hairLagY + rt.hairVelY * dt));
 
-        // Tie trail ribbon energy strictly to movement speed & taper cleanly BEFORE landing!
+        // Tie trail ribbon energy strictly to movement speed & taper smoothly into rest
         const isFlyingPhase = rt.phase === "entering" || rt.phase === "flying";
         const curSpeed = Math.hypot(rt.vx, rt.vy);
         const activeGoalX = rt.phase === "entering" || dancingNow ? rt.homeX : rt.targetX;
         const activeGoalY = rt.phase === "entering" || dancingNow ? rt.homeY : rt.targetY;
         const distToGoal = Math.hypot(activeGoalX - rt.x, activeGoalY - rt.y);
-        const arriveRamp = isFlyingPhase && distToGoal < 64 ? Math.max(0, (distToGoal - 14) / 50) : 1;
+        const arriveRamp = isFlyingPhase && distToGoal < 72 ? Math.max(0, (distToGoal - 12) / 60) : 1;
         const speedNorm = Math.min(1, curSpeed / 120);
-        const targetTrailPower = isFlyingPhase && curSpeed > 44 ? speedNorm * arriveRamp : 0;
-        const powerRate = targetTrailPower > rt.trailPower ? 9.0 : isFlyingPhase ? 10.5 : 15.0;
-        rt.trailPower += (targetTrailPower - rt.trailPower) * Math.min(1, powerRate * dt);
+        const targetTrailPower = isFlyingPhase && curSpeed > 36 ? speedNorm * arriveRamp : 0;
+        const powerRate = targetTrailPower > rt.trailPower ? 7.0 : isFlyingPhase ? 6.5 : 8.5;
+        rt.trailPower += (targetTrailPower - rt.trailPower) * (1 - Math.exp(-powerRate * dt));
         if (rt.trailPower < 0.015 && targetTrailPower === 0) {
           rt.trailPower = 0;
         }

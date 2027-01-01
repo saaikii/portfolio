@@ -6,9 +6,8 @@ interface PixelMenuTriggerIconProps {
   className?: string;
 }
 
-// Quantized stepped easing matching CurvedMenu's 8-bit/16-bit animation cadence
-const pixelSteps = (count: number) => (t: number) =>
-  Math.min(1, Math.floor(t * count) / count);
+// Smooth deceleration easing matching CurvedMenu's smooth expand cadence
+const smoothEase: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 export const PixelMenuTriggerIcon: React.FC<PixelMenuTriggerIconProps> = ({
   isOpen,
@@ -35,7 +34,7 @@ export const PixelMenuTriggerIcon: React.FC<PixelMenuTriggerIconProps> = ({
       animate={{
         scale: isOpen ? [1, 0.9, 1] : [1, 0.92, 1],
       }}
-      transition={{ duration: 0.22, ease: pixelSteps(3) }}
+      transition={{ duration: 0.24, ease: smoothEase }}
     >
       {/* Subtle 16-bit corner dither flash on toggle */}
       {toggleBurstKey > 0 && (
@@ -43,7 +42,7 @@ export const PixelMenuTriggerIcon: React.FC<PixelMenuTriggerIconProps> = ({
           key={toggleBurstKey}
           initial={{ opacity: 0 }}
           animate={{ opacity: [0, 0.75, 0] }}
-          transition={{ duration: 0.28, ease: pixelSteps(3) }}
+          transition={{ duration: 0.28, ease: smoothEase }}
           style={{ color: "var(--theme-color-hex, #3b82f6)" }}
         >
           <rect x="0" y="0" width="1" height="1" fill="currentColor" />
@@ -69,22 +68,22 @@ export const PixelMenuTriggerIcon: React.FC<PixelMenuTriggerIconProps> = ({
           animate={isOpen ? { x: 4, opacity: 0 } : { x: 0, opacity: 1 }}
           transition={{
             duration: 0.22,
-            ease: pixelSteps(4),
-            delay: isOpen ? 0 : 0.06,
+            ease: smoothEase,
+            delay: isOpen ? 0 : 0.04,
           }}
         >
           <rect x="3" y="5" width="12" height="1" fill="currentColor" opacity={0.22} />
           <rect x="2" y="3" width="12" height="2" fill="currentColor" />
         </motion.g>
 
-        {/* Middle bar (recessed staircase silhouette matching CurvedMenu) */}
+        {/* Middle bar (recessed staircase silhouette) */}
         <motion.g
           initial={false}
           animate={isOpen ? { x: 6, opacity: 0 } : { x: 0, opacity: 1 }}
           transition={{
             duration: 0.2,
-            ease: pixelSteps(4),
-            delay: isOpen ? 0.03 : 0.09,
+            ease: smoothEase,
+            delay: isOpen ? 0.02 : 0.06,
           }}
         >
           <rect x="6" y="9" width="9" height="1" fill="currentColor" opacity={0.22} />
@@ -97,8 +96,8 @@ export const PixelMenuTriggerIcon: React.FC<PixelMenuTriggerIconProps> = ({
           animate={isOpen ? { x: -4, opacity: 0 } : { x: 0, opacity: 1 }}
           transition={{
             duration: 0.22,
-            ease: pixelSteps(4),
-            delay: isOpen ? 0 : 0.06,
+            ease: smoothEase,
+            delay: isOpen ? 0 : 0.04,
           }}
         >
           <rect x="3" y="13" width="12" height="1" fill="currentColor" opacity={0.22} />
@@ -118,11 +117,10 @@ export const PixelMenuTriggerIcon: React.FC<PixelMenuTriggerIconProps> = ({
           }
           transition={{
             duration: 0.24,
-            ease: pixelSteps(4),
-            delay: isOpen ? 0.05 : 0,
+            ease: smoothEase,
+            delay: isOpen ? 0.04 : 0,
           }}
         >
-          {/* 1px 16-bit shadow */}
           <g fill="currentColor" opacity={0.22} transform="translate(1, 1)">
             <rect x="2" y="2" width="2" height="2" />
             <rect x="4" y="3" width="1" height="2" />
@@ -143,8 +141,8 @@ export const PixelMenuTriggerIcon: React.FC<PixelMenuTriggerIconProps> = ({
           }
           transition={{
             duration: 0.24,
-            ease: pixelSteps(4),
-            delay: isOpen ? 0.05 : 0,
+            ease: smoothEase,
+            delay: isOpen ? 0.04 : 0,
           }}
         >
           <g fill="currentColor" opacity={0.22} transform="translate(1, 1)">
@@ -167,8 +165,8 @@ export const PixelMenuTriggerIcon: React.FC<PixelMenuTriggerIconProps> = ({
           }
           transition={{
             duration: 0.24,
-            ease: pixelSteps(4),
-            delay: isOpen ? 0.07 : 0,
+            ease: smoothEase,
+            delay: isOpen ? 0.05 : 0,
           }}
         >
           <g fill="currentColor" opacity={0.22} transform="translate(1, 1)">
@@ -191,8 +189,8 @@ export const PixelMenuTriggerIcon: React.FC<PixelMenuTriggerIconProps> = ({
           }
           transition={{
             duration: 0.24,
-            ease: pixelSteps(4),
-            delay: isOpen ? 0.07 : 0,
+            ease: smoothEase,
+            delay: isOpen ? 0.05 : 0,
           }}
         >
           <g fill="currentColor" opacity={0.22} transform="translate(1, 1)">
@@ -212,19 +210,19 @@ export const PixelMenuTriggerIcon: React.FC<PixelMenuTriggerIconProps> = ({
           style={{ transformOrigin: "8px 8px" }}
           transition={{
             duration: 0.2,
-            ease: pixelSteps(3),
-            delay: isOpen ? 0.08 : 0,
+            ease: smoothEase,
+            delay: isOpen ? 0.06 : 0,
           }}
         >
           <rect x="6" y="6" width="4" height="4" fill="currentColor" />
         </motion.g>
       </g>
 
-      {/* Persistent 16-bit Theme Accent Pixel Cursor (steps from menu caret x=2 to X-core x=7) */}
+      {/* Persistent 16-bit Theme Accent Pixel Cursor */}
       <motion.g
         initial={false}
         animate={{ x: isOpen ? 5 : 0 }}
-        transition={{ duration: 0.26, ease: pixelSteps(5) }}
+        transition={{ duration: 0.24, ease: smoothEase }}
       >
         <rect x="3" y="9" width="2" height="1" fill="currentColor" opacity={0.24} />
         <rect
@@ -234,7 +232,6 @@ export const PixelMenuTriggerIcon: React.FC<PixelMenuTriggerIconProps> = ({
           height="2"
           style={{ fill: "var(--theme-color-hex, #3b82f6)" }}
         />
-        {/* Crisp 1px top-left 16-bit specular pixel highlight */}
         <rect x="2" y="7" width="1" height="1" fill="#ffffff" opacity={0.45} />
       </motion.g>
     </motion.svg>

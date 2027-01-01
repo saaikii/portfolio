@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import {
   PixelFacebookIcon,
@@ -24,26 +24,14 @@ interface CurvedMenuProps {
   handleContactAction: () => void;
 }
 
-// Quantized stepped easing for crisp retro 8-bit animation cadence
-const pixelSteps = (count: number) => (t: number) =>
-  Math.min(1, Math.floor(t * count) / count);
-
-const CURVE_ROW_COUNT = 24;
-const CURVE_STAIRCASE = Array.from({ length: CURVE_ROW_COUNT }, (_, idx) => {
-  const norm = (idx - (CURVE_ROW_COUNT - 1) / 2) / ((CURVE_ROW_COUNT - 1) / 2);
-  const xStart = Math.round(9 * (1 - norm * norm));
-  const width = 16 - xStart;
-  const distFromCenter = Math.abs(idx - (CURVE_ROW_COUNT - 1) / 2);
-  const hasDitherPip = idx % 2 === 0 && xStart > 0;
-  return { idx, xStart, width, distFromCenter, hasDitherPip };
-});
+const SMOOTH_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 const PixelArrowUpRight: React.FC<{ className?: string }> = ({ className = "" }) => (
   <svg
     viewBox="0 0 8 8"
     fill="currentColor"
     shapeRendering="crispEdges"
-    className={`w-4 h-4 shrink-0 ${className}`}
+    className={`w-2.5 h-2.5 shrink-0 ${className}`}
     aria-hidden="true"
   >
     <rect x="2" y="1" width="5" height="1" />
@@ -56,23 +44,8 @@ const PixelArrowUpRight: React.FC<{ className?: string }> = ({ className = "" })
   </svg>
 );
 
-const PixelMenuCaret: React.FC<{ className?: string }> = ({ className = "" }) => (
-  <svg
-    viewBox="0 0 5 7"
-    fill="currentColor"
-    shapeRendering="crispEdges"
-    className={`w-3 h-4 shrink-0 ${className}`}
-    aria-hidden="true"
-  >
-    <rect x="0" y="0" width="1" height="7" />
-    <rect x="1" y="1" width="1" height="5" />
-    <rect x="2" y="2" width="1" height="3" />
-    <rect x="3" y="3" width="1" height="1" />
-  </svg>
-);
-
 const PixelSunIcon: React.FC = () => (
-  <svg viewBox="0 0 11 11" fill="currentColor" shapeRendering="crispEdges" className="w-3.5 h-3.5 shrink-0" aria-hidden="true">
+  <svg viewBox="0 0 11 11" fill="currentColor" shapeRendering="crispEdges" className="w-3 h-3 shrink-0" aria-hidden="true">
     <rect x="5" y="0" width="1" height="2" />
     <rect x="5" y="9" width="1" height="2" />
     <rect x="0" y="5" width="2" height="1" />
@@ -87,7 +60,7 @@ const PixelSunIcon: React.FC = () => (
 );
 
 const PixelMoonIcon: React.FC = () => (
-  <svg viewBox="0 0 11 11" fill="currentColor" shapeRendering="crispEdges" className="w-3.5 h-3.5 shrink-0" aria-hidden="true">
+  <svg viewBox="0 0 11 11" fill="currentColor" shapeRendering="crispEdges" className="w-3 h-3 shrink-0" aria-hidden="true">
     <rect x="4" y="1" width="3" height="1" />
     <rect x="2" y="2" width="3" height="1" />
     <rect x="1" y="3" width="3" height="1" />
@@ -104,24 +77,20 @@ const PixelBloodMoonIcon: React.FC<{ active?: boolean }> = ({ active = false }) 
     viewBox="0 0 11 11"
     fill="none"
     shapeRendering="crispEdges"
-    className="w-3.5 h-3.5 shrink-0"
+    className="w-3 h-3 shrink-0"
     aria-hidden="true"
   >
-    {/* Full pixel moon orb silhouette */}
     <path
       d="M3,1h5v1h1v1h1v5H9v1H8v1H3V9H2V8H1V3h1V2h1z"
-      fill={active ? "#DC2626" : "currentColor"}
+      fill={active ? "#ef4444" : "currentColor"}
     />
-    {/* Bright lunar crescent highlight on top-left rim */}
     <path
       d="M3,1h4v1H3z M2,2h2v1H2z M1,3h1v4H1z"
-      fill={active ? "#FCA5A5" : "currentColor"}
+      fill={active ? "#fca5a5" : "currentColor"}
       opacity={active ? 1 : 0.85}
     />
-    {/* Pixel lunar craters / maria */}
-    <rect x="4" y="4" width="2" height="2" fill={active ? "#7F1D1D" : "#000000"} opacity={active ? 1 : 0.35} />
-    <rect x="7" y="6" width="2" height="2" fill={active ? "#7F1D1D" : "#000000"} opacity={active ? 1 : 0.35} />
-    <rect x="3" y="7" width="1" height="1" fill={active ? "#7F1D1D" : "#000000"} opacity={active ? 1 : 0.35} />
+    <rect x="4" y="4" width="2" height="2" fill={active ? "#7f1d1d" : "#000000"} opacity={active ? 1 : 0.35} />
+    <rect x="7" y="6" width="2" height="2" fill={active ? "#7f1d1d" : "#000000"} opacity={active ? 1 : 0.35} />
   </svg>
 );
 
@@ -139,43 +108,18 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
   TRANSLATIONS,
   handleContactAction,
 }) => {
-  const isMenuDark = !isDarkMode;
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
-  // Retro stepped sidebar slide variants
-  const menuVariants = {
-    initial: { x: "100%" },
-    open: {
-      x: "0%",
-      transition: { duration: 0.42, ease: pixelSteps(10) },
-    },
-    closed: {
-      x: "100%",
-      transition: { duration: 0.34, ease: pixelSteps(8) },
-    },
-  };
-
-  // Stepped nav link pop-in animation
-  const slideUpVariants = {
-    initial: { y: 20, opacity: 0 },
-    open: (i: number) => ({
-      y: 0,
-      opacity: 1,
-      transition: {
-        duration: 0.32,
-        ease: pixelSteps(5),
-        delay: 0.08 + i * 0.045,
-      },
-    }),
-    closed: {
-      y: 10,
-      opacity: 0,
-      transition: {
-        duration: 0.2,
-        ease: pixelSteps(4),
-      },
-    },
-  };
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
 
   const navItems = [
     { id: "home", titleKey: "home", label: "HOME" },
@@ -184,8 +128,83 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
     { id: "contact", titleKey: "letsTalk", label: "CONTACT" },
   ];
 
-  const pixelFill = isMenuDark ? "#09090b" : "#ffffff";
-  const pixelEdgeTrim = isBloodMoonActive ? "#dc2626" : isMenuDark ? "#27272a" : "#d4d4d8";
+  const boxVariants = {
+    initial: { opacity: 0, scale: 0.88, y: 12 },
+    open: {
+      opacity: 1,
+      scale: 1,
+      y: 0,
+      transition: { duration: 0.26, ease: SMOOTH_EASE },
+    },
+    closed: {
+      opacity: 0,
+      scale: 0.9,
+      y: 10,
+      transition: { duration: 0.18, ease: SMOOTH_EASE },
+    },
+  };
+
+  const itemVariants = {
+    initial: { opacity: 0, y: 5 },
+    open: (i: number) => ({
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.22,
+        ease: SMOOTH_EASE,
+        delay: 0.03 + i * 0.03,
+      },
+    }),
+    closed: {
+      opacity: 0,
+      y: 3,
+      transition: { duration: 0.12, ease: SMOOTH_EASE },
+    },
+  };
+
+  const frameClass = isBloodMoonActive
+    ? isDarkMode
+      ? "bg-[#120407] border-red-700/85 text-red-50"
+      : "bg-[#fff8f8] border-red-700 text-red-950"
+    : isDarkMode
+      ? "bg-[#111115] border-zinc-700/90 text-zinc-100"
+      : "bg-[#fafafa] border-zinc-800 text-zinc-900";
+
+  const frameShadow = isBloodMoonActive
+    ? isDarkMode
+      ? "4px 4px 0 0 #450a0a"
+      : "4px 4px 0 0 #7f1d1d"
+    : isDarkMode
+      ? "4px 4px 0 0 #000000"
+      : "4px 4px 0 0 #18181b";
+
+  const hairlineClass = isBloodMoonActive
+    ? isDarkMode
+      ? "border-red-900/45"
+      : "border-red-200"
+    : isDarkMode
+      ? "border-zinc-800/90"
+      : "border-zinc-200";
+
+  const divideXClass = isBloodMoonActive
+    ? isDarkMode
+      ? "divide-red-900/45"
+      : "divide-red-200"
+    : isDarkMode
+      ? "divide-zinc-800/90"
+      : "divide-zinc-200";
+
+  const accentHex = isBloodMoonActive
+    ? "#ef4444"
+    : "var(--theme-color-hex, #3b82f6)";
+
+  const socialIconClass = isBloodMoonActive
+    ? isDarkMode
+      ? "text-red-200/65 hover:text-white hover:bg-red-500/[0.12]"
+      : "text-red-800/65 hover:text-red-950 hover:bg-red-600/[0.08]"
+    : isDarkMode
+      ? "text-zinc-400 hover:text-white hover:bg-white/[0.06]"
+      : "text-zinc-500 hover:text-zinc-950 hover:bg-black/[0.05]";
 
   return (
     <motion.div
@@ -195,365 +214,206 @@ export const CurvedMenu: React.FC<CurvedMenuProps> = ({
       exit="closed"
       className="fixed inset-0 z-[110] pointer-events-none"
     >
-      {/* Dithered Pixel Overlay Backdrop */}
+      {/* Subtle click-outside backdrop */}
       <motion.div
         variants={{
           initial: { opacity: 0 },
-          open: { opacity: 0.72 },
+          open: { opacity: 1 },
           closed: { opacity: 0 },
         }}
-        transition={{ duration: 0.28, ease: pixelSteps(5) }}
-        className="absolute inset-0 bg-black/70 cursor-pointer pointer-events-auto"
-        style={{
-          backgroundImage:
-            "radial-gradient(rgba(0, 0, 0, 0.35) 1px, transparent 0)",
-          backgroundSize: "4px 4px",
-        }}
+        transition={{ duration: 0.22, ease: SMOOTH_EASE }}
+        className="absolute inset-0 bg-black/20 cursor-pointer pointer-events-auto"
         onClick={onClose}
+        aria-hidden="true"
       />
 
-      {/* Main Pixelated Curved Sidebar Container */}
+      {/* Minimal Architectural Pixel Menu Box */}
       <motion.nav
-        variants={menuVariants}
+        id="curved-menu-box"
+        aria-label="Site navigation and preferences"
+        variants={boxVariants}
         style={{
-          willChange: "transform",
+          transformOrigin: "bottom right",
+          willChange: "transform, opacity",
+          boxShadow: frameShadow,
         }}
-        className={`absolute top-0 right-0 h-full w-full sm:w-[500px] md:w-[540px] rounded-none flex flex-col justify-between pt-6 pr-6 pb-12 pl-8 sm:pl-12 md:pt-8 md:pr-8 md:pb-16 md:pl-20 pointer-events-auto transition-colors duration-300 ${
-          isMenuDark
-            ? "bg-zinc-950 text-zinc-100"
-            : "bg-white text-zinc-900"
-        }`}
+        className={`fixed bottom-[76px] right-5 sm:bottom-[84px] sm:right-6 md:bottom-[96px] md:right-8 z-[115] w-[224px] sm:w-[238px] max-w-[calc(100vw-2.5rem)] rounded-none border-2 pointer-events-auto select-none overflow-hidden ${frameClass}`}
       >
-        {/* Pixelated Stepped Staircase Curve Left Edge */}
-        <svg
-          className={`hidden sm:block absolute top-0 -left-[78px] w-[80px] h-full pointer-events-none overflow-visible ${
-            isBloodMoonActive ? "blood-moon-pulse-stair" : ""
-          }`}
-          viewBox={`0 0 16 ${CURVE_ROW_COUNT}`}
-          preserveAspectRatio="none"
-          shapeRendering="crispEdges"
-          aria-hidden="true"
-        >
-          {CURVE_STAIRCASE.map((row) => (
-            <motion.g
-              key={row.idx}
-              style={{ transformOrigin: "16px 0px" }}
-              variants={{
-                initial: { scaleX: 0 },
-                open: {
-                  scaleX: 1,
-                  transition: {
-                    duration: 0.36,
-                    ease: pixelSteps(6),
-                    delay: row.distFromCenter * 0.008,
-                  },
-                },
-                closed: {
-                  scaleX: 0,
-                  transition: {
-                    duration: 0.28,
-                    ease: pixelSteps(5),
-                    delay: (11.5 - row.distFromCenter) * 0.006,
-                  },
-                },
-              }}
-            >
-              {/* Main staircase row block */}
-              <rect
-                x={row.xStart}
-                y={row.idx}
-                width={row.width}
-                height={1.05}
-                fill={pixelFill}
-              />
-              {/* 1px crisp pixel outline stair lip */}
-              <rect
-                x={row.xStart}
-                y={row.idx}
-                width={0.65}
-                height={1.05}
-                fill={pixelEdgeTrim}
-              />
-              {/* Checkerboard dither pixel accent along alternating stair steps */}
-              {row.hasDitherPip && (
-                <rect
-                  x={Math.max(0, row.xStart - 1)}
-                  y={row.idx + 0.25}
-                  width={0.55}
-                  height={0.55}
-                  fill={pixelFill}
-                  opacity={0.7}
-                />
-              )}
-            </motion.g>
-          ))}
-        </svg>
-
-        {/* --- HEADER --- */}
-        <div className="relative z-10 flex items-center justify-between pointer-events-auto">
-          <div className="flex items-center gap-2">
-            <span
-              className="w-2 h-2 rounded-none shrink-0"
-              style={{ backgroundColor: "var(--theme-color-hex, #3b82f6)" }}
-              aria-hidden="true"
-            />
-            <span
-              className={`text-[10px] sm:text-[11px] font-mono tracking-[0.22em] font-bold uppercase select-none pb-1 border-b-2 transition-colors duration-300 ${
-                isMenuDark
-                  ? "text-zinc-400 border-zinc-800"
-                  : "text-zinc-500 border-zinc-200"
-              }`}
-            >
-              {TRANSLATIONS[currentLang]?.navigation || "NAVIGATION"}
-            </span>
-          </div>
-          {/* Spacer of exact dimensions to lay under the overlay button */}
-          <div className="w-[46px] h-[46px] md:w-[50px] md:h-[50px] invisible" />
-        </div>
-
-        {/* --- LINKS --- */}
-        <div className="relative z-10 flex flex-col gap-1 my-auto pr-2">
+        {/* Navigation Section Links */}
+        <div className="p-1.5 flex flex-col gap-0.5">
           {navItems.map((item, index) => {
             const isContact = item.id === "contact";
             const isActive = activeSection === item.id;
-            const isHighlighted = hoveredId === item.id || isActive;
+            const isHovered = hoveredId === item.id;
             const localizedName =
               (TRANSLATIONS[currentLang] || TRANSLATIONS.en)[item.titleKey] ||
               item.label;
 
+            const rowToneClass = isActive
+              ? isBloodMoonActive
+                ? isDarkMode
+                  ? "bg-red-500/[0.13] text-white"
+                  : "bg-red-600/[0.10] text-red-950"
+                : isDarkMode
+                  ? "bg-white/[0.07] text-white"
+                  : "bg-black/[0.06] text-zinc-950"
+              : isBloodMoonActive
+                ? isDarkMode
+                  ? "text-red-200/60 hover:bg-red-500/[0.08] hover:text-white"
+                  : "text-red-900/60 hover:bg-red-600/[0.06] hover:text-red-950"
+                : isDarkMode
+                  ? "text-zinc-400 hover:bg-white/[0.04] hover:text-white"
+                  : "text-zinc-500 hover:bg-black/[0.04] hover:text-zinc-950";
+
             return (
-              <div
+              <motion.div
                 key={item.id}
-                className={`overflow-hidden border-b-2 border-dashed py-3 sm:py-4 transition-colors duration-200 ${
-                  isMenuDark ? "border-zinc-800/80" : "border-zinc-200"
-                }`}
+                custom={index}
+                variants={itemVariants}
+                initial="initial"
+                animate={isOpen ? "open" : "closed"}
               >
-                <motion.div
-                  custom={index}
-                  variants={slideUpVariants}
-                  animate={isOpen ? "open" : "closed"}
-                  initial="initial"
+                <button
+                  type="button"
+                  onMouseEnter={() => setHoveredId(item.id)}
+                  onMouseLeave={() => setHoveredId(null)}
+                  onFocus={() => setHoveredId(item.id)}
+                  onBlur={() => setHoveredId(null)}
+                  onClick={(e) => {
+                    if (isContact) {
+                      handleContactAction();
+                    } else {
+                      scrollToSection(e, item.id);
+                    }
+                    onClose();
+                  }}
+                  className={`relative group flex items-center w-full h-10 px-3.5 rounded-none text-left transition-colors duration-150 cursor-pointer focus:outline-none ${rowToneClass}`}
                 >
-                  <button
-                    onMouseEnter={() => setHoveredId(item.id)}
-                    onMouseLeave={() => setHoveredId(null)}
-                    onFocus={() => setHoveredId(item.id)}
-                    onBlur={() => setHoveredId(null)}
-                    onClick={(e) => {
-                      if (isContact) {
-                        handleContactAction();
-                      } else {
-                        scrollToSection(e, item.id);
-                      }
-                      onClose();
-                    }}
-                    className="group flex items-center w-full text-left font-display text-4xl sm:text-5xl md:text-6xl tracking-tight py-1 focus:outline-none"
+                  {/* Crisp active vertical pixel bar */}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute left-0 top-2 bottom-2 w-[3px] transition-opacity duration-150 ${
+                      isActive ? "opacity-100" : "opacity-0"
+                    }`}
+                    style={{ backgroundColor: accentHex }}
+                  />
+
+                  <motion.span
+                    animate={{ x: isHovered ? 3 : 0 }}
+                    transition={{ duration: 0.18, ease: SMOOTH_EASE }}
+                    className="font-display text-[21px] leading-none tracking-[0.04em] uppercase"
                   >
-                    {/* Retro Pixel Selector Cursor */}
-                    <span
-                      className={`mr-2 sm:mr-3 transition-opacity duration-150 ${
-                        isHighlighted ? "opacity-100" : "opacity-0"
-                      }`}
-                      style={{ color: "var(--theme-color-hex, #3b82f6)" }}
-                    >
-                      <PixelMenuCaret />
-                    </span>
+                    {localizedName}
+                  </motion.span>
 
-                    {/* Number label */}
-                    <span
-                      className={`font-mono text-xs sm:text-sm mr-3 sm:mr-4 md:mr-5 transition-colors duration-150 tabular-nums ${
-                        isHighlighted
-                          ? isMenuDark
-                            ? "text-zinc-300"
-                            : "text-zinc-700"
-                          : isMenuDark
-                            ? "text-zinc-600"
-                            : "text-zinc-400"
-                      }`}
-                    >
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-
-                    {/* Pixel Display Navigation Link Text with Stepped Hover Snap */}
-                    <motion.span
-                      animate={{ x: hoveredId === item.id ? 8 : 0 }}
-                      transition={{ duration: 0.14, ease: pixelSteps(3) }}
-                      className={`uppercase transition-colors duration-150 ${
-                        isActive
-                          ? isMenuDark
-                            ? "text-white"
-                            : "text-zinc-950"
-                          : isMenuDark
-                            ? "text-zinc-500 group-hover:text-white"
-                            : "text-zinc-400 group-hover:text-zinc-950"
-                      }`}
-                    >
-                      {localizedName}
-                    </motion.span>
-
-                    {/* Stepped Pixel Hover Arrow */}
-                    <PixelArrowUpRight
-                      className={`ml-auto mr-1 transition-all duration-150 ${
-                        hoveredId === item.id
-                          ? "opacity-80 translate-x-0 -translate-y-0.5"
-                          : "opacity-0 -translate-x-2 translate-y-1"
-                      }`}
-                    />
-                  </button>
-                </motion.div>
-              </div>
+                  <PixelArrowUpRight
+                    className={`ml-auto transition-all duration-150 ease-out ${
+                      isHovered
+                        ? "opacity-90 translate-x-0"
+                        : isActive
+                          ? "opacity-45 translate-x-0"
+                          : "opacity-0 -translate-x-1"
+                    }`}
+                  />
+                </button>
+              </motion.div>
             );
           })}
         </div>
 
-        {/* --- FOOTER: EXTRA SETTINGS & SOCIAL ACTIONS --- */}
-        <div
-          className={`relative z-10 flex flex-col gap-4 pt-6 border-t-2 border-dashed transition-colors duration-300 ${
-            isMenuDark ? "border-zinc-800/80" : "border-zinc-200"
-          }`}
-        >
-          {/* Controls & Socials Row */}
-          <div className="flex items-center justify-between flex-wrap gap-4">
-            {/* Pixel Social icons group */}
-            <div
-              className={`flex items-center gap-3 ${
-                isBloodMoonActive
-                  ? "text-red-700"
-                  : isMenuDark
-                    ? "text-zinc-300"
-                    : "text-zinc-700"
-              }`}
-            >
-              <a
-                href="https://www.facebook.com/saikiiiiii/"
-                target="_blank"
-                rel="noreferrer"
-                className={`hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] transition-transform duration-100 p-2.5 rounded-none border-2 ${
-                  isBloodMoonActive
-                    ? "border-red-700 bg-red-50/70 hover:bg-red-600 hover:text-white shadow-[3px_3px_0_0_#7f1d1d]"
-                    : isMenuDark
-                      ? "border-zinc-700 bg-zinc-900 hover:bg-zinc-800 hover:text-white shadow-[3px_3px_0_0_#000]"
-                      : "border-zinc-800 bg-zinc-50 hover:bg-zinc-100 hover:text-black shadow-[3px_3px_0_0_#18181b]"
-                }`}
-                aria-label="Facebook"
-              >
-                <PixelFacebookIcon className="w-5 h-5" />
-              </a>
-              <a
-                href="https://www.linkedin.com/in/rafael-abad-1ba458417"
-                target="_blank"
-                rel="noreferrer"
-                className={`hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] transition-transform duration-100 p-2.5 rounded-none border-2 ${
-                  isBloodMoonActive
-                    ? "border-red-700 bg-red-50/70 hover:bg-red-600 hover:text-white shadow-[3px_3px_0_0_#7f1d1d]"
-                    : isMenuDark
-                      ? "border-zinc-700 bg-zinc-900 hover:bg-zinc-800 hover:text-white shadow-[3px_3px_0_0_#000]"
-                      : "border-zinc-800 bg-zinc-50 hover:bg-zinc-100 hover:text-black shadow-[3px_3px_0_0_#18181b]"
-                }`}
-                aria-label="LinkedIn"
-              >
-                <PixelLinkedInIcon className="w-5 h-5" />
-              </a>
-              <a
-                href="https://github.com/saaikii"
-                target="_blank"
-                rel="noreferrer"
-                className={`hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] transition-transform duration-100 p-2.5 rounded-none border-2 ${
-                  isBloodMoonActive
-                    ? "border-red-700 bg-red-50/70 hover:bg-red-600 hover:text-white shadow-[3px_3px_0_0_#7f1d1d]"
-                    : isMenuDark
-                      ? "border-zinc-700 bg-zinc-900 hover:bg-zinc-800 hover:text-white shadow-[3px_3px_0_0_#000]"
-                      : "border-zinc-800 bg-zinc-50 hover:bg-zinc-100 hover:text-black shadow-[3px_3px_0_0_#18181b]"
-                }`}
-                aria-label="GitHub"
-              >
-                <PixelGitHubIcon className="w-5 h-5" />
-              </a>
-              <a
-                href="https://x.com/saitokki13"
-                target="_blank"
-                rel="noreferrer"
-                className={`hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] transition-transform duration-100 p-2.5 rounded-none border-2 ${
-                  isBloodMoonActive
-                    ? "border-red-700 bg-red-50/70 hover:bg-red-600 hover:text-white shadow-[3px_3px_0_0_#7f1d1d]"
-                    : isMenuDark
-                      ? "border-zinc-700 bg-zinc-900 hover:bg-zinc-800 hover:text-white shadow-[3px_3px_0_0_#000]"
-                      : "border-zinc-800 bg-zinc-50 hover:bg-zinc-100 hover:text-black shadow-[3px_3px_0_0_#18181b]"
-                }`}
-                aria-label="Twitter / X"
-              >
-                <PixelXIcon className="w-5 h-5" />
-              </a>
-            </div>
-
-            {/* Blood Moon & Theme Toggles with pixel icons */}
-            <div className="flex flex-wrap items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={onToggleAlwaysBloodMoon}
-                aria-pressed={alwaysBloodMoon}
-                className={`flex items-center gap-2 px-3 py-2 rounded-none border-2 transition-transform duration-100 font-mono text-[10px] font-bold uppercase tracking-wider hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] whitespace-nowrap shrink-0 cursor-pointer ${
-                  alwaysBloodMoon
-                    ? isMenuDark
-                      ? "border-red-500/90 bg-[#2A040A] hover:bg-[#3F0810] text-red-200 hover:text-white shadow-[3px_3px_0_0_#000]"
-                      : "border-red-700 bg-[#2A040A] hover:bg-[#3F0810] text-red-100 hover:text-white shadow-[3px_3px_0_0_#18181b]"
-                    : isMenuDark
-                      ? "border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100 shadow-[3px_3px_0_0_#000]"
-                      : "border-zinc-800 bg-zinc-50 hover:bg-zinc-100 text-zinc-600 hover:text-black shadow-[3px_3px_0_0_#18181b]"
-                }`}
-                title="Always use Blood Moon in Dark Mode"
-              >
-                <PixelBloodMoonIcon active={alwaysBloodMoon} />
-                <span>BLOOD MOON</span>
-                <span
-                  className={`w-1.5 h-1.5 rounded-none shrink-0 ${
-                    alwaysBloodMoon
-                      ? "bg-red-500"
-                      : isMenuDark
-                        ? "bg-zinc-600"
-                        : "bg-zinc-400"
-                  }`}
-                  aria-hidden="true"
-                />
-              </button>
-
-              <button
-                type="button"
-                onClick={(e) => toggleTheme(e)}
-                className={`flex items-center gap-2 px-3 py-2 rounded-none border-2 transition-transform duration-100 font-mono text-[10px] font-bold uppercase tracking-wider hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] whitespace-nowrap shrink-0 cursor-pointer ${
-                  isBloodMoonActive
-                    ? "border-red-700 bg-red-600 hover:bg-red-700 text-white shadow-[3px_3px_0_0_#7f1d1d]"
-                    : isMenuDark
-                      ? "border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 hover:text-white shadow-[3px_3px_0_0_#000]"
-                      : "border-zinc-800 bg-zinc-50 hover:bg-zinc-100 text-zinc-800 hover:text-black shadow-[3px_3px_0_0_#18181b]"
-                }`}
-                title="Toggle visual style"
-              >
-                {isDarkMode ? (
-                  <>
-                    <PixelSunIcon />
-                    <span>LIGHT MODE</span>
-                  </>
-                ) : (
-                  <>
-                    <PixelMoonIcon />
-                    <span>DARK MODE</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-
-          {/* Minor branding citation */}
-          <div className="flex justify-end w-full">
+        {/* Minimal Split Utility Controls (Blood Moon / Theme) */}
+        <div className={`grid grid-cols-2 border-t divide-x ${hairlineClass} ${divideXClass}`}>
+          <button
+            type="button"
+            onClick={onToggleAlwaysBloodMoon}
+            aria-pressed={alwaysBloodMoon}
+            title="Always use Blood Moon in Dark Mode"
+            className={`flex items-center justify-center gap-1.5 h-10 px-2 font-mono text-[9px] font-bold uppercase tracking-wider transition-colors duration-150 cursor-pointer ${
+              alwaysBloodMoon
+                ? isDarkMode
+                  ? "bg-red-500/[0.14] text-red-100 hover:bg-red-500/[0.2]"
+                  : "bg-red-600/[0.10] text-red-900 hover:bg-red-600/[0.16]"
+                : isDarkMode
+                  ? "text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04]"
+                  : "text-zinc-600 hover:text-zinc-950 hover:bg-black/[0.04]"
+            }`}
+          >
+            <PixelBloodMoonIcon active={alwaysBloodMoon} />
+            <span>BLOOD</span>
             <span
-              className={`font-mono text-[9px] tracking-wider ${
-                isMenuDark ? "text-zinc-500" : "text-zinc-500"
+              className={`w-1 h-1 rounded-none shrink-0 transition-opacity ${
+                alwaysBloodMoon ? "bg-red-500 opacity-100" : "bg-current opacity-25"
               }`}
-            >
-              SAAIKII © 2026
-            </span>
-          </div>
+              aria-hidden="true"
+            />
+          </button>
+
+          <button
+            type="button"
+            onClick={(e) => toggleTheme(e)}
+            title="Toggle Dark / Light Mode"
+            className={`flex items-center justify-center gap-1.5 h-10 px-2 font-mono text-[9px] font-bold uppercase tracking-wider transition-colors duration-150 cursor-pointer ${
+              isBloodMoonActive
+                ? isDarkMode
+                  ? "text-red-200/80 hover:text-white hover:bg-red-500/[0.12]"
+                  : "text-red-900/80 hover:text-red-950 hover:bg-red-600/[0.08]"
+                : isDarkMode
+                  ? "text-zinc-300 hover:text-white hover:bg-white/[0.05]"
+                  : "text-zinc-700 hover:text-zinc-950 hover:bg-black/[0.05]"
+            }`}
+          >
+            {isDarkMode ? (
+              <>
+                <PixelSunIcon />
+                <span>LIGHT</span>
+              </>
+            ) : (
+              <>
+                <PixelMoonIcon />
+                <span>DARK</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        {/* Unboxed Balanced Social Links Strip */}
+        <div className={`grid grid-cols-4 border-t ${hairlineClass}`}>
+          <a
+            href="https://www.facebook.com/saikiiiiii/"
+            target="_blank"
+            rel="noreferrer"
+            className={`h-9 flex items-center justify-center transition-colors duration-150 ${socialIconClass}`}
+            aria-label="Facebook"
+          >
+            <PixelFacebookIcon className="w-3.5 h-3.5" />
+          </a>
+          <a
+            href="https://www.linkedin.com/in/rafael-abad-1ba458417"
+            target="_blank"
+            rel="noreferrer"
+            className={`h-9 flex items-center justify-center transition-colors duration-150 ${socialIconClass}`}
+            aria-label="LinkedIn"
+          >
+            <PixelLinkedInIcon className="w-3.5 h-3.5" />
+          </a>
+          <a
+            href="https://github.com/saaikii"
+            target="_blank"
+            rel="noreferrer"
+            className={`h-9 flex items-center justify-center transition-colors duration-150 ${socialIconClass}`}
+            aria-label="GitHub"
+          >
+            <PixelGitHubIcon className="w-3.5 h-3.5" />
+          </a>
+          <a
+            href="https://x.com/saitokki13"
+            target="_blank"
+            rel="noreferrer"
+            className={`h-9 flex items-center justify-center transition-colors duration-150 ${socialIconClass}`}
+            aria-label="Twitter / X"
+          >
+            <PixelXIcon className="w-3.5 h-3.5" />
+          </a>
         </div>
       </motion.nav>
     </motion.div>

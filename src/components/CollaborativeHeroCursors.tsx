@@ -36,7 +36,7 @@ const HERO_CURSORS: CursorDef[] = [
     id: "hyein",
     name: "Hyein",
     color: "#9B51E0", // Purple
-    startRatio: { x: 0.95, y: -0.08 },
+    startRatio: { x: 0.65, y: 1.06 },
   },
 ];
 
@@ -77,14 +77,14 @@ const DESKTOP_TARGETS: ElementTarget[] = [
     flightDur: 540,
     dragDur: 820,
   },
-  // Hyein: Drags the Navigation trigger button
+  // Hyein: Drags the Navigation trigger button into bottom-right
   {
     id: "nav-menu",
     cursorId: "hyein",
-    label: "Navigation · 56 x 56",
+    label: "Navigation · 52 x 52",
     domSelector: "#hero-nav-button",
-    offset: { x: 70, y: -70 },
-    curveOffset: 30,
+    offset: { x: -120, y: -90 },
+    curveOffset: -28,
     startDelay: 200,
     flightDur: 560,
     dragDur: 800,
@@ -140,14 +140,14 @@ const MOBILE_TARGETS: ElementTarget[] = [
     flightDur: 550,
     dragDur: 840,
   },
-  // Hyein: Drags the Navigation trigger button on mobile
+  // Hyein: Drags the Navigation trigger button on mobile into bottom-right
   {
     id: "nav-menu",
     cursorId: "hyein",
     label: "Navigation · 48 x 48",
     domSelector: "#hero-nav-button",
-    offset: { x: 40, y: -40 },
-    curveOffset: 25,
+    offset: { x: -64, y: -60 },
+    curveOffset: -22,
     startDelay: 180,
     flightDur: 540,
     dragDur: 800,
@@ -490,8 +490,9 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
         } else if (frameTime < tFadeEnd) {
           // 5. Cursor drifts slightly and smoothly fades out
           const p = (frameTime - tDropEnd) / 350;
-          const driftX = (idx % 2 === 0 ? 20 : -20) * p;
-          const driftY = 16 * p;
+          const isHyein = cursor.id === "hyein";
+          const driftX = (isHyein ? -18 : idx % 2 === 0 ? 20 : -20) * p;
+          const driftY = (isHyein ? -14 : 16) * p;
 
           posX = finalPoint.x + driftX;
           posY = finalPoint.y + driftY;
@@ -601,9 +602,11 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
             outline: `1.5px solid ${cursor.color}`,
           }}
         >
-          {/* Crisp Pixel Selection Label Badge */}
+          {/* Crisp Pixel Selection Label Badge (right-aligned for bottom-right nav button) */}
           <div
-            className="absolute -top-[20px] left-0 px-2 py-0.5 rounded-none border border-black/40 text-[10px] font-mono font-bold text-white shadow-[2px_2px_0_0_rgba(0,0,0,0.45)] flex items-center whitespace-nowrap"
+            className={`absolute -top-[20px] ${
+              cursor.id === "hyein" ? "right-0" : "left-0"
+            } px-2 py-0.5 rounded-none border border-black/40 text-[10px] font-mono font-bold text-white shadow-[2px_2px_0_0_rgba(0,0,0,0.45)] flex items-center whitespace-nowrap`}
             style={{ backgroundColor: cursor.color }}
           >
             <span>{cursor.name}</span>
@@ -665,9 +668,11 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
             />
           </svg>
 
-          {/* Crisp Pixel Member Name Tag */}
+          {/* Crisp Pixel Member Name Tag (placed left of cursor for bottom-right target) */}
           <div
-            className="ml-1 -mt-0.5 px-2 py-0.5 rounded-none border-2 border-white text-[10px] font-mono font-bold text-white select-none whitespace-nowrap tracking-wide flex items-center"
+            className={`${
+              cursor.id === "hyein" ? "absolute right-full mr-1 -top-0.5" : "ml-1 -mt-0.5"
+            } px-2 py-0.5 rounded-none border-2 border-white text-[10px] font-mono font-bold text-white select-none whitespace-nowrap tracking-wide flex items-center`}
             style={{
               backgroundColor: cursor.color,
               boxShadow: "2px 2px 0 0 rgba(0,0,0,0.5)",

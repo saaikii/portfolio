@@ -3387,68 +3387,46 @@ export default function App() {
 
 
 
-                    {/* --- REDESIGNED MINIMALIST NAVIGATION HEADER & MENU (21st.dev Curved Menu Inspired) --- */}
+      {/* --- BOTTOM-RIGHT PIXEL NAVIGATION TRIGGER & EXPANDABLE MENU --- */}
       <div
         id="hero-nav-button"
-        className={`fixed top-6 right-6 md:top-8 md:right-8 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`fixed bottom-5 right-5 sm:bottom-6 sm:right-6 md:bottom-8 md:right-8 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           menuButtonHasHighZ ? "z-[120]" : "z-50"
         } ${isFooterLanded || isIncursionSpaceActive ? "opacity-0 pointer-events-none invisible" : "opacity-100 pointer-events-auto visible"}`}
       >
-        {/* Pixel-stepped retro UI navigation trigger */}
+        {/* Pixel-art retro UI navigation trigger */}
         <div className={isFooterLanded || isIncursionSpaceActive ? "pointer-events-none" : "pointer-events-auto"}>
-          {(() => {
-            const isButtonLight = isCurvedMenuOpen ? !isDarkMode : isDarkMode;
-            return (
-              <motion.button
-                onClick={() => setIsCurvedMenuOpen(!isCurvedMenuOpen)}
-                whileHover={{ y: -2 }}
-                whileTap={{ x: 1, y: 1 }}
-                transition={{ duration: 0.12, ease: (t) => Math.min(1, Math.floor(t * 3) / 3) }}
-                initial={{ scale: 1 }}
-                className={`w-[48px] h-[48px] md:w-[52px] md:h-[52px] flex justify-center items-center relative rounded-none border-2 cursor-pointer group transition-colors duration-150 ${
-                  isBloodMoonActive
-                    ? isButtonLight
-                      ? "bg-[#1b0509] border-red-600/90 text-red-50"
-                      : "bg-[#fff5f5] border-red-700 text-red-950"
-                    : isButtonLight
-                      ? "bg-[#141418] border-zinc-700 text-white"
-                      : "bg-[#f6f6f8] border-zinc-800 text-zinc-900"
-                }`}
-                style={{
-                  boxShadow: isBloodMoonActive
-                    ? isButtonLight
-                      ? "inset 2px 2px 0 0 #450a0a, inset -2px -2px 0 0 #09090b, 3px 3px 0 0 #7f1d1d"
-                      : "inset 2px 2px 0 0 #ffffff, inset -2px -2px 0 0 #fecaca, 3px 3px 0 0 #7f1d1d"
-                    : isButtonLight
-                      ? "inset 2px 2px 0 0 #27272a, inset -2px -2px 0 0 #09090b, 3px 3px 0 0 #09090b"
-                      : "inset 2px 2px 0 0 #ffffff, inset -2px -2px 0 0 #d4d4d8, 3px 3px 0 0 #18181b",
-                }}
-                aria-label={isCurvedMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-              >
-                {/* Floating Pixel Hover Tooltip */}
-                {!isCurvedMenuOpen && (
-                  <div className="absolute right-full mr-3 top-1/2 -translate-y-1/2 pointer-events-none opacity-0 group-hover:opacity-100 group-hover:translate-x-0 translate-x-1.5 transition-all duration-150 ease-linear whitespace-nowrap z-20">
-                    <span
-                      className={`inline-block px-2 py-1 rounded-none border-2 text-[10px] font-mono font-bold tracking-wider uppercase ${
-                        isBloodMoonActive
-                          ? isButtonLight
-                            ? "bg-[#1b0509] border-red-600 text-red-100 shadow-[2px_2px_0_0_#7f1d1d]"
-                            : "bg-[#fff5f5] border-red-700 text-red-950 shadow-[2px_2px_0_0_#7f1d1d]"
-                          : isButtonLight
-                            ? "bg-[#141418] border-zinc-700 text-white shadow-[2px_2px_0_0_#09090b]"
-                            : "bg-[#f6f6f8] border-zinc-800 text-zinc-900 shadow-[2px_2px_0_0_#18181b]"
-                      }`}
-                    >
-                      {TRANSLATIONS[currentLang]?.navMenu || "Navigation Menu"}
-                    </span>
-                  </div>
-                )}
-
-                {/* Crisp 16-bit Animated Pixel Art Trigger Icon */}
-                <PixelMenuTriggerIcon isOpen={isCurvedMenuOpen} />
-              </motion.button>
-            );
-          })()}
+          <motion.button
+            onClick={() => setIsCurvedMenuOpen(!isCurvedMenuOpen)}
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.94 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ scale: 1 }}
+            className={`w-[48px] h-[48px] md:w-[52px] md:h-[52px] flex justify-center items-center relative rounded-none border-2 cursor-pointer group transition-colors duration-150 ${
+              isBloodMoonActive
+                ? isDarkMode
+                  ? "bg-[#120407] border-red-700/85 text-red-50"
+                  : "bg-[#fff8f8] border-red-700 text-red-950"
+                : isDarkMode
+                  ? "bg-[#111115] border-zinc-700/90 text-white"
+                  : "bg-[#fafafa] border-zinc-800 text-zinc-900"
+            }`}
+            style={{
+              boxShadow: isBloodMoonActive
+                ? isDarkMode
+                  ? "3px 3px 0 0 #450a0a"
+                  : "3px 3px 0 0 #7f1d1d"
+                : isDarkMode
+                  ? "3px 3px 0 0 #000000"
+                  : "3px 3px 0 0 #18181b",
+            }}
+            aria-expanded={isCurvedMenuOpen}
+            aria-controls="curved-menu-box"
+            aria-label={isCurvedMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+          >
+            {/* Crisp 16-bit Animated Pixel Art Trigger Icon */}
+            <PixelMenuTriggerIcon isOpen={isCurvedMenuOpen} />
+          </motion.button>
         </div>
       </div>
 
@@ -4771,7 +4749,7 @@ export default function App() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.8, y: 20 }}
             onClick={scrollToTop}
-            className={`fixed bottom-8 left-8 z-50 p-3 rounded-none border-2 transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer ${
+            className={`fixed bottom-5 left-5 sm:bottom-6 sm:left-6 md:bottom-8 md:left-8 z-50 p-3 rounded-none border-2 transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer ${
               isBloodMoonActive
                 ? "bg-[#1b0509] hover:bg-red-950 border-red-600 text-red-100 shadow-[3px_3px_0_0_#7f1d1d]"
                 : isDarkMode
