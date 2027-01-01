@@ -4,7 +4,6 @@
  */
 
 import {
-  ArrowUp,
   Facebook,
   Github,
   Linkedin,
@@ -55,7 +54,8 @@ import { PixelTransitionOverlay } from "./components/PixelTransitionOverlay";
 import { PixelCursor } from "./components/PixelCursor";
 import { HeroNewJeansSprites } from "./components/HeroNewJeansSprites";
 import { PixelCornerBrackets } from "./components/PixelCornerBrackets";
-import { PixelMenuTriggerIcon } from "./components/PixelMenuTriggerIcon";
+import { CurvedMenu } from "./components/CurvedMenu";
+import { PixelBackToTopButton } from "./components/PixelBackToTopButton";
 import {
   PixelLinkedInIcon,
   PixelGitHubIcon,
@@ -65,10 +65,6 @@ import {
 import { ViewportCollabDrag } from "./components/ViewportCollabDrag";
 import { CollabCursorPortal } from "./components/CollabCursorPortal";
 import { GameOverModal, type GameOverReason } from "./components/GameOverModal";
-
-const CurvedMenu = lazy(() =>
-  import("./components/CurvedMenu").then((m) => ({ default: m.CurvedMenu }))
-);
 const ResumeModal = lazy(() =>
   import("./components/ResumeModal").then((m) => ({ default: m.ResumeModal }))
 );
@@ -3387,73 +3383,33 @@ export default function App() {
 
 
 
-      {/* --- BOTTOM-RIGHT PIXEL NAVIGATION TRIGGER & EXPANDABLE MENU --- */}
+      {/* --- BOTTOM-RIGHT UNIFIED LIQUID-EXPANDING PIXEL NAVIGATION BOX --- */}
       <div
         id="hero-nav-button"
-        className={`fixed bottom-5 right-5 sm:bottom-6 sm:right-6 md:bottom-8 md:right-8 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`fixed bottom-5 right-5 sm:bottom-6 sm:right-6 md:bottom-8 md:right-8 transition-opacity duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           menuButtonHasHighZ ? "z-[120]" : "z-50"
         } ${isFooterLanded || isIncursionSpaceActive ? "opacity-0 pointer-events-none invisible" : "opacity-100 pointer-events-auto visible"}`}
       >
-        {/* Pixel-art retro UI navigation trigger */}
         <div className={isFooterLanded || isIncursionSpaceActive ? "pointer-events-none" : "pointer-events-auto"}>
-          <motion.button
-            onClick={() => setIsCurvedMenuOpen(!isCurvedMenuOpen)}
-            whileHover={{ y: -2 }}
-            whileTap={{ scale: 0.94 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            initial={{ scale: 1 }}
-            className={`w-[48px] h-[48px] md:w-[52px] md:h-[52px] flex justify-center items-center relative rounded-none border-2 cursor-pointer group transition-colors duration-150 ${
-              isBloodMoonActive
-                ? isDarkMode
-                  ? "bg-[#120407] border-red-700/85 text-red-50"
-                  : "bg-[#fff8f8] border-red-700 text-red-950"
-                : isDarkMode
-                  ? "bg-[#111115] border-zinc-700/90 text-white"
-                  : "bg-[#fafafa] border-zinc-800 text-zinc-900"
-            }`}
-            style={{
-              boxShadow: isBloodMoonActive
-                ? isDarkMode
-                  ? "3px 3px 0 0 #450a0a"
-                  : "3px 3px 0 0 #7f1d1d"
-                : isDarkMode
-                  ? "3px 3px 0 0 #000000"
-                  : "3px 3px 0 0 #18181b",
-            }}
-            aria-expanded={isCurvedMenuOpen}
-            aria-controls="curved-menu-box"
-            aria-label={isCurvedMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-          >
-            {/* Crisp 16-bit Animated Pixel Art Trigger Icon */}
-            <PixelMenuTriggerIcon isOpen={isCurvedMenuOpen} />
-          </motion.button>
+          <CurvedMenu
+            isOpen={isCurvedMenuOpen}
+            onToggle={() => setIsCurvedMenuOpen((prev) => !prev)}
+            onClose={() => setIsCurvedMenuOpen(false)}
+            activeSection={activeSection}
+            scrollToSection={scrollToSection}
+            currentLang={currentLang}
+            isDarkMode={isDarkMode}
+            toggleTheme={toggleTheme}
+            alwaysBloodMoon={alwaysBloodMoon}
+            onToggleAlwaysBloodMoon={toggleAlwaysBloodMoon}
+            isBloodMoonActive={isBloodMoonActive}
+            LANGUAGES={LANGUAGES}
+            handleLangChange={handleLangChange}
+            TRANSLATIONS={TRANSLATIONS}
+            handleContactAction={handleContactAction}
+          />
         </div>
       </div>
-
-      {/* Slide-out Curved Menu Sidebar */}
-      <AnimatePresence>
-        {isCurvedMenuOpen && (
-          <Suspense fallback={null} key="curved-menu-suspense">
-            <CurvedMenu
-              key="curved-menu-sidebar"
-              isOpen={isCurvedMenuOpen}
-              onClose={() => setIsCurvedMenuOpen(false)}
-              activeSection={activeSection}
-              scrollToSection={scrollToSection}
-              currentLang={currentLang}
-              isDarkMode={isDarkMode}
-              toggleTheme={toggleTheme}
-              alwaysBloodMoon={alwaysBloodMoon}
-              onToggleAlwaysBloodMoon={toggleAlwaysBloodMoon}
-              isBloodMoonActive={isBloodMoonActive}
-              LANGUAGES={LANGUAGES}
-              handleLangChange={handleLangChange}
-              TRANSLATIONS={TRANSLATIONS}
-              handleContactAction={handleContactAction}
-            />
-          </Suspense>
-        )}
-      </AnimatePresence>
 
       <main
         className="relative z-10 w-full"
@@ -4076,7 +4032,7 @@ export default function App() {
                     rel="noopener noreferrer"
                     className={`transition-transform duration-100 pointer-events-auto flex items-center justify-center p-1 rounded-none hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] ${
                       isBloodMoonActive
-                        ? "text-red-200/85 hover:text-red-400"
+                        ? "text-red-50 hover:text-red-400"
                         : isDarkMode
                           ? "text-zinc-300 hover:text-white"
                           : "text-zinc-900/85 hover:text-black"
@@ -4092,7 +4048,7 @@ export default function App() {
                     rel="noopener noreferrer"
                     className={`transition-transform duration-100 pointer-events-auto flex items-center justify-center p-1 rounded-none hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] ${
                       isBloodMoonActive
-                        ? "text-red-200/85 hover:text-red-400"
+                        ? "text-red-50 hover:text-red-400"
                         : isDarkMode
                           ? "text-zinc-300 hover:text-white"
                           : "text-zinc-900/85 hover:text-black"
@@ -4108,7 +4064,7 @@ export default function App() {
                     rel="noopener noreferrer"
                     className={`transition-transform duration-100 pointer-events-auto flex items-center justify-center p-1 rounded-none hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] ${
                       isBloodMoonActive
-                        ? "text-red-200/85 hover:text-red-400"
+                        ? "text-red-50 hover:text-red-400"
                         : isDarkMode
                           ? "text-zinc-300 hover:text-white"
                           : "text-zinc-900/85 hover:text-black"
@@ -4124,7 +4080,7 @@ export default function App() {
                     rel="noopener noreferrer"
                     className={`transition-transform duration-100 pointer-events-auto flex items-center justify-center p-1 rounded-none hover:-translate-y-[2px] active:translate-x-[1px] active:translate-y-[1px] ${
                       isBloodMoonActive
-                        ? "text-red-200/85 hover:text-red-400"
+                        ? "text-red-50 hover:text-red-400"
                         : isDarkMode
                           ? "text-zinc-300 hover:text-white"
                           : "text-zinc-900/85 hover:text-black"
@@ -4744,22 +4700,11 @@ export default function App() {
 
       <AnimatePresence>
         {isScrolled && !isFooterLanded && !isMobilePortraitOpen && !isIncursionSpaceActive && (
-          <motion.button
-            initial={{ opacity: 0, scale: 0.8, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.8, y: 20 }}
+          <PixelBackToTopButton
             onClick={scrollToTop}
-            className={`fixed bottom-5 left-5 sm:bottom-6 sm:left-6 md:bottom-8 md:left-8 z-50 p-3 rounded-none border-2 transition-all duration-200 hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer ${
-              isBloodMoonActive
-                ? "bg-[#1b0509] hover:bg-red-950 border-red-600 text-red-100 shadow-[3px_3px_0_0_#7f1d1d]"
-                : isDarkMode
-                  ? "bg-[#141418] hover:bg-zinc-800 border-zinc-700 text-white shadow-[3px_3px_0_0_#000]"
-                  : "bg-[#f6f6f8] hover:bg-zinc-100 border-zinc-800 text-black shadow-[3px_3px_0_0_#18181b]"
-            }`}
-            aria-label="Scroll to top"
-          >
-            <ArrowUp size={22} />
-          </motion.button>
+            isDarkMode={isDarkMode}
+            isBloodMoonActive={isBloodMoonActive}
+          />
         )}
       </AnimatePresence>
 

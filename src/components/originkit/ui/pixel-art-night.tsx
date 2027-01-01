@@ -2971,12 +2971,14 @@ function drawSky(scene: Scene, actx: CanvasRenderingContext2D, t: number, life: 
     }
 
     // Default Night Moon: Calm silver-indigo moonlight wisps, stardust motes & rim glints
-    if (!isDay && (!isBlood || (isExitingBlood && exitU > 0.42))) {
+    if (!isDay && (!isBlood || (isTransitioning && transU < 0.44) || (isExitingBlood && exitU > 0.42))) {
         const nightAuraEnv = !isBlood
             ? isExitingBlood
                 ? Math.max(0, Math.min(1, (exitU - 0.42) / 0.58))
                 : 1
-            : 0
+            : isTransitioning
+              ? Math.max(0, 1 - smoothstep01(Math.min(1, transU / 0.44)))
+              : 0
         if (nightAuraEnv > 0.05) {
             const plotNightAuraPx = (pxX: number, pxY: number, col: number, alpha: number, allowOrb: boolean) => {
                 if (pxX < 0 || pxY < 0 || pxX >= artW || pxY >= hzTop) return
@@ -3837,7 +3839,8 @@ function drawNightOceanLife(
     t: number,
     adv: Adv,
     life: SkyLifeState,
-    ptr: { x: number; over: number }
+    ptr: { x: number; over: number },
+    fadeAlpha = 1
 ) {
     const { artW, artH, hzTop, waterTop, skyOut, skyClean, skyImg, hzRows, hzOut, hzImg, skyBase, out } = scene
     if (!out || artW < 42 || artH - waterTop < 18) return
@@ -3849,21 +3852,16 @@ function drawNightOceanLife(
     if (hzOut && hzRows > 0) {
         hzOut.set(scene.hzClean || skyBase.subarray(hzTop * artW, waterTop * artW))
     }
-
-    const plot = (pxX: number, pxY: number, col: number) => {
-        if (pxX < 0 || pxX >= artW || pxY < 0 || pxY >= artH) return
-        if (pxY >= waterTop) {
-            out[(pxY - waterTop) * artW + pxX] = col
-        } else if (pxY >= hzTop) {
-            if (hzOut) hzOut[(pxY - hzTop) * artW + pxX] = col
-        } else if (skyOut) {
-            skyOut[pxY * artW + pxX] = col
-        }
+    const masterFade = Math.max(0, Math.min(1, fadeAlpha))
+    if (masterFade <= 0.01) {
+        if (skyImg) actx.putImageData(skyImg, 0, 0)
+        if (hzImg) actx.putImageData(hzImg, 0, hzTop)
+        return
     }
 
     const blendPx = (pxX: number, pxY: number, col: number, alpha: number) => {
-        if (pxX < 0 || pxX >= artW || pxY < 0 || pxY >= artH || alpha <= 0.02) return
-        const a = Math.min(1, alpha)
+        const a = Math.min(1, alpha * masterFade)
+        if (pxX < 0 || pxX >= artW || pxY < 0 || pxY >= artH || a <= 0.02) return
         let buf: Uint32Array | null = null
         let idx = 0
         if (pxY >= waterTop) {
@@ -3879,6 +3877,21 @@ function drawNightOceanLife(
             idx = pxY * artW + pxX
         }
         buf[idx] = mixPacked(buf[idx], col, a)
+    }
+
+    const plot = (pxX: number, pxY: number, col: number) => {
+        if (masterFade < 0.995) {
+            blendPx(pxX, pxY, col, 1)
+            return
+        }
+        if (pxX < 0 || pxX >= artW || pxY < 0 || pxY >= artH) return
+        if (pxY >= waterTop) {
+            out[(pxY - waterTop) * artW + pxX] = col
+        } else if (pxY >= hzTop) {
+            if (hzOut) hzOut[(pxY - hzTop) * artW + pxX] = col
+        } else if (skyOut) {
+            skyOut[pxY * artW + pxX] = col
+        }
     }
 
     const P = NIGHT_LIFE_PALETTE
@@ -12607,6 +12620,8 @@ interface IncCinematicSprites {
     collarMottled: HTMLCanvasElement
     copperBand: HTMLCanvasElement
     shockPlume: HTMLCanvasElement
+    shockRing: HTMLCanvasElement
+    lensArc: HTMLCanvasElement
     anamorphicStreak: HTMLCanvasElement
     gritChunk: HTMLCanvasElement
     darkDustMask: HTMLCanvasElement
@@ -12815,6 +12830,99 @@ const makeShockPlumeTex = (size: number): HTMLCanvasElement => {
     gctx.putImageData(img, 0, 0)
     return c
 }
+const makeShockRingTex = (size: number): HTMLCanvasElement => {
+    const c = document.createElement("canvas")
+    c.width = size
+    c.height = size
+    const gctx = c.getContext("2d")
+    if (!gctx) return c
+    const img = gctx.createImageData(size, size)
+    const d = img.data
+    const half = size * 0.5
+    for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+            const dx = (x + 0.5 - half) / half
+            const dy = (y + 0.5 - half) / half
+            const r = Math.hypot(dx, dy)
+            if (r > 1.0 || r < 0.42) continue
+            const ang = Math.atan2(dy, dx)
+            const warp = makeCinFbm(Math.cos(ang * 2) * 2.2 + 4.5, Math.sin(ang * 2) * 2.2 + 4.5, 1103)
+            const wFine = makeCinFbm(dx * 5.2 + 9.0, dy * 5.2 - 3.0, 1171)
+            const rW = r + (warp - 0.5) * 0.036
+            // Razor-thin blazing leading crest at r=0.78 + trailing turbulent dispersion tail inward
+            const crest = Math.exp(-Math.pow((rW - 0.78) / 0.034, 2.0))
+            const innerTail = rW < 0.78 ? Math.exp(-Math.pow((0.78 - rW) / 0.145, 1.55)) * (0.35 + wFine * 0.85) : 0
+            const outerFringe = rW >= 0.78 ? Math.exp(-Math.pow((rW - 0.80) / 0.055, 2.0)) * 0.72 : 0
+            const ripple = 0.74 + 0.40 * Math.pow(Math.max(0, Math.sin(ang * 7 + warp * 5.0) * 0.5 + 0.5), 1.6)
+            const env = Math.min(1, (crest * 1.15 + innerTail * 0.58 + outerFringe * 0.55) * ripple)
+            if (env <= 0.01) continue
+            // Subtle optical dispersion: cool steel-cyan leading edge -> white-ivory crest -> warm amber-copper wake
+            let rr = 0
+            let gg = 0
+            let bb = 0
+            if (rW >= 0.79) {
+                const blueMix = Math.min(1, (rW - 0.79) / 0.09)
+                rr = 248 - blueMix * 116
+                gg = 244 - blueMix * 38
+                bb = 238 + blueMix * 17
+            } else {
+                const tailMix = Math.min(1, (0.79 - rW) / 0.22)
+                rr = 255 - tailMix * 48
+                gg = 242 - tailMix * 118
+                bb = 212 - tailMix * 158
+            }
+            const idx = (y * size + x) * 4
+            d[idx] = Math.round(rr)
+            d[idx + 1] = Math.round(gg)
+            d[idx + 2] = Math.round(bb)
+            d[idx + 3] = Math.round(env * 255)
+        }
+    }
+    gctx.putImageData(img, 0, 0)
+    return c
+}
+const makeLensArcTex = (w: number, h: number): HTMLCanvasElement => {
+    const c = document.createElement("canvas")
+    c.width = w
+    c.height = h
+    const gctx = c.getContext("2d")
+    if (!gctx) return c
+    const img = gctx.createImageData(w, h)
+    const d = img.data
+    for (let y = 0; y < h; y++) {
+        const ny = (y + 0.5) / h // 0 (outer top) .. 1 (inner bottom lip)
+        for (let x = 0; x < w; x++) {
+            const nx = ((x + 0.5) / w) * 2 - 1 // -1 .. 1 across arch
+            const ax = Math.abs(nx)
+            if (ax > 1.0) continue
+            // Parabolic arch hugging the top hemisphere of the black sphere
+            const curveY = 0.24 + ax * ax * 0.62
+            const dist = ny - curveY
+            const bandW = 0.14 + (1 - ax * ax) * 0.16
+            if (dist < -bandW * 1.15 || dist > bandW * 0.95) continue
+            const turb = makeCinFbm(nx * 4.5 + 3.2, ny * 6.5 + 7.1, 1259)
+            const edgeFade = Math.pow(Math.max(0, 1 - ax), 1.35)
+            // Razor-hot lower lip right over the photon ring, softer striated flare arcing upward
+            const lip = Math.exp(-Math.pow((dist - 0.025) / 0.048, 2.0))
+            const plume = dist < 0.025 ? Math.exp(-Math.pow((0.025 - dist) / bandW, 1.45)) * (0.42 + turb * 0.78) : 0
+            const env = Math.min(1, (lip * 1.08 + plume * 0.68) * edgeFade)
+            if (env <= 0.01) continue
+            // Subtle Doppler tint across arch: slightly cooler left side, warmer golden-ivory right side
+            const dopp = nx * 0.5 + 0.5
+            const core = Math.min(1, lip * 0.95)
+            const rr = Math.round((190 + dopp * 65) * (1 - core) + 255 * core)
+            const gg = Math.round((184 + dopp * 18) * (1 - core) + 242 * core)
+            const bb = Math.round((218 - dopp * 86) * (1 - core) + 224 * core)
+            const idx = (y * w + x) * 4
+            d[idx] = Math.min(255, rr)
+            d[idx + 1] = Math.min(255, gg)
+            d[idx + 2] = Math.min(255, bb)
+            d[idx + 3] = Math.round(env * 255)
+        }
+    }
+    gctx.putImageData(img, 0, 0)
+    return c
+}
 const makeAnamorphicTex = (w: number, h: number): HTMLCanvasElement => {
     const c = document.createElement("canvas")
     c.width = w
@@ -12947,6 +13055,8 @@ const getIncCinematicSprites = (): IncCinematicSprites => {
         collarMottled: makeTorusTex(220, false, true),
         copperBand: cop,
         shockPlume: makeShockPlumeTex(220),
+        shockRing: makeShockRingTex(256),
+        lensArc: makeLensArcTex(256, 112),
         anamorphicStreak: makeAnamorphicTex(256, 32),
         gritChunk: makeGritChunkTex(96, 28),
         darkDustMask: makeDarkDustMaskTex(160),
@@ -14211,6 +14321,11 @@ function getIncursionSpaceLayout(
     }
 }
 
+// Fixed local-space crack anchors for solar flares: [fx1, fy1, fx2, fy2, outX, outY, distFromHit, randLen]
+// Cached once so flare footpoints stay locked smoothly onto cracks with zero frame-to-frame jumping!
+const incFlareAnchorCache: Array<Array<[number, number, number, number, number, number, number, number]> | null> = [null, null]
+let incBeamScratchCanvas: HTMLCanvasElement | null = null
+
 function renderIncursionSpacePixelScene(
     ctx: CanvasRenderingContext2D,
     eu: number,
@@ -15146,13 +15261,24 @@ function renderIncursionSpacePixelScene(
                             let cellIdB = 1.0
                             let eB2 = 1.0
                             if (needCrackB || needDieB) {
-                                const fJx = (vNoise(sx * 2.35 * crackFreqMul, sy * 2.35 * crackFreqMul, 211) - 0.5) * 0.16
-                                const fJy = (vNoise(sx * 2.35 * crackFreqMul + 7.1, sy * 2.35 * crackFreqMul - 3.9, 227) - 0.5) * 0.16
-                                const vp = incVoronoiPair(sx * 1.95 * crackFreqMul + 1.9 + fJx, sy * 1.95 * crackFreqMul - 1.2 + fJy, 53)
+                                // Organic multi-scale domain warp so tectonic fault lines curve naturally (no straight boxy bars)
+                                const fJx1 = (vNoise(sx * 2.15 * crackFreqMul, sy * 2.15 * crackFreqMul, 211) - 0.5) * 0.40
+                                const fJy1 = (vNoise(sx * 2.15 * crackFreqMul + 7.1, sy * 2.15 * crackFreqMul - 3.9, 227) - 0.5) * 0.40
+                                const fJx2 = (vNoise(sx * 4.4 * crackFreqMul - 2.3, sy * 4.4 * crackFreqMul + 5.1, 241) - 0.5) * 0.14
+                                const fJy2 = (vNoise(sx * 4.4 * crackFreqMul + 3.7, sy * 4.4 * crackFreqMul - 1.9, 251) - 0.5) * 0.14
+                                const vp = incVoronoiPair(
+                                    sx * 1.95 * crackFreqMul + 1.9 + fJx1 + fJx2,
+                                    sy * 1.95 * crackFreqMul - 1.2 + fJy1 + fJy2,
+                                    53,
+                                )
                                 eB = vp[0]
                                 cellIdB = vp[1]
-                                if (needCrackB && distFromHitB < Math.min(0.76, crackFrontB * 0.65)) {
-                                    eB2 = incVoronoiPair(sx * 2.85 * crackFreqMul + fJx * 1.1, sy * 2.85 * crackFreqMul + fJy * 1.1, 97)[0]
+                                if (needCrackB && distFromHitB < Math.min(0.68, crackFrontB * 0.58)) {
+                                    eB2 = incVoronoiPair(
+                                        sx * 2.65 * crackFreqMul + (fJx1 + fJx2) * 1.15,
+                                        sy * 2.65 * crackFreqMul + (fJy1 + fJy2) * 1.15,
+                                        97,
+                                    )[0]
                                 }
                             }
 
@@ -15218,23 +15344,34 @@ function renderIncursionSpacePixelScene(
                                 bb = bb * (1 - cMaskCoreB) + cbB * cMaskCoreB
 
                                 if (needCrackB) {
+                                    // Solid, continuous pixel-art magma cracks (sized to Voronoi pixel step so ridges never break into dotted grain!)
                                     const cMask = smoothstep01(clamp01((crackFrontB - distFromHitB) / 0.30))
-                                    const hotZoneB = clamp01(1 - distFromHitB / Math.max(0.32, crackFrontB * 0.85))
-                                    const cThk = (0.024 + Math.pow(impactU, 0.80) * 0.018) * crackThkMul
-                                    const scorchB = clamp01(1 - eB / (cThk * 2.5)) * cMask * (0.38 + impactU * 0.22)
-                                    const scorchWebB = clamp01(1 - eB2 / (cThk * 1.6)) * cMask * hotZoneB * 0.20
-                                    const darkMulB = 1 - Math.min(0.56, scorchB + scorchWebB)
-                                    br = br * darkMulB + (1 - darkMulB) * 28
-                                    bg = bg * darkMulB + (1 - darkMulB) * 12
-                                    bb = bb * darkMulB + (1 - darkMulB) * 10
-
-                                    const lineCore = Math.pow(clamp01(1 - eB / cThk), 1.15) * cMask
-                                    const lineWhite = clamp01(1 - eB / (cThk * 0.42)) * cMask * hotZoneB
-                                    const lineHalo = clamp01(1 - eB / (cThk * 2.1)) * cMask * (0.36 + impactU * 0.32)
-                                    const webCore = Math.pow(clamp01(1 - eB2 / (cThk * 0.65)), 1.25) * cMask * clamp01((0.76 - distFromHitB) / 0.26) * 0.40
-                                    br += lineHalo * 135 + (lineCore + webCore) * 240 + lineWhite * 110
-                                    bg += lineHalo * 36 + (lineCore * 126 + webCore * 92) + lineWhite * 130
-                                    bb += lineHalo * 8 + (lineCore * 22 + webCore * 14) + lineWhite * 115
+                                    const hotZoneB = clamp01(1 - distFromHitB / Math.max(0.34, crackFrontB * 0.85))
+                                    const pxVorB = invBR * 2.2 * 1.95 * crackFreqMul * Math.max(0.85, persp)
+                                    const cThk = Math.max(pxVorB * (0.98 + impactU * 0.42), (0.095 + impactU * 0.052) * crackThkMul) * (0.76 + hotZoneB * 0.42)
+                                    const flowB = 0.82 + 0.18 * vNoise(sx * 3.8 + t * 0.85, sy * 3.8 - t * 0.65, 617)
+                                    // 1) Dark charred rock bevel framing the magma trench
+                                    const bevelB = clamp01(1 - eB / (cThk * 1.95)) * cMask
+                                    const charAmtB = Math.min(0.68, bevelB * (0.58 + impactU * 0.18))
+                                    br = br * (1 - charAmtB) + 22 * charAmtB
+                                    bg = bg * (1 - charAmtB) + 9 * charAmtB
+                                    bb = bb * (1 - charAmtB) + 7 * charAmtB
+                                    // 2) Continuous glowing molten magma filling the crack (deep red rim -> orange body -> bright amber/yellow-white core)
+                                    const webBandB = hotZoneB > 0.30 ? clamp01(1 - eB2 / (cThk * 0.92)) * cMask * clamp01((hotZoneB - 0.30) * 1.65) * 0.72 : 0
+                                    const magmaFillB = Math.max(clamp01(1 - eB / (cThk * 1.16)) * cMask, webBandB)
+                                    const innerLavaB = Math.max(clamp01(1 - eB / (cThk * 0.76)) * cMask, webBandB * 0.85) * flowB
+                                    const hotCoreB = clamp01(1 - eB / (cThk * 0.40)) * cMask * (0.45 + hotZoneB * 0.55) * flowB
+                                    // 3) Tight warm inner rim sheen (dramatic arched solar flares erupt from active rims right above)
+                                    const lipRayB = Math.pow(clamp01(1 - eB / (cThk * 1.65)), 2.4) * cMask * (0.12 + hotZoneB * 0.16) * flowB
+                                    const lR = 198 + innerLavaB * 57
+                                    const lG = 46 + innerLavaB * 124 + hotCoreB * 82
+                                    const lB = 10 + innerLavaB * 28 + hotCoreB * 142
+                                    const mixMagB = Math.min(1, magmaFillB * 0.96)
+                                    br = br * (1 - mixMagB) + lR * mixMagB + lipRayB * 120
+                                    bg = bg * (1 - mixMagB) + lG * mixMagB + lipRayB * 44
+                                    bb = bb * (1 - mixMagB) + lB * mixMagB + lipRayB * 10
+                                    // Skip Bayer dithering on bright magma crack pixels so cracks stay razor-clean & grain-free!
+                                    if (mixMagB > 0.14) isFire = true
                                 }
                                 if (splitActive && plateMoveB > 0.02 && cliffDistB < 0.044) {
                                     const bevelB = (1 - cliffDistB / 0.044) * clamp01(plateMoveB * 2.6)
@@ -15442,13 +15579,24 @@ function renderIncursionSpacePixelScene(
                             let cellIdA = 1.0
                             let eA2 = 1.0
                             if (needCrackA || needDieA) {
-                                const fJAx = (vNoise(sx * 2.40 * crackFreqMul, sy * 2.40 * crackFreqMul, 257) - 0.5) * 0.16
-                                const fJAy = (vNoise(sx * 2.40 * crackFreqMul + 6.4, sy * 2.40 * crackFreqMul - 4.8, 271) - 0.5) * 0.16
-                                const vp = incVoronoiPair(sx * 2.00 * crackFreqMul - 1.1 + fJAx, sy * 2.00 * crackFreqMul + 0.8 + fJAy, 61)
+                                // Organic multi-scale domain warp so tectonic fault lines curve naturally (no straight boxy bars)
+                                const fJAx1 = (vNoise(sx * 2.15 * crackFreqMul, sy * 2.15 * crackFreqMul, 257) - 0.5) * 0.40
+                                const fJAy1 = (vNoise(sx * 2.15 * crackFreqMul + 6.4, sy * 2.15 * crackFreqMul - 4.8, 271) - 0.5) * 0.40
+                                const fJAx2 = (vNoise(sx * 4.4 * crackFreqMul - 3.1, sy * 4.4 * crackFreqMul + 4.3, 281) - 0.5) * 0.14
+                                const fJAy2 = (vNoise(sx * 4.4 * crackFreqMul + 2.9, sy * 4.4 * crackFreqMul - 2.7, 293) - 0.5) * 0.14
+                                const vp = incVoronoiPair(
+                                    sx * 2.00 * crackFreqMul - 1.1 + fJAx1 + fJAx2,
+                                    sy * 2.00 * crackFreqMul + 0.8 + fJAy1 + fJAy2,
+                                    61,
+                                )
                                 eA = vp[0]
                                 cellIdA = vp[1]
-                                if (needCrackA && distFromHitA < Math.min(0.76, crackFrontA * 0.65)) {
-                                    eA2 = incVoronoiPair(sx * 2.85 * crackFreqMul + fJAx * 1.1, sy * 2.85 * crackFreqMul + fJAy * 1.1, 109)[0]
+                                if (needCrackA && distFromHitA < Math.min(0.68, crackFrontA * 0.58)) {
+                                    eA2 = incVoronoiPair(
+                                        sx * 2.65 * crackFreqMul + (fJAx1 + fJAx2) * 1.15,
+                                        sy * 2.65 * crackFreqMul + (fJAy1 + fJAy2) * 1.15,
+                                        109,
+                                    )[0]
                                 }
                             }
 
@@ -15510,23 +15658,34 @@ function renderIncursionSpacePixelScene(
                                 ab = ab * (1 - cMaskCoreA) + cb * cMaskCoreA
 
                                 if (needCrackA) {
+                                    // Solid, continuous pixel-art magma cracks (sized to Voronoi pixel step so ridges never break into dotted grain!)
                                     const meltU = smoothstep01(clamp01((crackFrontA - distFromHitA) / 0.30))
-                                    const hotZoneA = clamp01(1 - distFromHitA / Math.max(0.32, crackFrontA * 0.85))
-                                    const cThkA = (0.024 + Math.pow(impactU, 0.80) * 0.018) * crackThkMul
-                                    const scorchA = clamp01(1 - eA / (cThkA * 2.5)) * meltU * (0.40 + impactU * 0.22)
-                                    const scorchWebA = clamp01(1 - eA2 / (cThkA * 1.6)) * meltU * hotZoneA * 0.22
-                                    const darkMulA = 1 - Math.min(0.58, scorchA + scorchWebA)
-                                    ar = ar * darkMulA + (1 - darkMulA) * 26
-                                    ag = ag * darkMulA + (1 - darkMulA) * 12
-                                    ab = ab * darkMulA + (1 - darkMulA) * 10
-
-                                    const crackCore = Math.pow(clamp01(1 - eA / cThkA), 1.15) * meltU
-                                    const crackWhite = clamp01(1 - eA / (cThkA * 0.42)) * meltU * hotZoneA
-                                    const crackGlow = clamp01(1 - eA / (cThkA * 2.1)) * meltU * (0.36 + impactU * 0.32)
-                                    const webCoreA = Math.pow(clamp01(1 - eA2 / (cThkA * 0.65)), 1.25) * meltU * clamp01((0.76 - distFromHitA) / 0.26) * 0.42
-                                    ar += crackGlow * 135 + (crackCore + webCoreA) * 240 + crackWhite * 110
-                                    ag += crackGlow * 38 + (crackCore * 128 + webCoreA * 94) + crackWhite * 130
-                                    ab += crackGlow * 8 + (crackCore * 24 + webCoreA * 14) + crackWhite * 115
+                                    const hotZoneA = clamp01(1 - distFromHitA / Math.max(0.34, crackFrontA * 0.85))
+                                    const pxVorA = invAR * 2.25 * 2.00 * crackFreqMul * Math.max(0.85, persp)
+                                    const cThkA = Math.max(pxVorA * (0.98 + impactU * 0.42), (0.095 + impactU * 0.052) * crackThkMul) * (0.76 + hotZoneA * 0.42)
+                                    const flowA = 0.82 + 0.18 * vNoise(sx * 3.8 - t * 0.85, sy * 3.8 + t * 0.65, 643)
+                                    // 1) Dark charred rock bevel framing the magma trench
+                                    const bevelA = clamp01(1 - eA / (cThkA * 1.95)) * meltU
+                                    const charAmtA = Math.min(0.68, bevelA * (0.58 + impactU * 0.18))
+                                    ar = ar * (1 - charAmtA) + 20 * charAmtA
+                                    ag = ag * (1 - charAmtA) + 9 * charAmtA
+                                    ab = ab * (1 - charAmtA) + 7 * charAmtA
+                                    // 2) Continuous glowing molten magma filling the crack (deep red rim -> orange body -> bright amber/yellow-white core)
+                                    const webBandA = hotZoneA > 0.30 ? clamp01(1 - eA2 / (cThkA * 0.92)) * meltU * clamp01((hotZoneA - 0.30) * 1.65) * 0.72 : 0
+                                    const magmaFillA = Math.max(clamp01(1 - eA / (cThkA * 1.16)) * meltU, webBandA)
+                                    const innerLavaA = Math.max(clamp01(1 - eA / (cThkA * 0.76)) * meltU, webBandA * 0.85) * flowA
+                                    const hotCoreA = clamp01(1 - eA / (cThkA * 0.40)) * meltU * (0.45 + hotZoneA * 0.55) * flowA
+                                    // 3) Tight warm inner rim sheen (dramatic arched solar flares erupt from active rims right above)
+                                    const lipRayA = Math.pow(clamp01(1 - eA / (cThkA * 1.65)), 2.4) * meltU * (0.12 + hotZoneA * 0.16) * flowA
+                                    const lR = 198 + innerLavaA * 57
+                                    const lG = 46 + innerLavaA * 124 + hotCoreA * 82
+                                    const lB = 10 + innerLavaA * 28 + hotCoreA * 142
+                                    const mixMagA = Math.min(1, magmaFillA * 0.96)
+                                    ar = ar * (1 - mixMagA) + lR * mixMagA + lipRayA * 120
+                                    ag = ag * (1 - mixMagA) + lG * mixMagA + lipRayA * 44
+                                    ab = ab * (1 - mixMagA) + lB * mixMagA + lipRayA * 10
+                                    // Skip Bayer dithering on bright magma crack pixels so cracks stay razor-clean & grain-free!
+                                    if (mixMagA > 0.14) isFire = true
                                 }
                                 if (splitActive && plateMoveA > 0.02 && cliffDistA < 0.044) {
                                     const bevelA = (1 - cliffDistA / 0.044) * clamp01(plateMoveA * 2.6)
@@ -15747,23 +15906,18 @@ function renderIncursionSpacePixelScene(
                 }
                 if (rowInGlare) {
                     const dGx = gx - gapMidX
-                    const dGy = dFy
                     const gDist2 = dGx * dGx + dFy2
                     if (gDist2 < bloomR2) {
                         const gDist = Math.sqrt(gDist2)
-                        const ba = Math.pow(1 - gDist / bloomR, 2.35) * flU * glareVfxFade * 0.88
-                        r += ba * 255
-                        g += ba * 214
-                        b += ba * 136
-                    }
-                    const absDy = Math.abs(dGy)
-                    if (glareFadeWh > 0.02 && absDy <= 2.1 && Math.abs(dGx) < glareHalfW) {
-                        const hx = 1 - Math.abs(dGx) / glareHalfW
-                        const hy = Math.max(0, 1 - absDy / (0.85 + flU * 1.1))
-                        const ga = hx * hx * hy * flU * glareFadeWh * glareVfxFade * 0.72
-                        r += ga * 255
-                        g += ga * 238
-                        b += ga * 195
+                        const ba = Math.pow(1 - gDist / bloomR, 2.8) * flU * glareVfxFade * 0.78
+                        if (ba > 0.015) {
+                            r += ba * 255
+                            g += ba * 212
+                            b += ba * 130
+                            // Keep explosion core glow smooth & free of checkerboard Bayer dithering!
+                            isStar = false
+                            isFire = true
+                        }
                     }
                 }
 
@@ -16147,83 +16301,588 @@ function renderIncursionSpacePixelScene(
             const hitScrX = hitOffX + debOriginX * sPxImp
             const hitScrY = hitOffY + debOriginY * sPxImp
             const whHoleRNow = whOpen > 0.004 ? baseDim * (0.016 + Math.pow(whOpen, 0.72) * 0.100) : 0
-            const rayFadeEnv =
-                smoothstep01(clamp01((eu - 0.245) / 0.014)) *
-                (1 - smoothstep01(clamp01((eu - 0.318) / 0.052))) *
-                (1 - smoothstep01(clamp01(whPull / 0.16))) *
-                vfxFade
             const flameVfxEnv =
                 smoothstep01(clamp01((eu - 0.245) / 0.024)) *
                 (1 - smoothstep01(clamp01((whPull - 0.34) / 0.56))) *
                 vfxFade
 
-            // 8D-RAYS: Warm explosion light rays bursting on collision, shearing inward into the wormhole vortex and vanishing completely before full vortex spin!
-            if (rayFadeEnv > 0.02) {
-                const rayAxisAng = Math.atan2(axisY, axisX)
-                const rayTwist = -Math.pow(whPull, 1.05) * 4.6
-                const rayPullShrink = 1 - clamp01(whPull * 2.4) * 0.68
-                const rayPop = smoothstep01(clamp01((eu - 0.245) / 0.036))
-                const rayBaseLen = baseDim * (0.24 + rayPop * 0.52 + sparkRaw * 0.26) * sPxImp * rayPullShrink
-                ctx.save()
-                if (whHoleRNow > 1) {
+            // 8D-BEAMS: Silky Volumetric Crepuscular Breach Light Field (conic angular modulation + multi-layer gaussian beams on half-res canvas)
+            // Zero hard trapezoid polygon edges, natural organic reach per shaft, and clean planetary/wormhole occlusion.
+            const beamEnv =
+                smoothstep01(clamp01((eu - 0.246) / 0.016)) *
+                (1 - smoothstep01(clamp01((eu - 0.314) / 0.058))) *
+                (1 - smoothstep01(clamp01(whPull / 0.14))) *
+                vfxFade
+            if (beamEnv > 0.02) {
+                const beamAxisAng = Math.atan2(axisY, axisX)
+                const beamPop = smoothstep01(clamp01((eu - 0.246) / 0.032))
+                const beamDecay = smoothstep01(clamp01((eu - 0.295) / 0.068))
+                const beamOrigX = hitOffX + gapMidX * sPxImp
+                const beamOrigY = hitOffY + gapMidY * sPxImp
+                const axB = hitOffX + pAX * sPxImp
+                const ayB = hitOffY + pAY * sPxImp
+                const arB = pAR * sPxImp
+                const bxB = hitOffX + pBX * sPxImp
+                const byB = hitOffY + pBY * sPxImp
+                const brB = pBR * sPxImp
+                const viewUnit = baseDim * sPxImp
+                const beamTwist = -Math.pow(whPull, 1.08) * 1.65
+                const baseMaxReach = viewUnit * (0.48 + beamPop * 0.62) * (1 - beamDecay * 0.30)
+
+                // Clean sequential single-circle exclusion mask (avoids overlap parity glitches)
+                const clipOutsideCircle = (cxC: number, cyC: number, rC: number): void => {
+                    if (rC <= 1) return
                     ctx.beginPath()
                     ctx.rect(0, 0, cw, ch)
-                    ctx.arc(hitOffX + midX * sPxImp, hitOffY + midY * sPxImp, whHoleRNow * sPxImp * 1.06, 0, Math.PI * 2, true)
+                    ctx.moveTo(cxC + rC, cyC)
+                    ctx.arc(cxC, cyC, rC, 0, Math.PI * 2, true)
                     ctx.clip("evenodd")
                 }
-                const baseMRays = ctx.getTransform()
-                const txRays = baseMRays.a * hitScrX + baseMRays.c * hitScrY + baseMRays.e
-                const tyRays = baseMRays.b * hitScrX + baseMRays.d * hitScrY + baseMRays.f
-                const startOff = baseDim * 0.03 * sPxImp + whHoleRNow * sPxImp * 1.04
+
+                // A) Render buttery-smooth volumetric crepuscular light field into a reusable offscreen scratch buffer
+                // (~0.42x scale -> fast + automatic bilinear atmospheric bloom with zero harsh polygon edges!)
+                if (!incBeamScratchCanvas && typeof document !== "undefined") {
+                    incBeamScratchCanvas = document.createElement("canvas")
+                }
+                if (incBeamScratchCanvas) {
+                    const bScale = 0.42
+                    const bw = Math.max(160, Math.round(cw * bScale))
+                    const bh = Math.max(96, Math.round(ch * bScale))
+                    if (incBeamScratchCanvas.width !== bw || incBeamScratchCanvas.height !== bh) {
+                        incBeamScratchCanvas.width = bw
+                        incBeamScratchCanvas.height = bh
+                    }
+                    const bCtx = incBeamScratchCanvas.getContext("2d")
+                    if (bCtx) {
+                        const bxO = beamOrigX * bScale
+                        const byO = beamOrigY * bScale
+                        const bMaxR = Math.max(32, baseMaxReach * bScale * 1.24)
+                        bCtx.clearRect(0, 0, bw, bh)
+                        bCtx.save()
+
+                        // Pass 1: Soft exponential radial blackbody glow (warm ivory -> molten amber -> copper dust -> space)
+                        const gHeat = bCtx.createRadialGradient(bxO, byO, viewUnit * 0.04 * bScale, bxO, byO, bMaxR)
+                        gHeat.addColorStop(0.00, "rgba(255, 250, 232, 0.92)")
+                        gHeat.addColorStop(0.20, "rgba(254, 224, 130, 0.62)")
+                        gHeat.addColorStop(0.45, "rgba(245, 142, 42, 0.28)")
+                        gHeat.addColorStop(0.74, "rgba(180, 62, 16, 0.09)")
+                        gHeat.addColorStop(1.00, "rgba(120, 32, 8, 0.0)")
+                        bCtx.globalCompositeOperation = "source-over"
+                        bCtx.fillStyle = gHeat
+                        bCtx.beginPath()
+                        bCtx.arc(bxO, byO, bMaxR, 0, Math.PI * 2)
+                        bCtx.fill()
+
+                        // Pass 2: Continuous bell-curve conic angular mask -> silky transverse feathering between bright gaps & debris shadows!
+                        // Zero geometric lines anywhere; dark intervals naturally separate organic shafts.
+                        const cMask = bCtx.createConicGradient(beamAxisAng + beamTwist * 0.35 + t * 0.05, bxO, byO)
+                        // Seamless periodic angular stops [0..1] (0 aligns with collision axis toward right/Planet B)
+                        const beamLobes: Array<[number, number, number]> = [
+                            // [centerFrac 0..1, halfWidth, peakAlpha]
+                            [0.015, 0.028, 0.86],
+                            [0.068, 0.022, 0.72],
+                            [0.135, 0.036, 0.56],
+                            [0.218, 0.026, 0.92], // seam escape bottom-ish
+                            [0.265, 0.022, 0.98],
+                            [0.322, 0.034, 0.68],
+                            [0.415, 0.024, 0.38], // grazing behind Planet A
+                            [0.545, 0.028, 0.42], // grazing behind Planet A opposite side
+                            [0.675, 0.032, 0.62],
+                            [0.735, 0.022, 0.96], // seam escape top-ish
+                            [0.782, 0.028, 0.90],
+                            [0.855, 0.034, 0.60],
+                            [0.925, 0.024, 0.78],
+                            [0.975, 0.020, 0.82],
+                        ]
+                        const stopPts: Array<[number, number]> = []
+                        let prevEdge = 0
+                        for (let li = 0; li < beamLobes.length; li++) {
+                            const [cU, hw, pk] = beamLobes[li]
+                            const lU = Math.max(prevEdge + 0.002, cU - hw)
+                            const rU = Math.min(0.996, cU + hw)
+                            const shimL = clamp01(pk * (0.78 + 0.22 * Math.sin(t * (2.6 + (li % 4) * 0.9) + li * 1.9)))
+                            if (lU > prevEdge + 0.004) {
+                                stopPts.push([Math.max(0, (prevEdge + lU) * 0.5), 0.08])
+                            }
+                            stopPts.push([lU, 0.10])
+                            stopPts.push([cU, shimL])
+                            stopPts.push([rU, 0.10])
+                            prevEdge = rU
+                        }
+                        cMask.addColorStop(0.0, "rgba(255,255,255,0.42)")
+                        for (let si = 0; si < stopPts.length; si++) {
+                            const [uPos, aStop] = stopPts[si]
+                            cMask.addColorStop(clamp01(uPos), `rgba(255,255,255,${aStop.toFixed(3)})`)
+                        }
+                        cMask.addColorStop(1.0, "rgba(255,255,255,0.42)")
+
+                        bCtx.globalCompositeOperation = "destination-in"
+                        bCtx.fillStyle = cMask
+                        bCtx.fillRect(0, 0, bw, bh)
+
+                        // Pass 3: Multi-nested feathered Gaussian pierce needles with staggered individual lengths
+                        // (eliminates any circular outer silhouette & adds authentic varying-reach atmospheric crepuscular needles)
+                        const needleSpecs: Array<[number, number, number, number]> = [
+                            // [angOffsetFromAxis, reachMult, spreadFactor, strength]
+                            [Math.PI * 0.50 - 0.18, 1.08, 0.020, 0.85],
+                            [Math.PI * 0.50 + 0.07, 1.32, 0.014, 1.00],
+                            [Math.PI * 0.50 + 0.30, 0.92, 0.024, 0.65],
+                            [-Math.PI * 0.50 - 0.24, 0.98, 0.022, 0.72],
+                            [-Math.PI * 0.50 - 0.03, 1.28, 0.015, 0.96],
+                            [-Math.PI * 0.50 + 0.22, 1.12, 0.020, 0.82],
+                            [-0.46, 1.05, 0.018, 0.74],
+                            [-0.14, 1.26, 0.014, 0.90],
+                            [0.22, 1.18, 0.016, 0.82],
+                            [0.58, 0.94, 0.020, 0.62],
+                            [Math.PI - 0.68, 0.74, 0.022, 0.44],
+                            [Math.PI + 0.72, 0.78, 0.022, 0.48],
+                        ]
+                        bCtx.globalCompositeOperation = "lighter"
+                        for (let ni = 0; ni < needleSpecs.length; ni++) {
+                            const [angOff, reachM, spreadN, strN] = needleSpecs[ni]
+                            const hN1 = hash2i(ni, 11, 2707)
+                            const hN2 = hash2i(ni, 23, 2719)
+                            const shimN = 0.74 + 0.26 * Math.sin(t * (3.1 + hN1 * 3.4) + ni * 2.1)
+                            const driftN = Math.sin(t * (1.0 + hN2 * 1.1) + ni * 1.7) * 0.020
+                            const angN = beamAxisAng + angOff + driftN + beamTwist * (0.35 + hN1 * 0.20)
+                            const rN0 = viewUnit * bScale * (0.04 + hN2 * 0.04)
+                            const reachN = bMaxR * reachM * 0.88 * (0.90 + 0.10 * Math.sin(t * 4.2 + ni))
+                            const csN = Math.cos(angN)
+                            const snN = Math.sin(angN)
+                            const oxN = bxO + csN * rN0
+                            const oyN = byO + snN * rN0
+
+                            // 3 nested round-capped strokes converging at the tip (bell-curve cross section -> ZERO hard walls!)
+                            const layers: Array<[number, string, number]> = [
+                                [spreadN * 2.6, "rgba(245, 130, 32, 0.12)", 1.0],
+                                [spreadN * 1.3, "rgba(254, 210, 105, 0.18)", 0.90],
+                                [spreadN * 0.48, "rgba(255, 250, 232, 0.26)", 0.76],
+                            ]
+                            bCtx.lineCap = "round"
+                            for (let li = 0; li < layers.length; li++) {
+                                const [spFrac, cMid, lScale] = layers[li]
+                                const lx = bxO + csN * (reachN * lScale)
+                                const ly = byO + snN * (reachN * lScale)
+                                const gN = bCtx.createLinearGradient(oxN, oyN, lx, ly)
+                                gN.addColorStop(0.0, cMid)
+                                gN.addColorStop(0.45, cMid)
+                                gN.addColorStop(1.0, "rgba(245, 130, 32, 0.0)")
+                                bCtx.globalAlpha = strN * shimN * 0.72
+                                bCtx.strokeStyle = gN
+                                bCtx.lineWidth = Math.max(1.5, reachN * spFrac)
+                                bCtx.beginPath()
+                                bCtx.moveTo(oxN, oyN)
+                                bCtx.lineTo(lx, ly)
+                                bCtx.stroke()
+                            }
+                        }
+                        bCtx.restore()
+                    }
+                }
+
+                // B) Composite the silky volumetric crepuscular light field cleanly BEHIND both intact planet spheres
+                if (incBeamScratchCanvas) {
+                    ctx.save()
+                    clipOutsideCircle(axB, ayB, arB * 0.985)
+                    clipOutsideCircle(bxB, byB, brB * 0.985)
+                    if (whHoleRNow > 1) {
+                        clipOutsideCircle(hitOffX + midX * sPxImp, hitOffY + midY * sPxImp, whHoleRNow * sPxImp * 1.12)
+                    }
+                    ctx.globalCompositeOperation = "screen"
+                    ctx.imageSmoothingEnabled = true
+                    ctx.globalAlpha = beamEnv * 0.94
+                    ctx.drawImage(incBeamScratchCanvas, 0, 0, cw, ch)
+                    ctx.restore()
+                }
+
+                // C) Subtle soft forward atmospheric light leaks grazing across the shattered breach throat (gaussian feather, zero hard lines!)
+                ctx.save()
+                if (whHoleRNow > 1) {
+                    clipOutsideCircle(hitOffX + midX * sPxImp, hitOffY + midY * sPxImp, whHoleRNow * sPxImp * 1.12)
+                }
                 ctx.globalCompositeOperation = "screen"
-                ctx.imageSmoothingEnabled = true
-                // 16 warm explosion light shafts radiating from breach and twisting into the nascent vortex before dissolving
-                for (let ri = 0; ri < 16; ri++) {
-                    const hr1 = hash2i(ri, 5, 1901)
-                    const hr2 = hash2i(ri, 17, 1913)
-                    const hr3 = hash2i(ri, 29, 1931)
-                    const angLocal = (ri / 16) * Math.PI * 2 + (hr1 - 0.5) * 0.24
-                    const perpBoost = 0.66 + 0.52 * Math.abs(Math.sin(angLocal))
-                    const shaftAng = rayAxisAng + angLocal + rayTwist * (0.65 + hr2 * 0.55)
-                    const shaftLen = rayBaseLen * (0.45 + hr2 * 0.72) * perpBoost
-                    const shaftW = Math.max(9, shaftLen * (0.11 + hr3 * 0.08))
-                    const csR = Math.cos(shaftAng)
-                    const snR = Math.sin(shaftAng)
-                    ctx.setTransform(
-                        baseMRays.a * csR + baseMRays.c * snR,
-                        baseMRays.b * csR + baseMRays.d * snR,
-                        -baseMRays.a * snR + baseMRays.c * csR,
-                        -baseMRays.b * snR + baseMRays.d * csR,
-                        txRays,
-                        tyRays,
-                    )
-                    ctx.globalAlpha = rayFadeEnv * (0.22 + hr3 * 0.30) * perpBoost
-                    ctx.drawImage(cinImp.streakRay, startOff, -shaftW * 0.5, shaftLen, shaftW)
+                ctx.lineCap = "round"
+                const fgBeams: Array<[number, number, number]> = [
+                    [Math.PI * 0.50 + 0.03, 0.74, 0.54],
+                    [-Math.PI * 0.50 - 0.04, 0.72, 0.52],
+                    [-0.14, 0.66, 0.46],
+                ]
+                for (let fi = 0; fi < fgBeams.length; fi++) {
+                    const [angOff, reachM, strF] = fgBeams[fi]
+                    const shimF = 0.80 + 0.20 * Math.sin(t * (4.6 + fi * 1.3) + fi * 2.2)
+                    const ang = beamAxisAng + angOff + beamTwist * 0.25
+                    const csF = Math.cos(ang)
+                    const snF = Math.sin(ang)
+                    const r0F = viewUnit * 0.02
+                    const r1F = baseMaxReach * reachM
+                    const oxF = beamOrigX + csF * r0F
+                    const oyF = beamOrigY + snF * r0F
+                    const exF = beamOrigX + csF * r1F
+                    const eyF = beamOrigY + snF * r1F
+                    for (let pass = 0; pass < 2; pass++) {
+                        const gF = ctx.createLinearGradient(oxF, oyF, exF, eyF)
+                        gF.addColorStop(0.0, pass === 0 ? "rgba(254, 215, 115, 0.22)" : "rgba(255, 250, 232, 0.34)")
+                        gF.addColorStop(0.35, pass === 0 ? "rgba(245, 145, 42, 0.09)" : "rgba(254, 224, 130, 0.12)")
+                        gF.addColorStop(1.0, "rgba(234, 88, 12, 0.0)")
+                        ctx.globalAlpha = beamEnv * strF * shimF
+                        ctx.strokeStyle = gF
+                        ctx.lineWidth = Math.max(2, viewUnit * (pass === 0 ? 0.036 : 0.012))
+                        ctx.beginPath()
+                        ctx.moveTo(oxF, oyF)
+                        ctx.lineTo(exF, eyF)
+                        ctx.stroke()
+                    }
                 }
-                // Warm golden-amber collision flash lens streak (strictly clipped outside black hole & fades early!)
-                const flareEnv = rayFadeEnv * (1 - smoothstep01(clamp01((eu - 0.305) / 0.042)))
-                if (flareEnv > 0.02) {
-                    const flareW = rayBaseLen * 1.75
-                    const flareH = Math.max(14, baseDim * 0.16 * sPxImp * rayPullShrink)
-                    const flareAng = rayAxisAng + Math.PI * 0.5 + rayTwist * 0.42
-                    const csF = Math.cos(flareAng)
-                    const snF = Math.sin(flareAng)
-                    ctx.setTransform(
-                        baseMRays.a * csF + baseMRays.c * snF,
-                        baseMRays.b * csF + baseMRays.d * snF,
-                        -baseMRays.a * snF + baseMRays.c * csF,
-                        -baseMRays.b * snF + baseMRays.d * csF,
-                        txRays,
-                        tyRays,
-                    )
-                    ctx.globalAlpha = flareEnv * 0.44
-                    ctx.drawImage(cinImp.streakAmber, -flareW * 0.5, -flareH * 0.5, flareW, flareH)
-                }
-                ctx.setTransform(baseMRays)
                 ctx.restore()
             }
 
-            // 8D-FLAMES: Billowing volcanic explosion flames erupting immediately on contact and smoothly swirling into the wormhole vortex alongside dust particles!
+            // 8D-FLARES: Pixelated Arched Solar Flares locked rigidly onto static cached crack footpoints (zero jumping!),
+            // then tearing off & swirling into the opening wormhole vortex and vanishing completely!
+            const flareLoopEnv =
+                smoothstep01(clamp01((eu - 0.245) / 0.018)) *
+                (1 - smoothstep01(clamp01((eu - 0.326) / 0.036))) *
+                (1 - smoothstep01(clamp01(whPull / 0.14))) *
+                vfxFade
+            if (flareLoopEnv > 0.02) {
+                const fPx = Math.max(3, Math.round(pixW * 0.88))
+                const invFPx = 1 / fPx
+                const snapF = (v: number) => Math.round(v * invFPx) * fPx
+                const vortexTear = clamp01(whPull / 0.16)
+                const vortexSwirl = Math.pow(vortexTear, 1.08) * 4.4
+                const holeMidX = hitOffX + midX * sPxImp
+                const holeMidY = hitOffY + midY * sPxImp
+                const holeCutR = whHoleRNow > 1 ? whHoleRNow * sPxImp * 1.18 : 0
+                const holeCutR2 = holeCutR * holeCutR
+                const crackFrontNow = 0.34 + (1 - Math.pow(1 - clamp01(impactU * 1.45), 1.85)) * 2.45
+
+                // Cache static crack-snapped flare footpoints ONCE per planet (covers both front impact face & back hemisphere cracks!)
+                const getStaticCrackFlares = (
+                    planetIdx: 0 | 1,
+                    rimCenterAng: number,
+                    hitNx: number,
+                    hitNy: number,
+                ): Array<[number, number, number, number, number, number, number, number]> => {
+                    const cached = incFlareAnchorCache[planetIdx]
+                    if (cached && cached.length >= 19) return cached
+                    const refFreq = 0.80
+                    const sampleCrackRef = (nx: number, ny: number): number => {
+                        const r2 = nx * nx + ny * ny
+                        if (r2 > 0.96) return 1
+                        const nz = Math.sqrt(Math.max(0, 1 - r2))
+                        const persp = 1 / (0.64 + nz * 0.36)
+                        if (planetIdx === 1) {
+                            const sx = nx * persp * 2.2
+                            const sy = ny * persp * 2.2
+                            const jx1 = (vNoise(sx * 2.15 * refFreq, sy * 2.15 * refFreq, 211) - 0.5) * 0.40
+                            const jy1 = (vNoise(sx * 2.15 * refFreq + 7.1, sy * 2.15 * refFreq - 3.9, 227) - 0.5) * 0.40
+                            const jx2 = (vNoise(sx * 4.4 * refFreq - 2.3, sy * 4.4 * refFreq + 5.1, 241) - 0.5) * 0.14
+                            const jy2 = (vNoise(sx * 4.4 * refFreq + 3.7, sy * 4.4 * refFreq - 1.9, 251) - 0.5) * 0.14
+                            return incVoronoiPair(sx * 1.95 * refFreq + 1.9 + jx1 + jx2, sy * 1.95 * refFreq - 1.2 + jy1 + jy2, 53)[0]
+                        }
+                        const sx = nx * persp * 2.25
+                        const sy = ny * persp * 2.25
+                        const jx1 = (vNoise(sx * 2.15 * refFreq, sy * 2.15 * refFreq, 257) - 0.5) * 0.40
+                        const jy1 = (vNoise(sx * 2.15 * refFreq + 6.4, sy * 2.15 * refFreq - 4.8, 271) - 0.5) * 0.40
+                        const jx2 = (vNoise(sx * 4.4 * refFreq - 3.1, sy * 4.4 * refFreq + 4.3, 281) - 0.5) * 0.14
+                        const jy2 = (vNoise(sx * 4.4 * refFreq + 2.9, sy * 4.4 * refFreq - 2.7, 293) - 0.5) * 0.14
+                        return incVoronoiPair(sx * 2.00 * refFreq - 1.1 + jx1 + jx2, sy * 2.00 * refFreq + 0.8 + jy1 + jy2, 61)[0]
+                    }
+                    const list: Array<[number, number, number, number, number, number, number, number]> = []
+                    for (let ci = 0; ci < 19; ci++) {
+                        const isBack = ci >= 11
+                        const hc1 = hash2i(ci, 7, planetIdx === 0 ? 4111 : 4729)
+                        const hc2 = hash2i(ci, 19, planetIdx === 0 ? 4139 : 4759)
+                        const hc3 = hash2i(ci, 31, planetIdx === 0 ? 4159 : 4789)
+                        const fanAng = isBack
+                            ? rimCenterAng + Math.PI + (hc1 - 0.5) * 2.75
+                            : rimCenterAng + (hc1 - 0.5) * 2.55
+                        const radF = isBack ? 0.42 + hc2 * 0.48 : 0.36 + hc2 * 0.52
+                        let bestX = Math.cos(fanAng) * radF
+                        let bestY = Math.sin(fanAng) * radF
+                        let bestE = sampleCrackRef(bestX, bestY)
+                        const step = 0.065
+                        for (let oy = -2; oy <= 2; oy++) {
+                            for (let ox = -2; ox <= 2; ox++) {
+                                if (ox === 0 && oy === 0) continue
+                                const cxC = bestX + ox * step
+                                const cyC = bestY + oy * step
+                                if (cxC * cxC + cyC * cyC > 0.90) continue
+                                const e = sampleCrackRef(cxC, cyC)
+                                if (e < bestE) {
+                                    bestE = e
+                                    bestX = cxC
+                                    bestY = cyC
+                                }
+                            }
+                        }
+                        const spanAng = fanAng + (ci % 2 === 0 ? 0.38 : -0.38)
+                        const spanR = 0.14 + hc3 * 0.14
+                        const fx2N = bestX + Math.cos(spanAng) * spanR
+                        const fy2N = bestY + Math.sin(spanAng) * spanR
+                        const rawOutX = isBack
+                            ? bestX * 0.85 + Math.cos(fanAng) * 0.15
+                            : bestX * 0.6 + Math.cos(rimCenterAng) * 0.4
+                        const rawOutY = isBack
+                            ? bestY * 0.85 + Math.sin(fanAng) * 0.15
+                            : bestY * 0.6 + Math.sin(rimCenterAng) * 0.4
+                        const oLen = Math.max(0.01, Math.hypot(rawOutX, rawOutY))
+                        const dHit = Math.hypot(bestX - hitNx, bestY - hitNy)
+                        list.push([bestX, bestY, fx2N, fy2N, rawOutX / oLen, rawOutY / oLen, dHit, hc3])
+                    }
+                    incFlareAnchorCache[planetIdx] = list
+                    return list
+                }
+
+                // Plot a single crisp solar flare pixel (with optional thicker core/outline stamping) + vortex swirl tear-away
+                const plotFlarePx = (x0: number, y0: number, col: string, alpha: number, szMul = 1): void => {
+                    if (alpha <= 0.04) return
+                    let px = x0
+                    let py = y0
+                    if (vortexTear > 0.005) {
+                        const dx = x0 - holeMidX
+                        const dy = y0 - holeMidY
+                        const d = Math.hypot(dx, dx === 0 && dy === 0 ? 1 : dy)
+                        const pull = Math.pow(vortexTear, 1.18) * 0.62
+                        const ang = Math.atan2(dy, dx) - vortexSwirl * (0.6 + Math.min(1.4, (baseDim * sPxImp * 0.35) / Math.max(12, d)))
+                        const rNow = d * (1 - pull)
+                        px = holeMidX + Math.cos(ang) * rNow
+                        py = holeMidY + Math.sin(ang) * rNow
+                    }
+                    if (holeCutR2 > 0) {
+                        const hx = px - holeMidX
+                        const hy = py - holeMidY
+                        if (hx * hx + hy * hy < holeCutR2) return
+                    }
+                    const drawSz = szMul > 1.2 ? fPx * 2 : fPx
+                    ctx.globalAlpha = Math.min(1, alpha)
+                    ctx.fillStyle = col
+                    ctx.fillRect(snapF(px - (drawSz - fPx) * 0.5), snapF(py - (drawSz - fPx) * 0.5), drawSz, drawSz)
+                }
+
+                // Draw one bold pixelated multi-strand arched solar flare loop with dark-orange fiery rim so it pops over the sunburst!
+                const drawPixelFlareArch = (
+                    fx1: number,
+                    fy1: number,
+                    fx2: number,
+                    fy2: number,
+                    outX: number,
+                    outY: number,
+                    archHeight: number,
+                    strands: number,
+                    alphaMul: number,
+                    seedL: number,
+                ): void => {
+                    const env = flareLoopEnv * alphaMul
+                    if (env <= 0.03) return
+                    const breathe = 0.90 + 0.12 * Math.sin(t * 3.4 + seedL * 1.9)
+                    const hNow = archHeight * breathe * (0.44 + 0.56 * smoothstep01(clamp01((eu - 0.245) / 0.028)))
+                    const sway = Math.sin(t * 2.5 + seedL * 2.7) * hNow * 0.08
+                    const perpX = -outY
+                    const perpY = outX
+                    const pulseU = (t * (0.95 + (seedL % 3) * 0.22) + seedL * 0.37) % 1
+
+                    for (let si = 0; si < strands; si++) {
+                        const su = strands > 1 ? si / (strands - 1) - 0.5 : 0
+                        const isCore = Math.abs(su) < 0.26
+                        const hS = hNow * (0.66 + (si % 2) * 0.24 + Math.abs(su) * 0.28)
+                        const lean = su * hNow * 0.42 + sway
+                        const spread = su * Math.min(fPx * 2.4, hNow * 0.20)
+                        const s1x = fx1 + perpX * spread
+                        const s1y = fy1 + perpY * spread
+                        const s2x = fx2 - perpX * spread * 0.7
+                        const s2y = fy2 - perpY * spread * 0.7
+                        const c1x = s1x + outX * hS * 0.92 + perpX * (lean - su * fPx * 1.2)
+                        const c1y = s1y + outY * hS * 0.92 + perpY * (lean - su * fPx * 1.2)
+                        const c2x = s2x + outX * hS * 0.88 + perpX * (lean + su * fPx * 1.2)
+                        const c2y = s2y + outY * hS * 0.88 + perpY * (lean + su * fPx * 1.2)
+                        const steps = Math.max(10, Math.min(34, Math.round((Math.hypot(fx2 - fx1, fy2 - fy1) + hS * 1.45) / (fPx * 0.82))))
+
+                        // Pass 1: crisp fiery crimson-orange outer rim on the core strand so the flare reads sharply over bright golden rays
+                        if (isCore) {
+                            for (let ki = 0; ki <= steps; ki++) {
+                                const u = ki / steps
+                                const om = 1 - u
+                                const bx = om * om * om * s1x + 3 * om * om * u * c1x + 3 * om * u * u * c2x + u * u * u * s2x
+                                const by = om * om * om * s1y + 3 * om * om * u * c1y + 3 * om * u * u * c2y + u * u * u * s2y
+                                plotFlarePx(bx, by, u < 0.22 || u > 0.78 ? "#C2410C" : "#9A3412", env * 0.86, 1.55)
+                            }
+                        }
+
+                        // Pass 2: blazing plasma core & sparks
+                        for (let ki = 0; ki <= steps; ki++) {
+                            const u = ki / steps
+                            if (!isCore && u > 0.22 && u < 0.78 && hash2i(ki, si + Math.round(seedL * 7), 3109) < 0.22) continue
+                            const om = 1 - u
+                            const bx = om * om * om * s1x + 3 * om * om * u * c1x + 3 * om * u * u * c2x + u * u * u * s2x
+                            const by = om * om * om * s1y + 3 * om * om * u * c1y + 3 * om * u * u * c2y + u * u * u * s2y
+                            const nearFoot = u < 0.20 || u > 0.80
+                            const crestFade = 0.72 + 0.28 * (1 - Math.sin(u * Math.PI) * 0.40)
+                            const pulseBoost = isCore ? Math.max(0, 1 - Math.abs(u - pulseU) * 6.0) : 0
+                            const col =
+                                nearFoot || pulseBoost > 0.48
+                                    ? "#FFFBEB"
+                                    : isCore
+                                      ? u < 0.36 || u > 0.64
+                                          ? "#FEF08A"
+                                          : "#FB923C"
+                                      : Math.sin(u * Math.PI) > 0.68
+                                        ? "#DC2626"
+                                        : "#F97316"
+                            const aPx = Math.min(1, env * crestFade * (isCore ? 0.96 : 0.78) + pulseBoost * env * 0.28)
+                            plotFlarePx(bx, by, col, aPx, 1.0)
+                            if (isCore && (nearFoot || pulseBoost > 0.35)) {
+                                plotFlarePx(bx + perpX * fPx * 0.85, by + perpY * fPx * 0.85, "#FDE047", aPx * 0.82, 1.0)
+                            }
+                        }
+                    }
+                    plotFlarePx(fx1, fy1, "#FFFBEB", env * 0.98, 1.55)
+                    plotFlarePx(fx2, fy2, "#FEF08A", env * 0.92, 1.55)
+                }
+
+                // Draw bold pixelated eruptive plasma tuft shooting off a locked crack hotspot
+                const drawPixelFlareTuft = (ox: number, oy: number, dirAng: number, len: number, alphaMul: number, seedT: number): void => {
+                    const env = flareLoopEnv * alphaMul
+                    if (env <= 0.03) return
+                    const breathe = 0.90 + 0.14 * Math.sin(t * 3.8 + seedT)
+                    const L = len * breathe * (0.44 + 0.56 * smoothstep01(clamp01((eu - 0.245) / 0.028)))
+                    for (let k = -1; k <= 1; k++) {
+                        const ang = dirAng + k * 0.24 + Math.sin(t * 2.8 + seedT + k) * 0.05
+                        const cs = Math.cos(ang)
+                        const sn = Math.sin(ang)
+                        const steps = Math.max(5, Math.min(14, Math.round(L / (fPx * 0.9))))
+                        for (let si = 0; si <= steps; si++) {
+                            const u = si / steps
+                            const curve = k * u * u * L * 0.24
+                            const px = ox + cs * (u * L) - sn * curve
+                            const py = oy + sn * (u * L) + cs * curve
+                            if (k === 0 && u < 0.72) {
+                                plotFlarePx(px, py, "#9A3412", env * 0.82 * (1 - u * 0.45), 1.55)
+                            }
+                            const col = u < 0.26 ? "#FFFBEB" : u < 0.56 ? "#FDE047" : u < 0.82 ? "#F97316" : "#DC2626"
+                            plotFlarePx(px, py, col, env * (k === 0 ? 0.96 : 0.72) * (1 - u * 0.42), 1.0)
+                        }
+                    }
+                }
+
+                ctx.save()
+                ctx.imageSmoothingEnabled = false
+                ctx.globalCompositeOperation = "source-over"
+
+                const axScr = hitOffX + pAX * sPxImp
+                const ayScr = hitOffY + pAY * sPxImp
+                const arScr = pAR * sPxImp
+                const bxScr = hitOffX + pBX * sPxImp
+                const byScr = hitOffY + pBY * sPxImp
+                const brScr = pBR * sPxImp
+                const baseAxisAng = Math.atan2(axisY, axisX)
+
+                const spawnPlanetPixelFlares = (
+                    planetIdx: 0 | 1,
+                    cxP: number,
+                    cyP: number,
+                    rP: number,
+                    rimCenterAng: number,
+                    hitNx: number,
+                    hitNy: number,
+                    pSeed: number,
+                ): void => {
+                    // A) 4 front/flank outer-limb prominence arches + 3 back-limb prominence arches curling off the rear hemisphere as cracks arrive
+                    const backRimPop = smoothstep01(clamp01((crackFrontNow - 1.32) / 0.48))
+                    const rimLoops: Array<[number, number, number, number, number]> = [
+                        [-0.96, -0.56, 0.54, 3, 0.95],
+                        [0.54, 0.98, 0.52, 3, 0.95],
+                        [-1.56, -1.16, 0.42, 2, 0.72],
+                        [1.16, 1.58, 0.40, 2, 0.72],
+                        [Math.PI - 0.94, Math.PI - 0.52, 0.38, 2, 0.76 * backRimPop],
+                        [Math.PI + 0.52, Math.PI + 0.96, 0.36, 2, 0.74 * backRimPop],
+                        [Math.PI - 0.24, Math.PI + 0.22, 0.44, 3, 0.84 * backRimPop],
+                    ]
+                    for (let li = 0; li < rimLoops.length; li++) {
+                        const [aOff1, aOff2, hFrac, nStr, rimAlpha] = rimLoops[li]
+                        if (rimAlpha <= 0.03) continue
+                        const a1 = rimCenterAng + aOff1
+                        const a2 = rimCenterAng + aOff2
+                        const midA = (a1 + a2) * 0.5
+                        drawPixelFlareArch(
+                            cxP + Math.cos(a1) * rP * 0.95,
+                            cyP + Math.sin(a1) * rP * 0.95,
+                            cxP + Math.cos(a2) * rP * 0.95,
+                            cyP + Math.sin(a2) * rP * 0.95,
+                            Math.cos(midA),
+                            Math.sin(midA),
+                            rP * hFrac,
+                            nStr,
+                            rimAlpha,
+                            pSeed + li * 3.7,
+                        )
+                    }
+
+                    // B) 19 rock-steady cached crack-anchored surface solar flare arches & tufts (front & back hemispheres)
+                    const anchors = getStaticCrackFlares(planetIdx, rimCenterAng, hitNx, hitNy)
+                    for (let ci = 0; ci < anchors.length; ci++) {
+                        const [fxN, fyN, fx2N, fy2N, outX, outY, dHit, hc3] = anchors[ci]
+                        if (dHit > crackFrontNow - 0.06) continue
+                        const openPop = smoothstep01(clamp01((crackFrontNow - dHit) / 0.28))
+                        const rearScale = ci >= 11 ? 0.86 : 1.0
+                        const sx1 = cxP + fxN * rP
+                        const sy1 = cyP + fyN * rP
+                        if (ci % 3 === 0) {
+                            drawPixelFlareTuft(
+                                sx1,
+                                sy1,
+                                Math.atan2(outY, outX),
+                                rP * (0.16 + hc3 * 0.14) * rearScale * openPop,
+                                0.94 * rearScale * openPop,
+                                pSeed + ci * 2.3,
+                            )
+                        } else {
+                            drawPixelFlareArch(
+                                sx1,
+                                sy1,
+                                cxP + fx2N * rP,
+                                cyP + fy2N * rP,
+                                outX,
+                                outY,
+                                rP * (0.20 + hc3 * 0.20) * rearScale * openPop,
+                                ci % 2 === 0 ? 3 : 2,
+                                0.92 * rearScale * openPop,
+                                pSeed + ci * 2.9,
+                            )
+                        }
+                    }
+                }
+
+                spawnPlanetPixelFlares(0, axScr, ayScr, arScr, baseAxisAng, axisX, axisY, 1.3)
+                spawnPlanetPixelFlares(1, bxScr, byScr, brScr, baseAxisAng + Math.PI, -axisX, -axisY, 6.7)
+
+                // Twin compact pixelated arches framing the upper & lower sides of the impact breach
+                const perpAng = baseAxisAng + Math.PI * 0.5
+                const breachHalf = baseDim * 0.13 * sPxImp
+                for (let side = -1; side <= 1; side += 2) {
+                    const outA = perpAng + (side > 0 ? 0 : Math.PI)
+                    const oX = Math.cos(outA)
+                    const oY = Math.sin(outA)
+                    const tX = Math.cos(baseAxisAng)
+                    const tY = Math.sin(baseAxisAng)
+                    const sx0 = hitScrX + oX * breachHalf * 0.42
+                    const sy0 = hitScrY + oY * breachHalf * 0.42
+                    drawPixelFlareArch(
+                        sx0 - tX * breachHalf * 0.85,
+                        sy0 - tY * breachHalf * 0.85,
+                        sx0 + tX * breachHalf * 0.85,
+                        sy0 + tY * breachHalf * 0.85,
+                        oX,
+                        oY,
+                        baseDim * (0.24 + sparkRaw * 0.10) * sPxImp,
+                        4,
+                        0.86,
+                        side > 0 ? 11.2 : 17.8,
+                    )
+                }
+                ctx.restore()
+            }
+
+            // 8D-FLAMES: Sculpted crisp pixel-art pyroclastic blast billows & ember tongues (replaces blurry soft fog clouds!), curling smoothly into the wormhole vortex!
             if (flameVfxEnv > 0.02) {
                 const flTilt = smoothstep01(clamp01((eu - 0.350) / 0.105))
                 const flStretchY = 0.90 - flTilt * 0.30
@@ -16231,8 +16890,16 @@ function renderIncursionSpacePixelScene(
                 const flSin = Math.sin(-0.06)
                 const flPerpX = -axisY
                 const flPerpY = axisX
-                const flExpand = Math.pow(clamp01(sparkRaw * 1.15), 0.72)
                 const flVortexMix = smoothstep01(clamp01(whPull / 0.38))
+                const flVortexSwirl = Math.pow(whPull, 1.14)
+                const holeTargetF = Math.max(baseDim * 0.025, whHoleBufR * 1.02)
+                const flHoleMin = whHoleBufR * 0.88
+                const flHoleSpan = whHoleBufR > 1 ? Math.max(1, whHoleBufR * 0.38) : 1
+                const flHoleOuter = whHoleBufR > 1 ? flHoleMin + flHoleSpan : 0
+                const flHoleOuterSq = flHoleOuter * flHoleOuter
+                const billowPix = Math.max(2, Math.round(pixW * 0.72))
+                const snapB = (v: number) => Math.round(v / billowPix) * billowPix
+
                 ctx.save()
                 if (whHoleRNow > 1) {
                     ctx.beginPath()
@@ -16240,93 +16907,111 @@ function renderIncursionSpacePixelScene(
                     ctx.arc(hitOffX + midX * sPxImp, hitOffY + midY * sPxImp, whHoleRNow * sPxImp * 1.06, 0, Math.PI * 2, true)
                     ctx.clip("evenodd")
                 }
-                const baseMFl = ctx.getTransform()
-                ctx.imageSmoothingEnabled = true
-                // Central shock plume burst right at the collision breach
-                if (whPull < 0.52) {
-                    const pEnv = flameVfxEnv * (1 - smoothstep01(clamp01(whPull / 0.46))) * 0.62
-                    const pSize = Math.max(24, baseDim * (0.28 + flExpand * 0.78) * sPxImp * (1 - whPull * 0.55))
-                    const pAng = -flVortexMix * 2.4 + t * 0.45
-                    const csP = Math.cos(pAng)
-                    const snP = Math.sin(pAng)
-                    ctx.globalCompositeOperation = "screen"
-                    ctx.globalAlpha = pEnv
-                    ctx.setTransform(
-                        baseMFl.a * csP + baseMFl.c * snP,
-                        baseMFl.b * csP + baseMFl.d * snP,
-                        -baseMFl.a * snP + baseMFl.c * csP,
-                        -baseMFl.b * snP + baseMFl.d * csP,
-                        baseMFl.a * hitScrX + baseMFl.c * hitScrY + baseMFl.e,
-                        baseMFl.b * hitScrX + baseMFl.d * hitScrY + baseMFl.f,
-                    )
-                    ctx.drawImage(cinImp.shockPlume, -pSize * 0.5, -pSize * 0.5, pSize, pSize)
-                    ctx.setTransform(baseMFl)
-                }
-                // 42 turbulent flame & soot puffs erupting along the impact shear plane, then smoothly curving CCW into the vortex!
-                const holeTargetF = Math.max(baseDim * 0.025, whHoleBufR * 1.02)
-                const flVortexSwirl = Math.pow(whPull, 1.14)
-                const flHoleMin = whHoleBufR * 0.88
-                const flHoleSpan = whHoleBufR > 1 ? Math.max(1, whHoleBufR * 0.38) : 1
-                const flHoleOuter = whHoleBufR > 1 ? flHoleMin + flHoleSpan : 0
-                const flHoleOuterSq = flHoleOuter * flHoleOuter
-                let flTransformDirty = false
-                for (let fi = 0; fi < 42; fi++) {
-                    const hf1 = hash2i(fi, 11, 2003)
-                    const hf2 = hash2i(fi, 23, 2017)
-                    const hf3 = hash2i(fi, 37, 2029)
-                    const hf4 = hash2i(fi, 53, 2053)
-                    const sideF = fi % 2 === 0 ? 1 : -1
-                    const delayF = hf4 * 0.16
-                    const eruptU = clamp01((sparkRaw - delayF) / 0.52)
-                    if (eruptU <= 0.01) continue
-                    // Outward eruption coordinates (fanned strongly along the perpendicular collision shear seam)
-                    const fanAlong = (0.08 + Math.pow(hf1, 0.72) * 0.92) * sideF * baseDim * (0.14 + eruptU * 0.62)
-                    const fanAcross = (hf2 - 0.5) * baseDim * (0.09 + eruptU * 0.34)
-                    const exX = gapMidX + flPerpX * fanAlong + axisX * fanAcross
-                    const exY = gapMidY + flPerpY * fanAlong + axisY * fanAcross
-                    // Smooth differential CCW vortex orbital coordinates matching 8D-T dust particles!
-                    const rBaseF = Math.max(baseDim * 0.05, Math.hypot(exX - midX, exY - midY))
-                    const swirlProg = clamp01(whPull * (1.28 + hf3 * 0.72))
-                    const swirlEase = Math.pow(swirlProg, 1.15)
-                    const curRF = rBaseF * (1 - swirlEase) + holeTargetF * swirlEase
-                    const baseAngF = Math.atan2(exY - midY, exX - midX)
-                    const curAngF = baseAngF - flVortexSwirl * (5.0 + hf3 * 2.8)
-                    const lxF = Math.cos(curAngF) * curRF
-                    const lyF = Math.sin(curAngF) * curRF * (1 - (1 - flStretchY) * flVortexMix)
-                    const vbx = midX + lxF * flCos - lyF * flSin
-                    const vby = midY + lxF * flSin + lyF * flCos
-                    const fbx = exX * (1 - flVortexMix) + vbx * flVortexMix
-                    const fby = exY * (1 - flVortexMix) + vby * flVortexMix
-                    let holeProxF = 1
-                    if (whHoleBufR > 1) {
-                        const dxHF = fbx - midX
-                        const dyHF = fby - midY
-                        const dSqHF = dxHF * dxHF + dyHF * dyHF
-                        if (dSqHF < flHoleOuterSq) {
-                            holeProxF = smoothstep01(clamp01((Math.sqrt(dSqHF) - flHoleMin) / flHoleSpan))
-                            if (holeProxF <= 0.02) continue
+
+                // 32 tight, crisp pixel-art volcanic blast clusters (charcoal soot rim -> crimson -> orange -> bright gold heart; NO blurry yellow clouds!)
+                const billowFade = flameVfxEnv * (1 - smoothstep01(clamp01((flVortexMix - 0.45) / 0.55)))
+                if (billowFade > 0.02) {
+                    ctx.imageSmoothingEnabled = false
+                    ctx.globalCompositeOperation = "source-over"
+                    for (let bi = 0; bi < 32; bi++) {
+                        const hb1 = hash2i(bi, 13, 2111)
+                        const hb2 = hash2i(bi, 29, 2129)
+                        const hb3 = hash2i(bi, 47, 2143)
+                        const hb4 = hash2i(bi, 61, 2161)
+                        const sideB = bi % 2 === 0 ? 1 : -1
+                        const delayB = hb4 * 0.14
+                        const eruptU = clamp01((sparkRaw - delayB) / 0.48)
+                        if (eruptU <= 0.02) continue
+                        const fanAlong = (0.04 + Math.pow(hb1, 0.85) * 0.96) * sideB * baseDim * (0.09 + eruptU * 0.42)
+                        const fanAcross = (hb2 - 0.5) * baseDim * (0.06 + eruptU * 0.24)
+                        const exX = gapMidX + flPerpX * fanAlong + axisX * fanAcross
+                        const exY = gapMidY + flPerpY * fanAlong + axisY * fanAcross
+                        const rBaseB = Math.max(baseDim * 0.04, Math.hypot(exX - midX, exY - midY))
+                        const swirlProg = clamp01(whPull * (1.28 + hb3 * 0.72))
+                        const swirlEase = Math.pow(swirlProg, 1.15)
+                        const curRB = rBaseB * (1 - swirlEase) + holeTargetF * swirlEase
+                        const baseAngB = Math.atan2(exY - midY, exX - midX)
+                        const curAngB = baseAngB - flVortexSwirl * (4.8 + hb3 * 2.6)
+                        const lxB = Math.cos(curAngB) * curRB
+                        const lyB = Math.sin(curAngB) * curRB * (1 - (1 - flStretchY) * flVortexMix)
+                        const vbx = midX + lxB * flCos - lyB * flSin
+                        const vby = midY + lxB * flSin + lyB * flCos
+                        const bbx = exX * (1 - flVortexMix) + vbx * flVortexMix
+                        const bby = exY * (1 - flVortexMix) + vby * flVortexMix
+                        let holeProxB = 1
+                        if (whHoleBufR > 1) {
+                            const dxHB = bbx - midX
+                            const dyHB = bby - midY
+                            const dSqHB = dxHB * dxHB + dyHB * dyHB
+                            if (dSqHB < flHoleOuterSq) {
+                                holeProxB = smoothstep01(clamp01((Math.sqrt(dSqHB) - flHoleMin) / flHoleSpan))
+                                if (holeProxB <= 0.02) continue
+                            }
+                        }
+                        const bsx = snapB(hitOffX + bbx * sPxImp)
+                        const bsy = snapB(hitOffY + bby * sPxImp)
+                        const szUnits = (1 + (hb3 > 0.62 ? 1 : 0)) * (eruptU > 0.16 && swirlProg < 0.72 ? 1 : 0)
+                        const heatB = clamp01((1 - hb1 * 0.56) * (1.02 - eruptU * 0.24) + (1 - swirlProg) * 0.12)
+                        const bAlpha = billowFade * holeProxB * (0.86 - swirlProg * 0.36) * (1 - hb1 * 0.22)
+                        if (bAlpha <= 0.04) continue
+                        ctx.globalAlpha = bAlpha
+                        // Stepped pixel-art pyroclastic puff cluster: dark soot shell + fiery rim + hot heart
+                        const isSmoke = bi % 5 === 0 && eruptU > 0.22
+                        if (isSmoke) {
+                            ctx.fillStyle = "#261110"
+                            ctx.fillRect(bsx - billowPix, bsy - billowPix, billowPix * (2 + szUnits), billowPix * (2 + szUnits))
+                            ctx.fillStyle = "#4A1C16"
+                            ctx.fillRect(bsx - billowPix * 0.5, bsy - billowPix, billowPix * (1 + szUnits), billowPix * (1 + szUnits))
+                        } else {
+                            ctx.fillStyle = heatB > 0.68 ? "#9A220D" : "#5C140C"
+                            ctx.fillRect(bsx - billowPix, bsy, billowPix * (2 + szUnits), billowPix * (1 + szUnits))
+                            ctx.fillStyle = heatB > 0.62 ? "#EA580C" : "#C2410C"
+                            ctx.fillRect(bsx - billowPix * 0.5, bsy - billowPix * 0.5, billowPix * (1 + szUnits), billowPix * (1 + szUnits))
+                            if (heatB > 0.52) {
+                                ctx.fillStyle = heatB > 0.78 ? "#FEF08A" : "#FBBF24"
+                                ctx.fillRect(bsx, bsy - billowPix * 0.5, billowPix, billowPix)
+                            }
                         }
                     }
-                    const fsx = hitOffX + fbx * sPxImp
-                    const fsy = hitOffY + fby * sPxImp
-                    const puffSize = Math.max(12, baseDim * (0.09 + hf3 * 0.13) * (0.65 + eruptU * 0.75) * (1 - swirlProg * 0.45) * sPxImp)
-                    const heatF = clamp01((1 - hf1 * 0.58) * (1.05 - swirlProg * 0.25) + flVortexMix * 0.24)
-                    const sprF =
-                        fi % 9 === 0 && eruptU > 0.22
-                            ? dustSprImp.ash
-                            : heatF > 0.76
-                              ? dustSprImp.cream
-                              : heatF > 0.54
-                                ? dustSprImp.gold
-                                : heatF > 0.30
-                                  ? dustSprImp.orange
-                                  : dustSprImp.ember
-                    ctx.globalCompositeOperation = sprF === dustSprImp.ash ? "source-over" : "screen"
-                    ctx.globalAlpha = flameVfxEnv * holeProxF * (sprF === dustSprImp.ash ? 0.38 : 0.48) * (1 - swirlProg * 0.42)
-                    // Tangentially stretch flames slightly once caught in the vortex swirl so they blend seamlessly with dust trails!
-                    const stretchX = 1 + flVortexMix * (0.45 + hf2 * 0.55)
-                    const stretchY = 1 - flVortexMix * 0.22
-                    if (flVortexMix > 0.05) {
+                }
+
+                // Crisp stretched plasma/ember ribbons emerging only as the vortex spins up (keeps swirl handoff seamless!)
+                if (flVortexMix > 0.08) {
+                    const baseMFl = ctx.getTransform()
+                    ctx.imageSmoothingEnabled = true
+                    ctx.globalCompositeOperation = "screen"
+                    for (let fi = 0; fi < 22; fi++) {
+                        const hf1 = hash2i(fi, 11, 2003)
+                        const hf2 = hash2i(fi, 23, 2017)
+                        const hf3 = hash2i(fi, 37, 2029)
+                        const sideF = fi % 2 === 0 ? 1 : -1
+                        const fanAlong = (0.10 + hf1 * 0.85) * sideF * baseDim * 0.44
+                        const fanAcross = (hf2 - 0.5) * baseDim * 0.24
+                        const exX = gapMidX + flPerpX * fanAlong + axisX * fanAcross
+                        const exY = gapMidY + flPerpY * fanAlong + axisY * fanAcross
+                        const rBaseF = Math.max(baseDim * 0.05, Math.hypot(exX - midX, exY - midY))
+                        const swirlProg = clamp01(whPull * (1.28 + hf3 * 0.72))
+                        const swirlEase = Math.pow(swirlProg, 1.15)
+                        const curRF = rBaseF * (1 - swirlEase) + holeTargetF * swirlEase
+                        const curAngF = Math.atan2(exY - midY, exX - midX) - flVortexSwirl * (5.0 + hf3 * 2.8)
+                        const lxF = Math.cos(curAngF) * curRF
+                        const lyF = Math.sin(curAngF) * curRF * (1 - (1 - flStretchY) * flVortexMix)
+                        const fbx = midX + lxF * flCos - lyF * flSin
+                        const fby = midY + lxF * flSin + lyF * flCos
+                        let holeProxF = 1
+                        if (whHoleBufR > 1) {
+                            const dxHF = fbx - midX
+                            const dyHF = fby - midY
+                            const dSqHF = dxHF * dxHF + dyHF * dyHF
+                            if (dSqHF < flHoleOuterSq) {
+                                holeProxF = smoothstep01(clamp01((Math.sqrt(dSqHF) - flHoleMin) / flHoleSpan))
+                                if (holeProxF <= 0.02) continue
+                            }
+                        }
+                        const fsx = hitOffX + fbx * sPxImp
+                        const fsy = hitOffY + fby * sPxImp
+                        const rLen = Math.max(16, baseDim * (0.14 + hf3 * 0.14) * sPxImp * (1 - swirlProg * 0.35))
+                        const rH = Math.max(4, rLen * 0.16)
                         const rAngF = curAngF + Math.PI * 0.5
                         const csA = Math.cos(rAngF)
                         const snA = Math.sin(rAngF)
@@ -16338,64 +17023,24 @@ function renderIncursionSpacePixelScene(
                             baseMFl.a * fsx + baseMFl.c * fsy + baseMFl.e,
                             baseMFl.b * fsx + baseMFl.d * fsy + baseMFl.f,
                         )
-                        ctx.drawImage(sprF, -puffSize * 0.5 * stretchX, -puffSize * 0.5 * stretchY, puffSize * stretchX, puffSize * stretchY)
-                        flTransformDirty = true
-                    } else {
-                        if (flTransformDirty) {
-                            ctx.setTransform(baseMFl)
-                            flTransformDirty = false
-                        }
-                        ctx.drawImage(sprF, fsx - puffSize * 0.5, fsy - puffSize * 0.5, puffSize, puffSize)
+                        ctx.globalAlpha = flameVfxEnv * flVortexMix * holeProxF * 0.42 * (1 - swirlProg * 0.38)
+                        ctx.drawImage(fi % 2 === 0 ? cinImp.streakCopper : cinImp.streakAmber, -rLen * 0.5, -rH * 0.5, rLen, rH)
                     }
+                    ctx.setTransform(baseMFl)
                 }
-                if (flTransformDirty) ctx.setTransform(baseMFl)
                 ctx.restore()
             }
 
             ctx.save()
             ctx.imageSmoothingEnabled = false
 
-            // 8D-0: Sweeping Perpendicular Molten Ejecta Collar (smooth fadeout with zero sudden pops)
+            // 8D-0: Sweeping Perpendicular Molten Ejecta Collar (crisp rotating rock slabs & sparks, zero blurry circles!)
             const collarEnv = clamp01((eu - 0.252) / 0.075) * (1 - smoothstep01(clamp01(whPull / 0.42))) * vfxFade
             if (collarEnv > 0.02) {
                 const perpX = -axisY
                 const perpY = axisX
-                const gBankCol = getIncursionGradBank(ctx)
-                const baseMCol = ctx.getTransform()
                 const beltSpan = baseDim * (0.16 + Math.min(1.0, sparkRaw * 1.15) * 0.56) * (1 - whPull * 0.65)
                 const beltThick = baseDim * (0.045 + Math.min(1.0, sparkRaw * 1.1) * 0.13) * (1 - whPull * 0.65)
-
-                ctx.save()
-                ctx.globalCompositeOperation = "screen"
-                for (let pi = 0; pi < 18; pi++) {
-                    const pu = (pi / 17) * 2 - 1
-                    const jitterS = (hash2i(pi, 7, 907) - 0.5) * 0.22
-                    const alongP = (pu + jitterS) * beltSpan * 0.88
-                    const archP = (1 - pu * pu) * beltThick * 0.42
-                    const acrossP = (hash2i(pi, 19, 919) - 0.5) * beltThick * 0.72 + archP * 0.35
-                    const pbx = debOriginX + perpX * alongP + axisX * acrossP
-                    const pby = debOriginY + perpY * alongP + axisY * acrossP
-                    if (isInsideBlackHoleVoidBuf(pbx, pby)) continue
-                    const psx = scrOffX8 + pbx * scrScale8
-                    const psy = scrOffY8 + pby * scrScale8
-                    const radP = baseDim * (0.042 + hash2i(pi, 31, 929) * 0.052) * scrScale8 * (1 - Math.abs(pu) * 0.35) * (1 - whPull * 0.72)
-                    if (radP < 2) continue
-                    ctx.setTransform(
-                        baseMCol.a * radP,
-                        baseMCol.b * radP,
-                        baseMCol.c * radP,
-                        baseMCol.d * radP,
-                        baseMCol.a * psx + baseMCol.c * psy + baseMCol.e,
-                        baseMCol.b * psx + baseMCol.d * psy + baseMCol.f
-                    )
-                    ctx.globalAlpha = collarEnv * (0.48 - Math.abs(pu) * 0.18)
-                    ctx.fillStyle = gBankCol.ejectaMagmaUnit
-                    ctx.beginPath()
-                    ctx.arc(0, 0, 1, 0, Math.PI * 2)
-                    ctx.fill()
-                }
-                ctx.setTransform(baseMCol)
-                ctx.restore()
 
                 const holeMin0 = whHoleBufR * 0.90
                 const holeSpan0 = whHoleBufR > 1 ? Math.max(1, whHoleBufR * 0.34) : 1
@@ -17315,8 +17960,8 @@ function renderIncursionSpacePixelScene(
                     ctx.drawImage(cin.torusFire, -tSize1 * 0.44, -tSize1 * 0.44, tSize1 * 0.88, tSize1 * 0.88)
                 }
 
-                // Subtle compression shock plume awakening as Beat 1 cinches into Beat 1.5
-                const b1Shock = smoothstep01(clamp01((b1P - 0.35) / 0.65))
+                // Subtle compression shock plume + counter-rotating relativistic shockRing awakening into Beat 1.5
+                const b1Shock = smoothstep01(clamp01((b1P - 0.30) / 0.70))
                 if (b1Shock > 0.02) {
                     const sSz = tSize1 * (0.76 + 0.24 * b1Rem)
                     const aS = t * 0.85 - b1Pull * 1.1
@@ -17330,10 +17975,43 @@ function renderIncursionSpacePixelScene(
                         baseMWh.a * cxS + baseMWh.c * cyS + baseMWh.e,
                         baseMWh.b * cxS + baseMWh.d * cyS + baseMWh.f,
                     )
-                    ctx.globalAlpha = beat1Env * b1Shock * 0.46
+                    ctx.globalAlpha = beat1Env * b1Shock * 0.50
                     ctx.drawImage(cin.shockPlume, -sSz * 0.5, -sSz * 0.5, sSz, sSz)
+
+                    // Counter-rotating outer relativistic shock halo cinching inward
+                    const rSz1 = tSize1 * (0.64 + 0.44 * b1Rem)
+                    const aR1 = -t * 0.62 + b1Pull * 0.85
+                    const cR1 = Math.cos(aR1)
+                    const sR1 = Math.sin(aR1)
+                    ctx.setTransform(
+                        baseMWh.a * (1.08 * cR1) + baseMWh.c * (0.94 * sR1),
+                        baseMWh.b * (1.08 * cR1) + baseMWh.d * (0.94 * sR1),
+                        baseMWh.a * (-1.08 * sR1) + baseMWh.c * (0.94 * cR1),
+                        baseMWh.b * (-1.08 * sR1) + baseMWh.d * (0.94 * cR1),
+                        baseMWh.a * cxS + baseMWh.c * cyS + baseMWh.e,
+                        baseMWh.b * cxS + baseMWh.d * cyS + baseMWh.f,
+                    )
+                    ctx.globalAlpha = beat1Env * b1Shock * 0.42
+                    ctx.drawImage(cin.shockRing, -rSz1 * 0.5, -rSz1 * 0.5, rSz1, rSz1)
                 }
                 ctx.setTransform(baseMWh)
+
+                // 18 golden-ivory vortex shear sparks swirling tangentially around the outer torus lip
+                for (let vi = 0; vi < 18; vi++) {
+                    const vR = hash2i(vi, 11, 1791)
+                    const vSp = hash2i(vi, 19, 1797)
+                    const vAng = (vi / 18) * Math.PI * 2 - t * (1.5 + vSp * 0.9) - b1Pull * 1.15
+                    const vRad = whHoleScr * (1.42 + vR * 1.35 * b1Rem)
+                    const vSz = Math.max(2.0, hdStroke * (2.2 + vSp * 2.8))
+                    ctx.globalAlpha = beat1Env * (0.36 + b1P * 0.44)
+                    ctx.drawImage(
+                        cin.sparkPin,
+                        cxS + Math.cos(vAng) * vRad - vSz * 0.5,
+                        cyS + Math.sin(vAng) * vRad * 0.88 - vSz * 0.5,
+                        vSz,
+                        vSz,
+                    )
+                }
 
                 // Soft feathered rust-copper foreground atmospheric haze band contracting into the core
                 const copW = whHoleScr * 9.8 * (0.42 + 0.58 * b1Rem)
@@ -17456,7 +18134,7 @@ function renderIncursionSpacePixelScene(
                     ctx.drawImage(cin.torusFire, -tSize15 * 0.48, -tSize15 * 0.48, tSize15 * 0.96, tSize15 * 0.96)
                 }
 
-                // Radiating compression shock plume flaring around the incandescent torus peak
+                // Radiating compression shock plume + relativistic dispersion ring flaring around the incandescent torus peak
                 const pSz15 = tSize15 * (0.98 + b15P * 0.24)
                 {
                     const aP15 = -t * 1.1 + b15Pull * 0.95
@@ -17470,16 +18148,47 @@ function renderIncursionSpacePixelScene(
                         cTx15,
                         cTy15,
                     )
-                    ctx.globalAlpha = beat15Env * (0.58 + 0.28 * Math.sin(b15P * Math.PI))
+                    ctx.globalAlpha = beat15Env * (0.60 + 0.30 * Math.sin(b15P * Math.PI))
                     ctx.drawImage(cin.shockPlume, -pSz15 * 0.5, -pSz15 * 0.5, pSz15, pSz15)
+
+                    // Contracting Doppler-edged shockwave crest hugging the peak white-gold ring
+                    const srSz15 = tSize15 * (0.58 + 0.54 * b15Rem)
+                    const aSR15 = t * 1.35 - b15Pull * 1.25
+                    const cSR15 = Math.cos(aSR15)
+                    const sSR15 = Math.sin(aSR15)
+                    ctx.setTransform(
+                        baseMWh.a * cSR15 + baseMWh.c * sSR15,
+                        baseMWh.b * cSR15 + baseMWh.d * sSR15,
+                        -baseMWh.a * sSR15 + baseMWh.c * cSR15,
+                        -baseMWh.b * sSR15 + baseMWh.d * cSR15,
+                        cTx15,
+                        cTy15,
+                    )
+                    ctx.globalAlpha = beat15Env * (0.48 + 0.32 * Math.sin(b15P * Math.PI))
+                    ctx.drawImage(cin.shockRing, -srSz15 * 0.5, -srSz15 * 0.5, srSz15, srSz15)
                 }
                 ctx.setTransform(baseMWh)
 
-                // Horizontal cinema anamorphic lens flare cutting across the peak compression flash
-                const afW15 = whHoleScr * (9.2 + b15P * 3.8)
+                // Twin warped polar gravitational-lensing arches framing the white-gold torus (top + inverted bottom)
+                {
+                    const laW15 = whHoleScr * (2.68 + 0.96 * b15Rem)
+                    const laH15 = whHoleScr * (0.98 + 0.34 * b15Rem)
+                    const laOff15 = whHoleScr * (0.92 + 0.44 * b15Rem)
+                    ctx.globalAlpha = beat15Env * (0.36 + 0.28 * Math.sin(b15P * Math.PI))
+                    ctx.drawImage(cin.lensArc, cxS - laW15 * 0.5, cyS - laOff15 - laH15 * 0.5, laW15, laH15)
+                    ctx.setTransform(baseMWh.a, baseMWh.b, -baseMWh.c, -baseMWh.d, cTx15, cTy15)
+                    ctx.globalAlpha = beat15Env * (0.28 + 0.22 * Math.sin(b15P * Math.PI))
+                    ctx.drawImage(cin.lensArc, -laW15 * 0.5, -laOff15 - laH15 * 0.5, laW15, laH15)
+                    ctx.setTransform(baseMWh)
+                }
+
+                // Horizontal cinema anamorphic lens flare cutting across the peak compression flash + faint wider wing echo
+                const afW15 = whHoleScr * (9.8 + b15P * 4.4)
                 const afH15 = whHoleScr * (1.28 + 0.45 * (1 - b15P))
-                ctx.globalAlpha = beat15Env * (0.62 + 0.28 * Math.sin(b15P * Math.PI))
+                ctx.globalAlpha = beat15Env * (0.66 + 0.28 * Math.sin(b15P * Math.PI))
                 ctx.drawImage(cin.anamorphicStreak, cxS - afW15 * 0.52, cyS - afH15 * 0.5, afW15, afH15)
+                ctx.globalAlpha = beat15Env * 0.28 * Math.sin(b15P * Math.PI)
+                ctx.drawImage(cin.anamorphicStreak, cxS - afW15 * 0.72, cyS - afH15 * 0.24, afW15 * 1.44, afH15 * 0.48)
 
                 // Right equatorial soft tungsten-ivory bloom drawing inward with the ring
                 const bR = whHoleScr * 2.65 * (0.62 + 0.38 * b15Rem)
@@ -17589,10 +18298,41 @@ function renderIncursionSpacePixelScene(
                 ctx.globalCompositeOperation = "screen"
 
                 // Subtle blazing horizontal anamorphic streak flaring from the golden left blast
-                const afW2 = whHoleScr * (10.4 + b2Pull * 2.2)
-                const afH2 = whHoleScr * (0.95 + 0.32 * b2Rem)
-                ctx.globalAlpha = beat2Env * 0.56
+                const afW2 = whHoleScr * (11.2 + b2Pull * 2.6)
+                const afH2 = whHoleScr * (0.95 + 0.34 * b2Rem)
+                ctx.globalAlpha = beat2Env * 0.62
                 ctx.drawImage(cin.anamorphicStreak, cxS - afW2 * 0.54, cyS - afH2 * 0.5, afW2, afH2)
+
+                // Contracting relativistic inner infall shockRing + twin Doppler-tinted polar gravitational lens arches
+                {
+                    const cTx2 = baseMWh.a * cxS + baseMWh.c * cyS + baseMWh.e
+                    const cTy2 = baseMWh.b * cxS + baseMWh.d * cyS + baseMWh.f
+                    const srSz2 = whHoleScr * (2.68 + 1.92 * b2Rem)
+                    const aSR2 = -t * 1.95 - b2Pull * 1.65
+                    const cSR2 = Math.cos(aSR2)
+                    const sSR2 = Math.sin(aSR2)
+                    ctx.setTransform(
+                        baseMWh.a * cSR2 + baseMWh.c * sSR2,
+                        baseMWh.b * cSR2 + baseMWh.d * sSR2,
+                        -baseMWh.a * sSR2 + baseMWh.c * cSR2,
+                        -baseMWh.b * sSR2 + baseMWh.d * cSR2,
+                        cTx2,
+                        cTy2,
+                    )
+                    ctx.globalAlpha = beat2Env * (0.42 + b2Pull * 0.36)
+                    ctx.drawImage(cin.shockRing, -srSz2 * 0.5, -srSz2 * 0.5, srSz2, srSz2)
+
+                    const laW2 = whHoleScr * (2.52 + 0.62 * b2Rem)
+                    const laH2 = whHoleScr * (0.90 + 0.28 * b2Rem)
+                    const laOff2 = whHoleScr * (0.94 + 0.22 * b2Rem)
+                    ctx.setTransform(baseMWh)
+                    ctx.globalAlpha = beat2Env * (0.48 + b2Pull * 0.28)
+                    ctx.drawImage(cin.lensArc, cxS - laW2 * 0.5, cyS - laOff2 - laH2 * 0.5, laW2, laH2)
+                    ctx.setTransform(baseMWh.a, baseMWh.b, -baseMWh.c, -baseMWh.d, cTx2, cTy2)
+                    ctx.globalAlpha = beat2Env * (0.34 + b2Pull * 0.22)
+                    ctx.drawImage(cin.lensArc, -laW2 * 0.5, -laOff2 - laH2 * 0.5, laW2, laH2)
+                    ctx.setTransform(baseMWh)
+                }
 
                 // 1) All 128 outer shutter-blurred debris streaks rush inward simultaneously
                 for (let i = 0; i < 128; i++) {
@@ -17771,7 +18511,7 @@ function renderIncursionSpacePixelScene(
                     ctx.drawImage(cin.collarMottled, -cSize * 0.46, -cSize * 0.46, cSize * 0.92, cSize * 0.92)
                 }
 
-                // Snapping compression shock plume tightening onto the photon ring right before the wink
+                // Snapping compression shock plume + razor contracting shockRing echo + polar lens arches tightening onto the photon ring
                 const shSz3 = cSize * (1.16 - b3Pull * 0.28)
                 {
                     const aS3 = -t * 1.9 + 0.7
@@ -17785,10 +18525,53 @@ function renderIncursionSpacePixelScene(
                         cTx3,
                         cTy3,
                     )
-                    ctx.globalAlpha = beat3Env * (0.34 + b3Snap * 0.58)
+                    ctx.globalAlpha = beat3Env * (0.38 + b3Snap * 0.56)
                     ctx.drawImage(cin.shockPlume, -shSz3 * 0.5, -shSz3 * 0.5, shSz3, shSz3)
+
+                    // High-energy Doppler shockRing collapsing straight from 4.6x to 1.48x radius onto the horizon lip
+                    const srSz3 = whHoleScr * (2.52 + 2.38 * b3Rem)
+                    const aSR3 = t * 2.6 + b3Pull * 2.1
+                    const cSR3 = Math.cos(aSR3)
+                    const sSR3 = Math.sin(aSR3)
+                    ctx.setTransform(
+                        baseMWh.a * cSR3 + baseMWh.c * sSR3,
+                        baseMWh.b * cSR3 + baseMWh.d * sSR3,
+                        -baseMWh.a * sSR3 + baseMWh.c * cSR3,
+                        -baseMWh.b * sSR3 + baseMWh.d * cSR3,
+                        cTx3,
+                        cTy3,
+                    )
+                    ctx.globalAlpha = beat3Env * (0.58 + b3Snap * 0.36)
+                    ctx.drawImage(cin.shockRing, -srSz3 * 0.5, -srSz3 * 0.5, srSz3, srSz3)
+
+                    // Dual symmetric polar gravitational lensing arches clamping tightly around the black sphere
+                    const laW3 = whHoleScr * (2.42 + 0.72 * b3Rem)
+                    const laH3 = whHoleScr * (0.86 + 0.32 * b3Rem)
+                    const laOff3 = whHoleScr * (0.94 + 0.18 * b3Rem)
+                    ctx.setTransform(baseMWh)
+                    ctx.globalAlpha = beat3Env * (0.62 + b3Snap * 0.30)
+                    ctx.drawImage(cin.lensArc, cxS - laW3 * 0.5, cyS - laOff3 - laH3 * 0.5, laW3, laH3)
+                    ctx.setTransform(baseMWh.a, baseMWh.b, -baseMWh.c, -baseMWh.d, cTx3, cTy3)
+                    ctx.globalAlpha = beat3Env * (0.52 + b3Snap * 0.24)
+                    ctx.drawImage(cin.lensArc, -laW3 * 0.5, -laOff3 - laH3 * 0.5, laW3, laH3)
                 }
                 ctx.setTransform(baseMWh)
+
+                // 20 rapid rim-compression ember sparks orbiting furiously at the horizon edge right before snap
+                for (let bi = 0; bi < 20; bi++) {
+                    const bSeed = hash2i(bi, 13, 2179)
+                    const bAng = (bi / 20) * Math.PI * 2 - t * (3.6 + bSeed * 2.0) - b3Pull * 2.4
+                    const bRad = whHoleScr * (1.03 + (0.36 + bSeed * 0.48) * b3Rem)
+                    const bSz = Math.max(2.0, hdStroke * (2.1 + bSeed * 3.0) * (0.8 + b3Snap * 0.5))
+                    ctx.globalAlpha = beat3Env * (0.64 + b3Snap * 0.32)
+                    ctx.drawImage(
+                        cin.sparkPin,
+                        cxS + Math.cos(bAng) * bRad - bSz * 0.5,
+                        cyS + Math.sin(bAng) * bRad - bSz * 0.5,
+                        bSz,
+                        bSz,
+                    )
+                }
 
                 // 3) All 28 feathered radial shutter-blur debris shafts & copper flares snap inward together
                 for (let ri = 0; ri < 28; ri++) {
@@ -17818,12 +18601,21 @@ function renderIncursionSpacePixelScene(
                     )
                 }
 
-                // Final razor-thin horizontal anamorphic snap blade firing straight into 9D wink
+                // Final two-stage horizontal anamorphic snap blade + crisp vertical cross-spike firing straight into 9D wink
                 if (b3Snap > 0.02) {
-                    const snapW = whHoleScr * (8.5 + b3Snap * 7.5)
-                    const snapH = whHoleScr * (0.42 + b3Snap * 0.48)
-                    ctx.globalAlpha = b3Snap * 0.90
+                    const snapW = whHoleScr * (9.2 + b3Snap * 9.5)
+                    const snapH = whHoleScr * (0.40 + b3Snap * 0.52)
+                    ctx.globalAlpha = b3Snap * 0.44
+                    ctx.drawImage(cin.anamorphicStreak, cxS - snapW * 0.68, cyS - snapH * 0.85, snapW * 1.36, snapH * 1.70)
+                    ctx.globalAlpha = b3Snap * 0.96
                     ctx.drawImage(cin.anamorphicStreak, cxS - snapW * 0.5, cyS - snapH * 0.5, snapW, snapH)
+
+                    const svLen = whHoleScr * (3.6 + b3Snap * 5.2)
+                    const svThk = whHoleScr * (0.16 + b3Snap * 0.24)
+                    ctx.setTransform(baseMWh.c, baseMWh.d, -baseMWh.a, -baseMWh.b, cTx3, cTy3)
+                    ctx.globalAlpha = b3Snap * 0.72
+                    ctx.drawImage(cin.streakRay, -svLen * 0.5, -svThk * 0.5, svLen, svThk)
+                    ctx.setTransform(baseMWh)
                 }
                 ctx.restore()
             }
@@ -17862,11 +18654,30 @@ function renderIncursionSpacePixelScene(
                 ctx.clip("evenodd")
                 ctx.globalCompositeOperation = "screen"
 
-                // Subtle single refractive glass lens edge + sparse shimmer arc (no busy geometric bullseye circles)
+                // Subtle double-lensed relativistic shockRing shimmer + asymmetric Doppler glint arcs
+                const cinC = getIncCinematicSprites()
+                const cTxC = baseMWh.a * cxS + baseMWh.c * cyS + baseMWh.e
+                const cTyC = baseMWh.b * cxS + baseMWh.d * cyS + baseMWh.f
                 const gr0 = whHoleScr * (1 + 0.24 * ringShrink)
                 if (gr0 > 2) {
+                    const srSzC = whHoleScr * (2.62 + 0.56 * ringShrink)
+                    const aSC = -t * 1.15 - whCollapse * 1.4
+                    const cSC = Math.cos(aSC)
+                    const sSC = Math.sin(aSC)
+                    ctx.setTransform(
+                        baseMWh.a * cSC + baseMWh.c * sSC,
+                        baseMWh.b * cSC + baseMWh.d * sSC,
+                        -baseMWh.a * sSC + baseMWh.c * cSC,
+                        -baseMWh.b * sSC + baseMWh.d * cSC,
+                        cTxC,
+                        cTyC,
+                    )
+                    ctx.globalAlpha = whStrip * Math.min(1, whOpen * 1.8) * (0.28 + whCollapse * 0.24)
+                    ctx.drawImage(cinC.shockRing, -srSzC * 0.5, -srSzC * 0.5, srSzC, srSzC)
+                    ctx.setTransform(baseMWh)
+
                     ctx.strokeStyle = "#E2E8F0"
-                    ctx.globalAlpha = whStrip * Math.min(1, whOpen * 1.8) * 0.22 * (1 - whCollapse * 0.45)
+                    ctx.globalAlpha = whStrip * Math.min(1, whOpen * 1.8) * 0.20 * (1 - whCollapse * 0.42)
                     ctx.lineWidth = Math.max(0.9, hdStroke * 1.15)
                     ctx.beginPath()
                     ctx.arc(cxS, cyS, gr0, 0, Math.PI * 2)
@@ -17874,49 +18685,55 @@ function renderIncursionSpacePixelScene(
                 }
                 const glintR = whHoleScr * (1 + 0.44 * ringShrink)
                 if (glintR > 2) {
-                    const gOff = t * 0.85
-                    ctx.strokeStyle = "#FFFFFF"
-                    ctx.globalAlpha = whStrip * Math.min(1, whOpen * 1.8) * 0.34 * (1 - whCollapse * 0.5)
-                    ctx.lineWidth = Math.max(1.0, hdStroke * 1.3)
+                    const gOff = t * 0.92
+                    // Subtle Doppler asymmetry: cool blue-white approaching rim vs warm ivory-gold receding rim
+                    ctx.strokeStyle = "#DBEAFE"
+                    ctx.globalAlpha = whStrip * Math.min(1, whOpen * 1.8) * 0.36 * (1 - whCollapse * 0.45)
+                    ctx.lineWidth = Math.max(1.0, hdStroke * 1.35)
                     ctx.beginPath()
-                    ctx.arc(cxS, cyS, glintR, gOff, gOff + 0.65)
-                    ctx.moveTo(cxS + Math.cos(gOff + Math.PI) * glintR, cyS + Math.sin(gOff + Math.PI) * glintR)
-                    ctx.arc(cxS, cyS, glintR, gOff + Math.PI, gOff + Math.PI + 0.52)
+                    ctx.arc(cxS, cyS, glintR, gOff + Math.PI * 0.65, gOff + Math.PI * 1.32)
+                    ctx.stroke()
+
+                    ctx.strokeStyle = "#FEF3C7"
+                    ctx.globalAlpha = whStrip * Math.min(1, whOpen * 1.8) * 0.32 * (1 - whCollapse * 0.48)
+                    ctx.beginPath()
+                    ctx.arc(cxS, cyS, glintR * 0.98, gOff - 0.38, gOff + 0.28)
                     ctx.stroke()
                 }
 
-                // Asymmetric scorching white-gold equatorial blowout flares (left ~9:15 & lower-right ~4:10)
+                // Asymmetric scorching white-gold equatorial blowout flares (left ~9:15 & lower-right ~4:10) with dynamic collapse pulse
+                const flarePulse = 0.92 + 0.14 * Math.sin(t * 14.0) * (0.4 + whCollapse * 0.6)
                 for (const side of [-1, 1] as const) {
                     const angSide = side > 0 ? 0.36 : Math.PI - 0.08
                     const fx = cxS + Math.cos(angSide) * whHoleScr * (side > 0 ? 1.10 : 1.22)
                     const fy = cyS + Math.sin(angSide) * whHoleScr * (side > 0 ? 1.10 : 1.22)
-                    const fRad = Math.max(3, whHoleScr * (side > 0 ? 1.34 : 1.62) * (1 - whCollapse * 0.38))
+                    const fRad = Math.max(3, whHoleScr * (side > 0 ? 1.38 : 1.68) * (1 - whCollapse * 0.34) * flarePulse)
                     ctx.save()
                     ctx.setTransform(
-                        baseMWh.a * fRad * (side > 0 ? 1.28 : 1.65),
-                        baseMWh.b * fRad * (side > 0 ? 1.28 : 1.65),
+                        baseMWh.a * fRad * (side > 0 ? 1.32 : 1.72),
+                        baseMWh.b * fRad * (side > 0 ? 1.32 : 1.72),
                         baseMWh.c * fRad * 0.78,
                         baseMWh.d * fRad * 0.78,
                         baseMWh.a * fx + baseMWh.c * fy + baseMWh.e,
                         baseMWh.b * fx + baseMWh.d * fy + baseMWh.f
                     )
-                    ctx.globalAlpha = whStrip * Math.min(1, whOpen * 1.8) * (1 - whCollapse * 0.38) * (side > 0 ? 0.88 : 1.0)
+                    ctx.globalAlpha = whStrip * Math.min(1, whOpen * 1.8) * (1 - whCollapse * 0.34) * (side > 0 ? 0.90 : 1.0)
                     ctx.fillStyle = gBankWh.whEqFlareUnit
                     ctx.beginPath()
                     ctx.arc(0, 0, 1, 0, Math.PI * 2)
                     ctx.fill()
                     ctx.restore()
-                    const coreR = fRad * 0.52
+                    const coreR = fRad * 0.54
                     ctx.save()
                     ctx.setTransform(
-                        baseMWh.a * coreR * 1.24,
-                        baseMWh.b * coreR * 1.24,
+                        baseMWh.a * coreR * 1.26,
+                        baseMWh.b * coreR * 1.26,
                         baseMWh.c * coreR * 0.82,
                         baseMWh.d * coreR * 0.82,
                         baseMWh.a * fx + baseMWh.c * fy + baseMWh.e,
                         baseMWh.b * fx + baseMWh.d * fy + baseMWh.f
                     )
-                    ctx.globalAlpha = whStrip * Math.min(1, whOpen * 1.85) * (1 - whCollapse * 0.44) * 0.90
+                    ctx.globalAlpha = whStrip * Math.min(1, whOpen * 1.85) * (1 - whCollapse * 0.40) * 0.94
                     ctx.fillStyle = gBankWh.whPinpointStarUnit
                     ctx.beginPath()
                     ctx.arc(0, 0, 1, 0, Math.PI * 2)
@@ -17924,10 +18741,9 @@ function renderIncursionSpacePixelScene(
                     ctx.restore()
                 }
                 // Subtle horizontal anamorphic diffraction streak tying both equatorial flares into a cinematic lens bloom
-                const cinC = getIncCinematicSprites()
-                const afCW = whHoleScr * (7.2 + whCollapse * 3.8)
-                const afCH = whHoleScr * (0.72 + (1 - whCollapse) * 0.36)
-                ctx.globalAlpha = whStrip * Math.min(1, whOpen * 1.65) * 0.42
+                const afCW = whHoleScr * (7.8 + whCollapse * 4.8)
+                const afCH = whHoleScr * (0.76 + (1 - whCollapse) * 0.38)
+                ctx.globalAlpha = whStrip * Math.min(1, whOpen * 1.65) * (0.46 + whCollapse * 0.16)
                 ctx.drawImage(cinC.anamorphicStreak, cxS - afCW * 0.5, cyS - afCH * 0.5, afCW, afCH)
                 ctx.restore()
 
@@ -18094,9 +18910,9 @@ function renderIncursionSpacePixelScene(
                 const cTx9d = baseMWh.a * cxS + baseMWh.c * cyS + baseMWh.e
                 const cTy9d = baseMWh.b * cxS + baseMWh.d * cyS + baseMWh.f
 
-                // Expanding warm peach-ivory fBm shock plume dissipating smoothly into the cosmos
+                // Layered expanding relativistic shockwave: soft fBm plume + razor shockRing crest + tilted equatorial plane snap ring + subtle chromatic split
                 if (eu >= 0.593) {
-                    const plSz = Math.max(8, pixW * (6.5 + burstEase * 32.0))
+                    const plSz = Math.max(8, pixW * (6.8 + burstEase * 36.0))
                     const aPl = t * 0.55
                     const csPl = Math.cos(aPl)
                     const snPl = Math.sin(aPl)
@@ -18108,12 +18924,64 @@ function renderIncursionSpacePixelScene(
                         cTx9d,
                         cTy9d,
                     )
-                    ctx.globalAlpha = Math.pow(1 - burstP, 1.85) * 0.72
+                    ctx.globalAlpha = Math.pow(1 - burstP, 1.75) * 0.78
                     ctx.drawImage(cinF.shockPlume, -plSz * 0.5, -plSz * 0.5, plSz, plSz)
+
+                    // Leading fast relativistic shockRing crest expanding smoothly into deep void
+                    const fastEase = 1 - Math.pow(1 - burstP, 3.6)
+                    const srSzF = Math.max(10, pixW * (5.5 + fastEase * 48.0))
+                    const aSrF = -t * 0.85
+                    const csSrF = Math.cos(aSrF)
+                    const snSrF = Math.sin(aSrF)
+                    ctx.setTransform(
+                        baseMWh.a * csSrF + baseMWh.c * snSrF,
+                        baseMWh.b * csSrF + baseMWh.d * snSrF,
+                        -baseMWh.a * snSrF + baseMWh.c * csSrF,
+                        -baseMWh.b * snSrF + baseMWh.d * csSrF,
+                        cTx9d,
+                        cTy9d,
+                    )
+                    ctx.globalAlpha = Math.pow(1 - burstP, 2.05) * 0.82
+                    ctx.drawImage(cinF.shockRing, -srSzF * 0.5, -srSzF * 0.5, srSzF, srSzF)
+
+                    // Faint tilted equatorial accretion-plane snap ring echoing horizontally across the blast
+                    const eqSz = Math.max(12, pixW * (7.5 + fastEase * 56.0))
+                    const eqTilt = -0.14
+                    const csEq = Math.cos(eqTilt)
+                    const snEq = Math.sin(eqTilt)
+                    ctx.setTransform(
+                        baseMWh.a * (1.18 * csEq) + baseMWh.c * (0.34 * snEq),
+                        baseMWh.b * (1.18 * csEq) + baseMWh.d * (0.34 * snEq),
+                        baseMWh.a * (-1.18 * snEq) + baseMWh.c * (0.34 * csEq),
+                        baseMWh.b * (-1.18 * snEq) + baseMWh.d * (0.34 * csEq),
+                        cTx9d,
+                        cTy9d,
+                    )
+                    ctx.globalAlpha = Math.pow(1 - burstP, 2.25) * 0.58
+                    ctx.drawImage(cinF.shockRing, -eqSz * 0.5, -eqSz * 0.5, eqSz, eqSz)
+
+                    // Subtle local optical chromatic dispersion split ring (ice-blue outer / warm gold inner)
+                    ctx.setTransform(baseMWh)
+                    const dispA = Math.pow(1 - burstP, 2.45) * 0.34
+                    if (dispA > 0.02) {
+                        const rOuter = Math.max(3, pixW * (3.2 + fastEase * 24.5))
+                        const rInner = rOuter * 0.90
+                        ctx.lineWidth = Math.max(1.0, hdStroke * (1.6 - burstP * 0.8))
+                        ctx.strokeStyle = "#93C5FD"
+                        ctx.globalAlpha = dispA
+                        ctx.beginPath()
+                        ctx.arc(cxS, cyS, rOuter, 0, Math.PI * 2)
+                        ctx.stroke()
+                        ctx.strokeStyle = "#FCD34D"
+                        ctx.globalAlpha = dispA * 0.88
+                        ctx.beginPath()
+                        ctx.arc(cxS, cyS, rInner, 0, Math.PI * 2)
+                        ctx.stroke()
+                    }
                 }
 
                 // Warm peach-amber cosmic bloom halo
-                const haloOuter = Math.max(2.0, pixW * (1.8 + starPeak * 15.5))
+                const haloOuter = Math.max(2.0, pixW * (1.8 + starPeak * 16.5))
                 ctx.setTransform(
                     baseMWh.a * haloOuter,
                     baseMWh.b * haloOuter,
@@ -18122,21 +18990,23 @@ function renderIncursionSpacePixelScene(
                     cTx9d,
                     cTy9d
                 )
-                ctx.globalAlpha = Math.min(1, starPeak * 0.96)
+                ctx.globalAlpha = Math.min(1, starPeak * 0.98)
                 ctx.fillStyle = gBankWh.whAbsorptionCoronaUnit
                 ctx.beginPath()
                 ctx.arc(0, 0, 1, 0, Math.PI * 2)
                 ctx.fill()
                 ctx.setTransform(baseMWh)
 
-                // Crisp wide horizontal anamorphic lens flare blade + delicate vertical cross-glint
-                const flareW = Math.max(12, pixW * (10 + starPeak * 64))
-                const flareH = Math.max(3, pixW * (1.4 + starPeak * 6.8))
-                ctx.globalAlpha = Math.min(1, starPeak * 0.92)
+                // Crisp wide horizontal anamorphic lens flare blade + faint outer wing + delicate 8-point diffraction starburst
+                const flareW = Math.max(12, pixW * (10 + starPeak * 72))
+                const flareH = Math.max(3, pixW * (1.4 + starPeak * 7.2))
+                ctx.globalAlpha = Math.min(1, starPeak * 0.36)
+                ctx.drawImage(cinF.anamorphicStreak, cxS - flareW * 0.72, cyS - flareH * 0.30, flareW * 1.44, flareH * 0.60)
+                ctx.globalAlpha = Math.min(1, starPeak * 0.96)
                 ctx.drawImage(cinF.anamorphicStreak, cxS - flareW * 0.5, cyS - flareH * 0.5, flareW, flareH)
 
-                const vLen = Math.max(8, pixW * (6 + starPeak * 28))
-                const vThk = Math.max(2, pixW * (0.9 + starPeak * 2.6))
+                const vLen = Math.max(8, pixW * (6 + starPeak * 32))
+                const vThk = Math.max(2, pixW * (0.9 + starPeak * 2.8))
                 ctx.setTransform(
                     baseMWh.c,
                     baseMWh.d,
@@ -18145,11 +19015,29 @@ function renderIncursionSpacePixelScene(
                     cTx9d,
                     cTy9d,
                 )
-                ctx.globalAlpha = Math.min(1, starPeak * 0.72)
+                ctx.globalAlpha = Math.min(1, starPeak * 0.78)
                 ctx.drawImage(cinF.streakRay, -vLen * 0.5, -vThk * 0.5, vLen, vThk)
 
-                // Luminous sunlit cream-white center pinpoint blooming smoothly and receding into void
-                const haloInner = Math.max(1.2, pixW * (1.0 + starPeak * 5.8))
+                // Angled diagonal diffraction micro-spikes (±28°) completing the cinema starburst
+                const dLen = Math.max(6, pixW * (4 + starPeak * 22))
+                const dThk = Math.max(1.5, pixW * (0.65 + starPeak * 1.6))
+                for (const dAng of [0.49, -0.49]) {
+                    const csD = Math.cos(dAng)
+                    const snD = Math.sin(dAng)
+                    ctx.setTransform(
+                        baseMWh.a * csD + baseMWh.c * snD,
+                        baseMWh.b * csD + baseMWh.d * snD,
+                        -baseMWh.a * snD + baseMWh.c * csD,
+                        -baseMWh.b * snD + baseMWh.d * csD,
+                        cTx9d,
+                        cTy9d,
+                    )
+                    ctx.globalAlpha = Math.min(1, starPeak * 0.48)
+                    ctx.drawImage(cinF.streakRay, -dLen * 0.5, -dThk * 0.5, dLen, dThk)
+                }
+
+                // Luminous sunlit cream-white center pinpoint blooming smoothly and receding into a quiet cooling star
+                const haloInner = Math.max(1.1, pixW * (0.95 + starPeak * 6.4))
                 ctx.setTransform(
                     baseMWh.a * haloInner,
                     baseMWh.b * haloInner,
@@ -18158,25 +19046,28 @@ function renderIncursionSpacePixelScene(
                     cTx9d,
                     cTy9d
                 )
-                ctx.globalAlpha = Math.min(1, starPeak * 1.32)
+                ctx.globalAlpha = Math.min(1, starPeak * 1.38)
                 ctx.fillStyle = gBankWh.whPinpointStarUnit
                 ctx.beginPath()
                 ctx.arc(0, 0, 1, 0, Math.PI * 2)
                 ctx.fill()
                 ctx.setTransform(baseMWh)
 
-                // 16 tiny drifting micro-embers scattering softly from the final wink
+                // 32 drifting twinkling condensation embers (warm ivory-gold + pale blue accents) scattering into the silent void
                 if (eu >= 0.593) {
-                    const embA = Math.pow(1 - burstP, 1.45) * 0.85
-                    if (embA > 0.03) {
-                        for (let ei = 0; ei < 16; ei++) {
+                    const embA = Math.pow(1 - burstP, 1.35) * 0.90
+                    if (embA > 0.025) {
+                        for (let ei = 0; ei < 32; ei++) {
                             const eR = hash2i(ei, 7, 2309)
-                            const eAng = (ei / 16) * Math.PI * 2 + (eR - 0.5) * 0.45
-                            const eDist = pixW * (1.5 + burstEase * (14 + eR * 22))
-                            const eSz = Math.max(2.0, hdStroke * (1.6 + eR * 2.6) * (1 - burstP * 0.5))
-                            ctx.globalAlpha = embA * (0.55 + eR * 0.45)
+                            const eR2 = hash2i(ei, 19, 2341)
+                            const eAng = (ei / 32) * Math.PI * 2 + (eR - 0.5) * 0.42
+                            const eEase = 1 - Math.pow(1 - burstP, 2.2 + eR2 * 1.8)
+                            const eDist = pixW * (1.2 + eEase * (12 + eR * 32))
+                            const twinkle = 0.65 + 0.35 * Math.sin(t * (6.0 + eR2 * 8.0) + ei * 1.7)
+                            const eSz = Math.max(1.8, hdStroke * (1.35 + eR2 * 2.8) * (1 - burstP * 0.45))
+                            ctx.globalAlpha = embA * twinkle * (0.48 + eR * 0.52)
                             ctx.drawImage(
-                                cinF.sparkPin,
+                                ei % 5 === 0 ? dustSprWh.cool : cinF.sparkPin,
                                 cxS + Math.cos(eAng) * eDist - eSz * 0.5,
                                 cyS + Math.sin(eAng) * eDist - eSz * 0.5,
                                 eSz,
@@ -23735,13 +24626,14 @@ function drawHdFloatingFigureOverlay(
     if (life.flyerPhase === "absent") return
 
     const isExitFade = !scene.isBlood && life.bloodExitActive
+    const isPortalExit = isExitFade && life.flyerPhase === "exit"
     const exitU = isExitFade ? Math.max(0, Math.min(1, life.bloodExitAge / Math.max(0.5, life.bloodExitDur))) : 0
-    if (isExitFade && exitU >= 0.56) return
+    if (isExitFade && !isPortalExit && exitU >= 0.56) return
 
     const riftTl = overrideRiftTl ?? getDimensionalRiftTimeline(life, t)
     if (riftTl.figureHiddenInRift) return
 
-    const overallAlpha = isExitFade ? Math.max(0, 1 - exitU / 0.54) : 1.0
+    const overallAlpha = isExitFade && !isPortalExit ? Math.max(0, 1 - exitU / 0.54) : 1.0
     if (overallAlpha <= 0.03) return
 
     const phase = life.flyerPhase
@@ -26233,7 +27125,7 @@ function drawHdAbyssalScytheOverlay(
     cw: number,
     texPx: number
 ) {
-    if (!hdCtx || scene.isDay || !scene.isBlood || !life.bloodTransDone) return
+    if (!hdCtx || scene.isDay || (!scene.isBlood && !life.bloodExitActive) || !life.bloodTransDone) return
     if (life.flyerPhase === "absent" && !life.encounterActive) return
     const hasScythe = life.scytheAlpha > 0.02 && life.scytheSummonProg > 0.02
     const hasRift = life.scytheRiftOpen > 0.02
@@ -33461,7 +34353,7 @@ function drawHdDimensionalRiftOverlay(
     layer: "back" | "front" = "front",
     overrideRt?: ReturnType<typeof getDimensionalRiftTimeline>
 ) {
-    if (scene.isDay || !scene.isBlood || !life.bloodTransDone) return
+    if (scene.isDay || (!scene.isBlood && !life.bloodExitActive) || !life.bloodTransDone) return
     const rt = overrideRt ?? getDimensionalRiftTimeline(life, t)
     if (!rt.isRiftActive || (rt.crackAlpha <= 0.02 && rt.snapCloseEnv <= 0.02)) return
     const isBack = layer === "back"
@@ -34044,9 +34936,19 @@ function drawHdFlyerTrailOverlay(
     if (life.flyerPhase === "absent" || life.flyerTrail.length === 0) return
 
     const isExitFade = !scene.isBlood && life.bloodExitActive
+    const isPortalExit = isExitFade && life.flyerPhase === "exit"
     const exitU = isExitFade ? Math.max(0, Math.min(1, life.bloodExitAge / Math.max(0.5, life.bloodExitDur))) : 0
-    if (isExitFade && exitU >= 0.56) return
-    const overallAlpha = isExitFade ? Math.max(0, 1 - exitU / 0.54) : 1.0
+    if (isExitFade && !isPortalExit && exitU >= 0.56) return
+    const portalExitFu = isPortalExit ? Math.max(0, Math.min(1, life.flyerAge / Math.max(0.2, life.flyerDur))) : 0
+    const overallAlpha = isPortalExit
+        ? portalExitFu >= 0.76
+            ? 0
+            : portalExitFu >= 0.56
+              ? Math.max(0, 1 - (portalExitFu - 0.56) / 0.20)
+              : 1.0
+        : isExitFade
+          ? Math.max(0, 1 - exitU / 0.54)
+          : 1.0
     if (overallAlpha <= 0.03) return
 
     const puTimeline = getPowerUpTimeline(life)
@@ -48308,10 +49210,16 @@ function drawHdSorceryEncounterOverlay(
                     const prevPhase = life.flyerPhase
                     const prevEncActive = life.encounterActive
                     const prevDir = life.flyerDir
+                    const prevAge = life.flyerAge
+                    const prevDur = life.flyerDur
                     if (isVoidRiftPhase) {
                         life.encounterActive = false
                         life.flyerPhase = "exit"
                         life.flyerDir = 1
+                        life.flyerAge = rfU
+                        life.flyerDur = 1
+                    } else if (life.flyerPhase === "absent") {
+                        life.flyerPhase = "hover"
                     }
                     try {
                         // 1) Exact existing dimensional rift BACK layer
@@ -48333,6 +49241,8 @@ function drawHdSorceryEncounterOverlay(
                         life.flyerPhase = prevPhase
                         life.encounterActive = prevEncActive
                         life.flyerDir = prevDir
+                        life.flyerAge = prevAge
+                        life.flyerDur = prevDur
                     }
 
                     ctx.restore()
@@ -50226,10 +51136,11 @@ function drawBloodSkyCreature(
 ) {
     const { artW, hzTop, skyOut, skyMask } = scene
     const isExitFade = !scene.isBlood && life.bloodExitActive
+    const isPortalExit = isExitFade && life.flyerPhase === "exit"
     const exitU = isExitFade ? Math.max(0, Math.min(1, life.bloodExitAge / Math.max(0.5, life.bloodExitDur))) : 0
-    if (!skyOut || hzTop < 26 || life.flyerPhase === "absent" || (isExitFade && exitU >= 0.56)) return
+    if (!skyOut || hzTop < 26 || life.flyerPhase === "absent" || (isExitFade && !isPortalExit && exitU >= 0.56)) return
 
-    const exitDissolve = isExitFade ? Math.max(0, (exitU - 0.12) / 0.44) : 0
+    const exitDissolve = isExitFade && !isPortalExit ? Math.max(0, (exitU - 0.12) / 0.44) : 0
     const puTimeline = getPowerUpTimeline(life)
     const euVoidCheck = life.encounterActive ? Math.max(0, Math.min(1, life.encounterAge / Math.max(0.5, life.encounterDur))) : -1
     const isVoidUltimateAura =
@@ -62827,7 +63738,19 @@ function drawWater(
     if (!hideSprites) {
         if (scene.isDay) {
             drawDayFisherman(scene, t, adv, life)
-        } else if (scene.isBlood || (isExitingBlood && exitU < 0.58)) {
+        } else if (scene.isBlood) {
+            if (!life.bloodTransDone) {
+                const tu = Math.max(0, Math.min(1, life.bloodTransAge / Math.max(0.5, life.bloodTransDur)))
+                const nightSpriteAlpha = Math.max(0, 1 - smoothstep01(Math.min(1, tu / 0.44)))
+                if (nightSpriteAlpha > 0.01) {
+                    drawNightOceanLife(scene, actx, t, adv, life, ptr, nightSpriteAlpha)
+                } else {
+                    drawBloodKraken(scene, actx, t, adv, life)
+                }
+            } else {
+                drawBloodKraken(scene, actx, t, adv, life)
+            }
+        } else if (isExitingBlood && exitU < 0.58) {
             drawBloodKraken(scene, actx, t, adv, life)
         } else {
             drawNightOceanLife(scene, actx, t, adv, life, ptr)
@@ -63741,16 +64664,30 @@ export default function PixelArtNight(props: any) {
                     prevScene.artW === scene.artW &&
                     prevScene.artH === scene.artH
 
+                const isEnteringBloodFromNight =
+                    !scene.isDay &&
+                    scene.isBlood &&
+                    !skyLife.isDay &&
+                    !skyLife.isBlood &&
+                    !Boolean(effectiveLive.skipBloodTransition) &&
+                    prevScene !== null &&
+                    !prevScene.isDay &&
+                    !prevScene.isBlood &&
+                    prevScene.artW === scene.artW &&
+                    prevScene.artH === scene.artH
+
                 skyLife.isDay = scene.isDay
                 skyLife.isBlood = scene.isBlood
                 skyLife.meteors = []
                 skyLife.birds = scene.isDay ? seedDayBirds(scene.artW, scene.hzTop) : []
-                skyLife.bioRipples = []
-                skyLife.whaleMove = "abyssal_prowl"
-                skyLife.lastWhaleMove = null
-                skyLife.whalePhase = "submerged"
-                skyLife.whaleAge = 0
-                skyLife.whaleNextIn = isExitingBloodToNight ? 11.0 : 8.5
+                if (!isEnteringBloodFromNight) {
+                    skyLife.bioRipples = []
+                    skyLife.whaleMove = "abyssal_prowl"
+                    skyLife.lastWhaleMove = null
+                    skyLife.whalePhase = "submerged"
+                    skyLife.whaleAge = 0
+                    skyLife.whaleNextIn = isExitingBloodToNight ? 11.0 : 8.5
+                }
                 skyLife.constellationGlow = [0, 0, 0]
                 skyLife.nextMeteorIn = 1.2
                 skyLife.nextCatchIn = 5.0
@@ -63812,29 +64749,31 @@ export default function PixelArtNight(props: any) {
                 skyLife.scytheTrail = []
                 skyLife.scytheTrailAcc = 0
                 skyLife.screenShakeAmp = 0
-                skyLife.shipBobOffset = 0
-                skyLife.shipBobVel = 0
-                skyLife.shipRoll = 0
-                skyLife.shipRollVel = 0
-                skyLife.shipAnimMode = "cruise"
-                skyLife.shipAnimAge = 0
-                skyLife.shipAnimDur = 7.5
-                skyLife.shipSpeedMul = 1
-                skyLife.shipRecoilFlash = 0
-                skyLife.shipShots = []
-                skyLife.shipWisps = []
-                skyLife.shipPresence = "entering"
-                skyLife.shipPresenceAge = 0
-                skyLife.shipPresenceDur = 3.8
-                skyLife.shipAbsentIn = 10.0
-                skyLife.nightEncounterActive = false
-                skyLife.nightEncounterKind = "broadside_clash"
-                skyLife.lastNightEncounterKind = null
-                skyLife.nightEncounterAge = 0
-                skyLife.nightEncounterDur = 8.4
-                skyLife.nightEncounterCooldown = isExitingBloodToNight ? 18.0 : 14.0
-                skyLife.nightEncounterImpactDone = false
-                skyLife.nightEncounterShotMask = 0
+                if (!isEnteringBloodFromNight) {
+                    skyLife.shipBobOffset = 0
+                    skyLife.shipBobVel = 0
+                    skyLife.shipRoll = 0
+                    skyLife.shipRollVel = 0
+                    skyLife.shipAnimMode = "cruise"
+                    skyLife.shipAnimAge = 0
+                    skyLife.shipAnimDur = 7.5
+                    skyLife.shipSpeedMul = 1
+                    skyLife.shipRecoilFlash = 0
+                    skyLife.shipShots = []
+                    skyLife.shipWisps = []
+                    skyLife.shipPresence = "entering"
+                    skyLife.shipPresenceAge = 0
+                    skyLife.shipPresenceDur = 3.8
+                    skyLife.shipAbsentIn = 10.0
+                    skyLife.nightEncounterActive = false
+                    skyLife.nightEncounterKind = "broadside_clash"
+                    skyLife.lastNightEncounterKind = null
+                    skyLife.nightEncounterAge = 0
+                    skyLife.nightEncounterDur = 8.4
+                    skyLife.nightEncounterCooldown = isExitingBloodToNight ? 18.0 : 14.0
+                    skyLife.nightEncounterImpactDone = false
+                    skyLife.nightEncounterShotMask = 0
+                }
 
                 const shouldSkipBlood = Boolean(effectiveLive.skipBloodTransition)
                 skyLife.bloodTransAge = 0
@@ -63850,6 +64789,30 @@ export default function PixelArtNight(props: any) {
                     skyLife.bloodExitScene = prevScene
                     skyLife.boatNormX = 0.24
                     skyLife.boatDir = 1
+                    if (skyLife.flyerPhase !== "absent") {
+                        if (skyLife.flyerPhase !== "exit") {
+                            const exitDir: 1 | -1 = skyLife.flyerX < scene.artW * 0.5 ? 1 : -1
+                            const riftTargetX = Math.max(26, Math.min(scene.artW - 26, skyLife.flyerX + exitDir * 13))
+                            const riftTargetY = Math.max(24, Math.min(scene.hzTop - 22, skyLife.flyerY))
+                            skyLife.flyerPhase = "exit"
+                            skyLife.flyerAge = 0
+                            skyLife.flyerDur = 3.6
+                            skyLife.flyerDir = exitDir
+                            skyLife.flyerStartX = skyLife.flyerX
+                            skyLife.flyerStartY = skyLife.flyerY
+                            skyLife.flyerTargetX = riftTargetX
+                            skyLife.flyerTargetY = riftTargetY
+                        } else {
+                            // Keep already-open exit portal progress but finish cleanly inside bloodExitDur
+                            const curFu = Math.max(0, Math.min(0.95, skyLife.flyerAge / Math.max(0.2, skyLife.flyerDur)))
+                            const rem = (1 - curFu) * skyLife.flyerDur
+                            if (rem > 3.8) {
+                                const nextDur = 3.8 / Math.max(0.05, 1 - curFu)
+                                skyLife.flyerAge = curFu * nextDur
+                                skyLife.flyerDur = nextDur
+                            }
+                        }
+                    }
                     spawnMeteor(scene.mx + scene.moonR * 0.9, Math.max(4, scene.my - scene.moonR * 0.5), true)
                 } else {
                     skyLife.bloodExitActive = false
@@ -63984,6 +64947,50 @@ export default function PixelArtNight(props: any) {
                         skyLife.flyerX = incUFast.figX
                         skyLife.flyerY = incUFast.figY
                         skyLife.flyerDir = incUFast.dir
+                        if (incPrevEuFast < 0.700 && incEuFast >= 0.700) {
+                            skyLife.flyerPrevX = incUFast.figX
+                            skyLife.flyerPrevY = incUFast.figY
+                            skyLife.flyerYaw = 0
+                            skyLife.flyerYawVel = 0
+                            skyLife.flyerTrail = []
+                            skyLife.cloakTrail = 0
+                            skyLife.cloakTrailVel = 0
+                            skyLife.cloakLift = 0.8
+                            skyLife.cloakLiftVel = 0
+                            skyLife.flameDragX = 0
+                            skyLife.flameDragVx = 0
+                            skyLife.flameDragY = 0
+                            skyLife.flameDragVy = 0
+                        }
+                        if (incEuFast >= 0.700 && incEuFast < 0.960) {
+                            const prevPhase = skyLife.flyerPhase
+                            const prevEncActive = skyLife.encounterActive
+                            const prevAge = skyLife.flyerAge
+                            const prevDur = skyLife.flyerDur
+                            const prevDir = skyLife.flyerDir
+                            skyLife.encounterActive = false
+                            skyLife.flyerDir = 1
+                            if (incEuFast >= 0.845) {
+                                skyLife.flyerPhase = "exit"
+                                skyLife.flyerAge = Math.max(0, Math.min(1, (incEuFast - 0.845) / 0.115))
+                                skyLife.flyerDur = 1
+                            } else {
+                                skyLife.flyerPhase = "hover"
+                                skyLife.flyerAge = 0
+                                skyLife.flyerDur = 1
+                            }
+                            try {
+                                stepCloakPhysics(skyLife, realDt, t)
+                            } finally {
+                                skyLife.flyerPhase = prevPhase
+                                skyLife.encounterActive = prevEncActive
+                                skyLife.flyerAge = prevAge
+                                skyLife.flyerDur = prevDur
+                                skyLife.flyerDir = prevDir
+                            }
+                        }
+                        skyLife.flyerPrevX = skyLife.flyerX
+                        skyLife.flyerPrevY = skyLife.flyerY
                     }
                     skyLife.voidRiftArtActive = false
                     skyLife.voidRiftDetonateU = 0
@@ -64137,12 +65144,55 @@ export default function PixelArtNight(props: any) {
                             }
                         }
 
+                        // Gently keep fading standard night sprites alive during the first 44% of Blood Moon entry so they drift naturally as they dissolve
+                        if (tu < 0.46) {
+                            for (let i = skyLife.bioRipples.length - 1; i >= 0; i--) {
+                                skyLife.bioRipples[i].age += realDt
+                                if (skyLife.bioRipples[i].age >= skyLife.bioRipples[i].life) {
+                                    skyLife.bioRipples.splice(i, 1)
+                                }
+                            }
+                            for (let i = skyLife.shipShots.length - 1; i >= 0; i--) {
+                                const sh = skyLife.shipShots[i]
+                                sh.age += realDt
+                                if (sh.shattered) {
+                                    sh.explodeAge += realDt
+                                    if (sh.explodeAge >= 0.48) skyLife.shipShots.splice(i, 1)
+                                } else {
+                                    sh.x += sh.vx * realDt
+                                    sh.y += sh.vy * realDt
+                                    sh.vy += 28 * realDt
+                                    if (sh.age >= sh.life || sh.y > scene.artH) skyLife.shipShots.splice(i, 1)
+                                }
+                            }
+                            for (let i = skyLife.shipWisps.length - 1; i >= 0; i--) {
+                                const w = skyLife.shipWisps[i]
+                                w.age += realDt
+                                w.x += w.vx * realDt
+                                w.y += w.vy * realDt
+                                if (w.age >= w.life) skyLife.shipWisps.splice(i, 1)
+                            }
+                            if (skyLife.whalePhase !== "submerged") {
+                                skyLife.whaleAge = Math.min(skyLife.whaleDur, skyLife.whaleAge + realDt * 0.75)
+                            }
+                            if (skyLife.shipPresence !== "absent") {
+                                skyLife.boatNormX = Math.max(0.14, Math.min(0.86, skyLife.boatNormX + skyLife.boatDir * 0.012 * realDt))
+                            }
+                        }
+
                         if (skyLife.bloodTransAge >= skyLife.bloodTransDur) {
                             skyLife.bloodTransDone = true
                             skyLife.bloodTransAwakened = true
                             skyLife.moonPhase = BLOOD_CRESCENT_PHASE
                             skyLife.moonPhaseTarget = BLOOD_CRESCENT_PHASE
                             skyLife.screenShakeAmp = 0
+                            // Clean up faded standard night ocean sprites once Blood Moon takes full hold
+                            skyLife.bioRipples = []
+                            skyLife.shipShots = []
+                            skyLife.shipWisps = []
+                            skyLife.whalePhase = "submerged"
+                            skyLife.shipPresence = "absent"
+                            skyLife.nightEncounterActive = false
 
                             if (!hideSprites) {
                                 // Only now that the Blood Moon is fully active, awaken both Kraken and Cloaked Figure!
@@ -65752,6 +66802,21 @@ export default function PixelArtNight(props: any) {
                             skyLife.flyerX = incU.figX
                             skyLife.flyerY = incU.figY
                             skyLife.flyerDir = incU.dir
+                            if (incPrevEuUpd < 0.700 && incEuUpd >= 0.700) {
+                                skyLife.flyerPrevX = incU.figX
+                                skyLife.flyerPrevY = incU.figY
+                                skyLife.flyerYaw = 0
+                                skyLife.flyerYawVel = 0
+                                skyLife.flyerTrail = []
+                                skyLife.cloakTrail = 0
+                                skyLife.cloakTrailVel = 0
+                                skyLife.cloakLift = 0.8
+                                skyLife.cloakLiftVel = 0
+                                skyLife.flameDragX = 0
+                                skyLife.flameDragVx = 0
+                                skyLife.flameDragY = 0
+                                skyLife.flameDragVy = 0
+                            }
                             if (incEuUpd < 0.50) {
                                 skyLife.krakenTargetX = Math.max(0.24, Math.min(0.76, scene.mx / Math.max(1, scene.artW)))
                                 skyLife.krakenTargetY = 0.08
@@ -67537,7 +68602,40 @@ export default function PixelArtNight(props: any) {
                             }
                         }
 
-                        stepCloakPhysics(skyLife, realDt, t)
+                        if (skyLife.encounterKind === "sovereign_incursion") {
+                            const incEuStep = remapIncursionEu(eu)
+                            if (incEuStep >= 0.700 && incEuStep < 0.960) {
+                                const prevPhase = skyLife.flyerPhase
+                                const prevEncActive = skyLife.encounterActive
+                                const prevAge = skyLife.flyerAge
+                                const prevDur = skyLife.flyerDur
+                                const prevDir = skyLife.flyerDir
+                                skyLife.encounterActive = false
+                                skyLife.flyerDir = 1
+                                if (incEuStep >= 0.845) {
+                                    skyLife.flyerPhase = "exit"
+                                    skyLife.flyerAge = Math.max(0, Math.min(1, (incEuStep - 0.845) / 0.115))
+                                    skyLife.flyerDur = 1
+                                } else {
+                                    skyLife.flyerPhase = "hover"
+                                    skyLife.flyerAge = 0
+                                    skyLife.flyerDur = 1
+                                }
+                                try {
+                                    stepCloakPhysics(skyLife, realDt, t)
+                                } finally {
+                                    skyLife.flyerPhase = prevPhase
+                                    skyLife.encounterActive = prevEncActive
+                                    skyLife.flyerAge = prevAge
+                                    skyLife.flyerDur = prevDur
+                                    skyLife.flyerDir = prevDir
+                                }
+                            } else {
+                                stepCloakPhysics(skyLife, realDt, t)
+                            }
+                        } else {
+                            stepCloakPhysics(skyLife, realDt, t)
+                        }
                         stepCompanionScythe(skyLife, scene, adv, realDt, t)
                         skyLife.flyerPrevX = skyLife.flyerX
                         skyLife.flyerPrevY = skyLife.flyerY
@@ -68164,7 +69262,31 @@ export default function PixelArtNight(props: any) {
                         skyLife.moonPhase = BLOOD_CRESCENT_PHASE * sweepU
                         skyLife.moonPhaseTarget = skyLife.moonPhase
 
-                        if (skyLife.flyerPhase !== "absent" && eu < 0.56) {
+                        if (skyLife.flyerPhase === "exit") {
+                            skyLife.flyerAge += realDt
+                            const fu = Math.max(0, Math.min(1, skyLife.flyerAge / Math.max(0.2, skyLife.flyerDur)))
+                            if (fu < 0.48) {
+                                const riseU = smoothstep01(Math.min(1, fu / 0.36))
+                                const holdBob = Math.sin((fu / 0.48) * Math.PI) * 0.45
+                                skyLife.flyerX = skyLife.flyerStartX
+                                skyLife.flyerY = skyLife.flyerStartY - riseU * 2.2 - holdBob
+                            } else {
+                                const stepU = smoothstep01(Math.min(1, (fu - 0.48) / 0.29))
+                                skyLife.flyerX = skyLife.flyerStartX + (skyLife.flyerTargetX - skyLife.flyerStartX) * stepU
+                                skyLife.flyerY =
+                                    skyLife.flyerStartY -
+                                    2.2 * (1 - stepU) +
+                                    (skyLife.flyerTargetY - skyLife.flyerStartY) * stepU -
+                                    Math.sin(stepU * Math.PI) * 1.0
+                            }
+                            stepCloakPhysics(skyLife, realDt, t)
+                            stepCompanionScythe(skyLife, scene, adv, realDt, t)
+                            skyLife.flyerPrevX = skyLife.flyerX
+                            skyLife.flyerPrevY = skyLife.flyerY
+                            if (skyLife.flyerAge >= skyLife.flyerDur) {
+                                skyLife.flyerPhase = "absent"
+                            }
+                        } else if (skyLife.flyerPhase !== "absent" && eu < 0.56) {
                             skyLife.flyerX += skyLife.flyerDir * 10 * realDt
                             skyLife.flyerY = Math.max(8, skyLife.flyerY - 12 * realDt)
                             stepCloakPhysics(skyLife, realDt, t)

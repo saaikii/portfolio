@@ -241,11 +241,11 @@ const FLY_CYCLE: MainFrameName[] = ["fly1", "fly2", "fly3", "fly4"];
 const DANCE_CYCLE: MainFrameName[] = ["dance1", "dance2", "dance3", "dance4"];
 
 const IDLE_POSES_BY_MEMBER: Record<MemberSpec["id"], MainFrameName[]> = {
-  haerin: ["idle1", "idle2", "idle3", "idle4", "idle5", "idle6", "idle7", "idle8"],
-  hanni: ["idle1", "idle2", "idle3", "idle4", "idle5", "idle6", "idle7", "idle8"],
-  minji: ["idle1", "idle2", "idle3", "idle4"],
-  danielle: ["idleFolded1", "idleFolded2", "idleFolded3", "idleFolded4"],
-  hyein: ["idle1", "idle2", "idle3", "idle4", "idle5", "idle6", "idle7", "idle8"],
+  haerin: ["idle1"],
+  hanni: ["idle1"],
+  minji: ["idle1"],
+  danielle: ["idleFolded1"],
+  hyein: ["idle1"],
 };
 
 const BUNNY_ICON_GRID = [
@@ -1567,9 +1567,121 @@ function renderBackHairFrame(
   return drawBackHairPhysics(memberId, hx, hy, hairState).toRows();
 }
 
+interface IdleArticulatedLayers {
+  leftLeg: string[];
+  rightLeg: string[];
+  leftArm: string[];
+  rightArm: string[];
+  torso: string[];
+  headOpen: string[];
+  headBlink: string[];
+  isFolded: boolean;
+}
+
+function renderIdleArticulatedLayers(
+  memberId: MemberSpec["id"]
+): IdleArticulatedLayers {
+  const cx = 35.5;
+  const cy = 25.0;
+  const bx = cx;
+  const by = cy;
+  const isFolded = memberId === "danielle";
+
+  // Helper builds a single crisp leg (extended 1.7px upward behind the dress hem so zero gap opens while floating)
+  const buildLeg = (side: -1 | 1): string[] => {
+    const g = new PixelGrid();
+    for (let row = -2; row <= 7; row++) {
+      const y = by + 24.5 + row;
+      for (let lx = -1.8; lx <= 1.8; lx += 1) {
+        g.set(bx + side * 3.8 + lx, y, "W");
+      }
+    }
+    const sx = bx + side * 3.8;
+    g.fillEllipse(sx, by + 32.8, 3.0, 2.2, "E");
+    g.set(sx - 0.8, by + 31.2, "W");
+    g.set(sx, by + 31.3, "W");
+    g.set(sx + 0.8, by + 31.2, "W");
+    g.outlineOpaque("O");
+    return g.toRows();
+  };
+
+  // Independent arms: tucked neatly behind the dress (or snugly in front for Danielle's folded pose)
+  const buildArm = (side: -1 | 1): string[] => {
+    const g = new PixelGrid();
+    if (isFolded) {
+      g.drawPolyline(
+        [
+          [bx + side * 7.4, by + 15.6, 2.25],
+          [bx + side * 1.8, by + 16.4, 2.35],
+        ],
+        "K"
+      );
+      g.outlineOpaque("O");
+    } else {
+      g.drawPolyline(
+        [
+          [bx + side * 4.6, by + 15.2, 2.35],
+          [bx + side * 12.0, by + 17.0, 2.5],
+          [bx + side * 14.4, by + 18.2, 2.6],
+        ],
+        "K"
+      );
+      g.outlineOpaque("O");
+    }
+    return g.toRows();
+  };
+
+  // Classic A-line PPG dress with thick horizontal black waist belt
+  const torsoGrid = new PixelGrid();
+  for (let row = 0; row <= 10; row++) {
+    const y = by + 13.0 + row;
+    const hw = 6.0 + row * 0.36;
+    const ch = row === 4 || row === 5 ? "E" : row === 10 ? "a" : "A";
+    for (let x = Math.round(bx - hw); x <= Math.round(bx + hw); x++) {
+      torsoGrid.set(x, y, ch);
+    }
+  }
+  torsoGrid.outlineOpaque("O");
+  if (memberId === "minji" || memberId === "haerin") {
+    torsoGrid.set(bx - 4, by + 13, "A");
+    torsoGrid.set(bx + 4, by + 13, "A");
+  }
+
+  // Head + front hair/clips (open eyes & natural blink)
+  const basePose: FramePose = {
+    headDx: 0,
+    headDy: 0,
+    bodyDx: 0,
+    bodyDy: 0,
+    eyeMode: "open",
+    armMode: isFolded ? "folded" : "wide",
+    legMode: "stand",
+  };
+  const headOpenGrid = new PixelGrid();
+  headOpenGrid.compositeFrom(drawHeadAndFace(memberId, cx, cy, basePose));
+  headOpenGrid.compositeFrom(drawFrontHairAndClips(memberId, cx, cy, basePose));
+
+  const blinkPose: FramePose = { ...basePose, eyeMode: "blink" };
+  const headBlinkGrid = new PixelGrid();
+  headBlinkGrid.compositeFrom(drawHeadAndFace(memberId, cx, cy, blinkPose));
+  headBlinkGrid.compositeFrom(drawFrontHairAndClips(memberId, cx, cy, blinkPose));
+
+  return {
+    leftLeg: buildLeg(-1),
+    rightLeg: buildLeg(1),
+    leftArm: buildArm(-1),
+    rightArm: buildArm(1),
+    torso: torsoGrid.toRows(),
+    headOpen: headOpenGrid.toRows(),
+    headBlink: headBlinkGrid.toRows(),
+    isFolded,
+  };
+}
+
 function buildMemberArtFrames(member: MemberSpec): {
   mainFrames: Record<MainFrameName, string[]>;
   backHairFrames: Record<HairPhysicsFrameName, string[]>;
+  idleLayers: IdleArticulatedLayers;
 } {
   const basePose: FramePose = {
     headDx: 0,
@@ -1721,7 +1833,9 @@ function buildMemberArtFrames(member: MemberSpec): {
     dive: renderBackHairFrame(member.id, "dive"),
   };
 
-  return { mainFrames, backHairFrames };
+  const idleLayers = renderIdleArticulatedLayers(member.id);
+
+  return { mainFrames, backHairFrames, idleLayers };
 }
 
 function renderRects(grid: string[], palette: Record<string, string>): React.ReactNode[] {
@@ -1902,6 +2016,12 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
   const trailCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const hairSvgRefs = useRef<(SVGSVGElement | null)[]>([]);
+  const leftLegRefs = useRef<(SVGSVGElement | null)[]>([]);
+  const rightLegRefs = useRef<(SVGSVGElement | null)[]>([]);
+  const leftArmRefs = useRef<(SVGSVGElement | null)[]>([]);
+  const rightArmRefs = useRef<(SVGSVGElement | null)[]>([]);
+  const torsoRefs = useRef<(SVGSVGElement | null)[]>([]);
+  const headRefs = useRef<(SVGSVGElement | null)[]>([]);
   const shadowRefs = useRef<(HTMLDivElement | null)[]>([]);
   const isDancingRef = useRef(isDancing);
   const isPausedRef = useRef(paused);
@@ -1945,7 +2065,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
 
   const memberArt = useMemo(() => {
     return MEMBERS.map((member) => {
-      const { mainFrames, backHairFrames } = buildMemberArtFrames(member);
+      const { mainFrames, backHairFrames, idleLayers } = buildMemberArtFrames(member);
       const isBlackHair = member.id === "danielle" || member.id === "minji";
       const palette: Record<string, string> = {
         O: isDarkMode ? "#16161d" : "#0e0e12",
@@ -2032,10 +2152,22 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
         A: member.accentHex,
       });
 
+      const idleLayerNodes = {
+        leftLeg: renderRects(idleLayers.leftLeg, palette),
+        rightLeg: renderRects(idleLayers.rightLeg, palette),
+        leftArm: renderRects(idleLayers.leftArm, palette),
+        rightArm: renderRects(idleLayers.rightArm, palette),
+        torso: renderRects(idleLayers.torso, palette),
+        headOpen: renderRects(idleLayers.headOpen, palette),
+        headBlink: renderRects(idleLayers.headBlink, palette),
+        isFolded: idleLayers.isFolded,
+      };
+
       return {
         member,
         mainSvgNodes,
         backHairSvgNodes,
+        idleLayerNodes,
         bunnyIconNodes,
         heartNodes,
         singleNoteNodes,
@@ -2347,13 +2479,18 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
           tangents[k] = { tx, ty, nx: -ty, ny: tx };
         }
 
-        const stampPass = (
+        const fillRibbonPass = (
           widthRatio: number,
           fillStyle: string,
           uStart: number,
           rippleEdge: boolean
         ) => {
-          scratchCtx.fillStyle = fillStyle;
+          const leftEdge: Array<{ x: number; y: number }> = [];
+          const rightEdge: Array<{ x: number; y: number }> = [];
+          let headCenter: { x: number; y: number } | null = null;
+          let headTangent: { tx: number; ty: number; nx: number; ny: number } | null = null;
+          let headR = 0;
+
           for (let k = 0; k < count; k++) {
             const u = k / (count - 1);
             if (u < uStart) continue;
@@ -2371,33 +2508,56 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
 
             if (rippleEdge && u < 0.48) {
               const wave =
-                Math.sin(u * 16 - clock * 16 + idx * 1.9) *
-                0.75 *
+                Math.sin(u * 14 - clock * 12 + idx * 1.9) *
+                0.65 *
                 (1 - u / 0.48);
               baseHalfW = Math.max(0, baseHalfW + wave);
             }
 
             const r = baseHalfW * widthRatio;
-            if (r < 0.4) continue;
-
             const pt = resampled[k];
-            const { nx, ny } = tangents[k];
-            const useBlock2 = r >= 1.5;
-            const step = useBlock2 ? 0.9 : 0.65;
-            const spanR = useBlock2 ? r - 0.45 : r;
-            const sz = useBlock2 ? 2 : 1;
-            for (let d = -spanR; d <= spanR + 0.001; d += step) {
-              const px = Math.round(pt.x + nx * d);
-              const py = Math.round(pt.y + ny * d);
-              scratchCtx.fillRect(px, py, sz, sz);
+            const tan = tangents[k];
+            leftEdge.push({ x: pt.x + tan.nx * r, y: pt.y + tan.ny * r });
+            rightEdge.push({ x: pt.x - tan.nx * r, y: pt.y - tan.ny * r });
+            headCenter = pt;
+            headTangent = tan;
+            headR = r;
+          }
+
+          if (leftEdge.length < 2 || !headCenter || !headTangent) return;
+
+          scratchCtx.fillStyle = fillStyle;
+          scratchCtx.beginPath();
+          scratchCtx.moveTo(leftEdge[0].x, leftEdge[0].y);
+          for (let i = 1; i < leftEdge.length; i++) {
+            scratchCtx.lineTo(leftEdge[i].x, leftEdge[i].y);
+          }
+
+          // Smooth rounded nose cap behind the flying character
+          if (headR > 0.35) {
+            const capSteps = 5;
+            for (let c = 1; c < capSteps; c++) {
+              const ang = (c / capSteps) * Math.PI;
+              const cosA = Math.cos(ang);
+              const sinA = Math.sin(ang);
+              scratchCtx.lineTo(
+                headCenter.x + (headTangent.nx * cosA + headTangent.tx * sinA) * headR,
+                headCenter.y + (headTangent.ny * cosA + headTangent.ty * sinA) * headR
+              );
             }
           }
+
+          for (let i = rightEdge.length - 1; i >= 0; i--) {
+            scratchCtx.lineTo(rightEdge[i].x, rightEdge[i].y);
+          }
+          scratchCtx.closePath();
+          scratchCtx.fill();
         };
 
-        // Classic 3-tone Powerpuff pixel streamer: signature outer, pastel middle, glowing core
-        stampPass(1.0, member.accentHex, 0.02, true);
-        stampPass(0.68, member.pastelHex, 0.07, false);
-        stampPass(0.32, trailCoreColors[idx], 0.14, false);
+        // Solid 3-tone Powerpuff pixel streamer (zero vertical banding gaps!)
+        fillRibbonPass(1.0, member.accentHex, 0.02, true);
+        fillRibbonPass(0.68, member.pastelHex, 0.07, false);
+        fillRibbonPass(0.32, trailCoreColors[idx], 0.14, false);
 
         // Smooth fade along full ribbon trajectory without any seam double-darkening
         const tailPt = resampled[0];
@@ -2463,21 +2623,18 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
         const hairEl = hairSvgRefs.current[idx];
         const shadowEl = shadowRefs.current[idx];
 
-        // Smooth C1-continuous harmonic levitation-breathing cycle (shared across all states via idleBlend)
-        const omega = 1.85;
+        // Calm, dreamy weightless levitation matching the footer figure (no bouncing, no wobble)
+        const omega = 1.45;
         const phase = clock * omega + idx * 1.25;
         const breathWave = Math.sin(phase);
-        const followWave = Math.sin(phase - 0.65);
-        const driftWave = Math.cos(clock * 1.12 + idx * 1.75);
-        const slowFloatWave = Math.sin(clock * 0.68 + idx * 2.1);
-        const swayWave = Math.sin(clock * 1.22 + idx * 1.15);
+        const headFollowWave = Math.sin(phase - 0.35);
+        const leftArmWave = Math.sin(phase - 0.72);
+        const rightArmWave = Math.sin(phase - 1.2);
+        const backHairWave = Math.sin(phase - 0.55);
+        const legDriftWave = Math.sin(clock * 1.02 + idx * 1.45);
 
-        const idleHoverX = driftWave * 2.4 + slowFloatWave * 1.1;
-        const idleHoverY = breathWave * 4.2 + followWave * 0.9;
-        const idleSwayDeg = swayWave * 1.75;
-
-        const idleHoverVx = -Math.sin(clock * 1.12 + idx * 1.75) * 2.4 * 1.12 + Math.cos(clock * 0.68 + idx * 2.1) * 1.1 * 0.68;
-        const idleHoverVy = Math.cos(phase) * 4.2 * omega + Math.cos(phase - 0.65) * 0.9 * omega;
+        const idleHoverY = breathWave * 1.45;
+        const idleHoverVy = Math.cos(phase) * 1.45 * omega;
 
         const flightWaveY = Math.sin(clock * 3.0 + idx * 1.4) * 1.9;
         const flightWaveVy = Math.cos(clock * 3.0 + idx * 1.4) * 1.9 * 3.0;
@@ -2493,24 +2650,54 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
             : 0;
         const flyWeight = dancingNow && rt.phase === "dancing" ? 0.25 : 1 - wIdle;
 
-        const hoverX = idleHoverX * wIdle;
         const hoverY = idleHoverY * wIdle + flightWaveY * flyWeight + danceLift;
-        const swayDeg = idleSwayDeg * wIdle;
 
-        rt.hoverVx = idleHoverVx * wIdle;
+        rt.hoverVx = 0;
         rt.hoverVy = idleHoverVy * wIdle + flightWaveVy * flyWeight;
 
-        const totalX = rt.x + hoverX;
+        const totalX = rt.x;
         const totalY = rt.y + rt.hopY + hoverY;
-        const visualPitch = rt.pitchDeg + swayDeg;
+        // Pure upright posture at idle (rotation smoothly returns to 0deg after flying)
+        const visualPitch = rt.pitchDeg;
 
         if (el) {
           el.style.transform = `translate3d(${totalX.toFixed(3)}px, ${totalY.toFixed(3)}px, 0) rotate(${visualPitch.toFixed(3)}deg)`;
         }
 
         if (hairEl) {
-          const lagDeg = Math.max(-3.0, Math.min(3.0, -rt.hairLagX * 1.1));
-          hairEl.style.transform = `translate3d(${rt.hairLagX.toFixed(3)}px, ${rt.hairLagY.toFixed(3)}px, 0) rotate(${lagDeg.toFixed(3)}deg) scaleX(${rt.hairScaleX})`;
+          // Calm upright vertical lag during idle — zero rotation wobble
+          const flyHairDeg = Math.max(-3.0, Math.min(3.0, -rt.hairLagX * 1.15)) * (1 - wIdle);
+          const idleHairY = backHairWave * 0.42 * wIdle;
+          hairEl.style.transform = `translate3d(${rt.hairLagX.toFixed(3)}px, ${(rt.hairLagY + idleHairY).toFixed(3)}px, 0) rotate(${flyHairDeg.toFixed(3)}deg) scaleX(${rt.hairScaleX})`;
+        }
+
+        // Subtle articulated limb suspension matching getIdleFloatMotion in the footer figure (zero bounce)
+        const isFoldedArm = MEMBERS[idx].id === "danielle";
+        const armAmp = isFoldedArm ? 0.32 : 0.68;
+        const leftLegEl = leftLegRefs.current[idx];
+        const rightLegEl = rightLegRefs.current[idx];
+        const leftArmEl = leftArmRefs.current[idx];
+        const rightArmEl = rightArmRefs.current[idx];
+        const torsoEl = torsoRefs.current[idx];
+        const headEl = headRefs.current[idx];
+
+        if (leftLegEl) {
+          leftLegEl.style.transform = `translate3d(0, ${(legDriftWave * 0.68 * wIdle).toFixed(3)}px, 0)`;
+        }
+        if (rightLegEl) {
+          rightLegEl.style.transform = `translate3d(0, ${(-legDriftWave * 0.58 * wIdle).toFixed(3)}px, 0)`;
+        }
+        if (leftArmEl) {
+          leftArmEl.style.transform = `translate3d(0, ${(leftArmWave * armAmp * wIdle).toFixed(3)}px, 0)`;
+        }
+        if (rightArmEl) {
+          rightArmEl.style.transform = `translate3d(0, ${(rightArmWave * armAmp * wIdle).toFixed(3)}px, 0)`;
+        }
+        if (torsoEl) {
+          torsoEl.style.transform = `translate3d(0, ${(breathWave * 0.16 * wIdle).toFixed(3)}px, 0)`;
+        }
+        if (headEl) {
+          headEl.style.transform = `translate3d(0, ${(headFollowWave * 0.42 * wIdle).toFixed(3)}px, 0)`;
         }
 
         // Sample body-center trail anchor rotated smoothly behind the tilted torso/feet
@@ -3070,16 +3257,9 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
         } else if (rt.phase === "dancing") {
           nextHairScaleX = 1;
           desiredHairFrame = danceIdx === 0 ? "swayL" : danceIdx === 2 ? "swayR" : "lift";
-        } else if (rt.hopVel < -45) {
+        } else if (rt.hopVel < -45 || rt.hopVel > 45) {
           nextHairScaleX = 1;
           desiredHairFrame = "lift";
-        } else if (rt.hoverVy > 4.2 || rt.hopVel > 45) {
-          // Buoyant downstroke: hair flares softly upward!
-          nextHairScaleX = 1;
-          desiredHairFrame = "lift";
-        } else if (Math.abs(rt.hoverVx) > 2.4) {
-          nextHairScaleX = 1;
-          desiredHairFrame = rt.hoverVx > 0 ? "swayL" : "swayR";
         }
         rt.hairScaleX = nextHairScaleX;
 
@@ -3232,6 +3412,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
             member,
             mainSvgNodes,
             backHairSvgNodes,
+            idleLayerNodes,
             bunnyIconNodes,
             heartNodes,
             singleNoteNodes,
@@ -3249,6 +3430,14 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
             currentMainFrame === "fly2" ||
             currentMainFrame === "fly3" ||
             currentMainFrame === "fly4";
+          const isArticulatedIdle =
+            currentMainFrame === "idle1" ||
+            currentMainFrame === "idle1Blink" ||
+            currentMainFrame === "idleFolded1" ||
+            currentMainFrame === "idleFolded1Blink";
+          const isBlinkingIdle =
+            currentMainFrame === "idle1Blink" ||
+            currentMainFrame === "idleFolded1Blink";
           const svgScaleX = isFlyFrame ? currentFacing : 1;
 
           return (
@@ -3421,17 +3610,96 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
                 >
                   {backHairSvgNodes[currentHairFrame]}
                 </svg>
-                <svg
-                  className="relative z-10 w-full h-full block pointer-events-none"
-                  viewBox={`0 0 ${GRID_WIDTH} ${GRID_HEIGHT}`}
-                  shapeRendering="crispEdges"
-                  aria-hidden="true"
-                  style={{
-                    transform: `scaleX(${svgScaleX})`,
-                  }}
-                >
-                  {mainSvgNodes[currentMainFrame]}
-                </svg>
+                {isArticulatedIdle ? (
+                  <>
+                    <svg
+                      ref={(el) => {
+                        leftLegRefs.current[index] = el;
+                      }}
+                      className="absolute inset-0 w-full h-full block pointer-events-none"
+                      style={{ zIndex: 2 }}
+                      viewBox={`0 0 ${GRID_WIDTH} ${GRID_HEIGHT}`}
+                      shapeRendering="crispEdges"
+                      aria-hidden="true"
+                    >
+                      {idleLayerNodes.leftLeg}
+                    </svg>
+                    <svg
+                      ref={(el) => {
+                        rightLegRefs.current[index] = el;
+                      }}
+                      className="absolute inset-0 w-full h-full block pointer-events-none"
+                      style={{ zIndex: 2 }}
+                      viewBox={`0 0 ${GRID_WIDTH} ${GRID_HEIGHT}`}
+                      shapeRendering="crispEdges"
+                      aria-hidden="true"
+                    >
+                      {idleLayerNodes.rightLeg}
+                    </svg>
+                    <svg
+                      ref={(el) => {
+                        leftArmRefs.current[index] = el;
+                      }}
+                      className="absolute inset-0 w-full h-full block pointer-events-none"
+                      style={{ zIndex: idleLayerNodes.isFolded ? 5 : 3 }}
+                      viewBox={`0 0 ${GRID_WIDTH} ${GRID_HEIGHT}`}
+                      shapeRendering="crispEdges"
+                      aria-hidden="true"
+                    >
+                      {idleLayerNodes.leftArm}
+                    </svg>
+                    <svg
+                      ref={(el) => {
+                        rightArmRefs.current[index] = el;
+                      }}
+                      className="absolute inset-0 w-full h-full block pointer-events-none"
+                      style={{ zIndex: idleLayerNodes.isFolded ? 5 : 3 }}
+                      viewBox={`0 0 ${GRID_WIDTH} ${GRID_HEIGHT}`}
+                      shapeRendering="crispEdges"
+                      aria-hidden="true"
+                    >
+                      {idleLayerNodes.rightArm}
+                    </svg>
+                    <svg
+                      ref={(el) => {
+                        torsoRefs.current[index] = el;
+                      }}
+                      className="absolute inset-0 w-full h-full block pointer-events-none"
+                      style={{ zIndex: 4 }}
+                      viewBox={`0 0 ${GRID_WIDTH} ${GRID_HEIGHT}`}
+                      shapeRendering="crispEdges"
+                      aria-hidden="true"
+                    >
+                      {idleLayerNodes.torso}
+                    </svg>
+                    <svg
+                      ref={(el) => {
+                        headRefs.current[index] = el;
+                      }}
+                      className="absolute inset-0 w-full h-full block pointer-events-none"
+                      style={{ zIndex: 6 }}
+                      viewBox={`0 0 ${GRID_WIDTH} ${GRID_HEIGHT}`}
+                      shapeRendering="crispEdges"
+                      aria-hidden="true"
+                    >
+                      {isBlinkingIdle
+                        ? idleLayerNodes.headBlink
+                        : idleLayerNodes.headOpen}
+                    </svg>
+                  </>
+                ) : (
+                  <svg
+                    className="relative z-10 w-full h-full block pointer-events-none"
+                    viewBox={`0 0 ${GRID_WIDTH} ${GRID_HEIGHT}`}
+                    shapeRendering="crispEdges"
+                    aria-hidden="true"
+                    style={{
+                      transform: `scaleX(${svgScaleX})`,
+                    }}
+                  >
+                    {mainSvgNodes[currentMainFrame]}
+                  </svg>
+                )}
               </div>
             </button>
           );
