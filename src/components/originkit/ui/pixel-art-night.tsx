@@ -2,7 +2,7 @@
 // Delivered by Originkit · stack: nextjs · styling: tailwind
 "use client";
 
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { VoidDebrisOverlay, createInitialVoidRiftSyncState, type VoidRiftSyncState } from "./void-debris-overlay"
 /** Tuning values. Stripped at publish; the tuned values are baked in here. */
 const ADVANCED_DEFAULTS = {
@@ -14583,7 +14583,9 @@ function renderIncursionSpacePixelScene(
             const veinRaw = fbm3(mx * 1.65 - wM * 0.48, my * 1.65 + wM * 0.52, seed + 61)
             const ridge = Math.pow(smoothstep01((veinRaw - 0.36) / 0.52), 1.35)
 
-            const distHit = Math.hypot(nxRaw - axisSign * axisX, nyRaw - axisSign * axisY)
+            const dhx = nxRaw - axisSign * axisX
+            const dhy = nyRaw - axisSign * axisY
+            const distHit = Math.sqrt(dhx * dhx + dhy * dhy)
             const facingM = (nxRaw * axisSign * axisX + nyRaw * axisSign * axisY) / Math.max(0.001, rD)
             const limb3D = 0.24 + 0.76 * Math.pow(nzM, 0.52)
             const dirLit = clamp01(facingM * 0.48 + nzM * 0.58 + 0.16)
@@ -15052,7 +15054,9 @@ function renderIncursionSpacePixelScene(
                             const wxB = wallHitB[1]
                             const wyB = wallHitB[2]
                             const wEdgeB = wallHitB[3]
-                            const wHitDistB = Math.hypot(wxB + axisX, wyB + axisY)
+                            const whdxB = wxB + axisX
+                            const whdyB = wyB + axisY
+                            const wHitDistB = Math.sqrt(whdxB * whdxB + whdyB * whdyB)
                             const wallErodeB = plateErodeU > 0.01 ? fbm3(wxB * 6.8 + rotB * 3.0, wyB * 6.8 - 1.2, 397) : 1.0
                             const wallShatterB = shatterU > 0.18 ? clamp01((wHitDistB + 0.42 - shatterU * 2.55) / 0.24) : 1.0
                             const wallRemainB =
@@ -15133,7 +15137,9 @@ function renderIncursionSpacePixelScene(
                             const persp = 1 / (0.64 + nz * 0.36)
                             const sx = nx * persp * 2.2 + rotB
                             const sy = ny * persp * 2.2
-                            const distFromHitB = Math.hypot(nx + axisX, ny + axisY)
+                            const dfhBx = nx + axisX
+                            const dfhBy = ny + axisY
+                            const distFromHitB = Math.sqrt(dfhBx * dfhBx + dfhBy * dfhBy)
                             const needCrackB = crackFrontB >= 0 && distFromHitB < crackFrontB
                             const needDieB = shatterU > 0.18 && distFromHitB < shatterU * 2.55
                             let eB = 1.0
@@ -15288,7 +15294,9 @@ function renderIncursionSpacePixelScene(
                                 isFire = true
                             }
                         } else if (atmFadeWh > 0.02 && rBD >= 1.0 && rBD < 1.22) {
-                            const limbHitB = Math.hypot(nxRaw / rBD + axisX, nyRaw / rBD + axisY)
+                            const lhxB = nxRaw / rBD + axisX
+                            const lhyB = nyRaw / rBD + axisY
+                            const limbHitB = Math.sqrt(lhxB * lhxB + lhyB * lhyB)
                             const rimSurviveB = (splitActive
                                 ? smoothstep01((limbHitB - (noseBreakDist + 0.08)) / 0.42) * clamp01(1 - splitEase * 0.96)
                                 : 1.0) * atmFadeWh
@@ -15342,7 +15350,9 @@ function renderIncursionSpacePixelScene(
                             const wxA = wallHitA[1]
                             const wyA = wallHitA[2]
                             const wEdgeA = wallHitA[3]
-                            const wHitDistA = Math.hypot(wxA - axisX, wyA - axisY)
+                            const whdxA = wxA - axisX
+                            const whdyA = wyA - axisY
+                            const wHitDistA = Math.sqrt(whdxA * whdxA + whdyA * whdyA)
                             const wallErodeA = plateErodeU > 0.01 ? fbm3(wxA * 6.8 + rotA * 3.0, wyA * 6.8 + 1.5, 419) : 1.0
                             const wallShatterA = shatterU > 0.18 ? clamp01((wHitDistA + 0.42 - shatterU * 2.55) / 0.24) : 1.0
                             const wallRemainA =
@@ -15423,7 +15433,9 @@ function renderIncursionSpacePixelScene(
                             const persp = 1 / (0.64 + nz * 0.36)
                             const sx = nx * persp * 2.25 + rotA
                             const sy = ny * persp * 2.25
-                            const distFromHitA = Math.hypot(nx - axisX, ny - axisY)
+                            const dfhAx = nx - axisX
+                            const dfhAy = ny - axisY
+                            const distFromHitA = Math.sqrt(dfhAx * dfhAx + dfhAy * dfhAy)
                             const needCrackA = crackFrontA >= 0 && distFromHitA < crackFrontA
                             const needDieA = shatterU > 0.18 && distFromHitA < shatterU * 2.55
                             let eA = 1.0
@@ -15575,7 +15587,9 @@ function renderIncursionSpacePixelScene(
                                 isFire = true
                             }
                         } else if (atmFadeWh > 0.02 && rAD >= 1.0 && rAD < 1.22) {
-                            const limbHitA = Math.hypot(nxRaw / rAD - axisX, nyRaw / rAD - axisY)
+                            const lhxA = nxRaw / rAD - axisX
+                            const lhyA = nyRaw / rAD - axisY
+                            const limbHitA = Math.sqrt(lhxA * lhxA + lhyA * lhyA)
                             const rimSurviveA = (splitActive
                                 ? smoothstep01((limbHitA - (noseBreakDist + 0.08)) / 0.42) * clamp01(1 - splitEase * 0.96)
                                 : 1.0) * atmFadeWh
@@ -15975,29 +15989,49 @@ function renderIncursionSpacePixelScene(
     // 8. Reference-Inspired Deep-Space Highlights (8-Pt Starbursts, Supernova Cluster, Accretion Anomaly, Icy Comets — PROPERLY OCCLUDED behind planets/fireball!) + Crisp 1px Molten Debris
     if (eu < 0.594) {
         const pixW = Math.max(1.5, pixSize * camScale)
-        const snap = (v: number) => Math.round(v / pixW) * pixW
-        const mapToScr = (bx: number, by: number): [number, number] => [
-            drawX + drawW * 0.5 + (bx - focusX) * pixSize * camScale + shkX,
-            drawY + drawH * 0.5 + (by - focusY) * pixSize * camScale + shkY,
-        ]
-        const [midScrX, midScrY] = mapToScr(midX, midY)
-        const pullPos = (bx0: number, by0: number, pullAmt: number, rotGain: number): [number, number] => {
+        const invPixW = 1 / pixW
+        const snap = (v: number) => Math.round(v * invPixW) * pixW
+        const scrScale8 = pixSize * camScale
+        const scrOffX8 = drawX + drawW * 0.5 - focusX * scrScale8 + shkX
+        const scrOffY8 = drawY + drawH * 0.5 - focusY * scrScale8 + shkY
+        let _pullX = 0
+        let _pullY = 0
+        const setPullPos = (bx0: number, by0: number, pullAmt: number, rotGain: number): void => {
             const dx = bx0 - midX
             const dy = by0 - midY
             const ang = -pullAmt * rotGain
-            return [
-                midX + (dx * Math.cos(ang) - dy * Math.sin(ang)) * (1 - pullAmt),
-                midY + (dx * Math.sin(ang) + dy * Math.cos(ang)) * (1 - pullAmt),
-            ]
+            const ca = Math.cos(ang)
+            const sa = Math.sin(ang)
+            const rem = 1 - pullAmt
+            _pullX = midX + (dx * ca - dy * sa) * rem
+            _pullY = midY + (dx * sa + dy * ca) * rem
         }
         const fireHideR = boomU > 0 ? baseDim * (0.09 + boomU * 0.45) * (1 - whPull * 0.85) : 0
+        const fireHideRSq = fireHideR > 2 ? fireHideR * fireHideR : 0
         const whHideR = whOpen > 0.02 ? baseDim * (0.008 + whOpen * 0.13) : 0
+        const whHideRSq = whHideR > 1 ? whHideR * whHideR : 0
+        const checkPlanets8 = shatterU < 0.85 && whPull < 0.78
         const isSkyLandmarkHidden = (bx: number, by: number, padR = 2.0): boolean => {
-            if (shatterU < 0.85 && whPull < 0.78) {
-                if (Math.hypot(bx - pAX, by - pAY) < pAR + padR || Math.hypot(bx - pBX, by - pBY) < pBR + padR) return true
+            if (checkPlanets8) {
+                const dxA = bx - pAX
+                const dyA = by - pAY
+                const rA = pAR + padR
+                if (dxA * dxA + dyA * dyA < rA * rA) return true
+                const dxB = bx - pBX
+                const dyB = by - pBY
+                const rB = pBR + padR
+                if (dxB * dxB + dyB * dyB < rB * rB) return true
             }
-            if (fireHideR > 2 && Math.hypot(bx - gapMidX, by - gapMidY) < fireHideR) return true
-            if (whHideR > 1 && Math.hypot(bx - midX, by - midY) < whHideR) return true
+            if (fireHideRSq > 0) {
+                const dxF = bx - gapMidX
+                const dyF = by - gapMidY
+                if (dxF * dxF + dyF * dyF < fireHideRSq) return true
+            }
+            if (whHideRSq > 0) {
+                const dxW = bx - midX
+                const dyW = by - midY
+                if (dxW * dxW + dyW * dyW < whHideRSq) return true
+            }
             return false
         }
 
@@ -16011,9 +16045,10 @@ function renderIncursionSpacePixelScene(
                 const [nxH, nyH, coreH, rayH, brH, kindH] = heroStars[hi]
                 const hPull = whPull > 0.06 ? Math.pow(clamp01((whPull - 0.06) / 0.82), 1.6) : 0
                 if (hPull >= 0.95) continue
-                const [bx, by] = pullPos(midX + nxH * bufW * 0.46, midY + nyH * bufH * 0.46, hPull, 1.9)
-                if (isSkyLandmarkHidden(bx, by, 2.5)) continue
-                const [sx, sy] = mapToScr(bx, by)
+                setPullPos(midX + nxH * bufW * 0.46, midY + nyH * bufH * 0.46, hPull, 1.9)
+                if (isSkyLandmarkHidden(_pullX, _pullY, 2.5)) continue
+                const sx = scrOffX8 + _pullX * scrScale8
+                const sy = scrOffY8 + _pullY * scrScale8
                 const tw = (0.74 + 0.26 * Math.sin(t * (2.6 + hi * 0.45) + hi * 1.9)) * starSurvive * brH
                 const sxS = snap(sx)
                 const syS = snap(sy)
@@ -16048,9 +16083,10 @@ function renderIncursionSpacePixelScene(
                 const cPull = whPull > 0.06 ? Math.pow(clamp01((whPull - 0.06) / 0.80), 1.65) : 0
                 if (cPull >= 0.94) continue
                 const driftC = ((t * 0.12 + ci * 0.31) % 1) * 10
-                const [bx, by] = pullPos(midX + cx0 * bufW * 0.45 + dxC * driftC, midY + cy0 * bufH * 0.45 + dyC * driftC, cPull, 2.1)
-                if (isSkyLandmarkHidden(bx, by, 3.5)) continue
-                const [sxC, syC] = mapToScr(bx, by)
+                setPullPos(midX + cx0 * bufW * 0.45 + dxC * driftC, midY + cy0 * bufH * 0.45 + dyC * driftC, cPull, 2.1)
+                if (isSkyLandmarkHidden(_pullX, _pullY, 3.5)) continue
+                const sxC = scrOffX8 + _pullX * scrScale8
+                const syC = scrOffY8 + _pullY * scrScale8
                 const cA = starSurvive * (1 - cPull * 0.5) * 0.88
                 for (let s = 0; s < 5; s++) {
                     ctx.globalAlpha = cA * (1 - s * 0.18)
@@ -16063,11 +16099,12 @@ function renderIncursionSpacePixelScene(
         // 8C. Gravitational Tidal Plasma Bridge arcing across the narrowing orbital gap right before & during early impact (0.175..0.340)
         if (eu >= 0.175 && eu < 0.340 && zoomU > 0.45) {
             const bridgeEnv = Math.sin(((eu - 0.175) / 0.165) * Math.PI) * smoothstep01((zoomU - 0.45) / 0.35)
-            const [gMx, gMy] = mapToScr(gapMidX, gapMidY)
-            const bridgeSpan = (baseDim * 0.16 * pixSize * camScale) * (1 - impactU * 0.45)
+            const gMx = scrOffX8 + gapMidX * scrScale8
+            const gMy = scrOffY8 + gapMidY * scrScale8
+            const bridgeSpan = (baseDim * 0.16 * scrScale8) * (1 - impactU * 0.45)
             const tickB = Math.floor(t * 20)
             for (let ti = 0; ti < 5; ti++) {
-                const offA = (ti - 2) * (baseDim * 0.045) * pixSize * camScale
+                const offA = (ti - 2) * (baseDim * 0.045) * scrScale8
                 const segsB = 8
                 for (let ks = 0; ks <= segsB; ks++) {
                     const f = ks / segsB - 0.5
@@ -16082,11 +16119,13 @@ function renderIncursionSpacePixelScene(
         }
 
         const whHoleBufR = whOpen > 0.004 ? baseDim * (0.016 + Math.pow(whOpen, 0.72) * 0.100) : 0
+        const whVoidR = whHoleBufR > 1 ? whHoleBufR * 1.02 : 0
+        const whVoidRSq = whVoidR * whVoidR
         const isInsideBlackHoleVoidBuf = (bx: number, by: number): boolean => {
-            if (whHoleBufR <= 1) return false
+            if (whVoidRSq <= 0) return false
             const dx = bx - midX
             const dy = by - midY
-            return Math.hypot(dx, dy) < whHoleBufR * 1.02
+            return dx * dx + dy * dy < whVoidRSq
         }
 
         // (8C-bis removed so separated tectonic plate edges show pure molten basalt cliffs without harsh white outline highlights)
@@ -16098,12 +16137,13 @@ function renderIncursionSpacePixelScene(
             const debOriginX = eu < 0.36 ? gapMidX : midX
             const debOriginY = eu < 0.36 ? gapMidY : midY
             const medPix = Math.max(1.2, pixW * 0.45)
-            const snapMed = (v: number) => Math.round(v / medPix) * medPix
+            const invMedPix = 1 / medPix
+            const snapMed = (v: number) => Math.round(v * invMedPix) * medPix
             const cinImp = getIncCinematicSprites()
             const dustSprImp = getIncDustSprites()
-            const sPxImp = pixSize * camScale
-            const hitOffX = drawX + drawW * 0.5 - focusX * sPxImp + shkX
-            const hitOffY = drawY + drawH * 0.5 - focusY * sPxImp + shkY
+            const sPxImp = scrScale8
+            const hitOffX = scrOffX8
+            const hitOffY = scrOffY8
             const hitScrX = hitOffX + debOriginX * sPxImp
             const hitScrY = hitOffY + debOriginY * sPxImp
             const whHoleRNow = whOpen > 0.004 ? baseDim * (0.016 + Math.pow(whOpen, 0.72) * 0.100) : 0
@@ -16131,6 +16171,10 @@ function renderIncursionSpacePixelScene(
                     ctx.arc(hitOffX + midX * sPxImp, hitOffY + midY * sPxImp, whHoleRNow * sPxImp * 1.06, 0, Math.PI * 2, true)
                     ctx.clip("evenodd")
                 }
+                const baseMRays = ctx.getTransform()
+                const txRays = baseMRays.a * hitScrX + baseMRays.c * hitScrY + baseMRays.e
+                const tyRays = baseMRays.b * hitScrX + baseMRays.d * hitScrY + baseMRays.f
+                const startOff = baseDim * 0.03 * sPxImp + whHoleRNow * sPxImp * 1.04
                 ctx.globalCompositeOperation = "screen"
                 ctx.imageSmoothingEnabled = true
                 // 16 warm explosion light shafts radiating from breach and twisting into the nascent vortex before dissolving
@@ -16143,26 +16187,39 @@ function renderIncursionSpacePixelScene(
                     const shaftAng = rayAxisAng + angLocal + rayTwist * (0.65 + hr2 * 0.55)
                     const shaftLen = rayBaseLen * (0.45 + hr2 * 0.72) * perpBoost
                     const shaftW = Math.max(9, shaftLen * (0.11 + hr3 * 0.08))
-                    const startOff = baseDim * 0.03 * sPxImp + whHoleRNow * sPxImp * 1.04
-                    ctx.save()
-                    ctx.translate(hitScrX, hitScrY)
-                    ctx.rotate(shaftAng)
+                    const csR = Math.cos(shaftAng)
+                    const snR = Math.sin(shaftAng)
+                    ctx.setTransform(
+                        baseMRays.a * csR + baseMRays.c * snR,
+                        baseMRays.b * csR + baseMRays.d * snR,
+                        -baseMRays.a * snR + baseMRays.c * csR,
+                        -baseMRays.b * snR + baseMRays.d * csR,
+                        txRays,
+                        tyRays,
+                    )
                     ctx.globalAlpha = rayFadeEnv * (0.22 + hr3 * 0.30) * perpBoost
                     ctx.drawImage(cinImp.streakRay, startOff, -shaftW * 0.5, shaftLen, shaftW)
-                    ctx.restore()
                 }
                 // Warm golden-amber collision flash lens streak (strictly clipped outside black hole & fades early!)
                 const flareEnv = rayFadeEnv * (1 - smoothstep01(clamp01((eu - 0.305) / 0.042)))
                 if (flareEnv > 0.02) {
                     const flareW = rayBaseLen * 1.75
                     const flareH = Math.max(14, baseDim * 0.16 * sPxImp * rayPullShrink)
-                    ctx.save()
-                    ctx.translate(hitScrX, hitScrY)
-                    ctx.rotate(rayAxisAng + Math.PI * 0.5 + rayTwist * 0.42)
+                    const flareAng = rayAxisAng + Math.PI * 0.5 + rayTwist * 0.42
+                    const csF = Math.cos(flareAng)
+                    const snF = Math.sin(flareAng)
+                    ctx.setTransform(
+                        baseMRays.a * csF + baseMRays.c * snF,
+                        baseMRays.b * csF + baseMRays.d * snF,
+                        -baseMRays.a * snF + baseMRays.c * csF,
+                        -baseMRays.b * snF + baseMRays.d * csF,
+                        txRays,
+                        tyRays,
+                    )
                     ctx.globalAlpha = flareEnv * 0.44
                     ctx.drawImage(cinImp.streakAmber, -flareW * 0.5, -flareH * 0.5, flareW, flareH)
-                    ctx.restore()
                 }
+                ctx.setTransform(baseMRays)
                 ctx.restore()
             }
 
@@ -16183,20 +16240,36 @@ function renderIncursionSpacePixelScene(
                     ctx.arc(hitOffX + midX * sPxImp, hitOffY + midY * sPxImp, whHoleRNow * sPxImp * 1.06, 0, Math.PI * 2, true)
                     ctx.clip("evenodd")
                 }
+                const baseMFl = ctx.getTransform()
                 ctx.imageSmoothingEnabled = true
                 // Central shock plume burst right at the collision breach
                 if (whPull < 0.52) {
                     const pEnv = flameVfxEnv * (1 - smoothstep01(clamp01(whPull / 0.46))) * 0.62
                     const pSize = Math.max(24, baseDim * (0.28 + flExpand * 0.78) * sPxImp * (1 - whPull * 0.55))
-                    ctx.save()
+                    const pAng = -flVortexMix * 2.4 + t * 0.45
+                    const csP = Math.cos(pAng)
+                    const snP = Math.sin(pAng)
                     ctx.globalCompositeOperation = "screen"
                     ctx.globalAlpha = pEnv
-                    ctx.translate(hitScrX, hitScrY)
-                    ctx.rotate(-flVortexMix * 2.4 + t * 0.45)
+                    ctx.setTransform(
+                        baseMFl.a * csP + baseMFl.c * snP,
+                        baseMFl.b * csP + baseMFl.d * snP,
+                        -baseMFl.a * snP + baseMFl.c * csP,
+                        -baseMFl.b * snP + baseMFl.d * csP,
+                        baseMFl.a * hitScrX + baseMFl.c * hitScrY + baseMFl.e,
+                        baseMFl.b * hitScrX + baseMFl.d * hitScrY + baseMFl.f,
+                    )
                     ctx.drawImage(cinImp.shockPlume, -pSize * 0.5, -pSize * 0.5, pSize, pSize)
-                    ctx.restore()
+                    ctx.setTransform(baseMFl)
                 }
                 // 42 turbulent flame & soot puffs erupting along the impact shear plane, then smoothly curving CCW into the vortex!
+                const holeTargetF = Math.max(baseDim * 0.025, whHoleBufR * 1.02)
+                const flVortexSwirl = Math.pow(whPull, 1.14)
+                const flHoleMin = whHoleBufR * 0.88
+                const flHoleSpan = whHoleBufR > 1 ? Math.max(1, whHoleBufR * 0.38) : 1
+                const flHoleOuter = whHoleBufR > 1 ? flHoleMin + flHoleSpan : 0
+                const flHoleOuterSq = flHoleOuter * flHoleOuter
+                let flTransformDirty = false
                 for (let fi = 0; fi < 42; fi++) {
                     const hf1 = hash2i(fi, 11, 2003)
                     const hf2 = hash2i(fi, 23, 2017)
@@ -16214,19 +16287,26 @@ function renderIncursionSpacePixelScene(
                     // Smooth differential CCW vortex orbital coordinates matching 8D-T dust particles!
                     const rBaseF = Math.max(baseDim * 0.05, Math.hypot(exX - midX, exY - midY))
                     const swirlProg = clamp01(whPull * (1.28 + hf3 * 0.72))
-                    const holeTargetF = Math.max(baseDim * 0.025, whHoleBufR * 1.02)
-                    const curRF = rBaseF * (1 - Math.pow(swirlProg, 1.15)) + holeTargetF * Math.pow(swirlProg, 1.15)
+                    const swirlEase = Math.pow(swirlProg, 1.15)
+                    const curRF = rBaseF * (1 - swirlEase) + holeTargetF * swirlEase
                     const baseAngF = Math.atan2(exY - midY, exX - midX)
-                    const curAngF = baseAngF - Math.pow(whPull, 1.14) * (5.0 + hf3 * 2.8)
+                    const curAngF = baseAngF - flVortexSwirl * (5.0 + hf3 * 2.8)
                     const lxF = Math.cos(curAngF) * curRF
                     const lyF = Math.sin(curAngF) * curRF * (1 - (1 - flStretchY) * flVortexMix)
                     const vbx = midX + lxF * flCos - lyF * flSin
                     const vby = midY + lxF * flSin + lyF * flCos
                     const fbx = exX * (1 - flVortexMix) + vbx * flVortexMix
                     const fby = exY * (1 - flVortexMix) + vby * flVortexMix
-                    const dHoleF = Math.hypot(fbx - midX, fby - midY)
-                    const holeProxF = whHoleBufR > 1 ? smoothstep01(clamp01((dHoleF - whHoleBufR * 0.88) / Math.max(1, whHoleBufR * 0.38))) : 1
-                    if (holeProxF <= 0.02) continue
+                    let holeProxF = 1
+                    if (whHoleBufR > 1) {
+                        const dxHF = fbx - midX
+                        const dyHF = fby - midY
+                        const dSqHF = dxHF * dxHF + dyHF * dyHF
+                        if (dSqHF < flHoleOuterSq) {
+                            holeProxF = smoothstep01(clamp01((Math.sqrt(dSqHF) - flHoleMin) / flHoleSpan))
+                            if (holeProxF <= 0.02) continue
+                        }
+                    }
                     const fsx = hitOffX + fbx * sPxImp
                     const fsy = hitOffY + fby * sPxImp
                     const puffSize = Math.max(12, baseDim * (0.09 + hf3 * 0.13) * (0.65 + eruptU * 0.75) * (1 - swirlProg * 0.45) * sPxImp)
@@ -16247,15 +16327,28 @@ function renderIncursionSpacePixelScene(
                     const stretchX = 1 + flVortexMix * (0.45 + hf2 * 0.55)
                     const stretchY = 1 - flVortexMix * 0.22
                     if (flVortexMix > 0.05) {
-                        ctx.save()
-                        ctx.translate(fsx, fsy)
-                        ctx.rotate(curAngF + Math.PI * 0.5)
+                        const rAngF = curAngF + Math.PI * 0.5
+                        const csA = Math.cos(rAngF)
+                        const snA = Math.sin(rAngF)
+                        ctx.setTransform(
+                            baseMFl.a * csA + baseMFl.c * snA,
+                            baseMFl.b * csA + baseMFl.d * snA,
+                            -baseMFl.a * snA + baseMFl.c * csA,
+                            -baseMFl.b * snA + baseMFl.d * csA,
+                            baseMFl.a * fsx + baseMFl.c * fsy + baseMFl.e,
+                            baseMFl.b * fsx + baseMFl.d * fsy + baseMFl.f,
+                        )
                         ctx.drawImage(sprF, -puffSize * 0.5 * stretchX, -puffSize * 0.5 * stretchY, puffSize * stretchX, puffSize * stretchY)
-                        ctx.restore()
+                        flTransformDirty = true
                     } else {
+                        if (flTransformDirty) {
+                            ctx.setTransform(baseMFl)
+                            flTransformDirty = false
+                        }
                         ctx.drawImage(sprF, fsx - puffSize * 0.5, fsy - puffSize * 0.5, puffSize, puffSize)
                     }
                 }
+                if (flTransformDirty) ctx.setTransform(baseMFl)
                 ctx.restore()
             }
 
@@ -16283,8 +16376,9 @@ function renderIncursionSpacePixelScene(
                     const pbx = debOriginX + perpX * alongP + axisX * acrossP
                     const pby = debOriginY + perpY * alongP + axisY * acrossP
                     if (isInsideBlackHoleVoidBuf(pbx, pby)) continue
-                    const [psx, psy] = mapToScr(pbx, pby)
-                    const radP = baseDim * (0.042 + hash2i(pi, 31, 929) * 0.052) * pixSize * camScale * (1 - Math.abs(pu) * 0.35) * (1 - whPull * 0.72)
+                    const psx = scrOffX8 + pbx * scrScale8
+                    const psy = scrOffY8 + pby * scrScale8
+                    const radP = baseDim * (0.042 + hash2i(pi, 31, 929) * 0.052) * scrScale8 * (1 - Math.abs(pu) * 0.35) * (1 - whPull * 0.72)
                     if (radP < 2) continue
                     ctx.setTransform(
                         baseMCol.a * radP,
@@ -16303,6 +16397,9 @@ function renderIncursionSpacePixelScene(
                 ctx.setTransform(baseMCol)
                 ctx.restore()
 
+                const holeMin0 = whHoleBufR * 0.90
+                const holeSpan0 = whHoleBufR > 1 ? Math.max(1, whHoleBufR * 0.34) : 1
+                const holeOuter0Sq = whHoleBufR > 1 ? (holeMin0 + holeSpan0) * (holeMin0 + holeSpan0) : 0
                 for (let ei = 0; ei < 104; ei++) {
                     const h1 = hash2i(ei, 3, 937)
                     const h2 = hash2i(ei, 11, 941)
@@ -16325,10 +16422,19 @@ function renderIncursionSpacePixelScene(
                     const oyE = perpY * alongE + axisY * acrossE
                     const ebx = debOriginX + (oxE * csW - oyE * snW)
                     const eby = debOriginY + (oxE * snW + oyE * csW)
-                    const holeProx = whHoleBufR > 1 ? smoothstep01(clamp01((Math.hypot(ebx - midX, eby - midY) - whHoleBufR * 0.90) / Math.max(1, whHoleBufR * 0.34))) : 1
-                    if (holeProx <= 0.02) continue
+                    let holeProx = 1
+                    if (whHoleBufR > 1) {
+                        const dxH = ebx - midX
+                        const dyH = eby - midY
+                        const dSqH = dxH * dxH + dyH * dyH
+                        if (dSqH < holeOuter0Sq) {
+                            holeProx = smoothstep01(clamp01((Math.sqrt(dSqH) - holeMin0) / holeSpan0))
+                            if (holeProx <= 0.02) continue
+                        }
+                    }
 
-                    const [esx, esy] = mapToScr(ebx, eby)
+                    const esx = scrOffX8 + ebx * scrScale8
+                    const esy = scrOffY8 + eby * scrScale8
                     const mxE = snapMed(esx)
                     const myE = snapMed(esy)
                     const heatE = clamp01((1 - Math.abs(spreadU) * 0.92) * (1.05 - Math.abs(h2 - 0.5) * 0.9) * (1.15 - sparkRaw * 0.28) + pSuck * 0.55)
@@ -16382,7 +16488,8 @@ function renderIncursionSpacePixelScene(
                     const sbx = debOriginX + perpX * alongS + axisX * acrossS
                     const sby = debOriginY + perpY * alongS + axisY * acrossS
                     if (isInsideBlackHoleVoidBuf(sbx, sby)) continue
-                    const [ssx, ssy] = mapToScr(sbx, sby)
+                    const ssx = scrOffX8 + sbx * scrScale8
+                    const ssy = scrOffY8 + sby * scrScale8
                     ctx.globalAlpha = collarEnv * (0.95 - h1 * 0.45)
                     ctx.fillStyle = h2 > 0.72 ? "#FFFBEB" : h2 > 0.36 ? "#FB923C" : "#EA580C"
                     ctx.fillRect(snapMed(ssx), snapMed(ssy), medPix, medPix)
@@ -16394,15 +16501,18 @@ function renderIncursionSpacePixelScene(
                 const preDrift = smoothstep01(clamp01((eu - 0.336) / 0.016))
                 const spinPhase = eu < 0.336 ? 0 : clamp01((eu - 0.336) / 0.116)
                 const holeBufNow = whOpen > 0.004 ? baseDim * (0.016 + Math.pow(whOpen, 0.72) * 0.100) : 0
+                const dHoleMinT = holeBufNow * 0.90
+                const dHoleSpanT = holeBufNow > 1 ? Math.max(1, holeBufNow * 0.32) : 1
+                const dHoleOuterTSq = holeBufNow > 1 ? (dHoleMinT + dHoleSpanT) * (dHoleMinT + dHoleSpanT) : 0
                 const tTilt = smoothstep01(clamp01((eu - 0.350) / 0.105))
                 const tStretchY = 0.90 - tTilt * 0.30
                 const tCos = Math.cos(-0.06)
                 const tSin = Math.sin(-0.06)
                 const slabTotal = 68
                 const dustSpr = getIncDustSprites()
-                const sPxT = pixSize * camScale
-                const mapOffXT = drawX + drawW * 0.5 - focusX * sPxT + shkX
-                const mapOffYT = drawY + drawH * 0.5 - focusY * sPxT + shkY
+                const sPxT = scrScale8
+                const mapOffXT = scrOffX8
+                const mapOffYT = scrOffY8
 
                 ctx.save()
                 ctx.imageSmoothingEnabled = true
@@ -16421,7 +16531,7 @@ function renderIncursionSpacePixelScene(
                     const targetR = Math.max(baseDim * 0.026, holeBufNow * 1.04)
                     const curR = baseOutDist * (1 - suckEase) + targetR * suckEase
                     const baseA = (ti / slabTotal) * Math.PI * 2 + (hAng - 0.5) * 0.38
-                    const curA = baseA - Math.pow(lifeU, 1.18) * (5.2 + hRad * 2.8)
+                    const curA = baseA - suckEase * (5.2 + hRad * 2.8)
                     const tiltStretch = 1 - (1 - tStretchY) * Math.min(1, lifeU * 1.25)
                     const lx = Math.cos(curA) * curR
                     const ly = Math.sin(curA) * curR * tiltStretch
@@ -16471,9 +16581,16 @@ function renderIncursionSpacePixelScene(
                             const dly = Math.sin(dAng) * dRad * tiltStretch
                             const dbx = midX + dlx * tCos - dly * tSin
                             const dby = midY + dlx * tSin + dly * tCos
-                            const dHoleDist = Math.hypot(dbx - midX, dby - midY)
-                            const dHoleProx = holeBufNow > 1 ? smoothstep01(clamp01((dHoleDist - holeBufNow * 0.90) / Math.max(1, holeBufNow * 0.32))) : 1
-                            if (dHoleProx <= 0.02) continue
+                            let dHoleProx = 1
+                            if (holeBufNow > 1) {
+                                const dHx = dbx - midX
+                                const dHy = dby - midY
+                                const dHSq = dHx * dHx + dHy * dHy
+                                if (dHSq < dHoleOuterTSq) {
+                                    dHoleProx = smoothstep01(clamp01((Math.sqrt(dHSq) - dHoleMinT) / dHoleSpanT))
+                                    if (dHoleProx <= 0.02) continue
+                                }
+                            }
                             const dxS = mapOffXT + dbx * sPxT
                             const dyS = mapOffYT + dby * sPxT
                             const sprSize = Math.max(5, medPix * (4.4 + hash2i(ti, di, 1789) * 5.2) * (1 - df * 0.20))
@@ -16562,6 +16679,9 @@ function renderIncursionSpacePixelScene(
             }
 
             // 8D-1: 48 Crust Boulders whipping CCW into dust grains with continuous alpha cross-fade (zero pops!)
+            const holeMin1 = whHoleBufR * 0.90
+            const holeSpan1 = whHoleBufR > 1 ? Math.max(1, whHoleBufR * 0.35) : 1
+            const holeOuter1Sq = whHoleBufR > 1 ? (holeMin1 + holeSpan1) * (holeMin1 + holeSpan1) : 0
             for (let ci = 0; ci < 48; ci++) {
                 const baseAng = (ci / 48) * Math.PI * 2 + Math.sin(ci * 13.7) * 0.28
                 const spd = 0.22 + ((ci * 37) % 19) * 0.050
@@ -16574,10 +16694,19 @@ function renderIncursionSpacePixelScene(
                 const curDist = outDist * (1 - pSuck)
                 const cbx = debOriginX + Math.cos(curAng) * curDist
                 const cby = debOriginY + Math.sin(curAng) * curDist
-                const holeProx = whHoleBufR > 1 ? smoothstep01(clamp01((Math.hypot(cbx - midX, cby - midY) - whHoleBufR * 0.90) / Math.max(1, whHoleBufR * 0.35))) : 1
-                if (holeProx <= 0.02) continue
+                let holeProx = 1
+                if (whHoleBufR > 1) {
+                    const dx1 = cbx - midX
+                    const dy1 = cby - midY
+                    const dSq1 = dx1 * dx1 + dy1 * dy1
+                    if (dSq1 < holeOuter1Sq) {
+                        holeProx = smoothstep01(clamp01((Math.sqrt(dSq1) - holeMin1) / holeSpan1))
+                        if (holeProx <= 0.02) continue
+                    }
+                }
 
-                const [csx, csy] = mapToScr(cbx, cby)
+                const csx = scrOffX8 + cbx * scrScale8
+                const csy = scrOffY8 + cby * scrScale8
                 const mx0 = snapMed(csx)
                 const my0 = snapMed(csy)
                 const rot4 = ((Math.floor(((ci % 2 === 0 ? 1 : -1) * t * 3.4 + ci * 1.3) * 1.8) % 4) + 4) % 4
@@ -16598,7 +16727,8 @@ function renderIncursionSpacePixelScene(
                         const wbx = cbx + twCos * wi
                         const wby = cby + twSin * wi
                         if (isInsideBlackHoleVoidBuf(wbx, wby)) continue
-                        const [wx, wy] = mapToScr(wbx, wby)
+                        const wx = scrOffX8 + wbx * scrScale8
+                        const wy = scrOffY8 + wby * scrScale8
                         const wBand = Math.min(3, ((wi - 1) * 4) / wakeLen) | 0
                         ctx.globalAlpha = baseA * (0.86 - (wi / (wakeLen + 1)) * 0.72)
                         ctx.fillStyle =
@@ -16656,6 +16786,8 @@ function renderIncursionSpacePixelScene(
             }
 
             // 8D-2: 140 Medium-Res Stepped Magma Streaks & Fine Pixel Grit (smooth alpha fadeout, zero instant vanish!)
+            const holeSpan2 = whHoleBufR > 1 ? Math.max(1, whHoleBufR * 0.32) : 1
+            const holeOuter2Sq = whHoleBufR > 1 ? (holeMin1 + holeSpan2) * (holeMin1 + holeSpan2) : 0
             for (let ri = 0; ri < 140; ri++) {
                 const isGrit = ri >= 80
                 const baseAng = (ri / 140) * Math.PI * 2 + Math.sin(ri * 19.1) * 0.26
@@ -16669,10 +16801,19 @@ function renderIncursionSpacePixelScene(
                 const curDist = outDist * (1 - pSuck)
                 const rbx = debOriginX + Math.cos(curAng) * curDist
                 const rby = debOriginY + Math.sin(curAng) * curDist
-                const holeProxR = whHoleBufR > 1 ? smoothstep01(clamp01((Math.hypot(rbx - midX, rby - midY) - whHoleBufR * 0.90) / Math.max(1, whHoleBufR * 0.32))) : 1
-                if (holeProxR <= 0.02) continue
+                let holeProxR = 1
+                if (whHoleBufR > 1) {
+                    const dx2 = rbx - midX
+                    const dy2 = rby - midY
+                    const dSq2 = dx2 * dx2 + dy2 * dy2
+                    if (dSq2 < holeOuter2Sq) {
+                        holeProxR = smoothstep01(clamp01((Math.sqrt(dSq2) - holeMin1) / holeSpan2))
+                        if (holeProxR <= 0.02) continue
+                    }
+                }
 
-                const [rx, ry] = mapToScr(rbx, rby)
+                const rx = scrOffX8 + rbx * scrScale8
+                const ry = scrOffY8 + rby * scrScale8
                 const streakA = vfxFade * lifeFadeR * holeProxR
                 if (isGrit) {
                     const gritSz = ri % 3 === 0 ? medPix * 1.85 : medPix * 1.35
@@ -16694,7 +16835,8 @@ function renderIncursionSpacePixelScene(
                         const tbx = rbx + tailDirX * tailSign * tailBuf * frac
                         const tby = rby + tailDirY * tailSign * tailBuf * frac
                         if (isInsideBlackHoleVoidBuf(tbx, tby)) continue
-                        const [tx, ty] = mapToScr(tbx, tby)
+                        const tx = scrOffX8 + tbx * scrScale8
+                        const ty = scrOffY8 + tby * scrScale8
                         ctx.fillStyle =
                             pSuck > 0.25
                                 ? frac < 0.42
@@ -16795,12 +16937,19 @@ function renderIncursionSpacePixelScene(
                 alpha: number,
             ) => {
                 if (alpha <= 0.015 || len < 1 || thick < 0.6) return
-                ctx.save()
-                ctx.translate(x, y)
-                ctx.rotate(ang)
+                const csV = Math.cos(ang)
+                const snV = Math.sin(ang)
+                ctx.setTransform(
+                    baseMWh.a * csV + baseMWh.c * snV,
+                    baseMWh.b * csV + baseMWh.d * snV,
+                    -baseMWh.a * snV + baseMWh.c * csV,
+                    -baseMWh.b * snV + baseMWh.d * csV,
+                    baseMWh.a * x + baseMWh.c * y + baseMWh.e,
+                    baseMWh.b * x + baseMWh.d * y + baseMWh.f,
+                )
                 ctx.globalAlpha = alpha
                 ctx.drawImage(tex, -len * 0.5, -thick * 0.5, len, thick)
-                ctx.restore()
+                ctx.setTransform(baseMWh)
             }
 
             // 1) Volumetric glowing dust motes: inner funnel halo (0..95) + extended outer cosmos spiral tails (96..219)
@@ -16953,6 +17102,7 @@ function renderIncursionSpacePixelScene(
 
             // 3) Subtle distant cosmic dust haze wisps & tumbling micro-debris rock flecks across the outer starfield
             const debrisRocks = 42
+            ctx.globalCompositeOperation = "source-over"
             for (let ri = 0; ri < debrisRocks; ri++) {
                 const rSeed = hash2i(ri, 7, 1543)
                 const rSpd = hash2i(ri, 17, 1553)
@@ -16967,10 +17117,17 @@ function renderIncursionSpacePixelScene(
                 const fadeR = Math.sin(cyc * Math.PI) * vortexSpinFade * diskKeep * 0.72
                 if (fadeR <= 0.04) continue
                 const szR = Math.max(2.0, hdStroke * (1.8 + rSeed * 3.2) * _pfP)
-                ctx.save()
-                ctx.translate(_pfX, _pfY)
-                ctx.rotate(t * (1.4 + rSpd * 2.2) + ri)
-                ctx.globalCompositeOperation = "source-over"
+                const rRot = t * (1.4 + rSpd * 2.2) + ri
+                const csR = Math.cos(rRot)
+                const snR = Math.sin(rRot)
+                ctx.setTransform(
+                    baseMWh.a * csR + baseMWh.c * snR,
+                    baseMWh.b * csR + baseMWh.d * snR,
+                    -baseMWh.a * snR + baseMWh.c * csR,
+                    -baseMWh.b * snR + baseMWh.d * csR,
+                    baseMWh.a * _pfX + baseMWh.c * _pfY + baseMWh.e,
+                    baseMWh.b * _pfX + baseMWh.d * _pfY + baseMWh.f,
+                )
                 ctx.globalAlpha = fadeR
                 ctx.fillStyle = rSeed > 0.62 ? "#7C5238" : rSeed > 0.30 ? "#4F4642" : "#64748B"
                 ctx.beginPath()
@@ -16981,8 +17138,8 @@ function renderIncursionSpacePixelScene(
                 ctx.lineTo(-szR * 0.7, szR * 0.4)
                 ctx.closePath()
                 ctx.fill()
-                ctx.restore()
             }
+            ctx.setTransform(baseMWh)
             ctx.restore()
 
             // 9A-1b. 3D Foreground Flame & Ember-Dust Shroud (UNCLIPPED — curls directly over the dark eye rim & lower lip before draining straight into the abyss!)
@@ -17073,12 +17230,19 @@ function renderIncursionSpacePixelScene(
                 alpha: number,
             ) => {
                 if (alpha <= 0.015 || len < 1 || thick < 0.6) return
-                ctx.save()
-                ctx.translate(x, y)
-                ctx.rotate(ang)
+                const csS = Math.cos(ang)
+                const snS = Math.sin(ang)
+                ctx.setTransform(
+                    baseMWh.a * csS + baseMWh.c * snS,
+                    baseMWh.b * csS + baseMWh.d * snS,
+                    -baseMWh.a * snS + baseMWh.c * csS,
+                    -baseMWh.b * snS + baseMWh.d * csS,
+                    baseMWh.a * x + baseMWh.c * y + baseMWh.e,
+                    baseMWh.b * x + baseMWh.d * y + baseMWh.f,
+                )
                 ctx.globalAlpha = alpha
                 ctx.drawImage(tex, -len * 0.5, -thick * 0.5, len, thick)
-                ctx.restore()
+                ctx.setTransform(baseMWh)
             }
 
             // ---- BEAT 1: Synchronized Imploding Fiery Torus + Volumetric Soot Depth + Backlit Debris Chunks ----
@@ -17089,49 +17253,87 @@ function renderIncursionSpacePixelScene(
                 const dY = cyS + whHoleScr * 0.04 * b1Rem
                 const tSize1 = whHoleScr * (5.45 * (0.44 + 0.56 * b1Rem))
 
-                // Back fiery fBm plasma wall
+                // Back fiery fBm plasma wall + volumetric dark soot pockets
                 ctx.save()
                 ctx.globalCompositeOperation = "screen"
-                ctx.save()
-                ctx.translate(dX, dY)
-                ctx.scale(1.18 - b1Pull * 0.14, 0.94 + b1Pull * 0.06)
-                ctx.rotate(-t * 1.15 - b1Pull * 1.35)
-                ctx.globalAlpha = beat1Env * 0.96
-                ctx.drawImage(cin.torusFire, -tSize1 * 0.5, -tSize1 * 0.5, tSize1, tSize1)
-                ctx.restore()
-                ctx.restore()
+                {
+                    const sx1 = 1.18 - b1Pull * 0.14
+                    const sy1 = 0.94 + b1Pull * 0.06
+                    const a1 = -t * 1.15 - b1Pull * 1.35
+                    const c1 = Math.cos(a1)
+                    const s1 = Math.sin(a1)
+                    ctx.setTransform(
+                        baseMWh.a * (sx1 * c1) + baseMWh.c * (sy1 * s1),
+                        baseMWh.b * (sx1 * c1) + baseMWh.d * (sy1 * s1),
+                        baseMWh.a * (-sx1 * s1) + baseMWh.c * (sy1 * c1),
+                        baseMWh.b * (-sx1 * s1) + baseMWh.d * (sy1 * c1),
+                        baseMWh.a * dX + baseMWh.c * dY + baseMWh.e,
+                        baseMWh.b * dX + baseMWh.d * dY + baseMWh.f,
+                    )
+                    ctx.globalAlpha = beat1Env * 0.96
+                    ctx.drawImage(cin.torusFire, -tSize1 * 0.5, -tSize1 * 0.5, tSize1, tSize1)
+                }
 
                 // Volumetric dark soot dust pockets carved between plasma layers for real 3D lighting relief
-                ctx.save()
                 ctx.globalCompositeOperation = "source-over"
-                ctx.translate(dX, dY)
-                ctx.scale(1.15 - b1Pull * 0.12, 0.92 + b1Pull * 0.06)
-                ctx.rotate(-t * 1.48 - b1Pull * 1.55 + 0.8)
-                ctx.globalAlpha = beat1Env * 0.68
-                ctx.drawImage(cin.darkDustMask, -tSize1 * 0.48, -tSize1 * 0.48, tSize1 * 0.96, tSize1 * 0.96)
-                ctx.restore()
+                {
+                    const sxD = 1.15 - b1Pull * 0.12
+                    const syD = 0.92 + b1Pull * 0.06
+                    const aD = -t * 1.48 - b1Pull * 1.55 + 0.8
+                    const cD = Math.cos(aD)
+                    const sD = Math.sin(aD)
+                    ctx.setTransform(
+                        baseMWh.a * (sxD * cD) + baseMWh.c * (syD * sD),
+                        baseMWh.b * (sxD * cD) + baseMWh.d * (syD * sD),
+                        baseMWh.a * (-sxD * sD) + baseMWh.c * (syD * cD),
+                        baseMWh.b * (-sxD * sD) + baseMWh.d * (syD * cD),
+                        baseMWh.a * dX + baseMWh.c * dY + baseMWh.e,
+                        baseMWh.b * dX + baseMWh.d * dY + baseMWh.f,
+                    )
+                    ctx.globalAlpha = beat1Env * 0.68
+                    ctx.drawImage(cin.darkDustMask, -tSize1 * 0.48, -tSize1 * 0.48, tSize1 * 0.96, tSize1 * 0.96)
+                }
 
-                ctx.save()
                 ctx.globalCompositeOperation = "screen"
-                ctx.save()
-                ctx.translate(dX + whHoleScr * 0.04 * b1Rem, dY - whHoleScr * 0.02 * b1Rem)
-                ctx.scale(1.10 - b1Pull * 0.10, 0.88 + b1Pull * 0.10)
-                ctx.rotate(-t * 1.85 + 1.9 - b1Pull * 1.65)
-                ctx.globalAlpha = beat1Env * 0.72
-                ctx.drawImage(cin.torusFire, -tSize1 * 0.44, -tSize1 * 0.44, tSize1 * 0.88, tSize1 * 0.88)
-                ctx.restore()
+                {
+                    const fX = dX + whHoleScr * 0.04 * b1Rem
+                    const fY = dY - whHoleScr * 0.02 * b1Rem
+                    const sxF = 1.10 - b1Pull * 0.10
+                    const syF = 0.88 + b1Pull * 0.10
+                    const aF = -t * 1.85 + 1.9 - b1Pull * 1.65
+                    const cF = Math.cos(aF)
+                    const sF = Math.sin(aF)
+                    ctx.setTransform(
+                        baseMWh.a * (sxF * cF) + baseMWh.c * (syF * sF),
+                        baseMWh.b * (sxF * cF) + baseMWh.d * (syF * sF),
+                        baseMWh.a * (-sxF * sF) + baseMWh.c * (syF * cF),
+                        baseMWh.b * (-sxF * sF) + baseMWh.d * (syF * cF),
+                        baseMWh.a * fX + baseMWh.c * fY + baseMWh.e,
+                        baseMWh.b * fX + baseMWh.d * fY + baseMWh.f,
+                    )
+                    ctx.globalAlpha = beat1Env * 0.72
+                    ctx.drawImage(cin.torusFire, -tSize1 * 0.44, -tSize1 * 0.44, tSize1 * 0.88, tSize1 * 0.88)
+                }
 
                 // Subtle compression shock plume awakening as Beat 1 cinches into Beat 1.5
                 const b1Shock = smoothstep01(clamp01((b1P - 0.35) / 0.65))
                 if (b1Shock > 0.02) {
                     const sSz = tSize1 * (0.76 + 0.24 * b1Rem)
-                    ctx.save()
-                    ctx.translate(cxS, cyS)
-                    ctx.rotate(t * 0.85 - b1Pull * 1.1)
+                    const aS = t * 0.85 - b1Pull * 1.1
+                    const cS = Math.cos(aS)
+                    const sS = Math.sin(aS)
+                    ctx.setTransform(
+                        baseMWh.a * cS + baseMWh.c * sS,
+                        baseMWh.b * cS + baseMWh.d * sS,
+                        -baseMWh.a * sS + baseMWh.c * cS,
+                        -baseMWh.b * sS + baseMWh.d * cS,
+                        baseMWh.a * cxS + baseMWh.c * cyS + baseMWh.e,
+                        baseMWh.b * cxS + baseMWh.d * cyS + baseMWh.f,
+                    )
                     ctx.globalAlpha = beat1Env * b1Shock * 0.46
                     ctx.drawImage(cin.shockPlume, -sSz * 0.5, -sSz * 0.5, sSz, sSz)
-                    ctx.restore()
                 }
+                ctx.setTransform(baseMWh)
 
                 // Soft feathered rust-copper foreground atmospheric haze band contracting into the core
                 const copW = whHoleScr * 9.8 * (0.42 + 0.58 * b1Rem)
@@ -17216,29 +17418,62 @@ function renderIncursionSpacePixelScene(
                 // Subtle dark relief layer between plasma shells
                 ctx.save()
                 ctx.globalCompositeOperation = "screen"
-                ctx.save()
-                ctx.translate(cxS, cyS)
-                ctx.rotate(-t * 1.45 - b15Pull * 1.55)
-                ctx.globalAlpha = beat15Env * 0.98
-                ctx.drawImage(cin.torusWhiteHot, -tSize15 * 0.5, -tSize15 * 0.5, tSize15, tSize15)
-                ctx.restore()
+                const cTx15 = baseMWh.a * cxS + baseMWh.c * cyS + baseMWh.e
+                const cTy15 = baseMWh.b * cxS + baseMWh.d * cyS + baseMWh.f
+                {
+                    const a15 = -t * 1.45 - b15Pull * 1.55
+                    const c15 = Math.cos(a15)
+                    const s15 = Math.sin(a15)
+                    ctx.setTransform(
+                        baseMWh.a * c15 + baseMWh.c * s15,
+                        baseMWh.b * c15 + baseMWh.d * s15,
+                        -baseMWh.a * s15 + baseMWh.c * c15,
+                        -baseMWh.b * s15 + baseMWh.d * c15,
+                        cTx15,
+                        cTy15,
+                    )
+                    ctx.globalAlpha = beat15Env * 0.98
+                    ctx.drawImage(cin.torusWhiteHot, -tSize15 * 0.5, -tSize15 * 0.5, tSize15, tSize15)
+                }
 
-                ctx.save()
-                ctx.translate(cxS + whHoleScr * 0.08 * b15Rem, cyS + whHoleScr * 0.04 * b15Rem)
-                ctx.scale(1.06 - b15Pull * 0.08, 0.98)
-                ctx.rotate(-t * 2.2 + 2.4 - b15Pull * 1.85)
-                ctx.globalAlpha = beat15Env * 0.74
-                ctx.drawImage(cin.torusFire, -tSize15 * 0.48, -tSize15 * 0.48, tSize15 * 0.96, tSize15 * 0.96)
-                ctx.restore()
+                {
+                    const fX15 = cxS + whHoleScr * 0.08 * b15Rem
+                    const fY15 = cyS + whHoleScr * 0.04 * b15Rem
+                    const sxF15 = 1.06 - b15Pull * 0.08
+                    const syF15 = 0.98
+                    const aF15 = -t * 2.2 + 2.4 - b15Pull * 1.85
+                    const cF15 = Math.cos(aF15)
+                    const sF15 = Math.sin(aF15)
+                    ctx.setTransform(
+                        baseMWh.a * (sxF15 * cF15) + baseMWh.c * (syF15 * sF15),
+                        baseMWh.b * (sxF15 * cF15) + baseMWh.d * (syF15 * sF15),
+                        baseMWh.a * (-sxF15 * sF15) + baseMWh.c * (syF15 * cF15),
+                        baseMWh.b * (-sxF15 * sF15) + baseMWh.d * (syF15 * cF15),
+                        baseMWh.a * fX15 + baseMWh.c * fY15 + baseMWh.e,
+                        baseMWh.b * fX15 + baseMWh.d * fY15 + baseMWh.f,
+                    )
+                    ctx.globalAlpha = beat15Env * 0.74
+                    ctx.drawImage(cin.torusFire, -tSize15 * 0.48, -tSize15 * 0.48, tSize15 * 0.96, tSize15 * 0.96)
+                }
 
                 // Radiating compression shock plume flaring around the incandescent torus peak
                 const pSz15 = tSize15 * (0.98 + b15P * 0.24)
-                ctx.save()
-                ctx.translate(cxS, cyS)
-                ctx.rotate(-t * 1.1 + b15Pull * 0.95)
-                ctx.globalAlpha = beat15Env * (0.58 + 0.28 * Math.sin(b15P * Math.PI))
-                ctx.drawImage(cin.shockPlume, -pSz15 * 0.5, -pSz15 * 0.5, pSz15, pSz15)
-                ctx.restore()
+                {
+                    const aP15 = -t * 1.1 + b15Pull * 0.95
+                    const cP15 = Math.cos(aP15)
+                    const sP15 = Math.sin(aP15)
+                    ctx.setTransform(
+                        baseMWh.a * cP15 + baseMWh.c * sP15,
+                        baseMWh.b * cP15 + baseMWh.d * sP15,
+                        -baseMWh.a * sP15 + baseMWh.c * cP15,
+                        -baseMWh.b * sP15 + baseMWh.d * cP15,
+                        cTx15,
+                        cTy15,
+                    )
+                    ctx.globalAlpha = beat15Env * (0.58 + 0.28 * Math.sin(b15P * Math.PI))
+                    ctx.drawImage(cin.shockPlume, -pSz15 * 0.5, -pSz15 * 0.5, pSz15, pSz15)
+                }
+                ctx.setTransform(baseMWh)
 
                 // Horizontal cinema anamorphic lens flare cutting across the peak compression flash
                 const afW15 = whHoleScr * (9.2 + b15P * 3.8)
@@ -17503,27 +17738,57 @@ function renderIncursionSpacePixelScene(
 
                 // 2) Rotating textured mottled molten accretion collar cinching straight down into the black sphere
                 const cSize = whHoleScr * (3.36 * (0.58 + 0.42 * b3Rem))
-                ctx.save()
-                ctx.translate(cxS, cyS)
-                ctx.rotate(-t * 2.4 - b3Pull * 2.3)
-                ctx.globalAlpha = beat3Env * 0.96
-                ctx.drawImage(cin.collarMottled, -cSize * 0.5, -cSize * 0.5, cSize, cSize)
-                ctx.restore()
-                ctx.save()
-                ctx.translate(cxS, cyS)
-                ctx.rotate(t * 1.7 + 1.8 - b3Pull * 2.0)
-                ctx.globalAlpha = beat3Env * 0.68
-                ctx.drawImage(cin.collarMottled, -cSize * 0.46, -cSize * 0.46, cSize * 0.92, cSize * 0.92)
-                ctx.restore()
+                const cTx3 = baseMWh.a * cxS + baseMWh.c * cyS + baseMWh.e
+                const cTy3 = baseMWh.b * cxS + baseMWh.d * cyS + baseMWh.f
+                {
+                    const aC1 = -t * 2.4 - b3Pull * 2.3
+                    const cC1 = Math.cos(aC1)
+                    const sC1 = Math.sin(aC1)
+                    ctx.setTransform(
+                        baseMWh.a * cC1 + baseMWh.c * sC1,
+                        baseMWh.b * cC1 + baseMWh.d * sC1,
+                        -baseMWh.a * sC1 + baseMWh.c * cC1,
+                        -baseMWh.b * sC1 + baseMWh.d * cC1,
+                        cTx3,
+                        cTy3,
+                    )
+                    ctx.globalAlpha = beat3Env * 0.96
+                    ctx.drawImage(cin.collarMottled, -cSize * 0.5, -cSize * 0.5, cSize, cSize)
+                }
+                {
+                    const aC2 = t * 1.7 + 1.8 - b3Pull * 2.0
+                    const cC2 = Math.cos(aC2)
+                    const sC2 = Math.sin(aC2)
+                    ctx.setTransform(
+                        baseMWh.a * cC2 + baseMWh.c * sC2,
+                        baseMWh.b * cC2 + baseMWh.d * sC2,
+                        -baseMWh.a * sC2 + baseMWh.c * cC2,
+                        -baseMWh.b * sC2 + baseMWh.d * cC2,
+                        cTx3,
+                        cTy3,
+                    )
+                    ctx.globalAlpha = beat3Env * 0.68
+                    ctx.drawImage(cin.collarMottled, -cSize * 0.46, -cSize * 0.46, cSize * 0.92, cSize * 0.92)
+                }
 
                 // Snapping compression shock plume tightening onto the photon ring right before the wink
                 const shSz3 = cSize * (1.16 - b3Pull * 0.28)
-                ctx.save()
-                ctx.translate(cxS, cyS)
-                ctx.rotate(-t * 1.9 + 0.7)
-                ctx.globalAlpha = beat3Env * (0.34 + b3Snap * 0.58)
-                ctx.drawImage(cin.shockPlume, -shSz3 * 0.5, -shSz3 * 0.5, shSz3, shSz3)
-                ctx.restore()
+                {
+                    const aS3 = -t * 1.9 + 0.7
+                    const cS3 = Math.cos(aS3)
+                    const sS3 = Math.sin(aS3)
+                    ctx.setTransform(
+                        baseMWh.a * cS3 + baseMWh.c * sS3,
+                        baseMWh.b * cS3 + baseMWh.d * sS3,
+                        -baseMWh.a * sS3 + baseMWh.c * cS3,
+                        -baseMWh.b * sS3 + baseMWh.d * cS3,
+                        cTx3,
+                        cTy3,
+                    )
+                    ctx.globalAlpha = beat3Env * (0.34 + b3Snap * 0.58)
+                    ctx.drawImage(cin.shockPlume, -shSz3 * 0.5, -shSz3 * 0.5, shSz3, shSz3)
+                }
+                ctx.setTransform(baseMWh)
 
                 // 3) All 28 feathered radial shutter-blur debris shafts & copper flares snap inward together
                 for (let ri = 0; ri < 28; ri++) {
@@ -17777,13 +18042,21 @@ function renderIncursionSpacePixelScene(
                         const ly = cyS + Math.sin(a0) * rr
                         const lLen = whHoleScr * (0.28 + lSeed * 0.36)
                         const lThk = Math.max(2.0, hdStroke * (2.6 + lSeed * 3.0))
-                        ctx.save()
-                        ctx.translate(lx, ly)
-                        ctx.rotate(a0 + Math.PI * 0.5)
+                        const rAngL = a0 + Math.PI * 0.5
+                        const csL = Math.cos(rAngL)
+                        const snL = Math.sin(rAngL)
+                        ctx.setTransform(
+                            baseMWh.a * csL + baseMWh.c * snL,
+                            baseMWh.b * csL + baseMWh.d * snL,
+                            -baseMWh.a * snL + baseMWh.c * csL,
+                            -baseMWh.b * snL + baseMWh.d * csL,
+                            baseMWh.a * lx + baseMWh.c * ly + baseMWh.e,
+                            baseMWh.b * lx + baseMWh.d * ly + baseMWh.f,
+                        )
                         ctx.globalAlpha = lickEnv * (0.52 + lSeed * 0.38)
                         ctx.drawImage(li % 3 === 0 ? cinL.streakWhite : cinL.streakRay, -lLen * 0.5, -lThk * 0.5, lLen, lThk)
-                        ctx.restore()
                     }
+                    ctx.setTransform(baseMWh)
                 }
             }
             ctx.restore()
@@ -17818,35 +18091,43 @@ function renderIncursionSpacePixelScene(
             if (starPeak > 0.008) {
                 ctx.save()
                 ctx.globalCompositeOperation = "screen"
+                const cTx9d = baseMWh.a * cxS + baseMWh.c * cyS + baseMWh.e
+                const cTy9d = baseMWh.b * cxS + baseMWh.d * cyS + baseMWh.f
 
                 // Expanding warm peach-ivory fBm shock plume dissipating smoothly into the cosmos
                 if (eu >= 0.593) {
                     const plSz = Math.max(8, pixW * (6.5 + burstEase * 32.0))
-                    ctx.save()
-                    ctx.translate(cxS, cyS)
-                    ctx.rotate(t * 0.55)
+                    const aPl = t * 0.55
+                    const csPl = Math.cos(aPl)
+                    const snPl = Math.sin(aPl)
+                    ctx.setTransform(
+                        baseMWh.a * csPl + baseMWh.c * snPl,
+                        baseMWh.b * csPl + baseMWh.d * snPl,
+                        -baseMWh.a * snPl + baseMWh.c * csPl,
+                        -baseMWh.b * snPl + baseMWh.d * csPl,
+                        cTx9d,
+                        cTy9d,
+                    )
                     ctx.globalAlpha = Math.pow(1 - burstP, 1.85) * 0.72
                     ctx.drawImage(cinF.shockPlume, -plSz * 0.5, -plSz * 0.5, plSz, plSz)
-                    ctx.restore()
                 }
 
                 // Warm peach-amber cosmic bloom halo
                 const haloOuter = Math.max(2.0, pixW * (1.8 + starPeak * 15.5))
-                ctx.save()
                 ctx.setTransform(
                     baseMWh.a * haloOuter,
                     baseMWh.b * haloOuter,
                     baseMWh.c * haloOuter,
                     baseMWh.d * haloOuter,
-                    baseMWh.a * cxS + baseMWh.c * cyS + baseMWh.e,
-                    baseMWh.b * cxS + baseMWh.d * cyS + baseMWh.f
+                    cTx9d,
+                    cTy9d
                 )
                 ctx.globalAlpha = Math.min(1, starPeak * 0.96)
                 ctx.fillStyle = gBankWh.whAbsorptionCoronaUnit
                 ctx.beginPath()
                 ctx.arc(0, 0, 1, 0, Math.PI * 2)
                 ctx.fill()
-                ctx.restore()
+                ctx.setTransform(baseMWh)
 
                 // Crisp wide horizontal anamorphic lens flare blade + delicate vertical cross-glint
                 const flareW = Math.max(12, pixW * (10 + starPeak * 64))
@@ -17856,30 +18137,33 @@ function renderIncursionSpacePixelScene(
 
                 const vLen = Math.max(8, pixW * (6 + starPeak * 28))
                 const vThk = Math.max(2, pixW * (0.9 + starPeak * 2.6))
-                ctx.save()
-                ctx.translate(cxS, cyS)
-                ctx.rotate(Math.PI * 0.5)
+                ctx.setTransform(
+                    baseMWh.c,
+                    baseMWh.d,
+                    -baseMWh.a,
+                    -baseMWh.b,
+                    cTx9d,
+                    cTy9d,
+                )
                 ctx.globalAlpha = Math.min(1, starPeak * 0.72)
                 ctx.drawImage(cinF.streakRay, -vLen * 0.5, -vThk * 0.5, vLen, vThk)
-                ctx.restore()
 
                 // Luminous sunlit cream-white center pinpoint blooming smoothly and receding into void
                 const haloInner = Math.max(1.2, pixW * (1.0 + starPeak * 5.8))
-                ctx.save()
                 ctx.setTransform(
                     baseMWh.a * haloInner,
                     baseMWh.b * haloInner,
                     baseMWh.c * haloInner,
                     baseMWh.d * haloInner,
-                    baseMWh.a * cxS + baseMWh.c * cyS + baseMWh.e,
-                    baseMWh.b * cxS + baseMWh.d * cyS + baseMWh.f
+                    cTx9d,
+                    cTy9d
                 )
                 ctx.globalAlpha = Math.min(1, starPeak * 1.32)
                 ctx.fillStyle = gBankWh.whPinpointStarUnit
                 ctx.beginPath()
                 ctx.arc(0, 0, 1, 0, Math.PI * 2)
                 ctx.fill()
-                ctx.restore()
+                ctx.setTransform(baseMWh)
 
                 // 16 tiny drifting micro-embers scattering softly from the final wink
                 if (eu >= 0.593) {
@@ -23369,6 +23653,72 @@ function drawHdKrakenModelOverlay(
 const HD_FIG_AURA_SIZE = 180
 const hdFigSilMask = new Uint8Array(HD_FIG_AURA_SIZE * HD_FIG_AURA_SIZE)
 
+let apocSealBufCanvas: HTMLCanvasElement | null = null
+let apocSealBufCtx: CanvasRenderingContext2D | null = null
+let apocSealImgData: ImageData | null = null
+let apocSealBuf32: Uint32Array | null = null
+let apocSealBufSize = 0
+
+function getApocSealBuffer(size: number): {
+    canvas: HTMLCanvasElement
+    ctx: CanvasRenderingContext2D
+    imgData: ImageData
+    buf32: Uint32Array
+    size: number
+} | null {
+    if (typeof document === "undefined") return null
+    const sz = Math.max(72, Math.min(360, Math.round(size)))
+    if (!apocSealBufCanvas) {
+        apocSealBufCanvas = document.createElement("canvas")
+        apocSealBufCtx = apocSealBufCanvas.getContext("2d")
+    }
+    if (!apocSealBufCtx) return null
+    if (apocSealBufSize !== sz || !apocSealImgData || !apocSealBuf32) {
+        apocSealBufCanvas.width = sz
+        apocSealBufCanvas.height = sz
+        apocSealImgData = apocSealBufCtx.createImageData(sz, sz)
+        apocSealBuf32 = new Uint32Array(apocSealImgData.data.buffer)
+        apocSealBufSize = sz
+    } else {
+        apocSealBuf32.fill(0)
+    }
+    return { canvas: apocSealBufCanvas, ctx: apocSealBufCtx, imgData: apocSealImgData, buf32: apocSealBuf32, size: sz }
+}
+
+const APOC_PK = (r: number, g: number, b: number, a = 255) =>
+    ((a & 255) << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255)
+
+const APOC_SEAL_PAL = {
+    outline: APOC_PK(3, 1, 5, 255),
+    voidCore: APOC_PK(2, 1, 3, 255),
+    wellDark: APOC_PK(12, 2, 7, 232),
+    wellMid: APOC_PK(32, 5, 13, 215),
+    swirlDeep: APOC_PK(76, 9, 27, 240),
+    garnetDk: APOC_PK(118, 12, 40, 255),
+    crimson: APOC_PK(225, 29, 72, 255),
+    plasma: APOC_PK(251, 113, 87, 255),
+    amber: APOC_PK(251, 146, 60, 255),
+    gold: APOC_PK(253, 230, 138, 255),
+    rose: APOC_PK(255, 232, 214, 255),
+    white: APOC_PK(255, 255, 255, 255),
+}
+
+// 12 crisp 5x5 Astrophysical Singularity Glyphs (Event Horizon, Funnel, Eclipse, Quasar, Binary, etc.)
+const APOC_RUNE_BITMAPS = [
+    ["01110", "10001", "10101", "10001", "01110"], // Event Horizon Eye
+    ["11111", "01010", "00100", "01010", "11111"], // Void Hourglass
+    ["00100", "01110", "11011", "01110", "00100"], // Singularity Diamond
+    ["01110", "11000", "11000", "11000", "01110"], // Eclipse Crescent
+    ["00100", "00100", "11011", "00100", "00100"], // Quasar Cross
+    ["10001", "01010", "00100", "01010", "10001"], // Shear X
+    ["01110", "10100", "00100", "00101", "01110"], // Accretion Spiral
+    ["10101", "01110", "11011", "01110", "10101"], // Hawking Star
+    ["11111", "10001", "00100", "10001", "11111"], // Containment Clamp
+    ["00100", "11111", "01010", "11111", "00100"], // Gravity Tensor
+    ["01010", "10001", "10101", "10001", "01010"], // Binary Resonance
+    ["10101", "11111", "10101", "00100", "01110"], // Sovereign Crown
+] as const
+
 function drawHdFloatingFigureOverlay(
     ctx: CanvasRenderingContext2D,
     life: SkyLifeState,
@@ -23622,6 +23972,471 @@ function drawHdFloatingFigureOverlay(
 
     ctx.save()
     ctx.imageSmoothingEnabled = false
+
+    // 0. SOVEREIGN APOCALYPSE: HD Schwarzschild Event-Horizon Singularity Magic Circle (crisp dark-outlined pixel-buffer mandala behind Sovereign)
+    if (
+        life.encounterActive &&
+        ekAura === "sovereign_apocalypse" &&
+        euAura >= 0.06 &&
+        euAura < 0.88 &&
+        !isRenderingCloneSprite
+    ) {
+        const openEnv =
+            euAura < 0.16
+                ? easeOutCubic((euAura - 0.06) / 0.10)
+                : euAura > 0.785
+                  ? Math.max(0, 1 - smoothstep01((euAura - 0.785) / 0.095))
+                  : 1
+        if (openEnv > 0.025) {
+            const isSuper = euAura >= 0.58
+            const superEnv = isSuper ? smoothstep01(Math.min(1, (euAura - 0.58) / 0.09)) : 0
+            const pinchEnv = euAura >= 0.76 && euAura < 0.81 ? smoothstep01((euAura - 0.76) / 0.05) : 0
+            const collapseScale = pinchEnv > 0 ? Math.max(0.24, 1 - pinchEnv * 0.76) : 1
+            const breathe = 1 + 0.024 * Math.sin(t * (isSuper ? 9.2 : 5.0))
+            const radiusArt = (29.5 + superEnv * 5.0) * (0.34 + 0.66 * openEnv) * collapseScale * breathe
+            const rScr = Math.max(10, radiusArt * scaleArtToScrX)
+            const scx = figScrX
+            const scy = figScrY + symSnap(-4.5 * scaleArtToScrY)
+            const hzScrTop = drawY
+            const hzScrBot = drawY + (scene.hzTop / Math.max(1, scene.artH)) * drawH
+            const spinBase = t * (isSuper ? 2.15 : 1.12) + pinchEnv * 3.8
+
+            // Match Sovereign's exact pixel cell size `px` inside a dedicated offscreen RGBA buffer
+            const sealCell = Math.max(px, Math.ceil((rScr * 2.86) / 352))
+            const bufRad = Math.ceil((rScr * 1.38) / sealCell) + 2
+            const bufSize = Math.max(72, Math.min(360, bufRad * 2 + 2))
+            const sealBuf = getApocSealBuffer(bufSize)
+
+            if (sealBuf) {
+                const { buf32, size: sz } = sealBuf
+                const cxI = sz >> 1
+                const cyI = sz >> 1
+                const R = rScr / sealCell
+                const Ri = Math.max(18, Math.round(R))
+                const P = APOC_SEAL_PAL
+
+                const pSet = (x: number, y: number, c: number) => {
+                    const ix = Math.round(x)
+                    const iy = Math.round(y)
+                    if (ix >= 0 && ix < sz && iy >= 0 && iy < sz) buf32[iy * sz + ix] = c
+                }
+                const pSetDither = (x: number, y: number, c: number, cov: number) => {
+                    if (cov <= 0.04) return
+                    const ix = Math.round(x)
+                    const iy = Math.round(y)
+                    if (ix < 0 || ix >= sz || iy < 0 || iy >= sz) return
+                    if (cov >= 0.96 || bayer4(ix, iy) < cov) buf32[iy * sz + ix] = c
+                }
+                const pLine = (x0: number, y0: number, x1: number, y1: number, c: number, cov = 1) => {
+                    if (cov <= 0.04) return
+                    let ix0 = Math.round(x0)
+                    let iy0 = Math.round(y0)
+                    const ix1 = Math.round(x1)
+                    const iy1 = Math.round(y1)
+                    const dx = Math.abs(ix1 - ix0)
+                    const sx = ix0 < ix1 ? 1 : -1
+                    const dy = -Math.abs(iy1 - iy0)
+                    const sy = iy0 < iy1 ? 1 : -1
+                    let err = dx + dy
+                    while (true) {
+                        pSetDither(ix0, iy0, c, cov)
+                        if (ix0 === ix1 && iy0 === iy1) break
+                        const e2 = err << 1
+                        if (e2 >= dy) {
+                            err += dy
+                            ix0 += sx
+                        }
+                        if (e2 <= dx) {
+                            err += dx
+                            iy0 += sy
+                        }
+                    }
+                }
+                const pLineOut = (x0: number, y0: number, x1: number, y1: number, c: number, cov = 1) => {
+                    if (cov <= 0.04) return
+                    pLine(x0 - 1, y0, x1 - 1, y1, P.outline, cov)
+                    pLine(x0 + 1, y0, x1 + 1, y1, P.outline, cov)
+                    pLine(x0, y0 - 1, x1, y1 - 1, P.outline, cov)
+                    pLine(x0, y0 + 1, x1, y1 + 1, P.outline, cov)
+                    pLine(x0, y0, x1, y1, c, cov)
+                }
+                const pCircle = (ox: number, oy: number, rIn: number, c: number, cov = 1) => {
+                    const r = Math.round(rIn)
+                    if (r <= 0 || cov <= 0.04) return
+                    const cx0 = Math.round(ox)
+                    const cy0 = Math.round(oy)
+                    let x = r
+                    let y = 0
+                    let err = 1 - x
+                    while (x >= y) {
+                        pSetDither(cx0 + x, cy0 + y, c, cov)
+                        pSetDither(cx0 + y, cy0 + x, c, cov)
+                        pSetDither(cx0 - y, cy0 + x, c, cov)
+                        pSetDither(cx0 - x, cy0 + y, c, cov)
+                        pSetDither(cx0 - x, cy0 - y, c, cov)
+                        pSetDither(cx0 - y, cy0 - x, c, cov)
+                        pSetDither(cx0 + y, cy0 - x, c, cov)
+                        pSetDither(cx0 + x, cy0 - y, c, cov)
+                        y++
+                        if (err < 0) {
+                            err += (y << 1) + 1
+                        } else {
+                            x--
+                            err += ((y - x) << 1) + 1
+                        }
+                    }
+                }
+                const pRing = (ox: number, oy: number, rIn: number, c: number, cov = 1, thick = false) => {
+                    const r = Math.round(rIn)
+                    if (r <= 1 || cov <= 0.04) return
+                    pCircle(ox, oy, r - 1, P.outline, cov * 0.92)
+                    pCircle(ox, oy, r + (thick ? 2 : 1), P.outline, cov * 0.92)
+                    pCircle(ox, oy, r, c, cov)
+                    if (thick) pCircle(ox, oy, r + 1, c, cov)
+                }
+                const pFillCircle = (ox: number, oy: number, rIn: number, c: number, cov = 1) => {
+                    const r = Math.round(rIn)
+                    if (r <= 0 || cov <= 0.04) return
+                    const cx0 = Math.round(ox)
+                    const cy0 = Math.round(oy)
+                    const r2 = r * r
+                    for (let dy = -r; dy <= r; dy++) {
+                        const y = cy0 + dy
+                        if (y < 0 || y >= sz) continue
+                        const dxMax = Math.floor(Math.sqrt(r2 - dy * dy))
+                        for (let dx = -dxMax; dx <= dxMax; dx++) {
+                            const x = cx0 + dx
+                            if (x < 0 || x >= sz) continue
+                            if (cov >= 0.98 || bayer4(x, y) < cov) buf32[y * sz + x] = c
+                        }
+                    }
+                }
+                const pDiamond = (ox: number, oy: number, radIn: number, fillCol: number, hiCol: number, cov = 1) => {
+                    const r = Math.max(1, Math.round(radIn))
+                    if (cov <= 0.04) return
+                    const cx0 = Math.round(ox)
+                    const cy0 = Math.round(oy)
+                    for (let dy = -(r + 1); dy <= r + 1; dy++) {
+                        const w = r + 1 - Math.abs(dy)
+                        for (let dx = -w; dx <= w; dx++) {
+                            if (Math.abs(dx) + Math.abs(dy) === r + 1) pSetDither(cx0 + dx, cy0 + dy, P.outline, cov)
+                        }
+                    }
+                    for (let dy = -r; dy <= r; dy++) {
+                        const w = r - Math.abs(dy)
+                        for (let dx = -w; dx <= w; dx++) {
+                            const isHi = hiCol !== 0 && dx <= 0 && dy <= 0 && Math.abs(dx) + Math.abs(dy) <= Math.max(1, r - 1)
+                            pSetDither(cx0 + dx, cy0 + dy, isHi ? hiCol : fillCol, cov)
+                        }
+                    }
+                }
+                const pStar4 = (ox: number, oy: number, armIn: number, col: number, coreCol: number, cov = 1) => {
+                    const arm = Math.max(1, Math.round(armIn))
+                    if (cov <= 0.04) return
+                    const cx0 = Math.round(ox)
+                    const cy0 = Math.round(oy)
+                    pSetDither(cx0, cy0, coreCol, cov)
+                    for (let s = 1; s <= arm; s++) {
+                        const sc = s === 1 && arm >= 3 ? coreCol : col
+                        pSetDither(cx0 + s, cy0, sc, cov)
+                        pSetDither(cx0 - s, cy0, sc, cov)
+                        pSetDither(cx0, cy0 + s, sc, cov)
+                        pSetDither(cx0, cy0 - s, sc, cov)
+                    }
+                }
+                const pRune = (ox: number, oy: number, idx: number, c: number, cov = 1) => {
+                    if (cov <= 0.04) return
+                    const bm = APOC_RUNE_BITMAPS[idx % APOC_RUNE_BITMAPS.length]
+                    const cx0 = Math.round(ox)
+                    const cy0 = Math.round(oy)
+                    for (let ry = 0; ry < 5; ry++) {
+                        const row = bm[ry]
+                        for (let rx = 0; rx < 5; rx++) {
+                            if (row[rx] !== "1") continue
+                            const bx0 = cx0 + rx - 2
+                            const by0 = cy0 + ry - 2
+                            pSetDither(bx0 - 1, by0, P.outline, cov)
+                            pSetDither(bx0 + 1, by0, P.outline, cov)
+                            pSetDither(bx0, by0 - 1, P.outline, cov)
+                            pSetDither(bx0, by0 + 1, P.outline, cov)
+                        }
+                    }
+                    for (let ry = 0; ry < 5; ry++) {
+                        const row = bm[ry]
+                        for (let rx = 0; rx < 5; rx++) {
+                            if (row[rx] === "1") pSetDither(cx0 + rx - 2, cy0 + ry - 2, c, cov)
+                        }
+                    }
+                }
+                const pRegPoly = (sides: number, rad: number, baseA: number, c: number, cov = 1, out = true) => {
+                    let px0 = cxI + Math.cos(baseA) * rad
+                    let py0 = cyI + Math.sin(baseA) * rad
+                    for (let k = 1; k <= sides; k++) {
+                        const a = baseA + (k / sides) * Math.PI * 2
+                        const px1 = cxI + Math.cos(a) * rad
+                        const py1 = cyI + Math.sin(a) * rad
+                        if (out) pLineOut(px0, py0, px1, py1, c, cov)
+                        else pLine(px0, py0, px1, py1, c, cov)
+                        px0 = px1
+                        py0 = py1
+                    }
+                }
+
+                // 0A. Bayer-Dithered Abyssal Gravity-Well Disc + Logarithmic Gravitational Vortex Arms (0..1.00 Ri)
+                const voidR = Ri * 0.355
+                const wellEdge = Math.ceil(Ri * 1.01)
+                const wellEdge2 = wellEdge * wellEdge
+                for (let dy = -wellEdge; dy <= wellEdge; dy++) {
+                    const y = cyI + dy
+                    if (y < 0 || y >= sz) continue
+                    const dy2 = dy * dy
+                    for (let dx = -wellEdge; dx <= wellEdge; dx++) {
+                        const d2 = dx * dx + dy2
+                        if (d2 > wellEdge2) continue
+                        const x = cxI + dx
+                        if (x < 0 || x >= sz) continue
+                        const d = Math.sqrt(d2)
+                        if (d <= voidR) {
+                            const fCore = d / Math.max(1, voidR)
+                            pSet(x, y, fCore > 0.88 ? P.wellDark : P.voidCore)
+                        } else {
+                            const fAnn = (d - voidR) / Math.max(1, wellEdge - voidR)
+                            const ang = Math.atan2(dy, dx)
+                            const swirl = Math.sin(ang * 4 - Math.log(Math.max(1, d)) * 4.2 - spinBase * 1.45)
+                            const wellCov = Math.pow(1 - fAnn, 1.08) * (0.64 + superEnv * 0.16)
+                            if (swirl > 0.62 && fAnn < 0.86) {
+                                pSetDither(x, y, swirl > 0.84 && isSuper ? P.crimson : P.swirlDeep, Math.min(0.92, wellCov * 1.15))
+                            } else if (wellCov > 0.06) {
+                                pSetDither(x, y, fAnn < 0.34 ? P.wellDark : P.wellMid, wellCov)
+                            }
+                        }
+                    }
+                }
+
+                // 0B. Precision Outer Schwarzschild Containment Crown (0.91 Ri .. 1.01 Ri) + 36 Astrometric Degree Ticks
+                const rOuter = Ri
+                const rInnerTrack = Math.max(14, Math.round(Ri * 0.90))
+                pRing(cxI, cyI, rOuter, isSuper ? P.gold : P.crimson, 0.98, true)
+                pRing(cxI, cyI, rInnerTrack, P.garnetDk, 0.94, false)
+                for (let di = 0; di < 36; di++) {
+                    const da = spinBase * 0.36 + (di / 36) * Math.PI * 2
+                    const isMaj = di % 3 === 0
+                    const r0 = isMaj ? rInnerTrack + 1 : (rOuter + rInnerTrack) * 0.5
+                    const r1 = rOuter - 1
+                    pLine(
+                        cxI + Math.cos(da) * r0,
+                        cyI + Math.sin(da) * r0,
+                        cxI + Math.cos(da) * r1,
+                        cyI + Math.sin(da) * r1,
+                        isMaj ? (di % 9 === 0 ? P.rose : P.gold) : P.plasma,
+                        isMaj ? 0.96 : 0.72
+                    )
+                }
+
+                // 0C. Interlocking 8-Point Sacred Singularity Octagram & Mid Containment Ring (0.45 Ri .. 0.72 Ri)
+                const rMid = Math.max(11, Math.round(Ri * 0.72))
+                const rInnerSeal = Math.max(8, Math.round(Ri * 0.45))
+                pRing(cxI, cyI, rMid, isSuper ? P.rose : P.plasma, 0.94, false)
+                const octRotA = spinBase * 0.42
+                const octRotB = -spinBase * 0.42 + Math.PI * 0.25
+                const polyR = rMid - 1
+                pRegPoly(4, polyR, octRotA, isSuper ? P.white : P.gold, 0.95, true)
+                pRegPoly(4, polyR, octRotB, isSuper ? P.gold : P.plasma, 0.92, true)
+                if (isSuper) {
+                    pRegPoly(4, Math.round(Ri * 0.58), -spinBase * 0.85, P.crimson, 0.78 + superEnv * 0.2, false)
+                }
+                for (let v = 0; v < 4; v++) {
+                    const va1 = octRotA + v * (Math.PI * 0.5)
+                    const va2 = octRotB + v * (Math.PI * 0.5)
+                    pDiamond(cxI + Math.cos(va1) * rMid, cyI + Math.sin(va1) * rMid, Ri > 32 ? 2 : 1, P.gold, P.white, 0.98)
+                    pDiamond(cxI + Math.cos(va2) * rMid, cyI + Math.sin(va2) * rMid, Ri > 32 ? 2 : 1, P.crimson, P.rose, 0.95)
+                }
+                pRing(cxI, cyI, rInnerSeal, isSuper ? P.gold : P.rose, 0.92, false)
+
+                // 0D. 12 Engraved Crisp 5x5 Astrophysical Singularity Glyphs (0.81 Ri) & 4 Orbiting Mini Black-Hole Seals
+                const rGlyphTrack = Ri * 0.815
+                const glyphCount = Ri >= 26 ? 12 : 8
+                for (let gi = 0; gi < glyphCount; gi++) {
+                    const ga = -spinBase * 0.52 + (gi / glyphCount) * Math.PI * 2
+                    const gx = cxI + Math.cos(ga) * rGlyphTrack
+                    const gy = cyI + Math.sin(ga) * rGlyphTrack
+                    if (gi % 3 === 0) {
+                        // Orbiting Mini Event-Horizon Sub-Seal (void disc + bright photon rim)
+                        const miniR = Ri >= 34 ? 3 : 2
+                        pFillCircle(gx, gy, miniR, P.voidCore, 0.98)
+                        pRing(gx, gy, miniR + 1, isSuper ? P.white : P.gold, 0.96, false)
+                        pSet(gx, gy, P.rose)
+                    } else {
+                        const gCol = gi % 2 === 0 ? P.gold : isSuper ? P.rose : P.plasma
+                        pRune(gx, gy, gi, gCol, 0.96)
+                    }
+                }
+
+                // 0E. Four Cardinal Gravitational-Lensing Brackets, Cardinal Clamps & Supermassive Hawking Jet Tips
+                for (let c = 0; c < 4; c++) {
+                    const baseA = (c * Math.PI) / 2 - spinBase * 0.38
+                    const span = 0.25
+                    const archR = Ri * 1.08
+                    const archSteps = Math.max(10, Math.round((archR * span * 2) / 1.1))
+                    for (let s = 0; s <= archSteps; s++) {
+                        const f = s / archSteps
+                        const a = baseA - span + span * 2 * f
+                        const env = Math.sin(f * Math.PI)
+                        const rr = archR + (1 - env) * (Ri * 0.06)
+                        const ax = cxI + Math.cos(a) * rr
+                        const ay = cyI + Math.sin(a) * rr
+                        pSet(ax, ay + 1, P.outline)
+                        pSet(ax, ay, env > 0.72 ? P.white : env > 0.36 ? P.gold : P.crimson)
+                    }
+                    const tipR = Ri * 1.14
+                    const tipX = cxI + Math.cos(baseA) * tipR
+                    const tipY = cyI + Math.sin(baseA) * tipR
+                    pDiamond(tipX, tipY, Ri >= 32 ? 2 : 1, P.crimson, P.gold, 0.98)
+                    pStar4(tipX, tipY, isSuper ? 4 : 2, P.gold, P.white, 0.98)
+                    if (isSuper) {
+                        const jetEndR = Ri * (1.20 + superEnv * 0.14)
+                        pLineOut(
+                            cxI + Math.cos(baseA) * (Ri * 1.02),
+                            cyI + Math.sin(baseA) * (Ri * 1.02),
+                            cxI + Math.cos(baseA) * jetEndR,
+                            cyI + Math.sin(baseA) * jetEndR,
+                            P.rose,
+                            0.72 + superEnv * 0.28
+                        )
+                    }
+                }
+
+                // 0F. Blazing Multi-Band Doppler-Asymmetric Photon Ring Hugging the Void Core
+                const photonR = Math.max(5, Math.round(voidR))
+                pCircle(cxI, cyI, photonR + 2, P.outline, 0.95)
+                pCircle(cxI, cyI, photonR - 1, P.voidCore, 1)
+                const photonSteps = Math.max(48, Math.round(photonR * 7))
+                for (let k = 0; k < photonSteps; k++) {
+                    const a = (k / photonSteps) * Math.PI * 2
+                    const ca = Math.cos(a)
+                    const sa = Math.sin(a)
+                    const dopp = 0.56 - Math.cos(a - spinBase * 0.45) * 0.44
+                    const pCol =
+                        dopp > 0.80
+                            ? P.white
+                            : dopp > 0.60
+                              ? P.rose
+                              : dopp > 0.40
+                                ? P.gold
+                                : dopp > 0.22
+                                  ? P.plasma
+                                  : P.crimson
+                    pSet(cxI + ca * photonR, cyI + sa * photonR, pCol)
+                    if (dopp > 0.48) {
+                        pSet(cxI + ca * (photonR + 1), cyI + sa * (photonR + 1), dopp > 0.78 ? P.gold : P.amber)
+                    }
+                }
+
+                // 0G. Dual Counter-Precessing 3D Relativistic Accretion Disk Ellipses (Back Occluded, Front Multi-Band + Orbiting Nodes)
+                const diskSpecs = [
+                    { tilt: -0.22 + Math.sin(t * 0.55) * 0.04, sq: 0.27, rxMul: 1.24, spd: 1.0, phase: 0 },
+                    { tilt: 0.26 + Math.cos(t * 0.48) * 0.04, sq: 0.24, rxMul: 1.04, spd: -1.35, phase: 1.7 },
+                ]
+                for (let di = 0; di < diskSpecs.length; di++) {
+                    const ds = diskSpecs[di]
+                    const cosT = Math.cos(ds.tilt)
+                    const sinT = Math.sin(ds.tilt)
+                    const ellRx = R * ds.rxMul
+                    const ellRy = ellRx * ds.sq
+                    const ellSteps = Math.max(72, Math.round(ellRx * 6.5))
+                    for (let k = 0; k < ellSteps; k++) {
+                        const a = (k / ellSteps) * Math.PI * 2 + spinBase * ds.spd + ds.phase
+                        const lx = Math.cos(a) * ellRx
+                        const ly = Math.sin(a) * ellRy
+                        const wx = lx * cosT - ly * sinT
+                        const wy = lx * sinT + ly * cosT
+                        const isFront = ly >= 0
+                        if (!isFront && Math.hypot(wx, wy) < voidR * 1.02) continue
+                        if (di === 1 && Math.sin(a * 4 - spinBase * ds.spd * 1.4) < -0.58) continue
+                        const dopp = Math.max(0, Math.min(1, 0.56 - (lx / Math.max(1, ellRx)) * 0.58))
+                        const eCol =
+                            dopp > 0.80
+                                ? P.white
+                                : dopp > 0.58
+                                  ? P.gold
+                                  : dopp > 0.36
+                                    ? P.plasma
+                                    : P.crimson
+                        const bx = cxI + wx
+                        const by = cyI + wy
+                        if (isFront) {
+                            pSet(bx, by + 1, P.outline)
+                            pSet(bx, by - 1, dopp > 0.50 ? P.rose : P.garnetDk)
+                            pSet(bx, by, eCol)
+                        } else {
+                            pSetDither(bx, by, eCol, 0.48 + dopp * 0.30)
+                        }
+                    }
+                    // Orbiting Relativistic Singularity Clump Nodes with tapered plasma wakes
+                    for (let nd = 0; nd < 2; nd++) {
+                        const na = spinBase * ds.spd * 1.15 + nd * Math.PI + ds.phase
+                        const lx = Math.cos(na) * ellRx
+                        const ly = Math.sin(na) * ellRy
+                        const wx = lx * cosT - ly * sinT
+                        const wy = lx * sinT + ly * cosT
+                        if (ly < 0 && Math.hypot(wx, wy) < voidR * 1.02) continue
+                        for (let tl = 1; tl <= 3; tl++) {
+                            const ta = na - ds.spd * tl * 0.09
+                            const tx = Math.cos(ta) * ellRx
+                            const ty = Math.sin(ta) * ellRy
+                            pSetDither(
+                                cxI + tx * cosT - ty * sinT,
+                                cyI + tx * sinT + ty * cosT,
+                                tl === 1 ? P.gold : P.plasma,
+                                0.85 - tl * 0.22
+                            )
+                        }
+                        pStar4(cxI + wx, cyI + wy, 1, P.gold, P.white, 0.98)
+                    }
+                }
+
+                // 0H. Contracting Gravitational Wave Ripple & Inward Hawking Suction Streaks
+                const ripP = 1 - ((t * (isSuper ? 1.35 : 0.85)) % 1)
+                const ripR = Ri * (0.42 + ripP * 0.78)
+                const ripA = Math.sin(ripP * Math.PI) * (0.46 + superEnv * 0.26)
+                if (ripA > 0.06) {
+                    pCircle(cxI, cyI, ripR, ripP < 0.28 ? P.rose : P.crimson, ripA)
+                }
+                const streakCount = isSuper ? 22 : 14
+                for (let m = 0; m < streakCount; m++) {
+                    const mp = (t * (isSuper ? 1.65 : 1.05) + m * 0.173) % 1
+                    const mA = (m / streakCount) * Math.PI * 2 + mp * 0.65 * (m % 2 === 0 ? 1 : -0.8) + spinBase * 0.25
+                    const mR = Ri * (1.28 - Math.pow(mp, 1.35) * 0.90)
+                    const mFade = Math.sin(mp * Math.PI) * (0.68 + superEnv * 0.28)
+                    pSetDither(
+                        cxI + Math.cos(mA) * mR,
+                        cyI + Math.sin(mA) * mR,
+                        mp > 0.62 ? P.rose : mp > 0.30 ? P.gold : P.plasma,
+                        mFade
+                    )
+                    pSetDither(
+                        cxI + Math.cos(mA - 0.07) * (mR + 1.8),
+                        cyI + Math.sin(mA - 0.07) * (mR + 1.8),
+                        P.garnetDk,
+                        mFade * 0.62
+                    )
+                }
+
+                // Crisp single nearest-neighbor blit aligned 1:1 to Sovereign pixel grid, clipped above horizon waterline
+                sealBuf.ctx.putImageData(sealBuf.imgData, 0, 0)
+                ctx.save()
+                ctx.beginPath()
+                ctx.rect(drawX, hzScrTop, drawW, Math.max(0, hzScrBot - hzScrTop))
+                ctx.clip()
+                ctx.imageSmoothingEnabled = false
+                ctx.globalAlpha = Math.min(1, openEnv * effAlpha)
+                const dstX = scx - cxI * sealCell
+                const dstY = scy - cyI * sealCell
+                ctx.drawImage(sealBuf.canvas, 0, 0, sz, sz, dstX, dstY, sz * sealCell, sz * sealCell)
+                ctx.restore()
+            }
+        }
+    }
 
     captureAuraSil = recordAuraSil
 
@@ -51066,10 +51881,11 @@ function drawBloodSkyCreature(
         }
     }
 
-    // 1B2. SOVEREIGN APOCALYPSE & SCYTHE JUDGEMENT: Abyssal Void Eclipse Core, Triple-Ring Void Judgment Mandala, 12-Point Star Matrix & Void Ash Rain!
+    // 1B2. SOVEREIGN SCYTHE JUDGEMENT: Abyssal Void Eclipse Core, Triple-Ring Void Judgment Mandala, 12-Point Star Matrix & Void Ash Rain!
+    // (sovereign_apocalypse now renders its dedicated HD Schwarzschild Event-Horizon Singularity Seal behind the figure in drawHdFloatingFigureOverlay)
     if (
         life.encounterActive &&
-        (ekAura === "sovereign_apocalypse" || ekAura === "sovereign_scythe_judgement") &&
+        ekAura === "sovereign_scythe_judgement" &&
         euAura >= 0.06 &&
         euAura < 0.94 &&
         !figureHiddenInRift
@@ -62056,6 +62872,7 @@ export default function PixelArtNight(props: any) {
         onBloodTransitionComplete,
         onToggleBloodMoon,
         onResetToNight,
+        onIncursionSpaceChange,
         hideSprites: hideSpritesProp,
         style,
     } = props
@@ -62064,6 +62881,7 @@ export default function PixelArtNight(props: any) {
     const rootRef = useRef<HTMLDivElement>(null)
     const canvasRef = useRef<HTMLCanvasElement>(null)
     const voidRiftSyncRef = useRef<VoidRiftSyncState>(createInitialVoidRiftSyncState())
+    const [incursionSpaceActive, setIncursionSpaceActive] = useState(false)
     const moonVariantOverrideRef = useRef<"normal" | "blood" | null>(null)
     const prevVariantPropRef = useRef(variant)
     const moonToggleForceAnimRef = useRef(false)
@@ -62087,6 +62905,7 @@ export default function PixelArtNight(props: any) {
         onBloodTransitionComplete,
         onToggleBloodMoon,
         onResetToNight,
+        onIncursionSpaceChange,
         hideSprites: hideSpritesProp,
         advanced: props.advanced,
     }
@@ -62803,6 +63622,18 @@ export default function PixelArtNight(props: any) {
         let raf = 0
         let isInViewport = false
         let isPageVisible = typeof document !== "undefined" ? !document.hidden : true
+        let incursionSpaceReported = false
+        let fastVigW = -1
+        let fastVigH = -1
+        let fastVigA = -1
+        let fastVigGrad: CanvasGradient | null = null
+
+        const syncIncursionSpace = (next: boolean) => {
+            if (next === incursionSpaceReported) return
+            incursionSpaceReported = next
+            setIncursionSpaceActive(next)
+            liveRef.current?.onIncursionSpaceChange?.(next)
+        }
 
         const stopLoop = () => {
             if (raf) {
@@ -63123,11 +63954,12 @@ export default function PixelArtNight(props: any) {
                 skyLife.encounterActive &&
                 skyLife.encounterKind === "sovereign_incursion"
             ) {
-                const incCurEu = remapIncursionEu(Math.max(0, Math.min(1, skyLife.encounterAge / Math.max(0.5, skyLife.encounterDur))))
+                    const incCurEu = remapIncursionEu(Math.max(0, Math.min(1, skyLife.encounterAge / Math.max(0.5, skyLife.encounterDur))))
                 if (incCurEu >= 0.215 && incCurEu < 0.962) {
                     const incPrevEuFast = incCurEu
                     skyLife.encounterAge += realDt
                     const incEuFast = remapIncursionEu(Math.max(0, Math.min(1, skyLife.encounterAge / Math.max(0.5, skyLife.encounterDur))))
+                    syncIncursionSpace(incEuFast < 0.960)
                     const brinkTremor = incEuFast >= 0.245 && incEuFast < 0.375 ? 0.40 + ((incEuFast - 0.245) / 0.130) * 0.65 : 0
                     const whiteoutPunch = incEuFast >= 0.365 && incEuFast < 0.592 ? (incEuFast < 0.525 ? 1.25 : 1.25 * Math.max(0, 1 - (incEuFast - 0.525) / 0.067)) : 0
                     const riftSnap = incEuFast >= 0.938 && incEuFast < 0.968 ? 0.85 * (1 - (incEuFast - 0.938) / 0.030) : 0
@@ -63190,11 +64022,17 @@ export default function PixelArtNight(props: any) {
 
                     if (adv.vignette > 0) {
                         const vigA = Math.min(0.88, (adv.vignette / 100) * 0.85)
-                        const rV = Math.sqrt(cwF * cwF + chF * chF) / 2
-                        const gV = ctx.createRadialGradient(cwF / 2, chF / 2, rV * 0.35, cwF / 2, chF / 2, rV)
-                        gV.addColorStop(0, "rgba(0,0,0,0)")
-                        gV.addColorStop(1, `rgba(0,0,0,${vigA})`)
-                        ctx.fillStyle = gV
+                        if (!fastVigGrad || fastVigW !== cwF || fastVigH !== chF || fastVigA !== vigA) {
+                            const rV = Math.sqrt(cwF * cwF + chF * chF) / 2
+                            const gV = ctx.createRadialGradient(cwF / 2, chF / 2, rV * 0.35, cwF / 2, chF / 2, rV)
+                            gV.addColorStop(0, "rgba(0,0,0,0)")
+                            gV.addColorStop(1, `rgba(0,0,0,${vigA})`)
+                            fastVigGrad = gV
+                            fastVigW = cwF
+                            fastVigH = chF
+                            fastVigA = vigA
+                        }
+                        ctx.fillStyle = fastVigGrad
                         ctx.fillRect(0, 0, cwF, chF)
                     }
 
@@ -63228,6 +64066,7 @@ export default function PixelArtNight(props: any) {
                     return
                 }
             }
+            syncIncursionSpace(false)
 
             if (!scene.isDay) {
                 skyLife.nextMeteorIn -= realDt
@@ -69133,7 +69972,10 @@ export default function PixelArtNight(props: any) {
             (entries) => {
                 isInViewport = entries[0]?.isIntersecting ?? false
                 if (isInViewport) startLoop()
-                else stopLoop()
+                else {
+                    syncIncursionSpace(false)
+                    stopLoop()
+                }
             },
             { threshold: 0 }
         )
@@ -69153,6 +69995,7 @@ export default function PixelArtNight(props: any) {
         }
 
         return () => {
+            syncIncursionSpace(false)
             stopLoop()
             io.disconnect()
             document.removeEventListener("visibilitychange", onVisibility)
@@ -69191,7 +70034,7 @@ export default function PixelArtNight(props: any) {
                     imageRendering: "pixelated",
                 }}
             />
-            <VoidDebrisOverlay stateRef={voidRiftSyncRef} />
+            <VoidDebrisOverlay stateRef={voidRiftSyncRef} suspended={incursionSpaceActive} />
         </div>
     )
 }

@@ -2340,6 +2340,8 @@ export default function App() {
     }
   };
 
+  const lenisLoopCtrlRef = useRef<{ pause: () => void; resume: () => void } | null>(null);
+
   useEffect(() => {
     const isMobile = typeof window !== "undefined" && (
       window.innerWidth < 768 ||
@@ -2386,11 +2388,34 @@ export default function App() {
       wasAtBottom = isAtBottom;
     });
 
-    let rafId: number;
+    let rafId = 0;
+    let isLenisLoopPaused = false;
     function raf(time: number) {
+      if (isLenisLoopPaused) {
+        rafId = 0;
+        return;
+      }
       lenis.raf(time);
       rafId = requestAnimationFrame(raf);
     }
+    lenisLoopCtrlRef.current = {
+      pause: () => {
+        isLenisLoopPaused = true;
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        lenis.stop();
+      },
+      resume: () => {
+        if (!isLenisLoopPaused) return;
+        isLenisLoopPaused = false;
+        lenis.start();
+        if (!rafId) {
+          rafId = requestAnimationFrame(raf);
+        }
+      },
+    };
     rafId = requestAnimationFrame(raf);
 
     // Prevent browser from restoring scroll position on reload
@@ -2399,9 +2424,10 @@ export default function App() {
     }
 
     return () => {
+      lenisLoopCtrlRef.current = null;
       lenis.destroy();
       lenisRef.current = null;
-      cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);
 
@@ -2571,6 +2597,20 @@ export default function App() {
   const [hasPlayedBloodTransition, setHasPlayedBloodTransition] = useState(false);
   const [isFooterUiHidden, setIsFooterUiHidden] = useState(false);
   const [hoveredFooterZone, setHoveredFooterZone] = useState<"coords" | "socials" | "nav" | null>(null);
+  const [isIncursionSpaceActive, setIsIncursionSpaceActive] = useState(false);
+  const handleIncursionSpaceChange = useCallback((active: boolean) => {
+    setIsIncursionSpaceActive(active);
+  }, []);
+
+  useEffect(() => {
+    if (isIncursionSpaceActive) {
+      lenisLoopCtrlRef.current?.pause();
+      setHoveredFooterZone(null);
+    } else {
+      lenisLoopCtrlRef.current?.resume();
+    }
+  }, [isIncursionSpaceActive]);
+
   const curvedMenuClosedAtRef = useRef(0);
   const prevCurvedMenuOpenRef = useRef(isCurvedMenuOpen);
 
@@ -3326,7 +3366,7 @@ export default function App() {
 
 
       {/* Desktop Vertical Scroll Progress Bar (aligned to left, similar to photo) */}
-      {!isCurvedMenuOpen && (
+      {!isCurvedMenuOpen && !isIncursionSpaceActive && (
         <Suspense fallback={null}>
           <VerticalScrollProgress
             activeSection={activeSection}
@@ -3352,10 +3392,10 @@ export default function App() {
         id="hero-nav-button"
         className={`fixed top-6 right-6 md:top-8 md:right-8 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           menuButtonHasHighZ ? "z-[120]" : "z-50"
-        } ${isFooterLanded ? "opacity-0 pointer-events-none invisible" : "opacity-100 pointer-events-auto visible"}`}
+        } ${isFooterLanded || isIncursionSpaceActive ? "opacity-0 pointer-events-none invisible" : "opacity-100 pointer-events-auto visible"}`}
       >
         {/* Pixel-stepped retro UI navigation trigger */}
-        <div className={isFooterLanded ? "pointer-events-none" : "pointer-events-auto"}>
+        <div className={isFooterLanded || isIncursionSpaceActive ? "pointer-events-none" : "pointer-events-auto"}>
           {(() => {
             const isButtonLight = isCurvedMenuOpen ? !isDarkMode : isDarkMode;
             return (
@@ -3437,7 +3477,10 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      <main className="relative z-10 w-full">
+      <main
+        className="relative z-10 w-full"
+        style={isIncursionSpaceActive ? { visibility: "hidden", pointerEvents: "none" } : undefined}
+      >
             <section
               ref={heroContainerRef}
               id="home"
@@ -3450,7 +3493,7 @@ export default function App() {
             {/* Real-time Collaborative Multi-Cursor Multiplier Effect on Hero Elements */}
             <CollaborativeHeroCursors
               onComplete={handleHeroAnimComplete}
-              paused={!isHomeAlive || isCurvedMenuOpen || isGameOverOpen}
+              paused={!isHomeAlive || isCurvedMenuOpen || isGameOverOpen || isIncursionSpaceActive}
             />
 
             <motion.div
@@ -3469,7 +3512,7 @@ export default function App() {
                 visible={!isHeroAnimating}
                 isDarkMode={isDarkMode}
                 isDancing={false}
-                paused={!isHeroInteractiveVisible || isCurvedMenuOpen || isGameOverOpen}
+                paused={!isHeroInteractiveVisible || isCurvedMenuOpen || isGameOverOpen || isIncursionSpaceActive}
               />
             </motion.div>
 
@@ -3930,6 +3973,7 @@ export default function App() {
                 onBloodTransitionComplete={() => setHasPlayedBloodTransition(true)}
                 onToggleBloodMoon={toggleAlwaysBloodMoon}
                 onResetToNight={resetBloodMoonToNight}
+                onIncursionSpaceChange={handleIncursionSpaceChange}
                 style={{ minWidth: 0, minHeight: 0, width: "100%", height: "100%" }}
               />
             </Suspense>
@@ -3938,8 +3982,9 @@ export default function App() {
 
         {/* Subtle top gradient scrim so footer navigation remains razor-sharp over sky */}
         <div
+          style={isIncursionSpaceActive ? { visibility: "hidden", pointerEvents: "none" } : undefined}
           className={`absolute top-0 left-0 right-0 h-44 bg-gradient-to-b pointer-events-none z-[1] transition-all duration-500 ${
-            !isFooterUiHidden || hoveredFooterZone !== null ? "opacity-100" : "opacity-0"
+            !isIncursionSpaceActive && (!isFooterUiHidden || hoveredFooterZone !== null) ? "opacity-100" : "opacity-0"
           } ${
             isDarkMode
               ? "from-black/60 via-black/25 to-transparent"
@@ -3948,7 +3993,10 @@ export default function App() {
         />
 
         {/* Top Drawer Header & Grid Area */}
-        <div className="relative z-10 w-full flex flex-col pointer-events-none">
+        <div
+          style={isIncursionSpaceActive ? { visibility: "hidden", pointerEvents: "none" } : undefined}
+          className="relative z-10 w-full flex flex-col pointer-events-none"
+        >
           {/* Top Grid Area with Multi-Column Links */}
           <div className="w-full flex flex-row justify-between flex-wrap gap-y-10 md:grid md:grid-cols-3 md:gap-y-0 md:gap-x-12 text-sm md:text-base font-mono pointer-events-none">
           {/* Column 1 & 2 Wrapper */}
@@ -4717,7 +4765,7 @@ export default function App() {
       </AnimatePresence>
 
       <AnimatePresence>
-        {isScrolled && !isFooterLanded && !isMobilePortraitOpen && (
+        {isScrolled && !isFooterLanded && !isMobilePortraitOpen && !isIncursionSpaceActive && (
           <motion.button
             initial={{ opacity: 0, scale: 0.8, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}

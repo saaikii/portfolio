@@ -355,7 +355,7 @@ interface ParticleSimBuffers {
     rotVel: Float32Array
 }
 
-function VoidDebrisPoints({ stateRef }: { stateRef: React.RefObject<VoidRiftSyncState> }) {
+function VoidDebrisPoints({ stateRef, suspended = false }: { stateRef: React.RefObject<VoidRiftSyncState>; suspended?: boolean }) {
     const pointsRef = useRef<THREE.Points>(null)
     const shockMeshRef = useRef<THREE.Mesh>(null)
     const beamMeshRef = useRef<THREE.Mesh>(null)
@@ -499,6 +499,7 @@ function VoidDebrisPoints({ stateRef }: { stateRef: React.RefObject<VoidRiftSync
 
     // Dedicated useFrame animation loop for inward spiral suction AND explosive outward Void detonation
     useFrame((state, rawDelta) => {
+        if (suspended) return
         const points = pointsRef.current
         const shockMesh = shockMeshRef.current
         const beamMesh = beamMeshRef.current
@@ -672,7 +673,13 @@ function VoidDebrisPoints({ stateRef }: { stateRef: React.RefObject<VoidRiftSync
     )
 }
 
-export function VoidDebrisOverlay({ stateRef }: { stateRef: React.RefObject<VoidRiftSyncState> }) {
+export function VoidDebrisOverlay({
+    stateRef,
+    suspended = false,
+}: {
+    stateRef: React.RefObject<VoidRiftSyncState>
+    suspended?: boolean
+}) {
     const isSoftwareGl = useMemo(() => detectSoftwareWebGL(), [])
 
     return (
@@ -682,9 +689,11 @@ export function VoidDebrisOverlay({ stateRef }: { stateRef: React.RefObject<Void
                 inset: 0,
                 pointerEvents: "none",
                 zIndex: 2,
+                display: suspended ? "none" : "block",
             }}
         >
             <Canvas
+                frameloop={suspended ? "never" : "always"}
                 dpr={isSoftwareGl ? 1 : [1, 2]}
                 camera={{ position: [0, 0, 10], fov: 45, near: 0.1, far: 100 }}
                 gl={{
@@ -697,7 +706,7 @@ export function VoidDebrisOverlay({ stateRef }: { stateRef: React.RefObject<Void
                 }}
                 style={{ width: "100%", height: "100%", display: "block", pointerEvents: "none" }}
             >
-                <VoidDebrisPoints stateRef={stateRef} />
+                <VoidDebrisPoints stateRef={stateRef} suspended={suspended} />
             </Canvas>
         </div>
     )
