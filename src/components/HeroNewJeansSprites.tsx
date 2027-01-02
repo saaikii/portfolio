@@ -46,6 +46,10 @@ type MainFrameName =
 type HairPhysicsFrameName =
   | "rest"
   | "lift"
+  | "breezeL1"
+  | "breezeL2"
+  | "breezeR1"
+  | "breezeR2"
   | "swayL"
   | "swayR"
   | "glide"
@@ -468,6 +472,7 @@ interface FramePose {
   bodyDx: number;
   bodyDy: number;
   eyeMode: "open" | "blink" | "happy";
+  glance?: -1 | 0 | 1;
   armMode:
     | "down"
     | "wide"
@@ -530,7 +535,20 @@ function drawBackHairPhysics(
     hairState === "climb" ||
     hairState === "dive";
 
-  const swayDir = hairState === "swayL" ? -1 : hairState === "swayR" ? 1 : 0;
+  const swayDir =
+    hairState === "swayL"
+      ? -1
+      : hairState === "swayR"
+        ? 1
+        : hairState === "breezeL2"
+          ? -0.48
+          : hairState === "breezeR2"
+            ? 0.48
+            : hairState === "breezeL1"
+              ? -0.22
+              : hairState === "breezeR1"
+                ? 0.22
+                : 0;
   const isLift = hairState === "lift";
   const wave = hairState === "flyA" ? 1.5 : hairState === "flyB" ? -1.5 : 0;
   const vSlope = hairState === "climb" ? 3.2 : hairState === "dive" ? -3.0 : 0;
@@ -848,6 +866,374 @@ function drawBackHairPhysics(
 
   g.outlineOpaque("O");
   return g;
+}
+
+interface FluidHairCrownSpec {
+  cy: number;
+  rx: number;
+  ry: number;
+}
+
+const FLUID_HAIR_CROWNS: Record<MemberSpec["id"], FluidHairCrownSpec> = {
+  haerin: { cy: 21.0, rx: 19.0, ry: 11.0 },
+  hanni: { cy: 20.2, rx: 17.6, ry: 9.6 },
+  minji: { cy: 20.6, rx: 19.2, ry: 11.0 },
+  danielle: { cy: 20.2, rx: 18.5, ry: 10.2 },
+  hyein: { cy: 20.4, rx: 18.6, ry: 10.2 },
+};
+
+const HANNI_TAIL_SPINE: readonly [number, number, number][] = [
+  [14.5, -11.5, 3.8],
+  [22.0, -12.2, 5.2],
+  [27.0, -0.5, 5.3],
+  [27.8, 11.5, 4.2],
+  [25.5, 18.2, 2.5],
+  [31.2, 21.8, 0.55],
+];
+
+const HYEIN_PONY_SPINE: readonly [number, number, number][] = [
+  [2.5, -14.2, 4.8],
+  [12.5, -17.6, 5.7],
+  [22.0, -10.5, 5.3],
+  [25.2, 2.0, 4.3],
+  [29.0, 8.5, 2.5],
+  [33.2, 7.6, 0.65],
+];
+
+function evalCatmullRom3(
+  pts: readonly [number, number, number][],
+  u: number
+): [number, number, number] {
+  const n = pts.length;
+  const scaled = Math.max(0, Math.min(1, u)) * (n - 1);
+  const i = Math.min(n - 2, Math.floor(scaled));
+  const t = scaled - i;
+  const t2 = t * t;
+  const t3 = t2 * t;
+  const p0 = pts[Math.max(0, i - 1)];
+  const p1 = pts[i];
+  const p2 = pts[i + 1];
+  const p3 = pts[Math.min(n - 1, i + 2)];
+
+  const interp = (a: number, b: number, c: number, d: number) =>
+    0.5 *
+    (2 * b +
+      (-a + c) * t +
+      (2 * a - 5 * b + 4 * c - d) * t2 +
+      (-a + 3 * b - 3 * c + d) * t3);
+
+  return [
+    interp(p0[0], p1[0], p2[0], p3[0]),
+    interp(p0[1], p1[1], p2[1], p3[1]),
+    Math.max(0.4, interp(p0[2], p1[2], p2[2], p3[2])),
+  ];
+}
+
+function buildSplineRibbonPath(
+  samples: ReadonlyArray<{ x: number; y: number; r: number }>
+): { poly: string; sheen: string } {
+  const m = samples.length;
+  const leftPts: string[] = [];
+  const rightPts: string[] = [];
+  const sheenPts: string[] = [];
+
+  for (let i = 0; i < m; i++) {
+    const prev = samples[Math.max(0, i - 1)];
+    const cur = samples[i];
+    const next = samples[Math.min(m - 1, i + 1)];
+    const tx = next.x - prev.x;
+    const ty = next.y - prev.y;
+    const len = Math.max(0.001, Math.hypot(tx, ty));
+    const nx = -ty / len;
+    const ny = tx / len;
+
+    leftPts.push(`${(cur.x + nx * cur.r).toFixed(2)} ${(cur.y + ny * cur.r).toFixed(2)}`);
+    rightPts.push(`${(cur.x - nx * cur.r).toFixed(2)} ${(cur.y - ny * cur.r).toFixed(2)}`);
+    if (i >= 1 && i <= Math.floor(m * 0.72)) {
+      sheenPts.push(
+        `${(cur.x + nx * cur.r * 0.25).toFixed(2)} ${(cur.y + ny * cur.r * 0.25).toFixed(2)}`
+      );
+    }
+  }
+
+  const poly = `M${leftPts[0]} L${leftPts.slice(1).join(" L")} L${rightPts.reverse().join(" L")} Z`;
+  const sheen = sheenPts.length > 1 ? `M${sheenPts[0]} L${sheenPts.slice(1).join(" L")}` : "";
+  return { poly, sheen };
+}
+
+interface FluidHairPathsResult {
+  fillD: string;
+  sheenD: string;
+  clipLTransform?: string;
+  clipRTransform?: string;
+}
+
+function computeFluidHairPaths(
+  memberId: MemberSpec["id"],
+  clock: number,
+  idx: number,
+  lagX: number
+): FluidHairPathsResult {
+  const hx = 35.5;
+  const hy = 25.0;
+  const p = idx * 1.45;
+  const lagPush = lagX * 1.45;
+
+  const clothWave = (u: number, phaseOff = 0, freqMul = 1, ampMul = 1): number => {
+    const env = u * u * 0.84 + u * 0.16;
+    const primary = Math.sin(clock * 2.45 * freqMul - u * 2.75 + p + phaseOff) * 2.05;
+    const secondary = Math.sin(clock * 1.18 * freqMul - u * 1.7 + p * 1.6 + phaseOff * 0.7) * 0.95;
+    const shimmer = Math.sin(clock * 3.8 * freqMul - u * 4.2 + p * 0.8 + phaseOff) * 0.32;
+    return (primary + secondary + shimmer) * env * ampMul + lagPush * env;
+  };
+
+  if (memberId === "haerin") {
+    const steps = 12;
+    const leftPts: string[] = [];
+    const rightPts: string[] = [];
+    const sheenL: string[] = [];
+    const sheenR: string[] = [];
+
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const y = 22.5 + u * 31.8;
+      const w = clothWave(u);
+      const flare = Math.sin(clock * 2.1 - u * 2.3 + p) * 0.45 * (u * u * 0.8 + u * 0.2);
+      const hw = 18.8 + u * 5.6 + flare;
+      const cx = hx + w;
+      leftPts.push(`${(cx - hw).toFixed(2)} ${y.toFixed(2)}`);
+      rightPts.push(`${(cx + hw).toFixed(2)} ${y.toFixed(2)}`);
+      if (i >= 2 && i <= 10) {
+        sheenL.push(`${(cx - hw + 1.8).toFixed(2)} ${y.toFixed(2)}`);
+        sheenR.push(`${(cx + hw - 1.8).toFixed(2)} ${y.toFixed(2)}`);
+      }
+    }
+
+    const w1 = clothWave(1.0);
+    const wNotch = clothWave(0.84);
+    const cx1 = hx + w1;
+    const cxN = hx + wNotch;
+    const bY = 54.3;
+    const rip = (k: number) => Math.sin(clock * 2.85 - 2.6 + p + k * 0.6) * 0.42;
+
+    const hemPts = [
+      `${(cx1 - 21.6).toFixed(2)} ${(bY + rip(-2)).toFixed(2)}`,
+      `${(cxN - 19.6).toFixed(2)} ${(bY - 4.4).toFixed(2)}`,
+      `${(cx1 - 17.6).toFixed(2)} ${(bY + rip(-1)).toFixed(2)}`,
+      `${(cx1 - 15.6).toFixed(2)} ${(bY + rip(-0.5)).toFixed(2)}`,
+      `${(cxN - 13.8).toFixed(2)} ${(bY - 4.8).toFixed(2)}`,
+      `${(cx1 - 11.8).toFixed(2)} ${(bY + rip(0)).toFixed(2)}`,
+      `${cx1.toFixed(2)} ${(bY - 0.25 + rip(0.5)).toFixed(2)}`,
+      `${(cx1 + 11.8).toFixed(2)} ${(bY + rip(1)).toFixed(2)}`,
+      `${(cxN + 13.8).toFixed(2)} ${(bY - 4.8).toFixed(2)}`,
+      `${(cx1 + 15.6).toFixed(2)} ${(bY + rip(1.5)).toFixed(2)}`,
+      `${(cx1 + 17.6).toFixed(2)} ${(bY + rip(2)).toFixed(2)}`,
+      `${(cxN + 19.6).toFixed(2)} ${(bY - 4.4).toFixed(2)}`,
+      `${(cx1 + 21.6).toFixed(2)} ${(bY + rip(2.5)).toFixed(2)}`,
+    ];
+
+    const fillD = `M${leftPts[0]} L${leftPts.slice(1).join(" L")} L${hemPts.join(" L")} L${rightPts.reverse().join(" L")} Z`;
+    const sheenD = `M${sheenL[0]} L${sheenL.slice(1).join(" L")} M${sheenR[0]} L${sheenR.slice(1).join(" L")}`;
+    return { fillD, sheenD };
+  }
+
+  if (memberId === "minji") {
+    const steps = 11;
+    const leftPts: string[] = [];
+    const rightPts: string[] = [];
+    const sheenL: string[] = [];
+    const sheenR: string[] = [];
+
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const y = 22.0 + u * 25.0;
+      const w = clothWave(u);
+      const flare = Math.sin(clock * 2.0 - u * 2.2 + p) * 0.4 * (u * u * 0.8 + u * 0.2);
+      const hw = 18.8 + u * 5.2 + flare;
+      const cx = hx + w;
+      leftPts.push(`${(cx - hw).toFixed(2)} ${y.toFixed(2)}`);
+      rightPts.push(`${(cx + hw).toFixed(2)} ${y.toFixed(2)}`);
+      if (i >= 2 && i <= 9) {
+        sheenL.push(`${(cx - hw + 1.6).toFixed(2)} ${y.toFixed(2)}`);
+        sheenR.push(`${(cx + hw - 1.6).toFixed(2)} ${y.toFixed(2)}`);
+      }
+    }
+
+    const w1 = clothWave(1.0);
+    const wMid = clothWave(0.82);
+    const cx1 = hx + w1;
+    const cxM = hx + wMid;
+    const tw = (k: number) => Math.sin(clock * 2.95 - 2.9 + p + k * 0.55) * 0.82;
+    const ty = (k: number) => Math.cos(clock * 2.4 - 2.4 + p + k * 0.55) * 0.35;
+
+    const hemPts = [
+      `${(cx1 - 26.8 + tw(-2)).toFixed(2)} ${(52.8 + ty(-2)).toFixed(2)}`,
+      `${(cxM - 22.8).toFixed(2)} 47.4`,
+      `${(cx1 - 20.6 + tw(-1)).toFixed(2)} ${(55.2 + ty(-1)).toFixed(2)}`,
+      `${(cxM - 16.2).toFixed(2)} 47.6`,
+      `${(cx1 - 12.8 + tw(0)).toFixed(2)} ${(54.0 + ty(0)).toFixed(2)}`,
+      `${(cxM - 8.2).toFixed(2)} 46.8`,
+      `${cxM.toFixed(2)} 46.0`,
+      `${(cxM + 8.2).toFixed(2)} 46.8`,
+      `${(cx1 + 12.8 + tw(1)).toFixed(2)} ${(54.0 + ty(1)).toFixed(2)}`,
+      `${(cxM + 16.2).toFixed(2)} 47.6`,
+      `${(cx1 + 20.6 + tw(2)).toFixed(2)} ${(55.2 + ty(2)).toFixed(2)}`,
+      `${(cxM + 22.8).toFixed(2)} 47.4`,
+      `${(cx1 + 26.8 + tw(3)).toFixed(2)} ${(52.8 + ty(3)).toFixed(2)}`,
+    ];
+
+    const fillD = `M${leftPts[0]} L${leftPts.slice(1).join(" L")} L${hemPts.join(" L")} L${rightPts.reverse().join(" L")} Z`;
+    const topSheenY = 14.4 + Math.sin(clock * 1.9 + p) * 0.2;
+    const sheenD = `M${sheenL[0]} L${sheenL.slice(1).join(" L")} M${sheenR[0]} L${sheenR.slice(1).join(" L")} M${(hx - 14.0).toFixed(2)} ${topSheenY.toFixed(2)} Q${(hx - 10.0).toFixed(2)} ${(topSheenY - 2.2).toFixed(2)} ${(hx - 6.5).toFixed(2)} ${(topSheenY - 1.5).toFixed(2)} M${(hx + 6.5).toFixed(2)} ${(topSheenY - 1.5).toFixed(2)} Q${(hx + 10.0).toFixed(2)} ${(topSheenY - 2.2).toFixed(2)} ${(hx + 14.0).toFixed(2)} ${topSheenY.toFixed(2)}`;
+    return { fillD, sheenD };
+  }
+
+  if (memberId === "hanni") {
+    const polys: string[] = [];
+    const sheens: string[] = [];
+    let clipLTransform = "translate(18.7 12.4) translate(-36 -32)";
+    let clipRTransform = "translate(52.3 12.4) translate(-36 -32)";
+    const numSamples = 15;
+
+    for (const side of [-1, 1] as const) {
+      const samples: Array<{ x: number; y: number; r: number }> = [];
+      const sidePhase = side * 0.55;
+      for (let i = 0; i < numSamples; i++) {
+        const u = i / (numSamples - 1);
+        const [lx, ly, lr] = evalCatmullRom3(HANNI_TAIL_SPINE, u);
+        const env = u * u * 0.85 + u * 0.15;
+        const dx = clothWave(u, sidePhase, 1.0, 1.08);
+        const dy = Math.cos(clock * 2.15 - u * 2.5 + p + sidePhase) * 0.72 * env;
+        samples.push({
+          x: hx + side * lx + dx,
+          y: hy + ly + dy,
+          r: lr,
+        });
+      }
+      const { poly, sheen } = buildSplineRibbonPath(samples);
+      polys.push(poly);
+      if (sheen) sheens.push(sheen);
+
+      const anchor = samples[2];
+      const clipDeg = (samples[3].x - samples[1].x) * 0.9;
+      const tr = `translate(${anchor.x.toFixed(2)} ${(anchor.y - 0.6).toFixed(2)}) rotate(${clipDeg.toFixed(2)}) translate(-36 -32)`;
+      if (side === -1) clipLTransform = tr;
+      else clipRTransform = tr;
+    }
+
+    return {
+      fillD: polys.join(" "),
+      sheenD: sheens.join(" "),
+      clipLTransform,
+      clipRTransform,
+    };
+  }
+
+  if (memberId === "hyein") {
+    const numSamples = 16;
+    const samples: Array<{ x: number; y: number; r: number }> = [];
+
+    for (let i = 0; i < numSamples; i++) {
+      const u = i / (numSamples - 1);
+      const [lx, ly, lr] = evalCatmullRom3(HYEIN_PONY_SPINE, u);
+      const [nxPrevX, nxPrevY] = evalCatmullRom3(HYEIN_PONY_SPINE, Math.max(0, u - 0.04));
+      const [nxNextX, nxNextY] = evalCatmullRom3(HYEIN_PONY_SPINE, Math.min(1, u + 0.04));
+      const tx = nxNextX - nxPrevX;
+      const ty = nxNextY - nxPrevY;
+      const len = Math.max(0.001, Math.hypot(tx, ty));
+      const nrmX = -ty / len;
+      const nrmY = tx / len;
+
+      const env = u * u * 0.86 + u * 0.14;
+      const wNorm =
+        (Math.sin(clock * 2.6 - u * 3.1 + p) * 2.25 +
+          Math.sin(clock * 1.28 - u * 1.95 + p * 1.5) * 1.0 +
+          Math.sin(clock * 3.95 - u * 4.3 + p * 0.8) * 0.35) *
+        env;
+      const dy = Math.cos(clock * 2.2 - u * 2.4 + p) * 0.55 * env;
+
+      samples.push({
+        x: hx + lx + nrmX * wNorm + lagPush * env,
+        y: hy + ly + nrmY * wNorm + dy,
+        r: lr,
+      });
+    }
+
+    const { poly, sheen } = buildSplineRibbonPath(samples);
+    const clipAnchor = samples[1];
+    const clipDeg = (samples[2].y - samples[0].y) * 1.1;
+    const clipRTransform = `translate(${(clipAnchor.x - 1.2).toFixed(2)} ${(clipAnchor.y - 1.0).toFixed(2)}) rotate(${clipDeg.toFixed(2)}) translate(-36 -32)`;
+    return {
+      fillD: poly,
+      sheenD: sheen,
+      clipRTransform,
+    };
+  }
+
+  // Danielle: soft spring-buoyant puffy twin space buns pivoted cleanly at temple attachments
+  const bunWaveL = Math.sin(clock * 2.45 - 0.55 + p) * 2.9 + lagPush * 1.8;
+  const bunWaveR = Math.sin(clock * 2.45 - 0.95 + p) * 2.9 + lagPush * 1.8;
+  const bunYWaveL = Math.cos(clock * 2.45 - 0.55 + p) * 0.45;
+  const bunYWaveR = Math.cos(clock * 2.45 - 0.95 + p) * 0.45;
+  return {
+    fillD: "",
+    sheenD: "",
+    clipLTransform: `translate(${(21.5 + lagPush * 0.45).toFixed(2)} ${(14.5 + bunYWaveL).toFixed(2)}) rotate(${bunWaveL.toFixed(2)}) translate(-21.5 -14.5)`,
+    clipRTransform: `translate(${(49.5 + lagPush * 0.45).toFixed(2)} ${(14.5 + bunYWaveR).toFixed(2)}) rotate(${bunWaveR.toFixed(2)}) translate(-49.5 -14.5)`,
+  };
+}
+
+function buildFluidHairAccessories(
+  memberId: MemberSpec["id"]
+): { leftGrid: string[] | null; rightGrid: string[] | null } {
+  if (memberId === "hanni") {
+    const left = new PixelGrid();
+    drawPixelButterfly(left, 36, 32, "Y");
+    drawPixelButterfly(left, 36 - 3.8, 32 + 2.8, "T");
+    drawPixelButterfly(left, 36 + 2.2, 32 + 3.4, "R");
+    left.outlineOpaque("O");
+
+    const right = new PixelGrid();
+    drawPixelButterfly(right, 36, 32, "R");
+    drawPixelButterfly(right, 36 + 3.8, 32 + 2.8, "Y");
+    drawPixelButterfly(right, 36 - 2.2, 32 + 3.4, "T");
+    right.outlineOpaque("O");
+    return { leftGrid: left.toRows(), rightGrid: right.toRows() };
+  }
+
+  if (memberId === "hyein") {
+    const right = new PixelGrid();
+    drawPixelButterfly(right, 36, 32, "B");
+    right.outlineOpaque("O");
+    return { leftGrid: null, rightGrid: right.toRows() };
+  }
+
+  if (memberId === "danielle") {
+    const hx = 35.5;
+    const hy = 25.0;
+    const left = new PixelGrid();
+    const lx = hx - 15.8;
+    const by = hy - 12.5;
+    left.fillCircle(lx, by, 5.4, "H");
+    left.fillCircle(lx - 2.0, by - 3.4, 3.6, "H");
+    left.fillCircle(lx - 4.6, by + 0.5, 3.4, "H");
+    left.drawStroke(lx - 1.6, by - 3.8, lx + 2.0, by - 3.8, 0.85, "h");
+    left.drawStroke(lx - 3.8, by - 1.2, lx - 5.2, by + 1.2, 0.65, "h");
+    left.outlineOpaque("O");
+
+    const right = new PixelGrid();
+    const rx = hx + 15.8;
+    right.fillCircle(rx, by, 5.4, "H");
+    right.fillCircle(rx + 2.0, by - 3.4, 3.6, "H");
+    right.fillCircle(rx + 4.6, by + 0.5, 3.4, "H");
+    right.drawStroke(rx - 1.6, by - 3.8, rx + 2.0, by - 3.8, 0.85, "h");
+    right.drawStroke(rx + 3.8, by - 1.2, rx + 5.2, by + 1.2, 0.65, "h");
+    right.outlineOpaque("O");
+
+    return { leftGrid: left.toRows(), rightGrid: right.toRows() };
+  }
+
+  return { leftGrid: null, rightGrid: null };
 }
 
 function drawBodyLayer(
@@ -1177,29 +1563,41 @@ function drawHeadAndFace(
   } else {
     const scleraSet = new Set(["W"]);
     const pupilSet = new Set(["E"]);
+    const glanceDir = pose.glance ?? 0;
+    const glanceX = glanceDir * 1.65;
+    const glanceY = glanceDir !== 0 ? -0.25 : 0;
     for (const side of [-1, 1] as const) {
       const ex = side < 0 ? eyeLx : eyeRx;
       // Outer crisp black socket & bright white sclera
       g.fillEllipse(ex, ey, 7.2, 6.8, "O");
       g.fillEllipse(ex, ey, 5.9, 5.5, "W");
-      // Rich colored iris crescent shifted toward nose bridge
-      const irisCx = ex - side * 1.4;
-      g.fillEllipseClipped(irisCx, ey, 5.1, 5.1, "I", scleraSet);
+      // Rich colored iris crescent shifted toward nose bridge + optional glance offset
+      const irisCx = ex - side * 1.4 + glanceX;
+      g.fillEllipseClipped(irisCx, ey + glanceY, 5.1, 5.1, "I", scleraSet);
       // Curved luminous inner-iris rim accent
-      g.set(ex - side * 4.2, ey - 2.6, "l");
-      g.set(ex - side * 4.4, ey - 1.6, "l");
-      g.set(ex - side * 4.2, ey + 2.6, "l");
+      const rimPts: Array<[number, number]> = [
+        [ex - side * 4.2 + glanceX * 0.7, ey - 2.6 + glanceY],
+        [ex - side * 4.4 + glanceX * 0.7, ey - 1.6 + glanceY],
+        [ex - side * 4.2 + glanceX * 0.7, ey + 2.6 + glanceY],
+      ];
+      for (const [rx0, ry0] of rimPts) {
+        if (glanceDir === 0 || g.get(rx0, ry0) === "I") {
+          g.set(rx0, ry0, "l");
+        }
+      }
       // Giant jet-black PPG pupil
-      const pupilCx = ex - side * 2.4;
-      g.fillEllipseClipped(pupilCx, ey + 0.1, 3.7, 4.0, "E", new Set(["I", "l", "W"]));
+      const pupilCx = ex - side * 2.4 + glanceX;
+      g.fillEllipseClipped(pupilCx, ey + 0.1 + glanceY, 3.7, 4.0, "E", new Set(["I", "l", "W"]));
       // Crisp round upper-inner white catchlight
-      g.fillEllipseClipped(pupilCx + side * 0.55, ey - 1.5, 1.3, 1.3, "e", pupilSet);
+      g.fillEllipseClipped(pupilCx + side * 0.55, ey - 1.5 + glanceY, 1.3, 1.3, "e", pupilSet);
 
       // Danielle: Iconic Bubbles-style triple starry glints + 3 outer curved eyelashes + 2 lower lashes!
       if (memberId === "danielle") {
-        g.fillEllipseClipped(pupilCx - side * 1.15, ey + 2.0, 0.82, 0.82, "e", pupilSet);
-        g.fillEllipseClipped(pupilCx + side * 0.9, ey + 2.3, 0.68, 0.68, "e", pupilSet);
-        g.set(ex - side * 3.8, ey + 1.8, "l");
+        g.fillEllipseClipped(pupilCx - side * 1.15, ey + 2.0 + glanceY, 0.82, 0.82, "e", pupilSet);
+        g.fillEllipseClipped(pupilCx + side * 0.9, ey + 2.3 + glanceY, 0.68, 0.68, "e", pupilSet);
+        if (glanceDir === 0 || g.get(ex - side * 3.8 + glanceX * 0.7, ey + 1.8 + glanceY) === "I") {
+          g.set(ex - side * 3.8 + glanceX * 0.7, ey + 1.8 + glanceY, "l");
+        }
         for (let lIdx = 0; lIdx < 3; lIdx++) {
           const ly0 = ey + 0.7 + lIdx * 1.65;
           const lx0 = ex + side * (6.2 - lIdx * 0.6);
@@ -1575,6 +1973,9 @@ interface IdleArticulatedLayers {
   torso: string[];
   headOpen: string[];
   headBlink: string[];
+  headGlanceL: string[];
+  headGlanceR: string[];
+  headHappy: string[];
   isFolded: boolean;
 }
 
@@ -1605,7 +2006,7 @@ function renderIdleArticulatedLayers(
     return g.toRows();
   };
 
-  // Independent arms: tucked neatly behind the dress (or snugly in front for Danielle's folded pose)
+  // Personality-tuned arms: tucked cleanly behind torso (or cozily clasped in front for Danielle)
   const buildArm = (side: -1 | 1): string[] => {
     const g = new PixelGrid();
     if (isFolded) {
@@ -1616,6 +2017,78 @@ function renderIdleArticulatedLayers(
         ],
         "K"
       );
+      g.outlineOpaque("O");
+      // Keep crisp mitten center crease on upper folded layer
+      if (side === 1) {
+        g.set(bx, by + 15.6, "O");
+        g.set(bx, by + 16.6, "O");
+        g.set(bx, by + 17.5, "O");
+      }
+    } else if (memberId === "hanni") {
+      // Hanni: cheerful lifted poise arms
+      g.drawPolyline(
+        [
+          [bx + side * 5.0, by + 15.0, 2.35],
+          [bx + side * 12.2, by + 15.0, 2.5],
+          [bx + side * 14.8, by + 14.8, 2.65],
+        ],
+        "K"
+      );
+      g.outlineOpaque("O");
+    } else if (memberId === "haerin") {
+      // Haerin: cool composed kitty poise (subtly asymmetric relaxed right arm)
+      if (side === -1) {
+        g.drawPolyline(
+          [
+            [bx - 4.8, by + 15.2, 2.35],
+            [bx - 12.0, by + 16.8, 2.5],
+            [bx - 14.2, by + 18.0, 2.6],
+          ],
+          "K"
+        );
+      } else {
+        g.drawPolyline(
+          [
+            [bx + 4.8, by + 15.2, 2.35],
+            [bx + 11.4, by + 17.8, 2.45],
+            [bx + 13.0, by + 19.8, 2.6],
+          ],
+          "K"
+        );
+      }
+      g.outlineOpaque("O");
+    } else if (memberId === "minji") {
+      // Minji: confident balanced sweep
+      g.drawPolyline(
+        [
+          [bx + side * 4.8, by + 15.2, 2.35],
+          [bx + side * 11.6, by + 17.4, 2.5],
+          [bx + side * 13.6, by + 19.2, 2.6],
+        ],
+        "K"
+      );
+      g.outlineOpaque("O");
+    } else if (memberId === "hyein") {
+      // Hyein: playful maknae asymmetry (left relaxed low, right buoyant poise)
+      if (side === -1) {
+        g.drawPolyline(
+          [
+            [bx - 4.8, by + 15.2, 2.35],
+            [bx - 11.0, by + 18.2, 2.45],
+            [bx - 12.6, by + 20.6, 2.6],
+          ],
+          "K"
+        );
+      } else {
+        g.drawPolyline(
+          [
+            [bx + 4.8, by + 15.0, 2.35],
+            [bx + 12.0, by + 15.8, 2.5],
+            [bx + 14.4, by + 16.2, 2.65],
+          ],
+          "K"
+        );
+      }
       g.outlineOpaque("O");
     } else {
       g.drawPolyline(
@@ -1647,24 +2120,24 @@ function renderIdleArticulatedLayers(
     torsoGrid.set(bx + 4, by + 13, "A");
   }
 
-  // Head + front hair/clips (open eyes & natural blink)
+  // Head + front hair/clips (open, blink, left/right glances, happy micro-smile)
   const basePose: FramePose = {
     headDx: 0,
     headDy: 0,
     bodyDx: 0,
     bodyDy: 0,
     eyeMode: "open",
+    glance: 0,
     armMode: isFolded ? "folded" : "wide",
     legMode: "stand",
   };
-  const headOpenGrid = new PixelGrid();
-  headOpenGrid.compositeFrom(drawHeadAndFace(memberId, cx, cy, basePose));
-  headOpenGrid.compositeFrom(drawFrontHairAndClips(memberId, cx, cy, basePose));
-
-  const blinkPose: FramePose = { ...basePose, eyeMode: "blink" };
-  const headBlinkGrid = new PixelGrid();
-  headBlinkGrid.compositeFrom(drawHeadAndFace(memberId, cx, cy, blinkPose));
-  headBlinkGrid.compositeFrom(drawFrontHairAndClips(memberId, cx, cy, blinkPose));
+  const renderHeadVariant = (poseOverride: Partial<FramePose>): string[] => {
+    const p: FramePose = { ...basePose, ...poseOverride };
+    const hg = new PixelGrid();
+    hg.compositeFrom(drawHeadAndFace(memberId, cx, cy, p));
+    hg.compositeFrom(drawFrontHairAndClips(memberId, cx, cy, p));
+    return hg.toRows();
+  };
 
   return {
     leftLeg: buildLeg(-1),
@@ -1672,8 +2145,11 @@ function renderIdleArticulatedLayers(
     leftArm: buildArm(-1),
     rightArm: buildArm(1),
     torso: torsoGrid.toRows(),
-    headOpen: headOpenGrid.toRows(),
-    headBlink: headBlinkGrid.toRows(),
+    headOpen: renderHeadVariant({ eyeMode: "open", glance: 0 }),
+    headBlink: renderHeadVariant({ eyeMode: "blink", glance: 0 }),
+    headGlanceL: renderHeadVariant({ eyeMode: "open", glance: -1 }),
+    headGlanceR: renderHeadVariant({ eyeMode: "open", glance: 1 }),
+    headHappy: renderHeadVariant({ eyeMode: "happy", glance: 0 }),
     isFolded,
   };
 }
@@ -1824,6 +2300,10 @@ function buildMemberArtFrames(member: MemberSpec): {
   const backHairFrames: Record<HairPhysicsFrameName, string[]> = {
     rest: renderBackHairFrame(member.id, "rest"),
     lift: renderBackHairFrame(member.id, "lift"),
+    breezeL1: renderBackHairFrame(member.id, "breezeL1"),
+    breezeL2: renderBackHairFrame(member.id, "breezeL2"),
+    breezeR1: renderBackHairFrame(member.id, "breezeR1"),
+    breezeR2: renderBackHairFrame(member.id, "breezeR2"),
     swayL: renderBackHairFrame(member.id, "swayL"),
     swayR: renderBackHairFrame(member.id, "swayR"),
     glide: renderBackHairFrame(member.id, "glide"),
@@ -1838,35 +2318,118 @@ function buildMemberArtFrames(member: MemberSpec): {
   return { mainFrames, backHairFrames, idleLayers };
 }
 
+const RENDER_LAYER_ORDER: Record<string, number> = {
+  K: 1,
+  d: 2,
+  m: 3,
+  A: 4,
+  a: 5,
+  H: 6,
+  s: 7,
+  h: 8,
+  Y: 9,
+  T: 10,
+  R: 11,
+  B: 12,
+  P: 13,
+  W: 14,
+  I: 15,
+  l: 16,
+  E: 17,
+  e: 18,
+  O: 19,
+};
+
 function renderRects(grid: string[], palette: Record<string, string>): React.ReactNode[] {
-  const rects: React.ReactNode[] = [];
-  for (let y = 0; y < grid.length; y++) {
+  const rows = grid.length;
+  const cols = grid[0]?.length ?? 0;
+  if (rows === 0 || cols === 0) return [];
+
+  const getRank = (ch: string): number => {
+    const known = RENDER_LAYER_ORDER[ch];
+    return known !== undefined ? known : 100 + ch.charCodeAt(0);
+  };
+
+  const visited: boolean[][] = Array.from({ length: rows }, () =>
+    new Array<boolean>(cols).fill(false)
+  );
+  const pathsByColor = new Map<string, { rank: number; parts: string[] }>();
+
+  for (let y = 0; y < rows; y++) {
     const row = grid[y];
-    let x = 0;
-    while (x < row.length) {
+    for (let x = 0; x < cols; x++) {
+      if (visited[y][x]) continue;
       const ch = row[x];
-      if (ch !== "." && palette[ch]) {
-        let span = 1;
-        while (x + span < row.length && row[x + span] === ch) {
-          span++;
-        }
-        rects.push(
-          <rect
-            key={`${x}-${y}`}
-            x={x}
-            y={y}
-            width={span}
-            height={1}
-            fill={palette[ch]}
-          />
-        );
-        x += span;
-      } else {
-        x++;
+      if (!ch || ch === "." || !palette[ch]) continue;
+
+      // Expand maximally right on row y, then maximally downward across matching unvisited rows
+      let w = 1;
+      while (x + w < cols && !visited[y][x + w] && row[x + w] === ch) {
+        w++;
       }
+
+      let h = 1;
+      outer: while (y + h < rows) {
+        const nextRow = grid[y + h];
+        for (let xx = x; xx < x + w; xx++) {
+          if (visited[y + h][xx] || nextRow[xx] !== ch) {
+            break outer;
+          }
+        }
+        h++;
+      }
+
+      for (let yy = y; yy < y + h; yy++) {
+        for (let xx = x; xx < x + w; xx++) {
+          visited[yy][xx] = true;
+        }
+      }
+
+      const myRank = getRank(ch);
+
+      // Compute tiny seam-sealing under-bleed ONLY into opaque neighbors drawn after (or matching) this color.
+      // Edges touching transparent cells keep exact 0 pad so outer pixel silhouettes remain razor-sharp.
+      const edgePad = (
+        hasNeighbor: boolean,
+        getCell: (i: number) => string | undefined,
+        len: number
+      ): number => {
+        if (!hasNeighbor) return 0;
+        let sameOnly = true;
+        for (let i = 0; i < len; i++) {
+          const nb = getCell(i);
+          if (!nb || nb === "." || !palette[nb]) return 0;
+          const nbRank = getRank(nb);
+          if (nbRank < myRank) return 0;
+          if (nb !== ch) sameOnly = false;
+        }
+        return sameOnly ? 0.04 : 0.08;
+      };
+
+      const padL = edgePad(x > 0, (i) => grid[y + i]?.[x - 1], h);
+      const padR = edgePad(x + w < cols, (i) => grid[y + i]?.[x + w], h);
+      const padT = edgePad(y > 0, (i) => grid[y - 1]?.[x + i], w);
+      const padB = edgePad(y + h < rows, (i) => grid[y + h]?.[x + i], w);
+
+      const rx = +(x - padL).toFixed(2);
+      const ry = +(y - padT).toFixed(2);
+      const rw = +(w + padL + padR).toFixed(2);
+      const rh = +(h + padT + padB).toFixed(2);
+
+      let entry = pathsByColor.get(ch);
+      if (!entry) {
+        entry = { rank: myRank, parts: [] };
+        pathsByColor.set(ch, entry);
+      }
+      entry.parts.push(`M${rx} ${ry}h${rw}v${rh}h${-rw}z`);
     }
   }
-  return rects;
+
+  return Array.from(pathsByColor.entries())
+    .sort((a, b) => a[1].rank - b[1].rank)
+    .map(([ch, entry]) => (
+      <path key={ch} d={entry.parts.join("")} fill={palette[ch]} />
+    ));
 }
 
 interface FloatingNote {
@@ -1957,6 +2520,21 @@ function smootherstep01(u: number): number {
   return c * c * c * (c * (c * 6 - 15) + 10);
 }
 
+type IdleExprName = "open" | "glanceL" | "glanceR" | "happy";
+
+const MEMBER_IDLE_MOTION = [
+  // haerin: cool, silky kitty float
+  { omega: 1.38, ampY: 1.85, driftX: 2.3, driftFreq: 0.62, armRot: 2.4, legRot: 2.0, headTilt: 1.45, torsoTilt: 0.85 },
+  // hanni: bright, bubbly rhythmic float
+  { omega: 1.62, ampY: 2.25, driftX: 2.9, driftFreq: 0.74, armRot: 3.3, legRot: 2.7, headTilt: 1.9, torsoTilt: 1.15 },
+  // minji: calm, poised balanced float
+  { omega: 1.32, ampY: 1.75, driftX: 2.1, driftFreq: 0.56, armRot: 2.1, legRot: 1.8, headTilt: 1.3, torsoTilt: 0.8 },
+  // danielle: gentle dreamy cozy float (clasped arms)
+  { omega: 1.48, ampY: 2.05, driftX: 2.5, driftFreq: 0.66, armRot: 0.85, legRot: 2.2, headTilt: 1.85, torsoTilt: 1.0 },
+  // hyein: tall buoyant carefree float
+  { omega: 1.52, ampY: 2.15, driftX: 2.7, driftFreq: 0.69, armRot: 2.9, legRot: 2.5, headTilt: 1.65, torsoTilt: 1.05 },
+] as const;
+
 interface MemberRuntime {
   phase: "waiting" | "entering" | "idle" | "flying" | "dancing" | "encounter";
   x: number;
@@ -1985,6 +2563,10 @@ interface MemberRuntime {
   roamCooldown: number;
   blinkCooldown: number;
   isBlinking: boolean;
+  doubleBlinkPending: boolean;
+  idleExpr: IdleExprName;
+  idleExprCooldown: number;
+  idleExprRemaining: number;
   hopY: number;
   hopVel: number;
   happyUntil: number;
@@ -2015,13 +2597,19 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
   const trackRef = useRef<HTMLDivElement | null>(null);
   const trailCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const hairSvgRefs = useRef<(SVGSVGElement | null)[]>([]);
-  const leftLegRefs = useRef<(SVGSVGElement | null)[]>([]);
-  const rightLegRefs = useRef<(SVGSVGElement | null)[]>([]);
-  const leftArmRefs = useRef<(SVGSVGElement | null)[]>([]);
-  const rightArmRefs = useRef<(SVGSVGElement | null)[]>([]);
-  const torsoRefs = useRef<(SVGSVGElement | null)[]>([]);
-  const headRefs = useRef<(SVGSVGElement | null)[]>([]);
+  const bodyGroupRefs = useRef<(SVGGElement | null)[]>([]);
+  const hairSvgRefs = useRef<(SVGGElement | null)[]>([]);
+  const fluidHairOutlineRefs = useRef<(SVGPathElement | null)[]>([]);
+  const fluidHairFillRefs = useRef<(SVGPathElement | null)[]>([]);
+  const fluidHairSheenRefs = useRef<(SVGPathElement | null)[]>([]);
+  const fluidHairClipLRefs = useRef<(SVGGElement | null)[]>([]);
+  const fluidHairClipRRefs = useRef<(SVGGElement | null)[]>([]);
+  const leftLegRefs = useRef<(SVGGElement | null)[]>([]);
+  const rightLegRefs = useRef<(SVGGElement | null)[]>([]);
+  const leftArmRefs = useRef<(SVGGElement | null)[]>([]);
+  const rightArmRefs = useRef<(SVGGElement | null)[]>([]);
+  const torsoRefs = useRef<(SVGGElement | null)[]>([]);
+  const headRefs = useRef<(SVGGElement | null)[]>([]);
   const shadowRefs = useRef<(HTMLDivElement | null)[]>([]);
   const isDancingRef = useRef(isDancing);
   const isPausedRef = useRef(paused);
@@ -2038,6 +2626,9 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
   );
   const [facingsByMember, setFacingsByMember] = useState<(1 | -1)[]>(() =>
     MEMBERS.map((m) => (m.entrySide === "left" ? 1 : -1))
+  );
+  const [idleExprsByMember, setIdleExprsByMember] = useState<IdleExprName[]>(() =>
+    MEMBERS.map(() => "open")
   );
   const [activeHoverId, setActiveHoverId] = useState<string | null>(null);
   const [emotesByMember, setEmotesByMember] = useState<(EmoteBurst | null)[]>(() =>
@@ -2128,6 +2719,10 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
       const backHairSvgNodes: Record<HairPhysicsFrameName, React.ReactNode[]> = {
         rest: renderRects(backHairFrames.rest, palette),
         lift: renderRects(backHairFrames.lift, palette),
+        breezeL1: renderRects(backHairFrames.breezeL1, palette),
+        breezeL2: renderRects(backHairFrames.breezeL2, palette),
+        breezeR1: renderRects(backHairFrames.breezeR1, palette),
+        breezeR2: renderRects(backHairFrames.breezeR2, palette),
         swayL: renderRects(backHairFrames.swayL, palette),
         swayR: renderRects(backHairFrames.swayR, palette),
         glide: renderRects(backHairFrames.glide, palette),
@@ -2160,7 +2755,26 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
         torso: renderRects(idleLayers.torso, palette),
         headOpen: renderRects(idleLayers.headOpen, palette),
         headBlink: renderRects(idleLayers.headBlink, palette),
+        headGlanceL: renderRects(idleLayers.headGlanceL, palette),
+        headGlanceR: renderRects(idleLayers.headGlanceR, palette),
+        headHappy: renderRects(idleLayers.headHappy, palette),
         isFolded: idleLayers.isFolded,
+      };
+
+      const idleAccGrids = buildFluidHairAccessories(member.id);
+      const fluidInitial = computeFluidHairPaths(member.id, 0, MEMBERS.indexOf(member), 0);
+      const fluidHairAssets = {
+        crown: FLUID_HAIR_CROWNS[member.id],
+        inkHex: palette.O,
+        hairHex: palette.H,
+        sheenHex: palette.h,
+        bunsBehindCrown: member.id === "danielle",
+        leftAccNodes: idleAccGrids.leftGrid ? renderRects(idleAccGrids.leftGrid, palette) : null,
+        rightAccNodes: idleAccGrids.rightGrid ? renderRects(idleAccGrids.rightGrid, palette) : null,
+        initialFillD: fluidInitial.fillD,
+        initialSheenD: fluidInitial.sheenD,
+        initialClipLTransform: fluidInitial.clipLTransform,
+        initialClipRTransform: fluidInitial.clipRTransform,
       };
 
       return {
@@ -2168,6 +2782,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
         mainSvgNodes,
         backHairSvgNodes,
         idleLayerNodes,
+        fluidHairAssets,
         bunnyIconNodes,
         heartNodes,
         singleNoteNodes,
@@ -2205,6 +2820,10 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
       roamCooldown: 1.3 + idx * 0.65,
       blinkCooldown: 1.5 + idx * 0.6,
       isBlinking: false,
+      doubleBlinkPending: false,
+      idleExpr: "open",
+      idleExprCooldown: 3.2 + idx * 0.9,
+      idleExprRemaining: 0,
       hopY: 0,
       hopVel: 0,
       happyUntil: 0,
@@ -2234,8 +2853,8 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
       const width = trackRef.current?.clientWidth || window.innerWidth || 1024;
       const height = trackRef.current?.clientHeight || window.innerHeight || 768;
       const isDesktop = width >= 768;
-      const spriteWidth = isDesktop ? 114 : 88;
-      const spriteHeight = isDesktop ? 101 : 78;
+      const spriteWidth = isDesktop ? 108 : 90;
+      const spriteHeight = isDesktop ? 96 : 80;
       const padX = Math.max(20, Math.min(54, width * 0.04));
       const minX = padX;
       const maxX = Math.max(minX + 60, width - spriteWidth - padX);
@@ -2339,11 +2958,13 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
     const initialFacings: (1 | -1)[] = MEMBERS.map((m) =>
       m.entrySide === "left" ? 1 : -1
     );
+    const initialIdleExprs: IdleExprName[] = MEMBERS.map(() => "open");
     const initialEntered: boolean[] = MEMBERS.map(() => false);
 
     setMainFramesByMember(initialMainFrames);
     setHairFramesByMember(initialHairFrames);
     setFacingsByMember(initialFacings);
+    setIdleExprsByMember(initialIdleExprs);
     setEnteredByMember(initialEntered);
 
     const trailCoreColors = MEMBERS.map((m) => mixHexWithWhite(m.pastelHex, 0.56));
@@ -2385,6 +3006,10 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
       rt.roamCooldown = 1.4 + idx * 0.65;
       rt.blinkCooldown = 1.4 + idx * 0.5;
       rt.isBlinking = false;
+      rt.doubleBlinkPending = false;
+      rt.idleExpr = "open";
+      rt.idleExprCooldown = 3.0 + idx * 0.95;
+      rt.idleExprRemaining = 0;
       rt.hopY = 0;
       rt.hopVel = 0;
       rt.happyUntil = 0;
@@ -2622,19 +3247,34 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
         const el = itemRefs.current[idx];
         const hairEl = hairSvgRefs.current[idx];
         const shadowEl = shadowRefs.current[idx];
+        const prof = MEMBER_IDLE_MOTION[idx] ?? MEMBER_IDLE_MOTION[0];
 
-        // Calm, dreamy weightless levitation matching the footer figure (no bouncing, no wobble)
-        const omega = 1.45;
-        const phase = clock * omega + idx * 1.25;
-        const breathWave = Math.sin(phase);
-        const headFollowWave = Math.sin(phase - 0.35);
-        const leftArmWave = Math.sin(phase - 0.72);
-        const rightArmWave = Math.sin(phase - 1.2);
-        const backHairWave = Math.sin(phase - 0.55);
-        const legDriftWave = Math.sin(clock * 1.02 + idx * 1.45);
+        // Individualized zero-gravity figure-8 levitation & secondary overlapping limb motion
+        const phase = clock * prof.omega + idx * 1.25;
+        const breathWave = Math.sin(phase) + Math.sin(phase * 0.5 + 0.7) * 0.18;
+        const headFollowWave = Math.sin(phase - 0.42);
+        const headSwayWave = Math.sin(clock * (prof.omega * 0.5) + idx * 2.1);
+        const leftArmWave = Math.sin(phase - 0.75);
+        const isFoldedArm = MEMBERS[idx].id === "danielle";
+        const rightArmWave = isFoldedArm ? leftArmWave : Math.sin(phase - 1.18);
+        const backHairWave = Math.sin(phase - 0.58);
+        const legDriftWave = Math.sin(clock * (prof.omega * 0.72) + idx * 1.45);
+        const legAltWave = Math.sin(clock * (prof.omega * 0.72) + idx * 1.45 + 0.85);
 
-        const idleHoverY = breathWave * 1.45;
-        const idleHoverVy = Math.cos(phase) * 1.45 * omega;
+        const dFreqA = prof.driftFreq;
+        const dFreqB = prof.driftFreq * 0.47;
+        const idleHoverX =
+          Math.sin(clock * dFreqA + idx * 1.9) * prof.driftX +
+          Math.sin(clock * dFreqB + idx * 0.8) * (prof.driftX * 0.35);
+        const idleHoverVx =
+          Math.cos(clock * dFreqA + idx * 1.9) * prof.driftX * dFreqA +
+          Math.cos(clock * dFreqB + idx * 0.8) * (prof.driftX * 0.35) * dFreqB;
+
+        const idleHoverY = breathWave * prof.ampY;
+        const idleHoverVy =
+          (Math.cos(phase) * prof.omega +
+            Math.cos(phase * 0.5 + 0.7) * (prof.omega * 0.09)) *
+          prof.ampY;
 
         const flightWaveY = Math.sin(clock * 3.0 + idx * 1.4) * 1.9;
         const flightWaveVy = Math.cos(clock * 3.0 + idx * 1.4) * 1.9 * 3.0;
@@ -2650,30 +3290,92 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
             : 0;
         const flyWeight = dancingNow && rt.phase === "dancing" ? 0.25 : 1 - wIdle;
 
+        const hoverX = idleHoverX * wIdle;
         const hoverY = idleHoverY * wIdle + flightWaveY * flyWeight + danceLift;
 
-        rt.hoverVx = 0;
+        rt.hoverVx = idleHoverVx * wIdle;
         rt.hoverVy = idleHoverVy * wIdle + flightWaveVy * flyWeight;
 
-        const totalX = rt.x;
+        const totalX = rt.x + hoverX;
         const totalY = rt.y + rt.hopY + hoverY;
-        // Pure upright posture at idle (rotation smoothly returns to 0deg after flying)
-        const visualPitch = rt.pitchDeg;
+        // Subtle weightless air-current bank happens inside the SVG body group so idle never forces DOM layer rotation blur
+        const idleBankDeg = Math.max(-1.05, Math.min(1.05, idleHoverVx * 0.14)) * wIdle;
+        const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
+        const isSettledIdle = wIdle >= 0.96 && Math.abs(rt.pitchDeg) < 0.05;
+        const domX = isSettledIdle ? Math.round(totalX * dpr) / dpr : totalX;
+        const domY = isSettledIdle ? Math.round(totalY * dpr) / dpr : totalY;
+        const pxToSvg = GRID_WIDTH / spriteWidth;
 
         if (el) {
-          el.style.transform = `translate3d(${totalX.toFixed(3)}px, ${totalY.toFixed(3)}px, 0) rotate(${visualPitch.toFixed(3)}deg)`;
+          el.style.transform = isSettledIdle
+            ? `translate(${domX}px, ${domY}px)`
+            : `translate3d(${domX.toFixed(3)}px, ${domY.toFixed(3)}px, 0) rotate(${rt.pitchDeg.toFixed(3)}deg)`;
         }
+
+        const bodyGroupEl = bodyGroupRefs.current[idx];
+        if (bodyGroupEl) {
+          if (Math.abs(idleBankDeg) > 0.01) {
+            bodyGroupEl.setAttribute(
+              "transform",
+              `translate(36 32) rotate(${idleBankDeg.toFixed(3)}) translate(-36 -32)`
+            );
+          } else {
+            bodyGroupEl.removeAttribute("transform");
+          }
+        }
+
+        // Articulated limb suspension with shoulder/hip/neck SVG <g> joint rotation & secondary follow-through
+        const armAmp = (isFoldedArm ? 0.36 : 0.72) * pxToSvg;
+        const torsoTiltDeg = headSwayWave * prof.torsoTilt * wIdle;
+        const headTiltDeg =
+          (Math.sin(clock * (prof.omega * 0.5) - 0.45 + idx * 2.1) * prof.headTilt +
+            Math.max(-0.6, Math.min(0.6, idleHoverVx * 0.12))) *
+          wIdle;
+        const headDx = headSwayWave * 0.22 * wIdle * pxToSvg;
+        const headDy = headFollowWave * 0.48 * wIdle * pxToSvg;
 
         if (hairEl) {
-          // Calm upright vertical lag during idle — zero rotation wobble
-          const flyHairDeg = Math.max(-3.0, Math.min(3.0, -rt.hairLagX * 1.15)) * (1 - wIdle);
-          const idleHairY = backHairWave * 0.42 * wIdle;
-          hairEl.style.transform = `translate3d(${rt.hairLagX.toFixed(3)}px, ${(rt.hairLagY + idleHairY).toFixed(3)}px, 0) rotate(${flyHairDeg.toFixed(3)}deg) scaleX(${rt.hairScaleX})`;
+          const isFluidIdle = rt.hairFrame === "rest";
+          if (isFluidIdle) {
+            // Crown stays locked cleanly behind head while lower hair ripples at 60fps with continuous traveling cloth waves
+            const fluid = computeFluidHairPaths(
+              MEMBERS[idx].id,
+              clock,
+              idx,
+              rt.hairLagX * pxToSvg
+            );
+            const crownTx = rt.hairLagX * pxToSvg * 0.45 + headDx * 0.92;
+            const crownTy = rt.hairLagY * pxToSvg * 0.65 + headDy * 0.94;
+            hairEl.setAttribute(
+              "transform",
+              `translate(${crownTx.toFixed(3)} ${crownTy.toFixed(3)})`
+            );
+            const outlinePathEl = fluidHairOutlineRefs.current[idx];
+            const fillPathEl = fluidHairFillRefs.current[idx];
+            const sheenPathEl = fluidHairSheenRefs.current[idx];
+            const clipLEl = fluidHairClipLRefs.current[idx];
+            const clipREl = fluidHairClipRRefs.current[idx];
+            if (outlinePathEl) outlinePathEl.setAttribute("d", fluid.fillD);
+            if (fillPathEl) fillPathEl.setAttribute("d", fluid.fillD);
+            if (sheenPathEl) sheenPathEl.setAttribute("d", fluid.sheenD);
+            if (clipLEl && fluid.clipLTransform) {
+              clipLEl.setAttribute("transform", fluid.clipLTransform);
+            }
+            if (clipREl && fluid.clipRTransform) {
+              clipREl.setAttribute("transform", fluid.clipRTransform);
+            }
+          } else {
+            // Wind-swept high-speed flight / dance hair lag in SVG 72x64 units
+            const flyHairDeg = Math.max(-3.0, Math.min(3.0, -rt.hairLagX * 1.15)) * (1 - wIdle);
+            const hairTx = rt.hairLagX * pxToSvg;
+            const hairTy = rt.hairLagY * pxToSvg;
+            hairEl.setAttribute(
+              "transform",
+              `translate(${(36 + hairTx).toFixed(3)} ${(25 + hairTy).toFixed(3)}) rotate(${flyHairDeg.toFixed(3)}) scale(${rt.hairScaleX} 1) translate(-36 -25)`
+            );
+          }
         }
 
-        // Subtle articulated limb suspension matching getIdleFloatMotion in the footer figure (zero bounce)
-        const isFoldedArm = MEMBERS[idx].id === "danielle";
-        const armAmp = isFoldedArm ? 0.32 : 0.68;
         const leftLegEl = leftLegRefs.current[idx];
         const rightLegEl = rightLegRefs.current[idx];
         const leftArmEl = leftArmRefs.current[idx];
@@ -2682,23 +3384,56 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
         const headEl = headRefs.current[idx];
 
         if (leftLegEl) {
-          leftLegEl.style.transform = `translate3d(0, ${(legDriftWave * 0.68 * wIdle).toFixed(3)}px, 0)`;
+          const legRot = legDriftWave * prof.legRot * wIdle;
+          const legDy = legDriftWave * 0.62 * wIdle * pxToSvg;
+          leftLegEl.setAttribute(
+            "transform",
+            `translate(31.68 ${(48 + legDy).toFixed(3)}) rotate(${legRot.toFixed(3)}) translate(-31.68 -48)`
+          );
         }
         if (rightLegEl) {
-          rightLegEl.style.transform = `translate3d(0, ${(-legDriftWave * 0.58 * wIdle).toFixed(3)}px, 0)`;
+          const legRot = -legAltWave * prof.legRot * 0.9 * wIdle;
+          const legDy = -legAltWave * 0.54 * wIdle * pxToSvg;
+          rightLegEl.setAttribute(
+            "transform",
+            `translate(39.31 ${(48 + legDy).toFixed(3)}) rotate(${legRot.toFixed(3)}) translate(-39.31 -48)`
+          );
         }
+        const armPivotLX = isFoldedArm ? 35.5 : 29.88;
+        const armPivotRX = isFoldedArm ? 35.5 : 41.18;
+        const armPivotY = isFoldedArm ? 41.28 : 40.19;
         if (leftArmEl) {
-          leftArmEl.style.transform = `translate3d(0, ${(leftArmWave * armAmp * wIdle).toFixed(3)}px, 0)`;
+          const armRot = isFoldedArm ? torsoTiltDeg * 0.65 : -leftArmWave * prof.armRot * wIdle;
+          const armDy = leftArmWave * armAmp * wIdle;
+          leftArmEl.setAttribute(
+            "transform",
+            `translate(${armPivotLX} ${(armPivotY + armDy).toFixed(3)}) rotate(${armRot.toFixed(3)}) translate(${-armPivotLX} ${-armPivotY})`
+          );
         }
         if (rightArmEl) {
-          rightArmEl.style.transform = `translate3d(0, ${(rightArmWave * armAmp * wIdle).toFixed(3)}px, 0)`;
+          const armRot = isFoldedArm ? torsoTiltDeg * 0.65 : rightArmWave * prof.armRot * wIdle;
+          const armDy = rightArmWave * armAmp * wIdle;
+          rightArmEl.setAttribute(
+            "transform",
+            `translate(${armPivotRX} ${(armPivotY + armDy).toFixed(3)}) rotate(${armRot.toFixed(3)}) translate(${-armPivotRX} ${-armPivotY})`
+          );
         }
         if (torsoEl) {
-          torsoEl.style.transform = `translate3d(0, ${(breathWave * 0.16 * wIdle).toFixed(3)}px, 0)`;
+          const torsoDx = headSwayWave * 0.2 * wIdle * pxToSvg;
+          const torsoDy = breathWave * 0.22 * wIdle * pxToSvg;
+          torsoEl.setAttribute(
+            "transform",
+            `translate(${(35.5 + torsoDx).toFixed(3)} ${(43 + torsoDy).toFixed(3)}) rotate(${torsoTiltDeg.toFixed(3)}) translate(-35.5 -43)`
+          );
         }
         if (headEl) {
-          headEl.style.transform = `translate3d(0, ${(headFollowWave * 0.42 * wIdle).toFixed(3)}px, 0)`;
+          headEl.setAttribute(
+            "transform",
+            `translate(${(35.5 + headDx).toFixed(3)} ${(37.5 + headDy).toFixed(3)}) rotate(${headTiltDeg.toFixed(3)}) translate(-35.5 -37.5)`
+          );
         }
+
+        const visualPitch = isSettledIdle ? idleBankDeg : rt.pitchDeg + idleBankDeg;
 
         // Sample body-center trail anchor rotated smoothly behind the tilted torso/feet
         const pitchRad = (visualPitch * Math.PI) / 180;
@@ -2729,7 +3464,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
         }
 
         if (shadowEl) {
-          const heightAboveFloor = Math.max(0, maxY - rt.y);
+          const heightAboveFloor = Math.max(0, maxY - (rt.y + rt.hopY + hoverY * 0.65));
           const floorFade = Math.max(0, 1 - heightAboveFloor / 85);
           shadowEl.style.opacity = floorFade.toFixed(3);
         }
@@ -2750,6 +3485,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
     let prevMainFrames: MainFrameName[] = [...initialMainFrames];
     let prevHairFrames: HairPhysicsFrameName[] = [...initialHairFrames];
     let prevFacings: (1 | -1)[] = [...initialFacings];
+    let prevIdleExprs: IdleExprName[] = [...initialIdleExprs];
     let prevEntered: boolean[] = [...initialEntered];
 
     const stopLoop = () => {
@@ -2841,10 +3577,12 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
       let mainFramesChanged = false;
       let hairFramesChanged = false;
       let facingsChanged = false;
+      let idleExprsChanged = false;
       let enteredChanged = false;
       const nextMainFrames = [...prevMainFrames];
       const nextHairFrames = [...prevHairFrames];
       const nextFacings = [...prevFacings];
+      const nextIdleExprs = [...prevIdleExprs];
       const nextEntered = [...prevEntered];
 
       const halfW = spriteWidth / 2;
@@ -2943,16 +3681,70 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
           }
         }
 
-        // Independent blink timer
+        // Independent blink timer with occasional natural double-blink
         rt.blinkCooldown -= dt;
         if (rt.blinkCooldown <= 0) {
           if (!rt.isBlinking) {
             rt.isBlinking = true;
-            rt.blinkCooldown = 0.14;
+            rt.blinkCooldown = 0.13;
           } else {
             rt.isBlinking = false;
-            rt.blinkCooldown = 2.2 + Math.random() * 2.6;
+            if (!rt.doubleBlinkPending && Math.random() < 0.22) {
+              rt.doubleBlinkPending = true;
+              rt.blinkCooldown = 0.12;
+            } else {
+              rt.doubleBlinkPending = false;
+              rt.blinkCooldown = 2.4 + Math.random() * 2.8;
+            }
           }
+        }
+
+        // Subtle idle eye-glance & happy smile micro-expressions
+        if ((rt.phase === "idle" || rt.phase === "encounter") && !rt.hovered && !rt.focused && now >= rt.happyUntil) {
+          if (rt.idleExprRemaining > 0) {
+            rt.idleExprRemaining -= dt;
+            if (rt.idleExprRemaining <= 0) {
+              if (rt.idleExpr !== "open" && !rt.isBlinking && Math.random() < 0.45) {
+                rt.isBlinking = true;
+                rt.blinkCooldown = 0.11;
+              }
+              rt.idleExpr = "open";
+              rt.idleExprRemaining = 0;
+            }
+          } else {
+            rt.idleExprCooldown -= dt;
+            if (rt.idleExprCooldown <= 0) {
+              rt.idleExprCooldown = 4.2 + Math.random() * 4.8;
+              if (Math.random() < 0.22) {
+                rt.idleExpr = "happy";
+                rt.idleExprRemaining = 0.72 + Math.random() * 0.28;
+              } else {
+                // Peek toward nearest visible sister when available
+                let nearestDx = 0;
+                let nearestDist = Infinity;
+                runtimeRef.current.forEach((other, oIdx) => {
+                  if (oIdx === idx || other.phase === "waiting") return;
+                  const dist = Math.hypot(other.x - rt.x, other.y - rt.y);
+                  if (dist < nearestDist) {
+                    nearestDist = dist;
+                    nearestDx = other.x - rt.x;
+                  }
+                });
+                rt.idleExpr =
+                  Math.abs(nearestDx) > 12 && Math.random() < 0.72
+                    ? nearestDx < 0
+                      ? "glanceL"
+                      : "glanceR"
+                    : Math.random() < 0.5
+                      ? "glanceL"
+                      : "glanceR";
+                rt.idleExprRemaining = 0.95 + Math.random() * 0.65;
+              }
+            }
+          }
+        } else {
+          rt.idleExpr = "open";
+          rt.idleExprRemaining = 0;
         }
 
         const easePitch = (targetDeg: number) => {
@@ -3169,7 +3961,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
               rt.phase = "idle";
               rt.targetX = Math.max(bounds.minX, Math.min(bounds.maxX, rt.x + rt.vx * 0.1));
               rt.targetY = Math.max(bounds.minY, Math.min(bounds.maxY, rt.y + rt.vy * 0.1));
-              rt.roamCooldown = 2.4 + Math.random() * 2.4;
+              rt.roamCooldown = 3.2 + Math.random() * 3.0;
               rt.brakeUntil = now + 260;
               easePitch(0);
             } else {
@@ -3178,7 +3970,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
                 rt.facing = rt.x < (bounds.minX + bounds.maxX) / 2 ? 1 : -1;
                 rt.brakeUntil = now + 260;
                 rt.phase = "idle";
-                rt.roamCooldown = 2.8 + Math.random() * 3.4;
+                rt.roamCooldown = 3.4 + Math.random() * 4.2;
               }
             }
           }
@@ -3251,16 +4043,20 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
             desiredHairFrame = rt.flyIdx % 2 === 0 ? "flyA" : "flyB";
           }
         } else if (now < rt.brakeUntil) {
-          // Braking inertia carry-through: hair swooshes forward cleanly before settling!
+          // Critically-damped hair spring flows seamlessly back through fluid 60fps idle curves
           nextHairScaleX = 1;
-          desiredHairFrame = rt.lastMoveVx >= 0 ? "swayR" : "swayL";
+          desiredHairFrame = "rest";
         } else if (rt.phase === "dancing") {
           nextHairScaleX = 1;
           desiredHairFrame = danceIdx === 0 ? "swayL" : danceIdx === 2 ? "swayR" : "lift";
         } else if (rt.hopVel < -45 || rt.hopVel > 45) {
           nextHairScaleX = 1;
           desiredHairFrame = "lift";
+        } else if (rt.phase === "idle" || rt.phase === "encounter") {
+          nextHairScaleX = 1;
+          desiredHairFrame = "rest";
         }
+        rt.hairFrame = desiredHairFrame;
         rt.hairScaleX = nextHairScaleX;
 
         if (nextMainFrames[idx] !== desiredMainFrame) {
@@ -3274,6 +4070,10 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
         if (nextFacings[idx] !== rt.facing) {
           nextFacings[idx] = rt.facing;
           facingsChanged = true;
+        }
+        if (nextIdleExprs[idx] !== rt.idleExpr) {
+          nextIdleExprs[idx] = rt.idleExpr;
+          idleExprsChanged = true;
         }
       });
 
@@ -3292,6 +4092,10 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
       if (facingsChanged) {
         prevFacings = nextFacings;
         setFacingsByMember(nextFacings);
+      }
+      if (idleExprsChanged) {
+        prevIdleExprs = nextIdleExprs;
+        setIdleExprsByMember(nextIdleExprs);
       }
 
       applyDomPositions(danceIdx, dancingNow, beatClock, bounds);
@@ -3413,6 +4217,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
             mainSvgNodes,
             backHairSvgNodes,
             idleLayerNodes,
+            fluidHairAssets,
             bunnyIconNodes,
             heartNodes,
             singleNoteNodes,
@@ -3422,6 +4227,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
           const currentMainFrame = mainFramesByMember[index] || "idle1";
           const currentHairFrame = hairFramesByMember[index] || "rest";
           const currentFacing = facingsByMember[index] || member.baseFacing;
+          const currentIdleExpr = idleExprsByMember[index] || "open";
           const emote = emotesByMember[index];
           const memberNotes = notesByMember[index] || [];
           const isHoveredOrFocused = activeHoverId === member.id;
@@ -3438,6 +4244,15 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
           const isBlinkingIdle =
             currentMainFrame === "idle1Blink" ||
             currentMainFrame === "idleFolded1Blink";
+          const headNodesIdle = isBlinkingIdle
+            ? idleLayerNodes.headBlink
+            : currentIdleExpr === "glanceL"
+              ? idleLayerNodes.headGlanceL
+              : currentIdleExpr === "glanceR"
+                ? idleLayerNodes.headGlanceR
+                : currentIdleExpr === "happy"
+                  ? idleLayerNodes.headHappy
+                  : idleLayerNodes.headOpen;
           const svgScaleX = isFlyFrame ? currentFacing : 1;
 
           return (
@@ -3466,7 +4281,7 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
                 setActiveHoverId((prev) => (prev === member.id ? null : prev));
               }}
               aria-label={`${member.name} pixel PPG sprite — click to say hi`}
-              className={`group absolute top-0 left-0 min-w-[52px] min-h-[52px] flex flex-col items-center justify-end bg-transparent border-0 p-0 focus:outline-none will-change-transform ${
+              className={`group absolute top-0 left-0 min-w-[52px] min-h-[52px] flex flex-col items-center justify-end bg-transparent border-0 p-0 focus:outline-none ${
                 isEntered
                   ? "opacity-100 pointer-events-auto cursor-pointer"
                   : "opacity-0 pointer-events-none"
@@ -3586,120 +4401,191 @@ export const HeroNewJeansSprites: React.FC<HeroNewJeansSpritesProps> = ({
                 }`}
               />
 
-              {/* Crisp 72x64 Dual-Layer Pixel NJ x PPG Avatar (BackHair Physics Layer + Expressive Body/Head Layer) */}
+              {/* Crisp 72x64 Unified Pixel NJ x PPG Avatar (Single SVG Pass + 60fps Fluid Hair & Joint <g> Articulation) */}
               <div
-                className="relative w-[88px] h-[78px] md:w-[114px] md:h-[101px] transition-transform duration-150 group-hover:-translate-y-1 group-focus-visible:outline-2 group-focus-visible:outline-offset-2"
+                className="relative w-[90px] h-[80px] md:w-[108px] md:h-[96px] transition-transform duration-150 group-hover:-translate-y-1 group-focus-visible:outline-2 group-focus-visible:outline-offset-2"
                 style={{
                   outlineColor: member.accentHex,
-                  filter: isDarkMode
-                    ? "drop-shadow(0 0 1.5px rgba(255,255,255,0.28))"
-                    : undefined,
                 }}
               >
                 <svg
-                  ref={(el) => {
-                    hairSvgRefs.current[index] = el;
-                  }}
-                  className="absolute inset-0 w-full h-full block pointer-events-none"
+                  className="w-full h-full block pointer-events-none"
                   viewBox={`0 0 ${GRID_WIDTH} ${GRID_HEIGHT}`}
                   shapeRendering="crispEdges"
                   aria-hidden="true"
-                  style={{
-                    transformOrigin: "50% 39%",
-                  }}
                 >
-                  {backHairSvgNodes[currentHairFrame]}
-                </svg>
-                {isArticulatedIdle ? (
-                  <>
-                    <svg
-                      ref={(el) => {
-                        leftLegRefs.current[index] = el;
-                      }}
-                      className="absolute inset-0 w-full h-full block pointer-events-none"
-                      style={{ zIndex: 2 }}
-                      viewBox={`0 0 ${GRID_WIDTH} ${GRID_HEIGHT}`}
-                      shapeRendering="crispEdges"
-                      aria-hidden="true"
-                    >
-                      {idleLayerNodes.leftLeg}
-                    </svg>
-                    <svg
-                      ref={(el) => {
-                        rightLegRefs.current[index] = el;
-                      }}
-                      className="absolute inset-0 w-full h-full block pointer-events-none"
-                      style={{ zIndex: 2 }}
-                      viewBox={`0 0 ${GRID_WIDTH} ${GRID_HEIGHT}`}
-                      shapeRendering="crispEdges"
-                      aria-hidden="true"
-                    >
-                      {idleLayerNodes.rightLeg}
-                    </svg>
-                    <svg
-                      ref={(el) => {
-                        leftArmRefs.current[index] = el;
-                      }}
-                      className="absolute inset-0 w-full h-full block pointer-events-none"
-                      style={{ zIndex: idleLayerNodes.isFolded ? 5 : 3 }}
-                      viewBox={`0 0 ${GRID_WIDTH} ${GRID_HEIGHT}`}
-                      shapeRendering="crispEdges"
-                      aria-hidden="true"
-                    >
-                      {idleLayerNodes.leftArm}
-                    </svg>
-                    <svg
-                      ref={(el) => {
-                        rightArmRefs.current[index] = el;
-                      }}
-                      className="absolute inset-0 w-full h-full block pointer-events-none"
-                      style={{ zIndex: idleLayerNodes.isFolded ? 5 : 3 }}
-                      viewBox={`0 0 ${GRID_WIDTH} ${GRID_HEIGHT}`}
-                      shapeRendering="crispEdges"
-                      aria-hidden="true"
-                    >
-                      {idleLayerNodes.rightArm}
-                    </svg>
-                    <svg
-                      ref={(el) => {
-                        torsoRefs.current[index] = el;
-                      }}
-                      className="absolute inset-0 w-full h-full block pointer-events-none"
-                      style={{ zIndex: 4 }}
-                      viewBox={`0 0 ${GRID_WIDTH} ${GRID_HEIGHT}`}
-                      shapeRendering="crispEdges"
-                      aria-hidden="true"
-                    >
-                      {idleLayerNodes.torso}
-                    </svg>
-                    <svg
-                      ref={(el) => {
-                        headRefs.current[index] = el;
-                      }}
-                      className="absolute inset-0 w-full h-full block pointer-events-none"
-                      style={{ zIndex: 6 }}
-                      viewBox={`0 0 ${GRID_WIDTH} ${GRID_HEIGHT}`}
-                      shapeRendering="crispEdges"
-                      aria-hidden="true"
-                    >
-                      {isBlinkingIdle
-                        ? idleLayerNodes.headBlink
-                        : idleLayerNodes.headOpen}
-                    </svg>
-                  </>
-                ) : (
-                  <svg
-                    className="relative z-10 w-full h-full block pointer-events-none"
-                    viewBox={`0 0 ${GRID_WIDTH} ${GRID_HEIGHT}`}
-                    shapeRendering="crispEdges"
-                    aria-hidden="true"
-                    style={{
-                      transform: `scaleX(${svgScaleX})`,
+                  <g
+                    ref={(el) => {
+                      bodyGroupRefs.current[index] = el;
                     }}
                   >
-                    {mainSvgNodes[currentMainFrame]}
-                  </svg>
-                )}
+                    <g
+                      ref={(el) => {
+                        hairSvgRefs.current[index] = el;
+                      }}
+                    >
+                      {currentHairFrame === "rest" ? (
+                        <>
+                          <ellipse
+                            cx={35.5}
+                            cy={fluidHairAssets.crown.cy}
+                            rx={fluidHairAssets.crown.rx}
+                            ry={fluidHairAssets.crown.ry}
+                            fill={fluidHairAssets.inkHex}
+                            stroke={fluidHairAssets.inkHex}
+                            strokeWidth={2}
+                          />
+                          <path
+                            ref={(el) => {
+                              fluidHairOutlineRefs.current[index] = el;
+                            }}
+                            d={fluidHairAssets.initialFillD}
+                            fill={fluidHairAssets.inkHex}
+                            stroke={fluidHairAssets.inkHex}
+                            strokeWidth={2}
+                            strokeLinejoin="round"
+                            strokeLinecap="round"
+                          />
+                          {!fluidHairAssets.bunsBehindCrown && (
+                            <ellipse
+                              cx={35.5}
+                              cy={fluidHairAssets.crown.cy}
+                              rx={fluidHairAssets.crown.rx}
+                              ry={fluidHairAssets.crown.ry}
+                              fill={fluidHairAssets.hairHex}
+                            />
+                          )}
+                          <path
+                            ref={(el) => {
+                              fluidHairFillRefs.current[index] = el;
+                            }}
+                            d={fluidHairAssets.initialFillD}
+                            fill={fluidHairAssets.hairHex}
+                          />
+                          <path
+                            ref={(el) => {
+                              fluidHairSheenRefs.current[index] = el;
+                            }}
+                            d={fluidHairAssets.initialSheenD}
+                            fill="none"
+                            stroke={fluidHairAssets.sheenHex}
+                            strokeWidth={1.05}
+                            strokeLinecap="round"
+                          />
+                          {fluidHairAssets.leftAccNodes && (
+                            <g
+                              ref={(el) => {
+                                fluidHairClipLRefs.current[index] = el;
+                              }}
+                              transform={fluidHairAssets.initialClipLTransform}
+                            >
+                              {fluidHairAssets.leftAccNodes}
+                            </g>
+                          )}
+                          {fluidHairAssets.rightAccNodes && (
+                            <g
+                              ref={(el) => {
+                                fluidHairClipRRefs.current[index] = el;
+                              }}
+                              transform={fluidHairAssets.initialClipRTransform}
+                            >
+                              {fluidHairAssets.rightAccNodes}
+                            </g>
+                          )}
+                          {fluidHairAssets.bunsBehindCrown && (
+                            <ellipse
+                              cx={35.5}
+                              cy={fluidHairAssets.crown.cy}
+                              rx={fluidHairAssets.crown.rx}
+                              ry={fluidHairAssets.crown.ry}
+                              fill={fluidHairAssets.hairHex}
+                            />
+                          )}
+                        </>
+                      ) : (
+                        backHairSvgNodes[currentHairFrame]
+                      )}
+                    </g>
+                    {isArticulatedIdle ? (
+                      <>
+                        <g
+                          ref={(el) => {
+                            leftLegRefs.current[index] = el;
+                          }}
+                        >
+                          {idleLayerNodes.leftLeg}
+                        </g>
+                        <g
+                          ref={(el) => {
+                            rightLegRefs.current[index] = el;
+                          }}
+                        >
+                          {idleLayerNodes.rightLeg}
+                        </g>
+                        {!idleLayerNodes.isFolded && (
+                          <>
+                            <g
+                              ref={(el) => {
+                                leftArmRefs.current[index] = el;
+                              }}
+                            >
+                              {idleLayerNodes.leftArm}
+                            </g>
+                            <g
+                              ref={(el) => {
+                                rightArmRefs.current[index] = el;
+                              }}
+                            >
+                              {idleLayerNodes.rightArm}
+                            </g>
+                          </>
+                        )}
+                        <g
+                          ref={(el) => {
+                            torsoRefs.current[index] = el;
+                          }}
+                        >
+                          {idleLayerNodes.torso}
+                        </g>
+                        {idleLayerNodes.isFolded && (
+                          <>
+                            <g
+                              ref={(el) => {
+                                leftArmRefs.current[index] = el;
+                              }}
+                            >
+                              {idleLayerNodes.leftArm}
+                            </g>
+                            <g
+                              ref={(el) => {
+                                rightArmRefs.current[index] = el;
+                              }}
+                            >
+                              {idleLayerNodes.rightArm}
+                            </g>
+                          </>
+                        )}
+                        <g
+                          ref={(el) => {
+                            headRefs.current[index] = el;
+                          }}
+                        >
+                          {headNodesIdle}
+                        </g>
+                      </>
+                    ) : (
+                      <g
+                        transform={
+                          svgScaleX === -1
+                            ? `translate(${GRID_WIDTH} 0) scale(-1 1)`
+                            : undefined
+                        }
+                      >
+                        {mainSvgNodes[currentMainFrame]}
+                      </g>
+                    )}
+                  </g>
+                </svg>
               </div>
             </button>
           );
