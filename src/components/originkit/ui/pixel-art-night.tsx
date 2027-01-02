@@ -14434,7 +14434,7 @@ function renderIncursionSpacePixelScene(
         // Doomsday 3D fiery whirlpool geometry: dark eye opens at 0.336 while vortex rotation starts spinning right away and pitches into a tilted 3D blender funnel
         const whHoleSeed = smoothstep01(clamp01((eu - 0.336) / 0.015))
         const whHoleR = whOpen > 0.004 ? baseDim * (0.016 + Math.pow(whOpen, 0.72) * 0.100) : 0
-        const whDiskR = whOpen > 0.004 ? baseDim * (0.14 + whOpen * 0.86) : 0
+        const whDiskR = whOpen > 0.004 ? baseDim * (0.24 + whOpen * 1.44) : 0
         const whTilt = -0.06
         const whCos = Math.cos(whTilt)
         const whSin = Math.sin(whTilt)
@@ -14998,14 +14998,14 @@ function renderIncursionSpacePixelScene(
         const whInvSpan = 1 / Math.max(1, whDiskR - whHoleR)
         const whInvStretchY = 1 / Math.max(0.34, whStretchY)
         const whSwirlRate = 3.6 + whPull * 4.8 + whSurge * 2.4
-        const whLogMulA = 3.15 + whPull * 2.35
-        const whLogMulB = 4.65 + whPull * 1.85
+        const whLogMulA = 3.65 + whPull * 2.65
+        const whLogMulB = 5.35 + whPull * 2.15
         const whSpinRateB = whSwirlRate * 1.32
         const whEdgeInInv = 1 / Math.max(1, whHoleR * 0.16)
         const whThickP = 2.1 + (1 - whStrip) * 1.15
         const whPhotonMax = whHoleR + whThickP
         const whPhotonMax2 = whPhotonMax * whPhotonMax
-        const whOuterBoundsR = Math.max(whDiskR * 1.15, whPhotonMax * 1.05, whEarlySeed > 0.02 ? whSeedOuter : 0)
+        const whOuterBoundsR = Math.max(whDiskR * 1.38, whPhotonMax * 1.05, whEarlySeed > 0.02 ? whSeedOuter : 0)
         const whOuterBoundsR2 = whOuterBoundsR * whOuterBoundsR
         const whHoleR2 = whHoleR * whHoleR
         const whStripOuterR = whHoleR * 1.05
@@ -15958,58 +15958,58 @@ function renderIncursionSpacePixelScene(
                             // 7A. Deep Cinnamon-Umber to Butter-Gold 3D Concave Funnel + Dark Charred Foreground Soot Apron (1:1 Blender reference)
                             if (whDiskKeep > 0.01 && whVortexFadeIn > 0.01 && fDist >= whCollarInner && fDist < whDiskR) {
                                 const vNorm = clamp01((fDist - whHoleR) * whInvSpan)
-                                const logR = Math.log(1 + vNorm * 7.2)
+                                const logR = Math.log(1 + vNorm * 9.8)
                                 const spinA = fAng - logR * whLogMulA + t * whSwirlRate
                                 const spinB = fAng - logR * whLogMulB + t * whSpinRateB
                                 const cA = Math.cos(spinA)
                                 const sA = Math.sin(spinA)
                                 const cB = Math.cos(spinB)
                                 const sB = Math.sin(spinB)
-                                const warpV = (fbm3(cA * 1.55 + vNorm * 1.9, sA * 1.55 + t * 0.42, 211) - 0.5) * 2.15
+                                const warpV = (fbm3(cA * 1.55 + vNorm * 2.25, sA * 1.55 + t * 0.42, 211) - 0.5) * 2.15
                                 const cloud = fbm3(cA * 2.15 + warpV * 0.85, sA * 2.15 - warpV * 0.72, 229)
-                                const fineWisps = fbm3(cB * 3.2 - warpV * 0.5, sB * 3.2 + vNorm * 2.4, 241)
-                                const plume = Math.pow(0.5 + 0.5 * Math.sin(spinA * 2.0 + warpV * 2.0), 1.45)
+                                const fineWisps = fbm3(cB * 3.2 - warpV * 0.5, sB * 3.2 + vNorm * 2.8, 241)
+                                const plume = Math.pow(0.5 + 0.5 * Math.sin(spinA * 2.0 + warpV * 2.0), 1.40)
                                 const dustLanes = 0.34 + 0.66 * Math.sin(spinB * 3.0 - warpV * 1.55)
                                 const edgeIn = smoothstep01((fDist - whCollarInner) * whEdgeInInv)
                                 const omV = 1 - vNorm
-                                const outerCut = omV * Math.sqrt(omV)
-                                const backWallRim = ty < 0 ? clamp01(-ty * whInvHoleR22) * Math.exp(-Math.pow((vNorm - 0.09) / 0.11, 2)) * 0.44 * whTiltAmt : 0
-                                // Thicker blazing cream-gold inner funnel throat matching Blender reference rows 2-5
-                                const innerBlaze = vNorm < 0.66 ? Math.exp(-vNorm * vNorm * 11.8) * (0.82 + (1 - nearBias) * 0.24 + whSurge * 0.56) : 0
+                                const outerCut = omV * Math.pow(omV, 0.28)
+                                const backWallRim = ty < 0 ? clamp01(-ty * whInvHoleR22) * Math.exp(-Math.pow((vNorm - 0.055) / 0.075, 2)) * 0.44 * whTiltAmt : 0
+                                // Keep blinding cream-gold core hugging the same dark eye while golden spiral arms stretch wider outward
+                                const innerBlaze = vNorm < 0.58 ? Math.exp(-vNorm * vNorm * 20.5) * (0.84 + (1 - nearBias) * 0.24 + whSurge * 0.56) : 0
                                 // Heavy dark espresso-charcoal dust clumps billowing across the lower & outer foreground wall for dramatic 3D contrast
                                 const fgSootMask =
                                     ty > -whHoleR * 0.18
-                                        ? clamp01((vNorm - 0.20) * 1.95) * clamp01((ty + whHoleR * 0.18) * whInvHoleR22 * 0.92) * clamp01((0.68 - cloud) * 2.15 + (0.60 - fineWisps) * 1.15) * whTiltAmt * (1 - whSurge * 0.72)
+                                        ? clamp01((vNorm - 0.22) * 1.75) * clamp01((ty + whHoleR * 0.18) * whInvHoleR22 * 0.88) * clamp01((0.68 - cloud) * 2.15 + (0.60 - fineWisps) * 1.15) * whTiltAmt * (1 - whSurge * 0.72)
                                         : 0
                                 const smokeDensity =
                                     edgeIn *
                                     outerCut *
-                                    (0.28 + cloud * 0.52 + fineWisps * 0.32 + plume * 0.28) *
+                                    (0.30 + cloud * 0.54 + fineWisps * 0.34 + plume * 0.30) *
                                     (0.60 + dustLanes * 0.40) *
                                     whVortexFadeIn *
                                     Math.min(1, whOpen * 1.45) *
                                     whDiskKeep
-                                const totalAlpha = clamp01(smokeDensity * 1.18 + (innerBlaze * 0.76 + backWallRim) * whVortexFadeIn * whDiskKeep)
+                                const totalAlpha = clamp01(smokeDensity * 1.28 + (innerBlaze * 0.76 + backWallRim) * whVortexFadeIn * whDiskKeep)
                                 if (totalAlpha > 0.03) {
                                     const surgeLift = whSurge * (vNorm < 0.72 ? Math.exp(-vNorm * vNorm * 5.2) : 0) * 0.50
                                     const depthHeat = (0.48 - nearBias) * 0.14 * whTiltAmt + backWallRim * 0.38
                                     const heatVortex = clamp01(
-                                        omV * omV * 0.62 +
+                                        Math.pow(omV, 1.38) * 0.68 +
                                             innerBlaze * 0.50 +
-                                            (cloud - 0.42) * 0.32 * (1 - vNorm * 0.35) +
-                                            (fineWisps - 0.46) * 0.24 +
-                                            (dustLanes - 0.6) * 0.18 +
+                                            (cloud - 0.40) * 0.34 * (1 - vNorm * 0.30) +
+                                            (fineWisps - 0.44) * 0.26 +
+                                            (dustLanes - 0.56) * 0.22 +
                                             crescent * 0.08 * omV +
                                             depthHeat +
                                             surgeLift -
-                                            fgSootMask * 0.68
+                                            fgSootMask * 0.64
                                     )
                                     const hIdx = (heatVortex * 255) | 0
                                     let vr = INC_WH_LUT_R[hIdx]
                                     let vg = INC_WH_LUT_G[hIdx]
                                     let vb = INC_WH_LUT_B[hIdx]
                                     // Subtle smoky taupe/bronze-brown mist shroud across outer swirling clouds
-                                    const apronMix = clamp01((vNorm - 0.36) * 1.65) * clamp01((fineWisps - 0.36) * 1.85) * (1 - whSurge * 0.58) * 0.48
+                                    const apronMix = clamp01((vNorm - 0.44) * 1.55) * clamp01((fineWisps - 0.36) * 1.85) * (1 - whSurge * 0.58) * 0.42
                                     if (apronMix > 0.02) {
                                         vr = vr * (1 - apronMix) + 104 * apronMix
                                         vg = vg * (1 - apronMix) + 74 * apronMix
@@ -17529,7 +17529,7 @@ function renderIncursionSpacePixelScene(
         const gBankWh = getIncursionGradBank(ctx)
         const dustSprWh = getIncDustSprites()
         const baseMWh = ctx.getTransform()
-        const invBowlDenom = 1 / Math.max(1, baseDim * 0.78 * pixSize * camScale)
+        const invBowlDenom = 1 / Math.max(1, baseDim * 1.28 * pixSize * camScale)
 
         // Zero-allocation 3D funnel projection writing into local scalar registers
         let _pfX = 0
@@ -17569,8 +17569,8 @@ function renderIncursionSpacePixelScene(
                 ctx.clip("evenodd")
             }
             ctx.globalCompositeOperation = "screen"
-            const outerR = baseDim * 0.92 * pixSize * camScale
-            const cosmosMaxR = Math.hypot(cw, ch) * 0.64
+            const outerR = baseDim * 1.48 * pixSize * camScale
+            const cosmosMaxR = Math.hypot(cw, ch) * 0.70
 
             const drawVStreak = (
                 tex: HTMLCanvasElement,
@@ -17896,7 +17896,7 @@ function renderIncursionSpacePixelScene(
                 const b1Rem = 1 - b1Pull
                 const dX = cxS - whHoleScr * 0.06 * b1Rem
                 const dY = cyS + whHoleScr * 0.04 * b1Rem
-                const tSize1 = whHoleScr * (5.45 * (0.44 + 0.56 * b1Rem))
+                const tSize1 = whHoleScr * (6.65 * (0.44 + 0.56 * b1Rem))
 
                 // Back fiery fBm plasma wall + volumetric dark soot pockets
                 ctx.save()
