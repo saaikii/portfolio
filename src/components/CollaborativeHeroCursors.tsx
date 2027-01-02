@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 interface CursorDef {
   id: string;
@@ -279,17 +280,13 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
         return { target, baseRect };
       });
 
-      // Pre-set static width & height on selEls and static label text so RAF loop never touches DOM layouts or querySelector
+      // Pre-set static width & height on selEls so RAF loop never touches DOM layouts or querySelector
       activeCursors.forEach((cursor, idx) => {
         const item = cachedBoxesRef.current.find((b) => b.target.cursorId === cursor.id);
         const selEl = selElsRef.current[idx];
         if (item && selEl) {
           selEl.style.width = `${item.baseRect.w + 6}px`;
           selEl.style.height = `${item.baseRect.h + 6}px`;
-          const span = selEl.querySelector("span");
-          if (span && span.textContent !== item.target.label) {
-            span.textContent = item.target.label;
-          }
         }
       });
     };
@@ -577,14 +574,15 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
     };
   }, [activeCursors]);
 
-  if (isFinished) {
+  if (isFinished || typeof document === "undefined") {
     return null;
   }
 
-  return (
+  return createPortal(
     <div
       ref={containerRef}
-      className="absolute inset-0 pointer-events-none z-[89] overflow-hidden select-none"
+      className="fixed inset-0 pointer-events-none z-[89] overflow-hidden select-none"
+      style={{ visibility: paused ? "hidden" : "visible" }}
       aria-hidden="true"
     >
       {/* 1. Figma Selection Boxes actively moving with the components */}
@@ -602,16 +600,6 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
             outline: `1.5px solid ${cursor.color}`,
           }}
         >
-          {/* Crisp Pixel Selection Label Badge (right-aligned for bottom-right nav button) */}
-          <div
-            className={`absolute -top-[20px] ${
-              cursor.id === "hyein" ? "right-0" : "left-0"
-            } px-2 py-0.5 rounded-none border border-black/40 text-[10px] font-mono font-bold text-white shadow-[2px_2px_0_0_rgba(0,0,0,0.45)] flex items-center whitespace-nowrap`}
-            style={{ backgroundColor: cursor.color }}
-          >
-            <span>{cursor.name}</span>
-          </div>
-
           {/* 4 White Corner Pixel Handles */}
           <div
             className="absolute -top-1 -left-1 w-2 h-2 bg-white border"
@@ -671,18 +659,19 @@ export const CollaborativeHeroCursors: React.FC<CollaborativeHeroCursorsProps> =
           {/* Crisp Pixel Member Name Tag (placed left of cursor for bottom-right target) */}
           <div
             className={`${
-              cursor.id === "hyein" ? "absolute right-full mr-1 -top-0.5" : "ml-1 -mt-0.5"
-            } px-2 py-0.5 rounded-none border-2 border-white text-[10px] font-mono font-bold text-white select-none whitespace-nowrap tracking-wide flex items-center`}
+              cursor.id === "hyein" ? "absolute right-full mr-1 -top-0.5" : "ml-0.5 -mt-0.5"
+            } px-1.5 py-0.2 rounded-none border border-white/90 text-[9px] font-mono font-bold text-white select-none whitespace-nowrap tracking-wider flex items-center`}
             style={{
               backgroundColor: cursor.color,
-              boxShadow: "2px 2px 0 0 rgba(0,0,0,0.5)",
+              boxShadow: "2px 2px 0 0 rgba(0,0,0,0.45)",
             }}
           >
             <span>{cursor.name}</span>
           </div>
         </div>
       ))}
-    </div>
+    </div>,
+    document.body
   );
 };
 
